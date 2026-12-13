@@ -1,0 +1,15 @@
+field idea : idea id "idea.b5452bef-3ee9-4262-a6b6-d4a9e1d14512-idea" uuid "288cebe9-add9-4e68-833c-380daac8fff6" {
+  uuid = "b5452bef-3ee9-4262-a6b6-d4a9e1d14512"
+  slug = "a-world-should-be-a-core-right-like-the-first-core"
+  text = "a world should be a core right? like the first core is a new world that everything builds from?"
+  quotes = ["a world should be a core right? like the first core is a new world that everything builds from?"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797188719041
+  updatedAt = 1797188719041
+  said_on = "2026-12-13"
+}
