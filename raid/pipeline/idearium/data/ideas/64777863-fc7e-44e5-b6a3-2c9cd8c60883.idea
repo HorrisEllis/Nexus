@@ -1,0 +1,15 @@
+field idea : idea id "idea.64777863-fc7e-44e5-b6a3-2c9cd8c60883-idea" uuid "41228ed6-32f7-4f97-8202-98c1e6cee1c8" {
+  uuid = "64777863-fc7e-44e5-b6a3-2c9cd8c60883"
+  slug = "what-if-we-took-a-video-from-youtube-and-make-a-eg"
+  text = "what if we took a video from youtube and make a eg version to use as a comparison"
+  quotes = ["what if we took a video from youtube and make a eg version to use as a comparison"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797209280680
+  updatedAt = 1797209280680
+  said_on = "2026-12-14"
+}

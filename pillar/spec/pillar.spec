@@ -307,3 +307,16 @@ spec:
 #   PA2 the ripple ................ a new Emerge release reaches Pillar after Emerge's core and before the systems that use it (API3); a changed
 #                                    offered shape is a named gap first (API2).
 # Open, his: as before, P2 (EGX a Pillar framework or its own repository).
+
+# ── ADDENDUM 2026-12-13 (mapped, not built) — the media codecs are a Pillar piece, reached by the ripple (his) ──
+# James Brooks, 2026-12-13 (on Emergence's benchmark of its own sound format): "ours uses ripple" · "emg33 is what it might be called. should
+# be in pillar." Written before anything moves.
+#   P4 media .................... EMG33 (our own lossless audio format, its name his to give: EMG33 "is what it might be called") and the FLAC
+#                                  codec (Emerge's, kept for comparison only, never a format the systems use, his: "flac for comparison only")
+#                                  move from Emerge/media into Pillar: several systems use them (Emergence's open zip reads .e33; Emergence's
+#                                  benchmark writes it), so by P3 they are Pillar's. They reach a system by the ripple (PA2): Emerge's release,
+#                                  then Pillar, then the system's core pins the Pillar piece by hash.
+#   now, said ................... Pillar has no core yet (PA1, not built), so Emergence's core still pins media/emg33.eg from Emerge 3d8dc73
+#                                  (0.60.909) directly, and its benchmark reaches media/flac.eg beside it. Each becomes a Pillar pin when PA1 and
+#                                  P4 are built.
+# Open, his: EMG33's name; whether P4 waits for PA1 or moves first.
