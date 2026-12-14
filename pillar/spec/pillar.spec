@@ -320,3 +320,9 @@ spec:
 #                                  (0.60.909) directly, and its benchmark reaches media/flac.eg beside it. Each becomes a Pillar pin when PA1 and
 #                                  P4 are built.
 # Open, his: EMG33's name; whether P4 waits for PA1 or moves first.
+
+# ── ADDENDUM 2026-12-13 (night, mapped, not built) — Pillar needs an SDK, as Emerge does (his) ──
+# James Brooks, 2026-12-13: "emerge needs a sdk. same with pillar. finish the compiler". The SDK is PA1 (Pillar's core) made a stable,
+# documented, versioned surface: every framework and library Pillar holds, the shapes it offers, pinned by the Emerge release it stands on
+# (PA2 the ripple). A system reaches a Pillar piece only through the SDK, never its internals — as a system reaches Emerge only through
+# Emerge's SDK (emerge.spec ADDENDUM "finish the compiler" FC6). Order: Emerge's SDK (FC6) is the shape; Pillar's follows it, over PA1.
