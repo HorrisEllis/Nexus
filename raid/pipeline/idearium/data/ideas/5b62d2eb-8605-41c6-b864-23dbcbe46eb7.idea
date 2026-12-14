@@ -1,0 +1,15 @@
+field idea : idea id "idea.5b62d2eb-8605-41c6-b864-23dbcbe46eb7-idea" uuid "ef75cf9d-1c90-4b40-8fd5-fc10ede49d47" {
+  uuid = "5b62d2eb-8605-41c6-b864-23dbcbe46eb7"
+  slug = "okay-now-the-canvas-needs-to-show-me-and-let-me-op"
+  text = "okay now the canvas needs to show me and let me operate it."
+  quotes = ["okay now the canvas needs to show me and let me operate it."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797194120780
+  updatedAt = 1797194120780
+  said_on = "2026-12-13"
+}
