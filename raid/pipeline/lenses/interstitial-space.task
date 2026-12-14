@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/interstitial-space.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14: "my framework ... its
+// agnostic ... in all ways" · "These as tasks". A lens runs on ANY end-state and returns that way of seeing; the JS->Emerge gap reading was ONE
+// application (the proof of concept), not what the lens is about.
+box interstitial-space : lens id "lens.interstitial-space" uuid "6e95aed4-81ae-4228-9852-4bcc20d20638" {
+  agnostic = true
+  does = "read what is BETWEEN — the relations, the connections, the field between the elements"
+  asks = "how do the pieces relate? what lives in the space between them? where do they cluster?"
+  gives = "the relational field: the structure is the relations, not the elements"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "the 678 gaps clustered into ~6 regions — the structure was in the relations"
+}

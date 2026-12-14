@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/what-if.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14, naming the toolkit:
+// "first principles ... counterfactuals, if x was y ... if then ... what if ... fractal analysis ... tension, the gap between two points".
+// A lens runs on ANY end-state and returns that way of seeing. Agnostic in all ways.
+box what-if : lens id "lens.what-if" uuid "e4e337cb-5069-4954-9d5c-db43d6e8d71f" {
+  agnostic = true
+  does = "generate the hypothetical — open possibilities not yet placed"
+  asks = "what if we could do the thing no one has placed here? what becomes possible if a constraint lifts?"
+  gives = "the new possibilities and the unplaced moves"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "what if the compiler could refactor and map it all — the highest-leverage build (his, 2026-12)"
+}

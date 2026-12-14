@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/first-principles.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14, naming the toolkit:
+// "first principles ... counterfactuals, if x was y ... if then ... what if ... fractal analysis ... tension, the gap between two points".
+// A lens runs on ANY end-state and returns that way of seeing. Agnostic in all ways.
+box first-principles : lens id "lens.first-principles" uuid "c6c55c5f-fdcc-4202-820e-1cb3d1711f29" {
+  agnostic = true
+  does = "decompose to the irreducible, fundamental truths; rebuild from them, not from analogy or convention"
+  asks = "what is irreducibly true here? what remains if I strip every assumption, convention, and inherited shape?"
+  gives = "the fundamentals, and what rebuilds from them alone"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "Emerge is first principles at every layer — nothing carried over from another format (his, 2026-12-13)"
+}

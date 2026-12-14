@@ -1,0 +1,12 @@
+// emerge/emerge/lang/cie/tasks/novel.task — a gap-closer: how the compiler closes one kind of JS->Emerge gap. James Brooks, 2026-12-14:
+// "can we add each of those as .tasks? maybe in the compiler?" One .task per gap-kind, read from the idearium conversion (678 gaps, ~15 kinds).
+// mechanical = a converter rule (no decision); mapping = a decided equivalence in the field (his call, never guessed); model = the 3b, verified.
+box novel : task id "task.cie.novel" {
+  kind = "model"
+  matches = "* (any gap no other task claims)"
+  count = 0
+  does = "ask a local 3b through the inference door for the Emerge, verify it compiles, record the crossing"
+  takes = "a gap no deterministic task matches"
+  gives = "Emerge from the model, verified, recorded in the ledger (non-regression)"
+  status = "built"
+}

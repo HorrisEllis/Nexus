@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/if-then.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14, naming the toolkit:
+// "first principles ... counterfactuals, if x was y ... if then ... what if ... fractal analysis ... tension, the gap between two points".
+// A lens runs on ANY end-state and returns that way of seeing. Agnostic in all ways.
+box if-then : lens id "lens.if-then" uuid "4d704039-ccab-4543-b3c1-cc171bfa6799" {
+  agnostic = true
+  does = "trace consequence — given this, what necessarily follows, is enabled, or is forbidden"
+  asks = "if this holds, then what? what does it force next, what does it open, what does it rule out?"
+  gives = "the chain of consequences and the forced moves"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "if the declaration reader is a stale exe, then every compartment silently falls back — the fragmentation"
+}

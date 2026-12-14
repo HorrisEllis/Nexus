@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/negative-space.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14: "my framework ... its
+// agnostic ... in all ways" · "These as tasks". A lens runs on ANY end-state and returns that way of seeing; the JS->Emerge gap reading was ONE
+// application (the proof of concept), not what the lens is about.
+box negative-space : lens id "lens.negative-space" uuid "3e277b76-c7c6-4204-a813-69b704cf3c25" {
+  agnostic = true
+  does = "read what is ABSENT — the shape drawn by what is not there"
+  asks = "what is missing? what does the present outline imply should exist but does not?"
+  gives = "the implied absences: what the thing is not yet, as a positive silhouette"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "the 678 idearium gaps read as Emerge unbuilt regions, not 678 problems"
+}

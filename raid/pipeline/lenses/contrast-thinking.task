@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/contrast-thinking.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14: "my framework ... its
+// agnostic ... in all ways" · "These as tasks". A lens runs on ANY end-state and returns that way of seeing; the JS->Emerge gap reading was ONE
+// application (the proof of concept), not what the lens is about.
+box contrast-thinking : lens id "lens.contrast-thinking" uuid "62fc1379-3b5b-4b83-a543-8e77cd1bc448" {
+  agnostic = true
+  does = "read by DIFFERENCE — this against its baseline or its alternative; what distinguishes, what deviates"
+  asks = "how does this differ from what it is measured against? what deviates, and by how much?"
+  gives = "the distinguishing differences: the deviation that matters, the baseline named"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "the newer measured against the previous, the newer wins; sigma = deviation"
+}

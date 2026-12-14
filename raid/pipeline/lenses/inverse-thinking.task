@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/inverse-thinking.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14: "my framework ... its
+// agnostic ... in all ways" · "These as tasks". A lens runs on ANY end-state and returns that way of seeing; the JS->Emerge gap reading was ONE
+// application (the proof of concept), not what the lens is about.
+box inverse-thinking : lens id "lens.inverse-thinking" uuid "4dea257f-f921-4246-9533-8d2eb7cadea1" {
+  agnostic = true
+  does = "FLIP it — what must be true so the problem does not exist? solve the opposite, build the positive form"
+  asks = "what would make this a non-problem? if I built the opposite, what would the thing have to be?"
+  gives = "the inverted frame: the capability or shape to DECLARE, not the hole to patch"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "not how to close new Date, but what Emerge must BE so it was never a gap"
+}

@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/fractal-analysis.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14, naming the toolkit:
+// "first principles ... counterfactuals, if x was y ... if then ... what if ... fractal analysis ... tension, the gap between two points".
+// A lens runs on ANY end-state and returns that way of seeing. Agnostic in all ways.
+box fractal-analysis : lens id "lens.fractal-analysis" uuid "6b5fb735-dc1e-43c9-a8e2-4b462c09ad23" {
+  agnostic = true
+  does = "find the self-similar pattern across scales — the shape that repeats from the smallest unit to the whole"
+  asks = "what pattern repeats at every scale here? does the part mirror the whole? where is the smallest unit that still holds the shape?"
+  gives = "the repeating structure, the scale-invariant shape, the smallest unit that carries it"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "a core + compartment, system to system; a field of fields; each primitive chunked as Emerge does automatically"
+}

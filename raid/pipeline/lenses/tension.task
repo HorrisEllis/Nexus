@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/tension.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14, naming the toolkit:
+// "first principles ... counterfactuals, if x was y ... if then ... what if ... fractal analysis ... tension, the gap between two points".
+// A lens runs on ANY end-state and returns that way of seeing. Agnostic in all ways.
+box tension : lens id "lens.tension" uuid "8b66b1eb-560b-4c3d-8576-a809b681b543" {
+  agnostic = true
+  does = "measure the gap between two points — where they pull apart, the deviation, the unresolved distance"
+  asks = "which two points are in tension? how far apart, and what pulls them? (his sigma, the deviation; his delta, the gap)"
+  gives = "the tension itself: the two poles, the size of the gap, what holds it open"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "the constraint relational field: edges are tensions; Idearium scores an idea by its tension (his)"
+}

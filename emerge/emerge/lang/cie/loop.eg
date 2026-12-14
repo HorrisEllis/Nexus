@@ -70,12 +70,14 @@ fn run(src_file, model) {
   return { converted: e.text, gaps: e.refused, asked: asked, solved: solved, skipped: skipped }
 }
 
+// input: loop <file.js> [model]  (the pipeline script step passes them as args)
 let a = args()
 if len(a) < 1 {
-  eprint("usage: loop <file.js> [model]")
+  print(json({ ok: false, why: "no file: loop <file.js> [model]" }))
   exit(2)
 }
 var model = DEFAULT_MODEL
 if len(a) >= 2 { model = a[1] }
 let r = run(a[0], model)
+print(json({ ok: true, file: a[0], gaps: len(r.gaps), asked: r.asked, solved: r.solved, skipped: r.skipped }))
 exit(0)

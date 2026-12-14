@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/shadow-space.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14: "my framework ... its
+// agnostic ... in all ways" · "These as tasks". A lens runs on ANY end-state and returns that way of seeing; the JS->Emerge gap reading was ONE
+// application (the proof of concept), not what the lens is about.
+box shadow-space : lens id "lens.shadow-space" uuid "1d781ee5-23b9-4ce2-ba48-fc1df2970962" {
+  agnostic = true
+  does = "read what is CAST — the implied, the downstream, what the thing throws off but is not itself"
+  asks = "what does this imply, trigger, block or reveal elsewhere? whose shape does it change without touching?"
+  gives = "the consequences and ripples: the second-order shape, ranked by reach"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "time, path and the module-boundary cast the widest shadows"
+}

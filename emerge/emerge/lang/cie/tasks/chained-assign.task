@@ -1,0 +1,12 @@
+// emerge/emerge/lang/cie/tasks/chained-assign.task — a gap-closer: how the compiler closes one kind of JS->Emerge gap. James Brooks, 2026-12-14:
+// "can we add each of those as .tasks? maybe in the compiler?" One .task per gap-kind, read from the idearium conversion (678 gaps, ~15 kinds).
+// mechanical = a converter rule (no decision); mapping = a decided equivalence in the field (his call, never guessed); model = the 3b, verified.
+box chained-assign : task id "task.cie.chained-assign" {
+  kind = "mechanical"
+  matches = "an assignment inside an expression"
+  count = 23
+  does = "a = b = c  ->  b = c  then  a = b"
+  takes = "a JS assignment whose value is itself an assignment"
+  gives = "two Emerge statements, the inner one first"
+  status = "open"
+}

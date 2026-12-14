@@ -1,0 +1,11 @@
+// raid/pipeline/lenses/counterfactuals.task — a lens of his framework, as an agnostic .task. James Brooks, 2026-12-14, naming the toolkit:
+// "first principles ... counterfactuals, if x was y ... if then ... what if ... fractal analysis ... tension, the gap between two points".
+// A lens runs on ANY end-state and returns that way of seeing. Agnostic in all ways.
+box counterfactuals : lens id "lens.counterfactuals" uuid "f47ab295-60ab-4b6b-81e7-7c99f64c89c6" {
+  agnostic = true
+  does = "hold the end-state and change one fact — if x were y — then read what follows"
+  asks = "if this one thing were different, what changes? which fact, changed, moves the most?"
+  gives = "the facts whose change matters most, and the altered outcome"
+  takes = "any end-state: an idea, a system, an outcome, a problem, a set of elements"
+  proof = "if the converter were run through the node runtime (it was) — net is absent, so the model call cannot live in the .eg step"
+}
