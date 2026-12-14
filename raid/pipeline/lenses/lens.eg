@@ -1,7 +1,7 @@
-// raid/pipeline/lenses/lens.eg — run a lens of his framework on any end-state, in pure Emerge. Reads the lens .task (its `does` and `asks`),
+// raid/pipeline/lenses/lens.eg — run a lens of his framework on any end-state, in pure Emerge. Reads the lens .lens (its `does` and `asks`),
 // hands the end-state to a local model through the inference door framed by that lens, and returns the reading. Agnostic: the end-state is any
 // text — an idea, a system, an outcome, a problem, a pile of gaps. James Brooks, 2026-12-14: "my framework ... agnostic ... in all ways" · "Yes".
-// Run: lens <lens.task> <end-state-file> [model]
+// Run: lens <lens.lens> <end-state-file> [model]
 use "../../../inference/route.eg" as route
 use "../../../emerge/kinds/core/box.eg" as box
 use "../../../emerge/kinds/convert/box-value.eg" as bv
@@ -30,7 +30,7 @@ fn read_with(lens, end_state, model) {
 
 let a = args()
 if len(a) < 2 {
-  print("usage: lens <lens.task> <end-state-file> [model]")
+  print("usage: lens <lens.lens> <end-state-file> [model]")
   exit(2)
 }
 var model = DEFAULT_MODEL
