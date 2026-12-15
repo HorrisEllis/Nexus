@@ -1,0 +1,24 @@
+// emerge/lang/core/path.eg — file paths, in pure Emerge (his path capability; JS path.dirname/basename/extname/resolve map here). James Brooks,
+// 2026-12-14, the FC2 mapping decision: "path.* -> a small Emerge path module". Not a js shim. "/" is the one separator. The names are the coder's,
+// his to rename (§16.8). path.join stays a template (join([...], "/")); resolve is a best-effort join (true cwd/.. resolution is a follow-up).
+fn dirname(p) {
+  let ps = split(p, "/")
+  if len(ps) <= 1 { return "." }
+  return join(slice(ps, 0, len(ps) - 1), "/")
+}
+
+fn basename(p) {
+  let ps = split(p, "/")
+  return ps[len(ps) - 1]
+}
+
+fn extname(p) {
+  let b = basename(p)
+  let ds = split(b, ".")
+  if len(ds) <= 1 { return "" }
+  return "." + ds[len(ds) - 1]
+}
+
+fn resolve(parts) {
+  return join(parts, "/")   // best-effort: joins the parts; absolute/.. resolution is a follow-up
+}

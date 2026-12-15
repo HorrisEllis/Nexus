@@ -1,0 +1,21 @@
+// emerge/lang/core/logic.eg — JavaScript's ||, &&, ?? and ?: as values, in pure Emerge, by your own truth (truth.eg). James Brooks,
+// 2026-12-14: "I want it mine. Zero js." The second operand is a thunk (fn() = ...), so it is evaluated only when needed — short-circuit kept,
+// exactly as the operators do. No js shim. The names are the coder's; his to rename (§16.8).
+use "<emerge>/truth.eg" as truth
+
+fn either(a, b) {   // a || b : a if a is true (your rule), else b()
+  if truth.t(a) { return a }
+  return b()
+}
+fn both(a, b) {   // a && b : a if a is false, else b()
+  if not truth.t(a) { return a }
+  return b()
+}
+fn nn(a, b) {   // a ?? b : a unless a is null, then b()
+  if a == null { return b() }
+  return a
+}
+fn pick(c, a, b) {   // c ? a : b : a() when c is true (your rule), else b()
+  if truth.t(c) { return a() }
+  return b()
+}

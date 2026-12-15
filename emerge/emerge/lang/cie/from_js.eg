@@ -14,5 +14,11 @@ fn translate(text, src, shim) {
   let e = M.program(p.body, get(p, "tail", []))
   var head = "// re-encoded from " + src + " (JavaScript) into Emerge by emerge/emerge/lang/cie/from_js.eg. Its own comments are kept below.\n"
   if e.uses_js { head = head + "use " + M.q(shim) + " as js\n" }
+  if get(e, "uses_math", false) { head = head + "use \"<emerge>/math.eg\" as math\n" }   // Emerge's own math, not a js shim (2026-12-14, his)
+  if get(e, "uses_path", false) { head = head + "use \"<emerge>/path.eg\" as path\n" }   // Emerge's own path ops, his FC2 mapping, not a js shim (2026-12-14)
+  if get(e, "uses_truth", false) { head = head + "use \"<emerge>/truth.eg\" as truth\n" }   // Emerge's own truth test, his rule, not a js shim (2026-12-14)
+  if get(e, "uses_logic", false) { head = head + "use \"<emerge>/logic.eg\" as logic\n" }   // Emerge ||/&&/??/?: as values, his, not a js shim (2026-12-14)
+  if get(e, "uses_globals", false) { head = head + "use \"<emerge>/globals.eg\" as globals\n" }   // Emerge's shared globals, his, not a js shim (2026-12-14)
+  if get(e, "uses_types", false) { head = head + "use \"<emerge>/types.eg\" as types\n" }   // Emerge typeof as a value, his, not a js shim (2026-12-14)
   return { ok: len(e.refused) == 0, text: head + "\n" + e.text, refused: e.refused, why: null }
 }

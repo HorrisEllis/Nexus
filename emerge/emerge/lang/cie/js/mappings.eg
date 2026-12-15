@@ -1,0 +1,49 @@
+// lang/cie/js/mappings.eg — the JS -> Emerge method mappings as DATA, not code. James Brooks, 2026-12-13: "what about a field to make it
+// flexible, and adaptive so its not so brittle" · "the 3bs and copilot and inference using clearglass lite, the pipeline, the iteration".
+// This is that field: the converter reads its mappings from here, so a new mapping is a row added to the data (by him, or by a local model
+// through the pipeline), never a change to the compiler. Each key is "Namespace.method"; the template uses $0, $1, ... for the arguments in
+// order and $args for all of them joined by ", ". The emitter (emit.eg _method) looks a call up here first; what is not here falls through to
+// the handlers that need more than a template (fs with options, the array callbacks, the gaps left for his decision).
+// WARP 2 makes each mapping reversible; sigma and delta (the learning loop) decide which proposed mappings stay. Nothing here is hardcoded in
+// the compiler: it is the field.
+fn ns() = {
+  "Math.floor": "floor($0)",
+  "Math.sqrt": "sqrt($0)",
+  "Math.abs": "abs($0)",
+  "Math.round": "round($0)",
+  "Math.ceil": "ceil($0)",
+  "Math.max": "max($args)",
+  "Math.min": "min($args)",
+  "Math.trunc": "floor($0)",
+  "path.join": "join([$args], \"/\")",
+  "Math.sin": "math.sin($0)",
+  "Math.cos": "math.cos($0)",
+  "Math.tan": "math.tan($0)",
+  "Math.exp": "math.exp($0)",
+  "Math.log": "math.ln($0)",
+  "Math.log2": "math.log2($0)",
+  "Math.log10": "math.log10($0)",
+  "Math.pow": "math.pow($0, $1)",
+  "Math.tanh": "math.tanh($0)",
+  "Math.atan": "math.atan($0)",
+  "Math.atan2": "math.atan2($0, $1)",
+  "Math.asin": "math.asin($0)",
+  "Math.hypot": "math.hypot([$args])",
+  "Math.sign": "math.sign($0)",
+  "Math.imul": "math.imul($0, $1)",
+  "Math.random": "random()",
+  "Number.isFinite": "js.finite($0)",
+  "Number.isInteger": "js.is_int($0)",
+  "Date.now": "now_ms()",
+  "performance.now": "now_ms()",
+  "path.dirname": "path.dirname($0)",
+  "path.basename": "path.basename($0)",
+  "path.extname": "path.extname($0)",
+  "path.resolve": "path.resolve([$args])",
+  "fs.readFileSync": "read_file($0)",
+  "fs.writeFileSync": "write_file($0, $1)",
+  "fs.existsSync": "path_exists($0)",
+  "fs.mkdirSync": "make_dir($0)",
+  "fs.readdirSync": "list_dir($0)",
+  "fs.renameSync": "move_path($0, $1)"
+}

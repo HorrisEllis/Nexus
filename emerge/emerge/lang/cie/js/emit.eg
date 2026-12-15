@@ -5,14 +5,58 @@
 //   with a // REFUSED line where each was, so nothing is guessed and nothing is silently dropped.
 // Where Emerge is stricter than JavaScript (true/false only for and, or, not; no a ? b : c) the text calls js.eg, which says what the
 // JavaScript meant. The JavaScript's comments are kept above the statements they stood before (his: "don't lose the meaning").
+// The method mappings are a field, read from mappings.eg as data (2026-12-13, his: "a field to make it flexible, and adaptive so its not so
+// brittle"): a new mapping is a row there, added by him or a local model through the pipeline, never a change to this compiler.
+use "./mappings.eg" as MAP
 
 var _refused = []
 var _uses = false
+var _uses_math = false   // a converted file that uses Emerge's own math.eg (Math.sin etc.) — real Emerge, no js shim (2026-12-14, his)
+var _uses_path = false   // a converted file that uses Emerge path.eg (path.dirname etc.), his, no js (2026-12-14)
+var _types = {}   // const <x> = <literal> -> x's Emerge type, so x.includes/x.concat/x+y go native not shim (2026-12-14, his FC3 refactor)
+var _uses_truth = false   // a converted file that uses Emerge's own truth test (truth.t) for its conditions — his rule, no js (2026-12-14)
+var _uses_logic = false   // a converted file that uses Emerge logic.eg (|| && ?? ?: as values), his, no js (2026-12-14)
+var _uses_globals = false   // a converted file that reaches undeclared globals through Emerge globals.eg, his, no js (2026-12-14)
+var _uses_types = false   // a converted file that uses Emerge types.eg (typeof as a value), his, no js (2026-12-14)
+var _hoist = []   // 2026-12-14: block-bodied functions met inside ( ), [ ] or { } this statement, written as let _fN = fn … before it
+var _hn = 0
 var _errs = []   // the error classes of this file (parse.eg _class): throw new X(…) raises the map X(…) makes
+var _uses_mods = []   // `use "m.eg" as X` and `let a = X.a` lines gathered from imports/requires, written at the top (2026-12-13, his)
+var _modn = 0
+var _declared = {}   // 2026-12-14: every name the file declares anywhere (a var, a function, a parameter, an import, a catch): what is not
+                     // among them, nor JavaScript's own, is the global object's (window), read as js.host("X")
+// JavaScript's own names and the ones this converter handles itself: never read off the global object
+let JS_OWN = ["Math", "Object", "Array", "JSON", "Number", "String", "Boolean", "console", "require", "exports", "Symbol", "Error",
+  "TypeError", "RangeError", "SyntaxError", "Promise", "Map", "Set", "WeakMap", "WeakSet", "Date", "RegExp", "parseInt", "parseFloat", "isNaN",
+  "isFinite", "undefined", "null", "true", "false", "NaN", "Infinity", "this", "arguments", "window", "globalThis", "process", "Buffer",
+  "__dirname", "__filename", "Reflect", "Proxy", "Intl", "BigInt", "encodeURIComponent", "decodeURIComponent", "encodeURI", "decodeURI",
+  "super", "new", "fs", "path", "crypto", "os", "util", "events", "Function", "ArrayBuffer", "Float32Array", "Float64Array", "Int8Array",
+  "Uint8Array", "Uint8ClampedArray", "Int16Array", "Uint16Array", "Int32Array", "Uint32Array"]
+fn _decls(n, found) {
+  var f = found
+  if type_of(n) == "list" {
+    for x in n { f = _decls(x, f) }
+    return f
+  }
+  if type_of(n) != "map" { return f }
+  if get(n, "k", null) != "member" {
+    for key in ["name", "as", "deflt", "ns", "param"] {
+      if has(n, key) and type_of(n[key]) == "string" { f[n[key]] = true }
+    }
+  }
+  for key in keys(n) { f = _decls(n[key], f) }
+  return f
+}
+fn _is_host(v) = not has(_declared, v) and not (JS_OWN contains v)
+var _top_changed = []   // 2026-12-14: the file's top-level names whose contents it changes somewhere
+var _rest = {}   // 2026-12-14: functions with a ...rest parameter, by name: the place the rest starts (a call packs the arguments from there)
+var _classes = []   // class names (parse.eg _class cls:true): `new X(a)` -> X(a), the factory call (2026-12-13, his)
 
 let RESERVED = ["fn", "let", "var", "if", "else", "while", "for", "in", "return", "true", "false", "null", "and", "or", "not", "use", "as",
   "test", "said", "skip", "break", "field", "box", "expect", "try", "err", "contains", "starts_with", "ends_with", "matches", "kind",
-  "contract", "on", "with", "js"]
+  "contract", "on", "with", "js",
+  // Emerge's words Eravos used as names (2026-12-14: var state, gap, send, emit, wire, spawn, component stopped compiling)
+  "state", "gap", "send", "emit", "wire", "spawn", "component", "door", "record", "promote"]
 let TAKEN = ["len", "str", "repr", "type_of", "json", "int", "num", "has", "get", "keys", "values", "slice", "push", "byte_len", "bytes",
   "range", "join", "raise", "idiv", "floor", "sqrt", "split", "find_text", "upper", "lower", "exit", "map", "filter", "reduce", "find",
   "any", "all", "count", "reverse", "sum", "index_of", "flatten", "zip", "unique", "sort", "sort_by", "clone", "trim", "replace", "round",
@@ -48,6 +92,28 @@ fn q(s) {
   return "\"" + join(out, "") + "\""
 }
 
+// a module string from an import/require -> what to do: a local path becomes `use "<path>.eg"`, a Node builtin is dropped (the core is
+// always there), anything else (npm, electron) is a gap, named not guessed (2026-12-13, his: no js, no node, convert or gap).
+let NODE_BUILTINS = ["fs", "path", "crypto", "os", "util", "events", "stream", "child_process", "http", "https", "url", "assert", "zlib",
+  "buffer", "net", "tls", "dns", "readline", "process", "querystring", "string_decoder", "timers", "perf_hooks", "worker_threads", "cluster"]
+// JS built-in constructors that have no Emerge value yet: `new X` stays a gap (Map/Set are handled above). Everything else is a class factory.
+let NEW_GAP = ["Promise", "Date", "RegExp", "Buffer", "WeakMap", "WeakSet", "Proxy", "ArrayBuffer", "Function", "Int8Array", "Uint8Array",
+  "Uint8ClampedArray", "Int16Array", "Uint16Array", "Int32Array", "Uint32Array", "Float32Array", "Float64Array", "BigInt64Array", "BigUint64Array"]
+fn _mod_target(m) {
+  if len(m) >= 1 and slice(m, 0, 1) == "." { return { kind: "use", path: m + ".eg" } }
+  if NODE_BUILTINS contains m { return { kind: "core" } }
+  if len(m) >= 1 and slice(m, 0, 1) == "/" { return { kind: "use", path: m + ".eg" } }
+  return { kind: "gap" }
+}
+// gather a module binding: `use "<path>.eg" as <alias>`, and for named imports `let <as> = <alias>.<name>`
+fn _use_mod(path, alias) { _uses_mods = push(_uses_mods, "use " + q(path) + " as " + name_(alias)) }
+fn _use_named(path, names) {
+  let alias = "_m" + str(_modn)
+  _modn = _modn + 1
+  _use_mod(path, alias)
+  for nm in names { _uses_mods = push(_uses_mods, "let " + name_(nm.as) + " = " + name_(alias) + "." + name_(nm.name)) }
+}
+
 fn _js(x) {
   _uses = true
   return "js." + x
@@ -71,13 +137,31 @@ fn _params(ps, ind) {
 }
 
 /** e as a true-or-false Emerge expression */
+fn _typ(s) {
+  _uses_types = true
+  return "types." + s
+}
+fn _globals(s) {
+  _uses_globals = true
+  return "globals." + s
+}
+fn _logic(s) {
+  _uses_logic = true
+  return "logic." + s
+}
+fn _truth(s) {
+  _uses_truth = true
+  return "truth.t(" + s + ")"
+}
 fn cond_(e, ind) {
   if e.k == "logic" and e.op == "&&" { return "(" + cond_(e.a, ind) + " and " + cond_(e.b, ind) + ")" }
   if e.k == "logic" and e.op == "||" { return "(" + cond_(e.a, ind) + " or " + cond_(e.b, ind) + ")" }
   if e.k == "unary" and e.op == "!" { return "not " + cond_(e.e, ind) }
   let x = ex(e, ind)
   if x.k == "bool" { return x.s }
-  return _js("t(" + x.s + ")")
+  // Emerge's own truth (his, 2026-12-14: "I want it mine. Zero js"): only null and false are false; 0 and "" are true, unlike JS. truth.t,
+  // single evaluation, never a js shim.
+  return _truth(x.s)
 }
 
 fn _args(args, ind) {
@@ -94,7 +178,11 @@ fn _test_cb(cb, ind) {
     if len(cb.params) > 1 { return _refuse(cb.line, "a callback that takes the index too").s }
     return "fn(" + _params(cb.params, ind) + ") = " + cond_(cb.e, ind)
   }
-  if cb.k == "name" { return "fn(v_) = " + _js("t(" + name_(cb.v) + "(v_))") }
+  // JavaScript's own (filter(Boolean)): the function its name stands for, its answer read as true or false
+  if cb.k == "name" and (cb.v == "Boolean" or cb.v == "Number" or cb.v == "String" or cb.v == "isFinite") { return "fn(v_) = " + _truth("(" + ex(cb, "").s + ")(v_)") }
+  if cb.k == "name" { return "fn(v_) = " + _truth(ex({ k: "name", v: cb.v, line: cb.line }, "").s + "(v_)") }
+  // a block-body callback (v => { … return cond }) -> the fn itself; Emerge filter/any/all/find read its answer as truthy. 2026-12-13, his.
+  if cb.k == "fnx" and len(cb.params) <= 1 { return ex(cb, ind).s }
   return _refuse(cb.line, "a callback with a block body here (filter, some, every, find)").s
 }
 
@@ -110,6 +198,8 @@ fn _cb(cb, ind) {
 // path's and crypto's calls are refused by name until their Emerge home is chosen: before 0.60.869 path.join(a, b) was written join(path, a).
 let FS_CALLS = ["readFileSync", "writeFileSync", "appendFileSync", "existsSync", "readdirSync", "mkdirSync", "unlinkSync", "rmSync", "renameSync",
   "statSync", "lstatSync", "mkdtempSync", "copyFileSync", "readFile", "writeFile", "promises", "createReadStream", "createWriteStream", "watch"]
+let MATH_K = { PI: "3.141592653589793", E: "2.718281828459045", SQRT2: "1.4142135623730951", SQRT1_2: "0.7071067811865476",
+  LN2: "0.6931471805599453", LN10: "2.302585092994046", LOG2E: "1.4426950408889634", LOG10E: "0.4342944819032518" }
 let PATH_CALLS = ["join", "resolve", "dirname", "basename", "relative", "extname", "normalize", "isAbsolute", "parse", "format"]
 let CRYPTO_CALLS = ["createHash", "randomUUID", "randomBytes", "createHmac"]
 
@@ -151,13 +241,35 @@ fn _fs(e, m, a, ind) {
   return _refuse(e.line, "fs." + m + " (Emerge has no primitive for it)")
 }
 
+// fill a mapping template from mappings.eg: $args -> all argument expressions joined, $N -> the Nth (highest first, so $10 is not eaten by $1)
+fn _fill_tpl(tpl, xs) {
+  var out = replace(tpl, "$args", join(xs, ", "))
+  var i = len(xs) - 1
+  while i >= 0 {
+    out = replace(out, "$" + str(i), xs[i])
+    i = i - 1
+  }
+  return out
+}
+
 fn _method(e, ind) {
   let f = e.f
   let m = f.name
   let a = e.args
   if f.o.k == "name" {
     let o = f.o.v
+    // the mapping field first (mappings.eg): "Namespace.method" -> a template. A row here needs no compiler change (2026-12-13, his)
+    let tpl = get(MAP.ns(), o + "." + m, null)
+    if tpl != null {
+      if find_text(tpl, "js.") >= 0 { _uses = true }   // a row that names js.eg brings its use line (2026-12-14)
+      if find_text(tpl, "math.") >= 0 { _uses_math = true }
+      if find_text(tpl, "path.") >= 0 { _uses_path = true }   // a row that names Emerge's own math.eg brings its use line (2026-12-14, his: no js)
+      return { s: _fill_tpl(tpl, _args(a, ind)), k: "any" }
+    }
     if o == "fs" and FS_CALLS contains m { return _fs(e, m, a, ind) }
+    // path.join(a, b, ...) -> join([a, b, ...], "/") (Emerge's native join; his: add the primitive, 2026-12-13). resolve/dirname/basename/
+    // extname differ from a plain join (absolute resolution, segment splitting) and are left as named gaps, not guessed.
+    if o == "path" and m == "join" { return { s: "join([" + join(_args(a, ind), ", ") + "], \"/\")", k: "str" } }
     if o == "path" and PATH_CALLS contains m { return _refuse(e.line, "path." + m + " (text: its Emerge home is not chosen yet)") }
     if o == "crypto" and CRYPTO_CALLS contains m { return _refuse(e.line, "crypto." + m + " (no Emerge mapping chosen yet)") }
     if o == "Math" {
@@ -167,29 +279,54 @@ fn _method(e, ind) {
     if o == "Object" {
       if m == "keys" { return { s: "keys(" + ex(a[0], ind).s + ")", k: "list" } }
       if m == "values" { return { s: "values(" + ex(a[0], ind).s + ")", k: "list" } }
-      if m == "entries" { return { s: _js("entries(" + ex(a[0], ind).s + ")"), k: "list" } }
+      // Object.entries(m) -> map(keys(m), fn(k) = [k, m[k]]) — native Emerge, no shim (2026-12-14, his: do the shims)
+      if m == "entries" { let me_ = ex(a[0], ind).s; return { s: "map(keys(" + me_ + "), fn(k) = [k, get(" + me_ + ", k, null)])", k: "list" } }
       if m == "freeze" { return ex(a[0], ind) }
-      if m == "assign" { return { s: _js("assign(" + join(_args(a, ind), ", ") + ")"), k: "map" } }   // Object.assign(a, b): a new map, a then b (js.assign)
+      if m == "assign" {
+        // Object.assign(a, b, c, …) -> ((a + b) + c): Emerge map+map, right wins, a new map, no mutation = js.assign's own behaviour, now
+        // native (2026-12-14, his FC3: no shims where native is provably equivalent).
+        let xs_a = _args(a, ind)
+        var acc = xs_a[0]
+        var ai = 1
+        while ai < len(xs_a) {
+          acc = "(" + acc + " + " + xs_a[ai] + ")"
+          ai = ai + 1
+        }
+        return { s: acc, k: "map" }
+      }
     }
     if o == "JSON" {
       if m == "stringify" and len(a) == 1 { return { s: "json(" + ex(a[0], ind).s + ")", k: "str" } }
       if m == "parse" { return { s: "parse_json(" + ex(a[0], ind).s + ")", k: "any" } }
     }
+    // Array.from(x) / Array.from(x, (v, i) => …) (2026-12-14, Eravos: 294 times)
+    if o == "Array" and m == "from" and len(a) >= 1 {
+      let fx = _js("from_(" + ex(a[0], ind).s + ")")
+      if len(a) == 1 { return { s: fx, k: "list" } }
+      if a[1].k == "fnx" and len(a[1].params) == 2 { return { s: _js("map_i(" + fx + ", " + ex(a[1], ind).s + ")"), k: "list" } }
+      if a[1].k == "fnx" and len(a[1].params) > 2 { return _refuse(e.line, "an Array.from callback of three") }
+      return { s: "map(" + fx + ", " + ex(a[1], ind).s + ")", k: "list" }
+    }
     if o == "Array" and m == "isArray" { return { s: "(type_of(" + ex(a[0], ind).s + ") == \"list\")", k: "bool" } }
     if o == "console" and (m == "log" or m == "error" or m == "warn") {
       var parts = []
-      for x in a { parts = push(parts, _js("s(" + ex(x, ind).s + ")")) }
+      for x in a { parts = push(parts, "str(" + ex(x, ind).s + ")") }
       var w = "print"
       if m != "log" { w = "eprint" }
       return { s: w + "(" + join(parts, " + \" \" + ") + ")", k: "any" }
     }
   }
-  let r = ex(f.o, ind).s
+  let rx = ex(f.o, ind)
+  let r = rx.s
   let xs = _args(a, ind)
   let arg = fn(i, dflt) {
     if i < len(xs) { return xs[i] }
     return dflt
   }
+  // native Emerge where the receiver's type proves it, else the js-compat shim (2026-12-14, his FC3: no shims where native is equivalent)
+  if m == "concat" and rx.k == "list" { return { s: "(" + r + " + " + arg(0, "[]") + ")", k: "list" } }
+  if m == "includes" and rx.k == "list" { return { s: "has(" + r + ", " + arg(0, "null") + ")", k: "bool" } }
+  if m == "includes" and rx.k == "str" { return { s: "(find_text(" + r + ", " + arg(0, "\"\"") + ") >= 0)", k: "bool" } }
   if m == "slice" { return { s: _js("slice_(" + r + ", " + arg(0, "0") + ", " + arg(1, "null") + ")"), k: "any" } }
   if m == "indexOf" { return { s: _js("index_of(" + r + ", " + arg(0, "null") + ")"), k: "num" } }
   if m == "includes" { return { s: _js("includes(" + r + ", " + arg(0, "null") + ")"), k: "bool" } }
@@ -198,7 +335,7 @@ fn _method(e, ind) {
   if m == "trim" { return { s: "trim(" + r + ")", k: "str" } }
   if m == "toLowerCase" { return { s: "lower(" + r + ")", k: "str" } }
   if m == "toUpperCase" { return { s: "upper(" + r + ")", k: "str" } }
-  if m == "toString" and len(a) == 0 { return { s: _js("s(" + r + ")"), k: "str" } }
+  if m == "toString" and len(a) == 0 { return { s: "str(" + r + ")", k: "str" } }
   if m == "split" {
     if len(a) > 0 and a[0].k == "re" { return _refuse(e.line, "split by a regular expression") }
     return { s: "split(" + r + ", " + arg(0, "null") + ")", k: "list" }
@@ -209,6 +346,23 @@ fn _method(e, ind) {
     if len(a) > 1 and a[1].k == "fnx" { return _refuse(e.line, "a replacement made by a function") }
     return { s: _js("replace_(" + r + ", " + arg(0, "\"\"") + ", " + arg(1, "\"\"") + ")"), k: "str" }
   }
+  // a callback that takes the index too, (v, i) => …: js's _i forms, which hand it both (2026-12-14, Eravos)
+  let two = len(a) > 0 and a[0].k == "fnx" and len(a[0].params) == 2
+  if two and (m == "map" or m == "filter" or m == "some" or m == "every" or m == "find") {
+    var nm = m
+    if m == "some" { nm = "any" }
+    if m == "every" { nm = "all" }
+    var kk = "any"
+    if m == "map" or m == "filter" { kk = "list" }
+    if m == "some" or m == "every" { kk = "bool" }
+    return { s: _js(nm + "_i(" + r + ", " + ex(a[0], ind).s + ")"), k: kk }
+  }
+  if m == "findIndex" and len(a) == 1 {
+    if a[0].k == "fnx" and len(a[0].params) > 2 { return _refuse(e.line, "a findIndex callback that takes the list too") }
+    var tw = "false"
+    if two { tw = "true" }
+    return { s: _js("find_index(" + r + ", " + ex(a[0], ind).s + ", " + tw + ")"), k: "num" }
+  }
   if m == "filter" { return { s: "filter(" + r + ", " + _test_cb(a[0], ind) + ")", k: "list" } }
   if m == "some" { return { s: "any(" + r + ", " + _test_cb(a[0], ind) + ")", k: "bool" } }
   if m == "every" { return { s: "all(" + r + ", " + _test_cb(a[0], ind) + ")", k: "bool" } }
@@ -216,7 +370,10 @@ fn _method(e, ind) {
   if m == "map" { return { s: "map(" + r + ", " + _cb(a[0], ind) + ")", k: "list" } }
   if m == "reduce" {
     if len(a) < 2 { return _refuse(e.line, "reduce with no starting value") }
-    return { s: "reduce(" + r + ", " + _cb(a[0], ind) + ", " + xs[1] + ")", k: "any" }
+    // reduce's callback takes (acc, v): Emerge's reduce hands it both; (acc, v, i) goes through js.reduce_i (2026-12-14: it was refused)
+    if a[0].k == "fnx" and len(a[0].params) == 3 { return { s: _js("reduce_i(" + r + ", " + ex(a[0], ind).s + ", " + xs[1] + ")"), k: "any" } }
+    if a[0].k == "fnx" and len(a[0].params) > 3 { return _refuse(e.line, "a reduce callback that takes the list too") }
+    return { s: "reduce(" + r + ", " + ex(a[0], ind).s + ", " + xs[1] + ")", k: "any" }
   }
   if m == "sort" { return { s: _js("sort_(" + r + ", " + arg(0, "null") + ")"), k: "list" } }
   if m == "concat" { return { s: _js("concat(" + r + ", " + arg(0, "[]") + ")"), k: "list" } }
@@ -228,15 +385,77 @@ fn _method(e, ind) {
   return { s: r + "." + m + "(" + join(xs, ", ") + ")", k: "any" }
 }
 
+/** every function in the tree with a ...rest parameter: its name → the place of the rest */
+fn _rest_at(ps) {
+  if type_of(ps) != "list" { return -1 }
+  var i = 0
+  for p in ps {
+    if type_of(p) == "map" and get(p, "rest", false) { return i }
+    i = i + 1
+  }
+  return -1
+}
+fn _rest_fns(n, found) {
+  var f = found
+  if type_of(n) == "list" {
+    for x in n { f = _rest_fns(x, f) }
+    return f
+  }
+  if type_of(n) != "map" { return f }
+  if get(n, "k", null) == "fn" and _rest_at(get(n, "params", null)) >= 0 { f[n.name] = _rest_at(n.params) }
+  if has(n, "name") and has(n, "init") and type_of(n.init) == "map" and get(n.init, "k", null) == "fnx" and _rest_at(get(n.init, "params", null)) >= 0 {
+    f[n.name] = _rest_at(n.init.params)
+  }
+  for key in keys(n) { f = _rest_fns(n[key], f) }
+  return f
+}
+
 fn _call(e, ind) {
   let f = e.f
   if f.k == "member" { return _method(e, ind) }
+  // a call to a function with ...rest: the arguments from its place packed into one list (a spread among them joins the list)
+  if f.k == "name" and has(_rest, f.v) {
+    let at = _rest[f.v]
+    var before = []
+    var after = []
+    var ri = 0
+    for a in e.args {
+      if ri < at { before = push(before, a) } else { after = push(after, a) }
+      ri = ri + 1
+    }
+    var rxs = _args(before, ind)
+    while len(rxs) < at { rxs = push(rxs, "null") }
+    if len(after) == 1 and after[0].k == "spread" { rxs = push(rxs, ex(after[0].e, ind).s) }
+    else { rxs = push(rxs, ex({ k: "arr", xs: after, line: e.line }, ind).s) }
+    return { s: name_(f.v) + "(" + join(rxs, ", ") + ")", k: "any" }
+  }
   let xs = _args(e.args, ind)
   if f.k == "name" {
-    if f.v == "String" { return { s: _js("s(" + xs[0] + ")"), k: "str" } }
+    if f.v == "String" { return { s: "str(" + xs[0] + ")", k: "str" } }
     if f.v == "Number" or f.v == "parseFloat" { return { s: "num(" + xs[0] + ")", k: "num" } }
-    if f.v == "Boolean" { return { s: _js("t(" + xs[0] + ")"), k: "bool" } }
-    if f.v == "require" { return _refuse(e.line, "require(…) (a module of Node's: it maps to an Emerge module first)") }
+    if f.v == "Boolean" { return { s: _truth(xs[0]), k: "bool" } }
+    if f.v == "isFinite" and len(xs) == 1 { return { s: _js("finite(num(" + xs[0] + "))"), k: "bool" } }
+    if f.v == "parseInt" and len(xs) >= 1 {
+      if len(e.args) > 1 and not (e.args[1].k == "num" and e.args[1].v == "10") { return _refuse(e.line, "parseInt in a base other than 10") }
+      return { s: _js("parse_int(" + xs[0] + ")"), k: "num" }
+    }
+    if f.v == "Array" and len(xs) == 1 { return { s: _js("array_n(" + xs[0] + ")"), k: "list" } }
+    if f.v == "require" {
+      // inline require("./m") -> hoist `use "m.eg" as _rN` and use the alias here. Node builtins / dynamic paths stay gaps. 2026-12-13, his.
+      if len(e.args) == 1 and e.args[0].k == "str" {
+        let tg = _mod_target(e.args[0].v)
+        if tg.kind == "use" {
+          let alias = "_r" + str(_modn)
+          _modn = _modn + 1
+          _use_mod(tg.path, alias)
+          return { s: name_(alias), k: "any" }
+        }
+        return _refuse(e.line, "require(" + q(e.args[0].v) + ") inline (a Node module / no Emerge module)")
+      }
+      return _refuse(e.line, "require(…) with a dynamic path")
+    }
+    // a function declared nowhere in the file (setTimeout, requestAnimationFrame …): the global object's, called as it is there
+    if _is_host(f.v) and not (TAKEN contains f.v) { return { s: "(" + _globals("host(" + q(f.v) + ")") + ")(" + join(xs, ", ") + ")", k: "any" } }
     return { s: name_(f.v) + "(" + join(xs, ", ") + ")", k: "any" }
   }
   return { s: "(" + ex(f, ind).s + ")(" + join(xs, ", ") + ")", k: "any" }
@@ -254,7 +473,7 @@ fn ex(e, ind) {
       if has(p, "text") { if p.text != "" { parts = push(parts, q(p.text)) } }
       else {
         let x = ex(p.code, ind)
-        if x.k == "str" { parts = push(parts, x.s) } else { parts = push(parts, _js("s(" + x.s + ")")) }
+        if x.k == "str" { parts = push(parts, x.s) } else { parts = push(parts, "str(" + x.s + ")") }
       }
     }
     if len(parts) == 0 { return { s: "\"\"", k: "str" } }
@@ -265,17 +484,91 @@ fn ex(e, ind) {
     if e.v == "undefined" or e.v == "null" { return { s: "null", k: "any" } }
     if e.v == "true" or e.v == "false" { return { s: e.v, k: "bool" } }
     if e.v == "NaN" or e.v == "Infinity" or e.v == "this" or e.v == "arguments" { return _refuse(e.line, e.v) }
-    return { s: name_(e.v), k: "any" }
+    // window / globalThis: JavaScript's one global object, where a file hangs what it gives (Eravos: window.MusicParts, window.Kernel …):
+    // js.eg's one shared map (2026-12-14)
+    if e.v == "window" or e.v == "globalThis" { return { s: _globals("all()"), k: "map" } }
+    // a name declared nowhere in the file: the global object's (Eravos: OrganismFactory, MusicParts, document … ) (2026-12-14)
+    if _is_host(e.v) { return { s: _globals("host(" + q(e.v) + ")"), k: "any" } }
+    // JavaScript's own functions passed as values (xs.filter(Boolean), xs.map(Number), …) (2026-12-14, Eravos)
+    if e.v == "Boolean" { return { s: "fn(v_) = " + _truth("v_"), k: "fn" } }
+    if e.v == "Number" or e.v == "parseFloat" { return { s: "fn(v_) = num(v_)", k: "fn" } }
+    if e.v == "String" { return { s: "fn(v_) = " + "str(v_)", k: "fn" } }
+    if e.v == "isFinite" { return { s: "fn(v_) = " + _js("finite(v_)"), k: "fn" } }
+    return { s: name_(e.v), k: get(_types, e.v, "any") }
   }
   if k == "arr" {
-    var xs = []
+    // [a, ...b, c] -> [a] + b + [c] (Emerge list+list concat). 2026-12-13, his: convert spreads, don't gap them.
+    var parts = []
+    var cur = []
     for x in e.xs {
-      if x.k == "spread" { xs = push(xs, _refuse(e.line, "a spread in an array (...)").s) } else { xs = push(xs, ex(x, ind).s) }
+      if x.k == "spread" {
+        if len(cur) > 0 {
+          parts = push(parts, "[" + join(cur, ", ") + "]")
+          cur = []
+        }
+        parts = push(parts, "(" + ex(x.e, ind).s + ")")
+      } else { cur = push(cur, ex(x, ind).s) }
     }
-    return { s: "[" + join(xs, ", ") + "]", k: "list" }
+    if len(cur) > 0 { parts = push(parts, "[" + join(cur, ", ") + "]") }
+    if len(parts) == 0 { return { s: "[]", k: "list" } }
+    if len(parts) == 1 { return { s: parts[0], k: "list" } }
+    return { s: join(parts, " + "), k: "list" }
+  }
+  if k == "seq" {
+    // (a, b): every one worked out in order, the last given back (js.last of a list made left to right)
+    return { s: _js("last([" + join(map(e.xs, fn(x) = ex(x, ind).s), ", ") + "])"), k: "any" }
   }
   if k == "obj" {
     if len(e.props) == 0 { return { s: "\{\}", k: "map" } }
+    // a key written twice: JavaScript keeps the last, Emerge refuses the map; the earlier ones go (2026-12-14, 30 Eravos files)
+    var later = {}
+    var kept = []
+    var pi = len(e.props) - 1
+    while pi >= 0 {
+      let pp = e.props[pi]
+      if has(pp, "key") and not has(pp, "spread") and not has(pp, "ckey") {
+        if not has(later, pp.key) {
+          later[pp.key] = true
+          kept = [pp] + kept
+        }
+      } else { kept = [pp] + kept }
+      pi = pi - 1
+    }
+    if len(kept) != len(e.props) {
+      var e2 = clone(e)
+      e2.props = kept
+      return ex(e2, ind)
+    }
+    var has_spread = false
+    for p in e.props { if has(p, "spread") or has(p, "ckey") { has_spread = true } }
+    if has_spread {
+      // { ...a, b: 1, ...c } -> a + \{ b: 1 \} + c (Emerge map+map, right wins). 2026-12-13, his: convert spreads.
+      var mparts = []
+      var mcur = []
+      for p in e.props {
+        if has(p, "spread") {
+          if len(mcur) > 0 {
+            mparts = push(mparts, "\{ " + join(mcur, ", ") + " \}")
+            mcur = []
+          }
+          mparts = push(mparts, "(" + ex(p.spread, ind).s + ")")
+        } else if has(p, "ckey") {
+          // { [k]: v }: a map of one key worked out now, laid over what came before (2026-12-14)
+          if len(mcur) > 0 {
+            mparts = push(mparts, "\{ " + join(mcur, ", ") + " \}")
+            mcur = []
+          }
+          mparts = push(mparts, _js("kv(" + ex(p.ckey, ind).s + ", " + ex(p.value, ind).s + ")"))
+        } else {
+          var mk = p.key
+          if not _is_ident(mk) { mk = q(mk) }
+          mcur = push(mcur, mk + ": " + ex(p.value, ind).s)
+        }
+      }
+      if len(mcur) > 0 { mparts = push(mparts, "\{ " + join(mcur, ", ") + " \}") }
+      if len(mparts) == 0 { return { s: "\{\}", k: "map" } }
+      return { s: join(mparts, " + "), k: "map" }
+    }
     var ps = []
     var said = false
     for p in e.props {
@@ -304,22 +597,36 @@ fn ex(e, ind) {
   }
   if k == "fnx" {
     if e.e != null { return { s: "fn(" + _params(e.params, ind) + ") = " + ex(e.e, ind).s, k: "fn" } }
-    return { s: "fn(" + _params(e.params, ind) + ") \{\n" + stmts(e.body, ind + "  ") + ind + "\}", k: "fn" }
+    // Emerge reads no statement's end inside ( ), [ ] or { } (newlines there are spaces), so a block-bodied function met inside an expression is
+    // written before its statement as let _fN = fn(…) { … } and named where it was (2026-12-14: Eravos's OrganismFactory.reg("…", function (view) {
+    // … }) stopped compiling at its second line). A function is a value: making it first changes nothing that runs.
+    _hn = _hn + 1
+    let nm = "_f" + str(_hn)
+    _hoist = push(_hoist, ind + "let " + nm + " = " + _fnx_text(e, ind) + "\n")
+    return { s: nm, k: "fn" }
   }
   if k == "omit" { return { s: _js("omit(" + ex(e.o, ind).s + ", [" + join(map(e.keys, fn(x) = q(x)), ", ") + "])"), k: "map" } }   // { a, ...rest } = x: x without a (parse.eg _unpack)
   if k == "call" { return _call(e, ind) }
   if k == "member" {
     if e.name == "length" { return { s: "len(" + ex(e.o, ind).s + ")", k: "num" } }
+    // Math's constants, as V8 has them (2026-12-14)
+    if e.o.k == "name" and e.o.v == "Math" and has(MATH_K, e.name) { return { s: MATH_K[e.name], k: "num" } }
     let o = ex(e.o, ind).s
+    // optional chaining a?.b guards null; get(o, "b", null) returns null when o is null or b is missing (2026-12-13, his)
+    if get(e, "opt", false) { return { s: "get(" + o + ", " + q(e.name) + ", null)", k: "any" } }
     if not _is_ident(e.name) { return { s: "get(" + o + ", " + q(e.name) + ", null)", k: "any" } }
     return { s: o + "." + e.name, k: "any" }
   }
-  if k == "index" { return { s: ex(e.o, ind).s + "[" + ex(e.i, ind).s + "]", k: "any" } }
+  if k == "index" {
+    if get(e, "opt", false) { return { s: "get(" + ex(e.o, ind).s + ", " + ex(e.i, ind).s + ", null)", k: "any" } }
+    return { s: ex(e.o, ind).s + "[" + ex(e.i, ind).s + "]", k: "any" }
+  }
   if k == "unary" {
     if e.op == "!" { return { s: "not " + cond_(e.e, ind), k: "bool" } }
     if e.op == "-" { return { s: "(0 - " + ex(e.e, ind).s + ")", k: "num" } }
     if e.op == "+" { return { s: "num(" + ex(e.e, ind).s + ")", k: "num" } }
-    if e.op == "typeof" { return { s: _js("typeof(" + ex(e.e, ind).s + ")"), k: "str" } }
+    if e.op == "typeof" and e.e.k == "name" and _is_host(e.e.v) { return { s: _typ("host(" + q(e.e.v) + ")"), k: "str" } }
+    if e.op == "typeof" { return { s: _typ("of(" + ex(e.e, ind).s + ")"), k: "str" } }
     return _refuse(e.line, e.op)
   }
   if k == "bin" {
@@ -332,9 +639,12 @@ fn ex(e, ind) {
     if op == "!==" or op == "!=" { return { s: "(" + a.s + " != " + b.s + ")", k: "bool" } }
     if op == "<" or op == ">" or op == "<=" or op == ">=" { return { s: "(" + a.s + " " + op + " " + b.s + ")", k: "bool" } }
     if op == "+" {
+      // native Emerge + where its rules match JS: num+num, string+any (any is rendered, so left-string concat needs no shim), list+list.
+      // js.add only for the genuinely ambiguous (2026-12-14, his FC3: no shims where native is provably equivalent).
       if a.k == "num" and b.k == "num" { return { s: "(" + a.s + " + " + b.s + ")", k: "num" } }
-      if a.k == "str" and b.k == "str" { return { s: "(" + a.s + " + " + b.s + ")", k: "str" } }
-      return { s: _js("add(" + a.s + ", " + b.s + ")"), k: "any" }
+      if a.k == "str" { return { s: "(" + a.s + " + " + b.s + ")", k: "str" } }
+      if a.k == "list" and b.k == "list" { return { s: "(" + a.s + " + " + b.s + ")", k: "list" } }
+      return { s: "(" + a.s + " + " + b.s + ")", k: "any" }   // his Emerge + (string+any, num+num, list+list), not JS's coercing +; no shim (2026-12-14)
     }
     return { s: "(" + a.s + " " + op + " " + b.s + ")", k: "num" }
   }
@@ -349,12 +659,27 @@ fn ex(e, ind) {
     var f = "nn"
     if e.op == "||" { f = "either" }
     if e.op == "&&" { f = "both" }
-    return { s: _js(f + "(" + a.s + ", fn() = " + b.s + ")"), k: "any" }
+    return { s: _logic(f + "(" + a.s + ", fn() = " + b.s + ")"), k: "any" }
   }
-  if k == "cond" { return { s: _js("pick(" + cond_(e.test, ind) + ", fn() = " + ex(e.a, ind).s + ", fn() = " + ex(e.b, ind).s + ")"), k: "any" } }
+  if k == "cond" { return { s: _logic("pick(" + cond_(e.test, ind) + ", fn() = " + ex(e.a, ind).s + ", fn() = " + ex(e.b, ind).s + ")"), k: "any" } }
   if k == "assign" { return _refuse(e.line, "an assignment inside an expression") }
   if k == "update" { return _refuse(e.line, e.op + " inside an expression") }
-  if k == "new" { return _refuse(e.line, "new " + ex(e.f, ind).s + "(…)") }
+  if k == "new" {
+    // JS built-ins -> Emerge values (2026-12-13, his: no js). Map -> a map; Set -> a list (unique). Promise is a gap (no async to strip into).
+    if e.f.k == "name" and e.f.v == "Map" and len(e.args) == 0 { return { s: "\{\}", k: "map" } }
+    if e.f.k == "name" and e.f.v == "Set" and len(e.args) == 0 { return { s: "[]", k: "list" } }
+    if e.f.k == "name" and e.f.v == "Set" and len(e.args) == 1 { return { s: "unique(" + ex(e.args[0], ind).s + ")", k: "list" } }
+    if e.f.k == "name" and e.f.v == "Date" and len(e.args) == 0 { return { s: "now_ms()", k: "num" } }   // new Date() -> the time now (his FC2 mapping, 2026-12-14)
+    // every converted class (here or imported) is a factory fn, so new X(a) -> X(a). Only JS built-ins with no Emerge value stay gaps
+    // (Promise needs async; Date/RegExp/Buffer/... have no Emerge home yet). 2026-12-13, his: convert, gap only what truly can't.
+    if e.f.k == "name" and (NEW_GAP contains e.f.v) { return _refuse(e.line, "new " + e.f.v + "(…)") }
+    if e.f.k == "name" and e.f.v == "Array" and len(e.args) == 1 { return { s: _js("array_n(" + ex(e.args[0], ind).s + ")"), k: "list" } }
+    if e.f.k == "name" and e.f.v == "Array" and len(e.args) == 0 { return { s: "[]", k: "list" } }
+    // new X(…) of a class the file never declares (the browser's AudioWorkletNode, Blob …): the global object's X, called with the arguments
+    if e.f.k == "name" and _is_host(e.f.v) { return { s: "(" + _globals("host(" + q(e.f.v) + ")") + ")(" + join(_args(e.args, ind), ", ") + ")", k: "any" } }
+    if e.f.k == "name" { return { s: name_(e.f.v) + "(" + join(_args(e.args, ind), ", ") + ")", k: "any" } }
+    return _refuse(e.line, "new " + ex(e.f, ind).s + "(…)")
+  }
   return _refuse(get(e, "line", 0), "a " + k)
 }
 
@@ -374,16 +699,32 @@ fn _set(target, e, ind, decl) {
   }
   var lead = ""
   if decl != "" { lead = decl + " " }
-  return ind + lead + target + " = " + ex(e, ind).s + "\n"
+  return ind + lead + target + " = " + exd(e, ind).s + "\n"
 }
 
 fn _lhs(t, ind) {
   if t.k == "name" { return name_(t.v) }
+  // window.X.y = v: what holds y is worked out first into a var (the same map; Emerge changes contents through a var), then changed there
+  if (t.k == "member" or t.k == "index") and _root(t) != null and (_root(t) == "window" or _root(t) == "globalThis") {
+    _hn = _hn + 1
+    let w = "_w" + str(_hn)
+    _hoist = push(_hoist, ind + "var " + w + " = " + ex(t.o, ind).s + "\n")
+    if t.k == "member" { return w + "." + t.name }
+    return w + "[" + ex(t.i, ind).s + "]"
+  }
+  // o.kind = v where kind is an Emerge word, or o?.b = v: the key set by its name (2026-12-14, Eravos: s.kind = …)
+  if t.k == "member" and (not _is_ident(t.name) or get(t, "opt", false)) { return ex(t.o, ind).s + "[" + q(t.name) + "]" }
   if t.k == "member" or t.k == "index" { return ex(t, ind).s }
   return _refuse(t.line, "an assignment to this").s
 }
 
 fn _expr_stmt(s, ind) {
+  // a, b as a statement: each its own statement, in order (2026-12-14)
+  if s.e.k == "seq" {
+    var seq_out = ""
+    for x in s.e.xs { seq_out = seq_out + _expr_stmt({ e: x, line: s.line, notes: [] }, ind) }
+    return seq_out
+  }
   let e = s.e
   if e.k == "str" { return "" }
   if e.k == "assign" {
@@ -411,6 +752,27 @@ fn _expr_stmt(s, ind) {
       return ind + "let EXPORTS = " + ex(v, ind).s + "\n"
     }
     if t.k == "member" and t.o.k == "name" and t.o.v == "exports" { return _top_bind(t.name, e.e, ind) }
+    // a.length = n: the list cut to n, held where it was (as .pop() as a statement is; 2026-12-14, Eravos: log.length = 0)
+    if t.k == "member" and t.name == "length" and e.op == "=" {
+      let ll = _lhs(t.o, ind)
+      return ind + ll + " = slice(" + ll + ", 0, " + ex(e.e, ind).s + ")\n"
+    }
+    // [a, b] = [b, a % b]: the right side held once, then each name given its place (2026-12-14, Eravos: gcd)
+    if t.k == "arr" and e.op == "=" {
+      _hn = _hn + 1
+      let tv = "_t" + str(_hn)
+      var arr_out = ind + "let " + tv + " = " + ex(e.e, ind).s + "\n"
+      var ai = 0
+      for x in t.xs {
+        if x != null and x.k != "hole" { arr_out = arr_out + ind + _lhs(x, ind) + " = " + tv + "[" + str(ai) + "]\n" }
+        ai = ai + 1
+      }
+      return arr_out
+    }
+    // window.X = v: X hung on the one global map (2026-12-14)
+    if t.k == "member" and t.o.k == "name" and (t.o.v == "window" or t.o.v == "globalThis") and e.op == "=" {
+      return ind + _globals("set(" + q(t.name) + ", " + exd(e.e, ind).s + ")") + "\n"
+    }
     let lhs = _lhs(t, ind)
     if e.op == "=" { return _set(lhs, e.e, ind, "") }
     let v = ex(e.e, ind)
@@ -427,12 +789,23 @@ fn _expr_stmt(s, ind) {
     return ind + lhs + " = " + lhs + " - 1\n"
   }
   if e.k == "call" and e.f.k == "member" {
+    // (m[k] = m[k] || []).push(x): the assignment first, then the call on what was assigned (2026-12-14, Eravos: grouping, 22 files)
+    if e.f.o.k == "assign" {
+      let first = _expr_stmt({ e: e.f.o, line: s.line, notes: [] }, ind)
+      let then = { k: "call", f: { k: "member", o: e.f.o.target, name: e.f.name, line: e.f.line }, args: e.args, line: e.line }
+      return first + _expr_stmt({ e: then, line: s.line, notes: [] }, ind)
+    }
     let m = e.f.name
     if m == "push" {
       let r = _lhs(e.f.o, ind)
       var out = ""
       for a in e.args { out = out + ind + r + " = push(" + r + ", " + ex(a, ind).s + ")\n" }
       return out
+    }
+    // Object.assign(t, …) as a statement: t takes the merged map (2026-12-14, Eravos: Object.assign(state, saved))
+    if m == "assign" and e.f.o.k == "name" and e.f.o.v == "Object" and len(e.args) >= 2 and (e.args[0].k == "name" or e.args[0].k == "member" or e.args[0].k == "index") {
+      let r = _lhs(e.args[0], ind)
+      return ind + r + " = " + ex(e, ind).s + "\n"
     }
     if m == "sort" and not (e.f.o.k == "call") {
       let r = _lhs(e.f.o, ind)
@@ -443,6 +816,16 @@ fn _expr_stmt(s, ind) {
     if m == "forEach" {
       let r = ex(e.f.o, ind).s
       let cb = e.args[0]
+      // forEach((v, i) => …): each place counted, v and i given first (2026-12-14, Eravos)
+      if cb.k == "fnx" and len(cb.params) == 2 {
+        _hn = _hn + 1
+        let lv = "_l" + str(_hn)
+        let iv = "_i" + str(_hn)
+        var fe = ind + "let " + lv + " = " + r + "\n" + ind + "for " + iv + " in range(len(" + lv + ")) \{\n"
+        fe = fe + ind + "  let " + name_(cb.params[0].name) + " = " + lv + "[" + iv + "]\n" + ind + "  let " + name_(cb.params[1].name) + " = " + iv + "\n"
+        if cb.body != null { fe = fe + stmts(cb.body, ind + "  ") } else { fe = fe + ind + "  " + ex(cb.e, ind + "  ").s + "\n" }
+        return fe + ind + "\}\n"
+      }
       if cb.k == "fnx" and len(cb.params) == 1 and cb.body != null {
         return ind + "for " + name_(cb.params[0].name) + " in " + r + " \{\n" + stmts(cb.body, ind + "  ") + ind + "\}\n"
       }
@@ -457,8 +840,11 @@ fn _expr_stmt(s, ind) {
 fn _top_bind(name, v, ind) {
   if v.k == "fnx" and ind == "" {
     if v.e != null { return "fn " + name_(name) + "(" + _params(v.params, ind) + ") = " + ex(v.e, ind).s + "\n" }
-    return "fn " + name_(name) + "(" + _params(v.params, ind) + ") \{\n" + stmts(v.body, "  ") + "\}\n"
+    let th = _fn_head(v.params, v.body)
+    return "fn " + name_(name) + "(" + _params(th.params, ind) + ") \{\n" + _fn_pre(th, "  ") + stmts(v.body, "  ") + "\}\n"
   }
+  // a top-level const whose contents the file changes (const g = {}; … g[k] = …): a var, as Emerge changes contents only through one
+  if _top_changed contains name { return _set(name_(name), v, ind, "var") }
   return _set(name_(name), v, ind, "let")
 }
 
@@ -483,17 +869,59 @@ fn _has_continue(body) {
   return false
 }
 
+/** a statement, with the functions it hoisted written before it */
 fn stmt(s, ind) {
+  let saved = _hoist
+  _hoist = []
+  let text = _stmt1(s, ind)
+  let pre = join(_hoist, "")
+  _hoist = saved
+  return pre + text
+}
+
+fn _stmt1(s, ind) {
   let k = s.k
   var out = _notes(s, ind)
   if k == "empty" { return out }
+  // a region the parser could not read: marked in place as a gap, not a hard-fail (2026-12-14, his error recovery -> the debugger)
+  if k == "gap" { return out + ind + _refuse(get(s, "line", 0), "could not parse this (" + get(s, "why", "parse error") + ")").s + "\n" }
   if k == "block" { return out + stmts(s.body, ind) }
+  if k == "import" {
+    let tg = _mod_target(s.from)
+    if tg.kind == "core" { return out + ind + "// import " + q(s.from) + ": the core is always there\n" }
+    if tg.kind == "gap" { return out + ind + _refuse(get(s, "line", 0), "import from " + q(s.from) + " (no Emerge module for it)").s + "\n" }
+    if s.deflt != null { _use_mod(tg.path, s.deflt) }
+    if s.ns != null { _use_mod(tg.path, s.ns) }
+    if len(s.names) > 0 { _use_named(tg.path, s.names) }
+    return out
+  }
+  if k == "export_default" {
+    if ind == "" { return out + _top_bind("_default", s.e, ind) }
+    return out + _set("_default", s.e, ind, "var")
+  }
   if k == "var" {
     for d in s.decls {
+      // remember a const's type from its literal (array/object/string/number), so later x.includes / x.concat / x + y go native, not shim
+      if s.decl == "const" and d.init != null and type_of(get(d, "name", null)) == "string" {
+        if d.init.k == "arr" { _types[d.name] = "list" }
+        if d.init.k == "obj" { _types[d.name] = "map" }
+        if d.init.k == "str" or d.init.k == "tpl" { _types[d.name] = "str" }
+        if d.init.k == "num" { _types[d.name] = "num" }
+      }
       if d.init != null and d.init.k == "call" and d.init.f.k == "name" and d.init.f.v == "require" and len(d.init.args) == 1 and d.init.args[0].k == "str" and d.init.args[0].v == "fs" and d.name == "fs" {
         out = out + ind + "// require('fs'): the core's own primitives (read_file, write_file, list_dir …)\n"
+      } else if d.init != null and d.init.k == "call" and d.init.f.k == "name" and d.init.f.v == "require" and len(d.init.args) == 1 and d.init.args[0].k == "str" {
+        // const x = require("./m") -> use "./m.eg" as x; const { a, b } = require("./m") -> use + let a = _m.a (2026-12-13, his)
+        let tg = _mod_target(d.init.args[0].v)
+        if tg.kind == "core" { out = out + ind + "// require(" + q(d.init.args[0].v) + "): the core is always there\n" }
+        else if tg.kind == "gap" { out = out + ind + _refuse(s.line, "require(" + q(d.init.args[0].v) + ") for " + str(d.name) + " (no Emerge module for it)").s + "\n" }
+        else {
+          // const x = require("./m") -> use as x; const { a } = require("./m") binds x to a tmp here, and the a = tmp.a decls that follow
+          // reference it, so using the module as the tmp alias makes tmp.a resolve to the module member (2026-12-13, his)
+          _use_mod(tg.path, d.name)
+        }
       } else if d.init != null and d.init.k == "call" and d.init.f.k == "name" and d.init.f.v == "require" {
-        out = out + ind + _refuse(s.line, "require(" + ex(get(d.init.args, 0, null), ind).s + ") for " + d.name).s + "\n"
+        out = out + ind + _refuse(s.line, "require(" + ex(get(d.init.args, 0, null), ind).s + ") for " + str(d.name) + " (a dynamic module path)").s + "\n"
       } else if ind == "" and s.decl == "const" { out = out + _top_bind(d.name, d.init, ind) }
       else if d.init == null { out = out + ind + "var " + name_(d.name) + " = null\n" }
       else { out = out + _set(name_(d.name), d.init, ind, "var") }
@@ -501,26 +929,34 @@ fn stmt(s, ind) {
     return out
   }
   if k == "fn" {
-    if ind == "" { return out + "fn " + name_(s.name) + "(" + _params(s.params, ind) + ") \{\n" + stmts(s.body, "  ") + "\}\n" }
-    return out + ind + "let " + name_(s.name) + " = fn(" + _params(s.params, ind) + ") \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n"
+    let h = _fn_head(s.params, s.body)
+    if ind == "" { return out + "fn " + name_(s.name) + "(" + _params(h.params, ind) + ") \{\n" + _fn_pre(h, "  ") + stmts(s.body, "  ") + "\}\n" }
+    return out + ind + "let " + name_(s.name) + " = fn(" + _params(h.params, ind) + ") \{\n" + _fn_pre(h, ind + "  ") + stmts(s.body, ind + "  ") + ind + "\}\n"
   }
   if k == "return" {
     if s.e == null { return out + ind + "return null\n" }
     if s.e.k == "cond" {
       return out + ind + "if " + cond_(s.e.test, ind) + " \{\n" + ind + "  return " + ex(s.e.a, ind + "  ").s + "\n" + ind + "\}\n" + ind + "return " + ex(s.e.b, ind).s + "\n"
     }
-    return out + ind + "return " + ex(s.e, ind).s + "\n"
+    return out + ind + "return " + exd(s.e, ind).s + "\n"
   }
   if k == "if" {
     out = out + ind + "if " + cond_(s.test, ind) + " \{\n" + stmts(s.then, ind + "  ") + ind + "\}"
     if s.els != null {
       if len(s.els) == 1 and s.els[0].k == "if" and len(get(s.els[0], "notes", [])) == 0 {
         let rest = stmt(s.els[0], ind)
-        return out + " else " + slice(rest, len(ind), len(rest))
+        // an else if whose test hoisted a function (written before it) stays an else { if … } with the function inside it
+        if slice(rest, 0, len(ind) + 3) == ind + "if " { return out + " else " + slice(rest, len(ind), len(rest)) }
       }
       out = out + " else \{\n" + stmts(s.els, ind + "  ") + ind + "\}"
     }
     return out + "\n"
+  }
+  // a loop whose body changes its item (a.fftSize = …, a = …): the item taken into a var first, the same map (2026-12-14, Eravos)
+  if (k == "forof" or k == "forin") and len(_changes(s.body, [s.name], [])) > 0 {
+    var src = ex(s.e, ind).s
+    if k == "forin" { src = "keys(" + src + ")" }
+    return out + ind + "for " + name_(s.name + "_in") + " in " + src + " \{\n" + ind + "  var " + name_(s.name) + " = " + name_(s.name + "_in") + "\n" + stmts(s.body, ind + "  ") + ind + "\}\n"
   }
   if k == "forof" { return out + ind + "for " + name_(s.name) + " in " + ex(s.e, ind).s + " \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n" }
   if k == "forin" { return out + ind + "for " + name_(s.name) + " in keys(" + ex(s.e, ind).s + ") \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n" }
@@ -535,14 +971,16 @@ fn stmt(s, ind) {
     if s.update != null { upd = _expr_stmt({ e: s.update, line: s.line }, ind + "  ") }
     return out + ind + "while " + c + " \{\n" + stmts(s.body, ind + "  ") + upd + ind + "\}\n"
   }
+  // a continue in a do … while would pass its test by (skip goes back to while true): refused by name
+  if k == "while" and get(s, "do_", false) and _has_continue(s.body) { return out + ind + _refuse(s.line, "continue inside do … while").s + "\n" }
   if k == "while" { return out + ind + "while " + cond_(s.test, ind) + " \{\n" + stmts(s.body, ind + "  ") + ind + "\}\n" }
   if k == "break" { return out + ind + "break\n" }
   if k == "continue" { return out + ind + "skip\n" }
   if k == "throw" {
     let e = s.e
     if e.k == "new" and e.f.k == "name" and (_errs contains e.f.v) { return out + ind + _js("throw_(" + name_(e.f.v) + "(" + join(_args(e.args, ind), ", ") + "))") + "\n" }
-    if e.k == "new" and len(e.args) > 0 { return out + ind + "raise(" + _js("s(" + ex(e.args[0], ind).s + ")") + ")\n" }
-    return out + ind + "raise(" + _js("s(" + ex(e, ind).s + ")") + ")\n"
+    if e.k == "new" and len(e.args) > 0 { return out + ind + "raise(" + "str(" + ex(e.args[0], ind).s + ")" + ")\n" }
+    return out + ind + "raise(" + "str(" + ex(e, ind).s + ")" + ")\n"
   }
   if k == "try" {
     if s.fin != null { return out + ind + _refuse(s.line, "try … finally").s + "\n" }
@@ -551,6 +989,7 @@ fn stmt(s, ind) {
     if s.handler != null { out = out + stmts(s.handler, ind + "  ") }
     return out + ind + "\}\n"
   }
+  if k == "switch" { return out + _switch(s, ind) }
   if k == "expr" { return out + _expr_stmt(s, ind) }
   return out + ind + _refuse(s.line, "a " + k + " statement").s + "\n"
 }
@@ -564,9 +1003,176 @@ fn stmts(body, ind) {
 fn program(body, tail) {
   _refused = []
   _uses = false
+  _uses_math = false
+  _uses_path = false
+  _types = {}
+  _uses_truth = false
+  _uses_logic = false
+  _uses_globals = false
+  _uses_types = false
   _errs = []
+  _uses_mods = []
+  _modn = 0
+  _classes = []
   for s in body { if s.k == "fn" and get(s, "err", false) { _errs = push(_errs, s.name) } }
+  for s in body { if s.k == "fn" and get(s, "cls", false) { _classes = push(_classes, s.name) } }
+  _rest = _rest_fns(body, {})
+  _declared = _decls(body, {})
+  var tops = []
+  for st in body { if st.k == "var" { for d in st.decls { if type_of(get(d, "name", null)) == "string" { tops = push(tops, d.name) } } } }
+  _top_changed = _changes(body, tops, [])
   var text = stmts(body, "")
+  // the module `use` lines (from imports/requires) go at the top, before the body (2026-12-13, his: convert js/node modules to Emerge use)
+  var head = ""
+  for u in _uses_mods { head = head + u + "\n" }
+  if head != "" { head = head + "\n" }
   for n in tail { text = text + "// " + n.text + "\n" }
-  return { text: text, refused: _refused, uses_js: _uses }
+  return { text: head + text, refused: _refused, uses_js: _uses, uses_math: _uses_math, uses_path: _uses_path, uses_truth: _uses_truth, uses_logic: _uses_logic, uses_globals: _uses_globals, uses_types: _uses_types, uses_mods: _uses_mods }
+}
+
+// ── switch (2026-12-14): its cases as one if … else if chain on the value worked out once; the default last. A case's closing break goes
+// (the chain ends there anyway); a break anywhere else in it, or a case that runs on into the next, is refused by name: Emerge has no
+// statement that means it, and a break kept would leave the loop around the switch instead.
+var _swn = 0
+
+fn _ends(body) {
+  if len(body) == 0 { return false }
+  let k = body[len(body) - 1].k
+  return k == "break" or k == "return" or k == "throw" or k == "continue"
+}
+
+/** a break that would leave this switch, other than the last statement (one inside a loop of its own is that loop's) */
+fn _inner_break(body) {
+  var i = 0
+  for st in body {
+    let last = i == len(body) - 1
+    if st.k == "break" and not last { return true }
+    if st.k == "if" and (_inner_break_all(st.then) or (st.els != null and _inner_break_all(st.els))) { return true }
+    if st.k == "block" and _inner_break_all(st.body) { return true }
+    if st.k == "try" and (_inner_break_all(st.body) or (st.handler != null and _inner_break_all(st.handler))) { return true }
+    i = i + 1
+  }
+  return false
+}
+fn _inner_break_all(body) {
+  for st in body {
+    if st.k == "break" { return true }
+    if st.k == "if" and (_inner_break_all(st.then) or (st.els != null and _inner_break_all(st.els))) { return true }
+    if st.k == "block" and _inner_break_all(st.body) { return true }
+    if st.k == "try" and (_inner_break_all(st.body) or (st.handler != null and _inner_break_all(st.handler))) { return true }
+  }
+  return false
+}
+
+fn _switch(s, ind) {
+  _swn = _swn + 1
+  let v = "_sw" + str(_swn)
+  var out = ind + "let " + v + " = " + ex(s.d, ind).s + "\n"
+  var dflt = null
+  var arms = []
+  var i = 0
+  for c in s.cases {
+    let last = i == len(s.cases) - 1
+    if not last and not _ends(c.body) { return out + ind + _refuse(c.line, "a switch case that runs on into the next").s + "\n" }
+    if _inner_break(c.body) { return out + ind + _refuse(c.line, "a break inside a switch case before its end").s + "\n" }
+    var body = c.body
+    if len(body) > 0 and body[len(body) - 1].k == "break" { body = slice(body, 0, len(body) - 1) }
+    if c.dflt {
+      if len(c.tests) > 0 { return out + ind + _refuse(c.line, "a switch default sharing a body with a case").s + "\n" }
+      dflt = body
+    } else {
+      arms = push(arms, { tests: map(c.tests, fn(t) = v + " == " + ex(t, ind).s), body: body })
+    }
+    i = i + 1
+  }
+  if len(arms) == 0 {
+    if dflt != null { return out + stmts(dflt, ind) }
+    return out
+  }
+  var first = true
+  for a in arms {
+    if first { out = out + ind + "if " } else { out = out + " else if " }
+    out = out + join(a.tests, " or ") + " \{\n" + stmts(a.body, ind + "  ") + ind + "\}"
+    first = false
+  }
+  if dflt != null and len(dflt) > 0 { out = out + " else \{\n" + stmts(dflt, ind + "  ") + ind + "\}" }
+  return out + "\n"
+}
+
+// ── a parameter whose contents the function changes (2026-12-14, Eravos: function f(a) { a.x = 1 }): Emerge changes contents only through a
+// var, so the parameter comes in as <name>_in and the body works on var <name> = <name>_in, the same map or list (nothing copied)
+fn _root(t) {
+  var x = t
+  while x != null and (x.k == "member" or x.k == "index") { x = x.o }
+  if x != null and x.k == "name" { return x.v }
+  return null
+}
+
+fn _changes(n, names, found) {
+  var f = found
+  if type_of(n) == "list" {
+    for x in n { f = _changes(x, names, f) }
+    return f
+  }
+  if type_of(n) != "map" { return f }
+  let k = get(n, "k", null)
+  if (k == "assign" or k == "update") and has(n, "target") {
+    let r = _root(n.target)
+    if r != null and (names contains r) and not (f contains r) { f = push(f, r) }
+    if n.target.k == "arr" {
+      for x in n.target.xs {
+        let rx = _root(x)
+        if rx != null and (names contains rx) and not (f contains rx) { f = push(f, rx) }
+      }
+    }
+  }
+  // a statement that changes a list or map in place (push, sort, Object.assign(t, …)) changes its root too
+  if k == "call" and get(n, "f", null) != null and n.f.k == "member" {
+    var tgt = null
+    let im = n.f.name
+    if im == "push" or im == "sort" or im == "pop" or im == "shift" or im == "unshift" or im == "splice" { tgt = n.f.o }
+    if im == "assign" and n.f.o.k == "name" and n.f.o.v == "Object" and len(n.args) >= 2 { tgt = n.args[0] }
+    if tgt != null {
+      let rt = _root(tgt)
+      if rt != null and (names contains rt) and not (f contains rt) { f = push(f, rt) }
+    }
+  }
+  for key in keys(n) { f = _changes(n[key], names, f) }
+  return f
+}
+
+fn _fn_head(ps, body) {
+  if ps == null or body == null { return { params: ps, moved: [] } }
+  var names = []
+  for p in ps { names = push(names, p.name) }
+  let moved = _changes(body, names, [])
+  if len(moved) == 0 { return { params: ps, moved: [] } }
+  var out = []
+  for p in ps {
+    if moved contains p.name {
+      var q2 = clone(p)
+      q2.name = p.name + "_in"
+      out = push(out, q2)
+    } else { out = push(out, p) }
+  }
+  return { params: out, moved: moved }
+}
+
+fn _fn_pre(h, ind) {
+  var out = ""
+  for n in h.moved { out = out + ind + "var " + name_(n) + " = " + name_(n + "_in") + "\n" }
+  return out
+}
+
+/** a block-bodied function's text, at ind */
+fn _fnx_text(e, ind) {
+  let h = _fn_head(e.params, e.body)
+  return "fn(" + _params(h.params, ind) + ") \{\n" + _fn_pre(h, ind + "  ") + stmts(e.body, ind + "  ") + ind + "\}"
+}
+
+/** e where it is a statement's whole value (var x = …, x = …, return …): a block-bodied function written there, not hoisted (it may call itself
+    by the name it is given) */
+fn exd(e, ind) {
+  if e != null and e.k == "fnx" and e.e == null { return { s: _fnx_text(e, ind), k: "fn" } }
+  return ex(e, ind)
 }

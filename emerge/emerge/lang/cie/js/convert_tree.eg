@@ -1,0 +1,62 @@
+// lang/cie/js/convert_tree.eg — convert a whole tree of JavaScript into Emerge in one run (James Brooks, 2026-12-13: "imagine i just feed all
+// it all the js i can find"). For each .js under <indir> it writes the converted Emerge to <outdir> mirroring the path, and prints one line per
+// file (relative path, gap count) then a summary. This is the harness the pipeline and his local models drive: feed JS, see the gaps, add a
+// mapping row (mappings.eg), run again. node_modules, data, .git, build and _archive are skipped.
+//   convert_tree <indir> <outdir>
+use "../from_js.eg" as JS
+
+let SKIP = ["node_modules", "data", ".git", "build", "_archive", "dist"]
+
+var files = 0
+var clean = 0
+var gaps = 0
+var unparsed = 0
+
+fn ends(s, suf) {
+  let n = len(s)
+  let m = len(suf)
+  if n < m { return false }
+  return slice(s, n - m, n) == suf
+}
+
+fn walk(dir, out, rel) {
+  if not path_exists(out) { make_dir(out) }
+  for name in list_dir(dir) {
+    if not (SKIP contains name) {
+      let p = dir + "/" + name
+      let r = rel + "/" + name
+      if is_dir(p) {
+        walk(p, out + "/" + name, r)
+      } else if ends(name, ".js") {
+        files = files + 1
+        let src = read_file(p)
+        let t = JS.translate(src, r, "js/js.eg")
+        let n = len(get(t, "refused", []))
+        // a file that did not parse has no text and no refusals: it is counted unparsed with its why, never clean (2026-12-14: Eravos's
+        // board.js was counted clean and written empty)
+        if get(t, "why", null) != null {
+          unparsed = unparsed + 1
+          print(r + "\tUNPARSED\t" + str(t.why))
+        } else {
+          gaps = gaps + n
+          if n == 0 { clean = clean + 1 }
+          let dest = out + "/" + slice(name, 0, len(name) - 3) + ".eg"
+          write_file(dest, t.text)
+          print(r + "\t" + str(n))
+        }
+      }
+    }
+  }
+}
+
+fn main() {
+  let a = args()
+  if len(a) < 2 {
+    eprint("convert_tree <indir> <outdir>")
+    exit(2)
+  }
+  walk(a[0], a[1], "")
+  print("")
+  print("files " + str(files) + "  clean " + str(clean) + "  unparsed " + str(unparsed) + "  total gaps " + str(gaps))
+}
+main()

@@ -1,0 +1,118 @@
+// emerge/lang/cie/to_spec.eg — FC3: a program mapped back to a spec. The reverse of the spec compiler, the backward leg of bidirectional causal
+// chaining (from_js is the forward leg). It reads a file's AST (the converter's own parser) and names its components, their takes and gives, what
+// it uses, and the gaps the converter could not read. James Brooks, 2026-12-14: "Fc3 ... build it". Run: to_spec <file.js> [name]
+use "./js/parse.eg" as P
+
+// the parameter names a function takes
+fn _takes(params) {
+  var out = []
+  for p in params { out = push(out, get(p, "name", "_")) }
+  return out
+}
+
+// does this body give a value back (a return with an expression), anywhere inside it
+fn _gives(body) {
+  if body == null { return false }
+  for s in body {
+    if get(s, "k", "") == "return" and get(s, "e", null) != null { return true }
+    if has(s, "body") and _gives(get(s, "body", null)) { return true }
+    if has(s, "then") and _gives(get(s, "then", null)) { return true }
+    if get(s, "els", null) != null and _gives(get(s, "els", null)) { return true }
+  }
+  return false
+}
+
+// every function name this node calls, anywhere inside it (the relations — the interstitial field between components)
+fn _calls(node, acc0) {
+  var acc = acc0
+  let t = type_of(node)
+  if t == "list" {
+    for x in node { acc = _calls(x, acc) }
+    return acc
+  }
+  if t != "map" { return acc }
+  if get(node, "k", "") == "call" {
+    let f = get(node, "f", null)
+    if f != null and get(f, "k", "") == "name" { acc = push(acc, f.v) }
+  }
+  for key in keys(node) { acc = _calls(get(node, key, null), acc) }
+  return acc
+}
+
+// keep only the calls that land on another component in this same program (the internal relations)
+fn _among(calls, names) {
+  var out = []
+  for c in unique(calls) {
+    if (names contains c) and not (out contains c) { out = push(out, c) }
+  }
+  return out
+}
+
+// the spec of a program: its components (name, takes, gives, calls), its plain fields, what it uses, and the gaps named
+fn to_spec(name, text) {
+  let r = P.program(text)
+  var comps = []
+  var fields = []
+  var uses = []
+  var gaps = []
+  if not r.ok { gaps = push(gaps, "the file would not parse at all: " + str(r.why)) }
+  for s in r.body {
+    let k = get(s, "k", "")
+    if k == "fn" {
+      var g = "nothing"
+      if _gives(get(s, "body", null)) { g = "value" }
+      comps = push(comps, { name: s.name, takes: _takes(s.params), gives: g, calls: _calls(get(s, "body", null), []) })
+    } else if k == "var" {
+      for d in get(s, "decls", []) {
+        let init = get(d, "init", null)
+        if init != null and get(init, "k", "") == "fnx" {
+          var g = "nothing"
+          if get(init, "e", null) != null or _gives(get(init, "body", null)) { g = "value" }
+          comps = push(comps, { name: get(d, "name", "_"), takes: _takes(get(init, "params", [])), gives: g, calls: _calls(init, []) })
+        } else {
+          var fk = "any"
+          if init != null { fk = get(init, "k", "any") }
+          fields = push(fields, { name: get(d, "name", "_"), kind: fk })
+        }
+      }
+    } else if k == "import" {
+      uses = push(uses, get(s, "from", "?"))
+    } else if k == "gap" {
+      gaps = push(gaps, get(s, "why", "a gap"))
+    }
+  }
+  // second pass: keep only the relations that land on another component here (the interstitial graph)
+  var names = []
+  for c in comps { names = push(names, c.name) }
+  var comps2 = []
+  for c in comps { comps2 = push(comps2, { name: c.name, takes: c.takes, gives: c.gives, calls: _among(c.calls, names) }) }
+  return { name: name, components: comps2, fields: fields, uses: uses, gaps: gaps }
+}
+
+// the spec as text, in the kind's own box shape (a field <name> : spec, each component a box)
+fn spec_text(sp) {
+  var out = "field " + sp.name + " : spec \{\n"
+  out = out + "  uses = " + json(sp.uses) + "\n"
+  for c in sp.components {
+    out = out + "  box " + c.name + " : component \{ takes = " + json(c.takes) + "  gives = \"" + c.gives + "\"  calls = " + json(c.calls) + " \}\n"
+  }
+  for f in sp.fields {
+    out = out + "  field " + f.name + " : " + f.kind + "\n"
+  }
+  for g in sp.gaps {
+    out = out + "  // GAP: " + g + "\n"
+  }
+  out = out + "\}\n"
+  return out
+}
+
+let a = args()
+if len(a) < 1 {
+  print("usage: to_spec <file.js> [name]")
+  exit(2)
+}
+var nm = "program"
+if len(a) >= 2 { nm = a[1] }
+let sp = to_spec(nm, read_file(a[0]))
+print(spec_text(sp))
+exit(0)

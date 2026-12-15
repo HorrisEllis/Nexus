@@ -1,0 +1,10 @@
+// emerge/lang/core/globals.eg — the one shared place a converted JavaScript file reaches a name it never declared (what JS calls the global
+// object: window / globalThis). James Brooks, 2026-12-14: "I want it mine. Zero js." A single shared map, in pure Emerge, not a js shim. A file
+// hangs what it gives here (set) and reads another's by name (host); all() is the whole object (window / globalThis). The names are the coder's.
+var _g = {}
+fn all() = _g
+fn set(k, v) {
+  _g[k] = v
+  return v
+}
+fn host(k) = get(_g, k, null)

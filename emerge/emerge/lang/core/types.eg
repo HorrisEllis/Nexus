@@ -1,0 +1,20 @@
+// emerge/lang/core/types.eg — JavaScript's `typeof` as a value, in pure Emerge, for converted code that compares against its words. James Brooks,
+// 2026-12-14: "I want it mine. Zero js." Built on Emerge's own type_of; of() gives back the word the converted code tests for ("number", "object",
+// "function", ...). The words are still JavaScript's vocabulary: to make the tests fully yours, the converter would rewrite `types.of(x) == "number"`
+// to Emerge's own `type_of(x) == "num"` - a follow-up. Not a js shim. The names are the coder's; his to rename (§16.8).
+use "<emerge>/globals.eg" as globals
+
+fn of(x) {
+  let k = type_of(x)
+  if x == null { return "object" }
+  if k == "num" { return "number" }
+  if k == "bool" { return "boolean" }
+  if k == "list" or k == "map" { return "object" }
+  if k == "fn" { return "function" }
+  return k
+}
+
+fn host(k) {   // typeof X for a name the file never declares: "undefined" until something hangs X on the shared globals
+  if not has(globals.all(), k) { return "undefined" }
+  return of(globals.host(k))
+}

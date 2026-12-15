@@ -37,10 +37,26 @@ fn _hexv(c) {
   return i
 }
 
-/** the end of a ${ … } inside a template, from just after ${: the index of its closing } (strings and nested templates skipped) */
+/** the index of the next newline at or after i (or n): a lexer error resyncs there so the rest of the file still lexes (2026-12-14, his debugger) */
+fn _to_nl(cs, i, n) {
+  var j = i
+  while j < n and cs[j] != "\n" { j = j + 1 }
+  return j
+}
+
+/** a `/` here begins a regex, not a division: true unless the last significant char was a value (name char, ), ], or a digit) */
+fn _re_here(last) {
+  if last == "" { return true }
+  if _is_part(last) { return false }
+  if last == ")" or last == "]" { return false }
+  return true
+}
+
+/** the end of a ${ … } inside a template, from just after ${: the index of its closing } (strings, templates and regex literals skipped) */
 fn _code_end(cs, i0) {
   var i = i0
   var depth = 0
+  var last = ""   // the last non-space char, to tell a regex `/` from a division `/` (2026-12-14: his crash-prompt.js, /"/g inside ${})
   while i < len(cs) {
     let c = cs[i]
     if c == "'" or c == "\"" {
@@ -49,6 +65,7 @@ fn _code_end(cs, i0) {
         if cs[i] == "\\" { i = i + 1 }
         i = i + 1
       }
+      last = "\""
     } else if c == "`" {
       i = i + 1
       while i < len(cs) and cs[i] != "`" {
@@ -56,10 +73,28 @@ fn _code_end(cs, i0) {
         else if cs[i] == "$" and i + 1 < len(cs) and cs[i + 1] == "\{" { i = _code_end(cs, i + 2) }
         i = i + 1
       }
-    } else if c == "\{" { depth = depth + 1 }
+      last = "`"
+    } else if c == "/" and i + 1 < len(cs) and _re_here(last) {
+      var j = i + 1
+      var in_class = false
+      while j < len(cs) and (cs[j] != "/" or in_class) and cs[j] != "\n" {
+        if cs[j] == "\\" { j = j + 1 }
+        else if cs[j] == "[" { in_class = true }
+        else if cs[j] == "]" { in_class = false }
+        j = j + 1
+      }
+      i = j
+      last = "/"
+    } else if c == "\{" {
+      depth = depth + 1
+      last = c
+    }
     else if c == "\}" {
       if depth == 0 { return i }
       depth = depth - 1
+      last = c
+    } else {
+      if not _is_space(c) { last = c }
     }
     i = i + 1
   }
@@ -152,35 +187,47 @@ fn tokens(text) {
             j = j + 1
           }
         }
-        if j >= n { return { ok: false, toks: toks, why: "line " + str(line) + ": a string never closes" } }
-        tok = { t: "str", v: join(out, "") }
-        i = j + 1
+        if j >= n {
+          tok = { t: "gaptok", v: "a string never closes", line: start_line }
+          i = n
+        } else {
+          tok = { t: "str", v: join(out, "") }
+          i = j + 1
+        }
       } else if c == "`" {
         var j = i + 1
         var parts = []
         var cur = []
-        while j < n and cs[j] != "`" {
+        var tpl_ok = true
+        while tpl_ok and j < n and cs[j] != "`" {
           if cs[j] == "\\" and j + 1 < n {
             cur = push(cur, _esc(cs[j + 1]))
             j = j + 2
           } else if cs[j] == "$" and j + 1 < n and cs[j + 1] == "\{" {
             let e = _code_end(cs, j + 2)
-            if e < 0 { return { ok: false, toks: toks, why: "line " + str(line) + ": a template's $\{ never closes" } }
-            parts = push(parts, { text: join(cur, "") })
-            cur = []
-            parts = push(parts, { code: join(slice(cs, j + 2, e), "") })
-            for k in slice(cs, j, e) { if k == "\n" { line = line + 1 } }
-            j = e + 1
+            if e < 0 {
+              tpl_ok = false
+            } else {
+              parts = push(parts, { text: join(cur, "") })
+              cur = []
+              parts = push(parts, { code: join(slice(cs, j + 2, e), "") })
+              for k in slice(cs, j, e) { if k == "\n" { line = line + 1 } }
+              j = e + 1
+            }
           } else {
             if cs[j] == "\n" { line = line + 1 }
             cur = push(cur, cs[j])
             j = j + 1
           }
         }
-        if j >= n { return { ok: false, toks: toks, why: "line " + str(start_line) + ": a template never closes" } }
-        parts = push(parts, { text: join(cur, "") })
-        tok = { t: "tpl", v: parts }
-        i = j + 1
+        if not tpl_ok or j >= n {
+          tok = { t: "gaptok", v: "a template string never closes", line: start_line }
+          i = n
+        } else {
+          parts = push(parts, { text: join(cur, "") })
+          tok = { t: "tpl", v: parts }
+          i = j + 1
+        }
       } else if c == "/" and _regex_ok(prev) {
         var j = i + 1
         var in_class = false
@@ -190,20 +237,28 @@ fn tokens(text) {
           else if cs[j] == "]" { in_class = false }
           j = j + 1
         }
-        if j >= n or cs[j] != "/" { return { ok: false, toks: toks, why: "line " + str(line) + ": a regular expression never closes" } }
-        let body = join(slice(cs, i + 1, j), "")
-        var k = j + 1
-        while k < n and _is_part(cs[k]) { k = k + 1 }
-        tok = { t: "re", v: { body: body, flags: join(slice(cs, j + 1, k), "") } }
-        i = k
+        if j >= n or cs[j] != "/" {
+          tok = { t: "gaptok", v: "a regular expression never closes", line: start_line }
+          i = _to_nl(cs, i, n)
+        } else {
+          let body = join(slice(cs, i + 1, j), "")
+          var k = j + 1
+          while k < n and _is_part(cs[k]) { k = k + 1 }
+          tok = { t: "re", v: { body: body, flags: join(slice(cs, j + 1, k), "") } }
+          i = k
+        }
       } else {
         var hit = null
         for p in PUNCT {
           if hit == null and i + len(p) <= n and join(slice(cs, i, i + len(p)), "") == p { hit = p }
         }
-        if hit == null { return { ok: false, toks: toks, why: "line " + str(line) + ": a character JavaScript does not have here: " + repr(c) } }
-        tok = { t: "punct", v: hit }
-        i = i + len(hit)
+        if hit == null {
+          tok = { t: "gaptok", v: "a character JavaScript does not have here: " + repr(c), line: start_line }
+          i = _to_nl(cs, i, n)
+        } else {
+          tok = { t: "punct", v: hit }
+          i = i + len(hit)
+        }
       }
       tok.line = start_line
       tok.before = before

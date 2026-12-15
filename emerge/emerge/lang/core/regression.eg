@@ -1,0 +1,32 @@
+// emerge/lang/core/regression.eg — the regression gate (sigma/delta) over the WARP field. James Brooks, 2026-12-14: "it needs a regression gate
+// using the sigmas and delltas." A proposed result for a target is refused when it is WORSE than what the ledger already proved for that target:
+// sigma = how far it deviates (gaps added over the best proven), delta = what it reopens. The non-regression half of the self-building loop (FC4);
+// it rides warp.eg (the proven history is the WARP ledger; an accepted result becomes a new WARP entry). Names the coder's, his to rename (§16.8).
+
+// the fewest gaps proven for `target` in the history (-1 when there is none). A record: { target, gaps, solved? }.
+fn best(records, target) {
+  var b = -1
+  for r in records {
+    if get(r, "target", "") == target {
+      let g = get(r, "gaps", 0)
+      if b < 0 or g < b { b = g }
+    }
+  }
+  return b
+}
+
+// may this proposed result be accepted, or is it a regression against what is already proven?
+//   records: the proven history (from the WARP ledger) — list of { target, gaps }
+//   proposed: { target, gaps }
+//   -> { ok, sigma, delta, why }   ok=false when it has more gaps than the best already proven for the same target
+fn gate(records, proposed) {
+  let t = get(proposed, "target", "")
+  let g = get(proposed, "gaps", 0)
+  let b = best(records, t)
+  if b < 0 { return { ok: true, sigma: 0, delta: 0, why: "first result for " + t + "; nothing to regress" } }
+  let sigma = g - b
+  if sigma > 0 {
+    return { ok: false, sigma: sigma, delta: sigma, why: "regression on " + t + ": " + str(g) + " gaps vs " + str(b) + " proven (sigma " + str(sigma) + ")" }
+  }
+  return { ok: true, sigma: sigma, delta: 0, why: "no worse than proven for " + t + " (" + str(g) + " <= " + str(b) + ")" }
+}

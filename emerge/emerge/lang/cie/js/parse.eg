@@ -26,6 +26,42 @@ fn _eat(v) {
 }
 fn _semi() { if _at(";") { _next() } }
 
+// error recovery (2026-12-14, his: "we can have it compile around the errors ... then we classify it as a gap. thats a debugger"):
+// a statement that would not parse becomes a gap node, and the parser resyncs to the next statement boundary and goes on. Nothing hard-fails;
+// every unparseable region is pinned in place as a gap, like any other. `start` is _p before the failed stmt() was tried.
+fn _recover(start) {
+  var why = _why
+  _why = null
+  _p = start   // rewind to the statement's start, then skip the whole statement as one unit
+  var depth = 0
+  var go = true
+  while go and _peek().t != "eof" {
+    let t = _t[_p]
+    if t.t == "gaptok" { why = "line " + str(t.line) + ": " + t.v }   // a lexer gap-token: carry its reason (2026-12-14)
+    if t.t == "punct" and (t.v == "(" or t.v == "[" or t.v == "\{") {
+      depth = depth + 1
+      _next()
+    } else if t.t == "punct" and (t.v == ")" or t.v == "]") {
+      if depth > 0 { depth = depth - 1 }
+      _next()
+    } else if t.t == "punct" and t.v == "\}" {
+      if depth == 0 { go = false }   // an enclosing block's close: stop, leave it for block()
+      else {
+        depth = depth - 1
+        _next()
+        if depth == 0 { go = false }   // just closed this statement's own block (class/fn/if body, no ;): stop after it
+      }
+    } else if t.t == "punct" and t.v == ";" and depth == 0 {
+      _next()
+      go = false
+    } else {
+      _next()
+    }
+  }
+  if _p <= start and _peek().t != "eof" { _next() }   // guarantee progress
+  return { k: "gap", why: why, line: _t[start].line }
+}
+
 let BIN = { "??": 1, "||": 2, "&&": 3, "|": 4, "^": 5, "&": 6, "==": 7, "!=": 7, "===": 7, "!==": 7, "<": 8, ">": 8, "<=": 8, ">=": 8,
   "instanceof": 8, "in": 8, "<<": 9, ">>": 9, ">>>": 9, "+": 10, "-": 10, "*": 11, "/": 11, "%": 11, "**": 12 }
 let ASSIGN = ["=", "+=", "-=", "*=", "/=", "%=", "**=", "<<=", ">>=", ">>>=", "&=", "|=", "^=", "&&=", "||=", "??="]
@@ -38,7 +74,15 @@ fn _bp(tok) {
 // ── expressions ──
 fn expr() {
   var e = assign()
-  while _at(",") and _why == null and false { _next() }
+  // a, b: JavaScript's comma (2026-12-14: Eravos's field/board.js return say(…), null); the list worked out in order, the last its value
+  if _at(",") and _why == null {
+    var xs = [e]
+    while _at(",") and _why == null {
+      _next()
+      xs = push(xs, assign())
+    }
+    return { k: "seq", xs: xs, line: get(e, "line", 0) }
+  }
   return e
 }
 
@@ -70,10 +114,16 @@ fn _params() {
   }
   _eat("(")
   while not _at(")") and _why == null {
-    if _at("...") { return _fail("rest parameters (...) are not re-encoded yet") }
+    // ...rest: the arguments from here on as one list; a call that names the function packs them (emit.eg _rest_at; 2026-12-14, Eravos)
+    if _at("...") {
+      _next()
+      let rn = _next()
+      if rn.t != "name" { return _fail("a rest parameter's name, found " + repr(rn.v)) }
+      ps = push(ps, { name: rn.v, dflt: null, rest: true })
+      if not _at(")") { return _fail("a rest parameter that is not last") }
+    } else if _at("\{") or _at("[") {
     // 2026-12-10 — his: "Use the compiler to convert into eg" (Versionium: engine.js, snapshot.js … stopped here). A flat pattern as a
     // parameter, function f({ a, b = 1 } = {}) or ([a, b]), is one temporary parameter, unpacked at the top of the body as _decl does.
-    if _at("\{") or _at("[") {
       let pl = _peek().line
       let pat = _pattern()
       if _why != null { return null }
@@ -171,7 +221,8 @@ fn unary() {
     _next()
     return { k: "unary", op: t.v, e: unary(), line: t.line }
   }
-  if t.t == "name" and t.v == "await" { return _fail("await is not re-encoded yet (Emerge has no async)") }
+  // await is stripped: Emerge is synchronous, so `await x` is just `x` (2026-12-13, his: "no shim. and if it isn't needed strip").
+  if t.t == "name" and t.v == "await" { _next(); return unary() }
   var e = postfix()
   if _at("++") or _at("--") {
     let o = _next()
@@ -205,7 +256,21 @@ fn postfix() {
       if n.t != "name" { return _fail("a property name after ., found " + repr(n.v)) }
       e = { k: "member", o: e, name: n.v, line: n.line }
     } else if t.t == "punct" and t.v == "?." {
-      return _fail("optional chaining (?.) is not re-encoded yet")
+      // optional chaining a?.b / a?.[i] / a?.(args): guards null. Emitted as get(a, k, null) (2026-12-13, his: convert, don't shim).
+      _next()
+      let nt = _peek()
+      if nt.t == "punct" and nt.v == "(" {
+        e = { k: "call", f: e, args: _args(), line: nt.line, opt: true }
+      } else if nt.t == "punct" and nt.v == "[" {
+        _next()
+        let i = expr()
+        _eat("]")
+        e = { k: "index", o: e, i: i, line: nt.line, opt: true }
+      } else {
+        let n = _next()
+        if n.t != "name" { return _fail("a property name after ?., found " + repr(n.v)) }
+        e = { k: "member", o: e, name: n.v, line: n.line, opt: true }
+      }
     } else if t.t == "punct" and t.v == "[" {
       _next()
       let i = expr()
@@ -262,6 +327,16 @@ fn primary() {
   }
   if t.t == "punct" and t.v == "(" {
     let e = expr()
+    // (a, b): JavaScript's comma works out a then b and gives b (2026-12-14, Eravos's field/motion.js: (done(), Promise.resolve()))
+    if _at(",") {
+      var xs = [e]
+      while _at(",") and _why == null {
+        _next()
+        xs = push(xs, assign())
+      }
+      _eat(")")
+      return { k: "seq", xs: xs, line: t.line }
+    }
     _eat(")")
     return e
   }
@@ -288,7 +363,20 @@ fn primary() {
       } else {
         let kt = _next()
         var key = kt.v
-        if kt.t == "punct" and kt.v == "[" { return _fail("computed keys ([k]: v) are not re-encoded yet") }
+        // { [k]: v }: a key worked out when the map is made (2026-12-14, Eravos's field/board.js: { [sk.key]: sk.default })
+        if kt.t == "punct" and kt.v == "[" {
+          let ck = assign()
+          _eat("]")
+          if _at(":") {
+            _next()
+            props = push(props, { ckey: ck, value: assign(), notes: notes })
+          } else if _at("(") {
+            let cps = _params()
+            props = push(props, { ckey: ck, value: { k: "fnx", params: cps, body: _unpacked(cps, block(), kt.line), e: null, line: kt.line }, notes: notes })
+          } else { return _fail("a computed key's value") }
+          if _at(",") { _next() }
+          skip
+        }
         if kt.t == "num" { key = kt.v }
         if _at(":") {
           _next()
@@ -328,7 +416,11 @@ fn postfix_no_call() {
 fn block() {
   _eat("\{")
   var body = []
-  while not _at("\}") and _peek().t != "eof" and _why == null { body = push(body, stmt()) }
+  while not _at("\}") and _peek().t != "eof" {
+    let start = _p
+    let s = stmt()
+    if _why != null or s == null { body = push(body, _recover(start)) } else { body = push(body, s) }
+  }
   _eat("\}")
   return body
 }
@@ -531,6 +623,17 @@ fn stmt() {
       let e = expr()
       _eat(")")
       s = { k: "forof", name: n.v, e: e, body: body_of() }
+    } else if _peek().t == "name" and _p + 1 < len(_t) and (_t[_p + 1].v == "of" or _t[_p + 1].v == "in") {
+      // for (x of xs) with x declared before: each item a temporary, given to x first in the body, so x holds the last one after a
+      // break as in JS (2026-12-14, Eravos: bass-drop-builder's for (sec of order))
+      let n = _next()
+      let ofin = _next().v
+      let e = expr()
+      _eat(")")
+      let tmp = "_f" + str(n.line) + "_" + n.v
+      var body = [{ k: "expr", e: { k: "assign", op: "=", target: { k: "name", v: n.v, line: n.line }, e: { k: "name", v: tmp, line: n.line }, line: n.line } }]
+      for st in body_of() { body = push(body, st) }
+      if ofin == "of" { s = { k: "forof", name: tmp, e: e, body: body } } else { s = { k: "forin", name: tmp, e: e, body: body } }
     } else if (_at("const") or _at("let") or _at("var")) and _p + 2 < len(_t) and _t[_p + 2].v == "in" {
       _next()
       let n = _next()
@@ -586,7 +689,83 @@ fn stmt() {
       fin = block()
     }
     s = { k: "try", body: b, param: param, handler: h, fin: fin }
-  } else if t.t == "name" and (t.v == "class" or t.v == "switch" or t.v == "do" or t.v == "async" or t.v == "import" or t.v == "export") {
+  } else if t.t == "name" and t.v == "import" {
+    // ES modules -> Emerge `use` (2026-12-13, his: convert, no js/node). import "m"; | import X from "m"; | import * as X from "m";
+    // import { a, b as c } from "m"; | import X, { a } from "m";
+    _next()
+    if _peek().t == "str" {
+      let m = _next().v
+      _semi()
+      s = { k: "import", from: m, deflt: null, ns: null, names: [] }
+    } else {
+      var deflt = null
+      var ns = null
+      var names = []
+      if _peek().t == "name" and _peek().v != "from" {
+        deflt = _next().v
+        if _at(",") { _next() }
+      }
+      if _at("*") {
+        _next()
+        _eat("as")
+        ns = _next().v
+      } else if _at("\{") {
+        _next()
+        while not _at("\}") and _why == null {
+          let nm = _next().v
+          var as_ = nm
+          if _at("as") {
+            _next()
+            as_ = _next().v
+          }
+          names = push(names, { name: nm, as: as_ })
+          if _at(",") { _next() }
+        }
+        _eat("\}")
+      }
+      _eat("from")
+      if _peek().t != "str" { return _fail("a module string after from in an import") }
+      let m = _next().v
+      _semi()
+      s = { k: "import", from: m, deflt: deflt, ns: ns, names: names }
+    }
+  } else if t.t == "name" and t.v == "export" {
+    // export is a no-op in Emerge (every top-level definition is reachable through the module); export default is kept as a binding
+    _next()
+    if _at("default") {
+      _next()
+      let e = assign()
+      _semi()
+      s = { k: "export_default", e: e }
+    } else if _at("\{") {
+      while not _at("\}") and _why == null { _next() }
+      _eat("\}")
+      if _at("from") {
+        _next()
+        _next()
+      }
+      _semi()
+      s = { k: "block", body: [] }
+    } else {
+      return stmt()
+    }
+  } else if t.t == "name" and t.v == "switch" {
+    _next()
+    s = _switch(line)
+  } else if t.t == "name" and t.v == "do" {
+    // do { … } while (c): a loop that runs once before its test, as while true { …; if not c { break } } (2026-12-14, Eravos: 4 files)
+    _next()
+    let db = body_of()
+    if not _at("while") { return _fail("do without its while") }
+    _next()
+    _eat("(")
+    let dc = expr()
+    _eat(")")
+    _semi()
+    var dbody = db
+    dbody = push(dbody, { k: "if", test: { k: "unary", op: "!", e: dc, line: line }, then: [{ k: "break" }], els: null })
+    s = { k: "while", test: { k: "name", v: "true", line: line }, body: dbody, do_: true, line: line }
+  } else if t.t == "name" and t.v == "class" {
     return _fail(t.v + " is not re-encoded yet")
   } else {
     let e = expr()
@@ -599,14 +778,53 @@ fn stmt() {
   return s
 }
 
-fn program(text) {
+/** drop the `async` keyword where it is a function modifier (async function / async (..) => / async x =>): Emerge is synchronous, so
+    async is stripped (2026-12-13, his: "no shim. and if it isn't needed strip. i want everything stripped that doesn't remove capability").
+    `async` as a property (obj.async) or key (async:) or any other use is kept, so it never eats an identifier. */
+fn _strip_async(toks) {
+  var out = []
+  var i = 0
+  while i < len(toks) {
+    let t = toks[i]
+    var drop = false
+    if t.t == "name" and t.v == "async" {
+      var prev = null
+      if len(out) > 0 { prev = out[len(out) - 1] }
+      var nxt = null
+      if i + 1 < len(toks) { nxt = toks[i + 1] }
+      var after = null
+      if i + 2 < len(toks) { after = toks[i + 2] }
+      let prev_dot = prev != null and prev.t == "punct" and prev.v == "."
+      if nxt != null and not prev_dot {
+        if nxt.v == "function" { drop = true }
+        if nxt.t == "punct" and nxt.v == "(" { drop = true }
+        if nxt.t == "name" and after != null and after.t == "punct" and after.v == "=>" { drop = true }
+      }
+    }
+    if not drop { out = push(out, t) }
+    i = i + 1
+  }
+  return out
+}
+
+fn program(text0) {
+  // a first line #!… (which program runs the file) says nothing Emerge needs: dropped, its line kept so lines count the same (2026-12-14)
+  var text = text0
+  if slice(text, 0, 2) == "#!" {
+    let nl = find_text(text, "\n")
+    if nl < 0 { text = "" } else { text = slice(text, nl, len(text)) }
+  }
   let r = L.tokens(text)
   if not r.ok { return { ok: false, body: [], why: r.why } }
-  _t = r.toks
+  _t = _strip_async(r.toks)
   _p = 0
   _why = null
   var body = []
-  while _peek().t != "eof" and _why == null { body = push(body, stmt()) }
+  while _peek().t != "eof" {
+    let start = _p
+    let s = stmt()
+    if _why != null or s == null { body = push(body, _recover(start)) } else { body = push(body, s) }
+  }
   if _why != null { return { ok: false, body: body, why: _why } }
   return { ok: true, body: body, why: null, tail: _peek().before }
 }
@@ -626,36 +844,145 @@ fn _this_to_self(n) {
 
 fn _self_name(line) = { k: "name", v: "self", line: line }
 
+// does a tree use super.<member> (as opposed to a plain super(...) call)? such a subclass is gapped, not guessed (2026-12-13, his)
+fn _has_super_member(n) {
+  if type_of(n) == "list" {
+    for x in n { if _has_super_member(x) { return true } }
+    return false
+  }
+  if type_of(n) != "map" { return false }
+  if get(n, "k", null) == "member" and get(n, "o", null) != null and type_of(n.o) == "map" and get(n.o, "k", null) == "name" and n.o.v == "super" { return true }
+  for key in keys(n) { if _has_super_member(n[key]) { return true } }
+  return false
+}
+
 fn _class(line) {
   let n = _next()
   if n.t != "name" { return _fail("a class name, found " + repr(n.v)) }
-  if not _at("extends") { return _fail("a class that is not an error (extends Error) is not re-encoded yet") }
-  _next()
-  let base = _next()
-  if base.v != "Error" { return _fail("a class extending " + base.v + " is not re-encoded yet (only Error)") }
-  _eat("\{")
-  var ps = [{ name: "message", dflt: null }]
-  var body = [{ k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: "message", line: line }, e: { k: "name", v: "message", line: line }, line: line } }]
-  while not _at("\}") and _why == null {
-    let m = _next()
-    if m.v != "constructor" { return _fail("a class's " + m.v + " (only an error's constructor is re-encoded yet)") }
-    ps = _params()
-    if _why != null { return null }
-    body = []
-    for st in _unpacked(ps, block(), line) {
-      var s2 = _this_to_self(st)
-      if s2.k == "expr" and s2.e.k == "call" and s2.e.f.k == "name" and s2.e.f.v == "super" {
-        s2 = { k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: "message", line: line }, e: get(s2.e.args, 0, { k: "str", v: "", line: line }), line: line } }
-      } else if s2.k == "expr" and s2.e.k == "call" and s2.e.f.k == "member" and s2.e.f.o.k == "name" and s2.e.f.o.v == "Object" and s2.e.f.name == "assign" and len(s2.e.args) == 2 and s2.e.args[0].k == "name" and s2.e.args[0].v == "self" {
-        s2 = { k: "expr", e: { k: "assign", op: "=", target: _self_name(line), e: s2.e, line: line } }
+  var base_name = null
+  if _at("extends") {
+    _next()
+    let base = _next()
+    if base.v == "Error" {
+    _eat("\{")
+    var ps = [{ name: "message", dflt: null }]
+    var body = [{ k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: "message", line: line }, e: { k: "name", v: "message", line: line }, line: line } }]
+    while not _at("\}") and _why == null {
+      let m = _next()
+      if m.v != "constructor" { return _fail("a class's " + m.v + " (only an error's constructor is re-encoded yet)") }
+      ps = _params()
+      if _why != null { return null }
+      body = []
+      for st in _unpacked(ps, block(), line) {
+        var s2 = _this_to_self(st)
+        if s2.k == "expr" and s2.e.k == "call" and s2.e.f.k == "name" and s2.e.f.v == "super" {
+          s2 = { k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: "message", line: line }, e: get(s2.e.args, 0, { k: "str", v: "", line: line }), line: line } }
+        } else if s2.k == "expr" and s2.e.k == "call" and s2.e.f.k == "member" and s2.e.f.o.k == "name" and s2.e.f.o.v == "Object" and s2.e.f.name == "assign" and len(s2.e.args) == 2 and s2.e.args[0].k == "name" and s2.e.args[0].v == "self" {
+          s2 = { k: "expr", e: { k: "assign", op: "=", target: _self_name(line), e: s2.e, line: line } }
+        }
+        body = push(body, s2)
       }
-      body = push(body, s2)
+    }
+    _eat("\}")
+    let made = { k: "obj", props: [{ key: "name", value: { k: "str", v: n.v, line: line }, notes: [] }, { key: "message", value: { k: "str", v: "", line: line }, notes: [] }], line: line }
+    var all = [{ k: "var", decl: "var", decls: [{ name: "self", init: made }], line: line, notes: [] }]
+    for st in body { all = push(all, st) }
+    all = push(all, { k: "return", e: _self_name(line) })
+    return { k: "fn", name: n.v, params: ps, body: all, err: true }
+    }
+    base_name = base.v
+  }
+  // a class -> a factory fn returning a map of its methods; `this` -> self; `new X(a)` -> X(a). With extends Y: self starts as Y(args) via the
+  // constructor's super(args) (or Y() when there is no constructor); super.<member> is gapped (2026-12-13, his: convert, no js).
+  _eat("\{")
+  var cps = []
+  var cbody = []
+  var methods = []
+  var has_ctor = false
+  while not _at("\}") and _why == null {
+    if _at(";") {
+      _next()
+    } else {
+      if _peek().v == "static" { return _fail("a static class member is not re-encoded yet") }
+      if _peek().v == "async" { _next() }   // async method -> stripped (Emerge is synchronous), 2026-12-13 his
+      let m = _next()
+      if m.t != "name" { return _fail("a class member name, found " + repr(m.v)) }
+      if (m.v == "get" or m.v == "set") and not _at("(") { return _fail("a class " + m.v + "ter is not re-encoded yet") }
+      if _at("=") {
+        _next()
+        let v = assign()
+        _semi()
+        cbody = push(cbody, _this_to_self({ k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: m.v, line: line }, e: v, line: line } }))
+      } else {
+        let mps = _params()
+        if _why != null { return null }
+        let b = block()
+        if _why != null { return null }
+        if m.v == "constructor" {
+          cps = mps
+          has_ctor = true
+          for st in _unpacked(mps, b, line) {
+            var s2 = _this_to_self(st)
+            // super(args) in a subclass constructor -> self = Base(args)
+            if base_name != null and s2.k == "expr" and s2.e.k == "call" and s2.e.f.k == "name" and s2.e.f.v == "super" {
+              s2 = { k: "expr", e: { k: "assign", op: "=", target: _self_name(line), e: { k: "call", f: { k: "name", v: base_name, line: line }, args: s2.e.args, line: line }, line: line } }
+            }
+            cbody = push(cbody, s2)
+          }
+        } else {
+          methods = push(methods, { name: m.v, params: mps, body: _this_to_self(_unpacked(mps, b, line)) })
+        }
+      }
     }
   }
   _eat("\}")
-  let made = { k: "obj", props: [{ key: "name", value: { k: "str", v: n.v, line: line }, notes: [] }, { key: "message", value: { k: "str", v: "", line: line }, notes: [] }], line: line }
-  var all = [{ k: "var", decl: "var", decls: [{ name: "self", init: made }], line: line, notes: [] }]
-  for st in body { all = push(all, st) }
+  if base_name != null {
+    if _has_super_member(cbody) { return _fail("super.<member> in a subclass is not re-encoded yet") }
+    for mm in methods { if _has_super_member(mm.body) { return _fail("super.<member> in a subclass is not re-encoded yet") } }
+  }
+  var self_init = { k: "obj", props: [], line: line }
+  if base_name != null and not has_ctor { self_init = { k: "call", f: { k: "name", v: base_name, line: line }, args: [], line: line } }
+  var all = [{ k: "var", decl: "var", decls: [{ name: "self", init: self_init }], line: line, notes: [] }]
+  for st in cbody { all = push(all, st) }
+  for mm in methods {
+    let fnx = { k: "fnx", params: mm.params, body: mm.body, e: null, line: line }
+    all = push(all, { k: "expr", e: { k: "assign", op: "=", target: { k: "member", o: _self_name(line), name: mm.name, line: line }, e: fnx, line: line } })
+  }
   all = push(all, { k: "return", e: _self_name(line) })
-  return { k: "fn", name: n.v, params: ps, body: all, err: true }
+  return { k: "fn", name: n.v, params: cps, body: all, cls: true }
+}
+
+// 2026-12-14 — his: "convert eravos canvas to eg" (19 of its files stopped at switch, filter-svf and lfo among them). switch read as cases,
+// each its tests and its body (case a: case b: share one body); emit.eg writes the if … else if chain and refuses, named, a case that falls
+// into the next after doing something (JavaScript's fall-through: no Emerge statement means it)
+fn _switch(line) {
+  _eat("(")
+  let d = expr()
+  _eat(")")
+  _eat("\{")
+  var cases = []
+  var cur = null
+  while not _at("\}") and _why == null {
+    if _at("case") or _at("default") {
+      let kw = _next().v
+      var ctest = null
+      if kw == "case" { ctest = expr() }
+      _eat(":")
+      if cur != null and len(cur.body) == 0 and not cur.dflt and kw == "case" {
+        cur.tests = push(cur.tests, ctest)
+      } else if cur != null and len(cur.body) == 0 and kw == "default" {
+        cur.dflt = true
+      } else {
+        if cur != null { cases = push(cases, cur) }
+        cur = { tests: [], dflt: kw == "default", body: [], line: _peek().line }
+        if kw == "case" { cur.tests = [ctest] }
+      }
+    } else {
+      if cur == null { return _fail("a statement in a switch before its first case") }
+      cur.body = push(cur.body, stmt())
+    }
+  }
+  if cur != null { cases = push(cases, cur) }
+  _eat("\}")
+  return { k: "switch", d: d, cases: cases }
 }
