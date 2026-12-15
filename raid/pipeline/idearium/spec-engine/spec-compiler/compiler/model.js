@@ -42,7 +42,7 @@ function post(url, body, timeoutMs) {
 
 function createModel(o = {}) {
   const api = o.api ?? process.env.EMERGE_MODEL_API ?? 'ollama';
-  const url = (o.url ?? process.env.EMERGE_MODEL_URL ?? (api === 'openai' ? 'http://localhost:8080' : 'http://localhost:11434')).replace(/\/$/, '');
+  const url = (o.url ?? process.env.EMERGE_MODEL_URL ?? (api === 'openai' ? 'http://localhost:8080' : 'http://127.0.0.1:3749')).replace(/\/$/, '');
   const model = o.model ?? process.env.EMERGE_MODEL ?? 'qwen2.5-coder:7b';
   const temperature = o.temperature ?? 0;
   const timeoutMs = o.timeoutMs ?? 600000;

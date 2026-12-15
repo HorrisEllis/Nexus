@@ -145,7 +145,7 @@ async function _layer2_providers() {
   lines.push(`  orchestrator :9000: ${or?.ok ? '✓' : '✗'}`);
 
   // Ollama — try ping
-  const ol = await _get('http://127.0.0.1:11434/api/tags', 1500);
+  const ol = await _get('http://127.0.0.1:3749/api/tags', 1500);
   const models = (ol?.models || []).map(m => m.name).slice(0, 6);
   lines.push(models.length
     ? `  ollama: ✓ · models: ${models.join(', ')}`

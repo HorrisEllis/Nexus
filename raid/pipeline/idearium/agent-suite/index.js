@@ -43,7 +43,7 @@ const VERSION   = '1.0.0';
 
 const GUARDIAN_PORT  = parseInt(process.env.GUARDIAN_PORT   || '7820');
 const CORTEX_PORT    = parseInt(process.env.CORTEX_PORT     || '3748');
-const OLLAMA_PORT    = parseInt(process.env.OLLAMA_PORT     || '11434');
+const OLLAMA_PORT    = parseInt(process.env.OLLAMA_PORT     || '3749');
 const IDEARIUM_PORT  = parseInt(process.env.IDEARIUM_PORT   || '4800');
 
 // ── HTTP helper ───────────────────────────────────────────────────────────────
