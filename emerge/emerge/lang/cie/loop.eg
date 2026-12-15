@@ -45,6 +45,7 @@ fn prompt_for(g, src) {
 fn run(src_file, model) {
   let src = read_file(src_file)
   let e = JS.translate(src, src_file, "js/js.eg")
+  write_file(src_file + ".eg", e.text)   // write the converted Emerge beside the .js (the debugger never hard-fails; gaps are marked inline)
   print("file: " + src_file)
   print("converted: " + str(byte_len(e.text)) + " bytes; gaps: " + str(len(e.refused)) + "; model: " + model)
   var ledger = load_ledger()
@@ -70,14 +71,46 @@ fn run(src_file, model) {
   return { converted: e.text, gaps: e.refused, asked: asked, solved: solved, skipped: skipped }
 }
 
-// input: loop <file.js> [model]  (the pipeline script step passes them as args)
+// every .js file under a directory (skipping node_modules, data, .git): the autonomous loop walks the whole tree on its own
+fn walk_js(dir, acc0) {
+  var acc = acc0
+  for name in list_dir(dir) {
+    let full = dir + "/" + name
+    if is_dir(full) {
+      if name != "node_modules" and name != "data" and name != ".git" and name != "_archive" { acc = walk_js(full, acc) }
+    } else {
+      if len(name) > 3 and slice(name, len(name) - 3, len(name)) == ".js" { acc = push(acc, full) }
+    }
+  }
+  return acc
+}
+
+// input: loop <file.js | directory> [model]
+//   a file   -> convert it, ask the 3b for each gap, ledger, skip solved
+//   a dir    -> AUTONOMOUS: walk every .js under it and do the same, unattended; resumable (the ledger skips what is already solved)
 let a = args()
 if len(a) < 1 {
-  print(json({ ok: false, why: "no file: loop <file.js> [model]" }))
+  print(json({ ok: false, why: "no target: loop <file.js | directory> [model]" }))
   exit(2)
 }
 var model = DEFAULT_MODEL
 if len(a) >= 2 { model = a[1] }
+if is_dir(a[0]) {
+  let files = walk_js(a[0], [])
+  print("autonomous: " + str(len(files)) + " .js files under " + a[0] + " (model " + model + ")")
+  var done = 0
+  var tsolved = 0
+  var tgaps = 0
+  for f in files {
+    let r = run(f, model)
+    done = done + 1
+    tsolved = tsolved + r.solved
+    tgaps = tgaps + len(r.gaps)
+    print("[" + str(done) + "/" + str(len(files)) + "] " + f + " — solved " + str(r.solved) + " of " + str(len(r.gaps)) + " gaps")
+  }
+  print(json({ ok: true, files: len(files), gaps: tgaps, solved: tsolved }))
+  exit(0)
+}
 let r = run(a[0], model)
 print(json({ ok: true, file: a[0], gaps: len(r.gaps), asked: r.asked, solved: r.solved, skipped: r.skipped }))
 exit(0)
