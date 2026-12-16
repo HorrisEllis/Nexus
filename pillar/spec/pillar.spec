@@ -333,3 +333,8 @@ spec:
 #                                  streaming, pictures and pixel reuse, agnostic; the gain found and divided out) are specified in Emerge
 #                                  media/ripple.spec because the code is still there (Pillar has no core: PA1). When P4 moves it, the spec moves with
 #                                  it whole, its history kept; until then Emerge's ripple.spec is the one place, and this line points to it.
+
+# ── ADDENDUM 2026-12-16 (his decision, mapped, not built) ──
+# James Brooks, 2026-12-16: "all projects should be groupped in pillar." Recorded as said. Open before any move: whether it means the folders
+# themselves (Emerge, EmergentGraphics, Emergence, Nexus's systems under one Pillar root) or Pillar as the one place every project is declared and
+# reached (a registry and SDK over them, the folders where they are). Nothing moves until he says which; Emerge → EGX → Emergence stays the order.
