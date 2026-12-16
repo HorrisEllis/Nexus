@@ -1106,3 +1106,9 @@ through Sections 2-6 and 10. Readings are the coder's, to judge. Continues T28 (
   - P5: cutoff x1.5: never more than Ripple alone + the recipe's field, 7 of 7 (by construction; a failure is a bug).
   Each fails if outside its bar; a failure is kept and its cause named.
 - **Evidence:** open.
+- **S6 corrected, by his equation as code** (his, 2026-12-16: "Wait. Look in Nexus and find the leverage formula."): the order above was the
+  coder's reading in words. Run through intelligence/equations.eg (Leverage = Tension × Weight × f(Slope), Tension = Weight^(k−1) × (1 − confidence),
+  k 2, f(slope) threshold 1; inputs the coder's, his to correct: weight, confidence, slope, certainty, structure):
+  A the take keeps its knob turns 31.5 (5, 0.3, 0.8) · E the recipe inside Ripple's cascade 11.34 (3, 0.3, 1.2) · F real recordings in the
+  benchmark 11.2 (4, 0.5, 0.4) · C the two-poles search 8.64 (3, 0.4, 1.4: past the threshold, f inverts) · B the engine's hash 6.24 (4, 0.7,
+  0.3) · D the guide 1.2 (2, 0.8, 0.5; novel −0.4). A first, as read in words; then E and F before C and B, which the words had wrong.
