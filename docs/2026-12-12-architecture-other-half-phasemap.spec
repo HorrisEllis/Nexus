@@ -98,6 +98,12 @@ spec:
       does: "a change to a spec's field is emitted into the project fields it constrains (SE9, as now); a change in the project is read back
         (chunks.eg's parts and relationships) and written into its spec; each crossing a WARP 2 link with its cause, so neither drifts"
       relationalfield_out: "a spec edited: the project follows; a project file edited: the spec follows; both crossings in the chain; a conflict (both changed) said, never merged silently"
+      expanded_2026_12_15: >-
+        His, 2026-12-15, on the Studio editing a spec like the spec workshop (RAID12, expanded the same day): "yes and the spec updates the
+        code, or the code updates the spec. crwf." So the edit made in the Studio is OH4's first direction, and a code change in the project
+        read back is its second; both carried as CRWF (his Constraint, Relational, WARP, Field: emerge/spec/crwf.spec in the Emerge repo,
+        emerge/lang/core/warp.eg, regression.eg). The code-to-spec reading already exists as FC3 (emerge/emerge/lang/cie/to_spec.eg); the
+        read-back file named in files: is to_spec.eg's to confirm with him, not a new one (§8.6).
 
     OH4_expanded_2026_12_13: >-
       His, 2026-12-13: "The input decides the the structure of its core. Everthing builds from the core. Crf-cie-eg is everything" · "Okay

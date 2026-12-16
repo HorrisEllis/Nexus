@@ -408,6 +408,16 @@ spec:
         can sell: it carries its end state, conditions, tasks and proof.
       relationalfield_out: "a spec made in the workshop, from kinds, compiles as Emerge and plans a pipeline run"
       proof: "one spec built there end to end, the plan it makes run by the pipeline; the old workshop and UI editor archived"
+      expanded_2026_12_15: >-
+        James, 2026-12-15: "ideas are meant to go to the spec compiler inside of emerge to create the soec" · "yes i want the studio to be able
+        to edit the spec like spec workshop.;" · "egx is the framework for building applications" · "egx is emergentgraphics/egx". Found in the
+        code the same day: nothing in raid/pipeline/idearium/ideas.eg, ideas-cli.eg or hub/ calls the spec compiler (emerge/kinds/spec/compile.eg,
+        SE0–SE11 done); it runs only when a spec is opened (emerge/kinds/spec.eg's handler). The workshop today is JavaScript
+        (lib/workshop.js, ui/workshop.html). Expanded (his 2026-11-03 rule; the ledger's covers named this phase), in order:
+        (a) an idea kept by ideas.eg goes to the spec compiler and becomes a spec, its blocks filled, synthesized or a gap; the idea's became
+        names the spec (ideas.eg became()); (b) the spec opened and edited in the Studio, built with EGX (EmergentGraphics/egx, its own repo,
+        on his machine), block by block like the spec workshop, each edit compiled again. The workshop screen is EGX's; the spec and its
+        compiler stay Emerge's (§5.13, §5.15). Spec and code both ways is OH4 (docs/2026-12-12-architecture-other-half-phasemap.spec).
 
   # ── ADDENDUM 2026-12-09 (0.60.811) — RAID4 (a) done: Idearium is the pipeline's module ─────────────────────────────────────────────
   # James, 2026-12-09: "i want this done." raid/idearium is raid/pipeline/idearium, moved by the refactor tool (plan raid4: 387 files edited,
