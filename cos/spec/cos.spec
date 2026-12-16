@@ -428,3 +428,13 @@ copilot uses for its tools, this makes all of nexus programmable. Also visual de
 verify, gates would do a lot. But not the same everytime." · "Also log this somewhere. So it doesn't get burried."
 COS is the engine and the gates' owner; ERAVOS is the canvas. The whole idea and what is built: cos/spec/pipeline-canvas.spec, ADDENDUM 2026-11-09.
 
+
+# ── ADDENDUM 2026-12-16 (mapped, not built) — COS deploys test environments (his) ──
+# James Brooks, 2026-12-16: "I'd love to have cos be able to deploy something like this. For test envirements." "This": Emergence's benchmark
+# (EMG54-EMG58): a test bed brought up whole, run, and taken down, every result reproducible.
+#   TE1 a test environment is a compartment: declared in one file (what it runs, what it reads, what it writes, its ports), deployed by COS
+#                  from that file, isolated (it reads its inputs, writes only its own folder), torn down by COS, its outputs kept.
+#   TE2 the first one: the audio bench: the encoders (pinned by version and SHA-256: FLAC, WavPack, Monkey's Audio, OptimFROG, FFmpeg), Ripple,
+#                  the corpus (each source with its licence, origin, SHA-256 and conversion history: a manifest), the render door for ERAVOS v1's
+#                  songs, and the report. "Deploy bench" brings it up on a machine; the same manifest gives the same numbers anywhere.
+#   TE3 others follow the same shape: pictures and video (RD8), EGX's surfaces, a system's conformance tests (Pillar).
