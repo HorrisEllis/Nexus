@@ -1112,3 +1112,18 @@ through Sections 2-6 and 10. Readings are the coder's, to judge. Continues T28 (
   A the take keeps its knob turns 31.5 (5, 0.3, 0.8) · E the recipe inside Ripple's cascade 11.34 (3, 0.3, 1.2) · F real recordings in the
   benchmark 11.2 (4, 0.5, 0.4) · C the two-poles search 8.64 (3, 0.4, 1.4: past the threshold, f inverts) · B the engine's hash 6.24 (4, 0.7,
   0.3) · D the guide 1.2 (2, 0.8, 0.5; novel −0.4). A first, as read in words; then E and F before C and B, which the words had wrong.
+- **Evidence, 2026-12-16** (Emergence listen/benchmark.sh --no-search over the seven, after the predictions' commit b12e60ac3; numbers in Emergence
+  docs/benchmarks/2026-12-16-benchmark.md; to hear and see: build/benchmark/index.html). Bar = the smallest reference encoder per sound.
+  - P1 **held**: 21 of 21 of our files read back the same samples; every reference file decoded back the same.
+  - P2 **held, 7 of 7** (bar 5): Ripple / bar: riff-echo 149 124 / 167 010 (WavPack) · deep-sub 45 603 / 68 473 (FLAC) · scream 297 547 /
+    304 624 (WavPack, 2.3%, the weakest, as expected) · drone 309 497 / 329 528 (FLAC) · jumps 201 643 / 209 321 (ALAC) · stutter 29 197 /
+    30 670 (ALAC) · polyrhythm 309 354 / 324 108 (WavPack).
+  - P3 **failed, 3 of 7** (bar 7): recipe exact / bar: scream 0.76%, drone 0.57%, polyrhythm 0.68% held; riff-echo 1.44%, jumps 1.34%,
+    deep-sub 2.34%, stutter 7.40% did not. Cause: the miss is ~460 B everywhere; the recipe's field (1.1-2.3 KB of text) is the floor, and
+    on a sound the bar already makes small it is over 1%. The next lever is the recipe itself (its text compressed, its uuids and comments out).
+  - P4 **not run**: the search was off (--no-search: it costs hours at this slope, T30 S6). Open.
+  - P5 **failed by 4 bytes, 7 of 7**: e.g. riff-echo far off 150 833 against Ripple 149 124 + recipe 1 705 = 150 829. Cause: the file's
+    4-byte length of the recipe was not counted in "the recipe's field". By construction it is never more than that +4; the prediction's bar
+    was written without the 4. Kept as failed.
+  - Seen, not predicted: the cutoff 1/300 off, without the search, already beats Ripple alone on 6 of 7 (stutter 15 707 against 29 197).
+  - Grade **B** (the same hands built, predicted and ran it).
