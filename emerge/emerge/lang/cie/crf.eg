@@ -34,6 +34,7 @@ use "./observe.eg" as OB
 use "../core/primitives.eg" as PR
 use "../../../kinds/core/box.eg" as bx
 use "./sigma_delta.eg" as SD
+use "../core/regression.eg" as RG
 
 /** the value at a dotted path of a map, or null */
 fn at_path(m, p) {
@@ -68,12 +69,31 @@ fn as_check(c) {
 
 fn constraint_field(name, ledger, seed, constraints) {
   var cs = []
-  for c in constraints { cs = push(cs, as_check(c)) }
-  return { name: name, ledger: ledger, field: F.field(seed, cs), constraints: constraints }
+  var settings = {}
+  for c in constraints {
+    if has(c, "setting") { settings[str(c.setting)] = c } else { cs = push(cs, as_check(c)) }
+  }
+  let g = { name: name, ledger: ledger, field: F.field(seed, cs), constraints: constraints, settings: settings }
+  // 2026-12-15, his: "it all needs to be fields. nothing static". How a crossing behaves is the field's own, declared in its spec as a setting,
+  // the same way its bands are: { setting: "measure", on: true } · { setting: "regression", key, record, refusal, allow } (all four
+  // declared, or it is not on). Nothing declared, nothing assumed.
+  if has(settings, "measure") and get(settings.measure, "on", true) != false { return measured(g) }
+  return g
 }
 
+/** the field without its measure (sigmas and deltas off) */
+fn unmeasured(g) {
+  var ng = {}
+  for k, x in g { if k != "measure" { ng[k] = x } }
+  return ng
+}
+
+/** a setting of the field, as its spec declared it, or null */
+fn setting(g, name) = get(get(g, "settings", {}), name, null)
+
 /** the field with sigmas and deltas on (MOD-SIGMA-DELTA, lang/cie/sigma_delta.eg): every crossing from here is measured against the
- *  spec's bands and against what this field learned from its own ledger; the measure is written with the crossing. Off unless asked. */
+ *  spec's bands and against what this field learned from its own ledger; the measure is written with the crossing. On when the field's spec
+ *  declares { setting: "measure" } (constraint_field); unmeasured(g) turns it off. */
 fn measured(g) {
   var ng = {}
   for k, x in g { ng[k] = x }
@@ -107,13 +127,39 @@ fn cross(g, t) {
     mr = SD.measure(g.measure, next, get(t, "set", {}))
     body.measure = SD.brief(mr)
   }
+  // E3 (crwf.spec ADDENDUM 2026-12-15, his "gate regressions"): with the field's regression setting, a crossing that names its target is
+  // refused when it leaves more gaps than the best this field proved for that target, beyond what the setting allows (core/regression.eg);
+  // kept as a refusal with its why, the field unchanged. Its key, record, refusal and allowance are the setting's, not this code's.
+  var verdict = v
+  var gaps_now = len(v.gaps)
+  if mr != null and mr.declared != null { gaps_now = gaps_now + mr.declared.delta }
+  let rs = setting(g, "regression")
+  var gated = false
+  var rkey = ""
+  var rec = ""
+  if rs != null and has(rs, "key") and has(rs, "record") and has(rs, "refusal") and has(rs, "allow") {
+    rkey = str(rs.key)
+    rec = str(rs.record)
+    gated = v.admitted and has(t, rkey)
+  }
+  if gated {
+    let rg = RG.gate(get(g, rec, []), { target: t[rkey], gaps: gaps_now - rs.allow })
+    if not rg.ok {
+      let rid = str(rs.refusal)
+      kind = "rejected"
+      body.constraint = rid
+      body.message = rg.why
+      verdict = { admitted: false, refused: [{ id: rid, why: rg.why }], gaps: v.gaps, why: rg.why }
+    }
+  }
   let seq = write(g.ledger, kind, body)
   var ng = {}
   for k, x in g { ng[k] = x }
-  ng.field = r.field
-  if mr != null and v.admitted { ng.measure = SD.grow(g.measure, get(t, "set", {})) }
-  if mr != null { return { field: ng, verdict: v, seq: seq, measure: mr } }
-  return { field: ng, verdict: v, seq: seq }
+  if verdict.admitted { ng.field = r.field }
+  if gated and verdict.admitted { ng[rec] = push(get(g, rec, []), { target: t[rkey], gaps: gaps_now }) }
+  if mr != null and verdict.admitted { ng.measure = SD.grow(g.measure, get(t, "set", {})) }
+  if mr != null { return { field: ng, verdict: verdict, seq: seq, measure: mr } }
+  return { field: ng, verdict: verdict, seq: seq }
 }
 
 /** the entries of a ledger, an .eg file, read by the box reader; [] when there is no file */
