@@ -436,7 +436,7 @@ payload:
       emerge/lang/native/window.exe: 30ee0157b84df39dc89341a44918dd406ce901c8c281649cb46a06ee5808ee32
       emerge/lang/native/x64.eg: d077b450f144001eb35ee23de75088797334f3258fcc2a54afa53b9b5878d941
       emerge/lang/parser.js: e2c69714722f6e938cc5ea97b5099e44f10cd271d66cf9d426a6a6f6be9e8554
-      emerge/lang/runtime.js: eaa4f620e8813775642bfc2fa239ab28ae6fc27b7cd93fdf23d6348cdfd51a2f
+      emerge/lang/runtime.js: 1b2c9da2eb05e8a426ef5961a5fba5f51fd9a82ef099dc81dc3b6540b6a0604e
       emerge/lang/say/say.eg: ad8b17934e2b233874fc96250577d8ccbebb4ebb9471bfc3273a6bbc437fa035
       emerge/lang/say/taught.eg: 01ccaa67647c10d0bee09729bedeee18a5841993c35c8ac070d90c3ed9bc9b0d
       emerge/lang/say/words.eg: f002c931847faf678a114c02317a5ad9fef5458224e6e3375efef4684d76e758
