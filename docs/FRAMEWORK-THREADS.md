@@ -1070,3 +1070,39 @@ Status: **open**. Written and committed before any file below was chosen, fetche
   - Grade **B** (a prediction written first, a baseline, the numbers; run by the same hands that built it). Bias named: the coder wrote the
     predictions, chose the selection rule and ran it; the bars were set conservatively below the music result. Grade A needs his run or a
     stranger's.
+
+## T30 — "No lenses. The innovation framework": his toolkit on Ripple + the recipe (EMG54), its predictions registered before the corpus run, 2026-12-16 (open)
+His words, 2026-12-16: "use my framework on it." · "No lenses. The innovation framework" · "also riff echo okau. but way more complex, deep,
+oscillitory ... invert and contrast ripples strengths." · "trying to improve the prediction since i know thats what will beat." Run by the coder
+through Sections 2-6 and 10. Readings are the coder's, to judge. Continues T28 (the recipe encoder) and T29 (Ripple's held-out run).
+- **S2 end-state (the vector):** a sound stored as what made it, exactly: recipe (a CRF field, its causes its relations) + only what it did not
+  predict, smaller than the best encoder there is, on any sound. Invariants: lossless (the SHA-256 of the samples, always); never worse than
+  Ripple alone (the gate of T28 Hostile (b)); decoded by the same engine that made it.
+- **S3 the gap:** measured on riff-echo: Ripple 149 124 B beats WavPack -hh -x6 167 010; recipe exact 2 278 B; one knob 1/300 off 102 004 B.
+  The tension is between the two poles, 2 KB and 100 KB, and it is held open by the sound's sensitivity: feedback and phase carry a small
+  difference on and on (sigma: the deviation of one knob; delta: the gap it opens in bytes).
+- **S4 constraints to bedrock:** (1) the decoder must render the recipe sample for sample as the encoder did: the engine is part of the format;
+  (2) every guess is a render (cost); (3) Emerge numbers are exact whole numbers in Ripple, so learning is in whole numbers; (4) a take keeps
+  its knobs as they ended. Asked "observation or issue?": (4) is the issue: the 100 KB is not a codec problem, it is a record that dropped its
+  causes. Assumed, not verified: that a search over one second finds a knob heard over the whole sound.
+- **S5 reframe, horizontal contamination:** a surveyor (an engineer's process, structurally): never measure the land again when the stakes are
+  kept; keep the stakes. The take is to keep its knob turns as they happen (the ledger already links each, WARP 2), so the recipe is exact by
+  construction and the search is only for sounds brought in from outside. Inverse of both: Ripple predicts the recipe's sound, not the sound.
+- **S6 leverage** (Leverage = Tension × Weight × f(slope)): the take keeping its turns: tension 2 KB vs 100 KB (50x), weight high (every sound
+  made on the canvas), slope low (the ledger has the turns; the engine needs knob changes in time). The two-poles search: tension the same, weight
+  lower (sounds from outside), slope steeper (renders). The guide: measured low (step 2/6/10 all near the plain miss). Order: the turns kept,
+  then the engine's hash in the field, then the search.
+- **S10 hostile:** weakest pillar: the corpus is our own engine's, made by the coder, with the coder's perturbations (one knob, cutoff): real
+  misses are many knobs and noise. The bar has no OptimFROG (not installable: its site's certificate). The same hands built and run it: grade B
+  at most. Where it fails silently: an engine update changes a render and every old file stops decoding (the engine hash, not yet in the field).
+- **Predictions, written and committed before the corpus is run** (listen/benchmark.sh over listen/riff-echo.eg and listen/corpus/*.eg: deep-sub,
+  scream, drone, jumps, stutter, polyrhythm; the bar: the smallest of FLAC 1.5.0 -8 -e -p, WavPack 5.9.0 -hh -x6, Monkey's Audio 13.51 -c5000,
+  TTA, ALAC, each decoded back and checked):
+  - P1: every one of our files decodes to the source's samples, 7 of 7 sounds, every form.
+  - P2: Ripple alone is smaller than the bar on at least 5 of 7. Expected weakest: scream (driven, resonant, fast).
+  - P3: recipe exact is under 1% of the bar on 7 of 7.
+  - P4: cutoff 1/300 off, after the two-poles search: under 10% of Ripple alone on at least 4 of 7 (the feedback sounds, drone and scream,
+    expected to fail: the search sees one second).
+  - P5: cutoff x1.5: never more than Ripple alone + the recipe's field, 7 of 7 (by construction; a failure is a bug).
+  Each fails if outside its bar; a failure is kept and its cause named.
+- **Evidence:** open.
