@@ -326,3 +326,10 @@ spec:
 # documented, versioned surface: every framework and library Pillar holds, the shapes it offers, pinned by the Emerge release it stands on
 # (PA2 the ripple). A system reaches a Pillar piece only through the SDK, never its internals — as a system reaches Emerge only through
 # Emerge's SDK (emerge.spec ADDENDUM "finish the compiler" FC6). Order: Emerge's SDK (FC6) is the shape; Pillar's follows it, over PA1.
+
+# ── ADDENDUM 2026-12-16 (mapped) — Ripple's roadmap is Pillar's (his: "in pillar.") ──
+#   P4 media, now ................ Ripple (the name EMG33 took) is P4's: its version 3 (the zoom, ZM1-ZM4) and its roadmap (RD1-RD10: self-tuning,
+#                                  pattern memory, delay/build-up/waveform/frequency, the method per block, dropping what is understood, layers,
+#                                  streaming, pictures and pixel reuse, agnostic; the gain found and divided out) are specified in Emerge
+#                                  media/ripple.spec because the code is still there (Pillar has no core: PA1). When P4 moves it, the spec moves with
+#                                  it whole, its history kept; until then Emerge's ripple.spec is the one place, and this line points to it.
