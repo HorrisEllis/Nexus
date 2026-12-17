@@ -9,6 +9,7 @@
 //   units(w)         → every unit, layer by layer: [{ name, layer, level, takes, gives, does, fails, rules, body }]
 //   fields(w)        → the spec as a spec file's text, its parts the units
 use "./blocks.eg" as B
+use "./fielded.eg" as E
 let LAYERS = ["core", "records", "rules", "events", "flow", "face"]
 let SAYS_RULE = [" never ", " only ", " must ", " always ", " cannot ", " no ", " not "]
 let LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -139,6 +140,12 @@ fn _rule_line(t: string): bool {
 }
 
 fn read(text: string): map {
+  // written in fields, Emerge's own (SE23)
+  if E.is(text) {
+    let e = E.words(text)
+    if not e.ok { return { name: "", purpose: "", records: [], events: [], rules: [], flow: [], unplaced: [], answers: {}, why: e.why } }
+    return read(e.text)
+  }
   if B.is(text) { return B.read(text) }
   var w = { name: "", purpose: "", records: [], events: [], rules: [], flow: [], unplaced: [], answers: {} }
   let lines = split(replace(text, "\r", ""), "\n")
@@ -385,4 +392,59 @@ fn _index(layer: string): num {
     i = i + 1
   }
   return 0
+}
+
+fn _quoted(s: string): string = "\"" + replace(replace(replace(str(s), "\\", "\\\\"), "\"", "\\\""), "\n", " ") + "\""
+fn _same(a: map, b: map): bool {
+  let of = fn(w) = json([w.name, w.purpose, map(w.records, fn(r) = [r.name, map(r.fields, fn(f) = [f.name, f.type])]), map(w.events, fn(e) = [e.name, e.says]), len(w.rules), get(w, "answers", null) ?? {}])
+  return of(a) == of(b)
+}
+/** a spec written in words, written in fields (SE24): the same when it is read, or it is not given. All its words are kept under it, as they were, so nothing
+ *  that was said is lost. James Brooks, 2026-12-17: "no md files period"
+ *    turned(text) → { ok, why, text } */
+fn turned(text: string): map {
+  if E.is(text) { return { ok: true, why: "", text: text } }
+  let w = read(text)
+  if get(w, "why", "") != "" { return { ok: false, why: w.why, text: "" } }
+  var name = join(filter(split(replace(_low(w.name), " ", "_"), ""), fn(c) = c matches "^[a-z0-9_]$"), "")
+  if name == "" or name matches "^[0-9].*" { name = "spec_" + name }
+  var o = ["// its words, as they were first written, are at its end", "field " + name + " : spec \{", "  title = " + _quoted(w.name), "  purpose = " + _quoted(w.purpose)]
+  for r in w.records {
+    o = o + ["  field " + r.name + " : record \{"]
+    for x in r.fields { o = o + ["    " + x.name + " = " + _quoted(x.type)] }
+    o = o + ["  \}"]
+  }
+  if len(w.events) > 0 {
+    o = o + ["  field happens : events \{"]
+    for e in w.events { o = o + ["    " + e.name + " = " + _quoted(e.says)] }
+    o = o + ["  \}"]
+  }
+  if len(w.rules) > 0 {
+    o = o + ["  field rules : rules \{"]
+    for i in 0..len(w.rules) { o = o + ["    r" + str(i + 1) + " = " + _quoted(w.rules[i].says)] }
+    o = o + ["  \}"]
+  }
+  let said = get(w, "answers", null) ?? {}
+  if len(keys(said)) > 0 {
+    o = o + ["  field answers : answers \{"]
+    var i = 0
+    for k in keys(said) {
+      i += 1
+      o = o + ["    a" + str(i) + " = [" + _quoted(k) + ", " + _quoted(said[k]) + "]"]
+    }
+    o = o + ["  \}"]
+  }
+  o = o + ["\}", "", E.WORDS]
+  for l in split(replace(text, "\r", ""), "\n") { o = o + ["// " + l] }
+  let out = join(o, "\n") + "\n"
+  let again = read(out)
+  if get(again, "why", "") == "" { if _same(w, again) { return { ok: true, why: "", text: out } } }
+  // it says more than its fields hold: it is read from its words, which are under it
+  var l = ["field " + name + " : spec \{", "  title = " + _quoted(w.name), "  read = \"its words\"", "\}", "", E.WORDS]
+  for x in split(replace(text, "\r", ""), "\n") { l = l + ["// " + x] }
+  let whole = join(l, "\n") + "\n"
+  let last = read(whole)
+  if get(last, "why", "") != "" { return { ok: false, why: last.why, text: "" } }
+  if not _same(w, last) { return { ok: false, why: "it does not read the same in fields", text: "" } }
+  return { ok: true, why: "", text: whole }
 }

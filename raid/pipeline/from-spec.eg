@@ -9,8 +9,10 @@
 //                                              <emerge>: the folder of core.exe, emerge.exe's bin, and core/default (Nexus's emerge/emerge)
 use "../../emerge/kinds/spec/written.eg" as W
 use "../../emerge/kinds/spec/slotted.eg" as S
+use "../../emerge/kinds/spec/fielded.eg" as E
 
-let FIRST = "# My tool\n\n## 0. Purpose\n\nSay in a line what it is for.\n\n## 2. What it keeps\n\n```\nThing \{\n  id: UUID\n  title: string\n  stage: 'idea' | 'doing' | 'done'\n\}\n```\n\n## 3. What can happen\n\n- `thing.added` — fired when a thing is put down.\n- `thing.moved_on` — fired when its stage is changed.\n"
+// the first spec, in fields (SE23): .eg all the way
+let FIRST = "// what is inside \" \" is yours to change. a field's type: string, num, int 0..10, UUID, timestamp, or the choices it has: 'idea' | 'done'\nfield my_tool : spec \{\n  title = \"My tool\"\n  purpose = \"Say in a line what it is for.\"\n\n  field Thing : record \{\n    id = \"UUID\"\n    title = \"string\"\n    stage = \"'idea' | 'doing' | 'done'\"\n  \}\n\n  field happens : events \{\n    thing.added = \"fired when a thing is put down.\"\n    thing.moved_on = \"fired when its stage is changed.\"\n  \}\n\}\n"
 let OWN = ["core", "spec", "ui", "idea", "home", "con", "nul", "prn", "aux"]
 
 fn _text(path) = replace(utf8(read_bytes(path)), "\r", "")
@@ -24,6 +26,7 @@ fn _made(path) {
 }
 /** why it cannot be built, or "" */
 fn _why(m) {
+  if has(m.w, "why") { return "it cannot be read: " + m.w.why }
   if len(m.w.records) == 0 { return "it does not say yet what it keeps: a name, then its fields in \{ \}" }
   if OWN contains W.named(m.w.name) { return "it needs another name than " + m.w.name }
   return ""
@@ -40,6 +43,10 @@ fn read(path) {
     questions: map(m.r.gaps, fn(q) = { id: q.id, ask: q.ask, choices: q.choices, here: has(ours, q.id) and len(q.choices) > 0 }) })
 }
 fn answer(path, id, value) {
+  if E.is(_text(path)) {
+    write_bytes(path, bytes(E.answered(_text(path), id, value)))
+    return _say({ ok: true, why: "" })
+  }
   var lines = split(_text(path), "\n")
   let mine = "- " + id + ": " + value + " (answered on the canvas)"
   var head = 0 - 1
@@ -177,9 +184,15 @@ else if len(a) == 2 and a[0] == "new" {
     _say({ ok: true, why: "" })
   }
 }
+else if len(a) == 3 and a[0] == "turn" {
+  // written in words, written again in fields at a[2], when it reads the same there
+  let t = W.turned(utf8(read_bytes(a[1])))
+  if t.ok { write_bytes(a[2], bytes(t.text)) }
+  _say({ ok: t.ok, why: t.why })
+}
 else if len(a) == 4 and a[0] == "build" { build(a[1], a[2], a[3], "") }
 else if len(a) == 5 and a[0] == "build" { build(a[1], a[2], a[3], a[4]) }
 else {
-  print("from-spec read <spec> | answer <spec> <id> <value> | new <spec> | build <spec> <folder> <emerge> [<the folder of the one in use>]")
+  print("from-spec read <spec> | answer <spec> <id> <value> | new <spec> | turn <spec in words> <spec in fields> | build <spec> <folder> <emerge> [<the folder of the one in use>]")
   exit(2)
 }

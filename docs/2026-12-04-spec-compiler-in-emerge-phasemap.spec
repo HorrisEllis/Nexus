@@ -920,3 +920,9 @@ spec:
 # SE22 ADDENDUM 2026-12-17 (a spec can be changed after things were kept). James Brooks, 2026-12-17: "Build it"; he writes, builds, uses, changes a line, builds again. Found by doing it: a
 #   field added to a spec is in nothing kept before it, and the rule on that field stopped the core from starting. A rule on a field says nothing of a thing that has no such value yet;
 #   a new thing must still give one. raid/pipeline/from-spec.eg gives what the one in use keeps to the new one, and the new one takes its place only when it starts with it.
+
+# SE23 ADDENDUM 2026-12-17 (a spec in fields). James Brooks, 2026-12-17: ".eg and it matches the spec compiler in emerge'"  "okay no md,". emerge/kinds/spec/fielded.eg: one field of kind spec, its
+#   records, events, rules and answers fields inside it. It is read as the words written.eg reads, so all that comes after is one. What is nested needs no id or uuid: its place makes them. from-spec
+#   new writes one; an answer is written into it. Tests: tests/fielded.eg, 4.
+# SE24 ADDENDUM 2026-12-17 (no words left over). James Brooks, 2026-12-17: "no md files period". written.eg turned(text): a spec in words written again in fields, given only when it reads the same; one that
+#   says more than fields hold is read from its own words, kept under it. from-spec turn <words> <fields>. Tried on 60 of the specs in the projects: 60 turned, each reading the same. Tests: tests/turned.eg, 3.

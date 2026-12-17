@@ -1,0 +1,9 @@
+// the first changelog in .eg. James Brooks, 2026-12-17: "no md files period"
+field version_0_60_919 : changelog id "nexus.changelog.0.60.919" uuid "6a0d2c1e-9190-4a17-8b1e-0e6091917001" {
+  version = "0.60.919"
+  date = "2026-12-17"
+  title = "a spec is an .eg file"
+  said = ".eg and it matches the spec compiler in emerge' / okay no md, / no md files period"
+  added = ["a spec in fields, .spec.eg: read, answered and built from (SE23)", "a spec in words is written again in fields, its words kept in it: from-spec turn (SE24)"]
+  proven = ["fielded 4 of 4, turned 3 of 3", "60 specs of the projects turned, each reading the same", "a system built from a .spec.eg end to end"]
+}
