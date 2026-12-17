@@ -1192,4 +1192,5 @@ phases_addendum_2026_11_14_cbw:
 # Emerge was behind (box.eg, ledger.eg, ledger_eg.eg, ledger_v2.eg brought over: each letter made a whole list again). versionium.exe rebuilt:
 # 65,146 ms -> 317 ms, the ledger written by the old one still verifies, 136 entries and on. lib/versionium-record.js no longer holds the program
 # that asks: one record at a time, in order, beside it. OPEN: the rest of Nexus's copy of Emerge is still behind; git and spawnSync waits (160 in
-# cos/data/service/COS.out) hold COS the same way, shorter.
+# cos/data/service/COS.out) hold COS the same way. The biggest, the automatic update check (git, 36.3 s in one stretch at 21:13), now runs in its own
+# process as every other update step does (duties.js checkFn, lib/nexus-update.js autoTick).
