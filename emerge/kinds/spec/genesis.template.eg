@@ -27,11 +27,18 @@
 //   dropped (c): MANIFEST_BEFORE_CHUNK, NO_UNDECLARED_RESIDUE, CONTEXT_IS_NEIGHBOURS_ONLY, NO_SILENT_SKIP, ROUTE_IS_PROVENANCE
 //   not carried by name: THE_CORE_IS_THE_COMPARTMENT (1.7.0), superseded by his 2026-12-10 "the system.eg file is meant to be the core"; the
 //                core block says it
+// 2026-12-15, his, for every new build: "Basically the core is everything that holds up the rest. The smallest representable unit for the
+// projects needs. Okay so update the genesis spec. I want all this a template. Like complete agnostic and empty for new builds." · and what
+// each component is: "Parts include: Interface · Identity defined by its behavior. Each file separated by behavior and logged in the database
+// and warp 2 chain. File tree · Primitives · Axioms" · "Kernal, engine and runtime shape the primitives of the core, which shape the rest of
+// each component built from the core." So genesis adds components: a build starts with none (empty, agnostic), and each component it gains
+// states its interface, its identity (defined by its behaviour), its file tree, its primitives and its axioms. The core (its kind: kernel,
+// engine, runtime or a mix) is the smallest representable unit for the build's needs, everything that holds up the rest.
 // Test: emerge/kinds/spec/tests/genesis_template.eg.
 
 field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d523dd9ea1e" {
   of = "spec"
-  boxes = ["core", "compartment", "drawbridge", "database", "ledger", "axioms"]
+  boxes = ["core", "compartment", "drawbridge", "database", "ledger", "components", "axioms"]
 
   field core : schema id "template.genesis.core" uuid "be695ccd-78a1-4d74-8183-62cf6304958e" {
     needs = ["file", "kind", "primitives"]
@@ -55,6 +62,14 @@ field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d5
   }
   field ledger : schema id "template.genesis.ledger" uuid "bb044a99-4de0-483f-86b0-d6ffac1d1ddb" {
     at_least = 1
+  }
+  // his 2026-12-15: a build starts empty; each component it gains states its five parts
+  field components : schema id "template.genesis.components" uuid "6f0e2b7a-2026-4c15-9a01-c0e000000001" {
+    at_least = 0
+    each = "component"
+  }
+  field component : schema id "template.genesis.component" uuid "6f0e2b7a-2026-4c15-9a01-c0e000000002" {
+    needs = ["interface", "identity", "file_tree", "primitives", "axioms"]
   }
   field axioms : schema id "template.genesis.axioms" uuid "545ab255-1fb0-4eee-a708-6cd11407cb4a" {
     needs = ["SOVEREIGN", "AGNOSTIC", "NOTHING_INLINE", "UUID_PER_FILE", "SMALLEST_UNIT", "HOT_SWAPPABLE", "CONFIG_OUTSIDE_CODE", "LEDGER_IS_TRUTH", "GATE_BEFORE_CROSS", "REGISTRY_IS_THE_DOORWAY", "COMPONENT_SHAPE", "COMPONENT_BUNDLE", "NODE_TYPE_IN_TAXONOMY", "SYSTEM_OWNS_ITS_OWN", "ALL_DATA_ARE_NODES", "REGISTRY_IS_THE_DRAWBRIDGE", "SOVEREIGN_FOLDER", "FILES_WITH_THEIR_SYSTEM", "NODES_IN_RELATION", "TOASTS_IN_THE_REGISTRY", "ONE_WRITER_PER_STORE", "SEAM_IS_DUMB", "SHARED_CHUNKS", "ACTIVATED_WHEN_RELEVANT", "TRACED_TO_THE_ORIGIN", "PHASED_ONLY", "BEHAVIOR_IS_THE_COMPONENT", "THE_CONTRACT_JOINS_THEM", "DATA_IS_GATED_LIKE_CODE", "HOOKED_INTO_RAID", "CRF_CIE_EG_IS_THE_CONTRACT", "ADAPTIVE_AND_FLUID", "ONE_FILE_MANY_FACES", "CONTRACTS_WHEN_IDLE", "A_DATABASE_FOR_THE_NODES", "IT_DEBUGS_ITSELF", "EMERGE_RUNS_IT"]

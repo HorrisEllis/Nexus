@@ -2712,7 +2712,7 @@ payload:
       emerge/lang/native/x64.eg: d077b450f144001eb35ee23de75088797334f3258fcc2a54afa53b9b5878d941
       emerge/lang/parser.js: e2c69714722f6e938cc5ea97b5099e44f10cd271d66cf9d426a6a6f6be9e8554
       emerge/lang/raid/data/requests/test-run-idea/run.eg: 792e2e3d1caaa3402cf944a075a0a546a5be79480c5f700d7ac087ee8435f917
-      emerge/lang/runtime.js: d34c5e68c42fd2fb40d5bcb643e52310b08489181f49f99e10edc52b6cf7d7e6
+      emerge/lang/runtime.js: 50f36870e32cb3d75db01538ba4cba755ef84a430b3c33a9dcefd9435541c420
       emerge/lang/say/say.eg: ad8b17934e2b233874fc96250577d8ccbebb4ebb9471bfc3273a6bbc437fa035
       emerge/lang/say/taught.eg: 01ccaa67647c10d0bee09729bedeee18a5841993c35c8ac070d90c3ed9bc9b0d
       emerge/lang/say/words.eg: f002c931847faf678a114c02317a5ad9fef5458224e6e3375efef4684d76e758
@@ -2886,7 +2886,7 @@ payload:
       kinds/spec/end_state.eg: 7c44ebaee816a1fe7b9caf6dcaeb01bef22a2c6f467d69ee4f066ccfe0f3f047
       kinds/spec/gaps.eg: 6edb794f8b422fcbbfa3f525525c375688297edfc6da71b29df4393b50688d88
       kinds/spec/genesis.eg: a34ddb4a27c0df4aa086f954c5d8b82c485b9569a1b5083e7ed07c8d5948d897
-      kinds/spec/genesis.template.eg: b8f3f0442649996bc85178862e06286f2cd40589f260bbea053b4834e4620065
+      kinds/spec/genesis.template.eg: 0fba1435eca48799f2ed2731f14639fda5c8edbef52204476891c4075e6aa220
       kinds/spec/identity.eg: c20ad49b7850adb868c0e846d6acf0da24eea10a2fd1d756edc250011a3ecf92
       kinds/spec/intent.eg: 688cf7180843274b6ed214c4c5d7e57b5bf06cf426f89f4d7ce49aa1bf01d8c6
       kinds/spec/relationalfield.eg: 842eb32417067b83c6912c92021c6dd1b387412303c7374be6cbb6b483451c61
@@ -2907,7 +2907,7 @@ payload:
       kinds/spec/tests/fixtures/reader.spec.eg: a53299fee7daecf52ffa244a5017714bb0afb9c2b7172bf0ffe0bd4b214750ad
       kinds/spec/tests/gaps.eg: 7b99a6fc7412b4975dd045d562ff92ee7215e606f81960570d7b249bfdd3589a
       kinds/spec/tests/genesis.eg: b21e4fd2ec8d00a4e15241e3776b043febb3f392f66b008c8a48cb07be957196
-      kinds/spec/tests/genesis_template.eg: 6d4fb02a337898a8e2c8ff105de7259d0fe064a0ada85457a26e100cbd0487c5
+      kinds/spec/tests/genesis_template.eg: 36032051fa00ef6153c9eed29404a13a8ee58eee84d5fa7f961d29cdd08ac86a
       kinds/spec/tests/identity.eg: 69069f4231034d37750cc898148a8fffb5327089f4029e55d65677e5b487a8f5
       kinds/spec/tests/relationalfield.eg: c8cd1ed2f01114bcaf9e5ea32d51fbdecc2804a236489e2273012194a0148e62
       kinds/spec/tests/reuse.eg: 9592db719d9e14a6501bceac2330741f81a317e220f1344a2a8ad0485f3435a6

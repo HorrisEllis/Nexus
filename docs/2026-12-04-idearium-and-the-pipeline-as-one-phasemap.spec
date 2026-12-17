@@ -309,6 +309,34 @@ spec:
         to it. What it learned (raid/data/build: 1,976 runs, the gap chains, ways, notes, the repair stream) keeps counting.
       relationalfield_out: "one rung in Nexus; RAID's coding task, Idearium's build and the engine's build step all reach it"
       proof: "a phase built through the rung with the autocomplete writing words before the model, its passed pieces in the same stream"
+      expanded_2026_12_15: >-
+        The keystone, his North Star (D:/Emergence/NORTH-STAR.md): "the 3bs code JS, the compiler makes Emerge". James, 2026-12-15: "lets do it.
+        follow the axioms in doc folder, axioms 3.1". Asked whether the flip covers the whole-module prompt only (A) or the gap fill too (B), the
+        coder recommended A; he answered "lets do it" after it (the reading that this is A is the coder's, to confirm). Expanded here, not a new
+        phase (his 2026-11-03 rule): the ledger's covers named RAID7 for emerge-rung.cjs. Axioms: §8.6 (his compiler reused, not a new
+        converter), §1.2 (what it cannot carry is a failed try with its reason, never passed on), §3.5 (the converter its own built files),
+        §17.13 (the JavaScript added is the rung's own loading and routing, the rung being JavaScript until RAID7 rewrites it).
+      built_0_60_910: >-
+        raid/pipeline/idearium/lib/emerge-rung.cjs 1.6.0: brief() asks for JavaScript (CARD_JS); fromReply() takes a ```js block through from_js
+        (emerge/emerge/lang/cie/from_js.eg, built to _emerge/lang/cie/from_js.eg.cjs and js/*.cjs) and hands the Emerge to the unchanged check,
+        build and expectation; an Emerge reply is taken as before; no block, no converter, or what it cannot carry is a failed try that says why.
+        Proof: ER-15 (a JavaScript reply built and run: clamp(9, 0, 5) = 5, twice(21) = 42); the rung suite 14 of 15, ER-02 failing before and
+        after (the compiler's "core/primitives.eg changed since build 18" warning between "said:" and the error: the stale bootstrap).
+        Gaps found, said, not built around: (1) from_js writes `use "js/js.eg"` and `use "<emerge>/truth.eg"` for spread, computed keys and
+        truthiness, which Nexus's Emerge builder cannot read (ENOENT), so those replies are refused with what to change; (2) from_js renames a
+        function named count to count_, so an export named count fails as missing; (3) open: idearium's copy is the one changed; RAID7's one loop
+        (raid/pipeline/build/rung.cjs, COS's ▶ build) is not yet flipped; (4) the gap fill (option B) still asks for Emerge.
+      decided_2026_12_15: >-
+        His, the same evening. Option A confirmed: "a wass" (read as "A was"). On the coder calling raid/pipeline/build/rung.cjs "COS's copy": "thats
+        wrong. thats old. cos is meant to supervise and deploy the systems" · "no. cos isn't it. look at the ideas in ideaium" · "yes egx is for
+        using the emerge and pillar sdks," · "egx is the framework for building applications. raid is the reasoning engine for the system. copiloy
+        floats on top" · "cos deploys systems not models can you actaully read the code and not guess. hold this above everything else: Do not
+        diverge from my axioms." Read from the code, by his axioms and his 2026-12-09 order (RAID the hub, the pipeline its module, Idearium the
+        pipeline's; §5.2, §9.1): both copies of the rung are RAID's, inside raid/pipeline, and this phase stands as written: raid/pipeline/build
+        is the one coding loop, Idearium's copy archived. The coder's reading the same hour that the loop is EGX's was a guess, withdrawn (kept here,
+        §0.3). Found in the code: cos/manager/server.js (:581) sends build prompts to the Ollama system and runs raid/pipeline/build/rung.cjs itself,
+        COS doing RAID's work; against his "cos deploys systems not models".
+
     RAID8_specs_and_maps_the_pipelines:
       status: MAPPED
       depends_on: [RAID5_the_census_of_idearium]
@@ -380,6 +408,16 @@ spec:
         can sell: it carries its end state, conditions, tasks and proof.
       relationalfield_out: "a spec made in the workshop, from kinds, compiles as Emerge and plans a pipeline run"
       proof: "one spec built there end to end, the plan it makes run by the pipeline; the old workshop and UI editor archived"
+      expanded_2026_12_15: >-
+        James, 2026-12-15: "ideas are meant to go to the spec compiler inside of emerge to create the soec" · "yes i want the studio to be able
+        to edit the spec like spec workshop.;" · "egx is the framework for building applications" · "egx is emergentgraphics/egx". Found in the
+        code the same day: nothing in raid/pipeline/idearium/ideas.eg, ideas-cli.eg or hub/ calls the spec compiler (emerge/kinds/spec/compile.eg,
+        SE0–SE11 done); it runs only when a spec is opened (emerge/kinds/spec.eg's handler). The workshop today is JavaScript
+        (lib/workshop.js, ui/workshop.html). Expanded (his 2026-11-03 rule; the ledger's covers named this phase), in order:
+        (a) an idea kept by ideas.eg goes to the spec compiler and becomes a spec, its blocks filled, synthesized or a gap; the idea's became
+        names the spec (ideas.eg became()); (b) the spec opened and edited in the Studio, built with EGX (EmergentGraphics/egx, its own repo,
+        on his machine), block by block like the spec workshop, each edit compiled again. The workshop screen is EGX's; the spec and its
+        compiler stay Emerge's (§5.13, §5.15). Spec and code both ways is OH4 (docs/2026-12-12-architecture-other-half-phasemap.spec).
 
   # ── ADDENDUM 2026-12-09 (0.60.811) — RAID4 (a) done: Idearium is the pipeline's module ─────────────────────────────────────────────
   # James, 2026-12-09: "i want this done." raid/idearium is raid/pipeline/idearium, moved by the refactor tool (plan raid4: 387 files edited,

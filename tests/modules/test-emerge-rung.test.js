@@ -13,6 +13,8 @@ process.env.EMERGE_RUNG_ADVERSARY = process.env.EMERGE_RUNG_ADVERSARY || '0';
  *   ER-05  wired into ▶ build: only a NEW planned JS file, only with routing.emerge_first not off, before the JavaScript ladder; a pass is
  *          proposed and stored as a verified primitive; Emerge reached only through its command line
  *   ER-06  the setting: routing.emerge_first prefer (default) | off — in the policy, Idearium's config, the settings screen, the command
+ *   ER-15  the keystone (0.60.910, RAID7): the 3b answers JavaScript, his compiler (from_js) makes it Emerge, the module builds and runs;
+ *          Emerge still taken; what the compiler cannot carry is a failed try that says what to change
  */
 require('../../lib/test-sandbox.js').ensure();
 process.env.EMERGE_RUNG_REPAIR = '0';   // EMB4: these tests use "!x" as a body the compiler always refuses; the repair is proved by the build itself
@@ -39,7 +41,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
 
   await test('ER-01', 'the brief, the code from a reply, the adapter', () => {
     const b = R.brief({ file: 'lib/clamp.js', exports: [{ name: 'clamp' }], expectation: 'assert.strictEqual(clamp(9, 0, 5), 5)', context: 'NEXUS NOTE', feedback: 'main.eg:3:22: error: "high" is not defined' });
-    for (const w of ['You write Emerge (.eg)', 'becomes lib/clamp.js', 'top-level functions (they are its exports): clamp', 'clamp(9, 0, 5)', 'NEXUS NOTE', 'YOUR LAST TRY FAILED', '"high" is not defined', '```eg']) assert.ok(b.includes(w), w);
+    for (const w of ['You write plain JavaScript functions', 'become lib/clamp.js', 'top-level functions (they are its exports): clamp', 'clamp(9, 0, 5)', 'NEXUS NOTE', 'YOUR LAST TRY FAILED', '"high" is not defined', '```js']) assert.ok(b.includes(w), w);   // 0.60.910: the keystone asks for JavaScript
     assert.strictEqual(R.extract('here:\n```eg\nfn a(): num = 1\n```\nthanks'), 'fn a(): num = 1\n');
     assert.strictEqual(R.extract('```\nfn a(): num = 1\n```'), 'fn a(): num = 1\n'); assert.strictEqual(R.extract('no code at all'), null);
     const a = R.adapter('lib/util/clamp.js');
@@ -68,7 +70,7 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
     assert.deepStrictEqual(r.tries.map(t => t.stage), ['exports', 'expect', 'pass']);
     assert.match(seen[1], /Missing: clamp — define it as top-level fn/); assert.match(seen[2], /The expectation test said: clamp\(9, 0, 5\) should be 5, got 9/);
     const never = R.createRung({ root: ROOT, maxTries: 2, ask: scripted(['no code here', 'still none']) });
-    const n = await never.build({ file: 'x.js' }); assert.strictEqual(n.ok, false); assert.match(n.why, /^no-code: the reply had no Emerge code block$/); assert.strictEqual(n.tries.length, 2);
+    const n = await never.build({ file: 'x.js' }); assert.strictEqual(n.ok, false); assert.match(n.why, /^no-code: the reply had no JavaScript code block \(```js\)$/); assert.strictEqual(n.tries.length, 2);
     const gone = R.createRung({ root: ROOT, ask: scripted([new Error('the agent is down')]) });
     const g = await gone.build({ file: 'x.js' }); assert.deepStrictEqual([g.ok, g.tries.length, g.tries[0].stage], [false, 1, 'no-answer']);
   });
@@ -279,6 +281,19 @@ const scripted = (replies, seen = []) => async (message, { tryNo }) => { seen.pu
     assert.ok(refusal && /add_kind\(\["x"\], "y"\) gave \["x"\], its contract says \["x","y"\]/.test(refusal.why), JSON.stringify(r.tries));
     assert.ok(/must give exactly these[\s\S]*add_kind\(\["x"\], "y"\)/.test(seen[0]), 'the first brief carries the contract');
     assert.ok(/breaks its contract/.test(seen[1]) && !/out = push\(out, k\)/.test(seen[1].slice(seen[1].indexOf('BEFORE YOU WRITE'))), 'the second is told what broke, never the body');
+  });
+
+  await test('ER-15', 'the keystone (his "the 3bs code JS, the compiler makes Emerge"): a JavaScript reply re-encoded by from_js, built and run; Emerge still taken; what it cannot carry said', async () => {
+    const JS = '```js\nfunction clamp(x, lo, hi) {\n  if (x < lo) return lo;\n  if (x > hi) return hi;\n  return x;\n}\nfunction twice(x) {\n  return x * 2;\n}\n```';
+    const got = R.fromReply(JS); assert.strictEqual(got.from, 'js', JSON.stringify(got)); assert.match(got.source, /^fn clamp\(x, lo, hi\) \{$/m);
+    assert.deepStrictEqual(R.fromReply(block('fn a(): num = 1')), { source: 'fn a(): num = 1\n', from: 'eg' });
+    const cant = R.fromReply('```js\nfunction h(m, k) { return { ...m, [k]: 1 } }\n```'); assert.deepStrictEqual([cant.source, cant.stage], [null, 'convert']); assert.match(cant.why, /no spread/);
+    assert.strictEqual(R.fromReply('```js\nfunction f() { return 1 }\n```', { converter: { translate: () => ({ ok: false, refused: ['line 1: ?.'], why: null, text: '' }) } }).stage, 'convert');
+    let mod = null, asked = '';
+    const rung = R.createRung({ root: ROOT, ask: async (m) => { asked = m; return JS; }, expect: runs(m => { mod = m; return { ok: m.clamp(9, 0, 5) === 5 && m.twice(21) === 42, why: 'clamp(9, 0, 5) = 5, twice(21) = 42' }; }) });
+    const r = await rung.build({ file: 'math.js', exports: ['clamp', 'twice'] });
+    assert.ok(/```js/.test(asked), 'the 3b is asked for JavaScript');
+    assert.ok(r.ok, JSON.stringify(r.tries)); assert.deepStrictEqual(Object.keys(mod).sort(), ['clamp', 'twice']); assert.match(r.source, /re-encoded from reply\.js/);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);

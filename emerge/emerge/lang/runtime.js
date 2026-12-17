@@ -1371,6 +1371,29 @@ function createRuntime(opts = {}) {
     append('write', { path: p, bytes: u.length, sha256: crypto.createHash('sha256').update(u).digest('hex') });
     return null;
   });
+  // 2026-12-15 — the interpreter had no append, so any program reaching lang/cie/ledger_file.eg stopped here ("append_bytes" is not defined):
+  // COS's settings for the model server (inference/cli.eg, run by this interpreter) could not be read. The same two the native runtime has
+  // had since 0.60.698 (rt.eg rt_b_append_file, rt_b_append_bytes): the file grows by the new record only, never rewritten.
+  def('append_file', 2, (p, text) => {
+    noLens('append_file');
+    needStr(p, 'append_file'); needStr(text, 'append_file');
+    try { fs.appendFileSync(p, text); } catch (e) { err(`append_file: ${e.code || e.message} ${p}`); }
+    append('write', { path: p, bytes: Buffer.byteLength(text), appended: true });
+    return null;
+  });
+  def('append_bytes', 2, (p, b) => {
+    noLens('append_bytes');
+    needStr(p, 'append_bytes');
+    const u = needBytes(b, 'append_bytes');
+    try { fs.appendFileSync(p, u); } catch (e) { err(`append_bytes: ${e.code || e.message} ${p}`); }
+    append('write', { path: p, bytes: u.length, appended: true, sha256: crypto.createHash('sha256').update(u).digest('hex') });
+    return null;
+  });
+  // The native runtime's sockets (rt_win.eg net_*, 127.0.0.1 only). The interpreter has none: a program that only names them (inference's
+  // route.eg, reached by inference/cli.eg for every hook) now runs, and a call to one says plainly that it needs the native build.
+  for (const [n, k] of [['net_open', 1], ['net_send', 2], ['net_recv', 1], ['net_poll', 1], ['net_close', 1], ['net_listen', 1], ['net_accept', 1], ['net_read', 1]]) {
+    def(n, k, () => err(`${n}: sockets are native only (emerge.exe); this program was run by the interpreter`));
+  }
   def('chmod_exec', 1, p => {
     noLens('chmod_exec');
     try { fs.chmodSync(needStr(p, 'chmod_exec'), 0o755); } catch (e) { err(`chmod_exec: ${e.code || e.message} ${p}`); }

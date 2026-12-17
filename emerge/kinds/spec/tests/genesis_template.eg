@@ -25,6 +25,7 @@ fn system_blocks(): string {
   s = s + "  field drawbridge : drawbridge id \"sys.db\" uuid \"g-3\" {o}\n    field add : hook id \"sys.db.add\" uuid \"g-4\" {o}\n      does = \"adds a drink\"\n      needs = [\"ml\"]\n    {c}\n  {c}\n"
   s = s + "  field database : database id \"sys.data\" uuid \"g-5\" {o}\n    field drinks : index id \"sys.data.drinks\" uuid \"g-6\" {o}\n      tables = [\"drink\"]\n    {c}\n  {c}\n"
   s = s + "  field ledger : ledger id \"sys.ledger\" uuid \"g-7\" {o}\n    holds = \"every drink with its cause\"\n  {c}\n"
+  s = s + "  field components : components id \"sys.components\" uuid \"g-8\" {o}\n  {c}\n"
   return s
 }
 
@@ -43,7 +44,7 @@ fn whole_system(): string {
 test "genesis is the kind's default schema, read from the kind's data" {
   expect SYS.ok, SYS.why
   expect SYS.from[1] == "template.genesis", str(SYS.from)
-  expect len(SYS.boxes) == 12 and SYS.boxes[7] == "core" and SYS.boxes[11] == "ledger", str(SYS.boxes)
+  expect len(SYS.boxes) == 13 and SYS.boxes[7] == "core" and SYS.boxes[11] == "ledger" and SYS.boxes[12] == "components", str(SYS.boxes)
 }
 
 test "all emerge: no SISO primitive and no dropped law is asked of a new system" {
@@ -60,7 +61,7 @@ test "all emerge: no SISO primitive and no dropped law is asked of a new system"
 test "a whole new system's spec: every block filled" {
   let r = B.blocks(whole_system(), SYS, {})
   expect r.ok, r.why
-  expect len(r.blocks) == 12
+  expect len(r.blocks) == 13
 }
 
 test "a program's spec is not a new system: each block genesis adds is a gap, named" {
@@ -68,7 +69,17 @@ test "a program's spec is not a new system: each block genesis adds is a gap, na
   expect not r.ok
   var names = []
   for g in r.gaps { names = push(names, g.box) }
-  expect join(names, ",") == "axioms,core,compartment,drawbridge,database,ledger", join(names, ",")
+  expect join(names, ",") == "axioms,core,compartment,drawbridge,database,ledger,components", join(names, ",")
+}
+
+test "a build starts with no components; a component that leaves out one of its five parts is a gap that names it" {
+  let r0 = B.blocks(whole_system(), SYS, {})
+  expect r0.ok, r0.why
+  let o = "\{"
+  let c = "\}"
+  let one = "  field components : components id \"sys.components\" uuid \"g-8\" {o}\n    field tally : component id \"sys.c.tally\" uuid \"g-9\" {o}\n      interface = \"add\"\n      identity = \"counts\"\n      file_tree = [\"tally.eg\"]\n      primitives = [\"add\"]\n    {c}\n  {c}\n"
+  let r = B.blocks(replace(whole_system(), "  field components : components id \"sys.components\" uuid \"g-8\" {o}\n  {c}\n", one), SYS, {})
+  expect not r.ok and find_text(r.why, "has no axioms") >= 0, r.why
 }
 
 test "a hook that does not say what it needs is a gap that names it" {
