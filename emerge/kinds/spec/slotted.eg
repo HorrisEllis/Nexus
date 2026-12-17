@@ -1,0 +1,151 @@
+// emerge/kinds/spec/slotted.eg — a spec put in the slotted core: the same folders for every system, a gap where the spec does not say (SE15, docs/
+// 2026-12-04-spec-compiler-in-emerge-phasemap.spec). Deterministic, no model; the same spec gives the same files.
+// James Brooks, 2026-12-17: "file structure is meant to be the same for each system. uses the core from yesterday and the slotted one. with the gaps to
+// fill in"
+//   <record>/<record>.eg          the component: what it keeps, what it allows, a way in for each event
+//   <record>/happens/<event>.eg   one function: what that event does to it
+//   <record>/kept/<field>.eg      one function: whether every value kept is one that field allows
+// idea/, spec/ and the core's own file are laid by the core's maker (core.exe adopt); ui/ is a slot left open until its face is made.
+//   files(w, answers) → { files: [{ path, text }], gaps: [{ id, ask, choices }], settled: [meaning.eg's], notes: [says] }
+use "./written.eg" as W
+use "./meaning.eg" as M
+
+let TYPES = { string: "\"\"", num: "0", bool: "false", list: "[]" }
+
+fn _comp(name: string): string = upper(slice(name, 0, 1)) + slice(name, 1, len(name))
+fn _has(r: map, name: string): bool = W._at(r.fields, name) >= 0
+
+/** what must be handed in to make one: its id, and every field the spec gives no first value for */
+fn _given(r: map): list = filter(r.fields, fn(f) = f.name != "id" and M.first(f, []) == null and not _time(f))
+fn _time(f: map): bool = W._sw(f.type, "timestamp") and not W._ew(f.type, "]")
+fn _takes(fs: list): string = join(map(fs, fn(f) = f.name + ": " + M.kind(f)), ", ")
+
+fn _new(r: map, verbs: list, from: map): string {
+  var out = []
+  for f in r.fields {
+    var v = M.first(f, verbs)
+    if f.name == "id" { v = "x.id" }
+    else if _time(f) { v = "x.at" }
+    else if v == null { v = "x." + f.name }
+    if has(from, f.name) { v = from[f.name] }
+    out[len(out)] = f.name + ": " + v
+  }
+  if not _has(r, "id") { out = ["id: x.id"] + out }
+  return "\{ " + join(out, ", ") + " \}"
+}
+
+fn _kept(r: map, f: map): string {
+  return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is one it allows: " + join(f.allowed, ", ") + "\nfn " + f.name + "(all) \{\n  for id in keys(all) \{\n    if not (" + json(f.allowed) + " contains all[id]." + f.name + ") \{ return false \}\n  \}\n  return true\n\}\n"
+}
+
+fn files(w: map, answers: map): map {
+  var out = []
+  var gaps = []
+  var notes = []
+  var ms = []
+  for e in w.events {
+    let m = M.of(w, e, answers)
+    ms[len(ms)] = m
+    for g in m.gaps { gaps[len(gaps)] = g }
+  }
+  for r in w.records {
+    let low = W.plain(r.name)
+    let mine = filter(ms, fn(m) = m.record == r.name)
+    let verbs = map(mine, fn(m) = m.verb)
+    let makers = filter(ms, fn(m) = m.also contains r.name)
+    var hooks = []
+    var outs = []
+    var cons = ["  constraint it_is_there hard \{ state.refused != \"it_is_there\" \}", "  constraint it_is_new hard \{ state.refused != \"it_is_new\" \}"]
+    for f in r.fields {
+      if len(f.allowed) > 0 {
+        out[len(out)] = { path: low + "/kept/" + f.name + ".eg", text: _kept(r, f) }
+        cons[len(cons)] = "  constraint " + f.name + "_is_one_it_allows hard \{ kept." + f.name + "(state.all) \}"
+      }
+    }
+    let given = _given(r)
+    var head = "id: string"
+    if len(given) > 0 { head = head + ", " + _takes(given) }
+    head = head + ", at: num"
+    var made = len(filter(mine, fn(m) = m.makes)) > 0
+    for m in mine {
+      var says = ""
+      for e in w.events { if e.name == m.event { says = e.says } }
+      let fnm = W.plain(m.verb)
+      if m.makes {
+        out[len(out)] = { path: low + "/happens/" + fnm + ".eg", text: "// " + fnm + "(all, x)  " + m.event + " " + says + "\nfn " + fnm + "(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, {}) + "\n  return now\n\}\n" }
+        hooks[len(hooks)] = "  in " + fnm + "(x: \{ " + head + " \}) \{\n    if has(state.all, x.id) \{ state.refused = \"it_is_new\" \}\n    else \{ state.all = happens." + fnm + "(state.all, x) \}\n  \}"
+      }
+      else if len(m.gaps) == 0 and len(m.sets) > 0 {
+        let s = m.sets[0]
+        let f = r.fields[W._at(r.fields, s.field)]
+        var takes = "id: string, at: num"
+        var body = ""
+        if s.how == "case" {
+          takes = "id: string, " + s.name + ": string, at: num"
+          body = "  let becomes = " + json(s.cases) + "\n  if not has(becomes, x." + s.name + ") \{ raise(x." + s.name + " + \" is not one " + m.event + " carries\") \}\n  now[x.id]." + s.field + " = becomes[x." + s.name + "]\n"
+        }
+        else if s.how == "add" {
+          if s.name == s.field { body = "  now[x.id]." + s.field + " = push(now[x.id]." + s.field + ", x.at)\n" }
+          else {
+            takes = "id: string, " + s.name + ": string, at: num"
+            var vals = []
+            for c in m.carries { if len(c.values) > 0 { vals = c.values } }
+            if len(vals) > 0 { body = "  if not (" + json(vals) + " contains x." + s.name + ") \{ raise(x." + s.name + " + \" is not one " + m.event + " carries\") \}\n" }
+            body = body + "  now[x.id]." + s.field + " = push(now[x.id]." + s.field + ", \{ ts: x.at, " + s.name + ": x." + s.name + " \})\n"
+          }
+        }
+        else {
+          takes = "id: string, " + s.field + ": " + M.kind(f) + ", at: num"
+          body = "  now[x.id]." + s.field + " = x." + s.field + "\n"
+        }
+        out[len(out)] = { path: low + "/happens/" + fnm + ".eg", text: "// " + fnm + "(all, x)  " + m.event + " " + says + "\n// it changes " + s.field + " and nothing else (" + s.by + ")\nfn " + fnm + "(all, x) \{\n  var now = all\n" + body + "  return now\n\}\n" }
+        var tell = ""
+        for o in m.also {
+          let q = w.records[W._at(w.records, o)]
+          var gives = []
+          for g in _given(q) {
+            var v = TYPES[M.kind(g)]
+            if g.name == low + "_id" { v = "x.id" }
+            gives[len(gives)] = g.name + ": " + v
+          }
+          for g in q.fields { if len(g.allowed) > 0 and g.name == s.name { gives[len(gives)] = g.name + ": x." + g.name } }
+          let way = low + "_" + fnm
+          tell = tell + "\n      emit out " + way + " \{ id: x.id + \".\" + str(x.at), " + join(gives, ", ") + ", at: x.at \}"
+          outs[len(outs)] = "  out " + way + ": \{ id: string, " + _takes(_given(q) + filter(q.fields, fn(g) = len(g.allowed) > 0 and g.name == s.name)) + ", at: num \}"
+        }
+        hooks[len(hooks)] = "  in " + fnm + "(x: \{ " + takes + " \}) \{\n    if not has(state.all, x.id) \{ state.refused = \"it_is_there\" \}\n    else \{\n      state.all = happens." + fnm + "(state.all, x)" + tell + "\n    \}\n  \}"
+      }
+    }
+    for m in makers {
+      made = true
+      let from = w.records[W._at(w.records, m.record)]
+      let way = W.plain(m.record) + "_" + W.plain(m.verb)
+      let carried = filter(r.fields, fn(g) = len(g.allowed) > 0 and len(m.sets) > 0 and g.name == m.sets[0].name)
+      var same = {}
+      for g in carried { same[g.name] = "x." + g.name }
+      out[len(out)] = { path: low + "/happens/" + way + ".eg", text: "// " + way + "(all, x)  made when " + m.event + " happens\nfn " + way + "(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, same) + "\n  return now\n\}\n" }
+      hooks[len(hooks)] = "  in " + way + "(x: \{ id: string, " + _takes(given + carried) + ", at: num \}) \{\n    if has(state.all, x.id) \{ state.refused = \"it_is_new\" \}\n    else \{ state.all = happens." + way + "(state.all, x) \}\n  \}"
+    }
+    if not made {
+      notes[len(notes)] = "no event makes a " + r.name + ": it is added by hand"
+      out[len(out)] = { path: low + "/happens/added.eg", text: "// added(all, x)  no event of the spec makes one, so it is added by hand\nfn added(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, {}) + "\n  return now\n\}\n" }
+      hooks[len(hooks)] = "  in added(x: \{ " + head + " \}) \{\n    if has(state.all, x.id) \{ state.refused = \"it_is_new\" \}\n    else \{ state.all = happens.added(state.all, x) \}\n  \}"
+    }
+    out[len(out)] = { path: low + "/" + low + ".eg", text: "// " + low + ".eg  what is kept of each " + r.name + ", what it allows, and what can happen to it\ncomponent " + _comp(r.name) + " \{\n  state \{ all: \{\}, refused: \"\" \}\n" + join(cons, "\n") + "\n" + join(hooks, "\n") + "\n" + join(outs, "\n") + "\n\}\n" }
+  }
+  return { files: out, gaps: gaps, settled: ms, notes: notes }
+}
+
+/** the files put in a folder, each folder made that is not there */
+fn put(dir: string, fs: list): num {
+  for f in fs {
+    let ps = split(f.path, "/")
+    var at = dir
+    for p in slice(ps, 0, len(ps) - 1) {
+      at = at + "/" + p
+      if not path_exists(at) { make_dir(at) }
+    }
+    write_bytes(dir + "/" + f.path, bytes(f.text))
+  }
+  return len(fs)
+}

@@ -48,7 +48,8 @@ fn _item(t: string): any {
 /** the values a type allows, when it is written as 'a' | 'b' */
 fn _allowed(type: string): list {
   var out = []
-  if find_text(type, "'") < 0 { return out }
+  // a list holds many of them: it allows no one value
+  if find_text(type, "'") < 0 or _sw(type, "[") or _ew(type, "]") { return out }
   for p in split(type, "|") {
     let v = trim(p)
     if len(v) > 2 and _sw(v, "'") and _ew(v, "'") { out[len(out)] = slice(v, 1, len(v) - 1) }

@@ -856,3 +856,18 @@ spec:
         record, event and rule, forward only; what no end state needs is to be said as that."
       measured: "his specs read 2026-12-17, 575 of 1076 distinct files before the time ran out, none failed: events in 161, rules in 525, records in 2, neither records nor events in 413.
         317 of those 413 hold yaml blocks, so that is the next shape written.eg learns (the Eravos tool specs: params, ports, modes, assembles)."
+    SE15_the_slotted_core_filled:
+      status: "IN PROGRESS 2026-12-17"
+      # James Brooks, 2026-12-17: "file structure is meant to be the same for each system. uses the core from yesterday and the slotted one. with the gaps to fill in"
+      build: "a spec read by written.eg goes into the slotted core (emerge/core/default), the same folders for every system: <name>.eg, idea/, spec/, ui/, and for each record a
+        folder of its own: <record>/<record>.eg (what it keeps, what it allows, a way in for each event), <record>/happens/<event>.eg (one function: what that event does to it),
+        <record>/kept/<field>.eg (what that field allows). Files slotted.eg (the folders) and meaning.eg (what an event changes, by what the words mean; no model)."
+      meaning: "which field an event changes: named in its own words; a part of the field's name means what the event's verb means (offered, offered_at); a value the field
+        allows does (closure, desk_closed); a rule that names the field says the verb. One field ahead of the rest is settled; none, or two level, is a gap with its choices."
+      gaps: "a gap is in the spec (field gaps), its choices beside it; its answer is written there with who gave it, and the folder is made from the spec again"
+      measured: "2026-12-17, Open Loops: 26 files in 8 record folders in the slotted core, 0 gaps, no model asked; built by core.exe; one loop walked through the spec's flow by the core's own
+        program, 11 of 11: six asks taken (captured, classified, a quest added, offered, responded, discharged, its DischargeEvent made and linked), five refused, each for its own reason."
+      found: "the core is laid first and filled after: folders already there when it is laid are set apart from it"
+      open: "its face (ui/ is an open slot); the 64 rules are kept in the spec's contract and not yet proven one by one; bait, widgets, reminders and rewind are told in prose, not as
+        records and events, so nothing is made of them yet and that is not said by the tool; six records no event makes are added by hand; a gap's answer is read by slotted.eg but nothing writes it
+        into the spec yet; Build does not run this yet"

@@ -1,0 +1,39 @@
+// emerge/kinds/spec/tests/slotted.eg — what an event changes, by what its words mean, and the spec put in the slotted core (SE15)
+use "../written.eg" as W
+use "../meaning.eg" as M
+use "../slotted.eg" as SL
+
+let LOOP = "# Loops\n\nLoop \{\n  id: UUID\n  text: string\n  status: 'open' | 'desk_closed' | 'outside_closed'\n  solvability: 'desk' | 'outside' | 'unclassified'\n\}\nDischargeEvent \{\n  id: UUID\n  loop_id: UUID\n  mode: 'desk' | 'outside'\n\}\n- `loop.captured` — written down\n- `loop.classified` — fired when solvability tag is set\n- `loop.discharged` — fired on closure, carries `mode: desk|outside`.\n"
+let TIER = "# Tiers\n\nTier \{\n  id: UUID\n  label: string\n  order: int\n\}\n- `tier.moved` — somebody did it\n"
+
+test "two words mean the same by their stem, and not by how they begin" {
+  expect M.same("closed", "closure") and M.same("offered", "offer") and M.same("response", "responded")
+  expect not M.same("change", "channel") and not M.same("open", "operate")
+}
+test "each event changes the one field its words name" {
+  let w = W.read(LOOP)
+  expect M.of(w, w.events[0], {}).makes
+  expect M.of(w, w.events[1], {}).sets[0].field == "solvability"
+  let d = M.of(w, w.events[2], {})
+  expect d.sets[0].field == "status" and d.sets[0].cases == { desk: "desk_closed", outside: "outside_closed" }
+  expect d.also == ["DischargeEvent"]
+}
+test "a value that says the thing has not happened yet is what it starts as" {
+  expect M.first({ name: "s", type: "", allowed: ["desk", "unclassified"], says: "" }, ["classified"]) == "\"unclassified\""
+  expect M.first({ name: "s", type: "", allowed: ["open", "shut"], says: "" }, ["classified"]) == "\"open\""
+}
+test "what the words do not settle is a gap with its choices, and its answer settles it" {
+  let w = W.read(TIER)
+  let m = M.of(w, w.events[0], {})
+  expect len(m.sets) == 0 and m.gaps[0].choices == ["label", "order"]
+  let a = M.of(w, w.events[0], { "tier.moved changes": "order" })
+  expect len(a.gaps) == 0 and a.sets[0].field == "order" and a.sets[0].by == "the answer"
+}
+test "the same folders for every record" {
+  let r = SL.files(W.read(LOOP), {})
+  expect map(r.files, fn(f) = f.path) contains "loop/loop.eg"
+  expect map(r.files, fn(f) = f.path) contains "loop/happens/discharged.eg"
+  expect map(r.files, fn(f) = f.path) contains "loop/kept/status.eg"
+  expect len(r.gaps) == 0 and len(r.notes) == 0
+  expect SL.files(W.read(LOOP), {}).files == r.files
+}
