@@ -1,0 +1,72 @@
+// idearium/lib/regress.eg — EMB14, the regression gate (pure, no model; cheap: it reads only what the examples already said).
+// 2026-11-29 — James: "should we have a regression gate? to make sure its additive or iterative … like has a ledger per node, kept until it's
+// complete? that could also double as a regression gate." · "Regression gate should be cheap right? Like the gates should hold all of the
+// intelligence." Seen: every try started from nothing (changes 157 tries in 35 ways, move 2,879). A try is kept as the node's best only if it
+// holds every example the best held and more of them; the next ask starts from the best. The node's ledger (its .gap) holds the best.
+
+// has_all(xs: list, ys: list) -> bool — every y is in xs
+fn has_all(xs: any, ys: any): any {
+  for y in ys {
+    var found = false
+    for x in xs { if x == y { found = true } }
+    if not found { return false }
+  }
+  return true
+}
+
+// keep(best: map, cand: map) -> bool — cand ({ held, score }) becomes the best: it drops none of what the best held and holds more
+fn keep(best: any, cand: any): any {
+  if best == null { return cand.score > 0 }
+  if not has_all(cand.held, best.held) { return false }
+  return cand.score > best.score
+}
+
+// dropped(best: map, cand: map) -> list — what the best held that cand lost (the regression, said by name)
+fn dropped(best: any, cand: any): any {
+  var out = []
+  if best == null { return out }
+  for y in best.held {
+    var found = false
+    for x in cand.held { if x == y { found = true } }
+    if not found { out = push(out, y) }
+  }
+  return out
+}
+
+// plateau(scores: list, n: num) -> bool — the last n tries found no new best (each no higher than the best before them): time to change method
+fn plateau(scores: any, n: any): any {
+  if len(scores) < n { return false }
+  // the window's first try stands for the best it started from; the n - 1 after it must beat it
+  var best_before = 0
+  var i = 0
+  while i <= len(scores) - n {
+    if scores[i] > best_before { best_before = scores[i] }
+    i += 1
+  }
+  while i < len(scores) {
+    if scores[i] > best_before { return false }
+    i += 1
+  }
+  return true
+}
+
+// lesson(best: map, total: num) -> string — the line the next ask starts from: the best body, what it holds, what it does not yet
+fn lesson(best: any, total: any): any {
+  if best == null { return "" }
+  return "Start from the best try so far, it holds " + str(best.score) + " of " + str(total) + " examples; keep what it does and fix only what fails:\n" + best.body
+}
+
+test "a try is kept only if it adds, never if it drops" {
+  expect keep({ held: ["a", "b"], score: 2 }, { held: ["a", "b", "c"], score: 3 }) == true
+  expect keep({ held: ["a", "b"], score: 2 }, { held: ["a", "c", "d"], score: 3 }) == false
+  expect keep({ held: [], score: 0 }, { held: ["a"], score: 1 }) == true
+  expect keep(null, { held: [], score: 0 }) == false
+  expect dropped({ held: ["a", "b"], score: 2 }, { held: ["a", "c"], score: 2 }) == ["b"]
+}
+
+test "a plateau is no new best" {
+  expect plateau([3, 3, 3, 3, 3], 5) == true
+  expect plateau([1, 2, 3, 3], 5) == false
+  expect plateau([1, 2, 2, 2], 2) == true
+  expect plateau([1, 2, 2, 3], 2) == false
+}

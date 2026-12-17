@@ -149,6 +149,25 @@ fn to_pipeline(fw: map): map {
   return { name: name, description: "compiled from the .framework " + fw.id + " (cos/pipeline/framework.eg); its steps: " + str(len(tasks)), tasks: tasks }
 }
 
+// each framework step written as its own executable .task file (James Brooks, 2026-12-13: "each step in the canvas has to be a .task file as a
+// contract" · "raid holds the framework and its a executable .task file"). One .task per step, a box of kind task holding the step's contract
+// (its id, section/does, takes, gives, after, run/framework/pipeline/..., check, when) — read back by box.parse, run by to_pipeline's task.
+fn step_task_box(fw: map, s: map): map {
+  let fid = get(fw, "id", "framework")
+  return { name: get(s, "id", "step"), kind: "task", id: fid + "." + get(s, "id", "step"),
+    uuid: "nexus-task-" + fid + "-" + get(s, "id", "step"), adapts: [], text: null, boxes: [], fields: s, order: keys(s) }
+}
+fn emit_tasks(fw: map, dir: string): list {
+  if not path_exists(dir) { make_dir(dir) }
+  var written = []
+  for s in get(fw, "steps", []) {
+    let path = dir + "/" + get(s, "id", "step") + ".task"
+    write_file(path, box.write([step_task_box(fw, s)]))
+    written = push(written, path)
+  }
+  return written
+}
+
 // a .framework file → { ok, pipeline } | { ok: false, problems }
 fn compile(text: string): map {
   let fw = block_of(text)

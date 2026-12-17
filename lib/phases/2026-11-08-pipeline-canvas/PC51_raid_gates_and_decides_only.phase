@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC51_raid_gates_and_decides_only
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC51_raid_gates_and_decides_only
+context: pipeline phase PC51_raid_gates_and_decides_only of docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC51_raid_gates_and_decides_only (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539719
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539719
+lastSeenAt: 1796825539719
+fingerprint: null
+payload:
+  id: PC51_raid_gates_and_decides_only
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: >-
+    "OPEN (part done 2026-12-06: RAID's step answers the next unit; the steps done with it come from
+    the asker's own each)"
+  files:
+    - raid/pipeline/cli.eg
+    - raid/pipeline/gate.eg
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 6f829872658b1b81

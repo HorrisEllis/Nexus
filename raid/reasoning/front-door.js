@@ -31,7 +31,7 @@ const rel = (f) => path.relative(ROOT, f).replace(/\\/g, '/');
 function known() {
   if (Date.now() - KNOWN.at < 600000 && KNOWN.items.length) return KNOWN.items;
   const items = [];
-  try { for (const f of fs.readdirSync(path.join(ROOT, 'docs')).filter((x) => x.endsWith('-phasemap.spec'))) { const p = path.join(ROOT, 'docs', f), t = head(p, 1600);
+  try { for (const q of require('../../lib/phasemap-parse.js').phasemapPaths(ROOT).filter((x) => x.endsWith('-phasemap.spec'))) { const f = path.basename(q), p = path.join(ROOT, q), t = head(p, 1600);   // 2026-12-16: docs/ and each <system>/spec/
     const title = ((/^#\s*[^\s]+\s+[—-]+\s*(.+)$/m.exec(t) || [])[1] || f.replace(/^\d{4}-\d{2}-\d{2}-|-phasemap\.spec$/g, '').replace(/-/g, ' ')).trim();
     items.push({ id: rel(p), kind: 'map', title, text: t.replace(/\s+/g, ' ').slice(0, 900) }); } } catch (_) {}
   try { for (const f of fs.readdirSync(path.join(ROOT, 'docs', 'atlases')).filter((x) => x.endsWith('-atlas.md'))) { const p = path.join(ROOT, 'docs', 'atlases', f);

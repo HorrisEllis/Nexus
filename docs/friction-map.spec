@@ -5,7 +5,7 @@ spec:
   # (input, event, gate, process, delta, state, sigma, output); every function-to-function joint and function-to-primitive role carries a
   # friction (how often it fails, measured) and a tension (how much pulls on it, measured); a traversal answers "what fits" by least friction.
   # Format: emerge's module spec, compiled by lib/emerge/compiler/kg-builder.js at specDepth 1.0 (tests/modules/test-substrate-spec.test.js).
-  # Phases: docs/2026-11-01-friction-map-phasemap.spec.
+  # Phases: intelligence/spec/2026-11-01-friction-map-phasemap.spec.
   # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
   meta:

@@ -1,0 +1,58 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC51_raid_gates_and_decides_only:6f829872658b1b81
+type: graph
+id: phase:PC51_raid_gates_and_decides_only:6f829872658b1b81
+context: dependency graph of phase PC51_raid_gates_and_decides_only
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796825539719
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539719
+lastSeenAt: 1796825539719
+fingerprint: null
+payload:
+  for: PC51_raid_gates_and_decides_only
+  kind: phase
+  repo: null
+  hash: 6f829872658b1b81
+  nodes:
+    - path: raid/pipeline/cli.eg
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/gate.eg
+      role: changes
+      exists: true
+      system: raid
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+    upstream: []
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC56_the_form_says_end_state_and_intent
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (3): PC52_the_end_state_worked_backwards_from_the_maps,
+        PC53_one_by_one_tried_again_never_failed, PC54_gates_that_hold_context_and_act · all
+        downstream 5
+    edges: []

@@ -28,7 +28,7 @@ in Idearium, use My projects → Branch from Nexus, or run `repo carve --preset 
 
 ## The phases
 
-The phases are in `docs/2026-10-16-repo-carve-phasemap.spec`.
+The phases are in `raid/spec/2026-10-16-repo-carve-phasemap.spec`.
 
 | phase | what | state |
 |---|---|---|

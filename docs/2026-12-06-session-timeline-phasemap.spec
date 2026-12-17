@@ -137,7 +137,7 @@ phases:
   TL16_his_ideas_written_down:
     status: WRITTEN 2026-12-06
     depends_on: [TL15_any_sovereign_system_moved_through_the_pipeline]
-    files: [docs/2026-11-14-idea-hub-phasemap.spec]
+    files: [raid/spec/2026-11-14-idea-hub-phasemap.spec]
     does: >
       His: the build contract as .eg, a gate per block; RAID compartment templates on genesis; Copilot builds compartments as constraint fields;
       templates packed as .disk or .eg; an idea system and tracker in Idearium; the open loop with experimental belief. Verbatim in the idea hub.
@@ -145,7 +145,7 @@ phases:
   TL17_cleardriver_written_down:
     status: WRITTEN 2026-12-06 — not built
     depends_on: [TL16_his_ideas_written_down]
-    files: [docs/2026-11-14-idea-hub-phasemap.spec]
+    files: [raid/spec/2026-11-14-idea-hub-phasemap.spec]
     does: >
       His: "use dom elements as api routes" · "I want it agnostic." Keyed by bookmark (uuid and URL), per account; the element picker, autofill,
       macros; RAID's list. Guardian is the provider API side; ClearDriver is Clear Glass's.

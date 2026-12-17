@@ -1,6 +1,6 @@
 'use strict';
 /**
- * versionium/lib/merge3.js — a line-based three-way merge. FR3 (docs/2026-10-16-repo-carve-phasemap.spec): undo any change,
+ * versionium/lib/merge3.js — a line-based three-way merge. FR3 (raid/spec/2026-10-16-repo-carve-phasemap.spec): undo any change,
  * keeping every later edit.
  * Product: flight-recorder   (part of products/flight-recorder; the branch tool carries every file tagged so)
  *

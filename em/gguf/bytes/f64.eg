@@ -1,0 +1,3 @@
+// f64(b, o)  a 64-bit float from its eight bytes, made by Emerge from its two halves
+use "./u32.eg" as _u32
+fn f64(b, o) = f64_make(_u32.u32(b, o + 4), _u32.u32(b, o))

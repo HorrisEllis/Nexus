@@ -71,7 +71,7 @@ version 1.5.0
 //     suggestion, DO_D2, to confirm.]
 //   - the registry as the harness: REGISTRY_IS_THE_DRAWBRIDGE names the door; CIE-EG's roads, gate and typed gaps (DB21, his) are not in the
 //     catalog yet, and the skeleton's lib/bus.js is not what the systems use (they share lib nexus-bus). The harness spec is its own map.
-//   - ALL_DATA_ARE_NODES: the reference system, Guardian, keeps 12 tables with no node files (docs/2026-10-31-guardian-nodes-phasemap.spec).
+//   - ALL_DATA_ARE_NODES: the reference system, Guardian, keeps 12 tables with no node files (guardian/spec/2026-10-31-guardian-nodes-phasemap.spec).
 //   - schemas/: every system has the folder's index; what a system records about itself (Diagnostic's findings) has no schema (DSC1).
 // 1.5.0 + NEXUS 0.60.132 (2026-10-17): the registry as the drawbridge, the system sovereign. James: "i want to eventually have
 // the component registry for each system be the interaction contract and event bus, with handshake verification. basically
@@ -1241,7 +1241,7 @@ catalog GENESIS_FILE_TREE {
 //   - Every measure against its own baseline (§11.5; emerge/emerge/field/wave.eg). "the center of the interaction points of oscillation":
 //     sigma is deviation from it, delta the gap past its band, learned over time.
 //   - A spec of every part: identity (kind and file name), context (history and relationships), intent (what it does and serves); design and
-//     build axioms editable; human endpoints as simple and powerful as possible (docs/2026-11-14-idea-hub-phasemap.spec, 2026-12-04).
+//     build axioms editable; human endpoints as simple and powerful as possible (raid/spec/2026-11-14-idea-hub-phasemap.spec, 2026-12-04).
 //   - The pipeline (step 2 of his order): branches as if/then and what-if, counterfactuals for experiments, cause-and-effect chains and
 //     feedback loops; RAID as the agnostic engine that runs any pipeline for any system at any level; steps that can be macros. Readings to
 //     confirm (docs/2026-11-08-pipeline-canvas-phasemap.spec, 2026-12-04).

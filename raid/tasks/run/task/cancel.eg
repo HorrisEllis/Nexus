@@ -1,0 +1,12 @@
+// cancel(id) → "" when the run is cancelled; else why not, and nothing written: "none" (no such run), "ended" (it is done, failed or cancelled already)
+use "./read.eg" as R
+use "./write.eg" as W
+fn cancel(id) {
+  var run = R.read(id)
+  if run == null { return "none" }
+  if run.status != "waiting" and run.status != "running" { return "ended" }
+  run.status = "cancelled"
+  run.changed_at = str(now_ms())
+  W.write(id, run)
+  return ""
+}

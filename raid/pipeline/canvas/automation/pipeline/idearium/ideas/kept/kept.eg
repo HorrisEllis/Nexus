@@ -1,0 +1,23 @@
+// -- in it (written from this folder)
+use "./box_value.eg" as _box_value
+fn uuid_of(seed) = _box_value.uuid_of(seed)
+fn is_name(s) = _box_value.is_name(s)
+fn all_maps(xs) = _box_value.all_maps(xs)
+fn any_map(xs) = _box_value.any_map(xs)
+fn as_box(name, kind, id, m) = _box_value.as_box(name, kind, id, m)
+fn as_value(b) = _box_value.as_value(b)
+fn is_number(x) = _box_value.is_number(x)
+fn differ(a, b, at) = _box_value.differ(a, b, at)
+use "./ideas_kept.eg" as _ideas_kept
+fn new_uuid(text) = _ideas_kept.new_uuid(text)
+fn all(dir) = _ideas_kept.all(dir)
+fn by_ref(dir, ref) = _ideas_kept.by_ref(dir, ref)
+fn keep(dir, text, o) = _ideas_kept.keep(dir, text, o)
+fn became(dir, uuid, what, version) = _ideas_kept.became(dir, uuid, what, version)
+fn loop(dir, uuid, how, why, version) = _ideas_kept.loop(dir, uuid, how, why, version)
+fn open(dir) = _ideas_kept.open(dir)
+fn log(dir, text, tags, source, said, ref) = _ideas_kept.log(dir, text, tags, source, said, ref)
+use "./store.eg" as _store
+fn save(path, kind, v) = _store.save(path, kind, v)
+fn load(path) = _store.load(path)
+// -- end

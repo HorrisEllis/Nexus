@@ -1127,3 +1127,20 @@ through Sections 2-6 and 10. Readings are the coder's, to judge. Continues T28 (
     was written without the 4. Kept as failed.
   - Seen, not predicted: the cutoff 1/300 off, without the search, already beats Ripple alone on 6 of 7 (stutter 15 707 against 29 197).
   - Grade **B** (the same hands built, predicted and ran it).
+
+## T31 — "use my framework for all of that. see what you can do": his toolkit on em's open gaps (the engine, PG14 D), 2026-12-16 (executed)
+- **His words:** "use my framework for all of that. see what you can do" (after piece 1, the GGUF reader, left gaps: Emerge reads only whole
+  files; four models unread; the tokenizer next; the matmul maybe replaced by the meaning web).
+- **Steps, by hand** (raid/pipeline/lenses/lens.eg asks a model through inference's door, and the door is gone): §2 end state (em answers on his
+  PC, every piece owned, token for token with llama), invariants (the file's bytes, llama the oracle, his piece order, no JS, deepest change, spec
+  first); §3/§4 measured to bedrock (files 0.64 to 10.37 GB, 16 GB RAM, read_bytes holds a file twice); lenses tension, negative space (no part
+  read; llama uses mmap), inverse (the gap is gone when em reads only what it asks), shadow (inference cannot list a big model; em cannot hold a
+  7B), interstitial (three gaps one cluster); §6 leverage read in words, not run through intelligence/equations.eg (the coder's reading): the part
+  read first, the tokenizer second; §10 hostile: the compiler is shared and another session had work in Emerge, so built in a copy first.
+- **Prediction, registered before any test:** with the whole read, the 10.37 GB file's settings cannot be read on 16 GB, the 4.68 GB likely
+  not. Not run (an out-of-memory on his PC would take his programs with it): it stays a prediction, by arithmetic (two copies, 20.7 GB).
+- **Evidence:** read_bytes(path, from, count) in a copy of Emerge (rt.eg, rt_win.eg SetFilePointerEx, codegen arity 1-3, the checker's arity);
+  the compiler at its fixed point (stage2 == stage3, 2,628,096 bytes); em/test/gguf.test.eg 7 of 7 with it: all six model files read by an 8 MB
+  ask each, DeepSeek's 10.4 GB included, every weight table ending at its file's end to the byte; 4.2 s for all. Emerge's 38 tests, live
+  compiler against new: see the spec (PG14 D) for the count.
+- **Grade:** B (the same hands chose, predicted and ran it).

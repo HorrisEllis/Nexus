@@ -1,0 +1,5 @@
+// home() → the folder of the core: where its program is (the core's own way, lang/cie/core/core.eg _home), so a run is kept with the core wherever it was asked from
+fn home() {
+  let parts = split(replace(program_path(), "\\", "/"), "/")
+  return join(slice(parts, 0, len(parts) - 1), "/")
+}

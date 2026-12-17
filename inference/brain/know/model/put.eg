@@ -1,0 +1,7 @@
+// put(path, text) — a file written whole beside itself (<path>.new), then put in its place: stopped while writing, the one before is untouched
+fn put(path, text) {
+  write_bytes(path + ".new", bytes(text))
+  if path_exists(path) { remove_path(path) }
+  move_path(path + ".new", path)
+  return path
+}

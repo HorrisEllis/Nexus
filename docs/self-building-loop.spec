@@ -4,7 +4,7 @@ spec:
   # self-building-loop.spec — Idearium builds its phases on its own: what can be built now → build → prove → land → close → next.
   # Format: emerge's module spec (emerge/SPEC_COMPILER.spec), compiled by emerge/compiler/kg-builder.js at specDepth 1.0, invariants
   # valid, no BLACK node (tests/modules/test-substrate-spec.test.js). The build contract: if the code is lost, it is rebuilt from here.
-  # Phases: docs/2026-10-23-self-building-loop-phasemap.spec (SL0–SL6; `blocks:` name these modules).
+  # Phases: raid/spec/2026-10-23-self-building-loop-phasemap.spec (SL0–SL6; `blocks:` name these modules).
   # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
   meta:
@@ -491,7 +491,7 @@ spec:
 #   after it, so its round-trip proof stays (the spec said "DONE <version> — proven by run <id>, version <commit>").
 # - The CloseRecord lives in idearium_phase_closes (append-only; a reopen is a newer row with reopenedAt), not as a run state.
 # - closeIfLanded also takes `closes` (the records, for "closing twice is a no-op"); a run that changed nothing closes, said; a rejected
-#   change blocks the close as a revert does. Details and the axioms: docs/2026-10-23-self-building-loop-phasemap.spec, its SL1 addendum.
+#   change blocks the close as a revert does. Details and the axioms: raid/spec/2026-10-23-self-building-loop-phasemap.spec, its SL1 addendum.
 
 # ADDENDUM 2026-10-24 (0.60.225) — MOD-SL-TRUST and MOD-SL-LOOP as built
 # James, 2026-10-24: "yes do it." (read as B; to confirm — the map's 2026-10-24 addendum has the context and both readings)

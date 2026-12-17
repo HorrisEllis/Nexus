@@ -1,0 +1,34 @@
+envelope: 1
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::DK4_clear_done
+type: phase
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::DK4_clear_done
+context: pipeline phase DK4_clear_done of raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+intent: null
+summary: DK4_clear_done (?) — 7 file(s)
+system: idearium
+tags: []
+exported_at: 1797467970777
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970777
+lastSeenAt: 1797467970777
+fingerprint: null
+payload:
+  id: DK4_clear_done
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - lib/repo-activity.js
+    - idearium/api/index.js
+    - idearium/cli/route-commands.js
+    - idearium/ui/js/repo-tasks.js
+    - idearium/ui/js/code-dock.js
+    - idearium/ui/css/repo-tasks.css
+    - idearium/ui/index.html
+  depends_on:
+    - DK2_the_dock
+  blocks: []
+  spec: null
+  graph: 685542a7e174cd80

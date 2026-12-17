@@ -227,6 +227,9 @@ export const SPEC = [
       for (const t of list) { line(t, '  '); for (const k of t.children || []) line(k, '      '); if (t.status === 'failed' && t.result && t.result.error) console.log(h.c.coral(`      ${t.result.error.slice(0, 160)}`)); }
       console.log(h.c.dim(`\n  ${d.running} running`));
     } },
+  { key: 'repo.tasks.clear', repo: true, usage: 'repo tasks-clear <repo>', about: 'dismiss finished and failed tasks from the panel; the durable activity log keeps them all (repo activity)',
+    req: (a) => ({ method: 'POST', path: `/api/repos/${a.repo.uuid}/tasks/clear`, body: {} }),
+    print: (d, a, h) => console.log(h.c.mint(`  cleared ${d.cleared || 0} · kept ${d.kept || 0} (running tasks stay; the Log view still has everything)`)) },
   { key: 'repo.activity', repo: true, usage: 'repo activity <repo> [--kind task|phase|inject|fault|run|checkpoint|system] [--actor a] [--status failed] [--q words] [--limit n] [--before ts]', about: 'the repo\'s durable activity log, newest first',
     req: (a) => ({ method: 'GET', path: `/api/repos/${a.repo.uuid}/activity${qs(a.flags, LOG_FLAGS)}` }),
     print: (d, a, h) => printLog(d, h, null) },

@@ -1,4 +1,4 @@
-// intelligence/self/scan.eg — Intelligence judges its own memory (IP13, docs/2026-11-05-intelligence-data-pipeline-phasemap.spec).
+// intelligence/self/scan.eg — Intelligence judges its own memory (IP13, intelligence/spec/2026-11-05-intelligence-data-pipeline-phasemap.spec).
 // James, 2026-11-18: "using the intelligence system to scan itself?" · "it needs to be able to do" · "also emerge?"
 // The door (intelligence/self/door.js) gives the numbers (only Node can read its own heap); this decides what they mean.
 //   eg run intelligence/self/scan.eg judge <file.json>   file: { now, prev, capMB }   → one line of JSON

@@ -150,6 +150,7 @@ export async function environmentSetup(deps, uuid) {
   const ENV = deps.require('../../../../cos/testenv/environment.js');
   const options = (r.repo.environment && r.repo.environment.options) || {};
   const c = ENV.check(r.dir, { files: null, options });
+  if (!c.vm) return bad(409, c.error || 'the environment could not be checked');   // NF3 2026-12-16
   const extras = [...new Set([...(c.vm.extras || []), ...(options.extras || []), ...(options.desktop ? ['desktop'] : [])])];
   // §0.39.340 DK2 — the desktop account from Settings (desktop.user / desktop.password), as the run menu's setup passes it.
   // Without it an image built from this button kept provision's default account, and the viewer showed a login that

@@ -46,7 +46,7 @@ const REAL_ROUTE_FILES = {
   cortex:       'cortex/boot.js',
   guardian:     'guardian/server.js',
   ollama:       'inference/ollama/routes/system.js',
-  copilot:      'raid/copilot/server.js',
+  copilot:      'inference/copilot/server.js',
   loom:         'loom/server.js',
   versionium:   'versionium/routes/system.js',
 };

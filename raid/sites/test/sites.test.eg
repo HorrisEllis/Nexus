@@ -1,0 +1,43 @@
+// raid/sites/test/sites.test.eg — RAID's per-site words (PL13): read from plain lines, kept only when right, obeyed as PL11 said.
+use "../sites.eg" as T
+let s = T.parse("chatgpt review\ngemini auto\n// a note\n\nclaude off\nperplexity yes\n")
+let F = "build/test-raid-sites.txt"
+test "lines are read: a word a site, notes and blanks skipped" {
+  expect s["chatgpt"] == "review"
+  expect s["gemini"] == "auto"
+  expect len(keys(s)) == 4
+}
+test "a site not named, named wrongly, or with no lines at all is off" {
+  expect T.mode({}, "deepseek") == "off"
+  expect T.mode(s, "deepseek") == "off"
+  expect T.mode(s, "perplexity") == "off"
+  expect T.mode(T.parse("chatgpt"), "chatgpt") == "off"
+}
+test "off and a login nobody signed in are refused, and say where to change it" {
+  expect T.verdict(s, "web:a", "claude").go == false
+  expect find_text(T.verdict(s, "web:a", "claude").why, "Idearium or Clear Glass") > 0
+  expect T.verdict(s, "web:a", null).go == false
+}
+test "review and auto go, and say which" {
+  expect T.verdict(s, "web:a", "chatgpt").accept == "review"
+  expect T.verdict(s, "web:b", "gemini").accept == "auto"
+}
+test "nothing on: nothing is woken" {
+  expect T.any_on({}) == false
+  expect T.any_on(T.parse("claude off")) == false
+  expect T.any_on(s) == true
+}
+test "a wrong word is a problem, said" { expect T.problems(s) == ["perplexity: off, review, auto, not yes"] }
+test "kept: a right word is written and read back; a wrong one keeps nothing" {
+  if path_exists(F) { remove_path(F) }
+  expect T.read(F) == {}
+  expect T.keep(F, "chatgpt", "review").ok == true
+  expect T.keep(F, "gemini", "auto").ok == true
+  expect T.keep(F, "gemini", "yes").ok == false
+  let back = T.read(F)
+  expect back["chatgpt"] == "review"
+  expect back["gemini"] == "auto"
+  expect T.keep(F, "chatgpt", "off").ok == true
+  expect T.mode(T.read(F), "chatgpt") == "off"
+  remove_path(F)
+}

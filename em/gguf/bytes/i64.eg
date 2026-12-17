@@ -1,0 +1,3 @@
+// i64(b, o)  eight bytes at o, signed: i64 and u64 share their bytes, and a 64-bit number already wraps to its sign, so one reading serves both
+use "./u64.eg" as _u64
+fn i64(b, o) = _u64.u64(b, o)

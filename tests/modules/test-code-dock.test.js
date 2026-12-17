@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-code-dock.test.js — DK1 + DK2 (0.60.118): the dock and the repo's tools and procedures.
- * Map: docs/2026-10-16-code-tab-rebuild-phasemap.spec addendum_c.
+ * Map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec addendum_c.
  * James, 2026-10-17: "i want the panels completely seperate from each other, collapasable, organized and updated in real
  * time. maybe buttons for agent tools, for the repo, to execute. replayable proceedures? ... i want to eb able to open all
  * of them, or none of them."

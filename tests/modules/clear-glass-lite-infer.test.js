@@ -121,7 +121,7 @@ function call(port, method, p, body) {
   // 2026-12-11 — James: ".command nodes... with events" · "drawbridge is the crf-cie-eg of the relevant system" · "the core.eg file is the
   // drawbridge" · "inference." · ".job .response. look at clearglass downlaod manager."
   await test('IN-07 the drawbridge is inference.eg: a web_* in hook for each account route Lite serves; Lite refuses any other route', async () => {
-    const core = fs.readFileSync(path.join(__dirname, '../../inference/inference.eg'), 'utf8');
+    const core = fs.readFileSync(path.join(__dirname, '../../inference/drawbridge/drawbridge.eg'), 'utf8');
     for (const h of ['web_models', 'web_login', 'web_logout', 'web_rename', 'web_events', 'web_jobs', 'web_job']) assert.ok(new RegExp(`\\n  in ${h}\\(`).test(core), h);
     const src = fs.readFileSync(path.join(LITE, 'infer/engine.js'), 'utf8');
     for (const [r, h] of [['/models', 'web_models'], ['/login', 'web_login'], ['/logout', 'web_logout'], ['/rename', 'web_rename'], ['/ledger', 'web_events'], ['/jobs', 'web_jobs'], ['/job', 'web_job'], ['/response', 'web_job']])

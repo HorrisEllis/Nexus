@@ -52,7 +52,7 @@ BUILT project, not only to Nexus itself.
 
 ## Supersedes (kept, §0.3)
 
-docs/2026-10-19-gate-quality-checks-phasemap.spec (GQ1–GQ6) is folded into this map's GQ layer and superseded-and-kept: its gate
+raid/spec/2026-10-19-gate-quality-checks-phasemap.spec (GQ1–GQ6) is folded into this map's GQ layer and superseded-and-kept: its gate
 ran the test on the host; here the test runs in COS and after dynamic chunking. The GQ file stays as the earlier reading.
 
 ## Phases (bottom-up; each layer solid before the next). Order of delivery per phase: backend → route → command → UI.
@@ -251,7 +251,7 @@ James, 2026-10-20: "spec it. the chunking system. can you also spec the graphs, 
 - DC1_dynamic_chunk_at_plan stays here as the contract-brick instance; DK1_dynamic_chunking of
   docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec depends on it and generalizes it (size by the consumer's
   learned budget AND split along what a gate failed), with DK2 learning the granularity by counting.
-- Found: GQ1_quality_stream is defined both here and in docs/2026-10-19-gate-quality-checks-phasemap.spec (superseded by this map), so
+- Found: GQ1_quality_stream is defined both here and in raid/spec/2026-10-19-gate-quality-checks-phasemap.spec (superseded by this map), so
   a bare `GQ1_quality_stream` in a depends_on is ambiguous and reads as dangling. The new maps name it as
   `docs/2026-10-19-solid-build-foundation-phasemap.spec::GQ1_quality_stream`. Both definitions kept (§0.3).
 

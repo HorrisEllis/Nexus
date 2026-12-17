@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC56_the_form_says_end_state_and_intent
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC56_the_form_says_end_state_and_intent
+context: >-
+  pipeline phase PC56_the_form_says_end_state_and_intent of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC56_the_form_says_end_state_and_intent (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539765
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539765
+lastSeenAt: 1796825539765
+fingerprint: null
+payload:
+  id: PC56_the_form_says_end_state_and_intent
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: '"OPEN (written 2026-12-06)"'
+  files:
+    - raid/idearium/ui/index.html
+  depends_on:
+    - PC52_the_end_state_worked_backwards_from_the_maps
+  blocks: []
+  spec: null
+  graph: ba8601197e8df43f

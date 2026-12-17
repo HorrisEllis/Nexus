@@ -1,0 +1,225 @@
+field e1 : build.begin id "versionium.1" uuid "5fcd1813-07e1-5964-e389-5d8de6f86e49" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "5fcd181307e15964e3895d8de6f86e49fa3d5150b3074014da838a254563e1ab"
+  field body : body id "versionium.1.body" uuid "2394b03d-2829-fef2-de70-23cc03fa87b4" {
+    compiler = "emerge"
+    main = "versionium/way-in.eg"
+    target = "windows"
+    version = "1.13.0"
+  }
+}
+field e2 : build.module id "versionium.2" uuid "47dbd38d-78a3-58fa-6490-505a9dd2604e" {
+  seq = 2
+  prev = "5fcd181307e15964e3895d8de6f86e49fa3d5150b3074014da838a254563e1ab"
+  hash = "47dbd38d78a358fa6490505a9dd2604ea41353a11fb8ca74b1b374cc7bee238c"
+  field body : body id "versionium.2.body" uuid "fa88df52-56aa-a5fd-1a3c-fefe9d9d1999" {
+    cause = "build"
+    hash = "649aaacc063b207f3776e06d1ad13867dacf8a41501628dd58666685301e0ddd"
+    id = "rt"
+    path = "<runtime>/rt.eg"
+    uses = []
+  }
+}
+field e3 : build.module id "versionium.3" uuid "372d7e64-f317-2ed8-dcd6-93f1f8310b30" {
+  seq = 3
+  prev = "47dbd38d78a358fa6490505a9dd2604ea41353a11fb8ca74b1b374cc7bee238c"
+  hash = "372d7e64f3172ed8dcd693f1f8310b308e155103ddd44a0ecc0e4a0370d78d20"
+  field body : body id "versionium.3.body" uuid "594f1d86-39bc-b0a0-3bfc-aa0936208084" {
+    cause = "build"
+    hash = "fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a"
+    id = "prelude"
+    path = "<prelude>"
+    uses = []
+  }
+}
+field e4 : build.module id "versionium.4" uuid "ff5e3699-a9eb-0edd-0eb8-0cd876c75b11" {
+  seq = 4
+  prev = "372d7e64f3172ed8dcd693f1f8310b308e155103ddd44a0ecc0e4a0370d78d20"
+  hash = "ff5e3699a9eb0edd0eb80cd876c75b1148827d1b4398891df079664cf214d5d1"
+  field body : body id "versionium.4.body" uuid "680cccad-dc0d-bd09-2d24-1e1c1aaa7a86" {
+    cause = "m3"
+    hash = "ca3f1d26c5d0788ccee122949c6a1534dbf952c43886ac88b37ac15dfc2ee6d6"
+    id = "m2"
+    path = "emerge/emerge/lang/cie/form_utf8.eg"
+    uses = []
+  }
+}
+field e5 : build.module id "versionium.5" uuid "dff17c36-afdf-0fc8-220c-fdd4f9e8cff4" {
+  seq = 5
+  prev = "ff5e3699a9eb0edd0eb80cd876c75b1148827d1b4398891df079664cf214d5d1"
+  hash = "dff17c36afdf0fc8220cfdd4f9e8cff4c84adf5f56544be96ff3baf2eccbc3f4"
+  field body : body id "versionium.5.body" uuid "801cfa09-722e-7307-5d7e-77be0b48cb29" {
+    cause = "m4"
+    hash = "7653ffd15db21cca45ba23c636fe5bf6ceba165c8090a2c2a604a81f26793ae1"
+    id = "m3"
+    path = "emerge/emerge/lang/cie/ledger_v2.eg"
+    uses = ["m2"]
+  }
+}
+field e6 : build.module id "versionium.6" uuid "0485156a-ec12-5d5e-315f-ce29a2c693fa" {
+  seq = 6
+  prev = "dff17c36afdf0fc8220cfdd4f9e8cff4c84adf5f56544be96ff3baf2eccbc3f4"
+  hash = "0485156aec125d5e315fce29a2c693fa3b2659129f07f87f7909bc8165aacfba"
+  field body : body id "versionium.6.body" uuid "fc916627-b99c-0a1b-bf91-99cbe2382ced" {
+    cause = "m6"
+    hash = "b636ba173e9c3176e7b74fff0441e61da3f151632946d6a57fc4d36c660bd52e"
+    id = "m4"
+    path = "emerge/emerge/lang/cie/ledger.eg"
+    uses = ["m3"]
+  }
+}
+field e7 : build.module id "versionium.7" uuid "15d67978-3257-5171-0fc0-6bf8f5266cec" {
+  seq = 7
+  prev = "0485156aec125d5e315fce29a2c693fa3b2659129f07f87f7909bc8165aacfba"
+  hash = "15d67978325751710fc06bf8f5266cec1178d0c38a7056ee818e1765fe3ae881"
+  field body : body id "versionium.7.body" uuid "9634dc96-9313-a81f-1bfb-72128e9ee880" {
+    cause = "m6"
+    hash = "e029040bbbf522239dbf4aae46b1b6ec7e973547e1afefee8df6da72adc0519c"
+    id = "m5"
+    path = "emerge/kinds/core/box.eg"
+    uses = []
+  }
+}
+field e8 : build.module id "versionium.8" uuid "a39d5ae3-ab34-95ec-8eda-52c59022d57f" {
+  seq = 8
+  prev = "15d67978325751710fc06bf8f5266cec1178d0c38a7056ee818e1765fe3ae881"
+  hash = "a39d5ae3ab3495ec8eda52c59022d57f93807fcbac52fedff5462f5c0ef3a90c"
+  field body : body id "versionium.8.body" uuid "06427690-c41d-bf1f-8a53-c3b49c073525" {
+    cause = "m16"
+    hash = "e3eb5faeaf96d6d761f2f822dcd8f7dedf114a281ca181f4c1d77d475f19d3aa"
+    id = "m6"
+    path = "emerge/emerge/lang/cie/ledger_eg.eg"
+    uses = ["m4", "m5"]
+  }
+}
+field e9 : build.module id "versionium.9" uuid "5b23750d-a96c-fd15-c605-3551edcbbda7" {
+  seq = 9
+  prev = "a39d5ae3ab3495ec8eda52c59022d57f93807fcbac52fedff5462f5c0ef3a90c"
+  hash = "5b23750da96cfd15c6053551edcbbda7ab3414d69d43d36bfa3bb6168c061765"
+  field body : body id "versionium.9.body" uuid "639c0398-d02a-8e73-5ad5-12d54ab2560f" {
+    cause = "m10"
+    hash = "98c4ea36247e29c3b6182f927ac87033dfac91d2573fd6ba36151b1b0887f59e"
+    id = "m7"
+    path = "emerge/emerge/field/field.eg"
+    uses = []
+  }
+}
+field e10 : build.module id "versionium.10" uuid "cdb9f43d-29db-16cb-f45e-a7ab10d4141a" {
+  seq = 10
+  prev = "5b23750da96cfd15c6053551edcbbda7ab3414d69d43d36bfa3bb6168c061765"
+  hash = "cdb9f43d29db16cbf45ea7ab10d4141a6a81a99bc33129b7f0ac7afce75ae9f8"
+  field body : body id "versionium.10.body" uuid "e5c36665-c6f7-2bbc-5382-bac79a318152" {
+    cause = "m10"
+    hash = "b1d48d02771e0664478610288b130c83fe6a1548f240dadee39e521b7f3748bc"
+    id = "m8"
+    path = "emerge/emerge/lang/cie/observe.eg"
+    uses = ["m4"]
+  }
+}
+field e11 : build.module id "versionium.11" uuid "c3823b71-a073-79aa-3db8-eb14747eb88a" {
+  seq = 11
+  prev = "cdb9f43d29db16cbf45ea7ab10d4141a6a81a99bc33129b7f0ac7afce75ae9f8"
+  hash = "c3823b71a07379aa3db8eb14747eb88a3af68a21bc2d93fe45206642c6646373"
+  field body : body id "versionium.11.body" uuid "d799eeb0-1b24-0dc9-0e63-1b12fdd8d151" {
+    cause = "m10"
+    hash = "89375c0d376ddbafff5b82056d27391de6457d225d79d8afbf4b618be3706b8e"
+    id = "m9"
+    path = "emerge/emerge/lang/core/primitives.eg"
+    uses = []
+  }
+}
+field e12 : build.module id "versionium.12" uuid "39805a3e-170c-9366-8c2b-7996cf26d945" {
+  seq = 12
+  prev = "c3823b71a07379aa3db8eb14747eb88a3af68a21bc2d93fe45206642c6646373"
+  hash = "39805a3e170c93668c2b7996cf26d94525d4cfe1c7b4ab0cd658fff2548895b6"
+  field body : body id "versionium.12.body" uuid "d93c54cb-d8f7-ec9f-a1d0-08f090843beb" {
+    cause = "m16"
+    hash = "76d66977d020b96e89de7ddab7f6043631167e29d1b8f1d39cfa1b8385445b06"
+    id = "m10"
+    path = "emerge/emerge/lang/cie/crf.eg"
+    uses = ["m7", "m6", "m4", "m8", "m9", "m5"]
+  }
+}
+field e13 : build.module id "versionium.13" uuid "966b3055-7c6a-d18a-64ec-cc207407b3bb" {
+  seq = 13
+  prev = "39805a3e170c93668c2b7996cf26d94525d4cfe1c7b4ab0cd658fff2548895b6"
+  hash = "966b30557c6ad18a64eccc207407b3bbda21b66fe0951c42c85a99126bbbacf4"
+  field body : body id "versionium.13.body" uuid "eba01734-a89e-81c9-77e9-de6caca234fd" {
+    cause = "m12"
+    hash = "ca3f1d26c5d0788ccee122949c6a1534dbf952c43886ac88b37ac15dfc2ee6d6"
+    id = "m11"
+    path = "<cie>/form_utf8.eg"
+    uses = []
+  }
+}
+field e14 : build.module id "versionium.14" uuid "a0cbf8af-250b-7e7a-8303-d32b80476b44" {
+  seq = 14
+  prev = "966b30557c6ad18a64eccc207407b3bbda21b66fe0951c42c85a99126bbbacf4"
+  hash = "a0cbf8af250b7e7a8303d32b80476b44eafc6532225913316599b9ab4fe2762f"
+  field body : body id "versionium.14.body" uuid "0b622a61-91cf-e7c2-bb6b-dad56bcd1b62" {
+    cause = "m13"
+    hash = "7653ffd15db21cca45ba23c636fe5bf6ceba165c8090a2c2a604a81f26793ae1"
+    id = "m12"
+    path = "<cie>/ledger_v2.eg"
+    uses = ["m11"]
+  }
+}
+field e15 : build.module id "versionium.15" uuid "9c6922df-13d2-cad7-6dbe-ae82a9fffe48" {
+  seq = 15
+  prev = "a0cbf8af250b7e7a8303d32b80476b44eafc6532225913316599b9ab4fe2762f"
+  hash = "9c6922df13d2cad76dbeae82a9fffe481453b06ed0824113174f1d4a053599a0"
+  field body : body id "versionium.15.body" uuid "e5c4c8c6-95ea-d22b-b73e-c7dbcd30c756" {
+    cause = "m15"
+    hash = "b636ba173e9c3176e7b74fff0441e61da3f151632946d6a57fc4d36c660bd52e"
+    id = "m13"
+    path = "<cie>/ledger.eg"
+    uses = ["m12"]
+  }
+}
+field e16 : build.module id "versionium.16" uuid "551445e8-d0e1-c701-109b-5548abee5ea4" {
+  seq = 16
+  prev = "9c6922df13d2cad76dbeae82a9fffe481453b06ed0824113174f1d4a053599a0"
+  hash = "551445e8d0e1c701109b5548abee5ea43495ef89d6253796a1635d50c67bb823"
+  field body : body id "versionium.16.body" uuid "0d9fd660-fbd9-08d6-b51e-70b50b8bff52" {
+    cause = "m15"
+    hash = "937b8f23b46bbdcaddc1a393942a18b5f7d6abaabd8a973e9c6b9f21255d994d"
+    id = "m14"
+    path = "<cie>/contract.eg"
+    uses = ["m13"]
+  }
+}
+field e17 : build.module id "versionium.17" uuid "86a7b818-cbd8-e1d8-5620-dd54385b1f36" {
+  seq = 17
+  prev = "551445e8d0e1c701109b5548abee5ea43495ef89d6253796a1635d50c67bb823"
+  hash = "86a7b818cbd8e1d85620dd54385b1f36aa4fbc6e892fd23695e392872ad029b1"
+  field body : body id "versionium.17.body" uuid "ff6570b8-86e5-60c2-dfa3-5fc8806acb87" {
+    cause = "m16"
+    hash = "86869fa3550f06b0e75b3ca3523422455447706e7f479914c243f9eefcc789e7"
+    id = "m15"
+    path = "<cie>/world.eg"
+    uses = ["m13", "m14"]
+  }
+}
+field e18 : build.module id "versionium.18" uuid "2acce56b-4e82-43a3-1a1b-ecb2cb6b376e" {
+  seq = 18
+  prev = "86a7b818cbd8e1d85620dd54385b1f36aa4fbc6e892fd23695e392872ad029b1"
+  hash = "2acce56b4e8243a31a1becb2cb6b376ec409117665d2224cd7d0fd077ef6a91d"
+  field body : body id "versionium.18.body" uuid "7c656c92-18a2-ef89-4244-3e41baee0900" {
+    cause = "build"
+    hash = "1680e079ffad4ce728054a4091e6c0fa747da0855933929977f305b56a0151d6"
+    id = "m16"
+    path = "versionium/way-in.eg"
+    uses = ["m6", "m5", "m10", "m15"]
+  }
+}
+field e19 : build.output id "versionium.19" uuid "91790ced-c93d-9ed2-6ca5-3d0b582cab92" {
+  seq = 19
+  prev = "2acce56b4e8243a31a1becb2cb6b376ec409117665d2224cd7d0fd077ef6a91d"
+  hash = "91790cedc93d9ed26ca53d0b582cab922ef12a29565eb2fe7a05b09f54f15098"
+  field body : body id "versionium.19.body" uuid "f2d9f1dc-812a-21bb-bd90-681738ea7322" {
+    bytes = 603648
+    hash = "abb0885854a558e4e78cdd4ef0bdfcda744c5094a02fde09f18ad77600903728"
+    path = "versionium/versionium.exe"
+  }
+}

@@ -1,0 +1,54 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IP3_idearium_features_to_their_owners:31ebedcf485c0926
+type: graph
+id: phase:IP3_idearium_features_to_their_owners:31ebedcf485c0926
+context: dependency graph of phase IP3_idearium_features_to_their_owners
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796823167163
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823167163
+lastSeenAt: 1796823167163
+fingerprint: null
+payload:
+  for: IP3_idearium_features_to_their_owners
+  kind: phase
+  repo: null
+  hash: 31ebedcf485c0926
+  nodes:
+    - path: idearium/api/index.js
+      role: changes
+      exists: false
+      system: idearium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+    dependents: []
+    upstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+    downstream: []
+    blockedBy:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+    unlocks: []
+    conflicts:
+      - with: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
+        files:
+          - idearium/api/index.js
+    dangling: []
+    lines:
+      - layer 1 · blocked by IP0_the_census_of_owners
+      - 'depends on (1): IP0_the_census_of_owners'
+      - 'needed by (0): —'
+      - >-
+        same files as IP2_the_pipeline_and_engine_into_idearium with no order between them:
+        idearium/api/index.js
+    edges:
+      - from: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+        kind: declared

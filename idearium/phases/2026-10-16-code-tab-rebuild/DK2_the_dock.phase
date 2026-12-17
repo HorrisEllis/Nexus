@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::DK2_the_dock
+type: phase
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::DK2_the_dock
+context: pipeline phase DK2_the_dock of raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+intent: null
+summary: DK2_the_dock (?) — 5 file(s)
+system: idearium
+tags: []
+exported_at: 1797467970775
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970775
+lastSeenAt: 1797467970775
+fingerprint: null
+payload:
+  id: DK2_the_dock
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/ui/js/code-dock.js
+    - idearium/ui/index.html
+    - idearium/ui/js/code-surface.js
+    - idearium/ui/js/repo-tasks.js
+    - tests/modules/test-code-dock.test.js
+  depends_on:
+    - DK1_procedures_backend
+  blocks: []
+  spec: null
+  graph: 8c91b1bc79e91618

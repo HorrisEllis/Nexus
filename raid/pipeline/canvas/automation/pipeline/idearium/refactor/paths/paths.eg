@@ -1,0 +1,14 @@
+// -- in it (written from this folder)
+use "./move.eg" as _move
+fn moved_to(p, moves) = _move.moved_to(p, moves)
+fn after(p, moves) = _move.after(p, moves)
+use "./path.eg" as _path
+fn norm(p) = _path.norm(p)
+fn dir_of(p) = _path.dir_of(p)
+fn join_to(d, ref) = _path.join_to(d, ref)
+fn rel(from_d, to) = _path.rel(from_d, to)
+fn inside(p, d) = _path.inside(p, d)
+use "./refs.eg" as _refs
+fn could_be_path(t) = _refs.could_be_path(t)
+fn quoted(line) = _refs.quoted(line)
+// -- end

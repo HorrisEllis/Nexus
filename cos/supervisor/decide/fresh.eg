@@ -1,0 +1,3 @@
+// fresh(name)  one system's record before it starts: { name, state, restarts: [ms], wait_until, last_exit, since, why }
+// Copied from cos/session-hook (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
+fn fresh(name: string): map = { name: name, state: "idle", restarts: [], wait_until: 0, last_exit: null, since: 0, why: "not started yet" }

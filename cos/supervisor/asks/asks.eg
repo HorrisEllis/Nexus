@@ -1,0 +1,6 @@
+// -- in it (written from this folder)
+use "./ask_of.eg" as _ask_of
+fn ask_of(dir, name) = _ask_of.ask_of(dir, name)
+use "./keep.eg" as _keep
+fn keep(dir, rec, id, now) = _keep.keep(dir, rec, id, now)
+// -- end

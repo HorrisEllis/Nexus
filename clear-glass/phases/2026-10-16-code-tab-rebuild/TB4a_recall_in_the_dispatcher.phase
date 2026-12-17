@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB4a_recall_in_the_dispatcher
+type: phase
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB4a_recall_in_the_dispatcher
+context: >-
+  pipeline phase TB4a_recall_in_the_dispatcher of
+  raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+intent: null
+summary: TB4a_recall_in_the_dispatcher (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1797467970766
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970766
+lastSeenAt: 1797467970766
+fingerprint: null
+payload:
+  id: TB4a_recall_in_the_dispatcher
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files: []
+  depends_on:
+    - TB3a_tool_calls_saved
+  blocks: []
+  spec: null
+  graph: 9ce8da8453b0260f

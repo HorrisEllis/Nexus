@@ -28,7 +28,7 @@ Repo: `D:\Backups\Downloads\nexus-0.60.356\nexus` (main, the folder COS runs). E
 - It is `huihui_ai/llama3.2-abliterate:3b`, already on disk, 2.2 GB.
 - His words: "the smallest one that feels like a real person … i do not want deterministic robot."
 - The coder 3b stays for code.
-- The model's context is 4096 (his override in `inference/data/settings.json`). It was 12288 for a while, then put back to free memory.
+- The model's context is 4096 (his override in `inference/inference.database/settings.json`). It was 12288 for a while, then put back to free memory.
 
 **4. The never-pretend rule is in every Nexus prompt.**
 - His words: "if you dont know, dont pretend, i dont know isn't an answer … from nexus first, clearglass, the user, lifeline, another agent".
@@ -80,7 +80,7 @@ Repo: `D:\Backups\Downloads\nexus-0.60.356\nexus` (main, the folder COS runs). E
 **G. Clear Glass restart** for the Snowflake fix, and the stray quote in its Co-pilot panel's navigate (`google.com'/`).
 
 ## Maps touched
-- `docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec`: HN3 slice a (ledger note). HN_D4 applies throughout.
+- `raid/spec/2026-11-30-each-hat-a-mini-nexus-phasemap.spec`: HN3 slice a (ledger note). HN_D4 applies throughout.
 - `docs/2026-11-01-the-compartment-phasemap.spec`: CP6f (ledger note: admission frees idle engines).
 - `docs/2026-11-02-cos-the-application-phasemap.spec`: CA4 `expanded_2026_11_30_the_session_hook_in_emerge` (mapped, not built).
 - `docs/2026-11-06-cie-eg-build-phasemap.spec`: CIE10, CIE11 and CIE13 are the path (read, unchanged).

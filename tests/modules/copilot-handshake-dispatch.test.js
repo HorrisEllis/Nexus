@@ -39,7 +39,7 @@ async function test(desc, fn) {
 // The REAL function — see copilot/server.js's own comment on why this is
 // exported and guarded behind require.main so importing it here doesn't
 // also start a real server on :3750.
-const { extractDispatchText } = require('../../raid/copilot/server.js');
+const { extractDispatchText } = require('../../inference/copilot/server.js');
 
 function makeDispatchFn({ providersResponse, commandResponse, ollamaResponse }) {
   const _fetch = async (url) => {

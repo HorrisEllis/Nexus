@@ -10,7 +10,7 @@ spec:
   # His earlier words this builds on: 2026-11-07 (CIE_D7, docs/2026-11-06-cie-eg-build-phasemap.spec): "yeah move it, until we have something to
   # slot in the gap it will leave. then we could even invent something ground up, thats another point of emerge. build towards a world a bit
   # more me." · 2026-12-04 (his order, CLAUDE.md): "we need to upgrade the spec compiler to use the new primitives, to spec emerge code instead.
-  # that way we can map first then each primitive be chunked like emerge does automatically." · 2026-12-04 (docs/2026-11-14-idea-hub-phasemap.spec):
+  # that way we can map first then each primitive be chunked like emerge does automatically." · 2026-12-04 (raid/spec/2026-11-14-idea-hub-phasemap.spec):
   # "like the system has a full spec of everything. identity(kind and file name) context (history and relationship if applicable) intent(what its
   # functions, capabilites, and purpose serve.) like the gap field primitives. as clean and ledgable as possible."
   # The idea and the calls are his. The census, the readings and the order of phases are the coder's, named as such, for him to correct.
@@ -108,7 +108,7 @@ spec:
         that matter (SE10's proof); then it is archived (§0.3), not deleted.
 
   open_for_him:
-    - "the old noise: which parts of the old compiler not to carry (asked 2026-12-04, not yet answered: docs/2026-11-14-idea-hub-phasemap.spec)"
+    - "the old noise: which parts of the old compiler not to carry (asked 2026-12-04, not yet answered: raid/spec/2026-11-14-idea-hub-phasemap.spec)"
     - "the format: .eg boxes (kind spec) only, or node files too (asked 2026-12-04, open)"
     - "the axioms as gates: CRF1 (warp/spec/warp-2.spec) is HELD since 2026-11-06 on his 'I'm not confident about the axioms'; today's words ('axiom, everything else needed') may lift it"
     - "A_D0_lift_the_pin (emerge.adaptive.spec): the spec kind (AD3) waits on it"

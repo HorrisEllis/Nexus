@@ -38,7 +38,7 @@ const until = async (fn, ms = 3000) => { const t = Date.now() + ms; while (!fn()
     });
   });
   process.env.GUARDIAN_URL = `http://127.0.0.1:${gd.address().port}`;
-  const lifeline = require(path.join(ROOT, 'raid/copilot/lifeline.js'));
+  const lifeline = require(path.join(ROOT, 'inference/copilot/lifeline.js'));
 
   console.log('\n⬡  THE INSTANT FAILURE\n');
   await test('AF-01', 'a repo job (agentId) is NOT refused because the shared tab is down — it reaches guardian', async () => {
@@ -58,7 +58,7 @@ const until = async (fn, ms = 3000) => { const t = Date.now() + ms; while (!fn()
     assert.strictEqual(r.ok, false); assert.strictEqual(r.jobId, 'job-2'); assert.ok(/own tab is not coming/.test(r.error), r.error);
   });
   await test('AF-04', 'copilot’s 502 carries the jobId (so idearium knows a job exists and a late reply can come)', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     assert.ok(/json\(res, 502, \{ ok: false, error: result\?\.error \|\| `\$\{body\.backend\} unavailable or returned no real response`, jobId: result\?\.jobId \|\| null, requestId \}\)/.test(src));
   });
   await test('AF-05', 'guardian askSync: an agentId job is created even when the shared provider is not connected', async () => {

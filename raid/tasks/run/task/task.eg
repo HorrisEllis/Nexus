@@ -1,0 +1,18 @@
+// -- in it (written from this folder)
+use "./cancel.eg" as _cancel
+fn cancel(id) = _cancel.cancel(id)
+use "./home.eg" as _home
+fn home() = _home.home()
+use "./path.eg" as _path
+fn path(id) = _path.path(id)
+use "./read.eg" as _read
+fn read(id) = _read.read(id)
+use "./retry.eg" as _retry
+fn retry(id) = _retry.retry(id)
+use "./start.eg" as _start
+fn start(does, provider, retry_of, tries) = _start.start(does, provider, retry_of, tries)
+use "./talk.eg" as _talk
+fn talk(id, says) = _talk.talk(id, says)
+use "./write.eg" as _write
+fn write(id, run) = _write.write(id, run)
+// -- end

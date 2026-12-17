@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-contract-gates.test.js — 0.60.15 — .contract v2, against his four acceptance conditions
- * (docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec CT0):
+ * (raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec CT0):
  *   CC-01  backward compatibility — the REAL legacy .contract files load and stay v1
  *   CC-02…05  evidence-driven evaluation — missing proof is never a pass; free sentences are unverifiable
  *   CC-06  reliable invalidation — a changed ref makes its gates and only their downstream STALE

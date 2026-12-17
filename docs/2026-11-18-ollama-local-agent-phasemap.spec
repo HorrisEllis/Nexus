@@ -380,9 +380,9 @@ phases:
   OL10_training_ledger:
     layer: library
     status: OPEN
-    depends_on: [OL8_gate_rewind_file_tier, OL9_event_stream]
+    depends_on: []   # 2026-12-16, his: "Move OL10 ahead"; was [OL8_gate_rewind_file_tier, OL9_event_stream]; slices a-f in ADDENDUM 2026-12-16
     axioms: [§0.3, §14.5, §15.3, §7.4, §6.1]
-    files: [ollama/training/ledger.eg, ollama/training/export.eg, ollama/test/training.test.eg]
+    files: [inference/training/ledger.eg, inference/training/verdict.eg, inference/training/flight.eg, inference/training/rewind.eg, inference/training/bring-in.eg, inference/training/export.eg, inference/jobs/jobs.eg, inference/_archive/door.eg]
     does: >-
       Every attempt becomes one row, persisted as a node file: the chunk's prompt, its declared boundary, the model and quant, the options, the attempt
       number, the reply, the gate's verdict with its evidence, the tokens and the wall time, and what came after (the next rung). A passed and a failed
@@ -727,3 +727,84 @@ addendum_pending: >-
 # ── ADDENDUM 2026-11-19 (0.60.598) — the bridge's socket leak (ENOBUFS) fixed ──
 # James, 2026-11-19: "Try again" · "I would rather nexus codes after 7 months."
 # the Ollama bridge leaked a socket on every health check: checkOllama (about every 10 s) and ollama-runtime's check read only the status code and never drained the body, so each check left its connection open. Found in NM1's run at 10:15–11:09: 3,221 established connections on the machine, 1,546 of them the bridge (pid 5972) to Ollama, and Windows refused new sockets: every rung failed "copilot :3750 unreachable — connect ENOBUFS". Both checks now drain the body (and a timeout destroys the request). Proven with a fake Ollama: 50 checks left 50 connections open before, 1 after. The leak likely fed the morning's instability too (socket and memory pressure); not measured apart. Also seen in that run: retries_per_rung 2 works (rung 2 and 3, try 2), lean mode found nothing in Nexus to stop or unload.
+
+# ── ADDENDUM 2026-12-16 — OL10 moved ahead of the OS; the flight recorder and the rewind engine in it (his) ──
+# James, 2026-12-16: "Move OL10 ahead" · "the flight recorder. rewind engine aksi" (also). Why: every attempt is a lesson for Em, the model
+# trained the Neurodaptive way (inference/spec/adaptive-brain-mental-model.spec AB7-AB15), and for every larger Em after it.
+# The order: OL10 no longer waits for the OS (docs/2026-11-08-pipeline-canvas-phasemap.spec (m) held it). ENG1-ENG9, LAB and AB still wait.
+# depends_on was [OL8_gate_rewind_file_tier, OL9_event_stream]. Keeping an attempt needs neither: a and b below depend on nothing. The rewind (d)
+# joins when OL8 is built. The Ollama bridge it was written for is replaced by inference (:3749), so its files move to inference/training/.
+#
+# Measured, 2026-12-16, on his machine:
+#   LOST NOW  inference/_archive/door.eg keeps the newest 50 finished jobs (KEEP_DONE = 50) and removes the file of every older one (J.drop_file). 28 of the
+#             50 there are 3b generate calls. What is kept of a job leaves out the grammar, the temperature and whether the answer passed.
+#   KEPT      the old bridge's tape (inference/ollama/lib/tape.js): 30,719 calls, 2026-11-13 to 2026-12-09, 21,901 with an answer, and the file of
+#             every one of those answers is there. It stopped when the calls moved to inference. It holds no verdicts.
+#   KEPT      678 .gap files with attempts (the Emerge rung, EMB2: each try's body, what refused it, the fix), and 47 attempts.eg under raid.
+#   So (l)'s "no training ledger exists" holds, but the material does: calls without verdicts in one place, verdicts in another, unjoined.
+ol10_addendum_2026_12_16:
+  OL10a_nothing_lost:
+    depends_on: []
+    files: [inference/jobs/jobs.eg, inference/_archive/door.eg, inference/training/ledger.eg, inference/training/test/ledger.test.eg]
+    does: >-
+      Before the door removes a finished job's file, the job is written to the training ledger: words, answer, model, owner, grammar, temperature,
+      times, error, id. The door still holds only its newest 50. If the write fails, the job's file stays and the fault is said: never lost silently.
+    proof: "60 jobs through a stand-in engine: 50 held, 60 in the ledger; with the ledger folder refused, no job file is removed"
+  OL10b_the_verdict:
+    depends_on: [OL10a_nothing_lost]
+    files: [inference/training/verdict.eg, raid/pipeline/attempt.eg, raid/pipeline/work.eg, raid/pipeline/idearium/lib/emerge-rung.cjs, inference/training/test/verdict.test.eg]
+    does: >-
+      The caller that judged an answer says so against the job's id: passed, refused (why, and the fix), or unknown. An answer nobody judged stays
+      unknown, never counted as a pass. The tries at one gap are linked in order, so a refused try and the one that passed make one lesson: problem,
+      refusal, fix, right body (ENG7, find and fix). The confidence stated, where there was one, is kept beside what held under attack (ENG6).
+    proof: "a gap passed on its third try gives three linked rows, two refused with their reasons, one passed"
+  OL10c_the_flight_recorder:
+    depends_on: [OL10b_the_verdict]
+    expands: [FR6_flight_data]
+    files: [inference/training/flight.eg, inference/training/test/flight.test.eg]
+    does: >-
+      One run read whole from the ledger, as lib/flight-data.js reads a phase run today: the ladder climbed, where it turned, the failure modes, the
+      friction (failed / total), what was spent on attempts that never landed. Its verdict is a lesson of its own: the same failure from two or more
+      models means the question was wrong, not the model. A projection of the ledger, never a second store (§7.6).
+    proof: "on a recorded run the numbers equal a count made by hand from its rows"
+  OL10d_the_rewind:
+    depends_on: [OL10b_the_verdict, OL8_gate_rewind_file_tier]
+    files: [inference/training/rewind.eg, inference/training/test/rewind.test.eg]
+    does: >-
+      Back to the state just before a refused try, to try it another way: the same files (OL8's checkpoint, through Versionium) and the same words,
+      model and seed (the tape's replay). Each branch is a new row linked to the try it left, so one failure can teach more than one lesson, and a new
+      Em is measured on the same moments as the one before it.
+    proof: "a refused try rewound and replayed unchanged gives the same files byte for byte and the same verdict; a changed branch leaves the first untouched"
+  OL10e_what_is_already_there:
+    depends_on: [OL10b_the_verdict]
+    files: [inference/training/bring-in.eg, inference/training/test/bring-in.test.eg]
+    does: >-
+      The old tape, the 678 .gap files and the 47 attempts.eg read into the ledger, originals untouched. A call is joined to a verdict only where the
+      record proves it (the same reply, the same body); otherwise it stays unknown. Counted: how many are lessons, how many only calls.
+    proof: "the counts in equal the counts read; a second run adds nothing"
+  OL10f_export:
+    depends_on: [OL10b_the_verdict]
+    files: [inference/training/export.eg, inference/training/test/export.test.eg]
+    does: "The lessons written out for training, by his filter. Rows holding his words only with his consent flag (OL10, unchanged). It trains nothing."
+    proof: "no row without a verdict; no row of his words without the flag"
+# Three things are called rewind; the coder's reading, his to correct: cos/pipeline/rewind.eg (OL8, a gate's files, not built) and the tape's replay
+# are what (d) uses. clear-glass/src/rewind/engine.js rewinds a browser session. Its header says its snapshots hold storage values, sign-in tokens
+# included, so it is NEVER a source for training.
+# Hostile verification, the coder's (§10):
+#   T1 secrets: a prompt can carry a key or a token. The ledger stays in inference/data (never committed) and the export refuses a row that looks like one.
+#   T2 most calls are not lessons: 17,821 of the tape's are one caller (ollama-bridge.tools). Count lessons, never calls, when saying how much there is.
+#   T3 mistakes learnt as answers: only a passed body is ever the right answer; a refused one is only the thing to find and fix.
+#   T4 a test kept apart: some gaps are set aside before any training and never trained on, or Em is measured on what it memorised.
+#   T5 inference/_archive/door.eg had uncommitted changes from another session on 2026-12-16; (a) starts from those, never over them.
+# New code is Emerge; emerge-rung.cjs (JavaScript, existing) only says its verdict. The build order: a, b, then e, c, f; d when OL8 is built.
+
+# ── ADDENDUM 2026-12-16 (b) — OL10a BUILT (his: "Build the fix"); not yet live ──
+# inference/training/ledger.eg: a finished job past the newest 50 is written to inference/data/training/attempts/<day>/<job>.eg and read back equal
+# BEFORE its file is removed; if that fails its file stays, it is said, and it is tried again a minute later. The row keeps what (a) asked for: the
+# words, answer, model, owner, error, times, and now the model asked, the temperature and the grammar; its verdict is "unknown" until OL10b.
+# inference/jobs/jobs.eg keeps those three settings too, and a job resumed after a restart is asked again with them (before, they were lost).
+# Proved: inference/training/test/ledger.test.eg 8 of 8 native (the ledger refused: 61 of 61 jobs held, no file removed); inference/test/
+# door.test.eg 6 of 6; the whole door built and run on :3999 in an empty folder: 60 jobs in, 50 held, 10 in the ledger, none lost.
+# Live only when the running door (:3749) restarts on the new build. Until then finished jobs past 50 are still removed.
+# T6 (the coder's, for OL10f): a row answered by a web login (ChatGPT, Claude, Gemini, DeepSeek) is another company's output, and their terms may
+# not allow training a model on it. Its model name says so; the export leaves those rows out unless he has checked the terms and says otherwise.

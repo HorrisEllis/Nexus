@@ -86,7 +86,7 @@ From `docs/2026-10-19-infrastructure-spine-phasemap.spec` (new, his 2026-10-19 a
   IN4 retire `loom/maps/*.js` hand maps → IN5 architect mirrors and edits the registry → IN6 systems onto the spine ·
   IN7 every phase/spec file mapped to a registry id · IN8 any-size (incremental, streamed, budgeted).
 
-## 4b. Idearium control — James's ask at hand-off (mapped in `docs/2026-10-19-idearium-control-phasemap.spec`)
+## 4b. Idearium control — James's ask at hand-off (mapped in `raid/spec/2026-10-19-idearium-control-phasemap.spec`)
 
 James, 2026-10-19: "i need more control over phases." · "need to be able to manage/upload/detect files in the file manager for
 the code tab. like idearium all needs to interconnect. map to the correct places, consolidate redundancy in the code tab to more

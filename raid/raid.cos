@@ -52,32 +52,7 @@
         "about": "Idearium's own pages (the project manager): opened by COS in its Clear Glass compartment (0.60.589)"
       }
     },
-    "processes": [
-      {
-        "name": "copilot",
-        "cmd": "node",
-        "args": [
-          "raid/copilot/server.js"
-        ],
-        "phase": 3,
-        "optional": true,
-        "healthUrl": "http://127.0.0.1:3750/health",
-        "heartbeat": "copilot",
-        "compartment": "nexus-self-copilot",
-        "boundary": {
-          "mode": "audit",
-          "allow": [
-            "{{root}}/raid/copilot/",
-            "{{root}}/lib/",
-            "{{root}}/node_modules/"
-          ],
-          "about": "copilot's wall, declared by copilot (CP1a, 2026-11-01), moved with it into raid/copilot (2026-12-06); audit until its ways out are closed"
-        },
-        "onDemand": false,
-        "onDemandWhy": "2026-12-06, James: \"move it to an module to raid. don't couple it. wire into the drawbdrive\" · \"luke a subprocess\": Co-pilot, the mind, a module of RAID run as RAID's subprocess, always on (2026-11-17: \"its wasting my tokens.\")",
-        "maxOldSpaceMB": 384
-      }
-    ]
+    "processes": []
   },
   "data": {
     "dataDir": "data/idearium",

@@ -1,6 +1,6 @@
 // inference/test/settings.test.eg — the model server's settings are his: defaults, his overrides over them, a bad value refused (PC18).
 // James Brooks, 2026-11-24: "i want those settings in cos ui." · "settings are for the dynamic and additive." eg test inference/test/settings.test.eg
-use "../settings.eg" as S
+use "../settings/settings.eg" as S
 
 let MS = [{ name: "huihui_ai/qwen2.5-coder-abliterate:3b", bytes: 1929903168 }, { name: "hf.co/x/DeepSeek-GGUF:Q4_K_M", bytes: 10367958976 }, { name: "q:30b", bytes: 18556688736 }]
 let D = S.defaults(MS, "llama-server.exe", "store")

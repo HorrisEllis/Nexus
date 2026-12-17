@@ -1,0 +1,6 @@
+// -- in it (written from this folder)
+use "./read.eg" as _read
+fn read(path) = _read.read(path)
+use "./write.eg" as _write
+fn write(path, name, steps, wants, has_it) = _write.write(path, name, steps, wants, has_it)
+// -- end

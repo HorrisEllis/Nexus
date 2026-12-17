@@ -435,10 +435,11 @@ function createServer(sup, opts = {}) {
       // query to an in hook only when the registry lists it, adding the one fact any system may need (home: the user's home folder) when absent.
       { const db = /^\/api\/cos\/systems\/([a-z0-9-]+)\/(hooks|hook\/([a-z_][a-z0-9_]*))$/.exec(p);
         if (db && ((db[2] === 'hooks' && m === 'GET') || (db[3] && m === 'POST'))) {
-          const sys = db[1], cli = path.join(root, sys, 'cli.eg');
-          if (!require('fs').existsSync(cli)) return send(res, 404, { ok: false, error: `${sys} has no drawbridge (${sys}/cli.eg)` });
-          const run = (cmd, q) => { const r = require('child_process').spawnSync(process.execPath, [path.join(root, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', `${sys}/cli.eg`, cmd, ...(q ? [JSON.stringify(q)] : [])], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
-            try { return JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (_) { return { ok: false, error: `${sys}/cli.eg did not answer`, said: String(r.stderr || r.stdout || '').slice(0, 400) }; } };
+          // 2026-12-16, his: "cli.eg hooks into the core as a nested component" (CF10): <sys>/cli/cli.eg first, <sys>/cli.eg until a system moves
+          const sys = db[1], rel = require('fs').existsSync(path.join(root, sys, 'cli', 'cli.eg')) ? `${sys}/cli/cli.eg` : `${sys}/cli.eg`, cli = path.join(root, rel);
+          if (!require('fs').existsSync(cli)) return send(res, 404, { ok: false, error: `${sys} has no drawbridge (${rel})` });
+          const run = (cmd, q) => { const r = require('child_process').spawnSync(process.execPath, [path.join(root, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', rel, cmd, ...(q ? [JSON.stringify(q)] : [])], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
+            try { return JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (_) { return { ok: false, error: `${rel} did not answer`, said: String(r.stderr || r.stdout || '').slice(0, 400) }; } };
           const reg = run('registry'); if (reg.ok === false) return send(res, 502, reg);
           if (db[2] === 'hooks') return send(res, 200, reg);
           const offered = ((reg.value && reg.value.hooks) || []).some((h) => h.name === db[3] && h.direction === 'in');
@@ -879,14 +880,20 @@ if (require.main === module) {
       // 2026-12-04 — James: "what if only the primitives of cos restart" · "Your way, only the changed primitive restarts, and runs never get cut
       // off." A file already loaded again in place is remembered at its time (handled), so it is not seen again until it changes again.
       const handled = new Map();
-      const moved = () => { const out = []; for (const d of DIRS) { let fsx = []; try { fsx = fs.readdirSync(path.join(root, d)); } catch (_) { continue; }
-        for (const f of fsx) { if (!/\.(js|cjs|eg|json)$/.test(f)) continue; try { const st = fs.statSync(path.join(root, d, f)); const k = `${d}/${f}`; if (st.isFile() && st.mtimeMs > START && !(handled.get(k) >= st.mtimeMs)) out.push({ f: k, t: st.mtimeMs }); } catch (_) {} } }
-        return out; };
+      // 2026-12-16 — MV2: the dates are read by cos/manager/moved.eg beside COS (bin/moved.exe), never in this process: on a busy disk each
+      // check held COS 5 to 30 s and it called live systems silent (cos/spec/cos-manager.spec). One of a kind at a time.
+      const MOVED = path.join(__dirname, 'bin', process.platform === 'win32' ? 'moved.exe' : 'moved'); const looking = new Set(); let movedSaid = false;
+      const askMoved = (kind, since, levels, endings, dirs) => new Promise((done) => { if (looking.has(kind)) return done([]); looking.add(kind);
+        require('child_process').execFile(MOVED, [root, String(Math.floor(since)), String(levels), endings, ...dirs], { windowsHide: true, timeout: 300000, maxBuffer: 16 << 20 }, (e, o) => { looking.delete(kind);
+          let l = []; let why = e ? e.message : null; if (!e) { try { l = JSON.parse(o); } catch (x) { why = x.message; } }
+          if (why && !movedSaid) { movedSaid = true; sup.note('reload', `which code moved could not be read (${why.slice(0, 200)}): COS does not reload by itself until it can`, { by: 'rule:code-moved' }); }
+          done(l); }); });
+      const moved = async () => (await askMoved('cos', START, 0, 'js,cjs,eg,json', DIRS)).filter((x) => !(handled.get(x.f) >= x.t));
       let _cmMod = null; const codeMovedEg = () => { if (!_cmMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _cmMod = require('./eg-build/code-moved.js')(RT.createRuntime({ file: path.join(__dirname, 'code-moved.eg') })); } return _cmMod; };
       let waitUntil = 0, asking = false, heldSaid = '';
       const reload = setInterval(() => sup.duty("code-moved check (COS)", "load again in place, or restart COS, when the code it runs changed", "timer:60s", async () => {
         if (asking || Date.now() < waitUntil) return;
-        let m = moved(); if (!m.length) return;
+        let m = await moved(); if (!m.length) return;
         const newest = Math.max(...m.map((x) => x.t)); if (Date.now() - newest < 120000) return;   // settled: a release lands in several writes
         // what loads again in place, what waits for no run, what restarts: decided in Emerge (cos/manager/code-moved.eg)
         let D = null; try { const P = require('../../raid/automation/pipeline.js'); let running = 0; try { const E = require('./automation-door.js').engine(); running = (E.pipelines && E.pipelines._active) ? E.pipelines._active.size : 0; } catch (_) {}
@@ -907,15 +914,12 @@ if (require.main === module) {
       // PC36 (2026-11-26) — the same rule for each system COS runs: its own folder's code (two levels, not data/, tests or node_modules) changed
       // after it started and settled two minutes → RAID asked with the files as proof → that system restarted (rule:code-moved). One at a time.
       const sysWait = new Map(); let sysAsking = false;
-      const sysMoved = (name, since) => { const out = []; const walk = (rel, depth) => { let es = []; try { es = fs.readdirSync(path.join(root, rel), { withFileTypes: true }); } catch (_) { return; }
-          for (const e of es) { if (e.isDirectory()) { if (depth < 2 && !/^(data|node_modules|tests?|\.git|\.nex|backups?)$/i.test(e.name)) walk(`${rel}/${e.name}`, depth + 1); continue; }
-            if (!/\.(js|cjs|mjs|eg)$/.test(e.name)) continue; try { const t = fs.statSync(path.join(root, rel, e.name)).mtimeMs; if (t > since) out.push({ f: `${rel}/${e.name}`, t }); } catch (_) {} } };
-        walk(name, 0); return out; };
+      const sysMoved = (name, since) => askMoved('system', since, 2, 'js,cjs,mjs,eg', [name]);
       const sysReload = setInterval(() => sup.duty("code-moved check (each system)", "restart a system whose own code changed, with RAID's yes", "timer:60s", async () => {
         if (sysAsking) return;
         for (const v of sup.list()) {
           if (v.state !== 'up' || !v.startedAt || Date.now() < (sysWait.get(v.name) || 0)) continue;
-          const m = sysMoved(v.system || v.name, v.startedAt);   /* its own folder (ollama-bridge's is ollama) */ if (!m.length || Date.now() - Math.max(...m.map((x) => x.t)) < 120000) continue;
+          sysAsking = true; const m = await sysMoved(v.system || v.name, v.startedAt); sysAsking = false;   /* its own folder (ollama-bridge's is ollama) */ if (!m.length || Date.now() - Math.max(...m.map((x) => x.t)) < 120000) continue;
           // 2026-11-26 — James, signing in to ChatGPT in Clear Glass when it closed: "it crashed. right when i signed in". It was this rule: Clear
           // Glass's code had moved, and COS restarted it under him. A system with a window, in his session, is never restarted for moved code:
           // it loads the new code when he next opens it, said once.

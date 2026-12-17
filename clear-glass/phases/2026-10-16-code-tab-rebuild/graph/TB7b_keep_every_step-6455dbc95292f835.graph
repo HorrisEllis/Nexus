@@ -1,0 +1,46 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TB7b_keep_every_step:6455dbc95292f835
+type: graph
+id: phase:TB7b_keep_every_step:6455dbc95292f835
+context: dependency graph of phase TB7b_keep_every_step
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1797467970756
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970756
+lastSeenAt: 1797467970756
+fingerprint: null
+payload:
+  for: TB7b_keep_every_step
+  kind: phase
+  repo: null
+  hash: 6455dbc95292f835
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 3
+    deps:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+    dependents: []
+    upstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB1_read_model_per_tab
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+    downstream: []
+    blockedBy:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by TB2_persistence_audit
+      - 'depends on (1): TB2_persistence_audit · all upstream 3'
+      - 'needed by (0): —'
+    edges:
+      - from: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+        kind: declared

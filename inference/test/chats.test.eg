@@ -4,8 +4,8 @@
 use "../chats/claude-export.eg" as CC
 use "../chats/chatgpt-export.eg" as CG
 use "../chats/ledger.eg" as CL
-use "<cie>/ledger.eg" as L
-use "<cie>/ledger_file.eg" as LF
+use "../../emerge/emerge/lang/cie/ledger.eg" as L
+use "../../emerge/emerge/lang/cie/ledger_file.eg" as LF
 
 var passed = 0
 var failed = 0
@@ -39,7 +39,7 @@ if check("CH-02", len(gm) == 2 and gm[0].text == "I said it better" and gm[1].te
 if check("CH-03", CL.kept("steady " + SPARK + " today") == "steady \\u\{2728\} today" and CL.kept("plain — words") == "plain — words",
   "a character outside the ledger's subset kept as \\u\{HEX\}; the subset kept as it is") { passed += 1 } else { failed += 1 }
 
-let dir = "inference/data/chats-test-" + str(now_ms())
+let dir = "inference/inference.database/chats-test-" + str(now_ms())
 make_dir(dir)
 let path = dir + "/chats.ledger"
 let r1 = CL.append(path, cm)

@@ -1,0 +1,22 @@
+// words_for(id, step, came) → { why, words } what curl is told to ask the model door · reply(text) → { is, came }. The door speaks HTTP, so the ask is a file
+// in its shape, beside what came. The model and the door are the step's own words, never chosen here.
+fn words_for(id, step, came) {
+  let o = step.of
+  for k in ["model", "door"] { if get(o, k, "") == "" { return { why: "no " + k + " is named", words: [] } } }
+  var p = step.does
+  for n in step.needs { if has(came, n) { p = p + "\n\n" + n + ":\n" + came[n] } }
+  if not path_exists("came") { make_dir("came") }
+  let file = "came/" + id + ".ask"
+  write_bytes(file, bytes(json({ model: o.model, prompt: p, stream: false, options: { temperature: 0 } })))
+  return { why: "", words: ["-s", "-m", str(get(o, "seconds", 300)), o.door + "/api/generate", "-H", "content-type: application/json", "--data-binary", "@" + file] }
+}
+fn reply(text) {
+  var m = null
+  try { m = parse_json(text) } else e { return { is: "failed", came: "the model door did not answer in its own form: " + slice(text, 0, 200) } }
+  let r = trim(str(get(m, "response", "")))
+  if r == "" and get(m, "error", null) != null { return { is: "failed", came: str(m.error) } }
+  if r == "" { return { is: "failed", came: "no reply: " + slice(text, 0, 200) } }
+  // a web login whose site says review (PL11): the answer is here, and waits for go before anything after it uses it
+  if get(m, "accept", "auto") == "review" { return { is: "held", came: r } }
+  return { is: "done", came: r }
+}

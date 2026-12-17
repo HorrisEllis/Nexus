@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-plan-sidebar.test.js — PS1–PS3 (docs/2026-10-16-plan-sidebar-phasemap.spec), 0.60.107.
+ * tests/modules/test-plan-sidebar.test.js — PS1–PS3 (raid/spec/2026-10-16-plan-sidebar-phasemap.spec), 0.60.107.
  * James: "Can you make something like the sidebar, for contexT? can you strip the plan panel to just the plan with
  * context, and progress? make the rest theyre own panel? and remove what is creating clutter"
  *

@@ -1,7 +1,7 @@
 'use strict';
 // run-all: timeout 240000
 /**
- * tests/modules/test-phase-ledger.test.js — SL11, the phase ledger (docs/2026-10-23-self-building-loop-phasemap.spec SL11_the_phase_ledger_and_its_gate).
+ * tests/modules/test-phase-ledger.test.js — SL11, the phase ledger (raid/spec/2026-10-23-self-building-loop-phasemap.spec SL11_the_phase_ledger_and_its_gate).
  * James, 2026-11-03: "We need a fucking ledger too of phases, and we need, like, so they stop getting written" · 2026-11-06: "we also need to add a
  * phase ledger, to idearium, then add to claude.md to to always log in the ledger".
  *   PL-01  the table over Nexus's real maps: every phase a row; ids written in more than one map; TB1 and PF1 listed as reused (SL11's own proof)

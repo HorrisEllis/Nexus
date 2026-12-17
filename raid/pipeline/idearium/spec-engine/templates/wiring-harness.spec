@@ -3,7 +3,7 @@ spec:
   # wiring-harness.spec — the wiring harness: each system's spec is its compartment file, its metadata and its door; CIE-EG is the engine
   # inside the door; components are dumb; rewiring is a spec edit. A template (Idearium's, beside genesis.spec): every system builds its own
   # harness from it and owns it (§5.16, his "Each system is sovereign. Each is responsible for their own door"). Format: Emerge's module spec,
-  # compiled by kg-builder at specDepth 1.0. New code is .eg (AXIOMS §17.13). Map: docs/2026-11-07-wiring-harness-phasemap.spec.
+  # compiled by kg-builder at specDepth 1.0. New code is .eg (AXIOMS §17.13). Map: raid/spec/2026-11-07-wiring-harness-phasemap.spec.
 
   meta:
     name:        wiring-harness

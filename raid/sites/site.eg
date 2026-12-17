@@ -1,0 +1,20 @@
+// raid/sites/site.eg — one web login's site switched, or all of them said (PL13; first inference/site.eg, PL11, PL12). It is a file's change, never a port's:
+// a web page open on this PC can post to a local port. James Brooks, 2026-12-16: "create settings for it. the per site settings." · "raid but i can change it at
+// anytime in either idearium or clearglass." Idearium and Clear Glass change a site by running this.
+//   site.exe                      → one line a site: <provider> <word>
+//   site.exe <provider> <word>    → the word kept (off, review, auto), then the same lines; or what is wrong, and nothing kept
+// Run from Nexus's folder.
+use "./sites.eg" as T
+fn main_() {
+  let a = args()
+  if len(a) == 2 {
+    let r = T.keep(T.FILE, a[0], a[1])
+    if not r.ok {
+      print("wrong: " + join(r.problems, "; "))
+      return null
+    }
+  }
+  print(T.shown(T.read(T.FILE)))
+  return null
+}
+main_()

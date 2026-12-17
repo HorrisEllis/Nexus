@@ -1,0 +1,155 @@
+// raid/copilot/working/cli.eg — Copilot's working memory, one command line: eg run raid/copilot/working/cli.eg <command> <inline JSON>
+// The chat's server (raid/copilot/chat/server.js) only calls this; every answer is one line of JSON on stdout (Emerge's own output; the files
+// it keeps are field files). An unknown command is refused and the commands named (§1.2).
+// James Brooks, 2026-12-07: "anything copilot uses compartments for each tool. anything for copilot from copilto uses compartments for an working
+// memory" (L1 expanded_2026_12_07, raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec).
+//   begin { id, words, top?, budget?, root? } → { ok, id, tools: [names], text }     the request's compartment opened, its tools picked
+//   end   { id, steps: [{ tool, args, ok, error, result }], answer, ok, root? } → { ok, id, state, steps }   each call kept, the request closed
+//   next  { id, steps: [...], root?, door?, model?, judge? } → { ok, id, done, text, step, summary }   the open step closed by its tool calls (its evidence),
+//         its claim attacked first when door and model are given; the next handed
+//         the judge calibrated on its first attack and kept (raid/pipeline/calibrate.eg); the step's confidence at most its measured accuracy
+//   calibrate { door, model | judge, root? } → { ok, model, accuracy, right, total, questions, misses, runs }   the judge calibrated again
+//   tools { root? } → { ok, tools: [{ name, does, when }] }
+//   chats, chat-new, chat-turn, chat-turns, chat-archive, chat-restore, chat-delete, chat-uploads: each chat its own compartment (chat.eg)
+// begin with door and model also plans (plan.eg): his first question asked of his words once; the answer's step is in "step", its text in "text".
+use "./tool.eg" as T
+use "./request.eg" as R
+use "./prompt.eg" as P
+use "./plan.eg" as PL
+use "../../../raid/pipeline/work.eg" as W
+use "../../../raid/pipeline/decompose.eg" as D
+use "../../../raid/pipeline/calibrate.eg" as C
+use "./chat.eg" as CH
+
+let a = args()
+var cmd = "help"
+if len(a) > 0 { cmd = a[0] }
+fn input(): map {
+  if len(a) < 2 { raise("usage: eg run raid/copilot/working/cli.eg " + cmd + " <inline JSON>") }
+  return parse_json(a[1])
+}
+
+if cmd == "begin" {
+  let q = input()
+  let root = str(get(q, "root", "."))
+  let picked = T.pick(T.all(root), str(q.words), num(get(q, "top", 3)))
+  let names = map(picked, fn(t) = str(t.name))
+  let r = R.open_in(root, str(q.id), str(q.words), names, get(q, "chat", null))
+  let budget = num(get(q, "budget", 2400))
+  var prev = ""
+  let lr = R.last_in(root, str(q.id), get(q, "chat", null))
+  if lr != null { prev = R.memory(lr, budget / 2) }
+  var mine = ""
+  if len(r.steps) > 0 or get(r, "resumed", null) != null { mine = R.memory(r, budget) }
+  // his framework, when it is needed: asked once per request, through the model door, held to the grammar
+  var planned = r
+  let door = str(get(q, "door", ""))
+  if door != "" and len(names) > 0 { planned = PL.plan(root, str(q.id), fn(w) = W.say_held(door, str(q.model), w, D.grammar_for(w), 0)) }
+  print(json({ ok: true, id: r.id, tools: names, step: PL.current(planned), plan_why: get(planned, "plan_why", null), text: P.section(picked, mine, prev) + PL.step_text(planned) }))
+}
+else if cmd == "end" {
+  let q = input()
+  let root = str(get(q, "root", "."))
+  let id = str(q.id)
+  for s in get(q, "steps", []) {
+    R.step(root, id, s)
+    T.used(root, str(get(s, "tool", "")), { request: R.safe(id), args: R.clip(get(s, "args", ""), 200), ok: get(s, "ok", false) == true, at: str(now_ms()) }, 20)
+  }
+  let r = R.close(root, id, str(get(q, "answer", "")), get(q, "ok", false) == true)
+  print(json({ ok: true, id: r.id, state: r.state, steps: len(r.steps) }))
+}
+else if cmd == "next" {
+  let q = input()
+  let root = str(get(q, "root", "."))
+  let id = str(q.id)
+  let calls = get(q, "steps", [])
+  for s in calls {
+    R.step(root, id, s)
+    T.used(root, str(get(s, "tool", "")), { request: R.safe(id), args: R.clip(get(s, "args", ""), 200), ok: get(s, "ok", false) == true, at: str(now_ms()) }, 20)
+  }
+  // with door and model, the step's claim is attacked first, through the model door, held to the grammar (L1 expanded_2026_12_08_the_attack_on_each_step)
+  let door = str(get(q, "door", ""))
+  var r = null
+  // judge: the model the attack is asked of, apart from the one doing the step (L1 expanded_2026_12_08_a_larger_judge); the same by default
+  let judge = str(get(q, "judge", get(q, "model", "")))
+  // the judge calibrated per model, on its first attack, then kept (L1 expanded_2026_12_08_the_attack_by_meaning; James, 2026-12-08: "Use the
+  // meaning instead so it adapts to the model.")
+  if door != "" {
+    let ask = fn(w) = W.say_held(door, judge, w, D.grammar_for(w), 0)
+    var cal = C.load(root, judge)
+    // 0.60.808: asked again once per request (its first judged step), so the runs are a series the judge's slope is read from
+    if C.stale(cal, R.safe(id)) {
+      var c = C.run(D.load_framework(root + "/raid/pipeline/frameworks/decompose.framework.eg"), ask, judge)
+      if c.why == null { c.request = R.safe(id); cal = C.save(root, c) }
+    }
+    r = PL.close_judged(root, id, calls, ask, cal)
+  } else { r = PL.close_step(root, id, calls) }
+  let s = PL.current(r)
+  print(json({ ok: true, id: r.id, done: s == null, step: s, text: PL.step_text(r), summary: PL.summary(r) }))
+}
+else if cmd == "calibrate" {
+  // the judge calibrated again, on demand: each run kept with the ones before (the series)
+  let q = input()
+  let root = str(get(q, "root", "."))
+  let judge = str(get(q, "judge", get(q, "model", "")))
+  let door = str(q.door)
+  let c = C.run(D.load_framework(root + "/raid/pipeline/frameworks/decompose.framework.eg"), fn(w) = W.say_held(door, judge, w, D.grammar_for(w), 0), judge)
+  if c.why != null { print(json({ ok: false, why: c.why })) } else { let s = C.save(root, c); print(json({ ok: true, model: judge, accuracy: s.accuracy, right: s.right, total: s.total, questions: s.questions, misses: s.misses, runs: len(s.runs) })) }
+}
+else if cmd == "tools" {
+  let q = input()
+  print(json({ ok: true, tools: map(T.all(str(get(q, "root", "."))), fn(t) = { name: t.name, does: get(t, "does", ""), when: get(t, "when", []) }) }))
+}
+// each chat its own compartment (L1 expanded_2026_12_09_each_chat_its_own_compartment; chat.eg). His words, 2026-12-09: "Each chat in its own
+// compartment. The chat list is built from those compartments, and delete acts on one of them." · "options for both. archive or delete."
+//   chats { root?, carry? }            → { ok, chats }            carry: the old one-file history, carried into "Earlier chat" once
+//   chat-new { title?, root? }         → { ok, chat }
+//   chat-turn { id, turn, root? }      → { ok, seq }
+//   chat-turns { id, root? }           → { ok, chat, turns }
+//   chat-rename { id, title, root? }   → { ok, chat }
+//   chat-archive | chat-restore | chat-delete { id, root? } → { ok, chat | removed }
+//   chat-uploads { id, root? }         → { ok, dir }
+else if cmd == "chats" {
+  let q = input()
+  let root = str(get(q, "root", "."))
+  var carried = null
+  if get(q, "carry", null) != null { carried = CH.carry(root, str(q.carry)) }
+  print(json({ ok: true, chats: CH.all(root), carried: carried }))
+}
+else if cmd == "chat-new" {
+  let q = input()
+  print(json({ ok: true, chat: CH.fresh(str(get(q, "root", ".")), str(get(q, "title", ""))) }))
+}
+else if cmd == "chat-turn" {
+  let q = input()
+  print(json({ ok: true, seq: CH.turn(str(get(q, "root", ".")), str(q.id), q.turn) }))
+}
+else if cmd == "chat-turns" {
+  let q = input()
+  let root = str(get(q, "root", "."))
+  print(json({ ok: true, chat: CH.load(root, str(q.id)), turns: CH.turns(root, str(q.id)) }))
+}
+else if cmd == "chat-rename" {
+  let q = input()
+  print(json({ ok: true, chat: CH.rename(str(get(q, "root", ".")), str(q.id), str(get(q, "title", ""))) }))
+}
+else if cmd == "chat-archive" {
+  let q = input()
+  print(json({ ok: true, chat: CH.archive(str(get(q, "root", ".")), str(q.id)) }))
+}
+else if cmd == "chat-restore" {
+  let q = input()
+  print(json({ ok: true, chat: CH.restore(str(get(q, "root", ".")), str(q.id)) }))
+}
+else if cmd == "chat-delete" {
+  let q = input()
+  print(json({ ok: true, removed: CH.remove(str(get(q, "root", ".")), str(q.id)) }))
+}
+else if cmd == "chat-uploads" {
+  let q = input()
+  print(json({ ok: true, dir: CH.uploads(str(get(q, "root", ".")), str(q.id)) }))
+}
+else {
+  eprint("unknown command \"" + cmd + "\": the commands are begin, next, end, calibrate, tools, chats, chat-new, chat-turn, chat-turns, chat-rename, chat-archive, chat-restore, chat-delete, chat-uploads (each <inline JSON>)")
+  exit(1)
+}

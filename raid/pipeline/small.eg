@@ -1,0 +1,121 @@
+// small.eg — a small model's hand on the canvas (docs/2026-11-08-pipeline-canvas-phasemap.spec PL7). It is never shown the plan's file nor asked to write one.
+// It is shown one gap and the names there are, in plain lines; it can only write a step that reads (a grammar), naming only names there are; and it does not
+// decide: the core tries each thing it wrote, and keeps the best or none (emerge.spec BR1 to BR5). James Brooks, 2026-12-16: "we could build a new canvas that
+// the 3bs can understand, would that help? like what could w e do to bridge?" Native subset: yes.
+//   small <canvas folder> <door> <model> [how many gaps]      the folder holds canvas.exe; its gaps are closed one at a time, each said
+use "../../emerge/kinds/core/box.eg" as bx
+
+/** how many times it is asked for one lack, and how freely each: the core keeps the best of them */
+let FREELY = [0, 0.5, 0.9]
+let WORDS_SHOWN = 110
+
+fn unboxed(b) {
+  var m = {}
+  for k in keys(b.fields) { m[k] = b.fields[k] }
+  for c in b.boxes { m[c.name] = unboxed(c) }
+  return m
+}
+fn field(m) {
+  var t = "field ask : ask id \"ask\" uuid \"00000000-0000-4000-8000-000000000001\" \{\n"
+  for k in keys(m) { t = t + "  " + k + " = " + json(m[k]) + "\n" }
+  return t + "\}\n"
+}
+/** the core asked: what is a list of { takes, with } → its answer. One is done; more than one with whatif are tried */
+fn ask(dir, word, asks) {
+  var a = []
+  if word != "" { a = [word] }
+  var i = 0
+  for q in asks {
+    let f = dir + "/small-" + str(i) + ".eg"
+    write_bytes(f, bytes(field(q.with)))
+    a = a + [q.takes, f]
+    i = i + 1
+  }
+  let r = proc_run(dir + "/canvas.exe", a)
+  let p = bx.parse(r.out, [])
+  if not p.ok or len(p.boxes) == 0 { return { ok: false, why: "the core did not answer: " + slice(r.out, 0, 300) } }
+  return unboxed(p.boxes[0])
+}
+fn steps_of(flow) = get(flow, "steps", {})
+/** the names a step giving lack may wait for: all there are, but what waits on it already (that would be a circle, so it is not offered) */
+fn names_of(flow, lack) {
+  var late = [lack]
+  var i = 0
+  while i < len(late) {
+    for id in keys(steps_of(flow)) { if flow.steps[id].needs contains late[i] { for g in flow.steps[id].gives { if not (late contains g) { late[len(late)] = g } } } }
+    i = i + 1
+  }
+  var l = []
+  for id in keys(steps_of(flow)) { l = l + flow.steps[id].gives }
+  return filter(l + flow.has, fn(n) = not (late contains n))
+}
+/** the plan as a small model is shown it: one lack, who waits for it, and a line for each name there is */
+fn plain(flow, lack) {
+  var t = "A plan is steps. One step is missing: nothing gives \"" + lack + "\".\n"
+  for id in keys(steps_of(flow)) { if flow.steps[id].needs contains lack { t = t + "It is waited for by: " + slice(flow.steps[id].does, 0, WORDS_SHOWN) + "\n" } }
+  t = t + "\nWhat there is already:\n"
+  let may = names_of(flow, lack)
+  for id in keys(steps_of(flow)) { for g in flow.steps[id].gives { if may contains g { t = t + "- " + g + ": " + slice(flow.steps[id].does, 0, WORDS_SHOWN) + "\n" } } }
+  for h in flow.has { t = t + "- " + h + "\n" }
+  return t + "\nSay what the missing step does, in one line, and which of those names must be there before it can start (or nothing).\n"
+}
+/** what it may write, and nothing else can come out of it: a line of words, then names there are */
+fn grammar(names) {
+  var l = []
+  for n in names { l[len(l)] = json(json(n)) }
+  var t = "root ::= \"does: \" [A-Za-z] [A-Za-z0-9 ,'-]\{12,110\} \"\\nneeds: \" "
+  if len(l) == 0 { return t + "\"nothing\"\n" }
+  return t + "(\"nothing\" | name | name \", \" name | name \", \" name \", \" name)\nname ::= " + join(l, " | ") + "\n"
+}
+fn said(door, model, words, held, freely) {
+  var q = { model: model, prompt: words, stream: false, options: { temperature: freely, num_predict: 220 } }
+  if held != "" { q.grammar = held }
+  let f = "small-" + uid() + ".ask"
+  write_bytes(f, bytes(json(q)))
+  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", "@" + f])
+  remove_path(f)
+  if find_text(r.out, "\"response\"") < 0 { raise("the model door did not answer: " + slice(r.out + r.err, 0, 200)) }
+  return str(parse_json(r.out).response)
+}
+/** what it wrote as a step; null when it is not one */
+fn step(text, lack) {
+  let l = split(text, "\nneeds: ")
+  if len(l) != 2 or not (l[0] starts_with "does: ") { return null }
+  var needs = []
+  for q in split(l[1], "\"") { if trim(q) != "" and trim(q) != "," and trim(q) != "nothing" and not (needs contains q) { needs[len(needs)] = q } }
+  return { id: lack, does: trim(slice(l[0], 6, len(l[0]))), kind: "hold", needs: needs, gives: [lack] }
+}
+/** one gap closed: every try made of it, the one the core kept (0 when none), and why */
+fn close(dir, door, model, lack) {
+  let flow = ask(dir, "state", []).held.Flow
+  var tries = []
+  var asks = []
+  for fr in FREELY {
+    let s = step(said(door, model, plain(flow, lack), grammar(names_of(flow, lack)), fr), lack)
+    if s != null {
+      tries[len(tries)] = s
+      asks[len(asks)] = { takes: "Flow.put", with: s }
+    }
+  }
+  if len(asks) == 0 { return { kept: 0, why: "nothing it wrote was a step", tries: [] } }
+  let a = ask(dir, "whatif", asks)
+  return { kept: get(a, "kept", 0), why: get(a, "kept_why", a.why), tries: tries }
+}
+fn main() {
+  let a = args()
+  if len(a) < 3 { return null }
+  var most = 1
+  if len(a) > 3 { most = num(a[3]) }
+  for i in 0..most {
+    let m = ask(a[0], "state", []).held.Flow.missing
+    if len(m) == 0 {
+      print("no gap is left")
+      return null
+    }
+    let r = close(a[0], a[1], a[2], m[0])
+    print(m[0] + ": kept " + str(r.kept) + ", " + r.why)
+    if r.kept == 0 { return null }
+    print("  " + r.tries[r.kept - 1].does + "  <- " + join(r.tries[r.kept - 1].needs, ", "))
+  }
+}
+if len(args()) > 0 and not (program_path() ends_with "trial.exe") { main() }

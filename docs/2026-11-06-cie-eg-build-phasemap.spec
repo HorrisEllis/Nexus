@@ -272,7 +272,7 @@ phases:
 
   CIE10_the_door_in_emerge:
     expanded_2026_12_06_inference_door_built: >-
-      James Brooks, 2026-12-06: "full emerge." inference's process is now emerge.exe's: inference/door.eg built to door.exe (no node.exe for it),
+      James Brooks, 2026-12-06: "full emerge." inference's process is now emerge.exe's: inference/_archive/door.eg built to door.exe (no node.exe for it),
       listening on 127.0.0.1:3749 with the native net_* builtins, beating to COS, its jobs on disk as .eg boxes. Measured on his PC: 10.3 MB, flat
       over 600 requests. The first system served by emerge.exe; what it does and what is not yet: PC25 expanded_2026_12_06_the_door_in_emerge.
     status: OPEN   # slice a BUILT 0.60.674 (door.eg: health, status, nodes, routes matched; commands still JS answer 501 naming their file)
@@ -281,7 +281,7 @@ phases:
     depends_on: [CIE_D2_the_door_in_emerge, CIE5_native_test, CIE8_spec_compiler_in_emerge, PC18b_inference_answers_through_its_drawbridge, CS12_every_system_on_its_drawbridge, MG2_genesis_compartments_through_the_registry, PG4_place_and_admit]
     spec: emerge/emerge/spec/crf-cie-eg.spec
     blocks: [MOD-NATIVE-TOOLS]
-    files: [emerge/emerge/server.js, emerge/emerge/door.eg, emerge/emerge/lang/native/rt.eg, emerge/compartment.json, inference/inference.eg, inference/server.eg, inference/inference.cos, raid/idearium/spec-engine/templates/genesis.spec]
+    files: [emerge/emerge/server.js, emerge/emerge/door.eg, emerge/emerge/lang/native/rt.eg, emerge/compartment.json, inference/drawbridge/drawbridge.eg, inference/server/server.eg, inference/inference.cos, raid/idearium/spec-engine/templates/genesis.spec]
     requires: [node, "sockets: Linux syscalls; Windows: CIE_D2's open question first"]
     prerequisites: ["his answer to CIE_D2.open before the Windows door"]
     does: "the door on :4900 (POST /compiler/*, /lang/*, the CLI) served by emerge.exe; COS runs emerge.exe in place of node server.js"
@@ -329,7 +329,7 @@ phases:
         expected and real use). Its asks are PC18b's (inference answers through its drawbridge), its callers come through RAID (PC18c), its
         settings on its own page (PC18d). Versionium follows once inference is measured.
       depends_on_added: [PC18b_inference_answers_through_its_drawbridge, CS12_every_system_on_its_drawbridge, MG2_genesis_compartments_through_the_registry, PG4_place_and_admit]
-      files_added: [inference/inference.eg, inference/server.eg, inference/inference.cos, raid/idearium/spec-engine/templates/genesis.spec]
+      files_added: [inference/drawbridge/drawbridge.eg, inference/server/server.eg, inference/inference.cos, raid/idearium/spec-engine/templates/genesis.spec]
       proof: >-
         On his PC: inference's process is emerge.exe (no node.exe for it), its memory before (today's inference processes) and after, as
         numbers; one ask from a DAG step, booked by RAID, answered by the 3b through inference's drawbridge, the engine started for that step
@@ -901,8 +901,8 @@ James, 2026-11-13, told process control was next: "Next."
 #       (.gitignore inference/data/). Characters outside the ledger's text subset (CIE-EG D5) are kept as \u{HEX}, lossless.
 #   (b) next — every chat through inference's door (Copilot's) appended as it happens.
 #   (c) later — anchors (his own words about who he is and what he values, dated) and growth over time, read from the ledger.
-# Files: inference/chats/claude-export.eg, inference/chats/chatgpt-export.eg, inference/chats/ledger.eg, inference/inference.eg (in chats),
-#   inference/cli.eg, inference/test/chats.test.eg. depends_on: [CIE10_the_door_in_emerge]. Axioms: §5.16 (through its hooks), §7.8 (ledgers,
+# Files: inference/chats/claude-export.eg, inference/chats/chatgpt-export.eg, inference/chats/ledger.eg, inference/drawbridge/drawbridge.eg (in chats),
+#   inference/cli/cli.eg, inference/test/chats.test.eg. depends_on: [CIE10_the_door_in_emerge]. Axioms: §5.16 (through its hooks), §7.8 (ledgers,
 #   not logs), §3.5 (each its own file), persistence.
 
 ## ADDENDUM 2026-12-11 (0.60.889) — RB1: a program carries only what it reaches

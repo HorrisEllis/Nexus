@@ -1,0 +1,134 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC18_cos_runs_the_model_server:a20c46260cd9e261
+type: graph
+id: phase:PC18_cos_runs_the_model_server:a20c46260cd9e261
+context: dependency graph of phase PC18_cos_runs_the_model_server
+intent: null
+summary: 5 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796551406915
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796551406915
+lastSeenAt: 1796551406915
+fingerprint: null
+payload:
+  for: PC18_cos_runs_the_model_server
+  kind: phase
+  repo: null
+  hash: a20c46260cd9e261
+  nodes:
+    - path: cos/manager/inference-door.js
+      role: changes
+      exists: false
+      system: cos
+    - path: cos/remote-desktop/desktop-driver.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/spec/remote-control.spec
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/manager/server.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/remote-desktop/input-injector.js
+      role: uses
+      exists: true
+      system: cos
+  edges:
+    - from: cos/remote-desktop/desktop-driver.js
+      to: cos/remote-desktop/input-injector.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: cos/remote-desktop/desktop-driver.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D14_a_desktop_driver_for_agents
+    downstream:
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS3_nexus_on_debian_minimal
+      - docs/2026-10-05-cos-machines-phasemap.spec::OS4_the_pillars_replaced_by_his_architecture
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE10_the_door_in_emerge
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::CIE11_retire_the_interpreter
+      - docs/2026-11-07-eravos-as-a-system-phasemap.spec::ERV5_the_visual_coding_and_debug_environment
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH1_the_conformance_test
+      - docs/2026-11-07-wiring-harness-phasemap.spec::WH2_verified_reconstruction_coverage
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18a_guardian_an_engine_of_inference
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18b_inference_answers_through_its_drawbridge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18c_every_caller_through_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC18d_its_settings_in_cos_and_raid
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC20_cos_runs_the_inference_system
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC21_hats_and_agent_tools_on_the_model_server
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC22_each_request_to_the_smallest_model_that_can
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC23_a_request_a_bar_of_chunks
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC24_every_request_a_timeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC25_the_bridge_moves_into_the_model_server
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC19_the_model_server_downloads_its_engines_and_models
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC3_the_build_request_step
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC5_programmable_gate_types
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC10_our_own_remote_control
+        files:
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC15_every_intervention_a_cos_proposal
+        files:
+          - cos/manager/proposals.js
+          - idearium/cli/route-commands.js
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::RCA1_cos_assistant_navigates_with_him
+        files:
+          - cos/spec/remote-control.spec
+    dangling:
+      - PC_D16_ollama_first_guardian_if_needed
+    lines:
+      - layer 2 · blocked by PC9_the_desktop_driver
+      - 'depends on (1): PC9_the_desktop_driver · all upstream 2'
+      - >-
+        needed by (1): PC19_the_model_server_downloads_its_engines_and_models · all downstream 19 ·
+        finishing it unlocks PC19_the_model_server_downloads_its_engines_and_models
+      - 'DANGLING depends_on: PC_D16_ollama_first_guardian_if_needed'
+      - >-
+        same files as PC3_the_build_request_step with no order between them:
+        idearium/cli/route-commands.js
+      - >-
+        same files as PC5_programmable_gate_types with no order between them:
+        idearium/cli/route-commands.js
+      - >-
+        same files as PC7_iterate_to_the_end_state with no order between them:
+        idearium/cli/route-commands.js
+      - >-
+        same files as PC8_operate_a_pipeline with no order between them:
+        idearium/cli/route-commands.js
+      - >-
+        same files as PC10_our_own_remote_control with no order between them:
+        idearium/cli/route-commands.js
+      - … and 2 more phases sharing its files without an order
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC9_the_desktop_driver
+        kind: inferred

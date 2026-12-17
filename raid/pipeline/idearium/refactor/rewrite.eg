@@ -79,6 +79,11 @@ fn file_edits(root, old_file, text, moves) {
         edits = push(edits, { line: n, from: r.text, to: to })
       }
     }
+    let nl = named(root, l, moves)
+    if nl != l {
+      edits = push(edits, { line: n, from: "(named) " + trim(l), to: trim(nl) })
+      l = nl
+    }
     let pl = pieces(l, moves)
     if pl != l {
       edits = push(edits, { line: n, from: "(pieces) " + trim(l), to: trim(pl) })
@@ -89,3 +94,34 @@ fn file_edits(root, old_file, text, moves) {
   return { text: join(out, "\n"), edits: edits }
 }
 
+/** a moved FILE named by its whole path anywhere in a line, quoted or not (a map named in prose: "read docs/x-phasemap.spec"), put in its new
+ *  place. Only a file, only its whole repository path, only where nothing path-like touches it on either side, so a longer path that holds it
+ *  (../docs/x.spec, docs/x.spec.eg) is left alone. 2026-12-16, his "each spec should live with each system": maps are named in prose, not code */
+fn _pathy(c) = c != "" and find_text("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-/\\", c) >= 0
+fn _whole(text, at, n) {
+  if at > 0 and (_pathy(slice(text, at - 1, at)) or slice(text, at - 1, at) == ".") { return false }
+  let a = slice(text, at + n, at + n + 1)
+  if _pathy(a) { return false }
+  if a == "." and _pathy(slice(text, at + n + 1, at + n + 2)) { return false }
+  return true
+}
+fn named(root, line, moves) {
+  var l = line
+  for m in moves {
+    let f = P.norm(m.from)
+    if find_text(f, "/") >= 0 and path_exists(root + "/" + f) and not is_dir(root + "/" + f) {
+      let t = P.norm(m.to)
+      var out = ""
+      var rest = l
+      var at = find_text(rest, f)
+      while at >= 0 {
+        let whole = _whole(out + rest, len(out) + at, len(f))
+        if whole { out = out + slice(rest, 0, at) + t } else { out = out + slice(rest, 0, at + len(f)) }
+        rest = slice(rest, at + len(f), len(rest))
+        at = find_text(rest, f)
+      }
+      l = out + rest
+    }
+  }
+  return l
+}

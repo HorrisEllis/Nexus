@@ -1,0 +1,24 @@
+// correct(id, says, reason, by) — "" when the model says the new words: the old kept, its attacks begun again (what held for the old words proves nothing of the new),
+// what rests on it marked to check. Else why not: "none", "empty", "same"
+use "./read.eg" as R
+use "./write.eg" as W
+use "./fold.eg" as F
+use "./shake.eg" as Sh
+fn correct(id, says, reason, by) {
+  var m = R.read(id)
+  if m == null { return "none" }
+  if trim(says) == "" or trim(reason) == "" { return "empty" }
+  if trim(says) == m.says { return "same" }
+  m.says = trim(says)
+  m.by = by
+  m.held = 0
+  m.bent = 0
+  m.broke = 0
+  m.wrong = ""
+  m.check = ""
+  m.standing = "only said"
+  m.attacks = []
+  F.fold([W.write(m, "corrected: " + reason)])
+  Sh.shake(id, id + " was corrected")
+  return ""
+}

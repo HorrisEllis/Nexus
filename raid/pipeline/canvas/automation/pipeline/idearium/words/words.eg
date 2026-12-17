@@ -1,0 +1,18 @@
+// -- in it (written from this folder)
+use "./corrected/corrected.eg" as corrected
+use "./hinted/hinted.eg" as hinted
+// -- end
+// words.eg — what a small model writes, put right by rule before anything judges it, and what its question should have said plainly. A copy of Idearium's
+// autocorrect and hints (raid/pipeline/idearium/lib/). No model is in it.
+component Words {
+  id = "idearium.words"
+  namespace = "idearium"
+  version = "1.0.0"
+  state { body: "", fixes: [], hints: [] }
+  in wrote(x: { body: string }) {
+    let r = corrected.autocorrect(x.body)
+    state.body = corrected.with_return(r.body)
+    state.fixes = r.fixes
+  }
+  in asks(x: { does: string, siblings: list, expected: string }) { state.hints = hinted.hints(x.does, x.siblings, x.expected) }
+}

@@ -2,7 +2,7 @@
 /**
  * clear-glass/src/providers/profile-tabs.js — PF1: an account's own provider tab, in its own session.
  * comp_id: nexus.clear-glass.src.providers.profile-tabs
- * Map: docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec (PF1_profiles_hats_tabs; addendum 2026-10-14)
+ * Map: raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec (PF1_profiles_hats_tabs; addendum 2026-10-14)
  *
  * James: "dynamic routing to profiles in clearglass, which can hook into hats. each tab can beb a compartment or different
  * profile. that way we can use multiaccount routing." · 2026-10-14: "yes we need to get it all working."

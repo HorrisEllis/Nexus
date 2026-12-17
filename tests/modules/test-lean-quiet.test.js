@@ -44,7 +44,7 @@ const quiet = (fn) => async (...a) => { const l = console.log, w = console.warn,
 
     // LQ-04 — the copilot probe is held while lean is on
     LM.write(true, { by: 'test' });
-    const adv = require(path.join(ROOT, 'raid/copilot/adversarial.js'));
+    const adv = require(path.join(ROOT, 'inference/copilot/adversarial.js'));
     let res; const out4 = await quiet(async () => { res = await adv.run([]); })();
     check('LQ-04 the copilot adversarial probe does not run while lean mode is on (no model loaded beside the build)', res && res.skipped && (res.reason === 'lean mode' || /^memory/.test(res.reason)), JSON.stringify({ res, out4 }));
 

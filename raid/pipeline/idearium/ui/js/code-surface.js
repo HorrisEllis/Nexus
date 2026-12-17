@@ -39,7 +39,7 @@
 
 // 0.60.103 TB5 — James: "the ui is fucked up. its too cluttered." One view on screen at a time; every region that was stacked on the
 // one page (files, diffs, plan strip, live strip, nine bottom panels) now lives in exactly one of these.
-// §CC1 2026-11-01 — three views (docs/2026-11-01-code-tab-consolidation-phasemap.spec): Files (the code, and the agent's changes),
+// §CC1 2026-11-01 — three views (raid/spec/2026-11-01-code-tab-consolidation-phasemap.spec): Files (the code, and the agent's changes),
 // Build (input → plan → run), Flight (the flight recorder and every run's history). The five old ids still open their new home.
 const CS_VIEWS_IDS = ['files', 'build', 'flight'];
 const CS_VIEW_ALIAS = { changes: 'files', plans: 'build', runs: 'flight', cos: 'build' };

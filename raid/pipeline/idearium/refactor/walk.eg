@@ -2,8 +2,11 @@
 // James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable".
 //   code_files(root, dirs)   repository-relative paths under each of dirs ("" for the whole repository)
 
-let SKIP = ["node_modules", ".git", "_archive", "data", "kinds-cache"]
-let KINDS = [".js", ".cjs", ".mjs", ".eg", ".cos", ".html", ".css", ".json", ".ps1", ".cmd", ".bat", ".sh", ".pipeline", ".dag"]
+// 2026-12-16 — .claude holds other sessions' worktrees, never edited from here; .spec and .md now read too: a map moved to its system (his
+// "each spec should live with each system") is named by path in other maps and docs, not only in code
+// his-words and changelogs are records, verbatim: a move never rewrites what was said or released (2026-12-16, record.json was one 15 MB line)
+let SKIP = ["node_modules", ".git", "_archive", "data", "kinds-cache", ".claude", "his-words", "changelogs"]
+let KINDS = [".spec", ".md", ".js", ".cjs", ".mjs", ".eg", ".cos", ".html", ".css", ".json", ".ps1", ".cmd", ".bat", ".sh", ".pipeline", ".dag"]
 
 fn is_code(name) {
   for k in KINDS {
@@ -32,6 +35,10 @@ fn walk(root, d, out) {
 
 fn code_files(root, dirs) {
   var out = []
-  for d in dirs { out = walk(root, d, out) }
+  // 2026-12-16 — a file named among dirs is taken itself (CLAUDE.md and raid/raid.cos sit beside the folders a move is told to walk)
+  for d in dirs {
+    if d != "" and path_exists(root + "/" + d) and not is_dir(root + "/" + d) { if is_code(d) { out = push(out, d) } }
+    else { out = walk(root, d, out) }
+  }
   return out
 }

@@ -19,6 +19,15 @@ field process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c2
     //                            none of them knowing another (0.60.701; native Emerge passes no functions, so the service composes)
     use "./ledger.eg" as ledger
     use "./unwind_sequence.eg" as unwind
+    use "./core/handler.eg" as h
+
+    /** what is started: the program named, or, when it names a .eg (a core file), that file compiled into the cache COS.exe keeps. James
+        Brooks, 2026-12-16: "then the core connects to the service" · "stop using exes. its cos.eg" (emerge.adaptive.spec, addendum 2026-12-16) */
+    fn exe_of(p) {
+      if not h.suffix_is(p.exe, ".eg") { return p.exe }
+      let st = h.registry("process", "emerge/kinds/core/settings.eg").settings
+      return h.compiled("process", p.exe, h.key_of(read_file(p.exe), st), st).exe
+    }
 
     fn least(x, y) {
       if x < y { return x }
@@ -48,7 +57,7 @@ field process : kind id "kind.process" uuid "d4a20a93-a303-47a8-95ec-bdd9af736c2
         let at = find_text(kv, "=")
         if at > 0 { env_set(slice(kv, 0, at), slice(kv, at + 1, len(kv))) }
       }
-      s.child = proc_start_io(s.p.exe, get(s.p, "args", []), get(s.p, "dir", ""), s.out)
+      s.child = proc_start_io(exe_of(s.p), get(s.p, "args", []), get(s.p, "dir", ""), s.out)
       s.started = started
       s.phase = "up"
       ledger.entry(s.rec, "started", { pid: proc_pid(s.child), starts_last_minute: len(s.starts), at: started })

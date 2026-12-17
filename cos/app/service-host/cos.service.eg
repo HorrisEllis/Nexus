@@ -6,16 +6,19 @@
 // Health is heard: COS and every system it starts beat one packet each to the pulse layer (PULSE_PACKET_PORT 7798); nothing is polled.
 // The supervisor's API (CA11a; his 2026-12-09: "What about the supervisor or service having an api."): the answer layer, 127.0.0.1:7800, answers
 // from the core in .eg boxes (GET /systems, /announced, /compartment/<name>, /compartment/<name>/preview; POST /discover, /seen/<name>).
+// 2026-12-16 (CA12 c), his "yes" to "Should I point the COS Windows service at COS's core now?": the run box starts COS's core, cos-core.exe
+// (cos/app/service-host/cos-core.eg: COS's supervisor over every compartment.eg), no node; the stop box ends its tree (no API on 7799 to ask).
+// The node run box before it: cos/_archive/superseded-2026-12-16/cos.service.eg.
 
 box cos : service id "cos.service" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a01" {
   name = "COS"
   display = "COS"
-  about = "COS: its own system, and what connects through it. Starts Nexus headless (autopilot, COS's manager, every system without a window); kept running by the Emerge service manager."
+  about = "COS: its own system, and what connects through it. Runs COS's core (its supervisor), which starts every system without a window from its compartment.eg; kept running by the Emerge service manager."
   box run : process id "cos.service.run" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a02" {
-    exe = "C:/Program Files/nodejs/node.exe"
-    args = ["lib/nexus/autopilot.js", "--status-port=7799"]
+    exe = "cos/app/service-host/bin/cos-core.exe"
+    args = ["."]
     dir = "."
-    env = ["COS_SERVICE=1", "AUTOPILOT_STATUS_PORT=7799", "PULSE_PACKET_PORT=7798"]
+    env = ["COS_SERVICE=1", "PULSE_PACKET_PORT=7798"]
     restart_min_ms = 2000
     restart_max_ms = 30000
     reset_after_s = 60
@@ -35,9 +38,6 @@ box cos : service id "cos.service" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a01" {
     dir = "cos/data/service"
   }
   box stop : unwind_sequence id "cos.service.stop" uuid "3e7c9a14-5b2d-4f68-a1c0-8d4e6b2f9a04" {
-    ask_port = 7799
-    ask_path = "/api/cos/shutdown"
-    ask_body = "{\"by\":\"service\"}"
     wait_s = 60
   }
 }

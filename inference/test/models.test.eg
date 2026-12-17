@@ -1,6 +1,6 @@
 // inference/test/models.test.eg — slice a: the models on this PC and the engine (PC_D17). eg test inference/test/models.test.eg
 // James Brooks, 2026-11-24: "like i want as much control over ollama as possible, hook into the rewind engine."
-use "../models.eg" as M
+use "../models/models.eg" as M
 
 let STORE = "inference/test/fixtures/store"
 

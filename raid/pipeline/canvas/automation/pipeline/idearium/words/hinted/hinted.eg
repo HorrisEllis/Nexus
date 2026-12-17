@@ -1,0 +1,6 @@
+// -- in it (written from this folder)
+use "./hints_for.eg" as _hints_for
+fn kind_of(v) = _hints_for.kind_of(v)
+fn formula(does, name) = _hints_for.formula(does, name)
+fn hints(does, siblings, expected) = _hints_for.hints(does, siblings, expected)
+// -- end

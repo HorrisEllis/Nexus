@@ -1,0 +1,37 @@
+// write(m, why) — the model kept as a field file. Its words changed: the one before goes to models/was first, and the folded list follows
+use "./home.eg" as H
+use "./path.eg" as P
+use "./put.eg" as Put
+use "./read.eg" as R
+use "./said.eg" as S
+let FIELDS = ["kind", "name", "says", "source", "by", "rests", "check", "wrong", "meant", "standing", "version", "held", "bent", "broke", "used", "helped", "asked", "made_at", "changed_at", "why"]
+fn _uuid(h) = slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-4" + slice(h, 13, 16) + "-8" + slice(h, 17, 20) + "-" + slice(h, 20, 32)
+fn _text(m) {
+  var t = "field " + replace(m.id, ".", "_") + " : model id \"brain." + m.id + "\" uuid \"" + m.uuid + "\" \{\n"
+  for k in FIELDS { t = t + "  " + k + " = " + S.said(get(m, k, "")) + "\n" }
+  for i in 0..len(m.attacks) { t = t + "  attack_" + str(i + 1) + " = " + S.said(m.attacks[i]) + "\n" }
+  return t + "  uuid = \"" + m.uuid + "\"\n\}\n"
+}
+fn write(m, why) {
+  let root = H.home() + "/models"
+  if not path_exists(root) { make_dir(root) }
+  if not path_exists(root + "/was") { make_dir(root + "/was") }
+  let now = str(now_ms())
+  var n = m
+  if get(n, "uuid", "") == "" { n.uuid = _uuid(hex(sha256(bytes(n.id + n.name + now)))) }
+  if get(n, "made_at", "") == "" { n.made_at = now }
+  for k in ["version", "held", "bent", "broke", "used", "helped", "asked"] { if get(n, k, "") == "" { n[k] = 0 } }
+  for k in ["source", "by", "rests", "check", "wrong", "meant"] { if get(n, k, "") == "" { n[k] = "" } }
+  if get(n, "standing", "") == "" { n.standing = "only said" }
+  let before = R.read(n.id)
+  var same = false
+  if before != null { same = before.says == n.says and before.name == n.name }
+  if not same { n.version = n.version + 1 }
+  if before != null and not same {
+    write_bytes(root + "/was/" + replace(n.id, ".", "_") + "." + str(before.version) + ".model", read_bytes(P.path(n.id)))
+  }
+  n.changed_at = now
+  n.why = why
+  Put.put(P.path(n.id), _text(n))
+  return n
+}

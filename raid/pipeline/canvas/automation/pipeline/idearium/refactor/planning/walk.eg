@@ -1,0 +1,37 @@
+// idearium/refactor/walk.eg — the files a move may have to edit: code and its settings, never data, archives or installed packages (RF1).
+// James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable".
+//   code_files(root, dirs)   repository-relative paths under each of dirs ("" for the whole repository)
+
+let SKIP = ["node_modules", ".git", "_archive", "data", "kinds-cache"]
+let KINDS = [".js", ".cjs", ".mjs", ".eg", ".cos", ".html", ".css", ".json", ".ps1", ".cmd", ".bat", ".sh", ".pipeline", ".dag"]
+
+fn is_code(name) {
+  for k in KINDS {
+    if len(name) > len(k) and slice(name, len(name) - len(k), len(name)) == k { return true }
+  }
+  return false
+}
+
+fn walk(root, d, out) {
+  var acc = out
+  var full = root
+  if d != "" { full = root + "/" + d }
+  for name in list_dir(full) {
+    var p = name
+    if d != "" { p = d + "/" + name }
+    if is_dir(full + "/" + name) {
+      var pass = false
+      for s in SKIP { if name == s { pass = true } }
+      if not pass { acc = walk(root, p, acc) }
+    } else if is_code(name) {
+      acc = push(acc, p)
+    }
+  }
+  return acc
+}
+
+fn code_files(root, dirs) {
+  var out = []
+  for d in dirs { out = walk(root, d, out) }
+  return out
+}

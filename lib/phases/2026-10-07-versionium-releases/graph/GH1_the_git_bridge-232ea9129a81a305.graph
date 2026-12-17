@@ -1,0 +1,289 @@
+envelope: 1
+uuid: nexus-export-graph-phase:GH1_the_git_bridge:232ea9129a81a305
+type: graph
+id: phase:GH1_the_git_bridge:232ea9129a81a305
+context: dependency graph of phase GH1_the_git_bridge
+intent: null
+summary: 39 node(s), 2 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796820617104
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796820617104
+lastSeenAt: 1796820617104
+fingerprint: null
+payload:
+  for: GH1_the_git_bridge
+  kind: phase
+  repo: null
+  hash: 232ea9129a81a305
+  nodes:
+    - path: docs/2026-10-15-one-contract-raid-releases-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+    - path: docs/AXIOMS-v3.1.md
+      role: changes
+      exists: true
+      system: null
+    - path: lib/agent-tools/tools/query/context-atlas.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/changelogs.js
+      role: changes
+      exists: false
+      system: lib
+    - path: lib/context-atlas.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/phase-census.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/release-version.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/spec-census.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/test-first.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/version.js
+      role: changes
+      exists: true
+      system: lib
+    - path: scripts/release-zip.js
+      role: changes
+      exists: true
+      system: null
+    - path: versionium/lib/changelogs.js
+      role: changes
+      exists: true
+      system: versionium
+    - path: versionium/lib/nexus-releases.js
+      role: changes
+      exists: true
+      system: versionium
+    - path: versionium/lib/releases.js
+      role: changes
+      exists: true
+      system: versionium
+    - path: versionium/routes/nexus-releases.js
+      role: changes
+      exists: true
+      system: versionium
+    - path: clear-glass/src/ipc/bridge.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: cortex/boot.js
+      role: used-by
+      exists: true
+      system: cortex
+    - path: guardian/server.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: lib/data-home.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/nexus/autopilot.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/versionium-record.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: loom/server.js
+      role: used-by
+      exists: true
+      system: loom
+    - path: orchestrator/lib/spec-drift.js
+      role: used-by
+      exists: true
+      system: orchestrator
+    - path: orchestrator/orchestrator.js
+      role: used-by
+      exists: true
+      system: orchestrator
+    - path: raid/copilot/lib/nexus-awareness.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/copilot/server.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: versionium/routes/versionium.js
+      role: used-by
+      exists: true
+      system: versionium
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: lib/agent-tools/naming.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/changelog-files.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/contracts/SYSTEM-CONTRACTS.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/nexus-self/systems.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/phase-dag.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/proposal-evidence.js
+      role: uses
+      exists: true
+      system: lib
+    - path: loom/scanners/phasemap-map.js
+      role: uses
+      exists: true
+      system: loom
+    - path: versionium/config.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/http-utils.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/release-notes.js
+      role: uses
+      exists: true
+      system: versionium
+    - path: versionium/lib/store.js
+      role: uses
+      exists: true
+      system: versionium
+  edges:
+    - from: versionium/lib/releases.js
+      to: versionium/lib/store.js
+      kind: requires
+    - from: lib/version.js
+      to: lib/contracts/SYSTEM-CONTRACTS.js
+      kind: requires
+    - from: lib/test-first.js
+      to: lib/proposal-evidence.js
+      kind: requires
+    - from: versionium/lib/nexus-releases.js
+      to: versionium/lib/release-notes.js
+      kind: requires
+    - from: versionium/routes/nexus-releases.js
+      to: versionium/config.js
+      kind: requires
+    - from: versionium/routes/nexus-releases.js
+      to: versionium/lib/http-utils.js
+      kind: requires
+    - from: lib/phase-census.js
+      to: lib/phase-dag.js
+      kind: requires
+    - from: lib/phase-census.js
+      to: lib/changelog-files.js
+      kind: requires
+    - from: lib/spec-census.js
+      to: loom/scanners/phasemap-map.js
+      kind: requires
+    - from: lib/spec-census.js
+      to: lib/nexus-self/systems.js
+      kind: requires
+    - from: lib/agent-tools/tools/query/context-atlas.js
+      to: lib/agent-tools/naming.js
+      kind: requires
+    - from: lib/context-atlas.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: versionium/routes/versionium.js
+      to: versionium/lib/releases.js
+      kind: requires
+    - from: clear-glass/src/ipc/bridge.js
+      to: lib/version.js
+      kind: requires
+    - from: cortex/boot.js
+      to: lib/version.js
+      kind: requires
+    - from: guardian/server.js
+      to: lib/version.js
+      kind: requires
+    - from: lib/data-home.js
+      to: lib/version.js
+      kind: requires
+    - from: lib/nexus/autopilot.js
+      to: lib/version.js
+      kind: requires
+    - from: lib/versionium-record.js
+      to: lib/version.js
+      kind: requires
+    - from: loom/server.js
+      to: lib/version.js
+      kind: requires
+    - from: orchestrator/lib/spec-drift.js
+      to: lib/version.js
+      kind: requires
+    - from: orchestrator/orchestrator.js
+      to: lib/version.js
+      kind: requires
+    - from: raid/copilot/lib/nexus-awareness.js
+      to: lib/version.js
+      kind: requires
+    - from: raid/copilot/server.js
+      to: lib/version.js
+      kind: requires
+  crossings:
+    - from: lib/spec-census.js
+      to: loom/scanners/phasemap-map.js
+      fromSystem: lib
+      toSystem: loom
+      kind: upward
+      known: true
+    - from: lib/context-atlas.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-10-07-versionium-releases-phasemap.spec::VR2_history_and_diff
+    dependents: []
+    upstream:
+      - docs/2026-10-07-versionium-releases-phasemap.spec::VR1_every_change_a_commit
+      - docs/2026-10-07-versionium-releases-phasemap.spec::VR2_history_and_diff
+    downstream: []
+    blockedBy:
+      - docs/2026-10-07-versionium-releases-phasemap.spec::VR2_history_and_diff
+    unlocks: []
+    conflicts:
+      - with: docs/2026-10-07-versionium-releases-phasemap.spec::RN2_cortex_is_the_bookkeeper
+        files:
+          - lib/version.js
+    dangling: []
+    lines:
+      - layer 2 · blocked by VR2_history_and_diff
+      - 'depends on (1): VR2_history_and_diff · all upstream 2'
+      - 'needed by (0): —'
+      - 'same files as RN2_cortex_is_the_bookkeeper with no order between them: lib/version.js'
+    edges:
+      - from: docs/2026-10-07-versionium-releases-phasemap.spec::VR2_history_and_diff
+        kind: declared

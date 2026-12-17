@@ -1,0 +1,46 @@
+// -- in it (written from this folder)
+use "./close.eg" as _close
+fn close(m) = _close.close(m)
+use "./correct.eg" as _correct
+fn correct(id, says, reason, by) = _correct.correct(id, says, reason, by)
+use "./cover.eg" as _cover
+fn cover(asked, rows, s) = _cover.cover(asked, rows, s)
+use "./fold.eg" as _fold
+fn fold(models) = _fold.fold(models)
+use "./folded.eg" as _folded
+fn folded() = _folded.folded()
+use "./home.eg" as _home
+fn home() = _home.home()
+use "./is_id.eg" as _is_id
+fn is_id(id) = _is_id.is_id(id)
+use "./links.eg" as _links
+fn links() = _links.links()
+use "./missed.eg" as _missed
+fn missed(question, words) = _missed.missed(question, words)
+use "./next_id.eg" as _next_id
+fn next_id(under, taken) = _next_id.next_id(under, taken)
+use "./path.eg" as _path
+fn path(id) = _path.path(id)
+use "./put.eg" as _put
+fn put(path, text) = _put.put(path, text)
+use "./read.eg" as _read
+fn read(id) = _read.read(id)
+use "./said.eg" as _said
+fn said(v) = _said.said(v)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+use "./shake.eg" as _shake
+fn shake(id, why) = _shake.shake(id, why)
+use "./teach.eg" as _teach
+fn teach(x) = _teach.teach(x)
+use "./teach_file.eg" as _teach_file
+fn teach_file(path, under, by) = _teach_file.teach_file(path, under, by)
+use "./undo.eg" as _undo
+fn undo(id) = _undo.undo(id)
+use "./unsaid.eg" as _unsaid
+fn unsaid(v) = _unsaid.unsaid(v)
+use "./words.eg" as _words
+fn words(text, plain) = _words.words(text, plain)
+use "./write.eg" as _write
+fn write(m, why) = _write.write(m, why)
+// -- end

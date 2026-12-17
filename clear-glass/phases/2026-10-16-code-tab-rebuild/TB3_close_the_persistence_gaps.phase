@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+type: phase
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+context: >-
+  pipeline phase TB3_close_the_persistence_gaps of
+  raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+intent: null
+summary: TB3_close_the_persistence_gaps (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1797467970737
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970737
+lastSeenAt: 1797467970737
+fingerprint: null
+payload:
+  id: TB3_close_the_persistence_gaps
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files: []
+  depends_on:
+    - TB2_persistence_audit
+  blocks: []
+  spec: null
+  graph: 74ff72539e9ee40b

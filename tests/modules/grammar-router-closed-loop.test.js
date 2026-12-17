@@ -36,8 +36,8 @@ function makeMockJaa(seedEvents = []) {
 }
 
 function freshGrammarRouter() {
-  delete require.cache[require.resolve('../../raid/copilot/lib/grammar-router.js')];
-  return require('../../raid/copilot/lib/grammar-router.js');
+  delete require.cache[require.resolve('../../inference/copilot/lib/grammar-router.js')];
+  return require('../../inference/copilot/lib/grammar-router.js');
 }
 
 async function run() {
@@ -158,7 +158,7 @@ async function run() {
     // on a real escalation — simulate that here directly since we're
     // testing the index function in isolation, not the full recordAndLog
     // path (covered by GL-005 end to end).
-    const gm = require('../../raid/copilot/lib/grammar-router.js');
+    const gm = require('../../inference/copilot/lib/grammar-router.js');
     // Force a rebuild by clearing the module's cache the same way a real
     // escalation would (can't reach the private variable directly, so
     // this test documents the real contract via _buildEscalatedIndex,

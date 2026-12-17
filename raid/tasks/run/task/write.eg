@@ -1,0 +1,18 @@
+// write(id, run) → the path: the run as a field file of kind task, one line a field, what was said about it in order (said_1, said_2 …)
+use "./home.eg" as H
+use "./path.eg" as P
+fn _said(v) = "\"" + replace(replace(replace(str(v), "\\", "\\\\"), "\"", "\\\""), "\n", "\\n") + "\""
+fn write(id, run) {
+  let dir = H.home() + "/runs"
+  if not path_exists(dir) { make_dir(dir) }
+  var t = "field " + replace(id, "-", "_") + " : task id \"raid.tasks." + id + "\" uuid \"" + run.uuid + "\" \{\n"
+  for k in ["does", "status", "tries", "retry_of", "provider", "started_at", "changed_at"] { t = t + "  " + k + " = " + _said(get(run, k, "")) + "\n" }
+  var n = 0
+  for s in run.said {
+    n += 1
+    t = t + "  said_" + str(n) + " = " + _said(s) + "\n"
+  }
+  t = t + "\}\n"
+  write_bytes(P.path(id), bytes(t))
+  return P.path(id)
+}

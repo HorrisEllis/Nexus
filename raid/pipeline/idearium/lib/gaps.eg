@@ -95,10 +95,20 @@ let HINTS = [
   { says: "found \"ends_with\"", fix: "ends_with is a word between two values, never a call: write name ends_with \".js\"." }
 ]
 
+// compiler_said(said) → only what the COMPILER said. A contract verdict ("compiles, but breaks its contract: a; b") joins its cases with "; " and a
+// gate verdict quotes the text it refused, so matching the hints against the whole verdict read that join as a semicolon the model wrote:
+// "struggles with ;" on every contract failure with two bad cases (section_default, 182 tries, 2026-12-14). Only text after "error:" is a compile refusal.
+fn compiler_said(said: string): string {
+  if said starts_with "compiles, but" { return "" }
+  let at = find_text(said, "error:")
+  if at < 0 { return "" }
+  return slice(said, at + 6, len(said))
+}
+
 fn hint(why: string): string {
   var out = ""
   for h in HINTS {
-    if find_text(why, h.says) >= 0 { out = out + h.fix + " " }
+    if find_text(compiler_said(why), h.says) >= 0 { out = out + h.fix + " " }
   }
   return out
 }
@@ -184,7 +194,7 @@ fn struggle(attempts: list): map {
   var missing = []
   for a in attempts {
     if not get(a, "ok", false) {
-      let s = str(get(a, "said", ""))
+      let s = compiler_said(str(get(a, "said", "")))
       let b = str(get(a, "body", ""))
       for h in HINTS {
         if find_text(s, h.says) >= 0 and not (h.says in kinds) { kinds = push(kinds, h.says) }

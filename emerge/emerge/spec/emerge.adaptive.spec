@@ -213,7 +213,7 @@ spec:
           table's schema a box kind. JSON stays only at an outside edge that requires it (an HTTP client that speaks only JSON), said where it is.
         found_the_same_day: >-
           The coder's own work that day still wrote JSON: COS's drawbridge (cos/cli.eg) answers a line of JSON as every Emerge drawbridge does
-          (inference/cli.eg), the brick route POST /api/cos/build/brick speaks JSON, and Idearium's 678 gap files were indexed into COS's
+          (inference/cli/cli.eg), the brick route POST /api/cos/build/brick speaks JSON, and Idearium's 678 gap files were indexed into COS's
           JSON node tables. Each is a place this phase reaches.
         files: [emerge/kinds/convert/json.eg]
     AD8_any_media_as_a_node:
@@ -736,3 +736,14 @@ spec:
 # engine; the JS runtimes Node runs) is re-expressed as a kind, one at a time, as the JavaScript goes. A core holds only its load-bearing
 # primitives; a kind's file is its core's shape, the field fills it. Emerge enforces CRF-CIE-EG at its edge: what is not, is refused, not
 # converted (where first: to confirm). Not mapped as a phase yet.
+
+# ── ADDENDUM 2026-12-16 — the process kind runs a core file: the core connects to the service (his) ──
+# James Brooks, 2026-12-16: "connected to the compartment which connects to cos ui and the superviser. then the core connects to the service" ·
+#   "it needs to be the main core" · "It all builds from the core." · earlier the same day: "stop using exes. its cos.eg" · "cos.exe is the only
+#   exe in emerge that needs to run". Mapped as step (1) of docs/2026-11-02-cos-the-application-phasemap.spec (2026-12-16): "Emerge's process
+#   kind runs a .eg named as its exe through COS.exe's cache".
+# Built in emerge/kinds/process.eg (AD14), nothing beside it: a process whose exe is a .eg is compiled by kinds/core/handler.eg compiled() into
+#   the cache COS.exe already keeps (key_of: the file's text and the compiler), then started as before; each start reads it again, so a changed
+#   core file is built again on its next start. A process whose exe is a program runs as before. No exe is kept by any system.
+# Limit, named: key_of hashes only the file named, not the modules it uses (the map's own note), so a change in a component alone is not yet
+#   rebuilt; the core's lineage (tree/lineage.eg) is what will close it.

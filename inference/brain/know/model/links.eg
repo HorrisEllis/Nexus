@@ -1,0 +1,15 @@
+// links() — which models helped together, and how often: "a b" → times, both ways
+use "./home.eg" as H
+fn links() {
+  let p = H.home() + "/models/links.txt"
+  var l = {}
+  if not path_exists(p) { return l }
+  for line in split(utf8(read_bytes(p)), "\n") {
+    let a = split(line, "\t")
+    if len(a) == 3 {
+      l[a[0] + " " + a[1]] = num(a[2])
+      l[a[1] + " " + a[0]] = num(a[2])
+    }
+  }
+  return l
+}

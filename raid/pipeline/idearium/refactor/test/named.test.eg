@@ -1,0 +1,22 @@
+// idearium/refactor/test/named.test.eg — a moved file named by its whole path in prose is put in its new place; a longer path holding it is not.
+// James Brooks, 2026-12-16: "each spec should live with each system."
+use "../rewrite.eg" as RW
+var passed = 0
+var failed = 0
+fn check(name, ok) {
+  if ok { passed += 1; print("✓ " + name) } else { failed += 1; print("✗ " + name) }
+}
+let root = "../../../../build/test-named"
+if path_exists(root) { remove_path(root) }
+make_dir(root)
+make_dir(root + "/docs")
+write_file(root + "/docs/a-phasemap.spec", "x\n")
+let mv = [{ from: "docs/a-phasemap.spec", to: "diagnostic/spec/a-phasemap.spec" }]
+check("named in prose", RW.named(root, "read docs/a-phasemap.spec first", mv) == "read diagnostic/spec/a-phasemap.spec first")
+check("at the end of a sentence", RW.named(root, "see docs/a-phasemap.spec.", mv) == "see diagnostic/spec/a-phasemap.spec.")
+check("in a list, twice", RW.named(root, "[docs/a-phasemap.spec, docs/a-phasemap.spec]", mv) == "[diagnostic/spec/a-phasemap.spec, diagnostic/spec/a-phasemap.spec]")
+check("a longer path that holds it is left", RW.named(root, "../docs/a-phasemap.spec and docs/a-phasemap.spec.eg and xdocs/a-phasemap.spec", mv) == "../docs/a-phasemap.spec and docs/a-phasemap.spec.eg and xdocs/a-phasemap.spec")
+check("a folder move is not named this way", RW.named(root, "docs and docs/ here", [{ from: "docs", to: "d2" }]) == "docs and docs/ here")
+remove_path(root)
+print(str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }

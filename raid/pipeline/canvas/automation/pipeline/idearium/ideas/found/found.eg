@@ -1,0 +1,5 @@
+// -- in it (written from this folder)
+use "./looked.eg" as _looked
+fn with_words(ideas, text) = _looked.with_words(ideas, text)
+fn one(ideas, uuid) = _looked.one(ideas, uuid)
+// -- end

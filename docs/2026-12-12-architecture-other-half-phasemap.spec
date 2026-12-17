@@ -45,7 +45,7 @@ spec:
       his_words: ["The drawbridge first", "emerge should be enforcing crf-cie-eg."]
       depends_on: []
       axioms: ["his 2026-12-09: CRF-CIE-EG is Emerge's own encoding, UTF-8 only an adapter at the edge", "§5.16 the drawbridge is the only way in", "§1.2 nothing silently fails"]
-      files: [emerge/kinds/service.eg, emerge/kinds/hook.eg, emerge/kinds/unwind_sequence.eg, inference/door.eg, versionium/way-in.eg, emerge/kinds/tests/drawbridge.eg]
+      files: [emerge/kinds/service.eg, emerge/kinds/hook.eg, emerge/kinds/unwind_sequence.eg, inference/_archive/door.eg, versionium/way-in.eg, emerge/kinds/tests/drawbridge.eg]
       does: "every Emerge program that writes an ask writes it in CRF-CIE-EG (<cie>/form_crf.eg through <cie>/encoder.eg write_text, its cause named)"
       relationalfield_out: "each Emerge asker's ask file begins C0 C1 and proves itself; every drawbridge suite passes unchanged"
     OH1b_js_askers_through_emerges_encoder:

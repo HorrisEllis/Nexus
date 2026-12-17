@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-reject-learn-retry.test.js — RL1–RL4 (docs/2026-10-16-reject-learn-retry-phasemap.spec), 0.60.105.
+ * tests/modules/test-reject-learn-retry.test.js — RL1–RL4 (raid/spec/2026-10-16-reject-learn-retry-phasemap.spec), 0.60.105.
  * James: "when i reject a propasal, the agent needs to understand the failure mode ad try again, after learning"
  *        · "why so much regression?"
  *

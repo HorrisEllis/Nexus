@@ -1,6 +1,6 @@
 /**
  * idearium/lib/page-agents.js — his agent for each Idearium page that asks one (AC5).
- * Spec: idearium/spec/agent-control.spec MOD-AC-PAGE-AGENTS · Map: docs/2026-10-31-agent-control-phasemap.spec AC5
+ * Spec: idearium/spec/agent-control.spec MOD-AC-PAGE-AGENTS · Map: raid/spec/2026-10-31-agent-control-phasemap.spec AC5
  *
  * James, 2026-10-31: "also the idearium settings, so i can change the agemnts for the spacial void and spec workshop." Each page is
  * 'learned' (Copilot's router picks, as before) or his choice { provider, model }; his choice is tried first, and when it is down the

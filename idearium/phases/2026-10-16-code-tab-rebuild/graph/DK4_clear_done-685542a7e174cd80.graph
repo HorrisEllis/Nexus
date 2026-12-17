@@ -1,0 +1,135 @@
+envelope: 1
+uuid: nexus-export-graph-phase:DK4_clear_done:685542a7e174cd80
+type: graph
+id: phase:DK4_clear_done:685542a7e174cd80
+context: dependency graph of phase DK4_clear_done
+intent: null
+summary: 16 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797467970777
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970777
+lastSeenAt: 1797467970777
+fingerprint: null
+payload:
+  for: DK4_clear_done
+  kind: phase
+  repo: null
+  hash: 685542a7e174cd80
+  nodes:
+    - path: idearium/api/index.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/css/repo-tasks.css
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/index.html
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/js/code-dock.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/js/repo-tasks.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: lib/repo-activity.js
+      role: changes
+      exists: true
+      system: lib
+    - path: inference/ollama/lib/tape.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: lib/cos-run.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-agent.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-inject.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-versions.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: products/flight-recorder/bin/flight-recorder.js
+      role: used-by
+      exists: true
+      system: null
+    - path: raid/pipeline/idearium/api/build-surface.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: lib/activity-log/compartment.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: lib/repo-activity.js
+      to: lib/activity-log/compartment.js
+      kind: requires
+    - from: inference/ollama/lib/tape.js
+      to: lib/repo-activity.js
+      kind: requires
+    - from: lib/cos-run.js
+      to: lib/repo-activity.js
+      kind: requires
+    - from: lib/repo-agent.js
+      to: lib/repo-activity.js
+      kind: requires
+    - from: lib/repo-inject.js
+      to: lib/repo-activity.js
+      kind: requires
+    - from: lib/repo-versions.js
+      to: lib/repo-activity.js
+      kind: requires
+    - from: products/flight-recorder/bin/flight-recorder.js
+      to: lib/repo-activity.js
+      kind: requires
+    - from: raid/pipeline/idearium/api/build-surface.js
+      to: lib/repo-activity.js
+      kind: requires
+    - from: raid/pipeline/idearium/api/index.js
+      to: lib/repo-activity.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK2_the_dock
+    dependents: []
+    upstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK2_the_dock
+    downstream: []
+    blockedBy: []
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 2
+      - 'depends on (1): DK2_the_dock · all upstream 2'
+      - 'needed by (0): —'
+    edges:
+      - from: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK2_the_dock
+        kind: declared

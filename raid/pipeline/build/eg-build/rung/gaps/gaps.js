@@ -6,6 +6,7 @@ module.exports = function load($) {
   $.fn("step", 1, v_step);
   $.fn("as_gap", 1, v_as_gap);
   $.fn("needs", 2, v_needs);
+  $.fn("compiler_said", 1, v_compiler_said);
   $.fn("hint", 1, v_hint);
   $.fn("in_string", 2, v_in_string);
   $.fn("fix_for", 2, v_fix_for);
@@ -153,256 +154,274 @@ module.exports = function load($) {
   }
   $.at(81, F);
   let v_HINTS = $.list([$.map(["says", $.str(["expected a loop variable"]), "fix", $.str(["Loop over a list as: for e in xs, then the block in braces (no parentheses, no let, no of)."])]), $.map(["says", $.str(["!"]), "fix", $.str(["Emerge has no !: write not x, and != for not-equal."])]), $.map(["says", $.str([";"]), "fix", $.str(["No semicolons in Emerge."])]), $.map(["says", $.str(["is a loop variable"]), "fix", $.str(["A loop variable is read-only: build a new value with var out = [] and out = push(out, item)."])]), $.map(["says", $.str(["is a parameter"]), "fix", $.str(["A parameter is read-only: build a new value in a var and return it; never change what was passed in."])]), $.map(["says", $.str(["expected end of statement, found a string"]), "fix", $.str(["No throw: return a map with an error field instead."])]), $.map(["says", $.str(["is a let"]), "fix", $.str(["A let cannot change: use var for anything that changes."])]), $.map(["says", $.str(["is not defined"]), "fix", $.str(["Use only the parameters, the other functions in this module, and the builtins len, push, get, keys, str, split, join, slice, find_text; contains, starts_with and ends_with are words between two values (x contains y), not calls."])]), $.map(["says", $.str(["is already declared"]), "fix", $.str(["That name is taken (a parameter, or an earlier let or var): give the new value a new name, e.g. var taken = ..., never var <a parameter's name>."])]), $.map(["says", $.str(["found \"contains\""]), "fix", $.str(["contains is a word between two values, never a call or a function name: write xs contains x (a list) or text contains part (a string), e.g. return models == \"\" or (models contains file)."])]), $.map(["says", $.str(["found \"starts_with\""]), "fix", $.str(["starts_with is a word between two values, never a call: write line starts_with \"data: \"."])]), $.map(["says", $.str(["found \"ends_with\""]), "fix", $.str(["ends_with is a word between two values, never a call: write name ends_with \".js\"."])])]);
+  function v_compiler_said(v_said) {
+    v_said = $.ty(v_said, "string", false, "parameter said of compiler_said");
+    $.at(102, F);
+    if ($.truth($.startsWith(v_said, $.str(["compiles, but"])), "if")) {
+      $.at(102, F);
+      return $.ty($.str([""]), "string", false, "return value of compiler_said");
+    }
+    $.at(103, F);
+    let v_at = $.call($.b["find_text"], [v_said, $.str(["error:"])]);
+    $.at(104, F);
+    if ($.truth($.cmp("<", v_at, 0), "if")) {
+      $.at(104, F);
+      return $.ty($.str([""]), "string", false, "return value of compiler_said");
+    }
+    $.at(105, F);
+    return $.ty($.call($.b["slice"], [v_said, $.add(v_at, 6), $.call($.b["len"], [v_said])]), "string", false, "return value of compiler_said");
+    return $.ty(null, "string", false, "return value of compiler_said");
+  }
   function v_hint(v_why) {
     v_why = $.ty(v_why, "string", false, "parameter why of hint");
-    $.at(99, F);
+    $.at(109, F);
     let v_out = $.str([""]);
-    $.at(100, F);
+    $.at(110, F);
     for (const v_h of $.iter(v_HINTS, false)) {
-      $.at(101, F);
-      if ($.truth($.cmp(">=", $.call($.b["find_text"], [v_why, $.get(v_h, "says")]), 0), "if")) {
-        $.at(101, F);
+      $.at(111, F);
+      if ($.truth($.cmp(">=", $.call($.b["find_text"], [$.call(v_compiler_said, [v_why]), $.get(v_h, "says")]), 0), "if")) {
+        $.at(111, F);
         v_out = $.add($.add(v_out, $.get(v_h, "fix")), $.str([" "]));
       }
     }
-    $.at(103, F);
+    $.at(113, F);
     return $.ty(v_out, "string", false, "return value of hint");
     return $.ty(null, "string", false, "return value of hint");
   }
   function v_in_string(v_body, v_name) {
     v_body = $.ty(v_body, "string", false, "parameter body of in_string");
     v_name = $.ty(v_name, "string", false, "parameter name of in_string");
-    $.at(109, F);
+    $.at(119, F);
     let v_parts = $.call($.b["split"], [v_body, $.str(["\""])]);
-    $.at(110, F);
+    $.at(120, F);
     let v_i = 1;
-    $.at(111, F);
+    $.at(121, F);
     for (;;) {
-      $.at(111, F);
+      $.at(121, F);
       if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_parts])), "while")) break;
       {
-        $.at(112, F);
+        $.at(122, F);
         if ($.truth($.and($.cmp(">=", $.call($.b["find_text"], [$.index(v_parts, v_i), $.str(["{"])]), 0), () => $.cmp(">=", $.call($.b["find_text"], [$.index(v_parts, v_i), v_name]), 0)), "if")) {
-          $.at(112, F);
+          $.at(122, F);
           return $.ty(true, "bool", false, "return value of in_string");
         }
-        $.at(113, F);
+        $.at(123, F);
         v_i = $.add(v_i, 2);
       }
     }
-    $.at(115, F);
+    $.at(125, F);
     return $.ty(false, "bool", false, "return value of in_string");
     return $.ty(null, "bool", false, "return value of in_string");
   }
   function v_fix_for(v_said, v_body) {
     v_said = $.ty(v_said, "string", false, "parameter said of fix_for");
     v_body = $.ty(v_body, "string", false, "parameter body of fix_for");
-    $.at(120, F);
+    $.at(130, F);
     let v_parts = $.call($.b["split"], [v_said, $.str(["\""])]);
-    $.at(121, F);
+    $.at(131, F);
     if ($.truth($.and($.and($.cmp(">=", $.call($.b["len"], [v_parts]), 3), () => $.cmp(">=", $.call($.b["find_text"], [$.index(v_parts, 2), $.str(["is not defined"])]), 0)), () => $.call(v_in_string, [v_body, $.index(v_parts, 1)])), "if")) {
-      $.at(122, F);
+      $.at(132, F);
       return $.ty($.str(["Inside a string, { } is read as code. For a brace in the text itself, write it twice: \"if not x {{ y }}\" is the text if not x { y }."]), "string", false, "return value of fix_for");
     }
-    $.at(126, F);
+    $.at(136, F);
     if ($.truth($.or($.or($.cmp(">=", $.call($.b["find_text"], [v_body, $.str([".replace("])]), 0), () => $.cmp(">=", $.call($.b["find_text"], [v_body, $.str(["(/"])]), 0)), () => $.cmp(">=", $.call($.b["find_text"], [v_body, $.str(["/g"])]), 0)), "if")) {
-      $.at(127, F);
+      $.at(137, F);
       return $.ty($.str(["Emerge has no .replace and no regular expressions /.../. Replace text with join(split(s, t), u), or call a function this module already has (they are written above the ___)."]), "string", false, "return value of fix_for");
     }
-    $.at(129, F);
+    $.at(139, F);
     return $.ty($.call(v_hint, [v_said]), "string", false, "return value of fix_for");
     return $.ty(null, "string", false, "return value of fix_for");
   }
   function v_repeats(v_attempts, v_body) {
     v_attempts = $.ty(v_attempts, "list", false, "parameter attempts of repeats");
     v_body = $.ty(v_body, "string", false, "parameter body of repeats");
-    $.at(135, F);
+    $.at(145, F);
     let v_mine = $.call($.b["trim"], [v_body]);
-    $.at(136, F);
+    $.at(146, F);
     for (const v_a of $.iter(v_attempts, false)) {
-      $.at(137, F);
+      $.at(147, F);
       let v_b = $.call($.b["get"], [v_a, $.str(["body"]), null]);
-      $.at(138, F);
+      $.at(148, F);
       if ($.truth($.and($.and($.neq(v_b, null), () => $.not($.call($.b["get"], [v_a, $.str(["ok"]), false]))), () => $.eq($.call($.b["trim"], [$.call($.b["str"], [v_b])]), v_mine)), "if")) {
-        $.at(138, F);
+        $.at(148, F);
         return $.ty(true, "bool", false, "return value of repeats");
       }
     }
-    $.at(140, F);
+    $.at(150, F);
     return $.ty(false, "bool", false, "return value of repeats");
     return $.ty(null, "bool", false, "return value of repeats");
   }
   function v_copies_examples(v_body) {
     v_body = $.ty(v_body, "string", false, "parameter body of copies_examples");
-    $.at(148, F);
+    $.at(158, F);
     let v_parts = $.call($.b["split"], [v_body, $.str(["== \""])]);
-    $.at(149, F);
+    $.at(159, F);
     let v_n = 0;
-    $.at(150, F);
+    $.at(160, F);
     let v_i = 1;
-    $.at(151, F);
+    $.at(161, F);
     for (;;) {
-      $.at(151, F);
+      $.at(161, F);
       if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_parts])), "while")) break;
       {
-        $.at(152, F);
+        $.at(162, F);
         let v_lit = $.index($.call($.b["split"], [$.index(v_parts, v_i), $.str(["\""])]), 0);
-        $.at(153, F);
+        $.at(163, F);
         if ($.truth($.and($.cmp(">=", $.call($.b["len"], [v_lit]), 5), () => $.cmp(">=", $.call($.b["find_text"], [v_lit, $.str([" "])]), 0)), "if")) {
-          $.at(153, F);
+          $.at(163, F);
           v_n = $.add(v_n, 1);
         }
-        $.at(154, F);
+        $.at(164, F);
         v_i = $.add(v_i, 1);
       }
     }
-    $.at(156, F);
+    $.at(166, F);
     if ($.truth($.cmp(">=", v_n, 2), "if")) {
-      $.at(156, F);
+      $.at(166, F);
       return $.ty($.map(["copies", true, "why", $.add($.add($.str(["the body compares the input with "]), $.call($.b["str"], [v_n])), $.str([" literal texts: it answers the examples, not the rule"])), "fix", $.str(["Write the general rule that turns any input into its output. Never test the input against the examples' own values; the test has other inputs."])]), "map", false, "return value of copies_examples");
     }
-    $.at(157, F);
+    $.at(167, F);
     return $.ty($.map(["copies", false, "why", $.str([""]), "fix", $.str([""])]), "map", false, "return value of copies_examples");
     return $.ty(null, "map", false, "return value of copies_examples");
   }
   function v_self_defeating(v_body, v_params) {
     v_body = $.ty(v_body, "string", false, "parameter body of self_defeating");
     v_params = $.ty(v_params, "list", false, "parameter params of self_defeating");
-    $.at(164, F);
+    $.at(174, F);
     for (const v_line of $.iter($.call($.b["split"], [v_body, $.str(["\n"])]), false)) {
-      $.at(165, F);
+      $.at(175, F);
       let v_w = $.call($.b["split"], [v_line, $.str([" "])]);
-      $.at(166, F);
+      $.at(176, F);
       let v_i = 0;
-      $.at(167, F);
+      $.at(177, F);
       for (;;) {
-        $.at(167, F);
+        $.at(177, F);
         if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_w])), "while")) break;
         {
-          $.at(168, F);
+          $.at(178, F);
           if ($.truth($.and($.and($.and($.eq($.index(v_w, v_i), $.str(["for"])), () => $.cmp("<", $.add(v_i, 2), $.call($.b["len"], [v_w]))), () => $.eq($.index(v_w, $.add(v_i, 2)), $.str(["in"]))), () => $.contains(v_params, $.index(v_w, $.add(v_i, 1)))), "if")) {
-            $.at(169, F);
+            $.at(179, F);
             return $.ty($.map(["found", true, "why", $.add($.add($.str(["the loop's name "]), $.index(v_w, $.add(v_i, 1))), $.str([" is also a parameter's: inside the loop the parameter is gone"])), "fix", $.add($.add($.str(["Name the loop's item something else (for each in ...), and compare it with the parameter "]), $.index(v_w, $.add(v_i, 1))), $.str(["."]))]), "map", false, "return value of self_defeating");
           }
-          $.at(171, F);
+          $.at(181, F);
           if ($.truth($.and($.and($.and($.cmp("<", $.add(v_i, 2), $.call($.b["len"], [v_w])), () => $.or($.eq($.index(v_w, $.add(v_i, 1)), $.str(["=="])), () => $.eq($.index(v_w, $.add(v_i, 1)), $.str(["!="])))), () => $.eq($.index(v_w, v_i), $.index(v_w, $.add(v_i, 2)))), () => $.neq($.index(v_w, v_i), $.str([""]))), "if")) {
-            $.at(172, F);
+            $.at(182, F);
             let v_always = $.str(["true"]);
-            $.at(173, F);
+            $.at(183, F);
             if ($.truth($.eq($.index(v_w, $.add(v_i, 1)), $.str(["!="])), "if")) {
-              $.at(173, F);
+              $.at(183, F);
               v_always = $.str(["false"]);
             }
-            $.at(174, F);
+            $.at(184, F);
             return $.ty($.map(["found", true, "why", $.add($.add($.add($.str(["it compares "]), $.index(v_w, v_i)), $.str([" with itself, which is always "])), v_always), "fix", $.str(["Compare two different things: the item with the value asked for."])]), "map", false, "return value of self_defeating");
           }
-          $.at(176, F);
+          $.at(186, F);
           v_i = $.add(v_i, 1);
         }
       }
     }
-    $.at(179, F);
+    $.at(189, F);
     return $.ty($.map(["found", false, "why", $.str([""]), "fix", $.str([""])]), "map", false, "return value of self_defeating");
     return $.ty(null, "map", false, "return value of self_defeating");
   }
   function v_struggle(v_attempts) {
     v_attempts = $.ty(v_attempts, "list", false, "parameter attempts of struggle");
-    $.at(183, F);
+    $.at(193, F);
     let v_kinds = $.list([]);
-    $.at(184, F);
+    $.at(194, F);
     let v_missing = $.list([]);
-    $.at(185, F);
+    $.at(195, F);
     for (const v_a of $.iter(v_attempts, false)) {
-      $.at(186, F);
+      $.at(196, F);
       if ($.truth($.not($.call($.b["get"], [v_a, $.str(["ok"]), false])), "if")) {
-        $.at(187, F);
-        let v_s = $.call($.b["str"], [$.call($.b["get"], [v_a, $.str(["said"]), $.str([""])])]);
-        $.at(188, F);
+        $.at(197, F);
+        let v_s = $.call(v_compiler_said, [$.call($.b["str"], [$.call($.b["get"], [v_a, $.str(["said"]), $.str([""])])])]);
+        $.at(198, F);
         let v_b = $.call($.b["str"], [$.call($.b["get"], [v_a, $.str(["body"]), $.str([""])])]);
-        $.at(189, F);
+        $.at(199, F);
         for (const v_h of $.iter(v_HINTS, false)) {
-          $.at(190, F);
+          $.at(200, F);
           if ($.truth($.and($.cmp(">=", $.call($.b["find_text"], [v_s, $.get(v_h, "says")]), 0), () => $.not($.isIn($.get(v_h, "says"), v_kinds))), "if")) {
-            $.at(190, F);
+            $.at(200, F);
             v_kinds = $.call($.b["push"], [v_kinds, $.get(v_h, "says")]);
           }
         }
-        $.at(192, F);
+        $.at(202, F);
         let v_parts = $.call($.b["split"], [v_s, $.str(["\""])]);
-        $.at(195, F);
+        $.at(205, F);
         if ($.truth($.and($.and($.and($.and($.cmp(">=", $.call($.b["len"], [v_parts]), 3), () => $.cmp(">=", $.call($.b["find_text"], [$.index(v_parts, 2), $.str(["is not defined"])]), 0)), () => $.not($.isIn($.index(v_parts, 1), v_missing))), () => $.cmp(">=", $.call($.b["find_text"], [v_b, $.add($.index(v_parts, 1), $.str(["("]))]), 0)), () => $.not($.call(v_in_string, [v_b, $.index(v_parts, 1)]))), "if")) {
-          $.at(195, F);
+          $.at(205, F);
           v_missing = $.call($.b["push"], [v_missing, $.index(v_parts, 1)]);
         }
       }
     }
-    $.at(198, F);
+    $.at(208, F);
     return $.ty($.map(["kinds", v_kinds, "missing", v_missing]), "map", false, "return value of struggle");
     return $.ty(null, "map", false, "return value of struggle");
   }
-  $.at(203, F);
+  $.at(213, F);
   let v_WORDS = $.list([$.str(["contains"]), $.str(["starts_with"]), $.str(["ends_with"]), $.str(["and"]), $.str(["or"]), $.str(["not"]), $.str(["in"]), $.str(["fn"]), $.str(["let"]), $.str(["var"]), $.str(["if"]), $.str(["else"]), $.str(["for"]), $.str(["while"]), $.str(["return"]), $.str(["true"]), $.str(["false"]), $.str(["null"]), $.str(["test"]), $.str(["expect"]), $.str(["use"]), $.str(["as"]), $.str(["component"]), $.str(["emit"]), $.str(["send"]), $.str(["wire"]), $.str(["on"]), $.str(["break"]), $.str(["continue"])]);
-  $.at(207, F);
+  $.at(217, F);
   let v_BUILTINS = $.list([$.str(["print"]), $.str(["eprint"]), $.str(["exit"]), $.str(["str"]), $.str(["num"]), $.str(["int"]), $.str(["floor"]), $.str(["sqrt"]), $.str(["min"]), $.str(["max"]), $.str(["len"]), $.str(["keys"]), $.str(["values"]), $.str(["has"]), $.str(["get"]), $.str(["slice"]), $.str(["range"]), $.str(["join"]), $.str(["split"]), $.str(["upper"]), $.str(["lower"]), $.str(["type_of"]), $.str(["freeze"]), $.str(["json"]), $.str(["parse_json"]), $.str(["random"]), $.str(["uid"]), $.str(["read_file"]), $.str(["write_file"]), $.str(["list_dir"]), $.str(["path_exists"]), $.str(["now_ms"]), $.str(["sleep_ms"]), $.str(["is_dir"]), $.str(["make_dir"]), $.str(["move_path"]), $.str(["remove_path"]), $.str(["bytes"]), $.str(["byte_len"]), $.str(["utf8"]), $.str(["sha256"]), $.str(["hex"]), $.str(["find_text"]), $.str(["repr"]), $.str(["push"]), $.str(["args"]), $.str(["raise"]), $.str(["truthy"])]);
   function v_adversary_verdict(v_agree, v_holds, v_answered) {
     v_agree = $.ty(v_agree, "bool", false, "parameter agree of adversary_verdict");
     v_holds = $.ty(v_holds, "bool", false, "parameter holds of adversary_verdict");
     v_answered = $.ty(v_answered, "bool", false, "parameter answered of adversary_verdict");
-    $.at(214, F);
+    $.at(224, F);
     if ($.truth($.not(v_answered), "if")) {
-      $.at(214, F);
+      $.at(224, F);
       return $.ty($.str(["unread"]), "string", false, "return value of adversary_verdict");
     }
-    $.at(215, F);
+    $.at(225, F);
     if ($.truth($.not(v_agree), "if")) {
-      $.at(215, F);
+      $.at(225, F);
       return $.ty($.str(["ambiguous"]), "string", false, "return value of adversary_verdict");
     }
-    $.at(216, F);
+    $.at(226, F);
     if ($.truth(v_holds, "if")) {
-      $.at(216, F);
+      $.at(226, F);
       return $.ty($.str(["keep"]), "string", false, "return value of adversary_verdict");
     }
-    $.at(217, F);
+    $.at(227, F);
     return $.ty($.str(["refuse"]), "string", false, "return value of adversary_verdict");
     return $.ty(null, "string", false, "return value of adversary_verdict");
   }
   function v_hardcodes(v_body, v_examples) {
     v_body = $.ty(v_body, "string", false, "parameter body of hardcodes");
     v_examples = $.ty(v_examples, "list", false, "parameter examples of hardcodes");
-    $.at(225, F);
+    $.at(235, F);
     let v_parts = $.call($.b["split"], [v_body, $.str(["\""])]);
-    $.at(226, F);
+    $.at(236, F);
     let v_i = 1;
-    $.at(227, F);
+    $.at(237, F);
     for (;;) {
-      $.at(227, F);
+      $.at(237, F);
       if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_parts])), "while")) break;
       {
-        $.at(228, F);
+        $.at(238, F);
         let v_lit = $.index(v_parts, v_i);
-        $.at(229, F);
+        $.at(239, F);
         if ($.truth($.and($.cmp(">=", $.call($.b["len"], [v_lit]), 5), () => $.cmp(">=", $.call($.b["find_text"], [v_lit, $.str([" "])]), 0)), "if")) {
-          $.at(230, F);
+          $.at(240, F);
           for (const v_e of $.iter(v_examples, false)) {
-            $.at(231, F);
+            $.at(241, F);
             if ($.truth($.cmp(">=", $.call($.b["find_text"], [$.call($.b["str"], [v_e]), v_lit]), 0), "if")) {
-              $.at(231, F);
+              $.at(241, F);
               return $.ty($.map(["copies", true, "why", $.add($.add($.str(["the body holds the text \""]), v_lit), $.str(["\" from its own examples: it carries their values, not the rule"])), "fix", $.str(["Write the general rule that turns any input into its output. Never put the examples' own texts in the body; the test has other inputs."])]), "map", false, "return value of hardcodes");
             }
           }
         }
-        $.at(234, F);
+        $.at(244, F);
         v_i = $.add(v_i, 2);
       }
     }
-    $.at(236, F);
+    $.at(246, F);
     return $.ty($.map(["copies", false, "why", $.str([""]), "fix", $.str([""])]), "map", false, "return value of hardcodes");
     return $.ty(null, "map", false, "return value of hardcodes");
   }
   function v_may_name(v_n) {
     v_n = $.ty(v_n, "string", false, "parameter n of may_name");
-    $.at(242, F);
+    $.at(252, F);
     return $.ty($.and($.and($.not($.isIn(v_n, v_WORDS)), () => $.not($.isIn(v_n, v_BUILTINS))), () => $.cmp(">=", $.call($.b["len"], [v_n]), 2)), "bool", false, "return value of may_name");
     return $.ty(null, "bool", false, "return value of may_name");
   }
@@ -411,41 +430,41 @@ module.exports = function load($) {
     v_params = $.ty(v_params, "list", false, "parameter params of may_open");
     v_does = $.ty(v_does, "string", false, "parameter does of may_open");
     v_examples = $.ty(v_examples, "list", false, "parameter examples of may_open");
-    $.at(249, F);
+    $.at(259, F);
     if ($.truth($.eq($.call($.b["len"], [v_params]), 0), "if")) {
-      $.at(249, F);
+      $.at(259, F);
       return $.ty($.map(["ok", false, "why", $.add(v_name, $.str([" takes no parameters: a helper takes what it needs (is_even() was held 46 times)"]))]), "map", false, "return value of may_open");
     }
-    $.at(250, F);
+    $.at(260, F);
     let v_words = $.call($.b["split"], [$.call($.b["trim"], [v_does]), $.str([" "])]);
-    $.at(251, F);
+    $.at(261, F);
     if ($.truth($.cmp("<", $.call($.b["len"], [v_words]), 3), "if")) {
-      $.at(251, F);
+      $.at(261, F);
       return $.ty($.map(["ok", false, "why", $.add(v_name, $.str([" has no sentence of what it returns"]))]), "map", false, "return value of may_open");
     }
-    $.at(253, F);
+    $.at(263, F);
     if ($.truth($.and($.eq($.call($.b["lower"], [$.index(v_words, 0)]), $.str(["what"])), () => $.eq($.call($.b["lower"], [$.index(v_words, $.sub($.call($.b["len"], [v_words]), 1))]), $.str(["needs"]))), "if")) {
-      $.at(253, F);
+      $.at(263, F);
       return $.ty($.map(["ok", false, "why", $.add($.add($.add(v_name, $.str([" has no sentence of what it returns (\""])), $.call($.b["trim"], [v_does])), $.str(["\" names who needs it, not what it gives)"]))]), "map", false, "return value of may_open");
     }
-    $.at(254, F);
+    $.at(264, F);
     let v_calls = 0;
-    $.at(255, F);
+    $.at(265, F);
     for (const v_e of $.iter(v_examples, false)) {
-      $.at(256, F);
+      $.at(266, F);
       let v_s = $.call($.b["trim"], [$.call($.b["str"], [v_e])]);
-      $.at(258, F);
+      $.at(268, F);
       if ($.truth($.and($.and($.startsWith(v_s, $.add(v_name, $.str(["("]))), () => $.contains(v_s, $.str(["=="]))), () => $.not($.contains(v_s, $.str(["<value"])))), "if")) {
-        $.at(258, F);
+        $.at(268, F);
         v_calls = $.add(v_calls, 1);
       }
     }
-    $.at(260, F);
+    $.at(270, F);
     if ($.truth($.eq(v_calls, 0), "if")) {
-      $.at(260, F);
+      $.at(270, F);
       return $.ty($.map(["ok", false, "why", $.add($.add($.add(v_name, $.str([" has no example that calls it ("])), v_name), $.str(["(args) == value): compiling is not a contract"]))]), "map", false, "return value of may_open");
     }
-    $.at(261, F);
+    $.at(271, F);
     return $.ty($.map(["ok", true, "why", $.add($.add($.add($.add($.add(v_name, $.str([" has "])), $.call($.b["str"], [$.call($.b["len"], [v_params])])), $.str([" parameters, a sentence and "])), $.call($.b["str"], [v_calls])), $.str([" examples"]))]), "map", false, "return value of may_open");
     return $.ty(null, "map", false, "return value of may_open");
   }
@@ -453,34 +472,34 @@ module.exports = function load($) {
     v_order = $.ty(v_order, "list", false, "parameter order of link");
     v_before = $.ty(v_before, "string", false, "parameter before of link");
     v_add = $.ty(v_add, "string", false, "parameter add of link");
-    $.at(265, F);
+    $.at(275, F);
     if ($.truth($.isIn(v_add, v_order), "if")) {
-      $.at(265, F);
+      $.at(275, F);
       return $.ty(v_order, "list", false, "return value of link");
     }
-    $.at(266, F);
+    $.at(276, F);
     if ($.truth($.not($.call(v_may_name, [v_add])), "if")) {
-      $.at(266, F);
+      $.at(276, F);
       return $.ty(v_order, "list", false, "return value of link");
     }
-    $.at(267, F);
+    $.at(277, F);
     let v_out = $.list([]);
-    $.at(268, F);
+    $.at(278, F);
     for (const v_x of $.iter(v_order, false)) {
-      $.at(269, F);
+      $.at(279, F);
       if ($.truth($.eq(v_x, v_before), "if")) {
-        $.at(269, F);
+        $.at(279, F);
         v_out = $.call($.b["push"], [v_out, v_add]);
       }
-      $.at(270, F);
+      $.at(280, F);
       v_out = $.call($.b["push"], [v_out, v_x]);
     }
-    $.at(272, F);
+    $.at(282, F);
     if ($.truth($.not($.isIn(v_before, v_order)), "if")) {
-      $.at(272, F);
+      $.at(282, F);
       v_out = $.call($.b["push"], [v_out, v_add]);
     }
-    $.at(273, F);
+    $.at(283, F);
     return $.ty(v_out, "list", false, "return value of link");
     return $.ty(null, "list", false, "return value of link");
   }
@@ -489,34 +508,34 @@ module.exports = function load($) {
     v_gaps = $.ty(v_gaps, "num", false, "parameter gaps of guard");
     v_max_depth = $.ty(v_max_depth, "num", false, "parameter max_depth of guard");
     v_max_gaps = $.ty(v_max_gaps, "num", false, "parameter max_gaps of guard");
-    $.at(277, F);
+    $.at(287, F);
     if ($.truth($.cmp(">=", v_depth, v_max_depth), "if")) {
-      $.at(277, F);
+      $.at(287, F);
       return $.ty($.map(["ok", false, "why", $.add($.add($.add($.add($.str(["held: "]), $.call($.b["str"], [v_depth])), $.str([" gaps deep already, the limit is "])), $.call($.b["str"], [v_max_depth])), $.str([" (no endless splitting, §14.4)"]))]), "map", false, "return value of guard");
     }
-    $.at(278, F);
+    $.at(288, F);
     if ($.truth($.cmp(">=", v_gaps, v_max_gaps), "if")) {
-      $.at(278, F);
+      $.at(288, F);
       return $.ty($.map(["ok", false, "why", $.add($.add($.add($.add($.str(["held: "]), $.call($.b["str"], [v_gaps])), $.str([" gaps in this module, the limit is "])), $.call($.b["str"], [v_max_gaps])), $.str([" (§14.4)"]))]), "map", false, "return value of guard");
     }
-    $.at(279, F);
+    $.at(289, F);
     return $.ty($.map(["ok", true, "why", $.add($.add($.add($.str(["a gap in between: depth "]), $.call($.b["str"], [$.add(v_depth, 1)])), $.str([" of "])), $.call($.b["str"], [v_max_depth]))]), "map", false, "return value of guard");
     return $.ty(null, "map", false, "return value of guard");
   }
   function v_base_of(v_n) {
     v_n = $.ty(v_n, "string", false, "parameter n of base_of");
-    $.at(287, F);
+    $.at(297, F);
     let v_b = v_n;
-    $.at(288, F);
+    $.at(298, F);
     for (;;) {
-      $.at(288, F);
+      $.at(298, F);
       if (!$.truth($.and($.cmp(">", $.call($.b["len"], [v_b]), 7), () => $.eq($.call($.b["slice"], [v_b, $.sub($.call($.b["len"], [v_b]), 7), $.call($.b["len"], [v_b])]), $.str(["_helper"]))), "while")) break;
       {
-        $.at(288, F);
+        $.at(298, F);
         v_b = $.call($.b["slice"], [v_b, 0, $.sub($.call($.b["len"], [v_b]), 7)]);
       }
     }
-    $.at(289, F);
+    $.at(299, F);
     return $.ty(v_b, "string", false, "return value of base_of");
     return $.ty(null, "string", false, "return value of base_of");
   }
@@ -525,101 +544,101 @@ module.exports = function load($) {
     v_name = $.ty(v_name, "string", false, "parameter name of adds_meaning");
     v_does = $.ty(v_does, "string", false, "parameter does of adds_meaning");
     v_parent_does = $.ty(v_parent_does, "string", false, "parameter parent_does of adds_meaning");
-    $.at(293, F);
+    $.at(303, F);
     if ($.truth($.eq($.call(v_base_of, [v_name]), $.call(v_base_of, [v_parent])), "if")) {
-      $.at(293, F);
+      $.at(303, F);
       return $.ty($.map(["ok", false, "why", $.add($.add($.add($.add($.add(v_name, $.str([" only renames "])), v_parent), $.str([" ("])), $.call(v_base_of, [v_parent])), $.str([" with _helper added): no smaller piece, it loses its meaning"]))]), "map", false, "return value of adds_meaning");
     }
-    $.at(294, F);
+    $.at(304, F);
     let v_d = $.call($.b["lower"], [$.call($.b["trim"], [v_does])]);
-    $.at(295, F);
+    $.at(305, F);
     if ($.truth($.and($.neq(v_d, $.str([""])), () => $.eq(v_d, $.call($.b["lower"], [$.call($.b["trim"], [v_parent_does])]))), "if")) {
-      $.at(295, F);
+      $.at(305, F);
       return $.ty($.map(["ok", false, "why", $.add($.add($.add(v_name, $.str([" repeats "])), v_parent), $.str(["'s job word for word: no smaller piece"]))]), "map", false, "return value of adds_meaning");
     }
-    $.at(296, F);
+    $.at(306, F);
     return $.ty($.map(["ok", true, "why", $.add($.add(v_name, $.str([" names a smaller piece than "])), v_parent)]), "map", false, "return value of adds_meaning");
     return $.ty(null, "map", false, "return value of adds_meaning");
   }
   function v_lesson(v_attempts, v_keep) {
     v_attempts = $.ty(v_attempts, "list", false, "parameter attempts of lesson");
     v_keep = $.ty(v_keep, "num", false, "parameter keep of lesson");
-    $.at(304, F);
+    $.at(314, F);
     let v_refused = $.list([]);
-    $.at(305, F);
+    $.at(315, F);
     for (const v_a of $.iter(v_attempts, false)) {
-      $.at(306, F);
+      $.at(316, F);
       if ($.truth($.not($.call($.b["get"], [v_a, $.str(["ok"]), false])), "if")) {
-        $.at(306, F);
+        $.at(316, F);
         v_refused = $.call($.b["push"], [v_refused, v_a]);
       }
     }
-    $.at(308, F);
+    $.at(318, F);
     let v_n = $.call($.b["len"], [v_refused]);
-    $.at(309, F);
+    $.at(319, F);
     if ($.truth($.eq(v_n, 0), "if")) {
-      $.at(309, F);
+      $.at(319, F);
       return $.ty($.str([""]), "string", false, "return value of lesson");
     }
-    $.at(312, F);
+    $.at(322, F);
     let v_seen = $.list([]);
-    $.at(313, F);
+    $.at(323, F);
     let v_times = $.map([]);
-    $.at(314, F);
+    $.at(324, F);
     for (const v_a of $.iter(v_refused, false)) {
-      $.at(315, F);
+      $.at(325, F);
       let v_b = $.call($.b["str"], [$.call($.b["get"], [v_a, $.str(["body"]), $.str(["(no body)"])])]);
-      $.at(316, F);
+      $.at(326, F);
       if ($.truth($.isIn(v_b, v_seen), "if")) {
-        $.at(317, F);
+        $.at(327, F);
         $.setIndex(v_times, v_b, $.add($.index(v_times, v_b), 1));
       } else {
-        $.at(319, F);
+        $.at(329, F);
         v_seen = $.call($.b["push"], [v_seen, v_b]);
-        $.at(320, F);
+        $.at(330, F);
         $.setIndex(v_times, v_b, 1);
       }
     }
-    $.at(323, F);
+    $.at(333, F);
     let v_out = $.add($.add($.str(["This gap was tried "]), $.call($.b["str"], [v_n])), $.str([" time(s) before and refused. Do NOT write the same body again. Read what refused each try and its fix, then write a different body.\n"]));
-    $.at(324, F);
+    $.at(334, F);
     let v_i = 0;
-    $.at(325, F);
+    $.at(335, F);
     if ($.truth($.cmp(">", $.call($.b["len"], [v_seen]), v_keep), "if")) {
-      $.at(325, F);
+      $.at(335, F);
       v_i = $.sub($.call($.b["len"], [v_seen]), v_keep);
     }
-    $.at(326, F);
+    $.at(336, F);
     for (;;) {
-      $.at(326, F);
+      $.at(336, F);
       if (!$.truth($.cmp("<", v_i, $.call($.b["len"], [v_seen])), "while")) break;
       {
-        $.at(327, F);
+        $.at(337, F);
         let v_b = $.index(v_seen, v_i);
-        $.at(328, F);
+        $.at(338, F);
         let v_last = $.map([]);
-        $.at(329, F);
+        $.at(339, F);
         for (const v_a of $.iter(v_refused, false)) {
-          $.at(330, F);
+          $.at(340, F);
           if ($.truth($.eq($.call($.b["str"], [$.call($.b["get"], [v_a, $.str(["body"]), $.str(["(no body)"])])]), v_b), "if")) {
-            $.at(330, F);
+            $.at(340, F);
             v_last = v_a;
           }
         }
-        $.at(332, F);
+        $.at(342, F);
         let v_f = $.call($.b["str"], [$.call($.b["get"], [v_last, $.str(["fix"]), $.str([""])])]);
-        $.at(333, F);
+        $.at(343, F);
         if ($.truth($.neq(v_f, $.str([""])), "if")) {
-          $.at(333, F);
+          $.at(343, F);
           v_out = $.add($.add(v_out, $.str(["\nThe fix: "])), v_f);
         }
-        $.at(336, F);
+        $.at(346, F);
         v_out = $.add($.add($.add($.add($.add(v_out, $.str(["\nRefused ("])), $.call($.b["str"], [$.index(v_times, v_b)])), $.str([" time(s)): "])), $.call($.b["str"], [$.call($.b["get"], [v_last, $.str(["said"]), $.str([""])])])), $.str(["\n"]));
-        $.at(337, F);
+        $.at(347, F);
         v_i = $.add(v_i, 1);
       }
     }
-    $.at(339, F);
+    $.at(349, F);
     return $.ty(v_out, "string", false, "return value of lesson");
     return $.ty(null, "string", false, "return value of lesson");
   }
@@ -629,6 +648,7 @@ module.exports = function load($) {
     "as_gap": v_as_gap,
     "needs": v_needs,
     "HINTS": v_HINTS,
+    "compiler_said": v_compiler_said,
     "hint": v_hint,
     "in_string": v_in_string,
     "fix_for": v_fix_for,
@@ -650,5 +670,5 @@ module.exports = function load($) {
   });
 };
 if (require.main === module) {
-  process.exitCode = require("./_emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
+  process.exitCode = require("../../home/claude/Nexus/emerge/emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
 }

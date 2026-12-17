@@ -148,7 +148,7 @@ phases:
 #   ERAVOS's own tool format; nothing in canvas/ changed (its boundary test 10/10). Nexus hands a pipeline over as an ordinary .erv (COS
 #   GET /api/cos/boxes?as=erv, `cos erv`), which ERAVOS opens with its own Open: fiverr-gig.pipeline → 3 boxes, 2 wires, no faults.
 # - His list, each a domain of ERAVOS tools when asked (not mapped as phases yet, his order first): Architect; the wiring harness as a visual
-#   debugging UI (docs/2026-11-07-wiring-harness-phasemap.spec); a code-generation UI for Emerge; debugging.
+#   debugging UI (raid/spec/2026-11-07-wiring-harness-phasemap.spec); a code-generation UI for Emerge; debugging.
 # - "add eravos as a system or a compartment at least. it should slot right in": ERV1 (COS knows ERAVOS's process, port and health) is the
 #   phase; its open reading (where the system registry lives) still stands.
 

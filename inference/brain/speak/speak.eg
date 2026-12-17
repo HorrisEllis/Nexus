@@ -1,0 +1,40 @@
+// -- in it (written from this folder)
+use "./meaning/meaning.eg" as meaning
+// -- end
+// speak.eg — sentences made from the web of what is known, with no model: the signal goes from thing to thing, and the way it went is what is said.
+// James Brooks, 2026-12-16: "memories propogating outward like a web or interconnected memories. meanining webs" · "synthesize sentences."
+use "../know/model/settings.eg" as S
+use "../think/thought/begin.eg" as B
+use "../think/thought/end.eg" as N
+component Speak {
+  id = "brain.speak"
+  namespace = "brain"
+  version = "1.0.0"
+  state { says: "", known: false, went: "", joined: 0, last: "", said: 0, refused: "" }
+  constraint something_is_asked hard { state.refused != "empty" }
+  in say(x: { question: string }) {
+    let s = S.settings()
+    let t = B.begin(x.question, "", 0)
+    state.refused = t.why
+    if state.refused == "" {
+      state.last = t.id
+      state.known = t.known
+      state.says = "not known"
+      state.went = ""
+      state.joined = 0
+      if t.known {
+        let path = meaning.travel(x.question, split(t.open, " "), s)
+        if len(path) == 0 { state.known = false }
+        else {
+          state.says = meaning.sentence(path)
+          state.went = join(map(path, fn(p) = p.from + ":" + str(p.step)), " ")
+          state.joined = len(path)
+          N.end(t.id, state.says, "the brain", join(map(path, fn(p) = p.from), " "))
+        }
+      }
+      state.said += 1
+      emit out spoke { id: t.id }
+    }
+  }
+  out spoke: { id: string }
+}

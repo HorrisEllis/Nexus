@@ -2,7 +2,7 @@
 // §THE DOCK — idearium/ui/js/code-dock.js (0.60.118 DK2)
 // UUID: nexus-idearium-ui-code-dock-v1-0000-2026-1017-jamesbrooks-001
 // §DK3 (2026-10-17): the Control panel — James: "like yours but with a control panel."
-// Map: docs/2026-10-16-code-tab-rebuild-phasemap.spec (addendum_c DK2_the_dock)
+// Map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec (addendum_c DK2_the_dock)
 //
 // James, 2026-10-17: "i want the code tab better. like you have on the right. outputs for proposals and artifacts. changes
 // for the worksurface and workspace. background tasks for anything else running in the repo. i want the panels completely
@@ -243,7 +243,10 @@ function _dockTasks() {
   const uuid = DOCK.uuid;
   if (typeof _rtTree !== 'function' || typeof _rtRow !== 'function') return '<div class="dk-empty">the task list is not loaded (repo-tasks.js)</div>';
   const tree = _rtTree(uuid);
-  return tree.length ? `<div class="rt-list">${tree.map(t => _rtRow(t)).join('')}</div>` : '<div class="dk-empty">nothing running — an agent chat, a phase build, a review or a repair shows here as it happens</div>';
+  if (!tree.length) return '<div class="dk-empty">nothing running — an agent chat, a phase build, a review or a repair shows here as it happens</div>';
+  const settled = tree.filter(t => t.status !== 'running').length;
+  const bar = settled ? `<div class="dk-taskbar"><span class="dk-dim">${tree.length} shown · ${settled} done</span><span class="dk-grow"></span><button class="dk-mini" title="dismiss finished and failed tasks from this panel — the full history stays in the Log view" onclick="rtClear('${_dockQ(uuid)}')">clear done</button></div>` : '';
+  return `${bar}<div class="rt-list">${tree.map(t => _rtRow(t)).join('')}</div>`;
 }
 function _dockTools(d) {
   const q = DOCK.toolQ.trim().toLowerCase();

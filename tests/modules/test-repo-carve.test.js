@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-repo-carve.test.js — CV1 (docs/2026-10-16-repo-carve-phasemap.spec), 0.60.112
+ * tests/modules/test-repo-carve.test.js — CV1 (raid/spec/2026-10-16-repo-carve-phasemap.spec), 0.60.112
  * James, 2026-10-16: "can you branch it into a idearium repo?"
  *   CV-01..03  lib/repo-carve.js on a fixture tree: the closure with what pulled each file in, npm split, missing requires,
  *              paths outside the tree refused

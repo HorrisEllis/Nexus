@@ -1,0 +1,57 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TB4_reuse_responses:27227b531d8480bb
+type: graph
+id: phase:TB4_reuse_responses:27227b531d8480bb
+context: dependency graph of phase TB4_reuse_responses
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797467970741
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970741
+lastSeenAt: 1797467970741
+fingerprint: null
+payload:
+  for: TB4_reuse_responses
+  kind: phase
+  repo: null
+  hash: 27227b531d8480bb
+  nodes:
+    - path: docs/CLAUDE.md
+      role: changes
+      exists: true
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 4
+    deps:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+    dependents:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB8_proof_and_wiring
+    upstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB1_read_model_per_tab
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+    downstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB8_proof_and_wiring
+    blockedBy:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+    unlocks: []
+    conflicts:
+      - with: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4c_measure
+        files:
+          - docs/CLAUDE.md
+    dangling: []
+    lines:
+      - layer 4 · blocked by TB3_close_the_persistence_gaps
+      - 'depends on (1): TB3_close_the_persistence_gaps · all upstream 4'
+      - 'needed by (1): TB8_proof_and_wiring'
+      - 'same files as TB4c_measure with no order between them: docs/CLAUDE.md'
+    edges:
+      - from: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+        kind: declared

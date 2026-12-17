@@ -62,7 +62,7 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
 
   // ── LS-02 copilot ──
   await test('LS-02', 'copilot: each new part of job.partial goes to the sink in order, then the end; loopback only; the repo agent sends streamUrl', async () => {
-    const S = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
+    const S = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     const a = S.indexOf('// §0.39.356 LS2 — opts.onPartial'), b = S.indexOf('async function _streamOllamaJob(');
     assert.ok(a > 0 && b > a, 'the poll and the streaming poll, verbatim');
     const parts = ['def', 'def foo', 'def foo():', 'def foo():'];   // the third poll sees nothing new
@@ -78,7 +78,7 @@ function done() { console.log(`\n  agent-live: ${passed} passed, ${failed} faile
     assert.strictEqual(got.filter(e => e.event === 'chunk').map(e => e.text).join(''), 'def foo():', 'the deltas make the text, nothing twice');
     assert.deepStrictEqual(got.filter(e => e.event === 'chunk').map(e => e.fullLen), [3, 7, 10]);
     assert.strictEqual(got[4].generating, false); assert.strictEqual(got[4].model, 'q:7b'); assert.strictEqual(got[4].chars, 10);
-    const TR = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
+    const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
     assert.strictEqual(TR.streamSink('http://example.com/x'), null, 'not loopback: refused');
     assert.strictEqual(TR.streamSink('https://127.0.0.1/x'), null);
     const posted = [];

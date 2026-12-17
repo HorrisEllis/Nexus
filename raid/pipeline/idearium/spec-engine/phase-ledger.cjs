@@ -1,7 +1,7 @@
 'use strict';
 /**
  * idearium/spec-engine/phase-ledger.cjs — the phase ledger: every phase of every map, and every phase event (SL11, 0.60.419).
- * Map: docs/2026-10-23-self-building-loop-phasemap.spec SL11_the_phase_ledger_and_its_gate (SL_D11: phases expand, never written twice).
+ * Map: raid/spec/2026-10-23-self-building-loop-phasemap.spec SL11_the_phase_ledger_and_its_gate (SL_D11: phases expand, never written twice).
  *
  * James, 2026-11-03: "We need a fucking ledger too of phases, and we need, like, so they stop getting written, you know what I mean?" · "Like
  * they stop getting written and start getting, they expand." · 2026-11-06: "we also need to add a phase ledger, to idearium, then add to

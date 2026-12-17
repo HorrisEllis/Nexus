@@ -1,0 +1,139 @@
+// finish/facts.eg — what one file of a project is, read from its text alone: how long it is, how many units it holds, what it reaches, whether it carries a
+// build plan, how many phases it has and how many are done. Pure. The rules are Idearium's own (lib/project-spine.js, project-split.js, phasemap-parse.js).
+// James Brooks, 2026-12-16: "the finish tab. also can we have it only update or redraw changes using deltas and sigmas".
+let STARTS_JS = ["function ", "async function ", "class ", "export function ", "export async function ", "export class ", "export default function "]
+let STARTS_EG = ["fn ", "comp "]
+let REACH = ["require('./", "require('../", "require(\"./", "require(\"../", "from './", "from '../", "from \"./", "from \"../", "import('./", "import('../"]
+
+fn ending(p) {
+  let l = split(p, "/")
+  let parts = split(l[len(l) - 1], ".")
+  if len(parts) < 2 { return "" }
+  return parts[len(parts) - 1]
+}
+/** what a file is to the checklist: code, eg, doc, map (a phase map), spec, or "" when it is none of them */
+fn kind(p) {
+  let e = ending(p)
+  if ["js", "cjs", "mjs"] contains e { return "code" }
+  if e == "eg" and not (p ends_with ".spec.eg") { return "eg" }
+  if ["md", "markdown"] contains e { return "doc" }
+  if e == "spec" {
+    if p ends_with "-phasemap.spec" { return "map" }
+    return "spec"
+  }
+  return ""
+}
+fn _starts(line, l) {
+  for s in l { if line starts_with s { return true } }
+  return false
+}
+/** a name given a function at the margin: const x = (…) => or const x = function */
+fn _given(line) {
+  if not (line starts_with "const ") { return false }
+  let i = find_text(line, " = ")
+  if i < 0 { return false }
+  let after = slice(line, i + 3, len(line))
+  if _starts(after, ["function", "async function", "async ("]) { return true }
+  return after starts_with "(" and find_text(after, "=>") > 0
+}
+fn _quoted(text) {
+  let q = slice(text, 0, 1)
+  let rest = slice(text, 1, len(text))
+  let j = find_text(rest, q)
+  if j < 0 { return "" }
+  return slice(rest, 0, j)
+}
+/** what a line reaches in its own project, as it is written there; a comment reaches nothing */
+fn reaches(line, k) {
+  var out = []
+  let t = trim(line)
+  if t starts_with "//" or t starts_with "*" or t starts_with "/*" { return out }
+  if k == "eg" {
+    if line starts_with "use \"." { out[0] = _quoted(slice(line, 4, len(line))) }
+    return out
+  }
+  if find_text(line, "./") < 0 { return out }
+  for r in REACH {
+    let parts = split(line, r)
+    for i in 1..len(parts) {
+      let w = _quoted(slice(r, find_text(r, ".") - 1, len(r)) + parts[i])
+      if w != "" and find_text(w, "$") < 0 { out[len(out)] = w }
+    }
+  }
+  return out
+}
+fn _upper(c) = find_text("ABCDEFGHIJKLMNOPQRSTUVWXYZ", c) >= 0
+/** a phase's own line: two to six spaces, a few capitals and a number, an underscore, words, a colon */
+fn phase_line(line) {
+  if not (line starts_with "  ") { return false }
+  let t = trim(line)
+  if len(line) - len(t) > 8 or t == "" { return false }
+  if not _upper(slice(t, 0, 1)) { return false }
+  let colon = find_text(t, ":")
+  let under = find_text(t, "_")
+  if colon < 0 or under < 0 or under > colon or under > 12 { return false }
+  let name = slice(t, 0, colon)
+  if find_text(name, " ") >= 0 { return false }
+  var digit = false
+  for i in 0..under { if find_text("0123456789", slice(name, i, i + 1)) >= 0 { digit = true } }
+  return digit or find_text(slice(name, 0, under), "-") > 0
+}
+/** a status that begins with done or complete is done; "not started" begins with neither */
+fn is_done(words) {
+  let w = trim(replace(replace(words, "\"", ""), "'", ""))
+  return w starts_with "DONE" or w starts_with "done" or w starts_with "Done" or w starts_with "COMPLETE" or w starts_with "complete" or w starts_with "Complete"
+}
+fn _phases(lines) {
+  var n = 0
+  var done = 0
+  var waits = false     // a phase whose status has not been met yet
+  var below = false     // "status: >" : the words are on the line under it
+  for line in lines {
+    if phase_line(line) {
+      n = n + 1
+      waits = true
+      below = false
+      let after = slice(line, find_text(line, ":") + 1, len(line))
+      let i = find_text(after, "status:")
+      if i >= 0 {
+        waits = false
+        if is_done(slice(after, i + 7, len(after))) { done = done + 1 }
+      }
+    } else if below {
+      below = false
+      if is_done(line) { done = done + 1 }
+    } else if waits {
+      let t = trim(line)
+      if t starts_with "status:" {
+        waits = false
+        let v = trim(slice(t, 7, len(t)))
+        if v == "" or v starts_with ">" or v starts_with "|" { below = true }
+        else if is_done(v) { done = done + 1 }
+      }
+    }
+  }
+  return { n: n, done: done }
+}
+fn blank(k) = { kind: k, lines: 0, units: 0, reach: [], plan: false, phases: 0, done: 0 }
+fn of_text(p, text) {
+  let k = kind(p)
+  var f = blank(k)
+  let lines = split(replace(text, "\r", ""), "\n")
+  f.lines = len(lines)
+  if k == "map" {
+    let ph = _phases(lines)
+    f.phases = ph.n
+    f.done = ph.done
+  }
+  if k == "spec" { for l in lines { if l starts_with " " and trim(l) == "build:" { f.plan = true } } }
+  if k == "code" or k == "eg" {
+    var seen = {}
+    for l in lines {
+      if k == "eg" { if _starts(l, STARTS_EG) { f.units = f.units + 1 } }
+      else if _starts(l, STARTS_JS) or _given(l) { f.units = f.units + 1 }
+      for r in reaches(l, k) { seen[r] = true }
+    }
+    f.reach = keys(seen)
+  }
+  return f
+}

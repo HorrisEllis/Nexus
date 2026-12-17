@@ -1,0 +1,10 @@
+// with_words(ideas, text) → the ideas whose words hold it, newest first, each its uuid, date and words · one(ideas, uuid) → that idea, or null
+fn with_words(ideas, text) {
+  var l = []
+  for i in reverse(ideas) { if find_text(lower(i.text), lower(text)) >= 0 { l[len(l)] = { uuid: i.uuid, said_on: get(i, "said_on", ""), text: i.text } } }
+  return l
+}
+fn one(ideas, uuid) {
+  for i in ideas { if i.uuid == uuid { return i } }
+  return null
+}

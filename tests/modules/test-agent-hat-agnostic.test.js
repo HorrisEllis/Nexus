@@ -191,7 +191,7 @@ async function main() {
     const before = OA.tail(1000).length;
     for (let i = 0; i < 3; i++) OA.record({ caller: `bridge job ${'abcdef0' + i} (adversarial-probe)`, op: 'generate', model: 'm:3b', promptChars: 1200, ms: 2000, ok: true });
     OA.record({ caller: 'tool ollama_generate', op: 'generate', model: 'm:3b', promptChars: 50, ms: 500, ok: false, error: 'timeout' });
-    const intuition = require('../../raid/copilot/intuition.js');
+    const intuition = require('../../inference/copilot/intuition.js');
     const r = await intuition.answer('hey, what have you been up to?', {}, [{ type: 'a.b' }]);
     assert.strictEqual(r.intent, 'activity');
     assert.strictEqual(r.modelUsed, 'data-only');
@@ -205,11 +205,11 @@ async function main() {
   });
 
   await test('H-012', 'the self-test makes one Ollama call per run and defaults to every 10 minutes', async () => {
-    const analysis = require('../../raid/copilot/analysis.js');
+    const analysis = require('../../inference/copilot/analysis.js');
     let n = 0; const orig = analysis.answer;
     analysis.answer = async () => { n++; return { text: 'all systems online' }; };
-    delete require.cache[require.resolve('../../raid/copilot/adversarial.js')];
-    const adv = require('../../raid/copilot/adversarial.js');
+    delete require.cache[require.resolve('../../inference/copilot/adversarial.js')];
+    const adv = require('../../inference/copilot/adversarial.js');
     const r = await adv.run([]);
     analysis.answer = orig;
     assert.strictEqual(n, 1);

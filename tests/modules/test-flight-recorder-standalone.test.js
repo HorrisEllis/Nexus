@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-flight-recorder-standalone.test.js — FR4a (docs/2026-10-16-repo-carve-phasemap.spec), 0.60.118
+ * tests/modules/test-flight-recorder-standalone.test.js — FR4a (raid/spec/2026-10-16-repo-carve-phasemap.spec), 0.60.118
  * James, 2026-10-17: "Okay. Keep going." — the flight recorder on its own. The proof the map asks for: carve the product into an
  * empty folder (lib/repo-carve.js, the same as Branch from Nexus) and, from THERE, on a fixture project:
  *   FS-01  the carved copy has the command and everything it needs; init makes .flight-recorder/ in the project

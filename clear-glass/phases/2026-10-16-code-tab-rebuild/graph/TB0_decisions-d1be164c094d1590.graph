@@ -1,0 +1,60 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TB0_decisions:d1be164c094d1590
+type: graph
+id: phase:TB0_decisions:d1be164c094d1590
+context: dependency graph of phase TB0_decisions
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1797467970722
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970722
+lastSeenAt: 1797467970722
+fingerprint: null
+payload:
+  for: TB0_decisions
+  kind: phase
+  repo: null
+  hash: d1be164c094d1590
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB1_read_model_per_tab
+    upstream: []
+    downstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB1_read_model_per_tab
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3a_tool_calls_saved
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4_reuse_responses
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4a_recall_in_the_dispatcher
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4b_nexus_recall_tool
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4c_measure
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB6_files_changes_plans_cos_tabs
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7_runs_tab
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7a_edges_recorded
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7b_keep_every_step
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7d_node_controls
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB8_proof_and_wiring
+    blockedBy: []
+    unlocks:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB1_read_model_per_tab
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (1): TB1_read_model_per_tab · all downstream 16 · finishing it unlocks
+        TB1_read_model_per_tab
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges: []

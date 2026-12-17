@@ -1,0 +1,28 @@
+// -- in it (written from this folder)
+use "./view/view.eg" as view
+// -- end
+// reach.eg — the context window as working memory: what a question needs is opened, and only that; everything else stays folded in the brain.
+// James Brooks, 2026-12-16: "then we treat context window as working memory."
+component Reach {
+  id = "brain.reach"
+  namespace = "brain"
+  version = "1.0.0"
+  state { known: false, part: 0, open: "", missing: "", opened: 0 }
+  in open(x: { question: string, room: num }) {
+    let r = view.open(x.question, x.room)
+    state.known = r.known
+    state.part = r.part
+    state.open = join(r.ids, " ")
+    state.missing = join(r.missing, " ")
+    state.opened += len(r.ids)
+    emit out reached { open: state.open }
+  }
+  in shut(x: { reason: string }) {
+    view.keep("", "", [], "")
+    state.open = ""
+    state.known = false
+    state.part = 0
+    emit out reached { open: "" }
+  }
+  out reached: { open: string }
+}

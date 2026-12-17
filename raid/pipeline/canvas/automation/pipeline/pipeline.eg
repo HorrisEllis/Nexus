@@ -1,0 +1,36 @@
+// pipeline.eg -- pipeline, a core (module): what it is, what is in it, and its components.
+// James Brooks, 2026-12-16: "just make the emerge core the default" · "remember nothing hardcoded": every number a core works by is said here, in
+// its own file, and changing it here changes every core made after. cause: each event names what caused it · measure: sigma and delta of every number
+// · regression: the name in an ask that says what is being proven · window: how many of its last values a number learns from · snapshot: entries in
+// the database before it begins again from what it holds · keep: the rows of a growing table that go on past a snapshot · bands: what a component's
+// numbers are declared to be · tables: tables of its own (lang/cie/core/database/tables.eg) · axioms: laws over
+// the whole of it, by name · way: which way a gap runs when a band says none (spike, dip or both) · api: whether its commands have addresses for a door
+// that serves them · pulse: the folder where running cores meet and how far up to look for it (meet, up), how often it beats (every_ms), how often it
+// looks for a packet (look_ms), how many beats missed is gone (misses), how many cores one ask may cross (reach).
+use "<core>/core.eg" as core
+// -- in it (written from this folder)
+use "./flow/flow.eg" as flow
+use "./idearium/idearium.eg" as idearium
+// -- end
+
+core.begin({
+  name: "pipeline",
+  kind: "module",
+  uuid: "dec10c25-9db6-49ce-8931-67d77d3adf38",
+  cause: true,
+  measure: true,
+  way: "both",
+  regression: "goal",
+  window: 200,
+  snapshot: 1000,
+  keep: 200,
+  bands: [{ of: "Flow", field: "gaps", expected: 0, band: 0 }],
+  axioms: [],
+  tables: {},
+  api: false,
+  pulse: { meet: ".pulse", up: 16, every_ms: 1000, look_ms: 5, misses: 3, reach: 16 }
+})
+
+/// its components: flow/, the steps
+
+core.ready(components())

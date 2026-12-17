@@ -10,7 +10,7 @@ fn clean(): bool {
 }
 
 test "a request asked in a chat lives in that chat's compartment; with no chat, in RAID's own folder" {
-  expect H.home("b1", "chat-7") == "raid/copilot/data/compartments/chat-7/requests/b1"
+  expect H.home("b1", "chat-7") == "inference/copilot/data/compartments/chat-7/requests/b1"
   expect H.home("b1", null) == "raid/data/requests/b1"
   expect H.home("b1", "") == "raid/data/requests/b1"
 }
@@ -28,9 +28,9 @@ test "a name or a chat that is not one plain word is refused" {
 
 test "by name alone it is found in its chat, else in RAID's own folder" {
   clean()
-  make_dir(S + "/raid/copilot/data/compartments/chat-1/requests/b2")
+  make_dir(S + "/inference/copilot/data/compartments/chat-1/requests/b2")
   make_dir(S + "/raid/data/requests/b3")
-  expect H.find(S, "b2") == "raid/copilot/data/compartments/chat-1/requests/b2"
+  expect H.find(S, "b2") == "inference/copilot/data/compartments/chat-1/requests/b2"
   expect H.find(S, "b3") == "raid/data/requests/b3"
   expect H.find(S, "none") == "raid/data/requests/none"
   expect len(H.bases(S)) == 2

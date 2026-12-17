@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./begin.eg" as _begin
+fn begin(question, who, room) = _begin.begin(question, who, room)
+use "./end.eg" as _end
+fn end(id, answer, by, also) = _end.end(id, answer, by, also)
+use "./path.eg" as _path
+fn path(id) = _path.path(id)
+// -- end

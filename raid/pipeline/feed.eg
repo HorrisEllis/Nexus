@@ -1,0 +1,65 @@
+// feed.eg — the CRWF field carried between the pipeline's tasks. James Brooks, 2026-12-16: "have it fed from the crwf rields in between each
+// task/step." · "can we have this in the canvas using the automation engine ... the ability to add a run for .tasks ... intent per task."
+// Each .task is one executable step. Between one step and the next, a constraint field (crf.eg) holds everything the finished steps gave: the
+// next step reads it as its context, so no step holds the whole run. Every step's result is a crossing with its cause (the step's id → WARP 2),
+// so the run replays from the field alone. Constraints that are not yet met are the field's gaps (his: "we need the constraints to be gaps to
+// fill"): a step whose needs are open crosses as a gap, named, never guessed.
+//   feed_open(dir)                         → a new pipeline field, its ledger at <dir>/feed.ledger.eg
+//   context(g)                             → what the finished steps gave, for the next step to read
+//   step(g, task, result)                  → cross the task's result into the field; { field, verdict }   (result: { ok, gives:{k:v}, why })
+//   gaps(g, task)                          → the task's needs the field does not yet hold (its constraints, as gaps to fill)
+use "../../emerge/emerge/lang/cie/crf.eg" as C
+use "../../emerge/kinds/core/box.eg" as bx
+
+// a field key from a condition id: letters, digits and _ only (a ledger field name holds no spaces), so "the end state" → "the_end_state"
+fn _key(s: string): string {
+  var out = ""
+  var i = 0
+  while i < len(s) {
+    let c = slice(s, i, i + 1)
+    if (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9") or c == "_" { out = out + c } else { out = out + "_" }
+    i = i + 1
+  }
+  return out
+}
+
+fn _box(path: string): map {
+  let r = bx.parse(read_file(path), [])
+  if not r.ok or len(r.boxes) == 0 { return { id: path, fields: {} } }
+  return r.boxes[0]
+}
+
+fn feed_open(dir: string): map {
+  if not path_exists(dir) { make_dir(dir) }
+  // measured by its own settings (crf.eg, 2026-12-15): the run's sigma and delta on, so each step carries its measure
+  return C.constraint_field("pipeline", dir + "/feed.ledger.eg", {}, [{ setting: "measure" }])
+}
+
+/** what the finished steps gave, the next step's context */
+fn context(g: map): map = C.state_of(g)
+
+/** the task's needs the field does not hold yet: the gaps to fill before it can run */
+fn gaps(g: map, task_path: string): list {
+  let f = _box(task_path).fields
+  let have = C.state_of(g)
+  var out = []
+  for n in get(f, "needs", []) { if not has(have, _key(str(n))) { out = push(out, str(n)) } }
+  return out
+}
+
+/** cross one task's result into the field: each thing it gives becomes part of the context, caused by the task */
+fn step(g: map, task_path: string, result: map): map {
+  let b = _box(task_path)
+  let f = b.fields
+  let id = b.id
+  if not get(result, "ok", false) {
+    // a step that did not pass is a gap on the field, named, not a value (his: "constraints to be gaps to fill")
+    let x = C.cross(g, { id: "gap." + str(id), set: {}, cause: str(id) + ": " + str(get(result, "why", "did not pass")) })
+    return { field: x.field, verdict: x.verdict }
+  }
+  var set = {}
+  for k in keys(get(result, "gives", {})) { set[_key(k)] = result.gives[k] }
+  for giv in get(f, "gives", []) { if not has(set, _key(str(giv))) { set[_key(str(giv))] = true } }
+  let x = C.cross(g, { id: "step." + str(id), set: set, cause: str(id) + " done: " + str(get(f, "does", "")) })
+  return { field: x.field, verdict: x.verdict }
+}

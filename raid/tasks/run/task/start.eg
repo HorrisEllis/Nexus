@@ -1,0 +1,10 @@
+// start(does, provider, retry_of, tries) → the new run's id: a run, waiting, written
+use "./write.eg" as W
+fn _uuid(h) = slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-4" + slice(h, 13, 16) + "-8" + slice(h, 17, 20) + "-" + slice(h, 20, 32)
+fn start(does, provider, retry_of, tries) {
+  let at = str(now_ms())
+  let h = hex(sha256(bytes(does + provider + retry_of + at)))
+  let id = "run-" + slice(h, 0, 12)
+  W.write(id, { uuid: _uuid(h), does: does, status: "waiting", tries: str(tries), retry_of: retry_of, provider: provider, started_at: at, changed_at: at, said: [] })
+  return id
+}

@@ -1,7 +1,7 @@
 /**
  * idearium/lib/autobuild.js — SL4: the loop. Build the next phase when the last one closed, from SL0's queue, until a limit.
  * comp_id: nexus.idearium.lib.autobuild
- * Spec: docs/self-building-loop.spec MOD-SL-LOOP. Map: docs/2026-10-23-self-building-loop-phasemap.spec SL4.
+ * Spec: docs/self-building-loop.spec MOD-SL-LOOP. Map: raid/spec/2026-10-23-self-building-loop-phasemap.spec SL4.
  *
  * James, 2026-10-23: "whats the most important? can you help me build, invent, innovate, ways for idearium to build phases, all of
  * them, we need this to work so it can start building itself." · 2026-10-24: "yes do it." (SL5 B, the 2 closes, and SL4)

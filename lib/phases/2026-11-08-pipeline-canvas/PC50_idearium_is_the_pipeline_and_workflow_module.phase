@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
+context: >-
+  pipeline phase PC50_idearium_is_the_pipeline_and_workflow_module of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC50_idearium_is_the_pipeline_and_workflow_module (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539711
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539711
+lastSeenAt: 1796825539711
+fingerprint: null
+payload:
+  id: PC50_idearium_is_the_pipeline_and_workflow_module
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: '"OPEN (written 2026-12-06)"'
+  files:
+    - raid/automation/pipeline.js
+    - raid/automation/engine.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: cf09efc5663d6a2c

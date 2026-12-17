@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+context: pipeline phase ES6_the_javascript_retired of docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: ES6_the_javascript_retired (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796544003422
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544003422
+lastSeenAt: 1796544003422
+fingerprint: null
+payload:
+  id: ES6_the_javascript_retired
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-04
+  files:
+    - idearium/spec-engine/spec-compiler/
+  depends_on:
+    - ES2_the_deterministic_tiers_in_emerge
+    - ES3_the_gap_field_and_invariants_as_primitives
+    - ES4_a_chunk_per_primitive
+  blocks: []
+  spec: null
+  graph: 00a06582f1d65905

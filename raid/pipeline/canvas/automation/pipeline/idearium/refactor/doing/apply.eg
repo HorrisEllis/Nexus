@@ -1,0 +1,148 @@
+// idearium/refactor/apply.eg — a planned move applied, proven by its tests, undone whole if one fails (RF2). Everything it does is on disk
+// first (persistence, his 2026-11-14): the plan file is the gate (§5.18), each edited file's text before is kept, the ledger says each act
+// (§7.8). James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable".
+//   eg run idearium/refactor/apply.eg plan  <id> <from>=<to>[,<from>=<to>…] [dir,dir…]    RF1: writes data/refactor/<id>/plan
+//   eg run idearium/refactor/apply.eg apply <id> <from>=<to>[,…] [dir,…|-] [test,test…]    RF2: only if the plan file is what planning gives now
+//   eg run idearium/refactor/apply.eg undo  <id>                                          puts every file back as it was
+use "../paths/path.eg" as P
+use "../planning/plan.eg" as PL
+
+// the record lives in the repository's data/ (never committed), so a move of idearium/ itself never moves the record mid-apply
+fn rec_of(root, id) = root + "/data/refactor/" + id
+
+fn say(rec, what) {
+  var t = ""
+  if path_exists(rec + "/ledger") { t = read_file(rec + "/ledger") }
+  write_file(rec + "/ledger", t + "at=" + str(now_ms()) + " " + what + "\n")
+  print(what)
+}
+
+fn moves_of(s) {
+  var out = []
+  for pair in split(s, ",") {
+    let kv = split(pair, "=")
+    if len(kv) == 2 { out = push(out, { from: P.norm(kv[0]), to: P.norm(kv[1]) }) }
+  }
+  return out
+}
+
+fn make_dirs(p) {
+  if p == "" or is_dir(p) { return null }
+  make_dirs(P.dir_of(p))
+  make_dir(p)
+  return null
+}
+
+/** whether the nearest package.json at or above folder d says "type": "module" */
+fn module_at(root, d) {
+  var x = d
+  while true {
+    let f = root + "/" + x + "/package.json"
+    if x == "" { return false }
+    if path_exists(f) { return find_text(join(split(read_file(f), " "), ""), "\"type\":\"module\"") >= 0 }
+    x = P.dir_of(x)
+  }
+  return false
+}
+
+fn propose(root, id, moves, dirs) {
+  let rec = rec_of(root, id)
+  make_dirs(rec)
+  let p = PL.plan(root, moves, dirs)
+  if not p.ok {
+    say(rec, "refused: " + p.why)
+    return p
+  }
+  write_file(rec + "/plan", PL.plan_text(p))
+  say(rec, "planned: " + str(len(p.moves)) + " move(s), " + str(len(p.edits)) + " file(s) to edit, " + str(len(p.left)) + " line(s) left for a person")
+  return p
+}
+
+fn run_tests(rec, tests) {
+  var n = 0
+  for t in tests {
+    // a test is a command ("node tests/x.js") or, with no space, a file: .eg run by eg, anything else by node (a canvas step splits its
+    // args on spaces, so it names test files joined by ",")
+    var parts = split(trim(t), " ")
+    if len(parts) == 1 and len(parts[0]) > 3 and slice(parts[0], len(parts[0]) - 3, len(parts[0])) == ".eg" { parts = ["node", "emerge/emerge/lang/eg.js", "run", parts[0]] }
+    else if len(parts) == 1 and parts[0] != "" { parts = ["node", parts[0]] }
+    if len(parts) > 0 and parts[0] != "" {
+      let r = proc_run(parts[0], slice(parts, 1, len(parts)))
+      n = n + 1
+      write_file(rec + "/test-" + str(n), t + "\nexit " + str(r.code) + "\n" + r.out)
+      if r.code != 0 {
+        say(rec, "test failed: " + t + " (exit " + str(r.code) + ")")
+        return false
+      }
+      say(rec, "test passed: " + t)
+    }
+  }
+  return true
+}
+
+fn apply(root, id, moves, dirs, tests) {
+  let rec = rec_of(root, id)
+  if not path_exists(rec + "/plan") { return { ok: false, why: "no plan: plan it first, read it, then apply" } }
+  if path_exists(rec + "/applied") { return { ok: false, why: "already applied: undo it first" } }
+  let p = PL.plan(root, moves, dirs)
+  if not p.ok { return p }
+  if PL.plan_text(p) != read_file(rec + "/plan") {
+    say(rec, "refused: the files changed since the plan was written; plan again")
+    return { ok: false, why: "the plan file is not what planning gives now" }
+  }
+  var applied = ""
+  for e in p.edits {
+    let keep = rec + "/before/" + e.file
+    make_dirs(P.dir_of(keep))
+    write_file(keep, read_file(root + "/" + e.file))
+    write_file(root + "/" + e.file, e.text)
+    applied = applied + "edited " + e.file + "\n"
+    write_file(rec + "/applied", applied)
+  }
+  for m in p.moves {
+    // a folder of CommonJS moved under a package that says "type": "module" would be read as ES modules: it carries its own kind with it
+    // (found 2026-12-04, the first IP2 apply: idearium/package.json, undone by its own test)
+    let own = root + "/" + m.from + "/package.json"
+    if not path_exists(own) and module_at(root, P.dir_of(m.to)) and not module_at(root, P.dir_of(m.from)) {
+      write_file(own, "{{ \"type\": \"commonjs\" }}\n")
+      applied = applied + "wrote " + m.from + "/package.json\n"
+      write_file(rec + "/applied", applied)
+    }
+    make_dirs(root + "/" + P.dir_of(m.to))
+    move_path(root + "/" + m.from, root + "/" + m.to)
+    if not is_dir(root + "/" + m.to) {
+      say(rec, "move failed: " + m.from + " -> " + m.to + " (a file in it may be open); undoing")
+      undo(root, id)
+      return { ok: false, why: "the move of " + m.from + " failed" }
+    }
+    applied = applied + "moved " + m.from + " " + m.to + "\n"
+    write_file(rec + "/applied", applied)
+  }
+  say(rec, "applied: " + str(len(p.edits)) + " file(s) edited, " + str(len(p.moves)) + " folder(s) moved")
+  if not run_tests(rec, tests) {
+    undo(root, id)
+    return { ok: false, why: "a test failed; undone" }
+  }
+  return { ok: true, edited: len(p.edits), moved: len(p.moves), left: len(p.left) }
+}
+
+fn undo(root, id) {
+  let rec = rec_of(root, id)
+  if not path_exists(rec + "/applied") { return { ok: false, why: "nothing applied" } }
+  let acts = split(read_file(rec + "/applied"), "\n")
+  var i = len(acts) - 1
+  while i >= 0 {
+    let a = split(acts[i], " ")
+    if len(a) == 3 and a[0] == "moved" { move_path(root + "/" + a[2], root + "/" + a[1]) }
+    if len(a) == 2 and a[0] == "wrote" { remove_path(root + "/" + a[1]) }
+    if len(a) == 2 and a[0] == "edited" { write_file(root + "/" + a[1], read_file(rec + "/before/" + a[1])) }
+    i = i - 1
+  }
+  move_path(rec + "/applied", rec + "/undone-" + str(now_ms()))
+  say(rec, "undone: every file back as it was")
+  return { ok: true }
+}
+
+// the verdict is the exit code, so a canvas step is green only when the act is clean (his 2026-12-04: "also it was green. should not have
+// been"): a plan is clean when it refuses nothing, has no stray edit and leaves no line for a person; an apply when it is applied and proven.
+// The last line printed is { ok, why } (the canvas's script step reads its last JSON line).

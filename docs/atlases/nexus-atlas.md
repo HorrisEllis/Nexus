@@ -43,7 +43,7 @@ Nexus is the system that turns that into practice. Two parts improve each other:
 > "i need nexus coding asap. like basically dynamic end state. the pipeline is everything." · "nexus is built to replace you." (2026-11-17)
 
 Nexus builds Nexus, with its own pipeline and local models. A paid model is needed only when a failure's root cause is beyond a local one.
-The graph from today to that end state, tier by tier: `docs/2026-11-17-nexus-codes-itself-phasemap.spec` (NX1, NX2).
+The graph from today to that end state, tier by tier: `raid/spec/2026-11-17-nexus-codes-itself-phasemap.spec` (NX1, NX2).
 
 ### How a request moves through Nexus
 
@@ -81,7 +81,7 @@ The graph from today to that end state, tier by tier: `docs/2026-11-17-nexus-cod
    - Failure modes, faults and gaps are written on the contract.
    - Each system keeps its own data, its own failure reports included (`<system>/data/failures/`, his 2026-11-17: "every system is meant to do that"). Cortex keeps the books, for query.
 
-Stage by stage, with what is built and what is still a gap: `docs/2026-11-17-raid-request-lifecycle-phasemap.spec` (L0–L14,
+Stage by stage, with what is built and what is still a gap: `raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec` (L0–L14,
 RL_D1–RL_D8). The pipeline itself, formally: `cos/spec/pipeline.spec` (PL-001..PL-012).
 
 ### What holds it together
@@ -238,7 +238,7 @@ call, quoted in "What Nexus is becoming" above.
 | `diagnostic` | 7825 | declared, on demand · 4,001 JS | ledgers, gaps, heal loop |  | `docs/atlases/diagnostic-atlas.md` · `diagnostic/spec` · `diagnostic` |
 | `guardian` | 7820 | declared, on demand · 30,740 JS | provider tabs and jobs | only when a provider is needed (CS4); into the model server as an engine (PC25) | `docs/atlases/guardian-atlas.md` · `guardian/spec` · `guardian` |
 | `clear-glass` | 7704 | declared, on demand · 65,836 JS | his browser; UI tests drive it | only when a provider is needed (CS4) | `docs/atlases/clear-glass-atlas.md` · `clear-glass/spec` · `clear-glass` |
-| `copilot` | 3750 | declared, on demand · 13,628 JS | intent, context, the tool loop | "a hat not a whole system" (2026-12-04) | `docs/atlases/copilot-atlas.md` · `raid/copilot/spec` · `copilot` |
+| `copilot` | 3750 | declared, on demand · 13,628 JS | intent, context, the tool loop | "a hat not a whole system" (2026-12-04) | `docs/atlases/copilot-atlas.md` · `inference/copilot/spec` · `copilot` |
 | `ollama-bridge` | 3749 | declared, on demand · 2,645 JS | the old door to Ollama | replaced by the model server (PC25) | `docs/atlases/ollama-atlas.md` · `inference/ollama/spec` · `ollama` |
 | `orchestrator` | 9000 | declared, not running · 10,382 JS | the old engine and UI server | its automation engine moved to COS | `docs/atlases/orchestrator-atlas.md` · `orchestrator/spec` · `orchestrator` |
 | `architect` | 3747 | declared, on demand · 1,830 JS | hooks, blueprints, the block canvas | "Tab in idearium" (2026-12-04); its canvas becomes the pipeline canvas | `docs/atlases/architect-atlas.md` · `architect/spec` · `architect` |
@@ -9412,9 +9412,9 @@ Core is 4719 files in 39 modules. Each module below opens to its files. In a mod
 - `docs/2026-10-10-snapshot-compartments-phasemap.spec`
 - `docs/2026-10-12-browser-providers-and-work-phasemap.spec`
 - `docs/2026-10-12-request-spine-phasemap.spec`
-- `docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec`
+- `raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec`
 - `docs/2026-10-13-identities-tabs-and-automation-phasemap.spec`
-- `docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec`
+- `raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec`
 - `docs/2026-10-13-projects-raid-and-gates-phasemap.spec`
 - `docs/2026-10-15-automatic-tracking-phasemap.spec`
 - `docs/2026-10-15-capability-specs-and-semantic-page-tree-phasemap.spec`
@@ -9432,7 +9432,7 @@ Core is 4719 files in 39 modules. Each module below opens to its files. In a mod
 - `docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec`
 - `docs/2026-10-16-agent-work-funnel-phasemap.spec`
 - `docs/2026-10-16-canvas-compartments-phasemap.spec`
-- `docs/2026-10-16-code-tab-rebuild-phasemap.spec`
+- `raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec`
 - `docs/2026-10-16-cos-console-phasemap.spec`
 - `docs/2026-10-16-durable-work-timeline-phasemap.spec`
 - `docs/2026-10-16-eravos-removal-phasemap.spec`
@@ -9440,10 +9440,10 @@ Core is 4719 files in 39 modules. Each module below opens to its files. In a mod
 - `docs/2026-10-16-intent-hat-agent-chain-phasemap.spec`
 - `docs/2026-10-16-mobile-compartments-phasemap.spec`
 - `docs/2026-10-16-nexus-git-sync-phasemap.spec`
-- `docs/2026-10-16-plan-sidebar-phasemap.spec`
+- `raid/spec/2026-10-16-plan-sidebar-phasemap.spec`
 - `docs/2026-10-16-proposal-evidence-phasemap.spec`
-- `docs/2026-10-16-reject-learn-retry-phasemap.spec`
-- `docs/2026-10-16-repo-carve-phasemap.spec`
+- `raid/spec/2026-10-16-reject-learn-retry-phasemap.spec`
+- `raid/spec/2026-10-16-repo-carve-phasemap.spec`
 - `docs/2026-10-16-tls-layer-phasemap.spec`
 - `docs/2026-10-17-debugging-product-phasemap.spec`
 - `docs/2026-10-17-decisions-by-the-axioms.spec`
@@ -9455,9 +9455,9 @@ Core is 4719 files in 39 modules. Each module below opens to its files. In a mod
 - `docs/2026-10-18-debugging-product-phasemap.spec`
 - `docs/2026-10-18-gate-memory-phasemap.spec`
 - `docs/2026-10-18-gating-census-phasemap.spec`
-- `docs/2026-10-19-gate-quality-checks-phasemap.spec`
+- `raid/spec/2026-10-19-gate-quality-checks-phasemap.spec`
 - `docs/2026-10-19-gig-autofill-and-learn-phasemap.spec`
-- `docs/2026-10-19-idearium-control-phasemap.spec`
+- `raid/spec/2026-10-19-idearium-control-phasemap.spec`
 - `docs/2026-10-19-infrastructure-spine-phasemap.spec`
 - `docs/2026-10-19-pipeline-root-causes-phasemap.spec`
 - `docs/2026-10-19-solid-build-foundation-phasemap.spec`
@@ -9466,7 +9466,7 @@ Core is 4719 files in 39 modules. Each module below opens to its files. In a mod
 - `docs/2026-10-20-substrate-graph-traversal-chunking-gating-phasemap.spec`
 - `docs/2026-10-21-adblock-phasemap.spec`
 - `docs/2026-10-21-approval-chain-phasemap.spec`
-- `docs/2026-10-21-brainos-into-idearium-phasemap.spec`
+- `raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec`
 - `docs/2026-10-21-browser-shell-phasemap.spec`
 - `docs/2026-10-21-compartment-downloads-phasemap.spec`
 - `docs/2026-10-21-data-layout-phasemap.spec`
@@ -9475,7 +9475,7 @@ Core is 4719 files in 39 modules. Each module below opens to its files. In a mod
 - `docs/2026-10-22-system-node-db-phasemap.spec`
 - `docs/2026-10-23-cos-spine-phasemap.spec`
 - `docs/2026-10-23-evidence-dry-run.md`
-- `docs/2026-10-23-self-building-loop-phasemap.spec`
+- `raid/spec/2026-10-23-self-building-loop-phasemap.spec`
 - `docs/2026-10-23-site-profile-processes-phasemap.spec`
 - `docs/2026-10-24-diagnostic-and-healing-one-system-phasemap.spec`
 - `docs/2026-10-24-fifteen-systems-migration-phasemap.spec`
@@ -14387,7 +14387,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-23-self-building-loop-phasemap.spec` · 11 · 8 done, 0 in progress, 3 pending</summary>
+<summary>`raid/spec/2026-10-23-self-building-loop-phasemap.spec` · 11 · 8 done, 0 in progress, 3 pending</summary>
 
 - **SL0_what_can_be_built_now** · done
 - **SL1_a_proven_phase_closes_itself** · done
@@ -14514,7 +14514,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-21-brainos-into-idearium-phasemap.spec` · 16 · 6 done, 0 in progress, 10 pending</summary>
+<summary>`raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec` · 16 · 6 done, 0 in progress, 10 pending</summary>
 
 - **BX0a_where_it_lands** · decision · done
 - **BX0b_retire_brainos_page** · decision · done
@@ -14714,7 +14714,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-19-idearium-control-phasemap.spec` · 13 · 0 done, 0 in progress, 13 pending</summary>
+<summary>`raid/spec/2026-10-19-idearium-control-phasemap.spec` · 13 · 0 done, 0 in progress, 13 pending</summary>
 
 - **NM1_one_name_per_file** · pending
 - **PC1_phase_controls** · pending
@@ -14753,7 +14753,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-19-gate-quality-checks-phasemap.spec` · 6 · 0 done, 0 in progress, 6 pending</summary>
+<summary>`raid/spec/2026-10-19-gate-quality-checks-phasemap.spec` · 6 · 0 done, 0 in progress, 6 pending</summary>
 
 - **GQ1_quality_stream** · pending
 - **GQ2_brick_gate_runs_the_test** · pending
@@ -14955,7 +14955,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-16-repo-carve-phasemap.spec` · 14 · 6 done, 0 in progress, 8 pending</summary>
+<summary>`raid/spec/2026-10-16-repo-carve-phasemap.spec` · 14 · 6 done, 0 in progress, 8 pending</summary>
 
 - **CV1_carve_backend_route_command_ui** · done
 - **CV2_untangle_with_rf0** · pending
@@ -14975,7 +14975,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-16-reject-learn-retry-phasemap.spec` · 4 · 4 done, 0 in progress, 0 pending</summary>
+<summary>`raid/spec/2026-10-16-reject-learn-retry-phasemap.spec` · 4 · 4 done, 0 in progress, 0 pending</summary>
 
 - **RL1_classify_the_rejection** · done
 - **RL2_learn_then_retry** · done
@@ -15000,7 +15000,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-16-plan-sidebar-phasemap.spec` · 3 · 3 done, 0 in progress, 0 pending</summary>
+<summary>`raid/spec/2026-10-16-plan-sidebar-phasemap.spec` · 3 · 3 done, 0 in progress, 0 pending</summary>
 
 - **PS1_context_recorded** · done
 - **PS2_plan_panel_three_cards** · done
@@ -15104,7 +15104,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-16-code-tab-rebuild-phasemap.spec` · 19 · 2 done, 0 in progress, 17 pending</summary>
+<summary>`raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec` · 19 · 2 done, 0 in progress, 17 pending</summary>
 
 - **TB0_decisions** · pending
 - **TB1_read_model_per_tab** · pending
@@ -15455,7 +15455,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec` · 13 · 8 done, 0 in progress, 5 pending</summary>
+<summary>`raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec` · 13 · 8 done, 0 in progress, 5 pending</summary>
 
 - **LN0_lines_tool** · done
 - **IM0_intent_map_his_to_change** · done
@@ -15498,7 +15498,7 @@ Every phase of every phasemap, 2101 phases across 162 maps, read by the one phas
 </details>
 
 <details>
-<summary>`docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec` · 4 · 3 done, 0 in progress, 1 pending</summary>
+<summary>`raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec` · 4 · 3 done, 0 in progress, 1 pending</summary>
 
 - **GT1_gates_route_diagnose_retry** · done
 - **RT1_eligibility_then_preference** · done
@@ -17663,7 +17663,7 @@ Every release note in the tree, 440 of them, newest first. Each opens with James
 - **0.60.26.** — 2026-10-13 — James: "next. fix anything you can." — built: What lean mode holds stays quiet · The officiator stops re-sending the same failed drops · A deepseek job is never sent to a model he does not have
 - **0.60.21.** — 2026-10-13 — James: "needs to retry when you reject it. what if you have copilot monitor repos every now and again if they stall? or have an agent check in?…" — built: No run left in limbo · The coder's reading, his to confirm
 - **0.60.20.** — 2026-10-13 — James: "start lean? why not just have that a toggle? i want to test it now" — built: Lean mode: one switch, in Idearium · A build is never reworded first · Rejecting tells the agent
-- **0.60.19.** — 2026-10-13 — James: "can you delete this architecture afrom idearium? dynamic routing to profiles in clearglass, which can hook into hats. each tab can beb a…" — built: The Architect page is gone from Idearium · His list, in Nexus · The map: docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec
+- **0.60.19.** — 2026-10-13 — James: "can you delete this architecture afrom idearium? dynamic routing to profiles in clearglass, which can hook into hats. each tab can beb a…" — built: The Architect page is gone from Idearium · His list, in Nexus · The map: raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec
 - **0.60.18.** — 2026-10-13 — James: "Yes. Build the agent and phase adapters next, then wire Idearium's phase build through the contract scheduler... build and test the…" — built: The scheduler knows blocked from failed (EX0a) · The agent adapter (EX0b) · The phase adapter and checkpoints (EX0c, EX0d)
 - **0.60.17.** — 2026-10-13 — James: "the split should be triggered by more than context overflow or two failures … a parent must not pass merely because its children…" — built: CT1, refined · SC0, the scheduler (contract run)
 - **0.60.16.** — 2026-10-13 — James: "everything can be broken down into smaller pieces, with gates between. dynamic chunking for smaller agents or if the agent is struggling?" — built: CT1, dynamic chunking (cortex/core/raid/contract-gates.js) · Seen working · Mapped

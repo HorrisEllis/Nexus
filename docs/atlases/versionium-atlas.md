@@ -194,7 +194,7 @@ Not confirmed.
   exports plan, record, stage, tree, content, limits +8 · requires 3 · required by 2 · tested by `tests/modules/test-versionium-repo-history.test.js`
 - `versionium/lib/http-utils.js` (50 lines) — ollama/lib/http-utils.js Small, dependency-free helpers every route module uses.  
   exports json, readBody, readRawBody · requires 0 · required by 4
-- `versionium/lib/merge3.js` (67 lines) — a line-based three-way merge. FR3 (docs/2026-10-16-repo-carve-phasemap.spec): undo any change, keeping every later edit.  
+- `versionium/lib/merge3.js` (67 lines) — a line-based three-way merge. FR3 (raid/spec/2026-10-16-repo-carve-phasemap.spec): undo any change, keeping every later edit.  
   exports VERSION, merge3 · requires 1 · required by 1
 - `versionium/lib/migrate-cortex-snapshots.js` (104 lines)  
   exports migrateCortexSnapshots · requires 1 · required by 0

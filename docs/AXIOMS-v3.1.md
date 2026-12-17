@@ -233,6 +233,14 @@ begins is a constraint field: what defines a thing is its file, and the static, 
 templates keep it consistent and give a model a map to follow). Replace a component and what holds it adapts; nothing downstream is recoded.
 *↳ James, 2026-12-04: "builds gate per box right but wouldn't need to run that way, thats why they would be a different eg file. the "gate" in this context would be a litteral seperation each component thats why per file." · "any edge between where something ends and something new begins is a contraint field. what defines something. each file." · "like if we replace a component or anything the exe will adapt. a constraint field." Phases: AD2, AD14, A_D11 (emerge/emerge/spec/emerge.adaptive.spec).*
 
+**§5.19 Do Not Fragment His System** *(2026-12-16, his words)*
+One thing, one place. Before anything is made, find where it already lives and do it there: the same fact is never kept in two places, a
+second path is never built beside the first, and a rule is never put in a part that is not its owner. The relationships of a core (what is in it,
+what joins what, what each part is) are mapped in its database, never written as text by another part.
+*↳ James, 2026-12-16, after the coder put the relationships of inference's core into lines written by bundle, when he had said the database is
+the map (2026-12-02: "the database is the map for the dag"): "the database is meant to map the relationships. not a bundler" · "fix it now. i
+told you that. what other garbage have you make. AXIOM: DO NOT FRAGMENT MY SYSTEM"*
+
 ---
 
 ### § Group 5C — Sovereignty & Contracts *(new)*
@@ -688,6 +696,7 @@ reach for another language.
 §5.16  Every system's component registry is its own: per system, sovereign, inside its compartment; no central registry; Loom is not it.
 §5.17  Systems announce themselves (heartbeat, pulse); nothing is polled; added, moved or deleted without code.
 §5.18  The gate is the file; every edge is a constraint field.
+§5.19  Do not fragment his system: one thing, one place; never a second path or copy; a core's relationships are mapped in its database.
 §6.1   Documentation is generated from proof, not written as aspiration.
 §6.2   Always read before building.
 §6.3   Every spec is living and tracked in the registry.

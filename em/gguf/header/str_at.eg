@@ -1,0 +1,11 @@
+// str_at(b, c)  a string at the cursor (its length, then its bytes), and the cursor moved past it
+use "./need.eg" as _need
+use "../bytes/u64.eg" as _u64
+fn str_at(b, c) {
+  _need.need(b, c.at, 8)
+  let n = _u64.u64(b, c.at)
+  _need.need(b, c.at + 8, n)
+  let s = utf8(slice(b, c.at + 8, c.at + 8 + n))
+  c.at = c.at + 8 + n
+  return s
+}

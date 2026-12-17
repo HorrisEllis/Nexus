@@ -1,0 +1,11 @@
+// retry(id) → { why, id }: an ended run tried again as a new run (retry_of the old, tries one more), the old left as it is. why: "" done, "none", "not_ended"
+use "./read.eg" as R
+use "./start.eg" as S
+fn retry(id) {
+  let run = R.read(id)
+  if run == null { return { why: "none", id: "" } }
+  if run.status == "waiting" or run.status == "running" { return { why: "not_ended", id: "" } }
+  var tries = 1
+  if get(run, "tries", "") != "" { tries = num(run.tries) }
+  return { why: "", id: S.start(run.does, get(run, "provider", ""), id, tries + 1) }
+}

@@ -1,6 +1,6 @@
 /**
  * idearium/lib/step-defaults.js — what a skip fills, step by step (AC7).
- * Spec: idearium/spec/agent-control.spec MOD-AC-SKIP · Map: docs/2026-10-31-agent-control-phasemap.spec AC7_skip_buttons
+ * Spec: idearium/spec/agent-control.spec MOD-AC-SKIP · Map: raid/spec/2026-10-31-agent-control-phasemap.spec AC7_skip_buttons
  *
  * James, 2026-10-31: "also its too back and fourth lke we are. I also want skip buttons which will autofill generic/default values in each
  * step of the pipeline." A skip never writes over what he typed, and every value it fills says it is a default (AC-002).

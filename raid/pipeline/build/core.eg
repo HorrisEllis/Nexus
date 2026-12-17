@@ -1,5 +1,5 @@
 // raid/pipeline/build/core.eg — the coding core as COS's component, reached only through its in hooks (the drawbridge, AXIOMS §5.16), as
-// inference/inference.eg is the model server's. PC33 slice 1 (2026-12-03). James: "migrate into cos. hook into drawbridge and point idearium
+// inference/drawbridge/drawbridge.eg is the model server's. PC33 slice 1 (2026-12-03). James: "migrate into cos. hook into drawbridge and point idearium
 // towards cos' drawbridge'" · "idearium pipeline features need to copy to automation engine". What it offers is its hooks; every answer
 // leaves by the one out hook, answer. Pure: no model, no file; the rung asks, the core decides.
 use "./gaps.eg" as G

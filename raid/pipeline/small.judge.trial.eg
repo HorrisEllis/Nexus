@@ -1,0 +1,60 @@
+// small.judge.trial.eg — can the judge there is (decompose.eg attack, calibrated by calibrate.eg) tell a name a step needs from one it does not? The gaps and
+// the names the writing 3B picked are small.trial.eg's own, read from what it printed.   <plan> <trial's words> <door> <judge model> <most gaps>
+use "./small.eg" as M
+use "./decompose.eg" as D
+use "./calibrate.eg" as C
+use "./work.eg" as W
+use "./canvas/automation/pipeline/flow/paper/read.eg" as R
+let a = args()
+let steps = R.read(a[0]).steps
+let cal = C.load(".", a[3])
+let fw = C.adapt(D.load_framework("raid/pipeline/frameworks/decompose.framework.eg"), cal)
+fn ask(words) {
+  let r = W.say_held(a[2], a[3], words, D.grammar_for(words), 0)
+  return { text: W.ascii(r.text), why: r.why }
+}
+var sum = { needed: 0, needed_holds: 0, other: 0, other_holds: 0, picked: 0, picked_right: 0, left: 0, left_right: 0, none: 0 }
+let lines = split(replace(read_file(a[1]), "\r", ""), "\n")
+var n = 0
+for i in 0..len(lines) {
+  if find_text(lines[i], "  free: read ") > 0 and n < num(a[4]) {
+    n = n + 1
+    let lack = split(lines[i], "  free:")[0]
+    let parts = split(lines[i + 1], "  held ")
+    let picked = parse_json(parts[1])
+    let truth = parse_json(trim(split(split(parts[0], "needed ")[1], "  free ")[0]))
+    var plan = {}
+    for id in keys(steps) { if not (steps[id].gives contains lack) { plan[id] = steps[id] } }
+    let flow = { steps: plan, has: [] }
+    var waits = []
+    for id in keys(plan) { if plan[id].needs contains lack { waits[len(waits)] = slice(plan[id].does, 0, M.WORDS_SHOWN) } }
+    var holding = []
+    // the names needed, the names picked, then others up to six: every name of every gap takes an hour a model
+    var asked = []
+    for x in M.names_of(flow, lack) { if truth contains x or picked contains x { asked[len(asked)] = x } }
+    for x in M.names_of(flow, lack) { if len(asked) < 6 and not (asked contains x) { asked[len(asked)] = x } }
+    for name in asked {
+      var does = ""
+      for id in keys(plan) { if plan[id].gives contains name { does = plan[id].does } }
+      let v = D.attack(fw, ask, "give " + W.ascii(lack), "\"" + name + "\" must be there before \"" + lack + "\" can be started",
+        name + " is: " + W.ascii(slice(does, 0, 300)) + ". What waits for " + lack + ": " + W.ascii(join(waits, "; ")))
+      if v.why != null { raise(v.why) }
+      let holds = v.fails == 0 and v.holds > 0
+      if holds { holding[len(holding)] = name }
+      var k = "other"
+      if truth contains name { k = "needed" }
+      sum[k] = sum[k] + 1
+      if holds { sum[k + "_holds"] = sum[k + "_holds"] + 1 }
+    }
+    for p in picked {
+      sum.picked = sum.picked + 1
+      if truth contains p { sum.picked_right = sum.picked_right + 1 }
+      if holding contains p {
+        sum.left = sum.left + 1
+        if truth contains p { sum.left_right = sum.left_right + 1 }
+      }
+    }
+    print(lack + "  needed " + json(truth) + "  picked " + json(picked) + "  holding " + json(holding))
+  }
+}
+print(json(sum))

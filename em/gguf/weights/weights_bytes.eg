@@ -1,0 +1,8 @@
+// weights_bytes(g)  the bytes the weights take, from the start of the data to the end of the last tensor (what llama calls the file size)
+fn weights_bytes(g) {
+  var end = 0
+  for t in g.tensors {
+    if t.offset + t.bytes > end { end = t.offset + t.bytes }
+  }
+  return end
+}

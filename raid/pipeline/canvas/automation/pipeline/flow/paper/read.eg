@@ -1,0 +1,74 @@
+// read(path) → { ok, why, name, steps, wants, has }: a pipeline from disk. A .flow.eg is this one's own; a folder is its .task files; a .pipeline is the
+// automation engine's, when it is written as JSON. One written as YAML is refused by name: nothing here reads YAML yet, and nothing is guessed.
+use "<emerge>/box.eg" as bx
+use "../order/steps.eg" as _steps
+use "../order/laid.eg" as _laid
+fn _no(why) = { ok: false, why: why, name: "", steps: {}, wants: [], has: [] }
+fn _base(path) {
+  let l = split(replace(path, "\\", "/"), "/")
+  return split(l[len(l) - 1], ".")[0]
+}
+fn _add(steps, id, does, kind, needs, gives) = _steps.with_step(steps, { id: id, does: does, kind: kind, needs: needs, gives: gives })
+fn _own(path) {
+  let p = bx.parse(read_file(path), [])
+  if not p.ok { return _no(path + " does not read: " + p.why) }
+  var r = { ok: true, why: "", name: _base(path), steps: {}, wants: [], has: [] }
+  let f = p.boxes[0]
+  r.name = get(f.fields, "name", r.name)
+  r.wants = get(f.fields, "wants", [])
+  r.has = get(f.fields, "has", [])
+  for b in f.boxes {
+    var o = {}
+    for k in keys(b.fields) { if not (["does", "kind", "needs", "gives", "x", "y"] contains k) { o[k] = b.fields[k] } }
+    r.steps[b.name] = { does: b.fields.does, kind: b.fields.kind, needs: b.fields.needs, gives: b.fields.gives, of: o, x: b.fields.x, y: b.fields.y }
+  }
+  return r
+}
+fn _tasks(path) {
+  var r = { ok: true, why: "", name: _base(path), steps: {}, wants: [], has: [] }
+  for n in sort(list_dir(path)) {
+    if n ends_with ".task" {
+      let p = bx.parse(read_file(path + "/" + n), [])
+      if not p.ok { return _no(n + " does not read: " + p.why) }
+      let f = p.boxes[0].fields
+      r.steps = _add(r.steps, slice(n, 0, len(n) - 5), get(f, "does", n), "hold", get(f, "needs", []), get(f, "gives", []))
+    }
+  }
+  if len(keys(r.steps)) == 0 { return _no("no .task in " + path) }
+  return r
+}
+fn _engine(path) {
+  let t = trim(read_file(path))
+  if not (t starts_with "\{") { return _no(path + " is YAML, which nothing here reads yet") }
+  let p = parse_json(t).payload
+  var r = { ok: true, why: "", name: get(p, "name", _base(path)), steps: {}, wants: [], has: [] }
+  for k in p.tasks {
+    let c = get(k.step, "config", {})
+    var kind = "hold"
+    var o = {}
+    if k.step.type == "log" {
+      kind = "say"
+      o.words = str(get(c, "message", ""))
+    }
+    r.steps = _add(r.steps, k.id, get(k, "label", k.id), kind, get(k, "depends_on", []), [k.id])
+    var s = r.steps[k.id]
+    // a step whose way of being done is not one of this engine's yet is held, and says what it was
+    if kind == "hold" {
+      o.was = k.step.type
+      if has(c, "script") { o.script = c.script }
+    }
+    s.of = o
+    r.steps[k.id] = s
+  }
+  return r
+}
+fn read(path) {
+  if not path_exists(path) { return _no("nothing at " + path) }
+  if path ends_with ".flow.eg" { return _own(path) }
+  var r = null
+  if is_dir(path) { r = _tasks(path) }
+  else if path ends_with ".pipeline" { r = _engine(path) }
+  else { return _own(path) }
+  if r.ok { r.steps = _laid.laid(r.steps) }
+  return r
+}

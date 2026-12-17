@@ -1,0 +1,43 @@
+// -- in it (written from this folder)
+use "./asks/asks.eg" as asks
+use "./decide/decide.eg" as decide
+use "./systems/systems.eg" as systems
+use "./watch/watch.eg" as watch
+// -- end
+// cos/supervisor/supervisor.eg  the component: COS starts every system's core, keeps each running, restarts it after its backoff, stops it
+// when asked, and gives up (and says so) after ten ends in an hour. Its systems are every compartment.eg's run (systems). A bundle of its
+// primitives: decide (what to do next for one system, pure),
+// asks (COS's asks in, each system's state out, as files), watch (one pass over the systems). Copied from cos/session-hook, which stays
+// where it runs until the service runs COS's core. The names are the coder's, his to rename.
+// James Brooks, 2026-12-16: "cos.exe - service -> cos superviser - cos.eg -> raid.eg - hub -> every systems core.eg?" · "then cos.eg ->
+// compartment.eg for each system" · "yes cos is incharge of that" · "those node.js need to go anyways." · "Start with COS" · "you can copy
+// most of its pieces". Spec: Nexus docs/2026-11-02-cos-the-application-phasemap.spec CA13 (a).
+component Supervisor {
+  id = "cos.supervisor"
+  namespace = "cos"
+  version = "1.0.0"
+  state { ticks: 0, systems: 0, refused: "" }
+  constraint a_compartment_names_a_system hard { state.refused != "no_systems" }
+  in run(x: { root: string, dir: string, ticks: int }) {
+    state.refused = ""
+    let decl = systems.from_compartments(x.root)
+    make_dir(x.dir)
+    write_file(x.dir + "/systems.json", json(decl))
+    if len(decl.systems) == 0 { state.refused = "no_systems" }
+    if state.refused == "" {
+      state.systems = len(decl.systems)
+      // COS is in charge (his, 2026-12-16): at its start it asks every system it runs to start
+      for s in decl.systems { write_file(x.dir + "/" + s.name + ".ask", "start") }
+      var w = { recs: {}, ids: {} }
+      var n = 0
+      while x.ticks == 0 or n < x.ticks {
+        w = watch.tick(decl.systems, x.dir, w.recs, w.ids, now_ms())
+        sleep_ms(1000)
+        n = n + 1
+        state.ticks += 1
+      }
+      emit out ran { root: x.root, systems: state.systems, ticks: n }
+    }
+  }
+  out ran: { root: string, systems: int, ticks: int }
+}

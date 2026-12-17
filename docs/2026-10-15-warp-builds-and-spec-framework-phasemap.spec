@@ -131,7 +131,7 @@ phases:
     systems: [core]
     files: [lib/phase-map-auto.js (new), lib/phase-files.js, tests/modules/test-phase-map-auto.test.js (new)]
     depends_on: [PT2_phases_tagged_by_system_repo]
-    specs: [idearium/spec/idearium.repo-roadmap.spec, docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec]
+    specs: [idearium/spec/idearium.repo-roadmap.spec, raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec]
     does: "no model: each phase's files from what it declares, real paths in its words, code names it mentions (the file that defines them) and hyphenated module names; each with its evidence; one hop of requires and consumers; the phases it waits on through shared files; the specs that own the files. 'none' only when nothing names a file."
     proof: "test-phase-map-auto MA-01..06 on a fixture project; MA-08 on Nexus: 1,496 phases in under a second of mapping"
   MP2_automatic_in_every_repo:

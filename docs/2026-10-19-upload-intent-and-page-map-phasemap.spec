@@ -12,7 +12,7 @@ origin: >-
   · "then it can be a map tool, chunk tool for understanding/analysing/ reverse engineering,, web scraper."
 
 Supersedes-and-keeps PR1_page_reader and PR2_autofill_and_copilot_read_first of docs/2026-10-19-pipeline-root-causes-phasemap.spec
-(the shorter reading of the same ask) and narrows FM1_file_manager's "upload" clause of docs/2026-10-19-idearium-control-phasemap.spec
+(the shorter reading of the same ask) and narrows FM1_file_manager's "upload" clause of raid/spec/2026-10-19-idearium-control-phasemap.spec
 to the zip-with-intent door built here (FM1 keeps drag-in of loose files, detect, rename/move/archive).
 
 ## Ground truth (read in the tree before mapping, §8.6)

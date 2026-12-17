@@ -1,7 +1,7 @@
 // raid/idearium/hub/origins.eg — his ideas as Nexus already holds them: every phasemap's origin (his words, dated, verbatim), as hub entries.
 // James Brooks, 2026-12-07: "we need the idea hub in idearium, merged with the ideas and notes tab features, like an enterprise gRAde idea
 // tracking system. which would hold all my ideas. that way it would also be proof for the framework" (IH3 expanded_2026_12_07,
-// docs/2026-11-14-idea-hub-phasemap.spec). Pure: reads text, no I/O but the files it is given.
+// raid/spec/2026-11-14-idea-hub-phasemap.spec). Pure: reads text, no I/O but the files it is given.
 //   origin_of(text)          → the origin's words ("" when the map has none): the first origin: line, inline or the block indented under it
 //   status_of(text)          → the map's top-level status, one line
 //   date_in(s)               → the first YYYY-MM-DD in s, or ""

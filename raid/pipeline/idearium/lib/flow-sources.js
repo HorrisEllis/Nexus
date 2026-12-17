@@ -1,6 +1,6 @@
 // idearium/lib/flow-sources.js — BrainOS's FlowGraph, gathered server-side (MOD-BX-SOURCES / BX2).
 // comp_id: nexus.idearium.flow-sources
-// Spec: docs/brainos-in-idearium.spec (MOD-BX-SOURCES, schema FlowGraph). Map: docs/2026-10-21-brainos-into-idearium-phasemap.spec (BX2).
+// Spec: docs/brainos-in-idearium.spec (MOD-BX-SOURCES, schema FlowGraph). Map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec (BX2).
 //
 // James, 2026-09-11 (kept in the spec): "brainos needs to be the entire ui for agent orchestration — clear-glass, agent mesh, ncp,
 // jobs, userscripts, agent router, RAID. deploying nodes on the canvas spawn agents." · 2026-10-24: "Now make something. I don't do

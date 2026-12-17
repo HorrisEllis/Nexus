@@ -1,0 +1,60 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES2_the_deterministic_tiers_in_emerge:e3dfce38801dde67
+type: graph
+id: phase:ES2_the_deterministic_tiers_in_emerge:e3dfce38801dde67
+context: dependency graph of phase ES2_the_deterministic_tiers_in_emerge
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796544003415
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544003415
+lastSeenAt: 1796544003415
+fingerprint: null
+payload:
+  for: ES2_the_deterministic_tiers_in_emerge
+  kind: phase
+  repo: null
+  hash: e3dfce38801dde67
+  nodes:
+    - path: emerge/kinds/spec.eg
+      role: changes
+      exists: false
+      system: emerge
+    - path: idearium/spec-engine/spec-compiler/compiler/emit-emerge.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/pipeline.js
+      role: changes
+      exists: false
+      system: idearium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    upstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    blockedBy:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by ES1_the_spec_shape
+      - 'depends on (1): ES1_the_spec_shape'
+      - 'needed by (2): ES4_a_chunk_per_primitive, ES6_the_javascript_retired'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+        kind: declared

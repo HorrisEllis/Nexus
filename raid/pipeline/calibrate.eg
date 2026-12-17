@@ -2,7 +2,7 @@
 // known cases, and the wording that model judges best by kept for it, with the judge's measured accuracy.
 // James Brooks, 2026-12-08: "Need slope for load bearing assumptions. Each output ranked by a series of variables also look at gap hunter and
 // liminal space reader. Look at all of the intelligence system" · "That's probably the point. Don't force exact words. Use the meaning instead
-// so it adapts to the model." (L1 expanded_2026_12_08_the_attack_by_meaning, docs/2026-11-17-raid-request-lifecycle-phasemap.spec)
+// so it adapts to the model." (L1 expanded_2026_12_08_the_attack_by_meaning, raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec)
 // Measured before it was built (the 3b, greedy): his questions word for word judged 4 of 6 cases, each wording wrong its own way; with the
 // evidence by its meaning 5 of 6. The accuracy caps a step's confidence: his 2026-11-29 rule, a result is at most its weakest load-bearing
 // support, and the judge is one.

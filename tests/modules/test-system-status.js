@@ -13,7 +13,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const st = require(path.join(ROOT, 'raid/copilot/system-status'));
+const st = require(path.join(ROOT, 'inference/copilot/system-status'));
 
 (async () => {
   await test('T-001', 'isStatusQuery detects "how are you" and system-status phrasings', () => {
@@ -42,7 +42,7 @@ const st = require(path.join(ROOT, 'raid/copilot/system-status'));
   });
 
   await test('T-005', 'the server intercepts status queries BEFORE the LLM dispatch (CA1 wired)', () => {
-    const server = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
+    const server = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     assert.ok(/isStatusQuery\(prompt\)/.test(server), 'the prompt path must check isStatusQuery');
     const statusIdx = server.indexOf('isStatusQuery(prompt)');
     const lifelineIdx = server.indexOf('_lifeline.route');

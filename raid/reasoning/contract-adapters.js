@@ -7,7 +7,7 @@
  * "Keep the existing tool registry as the execution boundary, avoid duplicating routing logic and make the first real
  * phase build produce an auditable record of every brick, dependency, checkpoint and gate."
  *
- * No new runner and no new router (docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec EX0):
+ * No new runner and no new router (raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec EX0):
  *   agentExecutor({ route, dispatch })  an executor for schedule()'s `agent` kind. route is lib/model-door.js route()
  *                                       by the brick's kind unless the caller passes its own (Idearium: its ladder);
  *                                       dispatch is the caller's existing runner (Idearium: climb + makeAttempt).

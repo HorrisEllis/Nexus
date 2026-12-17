@@ -395,7 +395,7 @@ spec:
       uuid: nexus-pipeline-run-links-v1-0000-2026-1020-001
       path: idearium/api/index.js
       phase: IX1_everything_linked
-      map: docs/2026-10-19-idearium-control-phasemap.spec
+      map: raid/spec/2026-10-19-idearium-control-phasemap.spec
       description: >-
         The pipeline's half of "everything linked": every PhaseRun row carries the ids the link index joins on — spec + block
         (the phase's spec:/blocks:), phase key, contract id, graph hash, inject ids it landed, change-record ids, the idea or note it

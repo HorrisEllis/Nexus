@@ -58,6 +58,22 @@ function rtRepoShown(repo) {
   if (_rtDrawerOpen()) _rtMoreLoad();   // §0.46.0 — another repo: its phases / versions
 }
 
+/** rtClear(uuid) — §0.60.909, James: "can you lets me clear tasks." Dismiss settled (done/failed/stale) tasks from the
+ * panel; running tasks and their parents/children stay. The durable activity log (the Log view) keeps everything — nothing
+ * is deleted (§0.3). POST .../tasks/clear does the same on the server so a reload stays clear; the view is pruned here too. */
+async function rtClear(uuid) {
+  uuid = uuid || _rtCurrent(); if (!uuid) return;
+  if (typeof api === 'function') { try { await api(`/api/repos/${uuid}/tasks/clear`, { method: 'POST', body: JSON.stringify({}) }, 15000); } catch (_) { /* clear the view regardless */ } }
+  const st = _rtState(uuid);
+  const keep = new Set([...st.values()].filter(t => t.status === 'running').map(t => t.id));
+  for (const id of [...keep]) { let p = (st.get(id) || {}).parent; while (p && st.has(p)) { keep.add(p); p = st.get(p).parent; } }
+  for (const t of st.values()) if (t.parent && keep.has(t.parent)) keep.add(t.id);
+  for (const id of [...st.keys()]) if (!keep.has(id)) { st.delete(id); RT_OPEN_ROWS.delete(id); }
+  if (uuid === _rtCurrent()) { rtBadge(); if (_rtDrawerOpen()) rtPaint(); }
+  if (typeof DOCK !== 'undefined' && DOCK.open && DOCK.open.has('tasks') && typeof _dockPaintOne === 'function') _dockPaintOne('tasks');
+  if (typeof toast === 'function') toast('tasks cleared — the full history is in the Log view');
+}
+
 function _rtTree(uuid) {
   const all = [..._rtState(uuid).values()];
   const ids = new Set(all.map(t => t.id));
@@ -138,7 +154,8 @@ function rtPaint() {
   if (RT_FILTER === 'running') tree = tree.filter(t => t.status === 'running' || (t.children || []).some(k => k.status === 'running'));
   if (RT_FILTER === 'failed') tree = tree.filter(t => t.status === 'failed' || t.status === 'stale');
   const f = _rtEl('rt-filters');
-  if (f) f.innerHTML = ['all', 'running', 'failed'].map(k => `<button class="rt-f${RT_FILTER === k ? ' on' : ''}" onclick="rtFilter('${k}')">${k} ${n[k]}</button>`).join('');
+  if (f) f.innerHTML = ['all', 'running', 'failed'].map(k => `<button class="rt-f${RT_FILTER === k ? ' on' : ''}" onclick="rtFilter('${k}')">${k} ${n[k]}</button>`).join('')
+    + (n.all - n.running > 0 ? `<button class="rt-f rt-clear" title="dismiss finished and failed tasks from this panel — the Log view keeps them all (nothing is deleted)" onclick="rtClear('${_rtEsc(uuid)}')">clear done</button>` : '');
   const keep = body.scrollTop;
   body.innerHTML = tree.length ? tree.map(t => _rtRow(t)).join('')
     : `<div class="rt-empty">${RT_FILTER === 'all' ? 'nothing yet — when the agent wearing this repo\'s hat chats, builds a phase, reviews or repairs, each one shows here as it happens' : `no ${RT_FILTER} tasks`}</div>`;

@@ -1,0 +1,56 @@
+// attack(x) — { why, standing, shaken }: a model attacked, and what the attack did to it. x: { id, how, end, evidence, instead, by }
+// end: held (it survived), bent (true but not everywhere: instead says where it stops), broke (instead, when given, is what is true now).
+// why: "" done, "none", "no_end", "no_evidence" (how it was tried and what was seen are both needed), "tried" (this same attack was already made), "no_instead"
+use "../../know/model/read.eg" as R
+use "../../know/model/write.eg" as W
+use "../../know/model/fold.eg" as F
+use "../../know/model/shake.eg" as Sh
+use "../../know/model/settings.eg" as S
+use "../../know/model/words.eg" as Wo
+fn _same(a, b) = join(sort(Wo.words(a, "")), " ") == join(sort(Wo.words(b, "")), " ")
+fn attack(x) {
+  let no = fn(why) = { why: why, standing: "", shaken: 0 }
+  var m = R.read(x.id)
+  if m == null { return no("none") }
+  if not (["held", "bent", "broke"] contains x.end) { return no("no_end") }
+  if trim(x.how) == "" or trim(x.evidence) == "" { return no("no_evidence") }
+  for a in m.attacks { if _same(split(a, " | ")[1], x.how) { return no("tried") } }
+  if x.end == "bent" and trim(x.instead) == "" { return no("no_instead") }
+  let line = x.end + " | " + replace(trim(x.how), " | ", " / ") + " | " + replace(trim(x.evidence), " | ", " / ") + " | " + x.by
+  var shaken = 0
+  if x.end == "held" {
+    m.attacks[len(m.attacks)] = line
+    m.held = m.held + 1
+    if m.standing != "broke" { m.standing = "held" }
+    // each attack in it is a different one: the same one is refused above
+    if m.held >= S.settings().crystal and m.bent == 0 { m.standing = "crystallized" }
+    m.check = ""
+    F.fold([W.write(m, "attacked: held")])
+    return { why: "", standing: m.standing, shaken: 0 }
+  }
+  if x.end == "bent" {
+    m.attacks[len(m.attacks)] = line
+    m.bent = m.bent + 1
+    m.standing = "bent"
+    m.says = m.says + "\nNot where: " + trim(x.instead)
+    F.fold([W.write(m, "attacked: bent")])
+    shaken = Sh.shake(m.id, m.id + " was bent")
+    return { why: "", standing: "bent", shaken: shaken }
+  }
+  // broke: kept with what broke it. With something true in its place it goes on as that, only said; with nothing, it is reached for no more
+  m.attacks[len(m.attacks)] = line
+  m.broke = m.broke + 1
+  m.standing = "broke"
+  m.wrong = trim(x.evidence)
+  m = W.write(m, "attacked: broke")
+  if trim(x.instead) != "" {
+    m.says = trim(x.instead)
+    m.standing = "only said"
+    m.held = 0
+    m.bent = 0
+    m.by = x.by
+    m = W.write(m, "in the place of what broke")
+  }
+  F.fold([m])
+  return { why: "", standing: m.standing, shaken: Sh.shake(m.id, m.id + " broke") }
+}

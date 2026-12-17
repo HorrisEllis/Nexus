@@ -1,21 +1,21 @@
 envelope: 1
-uuid: nexus-export-phase-docs_2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
 type: phase
-id: docs_2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
-context: pipeline phase TB7c_graph_and_zoom of docs/2026-10-16-code-tab-rebuild-phasemap.spec
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+context: pipeline phase TB7c_graph_and_zoom of raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
 intent: null
 summary: TB7c_graph_and_zoom (?) — 1 file(s)
 system: idearium
 tags: []
-exported_at: 1792787677668
+exported_at: 1797467970758
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792787677668
-lastSeenAt: 1792787677668
+firstSeenAt: 1797467970758
+lastSeenAt: 1797467970758
 fingerprint: null
 payload:
   id: TB7c_graph_and_zoom
-  map: docs/2026-10-16-code-tab-rebuild-phasemap.spec
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
   repo: null
   layer: null
   status: OPEN
@@ -26,4 +26,4 @@ payload:
     - TB7a_edges_recorded
   blocks: []
   spec: null
-  graph: 78e30e5a8955bb39
+  graph: 28ae1d166ed9355f

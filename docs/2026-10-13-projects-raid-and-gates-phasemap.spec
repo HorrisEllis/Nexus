@@ -353,7 +353,7 @@ spec:
     RD9_every_input_through_raid:
       expanded_2026_11_17_lifecycle: >-
         James, 2026-11-17, giving the request lifecycle whole ("input into nexus goes to raid … raid decides what to do with each request … WE need a huge document for all of this, a map keep it all logged and referencable.").
-        RD9 owns L0 (BUILT, slice a) and L3 (BUILT, slice b) of docs/2026-11-17-raid-request-lifecycle-phasemap.spec; the whole line from input to met contract is mapped there, stage by stage.
+        RD9 owns L0 (BUILT, slice a) and L3 (BUILT, slice b) of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec; the whole line from input to met contract is mapped there, stage by stage.
       layer: library
       systems: [cortex, idearium, cos]
       component: cortex.raid
@@ -533,7 +533,7 @@ spec:
 # ## ADDENDUM 2026-10-16 (0.60.112): the refactor tool's first input is a carve
 # James: "look at rfr2. versionium. event ledgers. causal graph. cos test env. its a product?" · "can you branch it into a idearium repo?"
 # The coder's reading (to confirm): those pieces are a product (an undo button and flight recorder for AI coding agents), and RF2
-# (applied one phase at a time, every step a version) is its demo. Built: docs/2026-10-16-repo-carve-phasemap.spec CV1, which copies
+# (applied one phase at a time, every step a version) is its demo. Built: raid/spec/2026-10-16-repo-carve-phasemap.spec CV1, which copies
 # a part of Nexus into its own Idearium repo with everything it requires. The flight_recorder preset needs 217 files across 15
 # systems (loom, warp, guardian and emerge come along through requires): that report is RF0's first real input (CV2).
 

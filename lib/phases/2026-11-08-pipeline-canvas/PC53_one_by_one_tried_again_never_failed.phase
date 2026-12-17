@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC53_one_by_one_tried_again_never_failed
+context: >-
+  pipeline phase PC53_one_by_one_tried_again_never_failed of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC53_one_by_one_tried_again_never_failed (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539737
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539737
+lastSeenAt: 1796825539737
+fingerprint: null
+payload:
+  id: PC53_one_by_one_tried_again_never_failed
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: '"OPEN (written 2026-12-06)"'
+  files:
+    - raid/automation/pipeline.js
+  depends_on:
+    - PC51_raid_gates_and_decides_only
+    - PC52_the_end_state_worked_backwards_from_the_maps
+  blocks: []
+  spec: null
+  graph: c09e6e2e46b37630

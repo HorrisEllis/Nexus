@@ -1,0 +1,18 @@
+// -- in it (written from this folder)
+use "./need.eg" as _need
+fn need(b, o, n) = _need.need(b, o, n)
+use "./read.eg" as _read
+fn read(path) = _read.read(path)
+use "./read_bytes_of.eg" as _read_bytes_of
+fn read_bytes_of(b) = _read_bytes_of.read_bytes_of(b)
+use "./setting.eg" as _setting
+fn setting(g, key) = _setting.setting(g, key)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+use "./str_at.eg" as _str_at
+fn str_at(b, c) = _str_at.str_at(b, c)
+use "./type_name.eg" as _type_name
+fn type_name(t) = _type_name.type_name(t)
+use "./value_at.eg" as _value_at
+fn value_at(b, c, t) = _value_at.value_at(b, c, t)
+// -- end

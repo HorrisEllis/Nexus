@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-flow-sources.test.js — BX2: the BrainOS FlowGraph backend.
- * Map: docs/2026-10-21-brainos-into-idearium-phasemap.spec (BX2) · Spec: docs/brainos-in-idearium.spec (MOD-BX-SOURCES).
+ * Map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec (BX2) · Spec: docs/brainos-in-idearium.spec (MOD-BX-SOURCES).
  *
  * James: "What about BrainOS?" flow-sources gathers the FlowGraph server-side, composing what exists (phases+DAG, runs,
  * the Clear Glass mesh). Each source is best-effort: a source that is down leaves its part empty and is NAMED (§1.2).

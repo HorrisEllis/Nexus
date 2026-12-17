@@ -1,0 +1,41 @@
+// What has been done, after one thing more: ready(steps, at) the steps whose needs are done and that are not begun · after(steps, id) it and all that came of
+// it · kept(at, steps) only what is still a step · set_in(m, id, v) · dropped(m, ids)
+fn _waits_on(steps, id) {
+  var l = []
+  for o in keys(steps) { for g in steps[o].gives { if steps[id].needs contains g and not (l contains o) { l[len(l)] = o } } }
+  return l
+}
+fn ready(steps, at) {
+  var l = []
+  for id in keys(steps) {
+    var free = get(at, id, "") == ""
+    for b in _waits_on(steps, id) { if get(at, b, "") != "done" { free = false } }
+    if free { l[len(l)] = id }
+  }
+  return l
+}
+fn after(steps, id) {
+  if not has(steps, id) { return [] }
+  var l = [id]
+  var i = 0
+  while i < len(l) {
+    for o in keys(steps) { if _waits_on(steps, o) contains l[i] and not (l contains o) { l[len(l)] = o } }
+    i = i + 1
+  }
+  return l
+}
+fn kept(at, steps) {
+  var m = {}
+  for k in keys(at) { if has(steps, k) { m[k] = at[k] } }
+  return m
+}
+fn set_in(given, id, v) {
+  var m = clone(given)
+  m[id] = v
+  return m
+}
+fn dropped(given, ids) {
+  var m = {}
+  for k in keys(given) { if not (ids contains k) { m[k] = given[k] } }
+  return m
+}

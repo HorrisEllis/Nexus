@@ -135,7 +135,7 @@ async function main() {
   });
 
   console.log('\n[3] copilot composed mode — nothing added, follow-ups are tool results only');
-  const TR = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
+  const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
 
   await test('CP-201', 'first round sends the composed prompt as-is ({tools} filled); round two only the templated result', async () => {
     const sent = [];
@@ -183,7 +183,7 @@ async function main() {
   console.log('\n[5] the "copilot" position and the where-does-this-go question follow the same rule');
 
   await test('CP-401', 'copilot resolves its default to a backend (auto → ollama, named → guardian agent)', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     const m = src.match(/function resolveDefaultBackend\(provider\) \{[\s\S]*?\n\}/);
     assert.ok(m, 'resolveDefaultBackend not found');
     const f = new Function(`${m[0]}; return resolveDefaultBackend;`)();

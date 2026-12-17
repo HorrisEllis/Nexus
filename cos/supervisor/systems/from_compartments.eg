@@ -1,0 +1,34 @@
+// from_compartments(root)  every system the service starts: the systems he named (raid/core/systems.eg: his 2026-12-16 "not 15 systems. same
+// with guadian"), each its compartment.eg's runtime.process (read in Emerge by cos/declaration), except the windowed ones, the ones started on
+// demand and one whose command is not a program here (a command that cannot start fails the whole supervisor) → { systems, skipped }
+// CA12 (c), docs/2026-11-02-cos-the-application-phasemap.spec.
+use "../../declaration/declaration.eg" as decl
+use "../../../emerge/kinds/core/box.eg" as box
+use "./settings.eg" as _settings
+let S = _settings.settings()
+fn from_compartments(root) {
+  var out = []
+  var skipped = []
+  let p = box.parse(read_file(root + "/raid/core/systems.eg"), [])
+  if not p.ok { raise("raid/core/systems.eg does not read: " + p.why) }
+  for b in p.boxes {
+    if b.kind == "system" {
+      let n = b.name
+      let dir = root + "/" + b.fields.dir
+      var v = null
+      if decl.declares(dir) {
+        try { v = decl.read(dir) } else e { skipped = push(skipped, n + ": " + str(e)) }
+      } else { skipped = push(skipped, n + ": no compartment.eg") }
+      if v != null and has(v, "runtime") and has(v.runtime, "process") {
+        let pr = v.runtime.process
+        let cmd = get(pr, "cmd", "")
+        let exe = get(S.commands, cmd, cmd)
+        if S.windowed contains cmd { skipped = push(skipped, n + ": windowed (" + cmd + "), the session hook's") }
+        else if get(pr, "onDemand", false) { skipped = push(skipped, n + ": on demand") }
+        else if not path_exists(exe) or is_dir(exe) { skipped = push(skipped, n + ": its command " + cmd + " is not a program here") }
+        else { out = push(out, { name: n, cmd: exe, args: get(pr, "args", []) }) }
+      } else if v != null { skipped = push(skipped, n + ": its compartment names no run") }
+    }
+  }
+  return { systems: out, skipped: skipped }
+}

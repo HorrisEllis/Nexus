@@ -1,0 +1,14 @@
+// -- in it (written from this folder)
+use "./shape.eg" as _shape
+fn role_of(r, system, have, core) = _shape.role_of(r, system, have, core)
+fn spec_roles(text, system) = _shape.spec_roles(text, system)
+fn roles_of(target, system) = _shape.roles_of(target, system)
+fn present(root, system, roles) = _shape.present(root, system, roles)
+fn shape_of(root, system, target) = _shape.shape_of(root, system, target)
+fn systems_of(root) = _shape.systems_of(root)
+use "./unused.eg" as _unused
+fn is_word(c) = _unused.is_word(c)
+fn declared(line) = _unused.declared(line)
+fn uses(text, name) = _unused.uses(text, name)
+fn unused(files) = _unused.unused(files)
+// -- end

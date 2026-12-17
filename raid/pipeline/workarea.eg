@@ -1,6 +1,6 @@
 // cos/pipeline/workarea.eg — all the context first, then each gate holds what it needs, by id (PC31 slice a).
 // Map: docs/2026-11-08-pipeline-canvas-phasemap.spec PC31 expanded_2026_12_03_context_first_each_gate_a_checklist;
-// docs/2026-11-17-raid-request-lifecycle-phasemap.spec L1/L2 expanded_2026_12_03.
+// raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec L1/L2 expanded_2026_12_03.
 // James Brooks, 2026-12-03, shown the RQ2 build (its Build gate failed; the context the first step found never reached it): "not at all what it
 // should be doing. all the context first. then each gate holds it. each node and gate have a corosponding id for the context to distribute to the
 // relevant gate. ... like each gate is a check list. like have it break each node and gate down as much as possible. each gate has what it needs.

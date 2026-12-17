@@ -1,0 +1,2 @@
+// said(v) — a value as a field file's text; unsaid in read.eg takes it back
+fn said(v) = "\"" + replace(replace(replace(replace(replace(str(v), "\\", "\\\\"), "\"", "\\\""), "\r", ""), "\n", "\\n"), "\t", "\\t") + "\""

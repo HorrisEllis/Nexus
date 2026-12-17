@@ -1,0 +1,18 @@
+// -- in it (written from this folder)
+use "./aligned.eg" as _aligned
+fn aligned(n, a) = _aligned.aligned(n, a)
+use "./check.eg" as _check
+fn check(g) = _check.check(g)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+use "./sort_by_offset.eg" as _sort_by_offset
+fn sort_by_offset(ts) = _sort_by_offset.sort_by_offset(ts)
+use "./tensor_bytes.eg" as _tensor_bytes
+fn tensor_bytes(dims, t) = _tensor_bytes.tensor_bytes(dims, t)
+use "./type_counts.eg" as _type_counts
+fn type_counts(g) = _type_counts.type_counts(g)
+use "./weight_type.eg" as _weight_type
+fn weight_type(t) = _weight_type.weight_type(t)
+use "./weights_bytes.eg" as _weights_bytes
+fn weights_bytes(g) = _weights_bytes.weights_bytes(g)
+// -- end

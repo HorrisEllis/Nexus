@@ -66,7 +66,7 @@ async function main() {
   });
 
   await test('SO-05', 'SD2 — both copilot prompt handlers turn an empty answer into ok:false with lifeline\'s reason', async () => {
-    const src = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     assert.ok(/function _noAnswer\(/.test(src));
     assert.strictEqual((src.match(/if \(!String\(text \|\| ''\)\.trim\(\)\) \{ json\(res, 200, _noAnswer\(/g) || []).length, 2, 'both /api/prompt handlers');
     assert.strictEqual((src.match(/lifeError = (life|lifeResult) && !(life|lifeResult)\.ok \? /g) || []).length, 2, 'both keep lifeline\'s error');

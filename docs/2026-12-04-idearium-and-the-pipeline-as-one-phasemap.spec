@@ -471,3 +471,14 @@ spec:
 #                                        downloads). Its name: EMG33 today; his name for it is open (his: "emc33 needs to be named something
 #                                        different").
 # Order: RT1 → RT2 → RT3 → RT4. Proof for each before it is called built: a run listed on his screen with every project, its pass and fail.
+
+# ── ADDENDUM 2026-12-16 (mapped, not built) — RAID from one core: the workflow's three layers one module; inference a module (his) ──
+# James Brooks, 2026-12-16: "i need the pipeline, automation engine and the canvas to be 3 layers of the same system." · "raid would have the 3
+#   layer automation workflow pipeline with canvas as a module.me move inference. each module connects to its core file using its adaptive and
+#   nested database. identicle to the system core, but will connect to the main system when connected."
+# The spec, compiled: docs/2026-12-16-raid-one-core.spec.eg (13 parts in order, each with its proof and what exists today). It expands, and does
+#   not replace, RAID6 (the engine out of COS) and RAID10 (one set of screens); the general parts are Emerge's (emerge.spec ADDENDUM 2026-12-16).
+# Changed by it: RAID10 waited on RAID8 and RAID9 (Idearium's specs and repositories). The canvas layer waits only on the engine layer, so the
+#   three layers can be joined while Idearium is left as it is until he gives his keep and remove list (2026-12-16 hold, still kept).
+# Read as, his to correct: "me move inference" = we move inference into RAID as a module. The module of the three layers is called "workflow" in
+#   the spec as a stand-in; the name is his (§16.8).

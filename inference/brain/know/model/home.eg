@@ -1,0 +1,5 @@
+// home() — the folder of the brain: where its program is, so what it knows is kept with it wherever it was asked from
+fn home() {
+  let parts = split(replace(program_path(), "\\", "/"), "/")
+  return join(slice(parts, 0, len(parts) - 1), "/")
+}

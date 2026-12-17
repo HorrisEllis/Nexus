@@ -267,7 +267,7 @@ field entry : function id "raid/automation/run-ledger.eg#entry" uuid "2f37197a-5
 }
 field input : function id "raid/copilot/working/cli.eg#input" uuid "2f37197a-ed34-11a6-e849-7574af9c7fac" {
   does = ""
-  file = "raid/copilot/working/cli.eg"
+  file = "inference/copilot/working/cli.eg"
   line = 25
   hash = "ee619c21596392aeeae0c870cc41dcc4ff8a0af6bec1fe02d545e2265e4f0670"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-46e4-0387-1c9e"]
@@ -275,7 +275,7 @@ field input : function id "raid/copilot/working/cli.eg#input" uuid "2f37197a-ed3
 }
 field question : function id "raid/copilot/working/plan.eg#question" uuid "2f37197a-9121-ba7b-ea67-07fe281ea31d" {
   does = ""
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 23
   hash = "798e7b98dae4d349fb7105f6b2183fac0df724adcabd9822e7e906347395269c"
   connects = ["2f37197a-4bc3-bbba-cd6a", "2f37197a-b898-d199-3b89", "3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-dd2b-03ef-7db4"]
@@ -283,7 +283,7 @@ field question : function id "raid/copilot/working/plan.eg#question" uuid "2f371
 }
 field from_answer : function id "raid/copilot/working/plan.eg#from_answer" uuid "2f37197a-d2c0-2977-574a-8e0c276f7502" {
   does = ""
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 30
   hash = "3a0c19a8151fd6db3e7989c10ac6eca780355b95916dd804101c7100cbf3ef50"
   connects = ["2f37197a-124a-55db-1053", "2f37197a-9f8e-cd14-771b", "3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-dc5b-8644-2011"]
@@ -291,7 +291,7 @@ field from_answer : function id "raid/copilot/working/plan.eg#from_answer" uuid 
 }
 field plan : function id "raid/copilot/working/plan.eg#plan" uuid "2f37197a-51a0-05be-9604-248188e94115" {
   does = ""
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 45
   hash = "3384820b6aa994f704435e84ce0f276e676fa723846c805df1195c6befa4b0e4"
   connects = ["2f37197a-9121-ba7b-ea67", "2f37197a-b6d4-3aa3-cbff", "2f37197a-d2c0-2977-574a", "2f37197a-f2d6-d87d-9788", "2f37197a-fb14-1c98-6342", "3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-46e4-0387-1c9e", "3ee109f2-dd2b-03ef-7db4"]
@@ -299,7 +299,7 @@ field plan : function id "raid/copilot/working/plan.eg#plan" uuid "2f37197a-51a0
 }
 field current : function id "raid/copilot/working/plan.eg#current" uuid "2f37197a-9968-1ef8-c9c7-30f3ccecfb2f" {
   does = ""
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 63
   hash = "c9370ff2811e6db0a28c8f96959924793b89e885c58c52c8625d8574dd70aab9"
   connects = ["3ee109f2-dd2b-03ef-7db4"]
@@ -307,7 +307,7 @@ field current : function id "raid/copilot/working/plan.eg#current" uuid "2f37197
 }
 field step_text : function id "raid/copilot/working/plan.eg#step_text" uuid "2f37197a-8ae2-47ae-c6e9-4c801ecde1f8" {
   does = ""
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 68
   hash = "934214d1d48c9f651b3f6b8d8c07cbee6c8567862239ac95a70c758e97656b17"
   connects = ["2f37197a-9968-1ef8-c9c7", "2f37197a-de16-04a7-97c0", "3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-dd2b-03ef-7db4"]
@@ -315,7 +315,7 @@ field step_text : function id "raid/copilot/working/plan.eg#step_text" uuid "2f3
 }
 field close_step : function id "raid/copilot/working/plan.eg#close_step" uuid "2f37197a-cdea-f30e-68f2-886012899d1b" {
   does = ""
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 84
   hash = "a6275ce4d685863936b9680ca19ecdefa068c2466dabcc4171e7f6166de6440d"
   connects = ["2f37197a-f6dd-2f36-f458"]
@@ -323,7 +323,7 @@ field close_step : function id "raid/copilot/working/plan.eg#close_step" uuid "2
 }
 field answer_of : function id "raid/copilot/working/plan.eg#answer_of" uuid "2f37197a-abd3-20b8-817e-a6eb5953c213" {
   does = "what a tool gave back, as evidence: its own answer, without the fault history agent-tools adds to every result (advisory, the tool's past errors; 2026-12-08's live run: the 3b read its \"status\":\"error\" rows as this step's evidence and failed a proven step)"
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 88
   hash = "c06fa6571cf3320b758b4b09a26b27dbf538f8f5ab1dab9c320e88833a8a186e"
   connects = ["3ee109f2-dd83-7b99-3426", "3ee109f2-fd7a-bdc9-4057"]
@@ -331,7 +331,7 @@ field answer_of : function id "raid/copilot/working/plan.eg#answer_of" uuid "2f3
 }
 field returned : function id "raid/copilot/working/plan.eg#returned" uuid "2f37197a-f6f4-cc37-c1aa-6e2d3c34b319" {
   does = "what a tool returned, by its meaning: the result alone, without the call's envelope (\"ok\":true says the call ran, not that the claim holds; 2026-12-08, the 3b quoted it as a claim's proof: 4 of 6 known cases judged right with it, 5 of 6 without). James, 2026-12-08: \"Don't force exact words. Use the meaning instead so it adapts to the model.\" (L1 expanded_2026_12_08_the_attack_by_meaning)"
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 97
   hash = "9f2692fcf17124f334f0eee7ca8463dd22399f35e836703d80f341c69f64a0e3"
   connects = ["2f37197a-abd3-20b8-817e", "3ee109f2-0342-0cb4-bc13", "3ee109f2-dd83-7b99-3426", "3ee109f2-fd7a-bdc9-4057"]
@@ -339,7 +339,7 @@ field returned : function id "raid/copilot/working/plan.eg#returned" uuid "2f371
 }
 field step_claim : function id "raid/copilot/working/plan.eg#step_claim" uuid "2f37197a-0a39-93a6-f4bd-30f3ccecfb2f" {
   does = "the claim a step makes when it closes: what it did, and the check it was to meet"
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 105
   hash = "f00e8c9eaa966779c32a9e3e32afabc789d13e7f9a653c39ec22b04d43f6e8ba"
   connects = ["3ee109f2-dd2b-03ef-7db4"]
@@ -347,7 +347,7 @@ field step_claim : function id "raid/copilot/working/plan.eg#step_claim" uuid "2
 }
 field close_attacked : function id "raid/copilot/working/plan.eg#close_attacked" uuid "2f37197a-f6dd-2f36-f458-b9aee1750c25" {
   does = "the open step closed by its tool calls, and, when it has evidence and a model is given (ask), attacked first with his framework's attack questions (James, 2026-12-07: \"thats what the evidence question and hostile attacks are for also the confidence score\"; L1 expanded_2026_12_08_the_attack_on_each_step). A FAILS leaves the step unverified at 0.1 with its reason, never taken as done."
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 113
   hash = "09f5fe30ad2a160854bd3b72756bb744638115c5fb86fdb33c9ddc3277f508db"
   connects = ["2f37197a-78b6-3083-476a"]
@@ -355,7 +355,7 @@ field close_attacked : function id "raid/copilot/working/plan.eg#close_attacked"
 }
 field close_judged : function id "raid/copilot/working/plan.eg#close_judged" uuid "2f37197a-78b6-3083-476a-0f4910ed0621" {
   does = "close_attacked with the judge's calibration (raid/pipeline/calibrate.eg): each attack question asked in the wording that model judges best by, and the step's confidence at most the judge's measured accuracy (his 2026-11-29 rule: a result is at most its weakest load-bearing support). cal null: his words as written, and the step says its judge is not calibrated."
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 118
   hash = "592913c93e57ed0115601d72ff07d207732144dbaaac2337656a9e7a09f660bc"
   connects = ["2f37197a-0a39-93a6-f4bd", "2f37197a-12fe-6d80-1495", "2f37197a-4bc3-bbba-cd6a", "2f37197a-8863-7885-6dd1", "2f37197a-9968-1ef8-c9c7", "2f37197a-a870-6b51-dfd0", "2f37197a-b6d4-3aa3-cbff", "2f37197a-c779-a3e9-7ebc", "2f37197a-de16-04a7-97c0", "2f37197a-f2d6-d87d-9788", "2f37197a-f6f4-cc37-c1aa", "2f37197a-fb14-1c98-6342", "3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-46e4-0387-1c9e", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-fe94-4dc4-d616"]
@@ -363,7 +363,7 @@ field close_judged : function id "raid/copilot/working/plan.eg#close_judged" uui
 }
 field summary : function id "raid/copilot/working/plan.eg#summary" uuid "2f37197a-87f4-327a-0456-ed084287a759" {
   does = ""
-  file = "raid/copilot/working/plan.eg"
+  file = "inference/copilot/working/plan.eg"
   line = 161
   hash = "a81144aed11dd3f23d62656393ddd23aa1963ddc90bbd322b7248da0fd5e9f0a"
   connects = ["2f37197a-de16-04a7-97c0", "3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-fe94-4dc4-d616"]
@@ -371,7 +371,7 @@ field summary : function id "raid/copilot/working/plan.eg#summary" uuid "2f37197
 }
 field _tool_line : function id "raid/copilot/working/prompt.eg#_tool_line" uuid "2f37197a-6e37-e142-76d3-abc01c7cb885" {
   does = ""
-  file = "raid/copilot/working/prompt.eg"
+  file = "inference/copilot/working/prompt.eg"
   line = 6
   hash = "05415bc2d8859465499af653203c54d6179c6195bbf4b7bdb819036876623078"
   connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-dd2b-03ef-7db4"]
@@ -379,7 +379,7 @@ field _tool_line : function id "raid/copilot/working/prompt.eg#_tool_line" uuid 
 }
 field section : function id "raid/copilot/working/prompt.eg#section" uuid "2f37197a-444b-b77e-9f55-c7e8bddac194" {
   does = ""
-  file = "raid/copilot/working/prompt.eg"
+  file = "inference/copilot/working/prompt.eg"
   line = 8
   hash = "5a7924b74ce8b8e32fe5d09a10e775232415ab0a33cbd43aeb9bdf314da5a257"
   connects = ["2f37197a-6e37-e142-76d3", "3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-fe94-4dc4-d616"]
@@ -387,7 +387,7 @@ field section : function id "raid/copilot/working/prompt.eg#section" uuid "2f371
 }
 field safe : function id "raid/copilot/working/request.eg#safe" uuid "2f37197a-fb14-1c98-6342-e8b28648d916" {
   does = "an id safe as a folder name: letters, digits, - and _"
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 20
   hash = "99b2dc781706c3176d01757b8faf08d791894cfa3ee59f23219de18c4c971323"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-5b21-a47a-b0ec", "3ee109f2-db63-825d-f419"]
@@ -395,7 +395,7 @@ field safe : function id "raid/copilot/working/request.eg#safe" uuid "2f37197a-f
 }
 field clip : function id "raid/copilot/working/request.eg#clip" uuid "2f37197a-de16-04a7-97c0-a6e3091a726e" {
   does = "one line, at most n characters: what a tool gave back can be a page"
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 30
   hash = "ad50731081929bfd6e6a3655aa01e5ad501a8feea2c9b84b4b89e414e64918ff"
   connects = ["3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-b0ed-53a9-a3fa", "3ee109f2-dd83-7b99-3426"]
@@ -403,7 +403,7 @@ field clip : function id "raid/copilot/working/request.eg#clip" uuid "2f37197a-d
 }
 field folder : function id "raid/copilot/working/request.eg#folder" uuid "2f37197a-1087-84a0-cb09-55ac6beeae28" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 37
   hash = "727cec7274f5f1e7d8fd81ff3a0295f7ff8d4a833610d71253b1e61a186bbed0"
   connects = ["2f37197a-fb14-1c98-6342"]
@@ -411,7 +411,7 @@ field folder : function id "raid/copilot/working/request.eg#folder" uuid "2f3719
 }
 field load : function id "raid/copilot/working/request.eg#load" uuid "2f37197a-f2d6-d87d-9788-8b5edef0c6d5" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 39
   hash = "42352632169abebdf9973be8f8c51f17d6c1067a0c701d52cabb5088c3d06330"
   connects = ["2f37197a-1087-84a0-cb09", "3ee109f2-282d-eed8-764b", "3ee109f2-315e-b42d-4e8b", "3ee109f2-46e4-0387-1c9e", "3ee109f2-a03e-951a-77c4", "3ee109f2-a576-745e-e963", "3ee109f2-b738-35ce-ba73", "3ee109f2-dd2b-03ef-7db4"]
@@ -419,7 +419,7 @@ field load : function id "raid/copilot/working/request.eg#load" uuid "2f37197a-f
 }
 field _save : function id "raid/copilot/working/request.eg#_save" uuid "2f37197a-76db-c293-d485-9bb38d384ee6" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 49
   hash = "01b968fa5fb33ad914d785e1e1452578f9cf28fdc7437c6c5f25024e2adbd67a"
   connects = ["2f37197a-1087-84a0-cb09", "2f37197a-fb14-1c98-6342", "3ee109f2-2719-48be-440c", "3ee109f2-45e7-90bf-6131", "3ee109f2-c213-d270-1d80", "3ee109f2-d7ff-e64c-7572"]
@@ -427,7 +427,7 @@ field _save : function id "raid/copilot/working/request.eg#_save" uuid "2f37197a
 }
 field save : function id "raid/copilot/working/request.eg#save" uuid "2f37197a-b6d4-3aa3-cbff-e157d4d60bb0" {
   does = "the request written back whole (the plan, raid/copilot/working/plan.eg, keeps its steps on it)"
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 57
   hash = "859df6e602c1584692f22553bab15ab99a4888e405811856a80ab19f49216feb"
   connects = ["2f37197a-76db-c293-d485"]
@@ -435,7 +435,7 @@ field save : function id "raid/copilot/working/request.eg#save" uuid "2f37197a-b
 }
 field open : function id "raid/copilot/working/request.eg#open" uuid "2f37197a-13cb-1288-264b-d324dd75bcf5" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 59
   hash = "8c73f1ef0901d31c920a7c1bb09105ebb8f0d891b830c92553bc9d86970f3244"
   connects = ["2f37197a-76db-c293-d485", "2f37197a-f2d6-d87d-9788", "2f37197a-fb14-1c98-6342", "3ee109f2-282d-eed8-764b", "3ee109f2-6613-6ee7-4405"]
@@ -443,7 +443,7 @@ field open : function id "raid/copilot/working/request.eg#open" uuid "2f37197a-1
 }
 field step : function id "raid/copilot/working/request.eg#step" uuid "2f37197a-f995-13a0-4a3a-c19355bfd556" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 71
   hash = "ce4b8e918e8c5b1e4ba21a7e1550aafb99efdd4fa2f999f123ab5e26c39cc1aa"
   connects = ["2f37197a-76db-c293-d485", "2f37197a-de16-04a7-97c0", "2f37197a-f2d6-d87d-9788", "2f37197a-fb14-1c98-6342", "3ee109f2-0342-0cb4-bc13", "3ee109f2-282d-eed8-764b", "3ee109f2-46e4-0387-1c9e", "3ee109f2-6613-6ee7-4405", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
@@ -451,7 +451,7 @@ field step : function id "raid/copilot/working/request.eg#step" uuid "2f37197a-f
 }
 field close : function id "raid/copilot/working/request.eg#close" uuid "2f37197a-705a-cc04-72f3-46bd51675de6" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 79
   hash = "ef47e040aa716f774708f1c3706a5d1f32254504953d7e2adc55d736638b065a"
   connects = ["2f37197a-76db-c293-d485", "2f37197a-de16-04a7-97c0", "2f37197a-f2d6-d87d-9788", "2f37197a-fb14-1c98-6342", "3ee109f2-282d-eed8-764b", "3ee109f2-46e4-0387-1c9e", "3ee109f2-6613-6ee7-4405"]
@@ -459,7 +459,7 @@ field close : function id "raid/copilot/working/request.eg#close" uuid "2f37197a
 }
 field last : function id "raid/copilot/working/request.eg#last" uuid "2f37197a-437c-6888-fdca-0e6a5f4b8d06" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 88
   hash = "a0e31eec23db1eb4ada4663e38a85f2bb5553b757fea56985fcfa009ecbb2819"
   connects = ["2f37197a-f2d6-d87d-9788", "2f37197a-fb14-1c98-6342", "3ee109f2-8a67-955c-3fa1", "3ee109f2-9203-e0a5-3aca", "3ee109f2-a576-745e-e963", "3ee109f2-dd2b-03ef-7db4"]
@@ -467,7 +467,7 @@ field last : function id "raid/copilot/working/request.eg#last" uuid "2f37197a-4
 }
 field memory : function id "raid/copilot/working/request.eg#memory" uuid "2f37197a-00cb-1f96-e5a6-fcb569b6c516" {
   does = ""
-  file = "raid/copilot/working/request.eg"
+  file = "inference/copilot/working/request.eg"
   line = 103
   hash = "907bf12f76df3a969cfcbbfee09e78c1e4cc0234fa99922d0788e1ea95cb0eb4"
   connects = ["2f37197a-de16-04a7-97c0", "3ee109f2-0342-0cb4-bc13", "3ee109f2-1392-e00d-3cc1", "3ee109f2-282d-eed8-764b", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-dd83-7b99-3426"]
@@ -475,7 +475,7 @@ field memory : function id "raid/copilot/working/request.eg#memory" uuid "2f3719
 }
 field _load : function id "raid/copilot/working/tool.eg#_load" uuid "2f37197a-0f5d-d71b-6acb-e8df342d5e82" {
   does = ""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 16
   hash = "9253f268fb676abb59e8d41cb206194ce66e104f3363ba7ea61ecf3a677af06a"
   connects = ["3ee109f2-282d-eed8-764b", "3ee109f2-315e-b42d-4e8b", "3ee109f2-46e4-0387-1c9e", "3ee109f2-a03e-951a-77c4", "3ee109f2-b738-35ce-ba73"]
@@ -483,7 +483,7 @@ field _load : function id "raid/copilot/working/tool.eg#_load" uuid "2f37197a-0f
 }
 field _save : function id "raid/copilot/working/tool.eg#_save" uuid "2f37197a-7265-8bff-0e1c-ce3767a28831" {
   does = ""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 22
   hash = "0b8377af9fc573225c37af046c749cdff288dd4f7f483b00b83385b305698edc"
   connects = ["3ee109f2-2719-48be-440c", "3ee109f2-45e7-90bf-6131", "3ee109f2-c213-d270-1d80"]
@@ -491,7 +491,7 @@ field _save : function id "raid/copilot/working/tool.eg#_save" uuid "2f37197a-72
 }
 field folder : function id "raid/copilot/working/tool.eg#folder" uuid "2f37197a-269a-c745-4444-e3b0c44298fc" {
   does = ""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 27
   hash = "1c359846bb39b625cf5218b3bf6c1d453cc50a34f16ab936c8b36fcd4d10befa"
   connects = []
@@ -499,7 +499,7 @@ field folder : function id "raid/copilot/working/tool.eg#folder" uuid "2f37197a-
 }
 field all : function id "raid/copilot/working/tool.eg#all" uuid "2f37197a-4b44-ff82-87b9-07d2e2a212b1" {
   does = ""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 29
   hash = "e2f5fcc711d06d139110f6848c66106eb3420268951ea8bd49f8ebe5f1259893"
   connects = ["2f37197a-0f5d-d71b-6acb", "3ee109f2-8a67-955c-3fa1", "3ee109f2-a576-745e-e963", "3ee109f2-dc5b-8644-2011"]
@@ -507,7 +507,7 @@ field all : function id "raid/copilot/working/tool.eg#all" uuid "2f37197a-4b44-f
 }
 field _plain : function id "raid/copilot/working/tool.eg#_plain" uuid "2f37197a-5d7f-e993-88e8-3b45976d0bbd" {
   does = "his words, lower case, punctuation turned to spaces (a domain's dots kept), padded so a word's start is \" word\""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 41
   hash = "c93555e76d0210a65e6d729c676e5e66024573be4b5ed9e4f72d176880dac449"
   connects = ["3ee109f2-10ed-c9d7-5246", "3ee109f2-b0ed-53a9-a3fa"]
@@ -515,7 +515,7 @@ field _plain : function id "raid/copilot/working/tool.eg#_plain" uuid "2f37197a-
 }
 field score : function id "raid/copilot/working/tool.eg#score" uuid "2f37197a-51b3-bc85-1b22-47a898a065aa" {
   does = "a word counts at the start of one of his words (\"job\" in \"jobs\", not \"tab\" in \"establish\"); one that starts with a dot (\".com\") anywhere"
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 48
   hash = "d3af17cea841641fc2a6d163bbdf2e4883bb3992ac028a0edc71dd2f08d6a3d5"
   connects = ["2f37197a-5d7f-e993-88e8", "3ee109f2-10ed-c9d7-5246", "3ee109f2-282d-eed8-764b", "3ee109f2-dd2b-03ef-7db4", "3ee109f2-dd83-7b99-3426", "3ee109f2-fd7a-bdc9-4057"]
@@ -523,7 +523,7 @@ field score : function id "raid/copilot/working/tool.eg#score" uuid "2f37197a-51
 }
 field pick : function id "raid/copilot/working/tool.eg#pick" uuid "2f37197a-b1eb-85b5-2fea-439195a259e3" {
   does = ""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 59
   hash = "ca086bdb4420e6855666e9b7367f3b39d817ff28daa9a79917cc2ff6942b28c9"
   connects = ["2f37197a-51b3-bc85-1b22", "3ee109f2-0342-0cb4-bc13", "3ee109f2-4f22-91bc-b6f8", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd2b-03ef-7db4"]
@@ -531,7 +531,7 @@ field pick : function id "raid/copilot/working/tool.eg#pick" uuid "2f37197a-b1eb
 }
 field uses : function id "raid/copilot/working/tool.eg#uses" uuid "2f37197a-3bf3-8f5d-a345-ff65360e9b3a" {
   does = ""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 81
   hash = "09f7edc18562a9ebd70b379bb3eda869f051259e35b8857bfe8015fd9537d915"
   connects = ["2f37197a-0f5d-d71b-6acb", "2f37197a-269a-c745-4444", "3ee109f2-a576-745e-e963", "3ee109f2-dd2b-03ef-7db4"]
@@ -539,7 +539,7 @@ field uses : function id "raid/copilot/working/tool.eg#uses" uuid "2f37197a-3bf3
 }
 field used : function id "raid/copilot/working/tool.eg#used" uuid "2f37197a-b7ee-dc36-d47e-55ae5735f648" {
   does = ""
-  file = "raid/copilot/working/tool.eg"
+  file = "inference/copilot/working/tool.eg"
   line = 87
   hash = "da0450d87f68c85ad3e57689b7f198f48ed7093aced4a925e3fca6f83b4e2c7b"
   connects = ["2f37197a-269a-c745-4444", "2f37197a-3bf3-8f5d-a345", "2f37197a-7265-8bff-0e1c", "3ee109f2-0342-0cb4-bc13", "3ee109f2-a576-745e-e963", "3ee109f2-dc5b-8644-2011", "3ee109f2-dd83-7b99-3426"]

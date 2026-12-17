@@ -3,8 +3,8 @@
 # model) it wears. Every router reads the chain instead of its own table.
 # MAPPED 2026-10-16, before building (docs/CLAUDE.md rule 1). Registered in docs/SPEC-REGISTRY.spec.
 # Touches: docs/2026-10-15-warp-builds-and-spec-framework-phasemap.spec IS1 (intent settings per repo),
-# docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec RT1 (eligibility then preference) and PF1 (profiles <-> hats <-> tabs),
-# docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec IM0 (his intent map, done 0.60.14).
+# raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec RT1 (eligibility then preference) and PF1 (profiles <-> hats <-> tabs),
+# raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec IM0 (his intent map, done 0.60.14).
 
 origin:
   date: 2026-10-16

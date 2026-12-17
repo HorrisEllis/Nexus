@@ -4,7 +4,7 @@
 # MAPPED 2026-10-17, nothing built (docs/CLAUDE.md rule 1). Registered in docs/SPEC-REGISTRY.spec.
 # Extends: docs/2026-10-15-gate-held-work-phasemap.spec (GW0 a brick is a chunk, GW2 the run follows the brick, GW24 the
 # budgeted slice, GW26 everything declares what it needs); docs/2026-10-16-durable-work-timeline-phasemap.spec (TL2 resume);
-# docs/2026-10-16-code-tab-rebuild-phasemap.spec addendum_c (procedures, 0.60.118).
+# raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec addendum_c (procedures, 0.60.118).
 
 origin:
   date: 2026-10-17
@@ -628,7 +628,7 @@ related:
 # that does not load, requires what does not exist, or exports a non-function under a function's name passes it. Tests-first
 # is mapped as docs/2026-10-16-proposal-evidence-phasemap.spec PE6, not built. lib/proposal-evidence.js already runs a test in a
 # shadow copy of a tree with any files overlaid (shadow(root, overlays)), so a brick can be tested before anything is written.
-# Lessons are per phase only (docs/2026-10-16-reject-learn-retry-phasemap.spec open item).
+# Lessons are per phase only (raid/spec/2026-10-16-reject-learn-retry-phasemap.spec open item).
 #   TF1_the_expectation_first (BUILT 0.60.119; held on the branch while he questioned the direction, released with RA1): from the held plan, before any code, Nexus writes each JS file's expectation test
 #     without a model: the module loads, every planned export exists, a planned function is a function and takes no more
 #     arguments than its signature. The brick passes only when that test passes in a shadow of the repo with the phase's files

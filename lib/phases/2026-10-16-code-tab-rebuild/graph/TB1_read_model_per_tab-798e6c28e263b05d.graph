@@ -1,0 +1,168 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TB1_read_model_per_tab:798e6c28e263b05d
+type: graph
+id: phase:TB1_read_model_per_tab:798e6c28e263b05d
+context: dependency graph of phase TB1_read_model_per_tab
+intent: null
+summary: 15 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797467970727
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970727
+lastSeenAt: 1797467970727
+fingerprint: null
+payload:
+  for: TB1_read_model_per_tab
+  kind: phase
+  repo: null
+  hash: 798e6c28e263b05d
+  nodes:
+    - path: lib/run-state.js
+      role: changes
+      exists: true
+      system: lib
+    - path: clear-glass/src/downloads/artifact-chat-index.js
+      role: used-by
+      exists: true
+      system: clear-glass
+    - path: guardian/lib/response-sink.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: inference/copilot/server.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: inference/copilot/tool-runtime.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: lib/change-record.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/gate-context.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/gig-ledger-listener.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-agent.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/repo-procedures.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: products/flight-recorder/bin/flight-recorder.js
+      role: used-by
+      exists: true
+      system: null
+    - path: raid/pipeline/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/lib/flow-sources.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: lib/nexus/nexus-bus.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/node-export.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: lib/run-state.js
+      to: lib/node-export.js
+      kind: requires
+    - from: lib/run-state.js
+      to: lib/nexus/nexus-bus.js
+      kind: requires
+    - from: clear-glass/src/downloads/artifact-chat-index.js
+      to: lib/run-state.js
+      kind: requires
+    - from: guardian/lib/response-sink.js
+      to: lib/run-state.js
+      kind: requires
+    - from: inference/copilot/server.js
+      to: lib/run-state.js
+      kind: requires
+    - from: inference/copilot/tool-runtime.js
+      to: lib/run-state.js
+      kind: requires
+    - from: lib/change-record.js
+      to: lib/run-state.js
+      kind: requires
+    - from: lib/gate-context.js
+      to: lib/run-state.js
+      kind: requires
+    - from: lib/gig-ledger-listener.js
+      to: lib/run-state.js
+      kind: requires
+    - from: lib/repo-agent.js
+      to: lib/run-state.js
+      kind: requires
+    - from: lib/repo-procedures.js
+      to: lib/run-state.js
+      kind: requires
+    - from: products/flight-recorder/bin/flight-recorder.js
+      to: lib/run-state.js
+      kind: requires
+    - from: raid/pipeline/idearium/api/index.js
+      to: lib/run-state.js
+      kind: requires
+    - from: raid/pipeline/idearium/lib/flow-sources.js
+      to: lib/run-state.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+    dependents:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB8_proof_and_wiring
+    upstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+    downstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3_close_the_persistence_gaps
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3a_tool_calls_saved
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4_reuse_responses
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4a_recall_in_the_dispatcher
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4b_nexus_recall_tool
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4c_measure
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB6_files_changes_plans_cos_tabs
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7_runs_tab
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7a_edges_recorded
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7b_keep_every_step
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7d_node_controls
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB8_proof_and_wiring
+    blockedBy:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+    unlocks:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by TB0_decisions
+      - 'depends on (1): TB0_decisions'
+      - >-
+        needed by (3): TB2_persistence_audit, TB5_tab_shell, TB8_proof_and_wiring · all downstream
+        15 · finishing it unlocks TB2_persistence_audit, TB5_tab_shell
+    edges:
+      - from: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+        kind: declared

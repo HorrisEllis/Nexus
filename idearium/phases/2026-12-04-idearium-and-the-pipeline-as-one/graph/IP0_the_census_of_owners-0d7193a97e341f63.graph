@@ -1,0 +1,61 @@
+envelope: 1
+uuid: nexus-export-graph-phase:IP0_the_census_of_owners:0d7193a97e341f63
+type: graph
+id: phase:IP0_the_census_of_owners:0d7193a97e341f63
+context: dependency graph of phase IP0_the_census_of_owners
+intent: null
+summary: 1 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796823167154
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823167154
+lastSeenAt: 1796823167154
+fingerprint: null
+payload:
+  for: IP0_the_census_of_owners
+  kind: phase
+  repo: null
+  hash: 0d7193a97e341f63
+  nodes:
+    - path: idearium/api/index.js
+      role: changes
+      exists: false
+      system: idearium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP3_idearium_features_to_their_owners
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP4_the_orchestrator_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP5_loom_retired
+    upstream: []
+    downstream:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP1_the_end_state_plans_the_pipeline
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP2_the_pipeline_and_engine_into_idearium
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP3_idearium_features_to_their_owners
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP4_the_orchestrator_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP5_loom_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP6_versionium_reads_only_its_own
+    blockedBy: []
+    unlocks:
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP3_idearium_features_to_their_owners
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP4_the_orchestrator_retired
+      - docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP5_loom_retired
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (5): IP1_the_end_state_plans_the_pipeline,
+        IP2_the_pipeline_and_engine_into_idearium, IP3_idearium_features_to_their_owners,
+        IP4_the_orchestrator_retired, IP5_loom_retired · all downstream 6 · finishing it unlocks
+        IP3_idearium_features_to_their_owners, IP4_the_orchestrator_retired, IP5_loom_retired
+    edges: []

@@ -614,3 +614,189 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # with nothing from the core not shown; each system's <core>.ledger.eg (CRF-CIE-EG) is its Ledger and Events tabs; the window, fields laid out
 # by what each core holds (EGX's COS scene, N4), not fixed cards. Owner phases: CA11 (the supervisor in Emerge), CA11b (a preview per
 # compartment), N3, N4. Not built.
+
+# ── ADDENDUM 2026-12-16 — the service runs COS's core, not a box that starts node (his) ──────────────────────────────────────────────────
+# James Brooks, 2026-12-16, verbatim, in order (said while placing em, the engine: Nexus docs/2026-11-25-cos-pages-the-models-phasemap.spec PG14 D):
+#   "dont we have a emerge.exe running?" · "like the service is meant to be emerge.exer" · "a box? needs to run cos' core"
+# Found 2026-12-16: the Windows service COS (AUTO_START; STOPPED when read) runs emerge/data/services/COS.exe (the Emerge service manager, CA9 b)
+#   on the box file cos/app/service-host/cos.service.eg (CA9 c), whose run box starts node lib/nexus/autopilot.js. cos/cos.eg is the older core
+#   file ("field cos : compartment", made by raid/core/make_cores.eg), not Emerge's default core shape (core.begin; emerge/spec/core.spec.eg).
+# CA12 (mapped, not built) COS's core: COS made in Emerge's default shape (core.exe new: cos.eg with core.begin, its database, crf-cie-eg/; a core is
+#   a bundle of its components, each a bundle of its primitives, each a bundle of its functions, his 2026-12-16), and the service runs that core
+#   (from its .eg, compiled once into a hashed cache copy, rebuilt when a file changes) in place of the run box's node. COS's core supervises the
+#   systems' cores (inference.eg, em, RAID's ...) as CLAUDE.md's "cos is the superviser, each system hooks into the service as a subsystem" says;
+#   node is kept only "until emerge.exe is doned" (MG15, his 2026-11-18), each duty handed over one at a time as CA9 b's supervisor-in-Emerge says.
+#   OPEN, his: the order against the inference core build under way in another session; whether cos/cos.eg (RAID's make_cores) is replaced or kept
+#   beside the new core file. depends_on: [CA9_cos_own_service_host].
+# His, 2026-12-16, the chain: "cos.exe - service -> cos superviser - cos.eg -> raid.eg - hub -> every systems core.eg?"
+#   Read against what is decided: cos.exe = the service program (emerge/data/services/COS.exe, the one program; everything under it .eg, his
+#   "not .exe" for inference); the service is the supervisor ("Decided (his): the supervisor is the service manager (CA9 b)", above); cos.eg =
+#   COS's core (CA12); raid.eg = the hub ("raid is the reasoning, routing, decision making system ... the orchastrator, cos the superviser",
+#   2026-12-09); then each system's core.eg (inference.eg → em, its engine, → em's brain; RAID's pipeline; ...). The open point, his: does every
+#   system's core start under raid.eg (one line: COS runs RAID, RAID runs the rest), or does COS start every core (lifecycle) while RAID carries
+#   only the asks between them (two lines)?
+# His, 2026-12-16, answering the open point above: "then cos.eg -> compartment.eg for each system". Read: two lines. COS's core supervises each
+#   system through that system's compartment.eg (the compartment declares the system's core and how it runs; COS starts, hears, restarts, stops
+#   it); raid.eg is the hub for the asks between them. The chain: COS.exe (service, supervisor) → cos.eg → <system>/compartment.eg → <system>'s
+#   core.eg; asks between systems through raid.eg.
+#   Measured the same day, 9 compartment.eg in Nexus: only inference's names a core (core = "inference/drawbridge/drawbridge.eg", the other
+#   session's CF0 move); the other eight (architect, clear-glass, cortex, diagnostic, guardian, intelligence, loom, raid) name none, and their runtime
+#   entry is a node .js (server.js, service.js, index.js); inference's entry is still inference/_archive/door.eg with port 3749. No compartment.eg
+#   for cos, em, or the rest of Nexus's systems. So CA12's slices: (a) COS's core, in the default shape; (b) the compartment says its system's
+#   core.eg and how the service runs it (no port, no node), inference first, as its core is being built now; (c) the service runs cos.eg in place of
+#   the node run box; (d) each other system's compartment moved off node one at a time, as its core is built.
+# His, 2026-12-16 (asked "Should COS start every system's core itself"): "yes cos is incharge of that". Confirmed: COS starts, restarts and stops
+#   every system's core; RAID carries only the asks.
+# His, 2026-12-16, on the eight compartments whose entry is a node .js: "those node.js need to go anyways." CA12 (d) is the removal of each, not
+#   only a move: each system's node entry retired (archived, never deleted) as its core.eg is built and its compartment names it.
+# His, 2026-12-16 (to "make COS's core"): "each system has a core already". Corrected: CA12 (a) makes no new core. Found: raid/core/systems.eg
+#   names seven systems (raid, cos, cortex, clear-glass, diagnostic, emerge, versionium; his 2026-12-09: architect and loom retired; guardian,
+#   intelligence, idearium, the pipeline modules of raid), and raid/core/make_cores.eg (2026-12-09) made each its core file: cos/cos.eg,
+#   raid/raid.eg, cortex/cortex.eg, clear-glass/clear-glass.eg, diagnostic/diagnostic.eg, versionium/versionium.eg, emerge/emerge/emerge.eg; also
+#   pillar/pillar.eg, inference's (being rebuilt by the other session) and em/em.eg (2026-12-16). Their shape is 2026-12-09's: "field <name> :
+#   compartment" with its drawbridge (way-in hooks), units, uses and calls; not 2026-12-16's default shape (core.begin, its database, crf-cie-eg/,
+#   bundled by core.exe), which core.exe needs to find and bundle a core. Also found: four compartment.eg still stand for what he retired or made
+#   modules (architect, loom, guardian, intelligence), each with a node entry. OPEN, his: the existing cores brought into the default shape in
+#   place (every field kept, core.begin added, bundled), or the service reads them as they are.
+# His, 2026-12-16 (to "brought into the default shape in place, or read as they are"): "the new one is better though but you can copy most of its
+#   pieces". CA12 (a) as built: (1) the 2026-12-09 cos/cos.eg (the box "field cos : compartment" id core.cos: name, dir, data, config, ui, uses,
+#   units, calls and its way in with 50 hooks) is copied whole, its bytes unchanged, to cos/compartment.eg: it is COS's declaration, the
+#   compartment his chain names ("cos.eg -> compartment.eg"); COS had none (make_cores.eg: "A system with no compartment.eg (COS)"). A copy also
+#   kept at cos/_archive/superseded-2026-12-16/cos.eg. (2) cos/cos.eg made new in the default shape by core.exe new (kind kernel: the coder's
+#   reading of "kernel, engine, runtime or module" for the supervisor, his to rename), with crf-cie-eg/. Not bundled: core bundle on cos/ would
+#   write into its many folders (ui, manager, data ...), limitation (c) above; components join as each node duty is rebuilt in Emerge. (3) RAID's
+#   field (raid/core/field.eg _core_files) reads <folder>/compartment.eg when <folder>/<folder>.eg is not the old box and the compartment's first
+#   box is core.<folder>; raid/core/tests/cores.eg names cos/compartment.eg. Found first (RAID reads core files as boxes: COS's 50 hooks, its
+#   data, config and ui, reach RAID only from that box), so replacing cos.eg alone would have dropped COS from RAID's field.
+#   Baseline before (live compiler): raid/core/tests/field.eg 6 of 6; raid/core/tests/cores.eg 3 of 5, failing at cores.eg:36 and :53 before
+#   any change. Proof: the same counts after, COS still with 50 hooks, and make_cores leaving the new cos/cos.eg ("a file this did not make").
+#   CA12 (a) BUILT 2026-12-16: cos/compartment.eg (byte copy of the old cos/cos.eg, cmp equal), cos/_archive/superseded-2026-12-16/cos.eg, cos/cos.eg
+#   new (core.exe new, kind kernel, uuid a9f70279-06b3-4e3c-81f7-1515d592c9d2; the declaration keeps f13a5a0d-...), cos/crf-cie-eg/. RAID's field
+#   _core_files reads compartment.eg after the core file. Proof (live compiler): raid/core/tests/field.eg 6 of 6 and cores.eg 3 of 5 with the same two
+#   failures as before (:36 raid's 8 hooks, :53), the line 34 check (COS's 50 hooks) passing; R.discover over Nexus finds the same 7 systems,
+#   cos from ./cos/compartment.eg with 50 hooks. make_cores.eg leaving the new cos.eg is read from its code (line 262, "kept ... a file this did
+#   not make is there"), not run: a run remakes the other systems' core files. Still says the old path: the copied declaration's own header line
+#   ("cos/cos.eg the core file of cos"), in CRF-CIE-EG, left byte for byte; cos/cos.units.eg (made by make_cores). Not run: COS's JavaScript tests
+#   (no node as a tool). Next: CA12 (b) the compartment names its core and how the service runs it.
+# His, 2026-12-16: "okay we are replacing all node.js. not just those." CA12 (d) widened: every node .js in Nexus is replaced by Emerge, not only
+#   the eight compartments' entries (COS's manager and supervisor, autopilot, lib/, Copilot, Idearium's server, the UIs' servers ...), each as its
+#   system's core takes the duty; JS archived, never deleted. Measured: not yet counted (the count is the first step of the plan, before any move).
+# His, 2026-12-16 (asked whether all node or the slotted core comes first): "this before anything" · "no each system has a core and you have the
+#   pieces. slotted is for when your sone". Order: every node .js replaced first, each into its system's existing core with the pieces already there
+#   (as COS's were copied into its compartment); the core with slots for a spec's idea (the gaps.eg body gaps as files in core.exe new's output)
+#   comes after, when that is done. Slots MAPPED only.
+# CA12 (d) counted 2026-12-16 (.js .cjs .mjs; node_modules, _archive, archive, data, .git and .claude's agent worktrees left out): 3,522 files,
+#   699,249 lines. By folder: lib 759 / 140,902 · tests (root) 981 / 134,520 · raid 308 / 115,384 · cos 511 / 81,213 · clear-glass 342 / 70,333 ·
+#   emerge 183 / 38,337 · guardian 68 / 30,688 · intelligence 77 / 18,604 · inference 71 / 16,489 · loom 69 / 11,424 · reitired.orchestrator 27 /
+#   10,355 · _emerge 12 / 9,227 · cortex 33 / 8,598 · diagnostic 18 / 4,203 · versionium 25 / 3,214 · scripts 23 / 2,625 · architect 6 / 1,824 ·
+#   components 3 / 471 · docs 2 / 317 · erosmancer 1 / 269 · products 3 / 252. Of these, retired by him already (2026-12-09: "Architect and loom,
+#   needs to be retired"; the orchestrator's folder named retired): architect, loom, reitired.orchestrator, 23,603 lines: archived, not ported.
+# His, 2026-12-16, on the slots (after the order above): "this is a greate idea right? especially becuase he has a meaning making web. so hell want
+#   to fill in gaps, be curiosu, think in systems, think like me honestly. with my framework, and all thee gaps. hell be a machine". Read with
+#   inference/spec/adaptive-brain-mental-model.spec: the slotted core's gap files are what Em's brain already reaches for (Wonder.next: "the one thing
+#   most worth looking into: an open gap"; AB18, AB25), each fill a lesson with its find and fix (ENG7) and its compile output (LAB5). Still after
+#   node is replaced (his order). MAPPED only.
+# CA12 (d) first step, 2026-12-16 (his "sorry keep going" to "start by archiving the retired systems' JavaScript"). Measured first, what live
+#   code (.js .cjs .mjs .eg; data, node_modules, archives and .claude left out) loads each: reitired.orchestrator 0 files; architect 1
+#   (lib/hooks/architect.hooks.js, which names architect's paths in strings only, no require: hook-registry reads it as records); loom 68 (cortex,
+#   diagnostic, inference/copilot, lib/agent-tools and a dozen lib files, raid/pipeline, cos/census/graph.eg, 29 tests). So: architect/ (12 MB)
+#   and reitired.orchestrator/ (304 MB) moved whole, data with them, to _archive/retired-2026-12-16/; loom stays until the 68 stop loading it
+#   (each as its caller's duty moves into its system's core). Archived, never deleted; moved back by one move each.
+# CA12 (d) Loom MAPPED 2026-12-16 (his "keep going"): what live code reaches in loom/ (references counted, loom's own files left out):
+#   scanners/phasemap-map 53 (lib 8, raid/pipeline 5, scripts 2, tests 12) · data/registry.json 33 (cos 3, intelligence, lib 7, raid/pipeline 2) ·
+#   server 30 (HTTP :3752, from diagnostic, inference, intelligence, lib 7) · scanners/capability-map 18 (cortex, inference 3, lib 8) ·
+#   scanners/source-map 14 · templates/cos-compartment 12 · schema/registry 12 · schema/index 11 · bootstrap 10; the rest under 10 each.
+#   Where each goes, read from his words, not chosen: data/registry.json and schema/* → each system's own drawbridge (AXIOMS §5.16, his: "The
+#   drawbridge is the the component registry" · "Loom is NOT it"); server (the :3752 port) → none, retired (2026-12-09: "stop using a server and
+#   start calling through each systems core"); templates/cos-compartment and system-scaffold → genesis's compartment block and core.exe new
+#   (genesis.template.eg; COS supervises the compartment); scanners/phasemap-map → RAID's pipeline (the phasemaps are its specs: RAID4,
+#   "idearium a module of the pipeline"). OPEN, his (no words of his place them): scanners/capability-map, source-map, stub-finder,
+#   mock-data-finder, closed-door, event-taxonomy-map and loom/maps: each reads every system's files; RAID (the hub that already reads every core,
+#   raid/core/field.eg) or each system scanning its own (sovereign, §5.9).
+# His, 2026-12-16, on Loom's scanners: "it rarely ever runs anyways" · then, shown what archiving breaks: "Archive Loom". Done: loom/ (163 MB, data
+#   with it) moved whole to _archive/retired-2026-12-16/loom; the 12 tests that load Loom on start (Loom's own tests) moved beside it, under
+#   _archive/retired-2026-12-16/loom-tests/ with their paths kept. Breaks accepted by him, until their systems' cores replace them: on start,
+#   diagnostic/nexus-diagnostic.js, lib/sigma-gate.js, cortex/tools/materialize-cli.js, scripts/generate-atlases.js; when reached, the other
+#   callers' lazy loads (the counts above). The Loom map above stands as the record of where each duty goes when it is rebuilt in Emerge.
+# His, 2026-12-16: "Start with COS" (asked which system moves off node first). CA13, COS off node. Measured: cos/ holds 511 .js (81,213 lines);
+#   the largest folders services/anonymous 83, ui/canvas 46, archetype/eravos-canvas 31, remote-desktop/bridge-os-core 29, nodes 26, manager 24
+#   (4,948 lines: server.js 971, supervisor.js 740, autopilot-door.js 553 ...). Already in Emerge, tested, and the pieces to copy (his "you can
+#   copy most of its pieces"): cos/session-hook (decide.eg, the supervisor's restart policy: 1 s, 3 s, 8 s, at most 10 an hour, then gave-up;
+#   hook.eg, the loop that starts, watches and stops each process with Emerge's proc_start, proc_wait_ms, proc_signal and takes COS's asks as
+#   <name>.ask files); cos/declaration (read, write); cos/manager allocate.eg, announce.eg, code-moved.eg, moved.eg. Emerge's runtime has the
+#   process builtins (rt_win.eg, 2026-12-02).
+#   CA13 (a) the supervisor, COS's core's first component (its duty, from his chain: "cos is incharge of that", COS starts every system's core):
+#   cos/supervisor/supervisor.eg, a component bundling primitives copied from cos/session-hook, one function a file: decide/ (settings, fresh,
+#   with_state, step), asks/ (ask_of, keep), watch/ (tick: one pass over the systems, start, watch, stop). The component's in run({ declaration,
+#   ticks }). The session hook stays where it is (it is what runs in his session today) until the service runs COS's core (CA12 c). Not done
+#   here: cos/cos.eg's in-it naming the component (core bundle on cos/ writes into every folder, limitation (c) above). Names the coder's
+#   (copied), his to rename. Proof: session-hook/test/decide.test.eg's tests, copied and pointed at the component's primitive, pass the same; a
+#   tick test starting a real process, seeing it end and restarting it after its backoff.
+#   CA13 (a) BUILT 2026-12-16: cos/supervisor/ (supervisor.eg, decide/ settings fresh with_state step, asks/ ask_of keep, watch/ tick; bundles
+#   written by core.exe bundle cos/supervisor). Proof (live compiler): cos/supervisor/test/supervisor.test.eg 5 of 5: the session hook's four
+#   decision tests, copied, pass the same as at home (cos/session-hook/test/decide.test.eg 4 of 4, rerun); and a real process (cmd.exe /c exit 3)
+#   started on a "start" ask, seen ending with code 3, waiting 1 s, started again, its state file written by cos/supervisor. Not yet: cos/cos.eg's
+#   in-it naming it; the service running it (CA12 c); what each system runs is still its node entry until its core runs (CA12 b).
+# His, 2026-12-16, asked "Should I point the COS Windows service at COS's core now?": "yes". CA12 (c), read first: the service (Windows service COS,
+#   STOPPED when read) runs emerge/data/services/COS.exe on cos/app/service-host/cos.service.eg; its run box starts node lib/nexus/autopilot.js,
+#   which starts node cos/manager/server.js: the JavaScript supervisor and COS's API (127.0.0.1:7799: the 50 hooks, COS's UI, proposals, walls,
+#   pipelines, /api/cos/shutdown, which the stop box asks). Each system's run is its compartment.eg runtime.process, read in Emerge by
+#   cos/declaration (clear-glass: electron, windowed, the session hook's; cortex, diagnostic, raid's idearium: node, started at boot; guardian,
+#   intelligence: node, onDemand). The pulse layer only records silence; the stop box with no ask_port ends the process tree (unwind_sequence.eg).
+#   CA12 (c) as built: the run box starts cos/app/service-host/bin/cos-core.exe (built from cos-core.eg: COS's supervisor component, run over
+#   every compartment.eg under the root, each runtime.process that is neither windowed nor onDemand); the stop box no longer asks 7799. A new
+#   primitive cos/supervisor/systems/ (from_compartments, settings: which command runs "node" and "electron") turns declarations into what
+#   watch.tick starts. What this costs until COS's API is rebuilt in Emerge: the service no longer starts COS's JavaScript manager, so its API on
+#   7799 (the UI, proposals, walls, pipelines) does not run under the service. Also: diagnostic/nexus-diagnostic.js now fails on start (Loom
+#   archived), so the supervisor will restart it with its backoff, then give up and say so. The old run box is kept in the file's history:
+#   cos/_archive/superseded-2026-12-16/cos.service.eg.
+#   CA12 (c) BUILT 2026-12-16, not yet live: cos/supervisor/systems/ (settings, from_compartments: a command that is not a program file is left
+#   out and named, since Emerge fails the whole program on a command it cannot start: inference's compartment names "emerge" and an archived
+#   door.eg, and Nexus/emerge is a folder); cos/app/service-host/cos-core.eg, built to bin/cos-core.exe, does the component's run through its
+#   primitives (limit found: Emerge's native compiler does not reach a component in another module, "sup.Supervisor: no such name in that module
+#   is not in the native subset yet"; Emerge's to fix, not patched here); cos.service.eg's run box starts cos-core.exe ["."], the stop box asks
+#   nothing. Read without starting anything: it would start cortex, diagnostic, idearium (node entries); left out clear-glass (windowed),
+#   guardian and intelligence (on demand), inference (no program). Supervisor tests 5 of 5 after. Found when going to start it: the service COS is
+#   RUNNING (it was STOPPED when read earlier), the old run box loaded (the service manager reads the file at its start), COS.exe in session 0 at
+#   1.74 GB, its ledger saying idearium missed its beats repeatedly. Live only after the service restarts, which stops what it runs now: his.
+# His, 2026-12-16, to "Restart it" then, seeing COS's UI (manager · 15 systems; SYSTEMS 0/8: clear-glass twice, cortex, diagnostic, emerge,
+#   guardian, inference, intelligence, raid): "yeah thats not right. stop using exes. its cos.eg" · "not 15 systems. same with  guadian" · "emerge
+#   needs to list: em / pillar SDK / emerge SDK / emergence SDK / emergentgraphics SDK" · "it would be nice if the ui was more in my control."
+#   The restart was not done: Windows refused the stop (OpenService FAILED 5, access denied); the service runs as before. Corrections: (1) the
+#   service runs cos/cos.eg, the core file, not a built .exe: cos-core.exe and cos-core.eg are withdrawn (archived); (2) the systems COS shows are
+#   raid/core/systems.eg's (7), not every compartment found (guardian and intelligence are modules of raid, 2026-12-09); (3) emerge's modules
+#   are em, the Pillar SDK, the Emerge SDK, the Emergence SDK and the EmergentGraphics SDK; (4) COS's UI in his control: MAPPED, his to shape.
+#   Then, 2026-12-16: "cos.exe is the only exe in emerge that needs to run" · "restarted it" (he restarted the service; my stop had been refused).
+#   Live, read after: the service COS runs cos-core.exe (session 0, 21 MB); under it idearium runs, cortex and diagnostic end with code 1 and are
+#   restarted with their backoff (diagnostic: Loom archived; cortex: likely its port held by the node COS manager still running in his session,
+#   pid 1932, which is what COS's UI shows as "manager · 15 systems"). Done now: raid/core/systems.eg emerge lists his five (lists; modules em,
+#   pillar); cos/supervisor/systems/from_compartments reads the systems he named (7) from raid/core/systems.eg, not every compartment: it would run
+#   raid (idearium), cortex, diagnostic; leaves cos (itself), clear-glass (windowed), emerge (no run), versionium (no compartment). Read for
+#   "cos.eg, not an exe": COS.exe is Emerge's service manager; it already builds every kind's code once into its cache and runs it (kinds/
+#   program.eg, kinds/core/handler.eg compiled/key_of), so a .eg it runs is never an exe anyone keeps. A default-shape core holding a component
+#   compiles natively (em/em.eg → 1.3 MB with the read_bytes compiler). The path, Emerge first (his ripple order): (1) Emerge's process kind runs
+#   a .eg named as its exe through COS.exe's cache, rebuilt when any module its lineage lists has changed (key_of hashes only the main file);
+#   (2) cos/cos.eg's in-it names the supervisor and declaration (core bundle limited to those, limitation (c)); (3) cos.service.eg's run box names
+#   cos/cos.eg; cos-core.eg and bin/ archived. UI in his control: MAPPED, not built.
+# His, 2026-12-16, to "cos.eg lists the supervisor ... the supervisor would run raid, cortex and diagnostic": "No it doesn't. Each system connects
+#   to raids, raid.eg". Read with his 2026-12-09 (raid/core/systems.eg): "i want raid to be able to call whats needed from any system through the
+#   core so we don't need to have them running online burning through ram." So the chain is COS.exe (the one exe) → cos.eg → raid.eg (the hub);
+#   each system connects to raid.eg as a module of its field (raid/core/field.eg hook_in, discover: the 7 already join, RAID's tests), asked
+#   through its hook, never a process COS keeps running. Withdrawn: cos/supervisor/systems (from_compartments) starting each system's node entry,
+#   and cos-core.exe doing it under the service (live now, restart-looping cortex and diagnostic). What COS's supervisor keeps: raid.eg running
+#   (the one thing cos.eg starts), restarted with its backoff. OPEN, his: whether cos.eg runs raid.eg in its own program (raid.eg in cos.eg's
+#   in-it) or keeps it a program of its own that the supervisor watches.
+# His, 2026-12-16, asked whether RAID nests in COS and every system in RAID: "yeah, and then each system branches out right completely down to its
+#   functions. Then it would only run what it needs, right?" Decided: nested. COS.exe → cos.eg → raid.eg (in cos.eg's program) → each system a
+#   module of RAID's field, opened for the one hook asked → its component → primitive → function (the core shape, his 2026-12-16 "a core is a
+#   bundle of its components, each component a bundle of its primitives, pritimves a bundle of its funcations").
+# His, 2026-12-16: "Yeah, and then so when you have it shut down, it would just all close down into one fucking EG file." Exists in Emerge:
+#   lang/cie/core/world/contract.eg (his same day: "so it all contractgs into one world file when its not running"): a core and every core in its
+#   folder become <name>.world.eg; core.eg's ready folds it after a run and opens it at the next. Gap found: the fold follows the folder tree, and
+#   raid/ and each system are folders beside cos/, not in it; the nesting is in RAID's field (modules by file). OPEN, his: the folders nest as the
+#   cores do (raid under cos, systems under raid), or the fold follows the field's modules.
+# His, 2026-12-16, to "Should the fold follow RAID's field, keeping the folders where they are?": "Yes. So yes, every system's core connects to
+#   RAID's core, and every module of every system's connects to its system's core. I want to say like all the way up to like, I want there to be like
+#   a world.eg file for all of it." Decided: the fold follows the connections, not the folders: a module's core connects to its system's core, a
+#   system's core to RAID's, RAID's to COS's; shut down, it all folds up the connections into one world file for all of it; started, it opens the
+#   same way. Emerge's change (world/contract.eg folds the cores in a folder today), Emerge spec first.

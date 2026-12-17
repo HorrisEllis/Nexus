@@ -1,0 +1,22 @@
+// read(id) → the run, its fields as written (each line key = "value"), or null when there is no such run
+use "./path.eg" as P
+fn _unsaid(v) {
+  var t = trim(v)
+  if len(t) >= 2 and slice(t, 0, 1) == "\"" { t = slice(t, 1, len(t) - 1) }
+  return replace(replace(replace(t, "\\n", "\n"), "\\\"", "\""), "\\\\", "\\")
+}
+fn read(id) {
+  if id == "" or find_text(id, "/") >= 0 or find_text(id, "\\") >= 0 { return null }
+  let p = P.path(id)
+  if not path_exists(p) { return null }
+  var run = { id: id, said: [] }
+  for line in split(read_file(p), "\n") {
+    let at = find_text(line, " = ")
+    if at > 0 {
+      let k = trim(slice(line, 0, at))
+      let v = _unsaid(slice(line, at + 3, len(line)))
+      if k starts_with "said_" { run.said[len(run.said)] = v } else { run[k] = v }
+    }
+  }
+  return run
+}

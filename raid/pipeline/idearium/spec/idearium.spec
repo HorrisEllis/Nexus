@@ -706,3 +706,15 @@ spec:
 #   refusal as a warning.
 # - Found, not changed: an Apply clicked before the background evidence finishes is not checked against the tests.
 # - Proof: tests/modules/test-refusal-sendback.test.js RS-01..03.
+
+# ADDENDUM 2026-12-16 — Idearium no longer freezes while it reads the disk (NF1-NF3)
+# James Brooks, 2026-12-16: "fix rsync" · "like idearium is unstable". Measured the same day: GET /api/context/directory took 43.7 s and
+# GET /api/workshop/sources 39.6 s on first use, and :4800/health waited as long as each; COS read the silence as a missed pulse.
+# - NF1 lib/spec-census.js _specFiles: the skip list (node_modules, data, _archive, .git) is written with "/", the path it was held against had
+#   Windows' "\", so nothing was ever skipped. A path is made with "/" before it is tested. .claude (other sessions' copies of the whole
+#   repository) is skipped too. So the list holds Nexus's own specs, once each.
+# - NF2 lib/context-atlas.js directory(): a table nobody searches by default (NOISY: the logs, constitution_decisions at 414176 rows and 206 MB)
+#   was loaded whole, and kept in memory, to show how many rows it has. It is listed with rows null ("?"), as the heavy ones already were.
+#   Its own search (sources: ["jaa:<table>"]) is unchanged.
+# - NF3 environmentSetup: a repo whose folder is not on disk gave "Cannot read properties of undefined (reading 'extras')"; it says so (409).
+# - Not done: the scan is still in Idearium's own process. Delta-replay (Emerge spec, 2026-12-14) is what removes it altogether.

@@ -1,0 +1,24 @@
+// idearium/refactor/refs.eg — the quoted text in one line of code that could be a path (RF2). Pure, no disk.
+// James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable".
+// A line split on a quote mark: the odd parts are inside quotes. Only text with no space and a "/" or a leading "." is kept, so prose and
+// routes ("/api/x": a leading "/" is a route, never a repository path) are left alone.
+//   quoted(line)   [{ q, text }] for ' " and ` in that order
+
+fn could_be_path(t) {
+  if len(t) == 0 or find_text(t, " ") >= 0 { return false }
+  if slice(t, 0, 1) == "/" { return false }
+  return slice(t, 0, 1) == "." or find_text(t, "/") > 0
+}
+
+fn quoted(line) {
+  var out = []
+  for q in ["'", "\"", "`"] {
+    let parts = split(line, q)
+    var i = 1
+    while i < len(parts) - 1 {
+      if could_be_path(parts[i]) { out = push(out, { q: q, text: parts[i] }) }
+      i = i + 2
+    }
+  }
+  return out
+}

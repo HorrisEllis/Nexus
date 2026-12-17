@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+type: phase
+id: docs_2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec::IP0_the_census_of_owners
+context: >-
+  pipeline phase IP0_the_census_of_owners of
+  docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+intent: null
+summary: IP0_the_census_of_owners (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796823167155
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796823167155
+lastSeenAt: 1796823167155
+fingerprint: null
+payload:
+  id: IP0_the_census_of_owners
+  map: docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - idearium/api/index.js
+  depends_on: []
+  blocks: []
+  spec: null
+  graph: 0d7193a97e341f63

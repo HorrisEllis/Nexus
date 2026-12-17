@@ -1,0 +1,26 @@
+// next() — { id, why, says }: the one thing most worth looking into now; id "" when nothing pulls. What pulls: a question asked and not known, by how often;
+// a model whose ground moved, by how much it is used; a model leaned on and never attacked. What crystallized does not pull again by itself.
+use "../../know/model/folded.eg" as F
+fn next() {
+  var best = { id: "", why: "nothing pulls", says: "", pull: 0 }
+  for r in F.folded() {
+    var p = 0
+    var why = ""
+    if r.kind == "gap" {
+      if r.standing == "open" {
+        p = 2 + r.asked
+        why = "asked " + str(r.asked) + " times and not known"
+      }
+    } else if r.standing != "broke" {
+      if r.check != "" {
+        p = 3 + r.used
+        why = "to check again: " + r.check
+      } else if r.standing != "crystallized" and r.used > 0 {
+        p = r.used / (r.held + 1)
+        why = "used " + str(r.used) + " times, held " + str(r.held) + " attacks"
+      }
+    }
+    if p > best.pull { best = { id: r.id, why: why, says: r.name, pull: p } }
+  }
+  return best
+}

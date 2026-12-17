@@ -1,0 +1,12 @@
+// -- in it (written from this folder)
+use "./apply.eg" as _apply
+fn rec_of(root, id) = _apply.rec_of(root, id)
+fn say(rec, what) = _apply.say(rec, what)
+fn moves_of(s) = _apply.moves_of(s)
+fn make_dirs(p) = _apply.make_dirs(p)
+fn module_at(root, d) = _apply.module_at(root, d)
+fn propose(root, id, moves, dirs) = _apply.propose(root, id, moves, dirs)
+fn run_tests(rec, tests) = _apply.run_tests(rec, tests)
+fn apply(root, id, moves, dirs, tests) = _apply.apply(root, id, moves, dirs, tests)
+fn undo(root, id) = _apply.undo(root, id)
+// -- end

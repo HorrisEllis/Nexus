@@ -13,7 +13,7 @@ origin: >-
   copilot, updating models per file, website, system, everything, as nodes per, and each interconnected to each other?"
 census_2026_11_21: >-
   What exists (the coder's census; reuse before build, §8.6): RAID is in Cortex, reached by every other system through lib/raid-port.js
-  (approveTool, decide, outcome, listQueue). The request lifecycle is mapped (docs/2026-11-17-raid-request-lifecycle-phasemap.spec L0–L14: the
+  (approveTool, decide, outcome, listQueue). The request lifecycle is mapped (raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec L0–L14: the
   input a node, the DAG, the contract, Nexus first, a missing capability built, RAID decides and delivers; several PARTLY). COS's command line
   (POST /api/cos/cli) has 26 commands, all about systems. The automation engine's catalogue has 25 step kinds and triggers (manual, every,
   daily, cron, event, webhook) for workflows, not pipelines (cos/automation/steps.js TRIGGER). cos/automation/method.eg resolves his framework
@@ -160,7 +160,7 @@ phases:
   OS7_copilot_runs_nexus_from_talk:
     status: OPEN
     depends_on: [OS5_all_of_nexus_from_the_console, OS6_query_everything]
-    files: [copilot/assist-loop.js, copilot/intents.js, docs/2026-11-17-raid-request-lifecycle-phasemap.spec]
+    files: [copilot/assist-loop.js, copilot/intents.js, raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec]
     does: >-
       He talks; Copilot finds what he means in Nexus (OS6), and either answers, fixes what is broken, files the request, or changes what he asks,
       each through RAID's lifecycle (L4 Nexus first, L5 no "I don't know", L6 a missing capability built). It can make a macro, a pipeline or a

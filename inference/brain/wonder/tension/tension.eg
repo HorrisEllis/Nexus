@@ -1,0 +1,4 @@
+// -- in it (written from this folder)
+use "./next.eg" as _next
+fn next() = _next.next()
+// -- end

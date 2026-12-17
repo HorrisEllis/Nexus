@@ -16,7 +16,7 @@ function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const SERVER = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
+const SERVER = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
 
 test('T-001', 'a shared _injectUserModel helper exists (one wire, not three copies — §8.6)', () => {
   assert.ok(/function _injectUserModel\(contextText\)/.test(SERVER), 'the helper must be defined once');
@@ -51,7 +51,7 @@ test('T-005', 'the injection is non-fatal — helper is wrapped so a model failu
 
 test('T-006', 'the model actually returns real content to inject (live check)', () => {
   const { jaaDB } = require(path.join(ROOT, 'cortex/memory/jaa-db'));
-  const um = require(path.join(ROOT, 'raid/copilot/lib/user-model'));
+  const um = require(path.join(ROOT, 'inference/copilot/lib/user-model'));
   um.init(jaaDB);
   um.observe('prefers verification before handoff', 'preference', {}, 0.8);
   const ctx = um.buildUserContext();

@@ -1,0 +1,27 @@
+envelope: 1
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB7a_edges_recorded
+type: phase
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB7a_edges_recorded
+context: pipeline phase TB7a_edges_recorded of raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+intent: null
+summary: TB7a_edges_recorded (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1797467970754
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970754
+lastSeenAt: 1797467970754
+fingerprint: null
+payload:
+  id: TB7a_edges_recorded
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files: []
+  depends_on:
+    - TB2_persistence_audit
+  blocks: []
+  spec: null
+  graph: e1f86f790d3c83b9

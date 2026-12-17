@@ -1,0 +1,6 @@
+// -- in it (written from this folder)
+use "./from_compartments.eg" as _from_compartments
+fn from_compartments(root) = _from_compartments.from_compartments(root)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+// -- end

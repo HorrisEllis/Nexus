@@ -22,7 +22,7 @@
 use "./backward.eg" as B
 use "../../pillar/hedge.eg" as Hg
 use "./store.eg" as S
-use "./redteam.eg" as RT
+use "./overlap.eg" as OV   // the same overlap redteam.eg hands on; taken from its own file so the judge compiles natively (2026-12-16)
 
 let FIRST = "what is the smallest representable piece of this step?"
 let BACKUP = "What is even 1% of the solution or of the next end state?"
@@ -281,9 +281,9 @@ fn attack(fw: map, ask: any, step: string, said_claim: string, evidence: string)
     let u = upper(slice(t, 0, 6))
     let why = trim(slice(t, 6, len(t)))
     var v = "skipped"
-    if u == "HOLDS:" and RT.overlap(why, said) < 0.8 { v = "holds"; holds = holds + 1 }
-    if u == "FAILS:" and RT.overlap(why, said) < 0.8 and speculative(why) { v = "speculative" }
-    if u == "FAILS:" and RT.overlap(why, said) < 0.8 and not speculative(why) { v = "fails"; fails = fails + 1 }
+    if u == "HOLDS:" and OV.overlap(why, said) < 0.8 { v = "holds"; holds = holds + 1 }
+    if u == "FAILS:" and OV.overlap(why, said) < 0.8 and speculative(why) { v = "speculative" }
+    if u == "FAILS:" and OV.overlap(why, said) < 0.8 and not speculative(why) { v = "fails"; fails = fails + 1 }
     attacks = push(attacks, { ask: q.ask, verdict: v, why: why })
   }
   return { attacks: attacks, holds: holds, fails: fails, why: null }

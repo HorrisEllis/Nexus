@@ -1,0 +1,50 @@
+// begin(id, step, came) → { is, came } · look(id, step) → { is, came } · leave(): how a step is done, by its kind. What takes time is begun and not waited
+// for: its program's handle is held here while the core runs, and look asks whether it has ended. A new kind is a word here and a file beside it.
+//   say      its words are what came · hold     held until a person, or a 3B, says go
+//   program  of.run, of.words (one a line): what it printed is what came; it fails when it ends with anything but 0
+//   ask      of.model, of.door: what it does is asked of a model, with what its needs gave; its reply is what came; held with it when its site says review
+use "./ask.eg" as _asks
+var _now = null
+fn _filled(text, came) {
+  var t = text
+  for k in keys(came) { t = replace(t, "[" + k + "]", str(came[k])) }
+  return t
+}
+fn _start(id, run, words) {
+  for d in ["came"] { if not path_exists(d) { make_dir(d) } }
+  let file = "came/" + id + ".txt"
+  if path_exists(file) { remove_path(file) }
+  var why = ""
+  try { _now = { id: id, file: file, h: proc_start_io(run, words, ".", file) } } else e { why = e.message }
+  if why != "" { return { is: "failed", came: why } }
+  return { is: "doing", came: "" }
+}
+fn begin(id, step, came) {
+  let o = step.of
+  if step.kind == "say" { return { is: "done", came: _filled(get(o, "words", step.does), came) } }
+  if step.kind == "program" {
+    if get(o, "run", "") == "" { return { is: "failed", came: "no program is named (run)" } }
+    return _start(id, o.run, filter(split(_filled(get(o, "words", ""), came), "\n"), fn(w) = w != ""))
+  }
+  if step.kind == "ask" {
+    let r = _asks.words_for(id, step, came)
+    if r.why != "" { return { is: "failed", came: r.why } }
+    return _start(id, "curl", r.words)
+  }
+  return { is: "held", came: "" }
+}
+fn look(id, step) {
+  if _now == null or _now.id != id { return { is: "failed", came: "the core ended while it was being done: do it again" } }
+  let code = proc_wait_ms(_now.h, 0)
+  if code == null { return { is: "doing", came: "" } }
+  var t = ""
+  if path_exists(_now.file) { t = trim(read_file(_now.file)) }
+  _now = null
+  if step.kind == "ask" and code == 0 { return _asks.reply(t) }
+  if code != 0 { return { is: "failed", came: "ended with " + str(code) + ": " + slice(t, 0, 2000) } }
+  return { is: "done", came: slice(t, 0, 20000) }
+}
+fn leave() {
+  _now = null
+  return null
+}

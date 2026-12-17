@@ -1,0 +1,10 @@
+// unsaid(v) — a field file's text as the value it was
+fn unsaid(v) {
+  var t = trim(v)
+  if len(t) >= 2 and slice(t, 0, 1) == "\"" { t = slice(t, 1, len(t) - 1) }
+  // a kept backslash is set aside first, so \\n stays a backslash and an n
+  let aside = utf8(bytes([1]))
+  t = replace(t, "\\\\", aside)
+  t = replace(replace(replace(t, "\\n", "\n"), "\\t", "\t"), "\\\"", "\"")
+  return replace(t, aside, "\\")
+}

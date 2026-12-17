@@ -91,6 +91,13 @@ function _autocorrect() {
 let _hn;
 // 2026-11-29 — EMB14, the regression gate (idearium/lib/regress.eg, Emerge), loaded like the hints; absent, the rung goes on without it
 let _rg, _awRet;
+// 2026-12-14 — the question gate (question-gate.eg): sigma and delta as a repression gate on every ask; absent, the rung asks as before
+let _qg;
+function _questionGateEg() {
+  if (_qg !== undefined) return _qg;
+  try { _qg = _standalone('question-gate'); } catch (_) { _qg = null; }
+  return _qg;
+}
 function _regressEg() {
   if (_rg !== undefined) return _rg;
   try { _rg = _standalone('regress'); } catch (_) { _rg = null; }
@@ -336,7 +343,7 @@ function bodyOf(text, name) {
   t = t.split('\n').filter(l => l.trim() !== '___' && !/^\s*```/.test(l)).join('\n').replace(/^\n+|\s+$/g, '');
   return t.trim() ? t.split('\n').map(l => (l.startsWith('  ') ? l : '  ' + l.trimStart())).join('\n') : null;
 }
-function briefGap({ skel, filled, name, expectation = null, feedback = null, lesson = '', method = '' }) {
+function briefGap({ skel, filled, name, expectation = null, feedback = null, lesson = '', method = '', frame = '' }) {
   return [CARD, '', 'Nexus wrote this Emerge module. Fill ONLY the body marked ___ (in fn ' + name + '). The other functions are done or stubbed; do not change them.',
     '', render(skel, filled, name), '',
     // EMB8 (THE_CONTRACT_JOINS_THEM, his "yes like constraints, need to be acknowledged also"): this piece's own end state, first
@@ -349,6 +356,7 @@ function briefGap({ skel, filled, name, expectation = null, feedback = null, les
     _stBrief.length ? 'Mistakes counted on earlier builds (each fixed three times or more):\n' + _stBrief.map((x) => '  ' + x).join('\n') : '',
     lesson ? '\nBEFORE YOU WRITE — the lesson from this gap\'s earlier tries:\n' + _q(lesson).slice(0, 3500) : '',
     feedback ? '\nYOUR LAST BODY WAS REFUSED — fix exactly this:\n' + _q(feedback).slice(0, 1200) : '',
+    frame ? '\n' + _q(frame).slice(0, 2500) : '',   // the question gate's framing (question-gate.eg)
     '\nReply with only the body of ' + name + ' (the lines that replace ___), no fn line, no explanation.'].filter(x => x !== '').join('\n');
 }
 
@@ -385,7 +393,7 @@ function egLine(l) {
   try { const vm = require('vm'), args = vm.runInNewContext(`[${call.slice(at + 1, -1)}]`, {}, { timeout: 50 }), w = vm.runInNewContext(`(${want})`, {}, { timeout: 50 });
     return `${call.slice(0, at)}(${args.map((a) => JSON.stringify(a)).join(', ')}) == ${JSON.stringify(w)}`; } catch (_) { return s; }
 }
-function briefPiece({ skel, filled, name, lesson = '' }) {
+function briefPiece({ skel, filled, name, lesson = '', frame = '' }) {
   const me = skel.fns.find((x) => x.name === name) || {}, c = me.contract || {}, ex = (c.examples || []).slice(0, 6), cs = (c.constraints || []).slice(0, 4);
   // only what exists can be called; with its sentence, cut short (EMB11 c: the neighbours that passed say what they give)
   const others = skel.fns.filter((x) => x.name !== name && filled[x.name] != null).map((x) => `fn ${x.name}(${(x.params || []).join(', ')})` + (x.does ? ' — ' + String(x.does).replace(/\s+/g, ' ').slice(0, 90) : ''));
@@ -406,6 +414,7 @@ function briefPiece({ skel, filled, name, lesson = '' }) {
     hints.length ? hints.join('\n') : '',
     _stBrief.length ? 'Mistakes counted on earlier builds:\n' + _stBrief.map((x) => '  ' + x).join('\n') : '',
     last ? 'Your last try was refused:\n' + last : '',
+    frame ? _q(frame).slice(0, 2500) : '',   // the question gate's framing (question-gate.eg): the lesson's best try is cut to two lines above, this is not
     `Reply with only the body of ${name} (the lines that replace ___), no fn line, no explanation.`].filter((x) => x !== '').join('\n');
 }
 
@@ -603,6 +612,42 @@ function createRung({ root = path.resolve(__dirname, '..', '..', '..'), ask, exp
           // EMB14 (2026-11-29): the next ask starts from the node's best try (its ledger keeps it), so each try adds to the last
           { const RG = _regressEg(), nEx = (((skel.fns.find(x => x.name === name) || {}).contract || {}).examples || []).length;
             if (RG && rec.best && rec.best.body) { const bl = String(RG.lesson({ body: rec.best.body, score: rec.best.score, held: rec.best.held }, Math.min(nEx, 6))); if (bl) lesson = String(lesson || '') + '\n' + bl; } }
+          // 2026-12-14 — the question gate (question-gate.eg), James: "it needs to be using sigmas and deltas as a repression gate for the questions ...
+          // reframe the problem, or the solution. never the same way twice ... if it knows the answer it needs to apply the solution."
+          // delta (examples not held) and sigma (the last try against the tries before it) pick the move: apply the fix a gate knows, else look at
+          // the refusal through one of his framework's steps, as the problem and then as the solution, a framing used once per node; a question that
+          // reads like one already asked is refused and the next framing taken; every framing used, the node changes method (model, or James)
+          let frame = '';
+          { const QG = _questionGateEg();
+            if (QG && process.env.EMERGE_RUNG_QGATE !== '0') { try {
+              const sfQ = skel.fns.find(x => x.name === name) || {}, exQ = ((sfQ.contract || {}).examples || []).slice(0, 6);
+              const lastBad = [...rec.attempts].reverse().find(a => !a.ok) || {};
+              const hn = String(G.hint(String(lastBad.said || ''))).trim();
+              const stQ = { total: exQ.length, held: rec.best ? (rec.best.score || 0) : 0, scores: Array.isArray(rec.scores) ? rec.scores.slice(-12) : [], said: String(lastBad.said || ''),
+                known: hn ? [hn] : [], applied: Array.isArray(rec.applied) ? rec.applied.slice() : [], used: Array.isArray(rec.framed) ? rec.framed.slice() : [], best_body: rec.best && rec.best.body ? String(rec.best.body) : '' };
+              const smallQ = process.env.EMERGE_RUNG_SMALL !== '0' && exQ.length;
+              const composeQ = (fr) => smallQ ? briefPiece({ skel, filled, name, lesson, frame: fr }) : briefGap({ skel, filled, name, expectation, lesson, method: fillMethod, frame: fr });
+              let dc = QG.decide(stQ), q = '';
+              for (let g = 0; g < 16; g++) {
+                frame = String(QG.block(dc, stQ));
+                if (dc.move !== 'understand' && dc.move !== 'apply') break;
+                q = composeQ(frame);
+                if (!QG.repeats((rec.asks || []).slice(), q, 0.9)) break;
+                if (dc.move === 'apply') stQ.applied = stQ.applied.concat(String(dc.fix)); else stQ.used = stQ.used.concat(String(dc.key));
+                dc = QG.decide(stQ);
+              }
+              if (dc.move === 'method') {
+                rec.branches = (rec.branches || []).concat({ at: new Date().toISOString(), q: 'zoom out and see the process', finding: `every framing was used on ${name} (delta ${dc.delta}, sigma ${dc.sigma}): ${stQ.used.join(', ')}`, move: 'change method: another model, the sentence asked again, or ask James' });
+                rec.framed = []; rec.applied = []; if (store) store.write(name, rec);
+                tries.push({ n: 0, stage: 'branch', why: name + ': question gate, every framing used, Section 0 "zoom out": change method' });
+                repeated = true; break;
+              }
+              if (dc.move === 'apply') rec.applied = (rec.applied || []).concat(String(dc.fix));
+              if (dc.move === 'understand') rec.framed = (rec.framed || []).concat(String(dc.key));
+              if (dc.move !== 'done') { rec.asks = (rec.asks || []).concat(String(QG.fingerprint(q || composeQ(frame)))).slice(-6);
+                rec.framings = (rec.framings || []).concat({ n: rec.attempts.length + 1, move: String(dc.move), step: String(dc.step || ''), axis: String(dc.axis || ''), delta: dc.delta, sigma: dc.sigma }).slice(-60);
+                tries.push({ n, stage: 'ask:' + name, why: `question gate: ${dc.move}${dc.step ? ' · ' + dc.step + ' (' + dc.axis + ')' : ''} · delta ${dc.delta} · sigma ${dc.sigma}`, gap, model: who.name }); }
+            } catch (e) { frame = ''; } } }
           // EMB7: a gap's first try on the smallest model is a template (CIE rung 2): the 3b picks a shape and fills its holes, Emerge renders it;
           // what it renders goes through every check below like any body. A template that does not fit or does not render falls back to the free body.
           let via = null;
@@ -620,7 +665,7 @@ function createRung({ root = path.resolve(__dirname, '..', '..', '..'), ask, exp
                 if (code) { text = code; via = 'template ' + tp.template; tries.push({ n, stage: 'template:' + name, why: tp.template + ' ' + JSON.stringify(tp.holes).slice(0, 200), gap, model: who.name }); }
                 else note({ body: null, via: 'template ' + tp.template, said: 'Emerge did not render it: ' + firstLines((syn && (syn.stdout + syn.stderr)) || 'no answer', 2), fix: '', ms: Date.now() - t0 }); } }
             catch (e) { tries.push({ n, stage: 'template:' + name, why: 'no answer: ' + e.message, gap }); } }
-          if (text == null) try { const small = process.env.EMERGE_RUNG_SMALL !== '0' && (((skel.fns.find(x => x.name === name) || {}).contract || {}).examples || []).length; text = await who.ask(small ? briefPiece({ skel, filled, name, lesson }) : briefGap({ skel, filled, name, expectation, lesson, method: fillMethod }), { tryNo: n, gap: name, rung: r }); } catch (e) { tries.push({ n, stage: 'gap:' + name, why: 'no answer: ' + e.message, ms: Date.now() - t0, gap }); break; }
+          if (text == null) try { const small = process.env.EMERGE_RUNG_SMALL !== '0' && (((skel.fns.find(x => x.name === name) || {}).contract || {}).examples || []).length; text = await who.ask(small ? briefPiece({ skel, filled, name, lesson, frame }) : briefGap({ skel, filled, name, expectation, lesson, method: fillMethod, frame }), { tryNo: n, gap: name, rung: r }); } catch (e) { tries.push({ n, stage: 'gap:' + name, why: 'no answer: ' + e.message, ms: Date.now() - t0, gap }); break; }
           let body = /\[agent-tools\]|exceeded maxIterations/.test(String(text || '')) ? null : bodyOf(text, name);   // 2026-12-03: EMB3's fix_outside took this error as its body 232 times
 
           // 2026-11-29 — a body that is one expression and never returns gets its return before any check (autocorrect.eg with_return):

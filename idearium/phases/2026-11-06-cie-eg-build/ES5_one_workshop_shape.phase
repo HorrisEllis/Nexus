@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::ES5_one_workshop_shape
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::ES5_one_workshop_shape
+context: pipeline phase ES5_one_workshop_shape of docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: ES5_one_workshop_shape (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796544003420
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544003420
+lastSeenAt: 1796544003420
+fingerprint: null
+payload:
+  id: ES5_one_workshop_shape
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-04
+  files:
+    - idearium/lib/workshop.js
+    - idearium/ui/workshop.html
+  depends_on:
+    - ES1_the_spec_shape
+  blocks: []
+  spec: null
+  graph: dc7014ed69cdeb0e

@@ -157,3 +157,14 @@ test "may_open: a helper is a gap only with a parameter, a sentence and an examp
   expect G.may_open("fix_bang_context", ["t", "i"], "what fix_bang needs", ["fix_bang_context(\"!x\", 0) == true"]).ok == false
   expect G.may_open("fix_bang_context", ["t", "i"], "true when t[i] is a bang", ["fix_bang_context(<values>) == <value>"]).ok == false
 }
+
+test "a semicolon between a contract verdict's cases is not a semicolon the model wrote" {
+  let said = "compiles, but breaks its contract: section_default(\"Goal\") gave \"(default)_Goal\", its contract says \"x\"; section_default(\"Notes\") gave \"(default)_Notes\", its contract says \"y\""
+  let s = G.struggle([{ ok: false, said: said, body: "return combine_params(\"(default)\", title)" }])
+  expect len(s.kinds) == 0
+  expect G.hint(said) == ""
+}
+test "a real semicolon the compiler refused is still a struggle" {
+  let s = G.struggle([{ ok: false, said: "main.eg:3:20: error: expected end of statement, found \";\"", body: "return x;" }])
+  expect s.kinds == [";"]
+}

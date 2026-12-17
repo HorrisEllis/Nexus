@@ -1,0 +1,15 @@
+// sort_by_offset(ts)  the tensors in the order of their bytes. Insertion: a file nearly always holds them in order already, so it is one pass
+fn sort_by_offset(ts) {
+  var out = []
+  for t in ts { out[len(out)] = t }
+  for i in 1..len(out) {
+    let x = out[i]
+    var j = i - 1
+    while j >= 0 and out[j].offset > x.offset {
+      out[j + 1] = out[j]
+      j = j - 1
+    }
+    out[j + 1] = x
+  }
+  return out
+}

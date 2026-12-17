@@ -1,0 +1,21 @@
+// f32(b, o)  a 32-bit float from its four bytes: sign, exponent, fraction
+use "./u32.eg" as _u32
+fn _pow2(e) {
+  var v = 1.0
+  if e >= 0 { for i in 0..e { v = v * 2.0 } } else { for i in 0..(0 - e) { v = v / 2.0 } }
+  return v
+}
+fn f32(b, o) {
+  let bits = _u32.u32(b, o)
+  let sign = idiv(bits, 2147483648)
+  let e = idiv(bits, 8388608) & 255
+  let m = bits & 8388607
+  var v = 0.0
+  if e == 0 { v = m * _pow2(-149) }
+  else if e == 255 {
+    if m == 0 { v = 1.0 / 0.0 } else { v = 0.0 / 0.0 }
+  }
+  else { v = (1.0 + m / 8388608.0) * _pow2(e - 127) }
+  if sign == 1 { return 0.0 - v }
+  return v
+}

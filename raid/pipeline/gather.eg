@@ -1,5 +1,5 @@
 // cos/pipeline/gather.eg — the request's compartment: everything the pipeline will need, copied in before it forms (L1 / RQ13 expanded
-// 2026-12-03; docs/2026-11-17-raid-request-lifecycle-phasemap.spec). James Brooks, 2026-12-03: "all context for each node, contract, pipeline,
+// 2026-12-03; raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec). James Brooks, 2026-12-03: "all context for each node, contract, pipeline,
 // etc. needs to be copied to the raid compartment to use as a work area. not routes." · 2026-12-04: "all files, context and etc. collected
 // before the pipeline forms. not api calls unless its using a capabiliy thats not stored in data." · "axioms are law".
 // Read-only copies: the source is never written (§5.9); each copy keeps its source and its sha256 (§5.15 rule 3); all of it on disk first

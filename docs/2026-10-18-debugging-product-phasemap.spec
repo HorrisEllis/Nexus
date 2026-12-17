@@ -2,7 +2,7 @@
 # The product for debugging: one question, "what went wrong, why, and how do I go back", answered by joining the systems that
 # already each answer a part of it, on one key.
 # MAPPED 2026-10-18, nothing built (docs/CLAUDE.md rule 1). Registered in docs/SPEC-REGISTRY.spec.
-# Extends: docs/2026-10-16-repo-carve-phasemap.spec (FR1-FR5, the flight recorder product); docs/2026-10-16-durable-work-
+# Extends: raid/spec/2026-10-16-repo-carve-phasemap.spec (FR1-FR5, the flight recorder product); docs/2026-10-16-durable-work-
 # timeline-phasemap.spec (TL1b built 0.60.143, TL3 the timeline, TL4 rewind); docs/2026-10-15-gate-held-work-phasemap.spec
 # (GW17 friction per file, GW18 debug by bisect, GW27 everything a node); docs/2026-10-17-pieces-not-order-phasemap.spec (PC2).
 

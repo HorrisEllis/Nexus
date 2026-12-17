@@ -1,0 +1,17 @@
+// -- in it (written from this folder)
+use "./laid.eg" as _laid
+fn laid(steps) = _laid.laid(steps)
+use "./names.eg" as _names
+fn giver(steps, name) = _names.giver(steps, name)
+fn gaps(steps, wants, has_it) = _names.gaps(steps, wants, has_it)
+fn before(steps, id) = _names.before(steps, id)
+fn circle(steps) = _names.circle(steps)
+fn ready(steps, at) = _names.ready(steps, at)
+use "./steps.eg" as _steps
+fn with_step(steps, x) = _steps.with_step(steps, x)
+fn changed(steps, id, key, value) = _steps.changed(steps, id, key, value)
+fn joined(steps, from, to) = _steps.joined(steps, from, to)
+fn parted(steps, from, to) = _steps.parted(steps, from, to)
+fn moved(steps, id, x, y) = _steps.moved(steps, id, x, y)
+fn without_step(steps, id) = _steps.without_step(steps, id)
+// -- end

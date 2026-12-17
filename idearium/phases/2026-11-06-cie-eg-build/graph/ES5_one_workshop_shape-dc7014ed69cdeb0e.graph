@@ -1,0 +1,52 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES5_one_workshop_shape:dc7014ed69cdeb0e
+type: graph
+id: phase:ES5_one_workshop_shape:dc7014ed69cdeb0e
+context: dependency graph of phase ES5_one_workshop_shape
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796544003420
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544003420
+lastSeenAt: 1796544003420
+fingerprint: null
+payload:
+  for: ES5_one_workshop_shape
+  kind: phase
+  repo: null
+  hash: dc7014ed69cdeb0e
+  nodes:
+    - path: idearium/lib/workshop.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/workshop.html
+      role: changes
+      exists: false
+      system: idearium
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    dependents: []
+    upstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    downstream: []
+    blockedBy:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by ES1_the_spec_shape
+      - 'depends on (1): ES1_the_spec_shape'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+        kind: declared

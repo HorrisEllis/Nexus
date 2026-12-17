@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-check-catalogue.test.js — QA1 (docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec): the
+ * tests/modules/test-check-catalogue.test.js — QA1 (raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec): the
  * catalogue runs. lib/check-catalogue.js · lib/checks/ck-230-shadow.js · ck-233-deny.js · ck-248-toolchain.js ·
  * cos/spec/deny-list.spec · contract-gates checkCondition.
  * James: "gates for everything to reduce workload from agents" · "im scared of regression." · "yes start QA1".

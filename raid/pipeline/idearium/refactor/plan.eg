@@ -43,7 +43,8 @@ fn left_in(file, text, moves) {
 
 fn plan(root, moves, dirs) {
   for m in moves {
-    if not is_dir(root + "/" + m.from) { return { ok: false, why: "nothing to move at " + m.from } }
+    if not path_exists(root + "/" + m.from) {   // 2026-12-16: a file moves too (his "each spec should live with each system")
+    return { ok: false, why: "nothing to move at " + m.from } }
     if path_exists(root + "/" + m.to) { return { ok: false, why: m.to + " already exists: a move never overwrites" } }
   }
   var edits = []
@@ -78,6 +79,10 @@ fn stray(p) {
         // pieces (2026-12-09, found moving cos/data/build: every such line outside the moving folder was called stray)
         if not into and slice(l.from, 0, 8) == "(pieces)" {
           for m in p.moves { if find_text(l.to, pieces_of(m.to)) >= 0 { into = true } }
+        }
+        // a moved file named whole in a line (rewrite.eg named, 2026-12-16): the edited line is the whole line; it holds the move when it names the new path
+        if not into and slice(l.from, 0, 7) == "(named)" {
+          for m in p.moves { if find_text(l.to, P.norm(m.to)) >= 0 { into = true } }
         }
         if not into { out = push(out, e.file + ":" + str(l.line) + " " + l.from + " -> " + l.to) }
       }

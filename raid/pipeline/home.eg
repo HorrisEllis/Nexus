@@ -1,5 +1,5 @@
 // raid/pipeline/home.eg — where a request lives: one place says it (L1 expanded_2026_12_09_one_home_per_request,
-// docs/2026-11-17-raid-request-lifecycle-phasemap.spec). RAID is the one writer and placer of requests (§9.1, §10.1).
+// raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec). RAID is the one writer and placer of requests (§9.1, §10.1).
 // James Brooks, 2026-12-09: "raid creates a compartment each request." · "i want each chat/request in a new compartment. that way it has a
 // persistent work area." A request asked in a chat lives in that chat's compartment, so the chat's work area holds its builds; a request with
 // no chat keeps raid/data/requests/<name>. By name alone, it is found in either (the builds made before this stay where they are, §0.3).
@@ -8,7 +8,7 @@
 //   find(root, name)       → the folder an existing request is in: its chat's compartment, else raid/data/requests/<name> (made or not)
 //   bases(root)            → every folder requests are kept in: raid/data/requests, and each chat's requests/
 let OWN = "raid/data/requests"
-let CHATS = "raid/copilot/data/compartments"
+let CHATS = "inference/copilot/data/compartments"
 
 fn plain(name: any): bool {
   let n = str(name)

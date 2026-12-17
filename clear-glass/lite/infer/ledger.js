@@ -3,7 +3,7 @@
  * infer/ledger.js — the engine's event ledger: one plain-text line per event, append only (§7.8: ledgers, not logs), the index over the .job
  * and .response files (infer/records.js), as the downloads manager's index sits over its .response files: disposable beside them.
  *   <seq> <ms> <event> <model> <job> <detail…>
- * The events and the hooks that read them are declared in the model server's drawbridge, inference/inference.eg (web_events). James,
+ * The events and the hooks that read them are declared in the model server's drawbridge, inference/drawbridge/drawbridge.eg (web_events). James,
  * 2026-12-11: "the core.eg file is the drawbridge" · "inference." (This was infer/registry.js's ledger; its .command-node gate is archived.)
  */
 const fs = require('fs');

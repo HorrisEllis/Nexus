@@ -5,7 +5,7 @@
  * James (2026-10-13): "each block in a .contract file(literally contract as the file extension.) using yaml file, each
  * gated as steps, each chunk or gap can be gated for the llm to need less context window." · his approval of the
  * design: "extend Nexus's existing .contract system and make it executable, rather than create another planning format
- * alongside it" — with four acceptance conditions (docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec CT0).
+ * alongside it" — with four acceptance conditions (raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec CT0).
  *
  * Same file type and envelope as v1 (lib/node-export.js; v1 is contract-intake.js's BUILD_CONTRACT_SCHEMA). Every v2
  * field is optional: a v1 contract loads as v1 and is reported `legacy` — never evaluated as if it had gates.
@@ -503,7 +503,7 @@ function split(p, gateId, { by = null, units = null } = {}) {
 // ── SC0 — the scheduler ───────────────────────────────────────────────────────────────────────────────────────────
 // Every READY brick with work to do runs — independent bricks at the same time — through the executors Nexus already has
 /**
- * §GT1 2026-10-14 — gates classify before they learn (docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec GT1;
+ * §GT1 2026-10-14 — gates classify before they learn (raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec GT1;
  * folds RQ2, RQ3, RQ4, RQ24). James: "each gate can route, diagnose, and retry". 0.60.18 showed that learning from an
  * unclassified failure poisons routing: a provider that timed out was learned as one that could not do the work.
  *

@@ -1,0 +1,46 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TB6_files_changes_plans_cos_tabs:8d5d182fa986dfed
+type: graph
+id: phase:TB6_files_changes_plans_cos_tabs:8d5d182fa986dfed
+context: dependency graph of phase TB6_files_changes_plans_cos_tabs
+intent: null
+summary: 0 node(s), 0 crossing(s) — not ready
+system: idearium
+tags: []
+exported_at: 1797467970746
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970746
+lastSeenAt: 1797467970746
+fingerprint: null
+payload:
+  for: TB6_files_changes_plans_cos_tabs
+  kind: phase
+  repo: null
+  hash: 8d5d182fa986dfed
+  nodes: []
+  edges: []
+  crossings: []
+  ready: false
+  dag:
+    layer: 3
+    deps:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+    dependents: []
+    upstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB1_read_model_per_tab
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+    downstream: []
+    blockedBy:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 3 · blocked by TB5_tab_shell
+      - 'depends on (1): TB5_tab_shell · all upstream 3'
+      - 'needed by (0): —'
+    edges:
+      - from: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+        kind: declared

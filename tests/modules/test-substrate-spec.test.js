@@ -33,14 +33,14 @@ const SPECS = [
   { spec: 'docs/pipeline.spec', map: null },
   { spec: 'clear-glass/spec/snowflake.spec', map: 'docs/2026-10-21-snowflake-compartment-phasemap.spec' },   // 0.60.178
   { spec: 'clear-glass/spec/compartment-downloads.spec', map: 'docs/2026-10-21-compartment-downloads-phasemap.spec' },   // 0.60.179
-  { spec: 'docs/brainos-in-idearium.spec', map: 'docs/2026-10-21-brainos-into-idearium-phasemap.spec' },
+  { spec: 'docs/brainos-in-idearium.spec', map: 'raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec' },
   { spec: 'docs/approval-chain.spec', map: 'docs/2026-10-21-approval-chain-phasemap.spec' },   // 2026-10-21 APV — his "make sure it's all interconnected"   // 2026-10-21 planned
   { spec: 'clear-glass/spec/passwords.spec', map: 'docs/2026-10-21-passwords-phasemap.spec' },   // 0.60.186
   { spec: 'clear-glass/spec/adblock.spec', map: 'docs/2026-10-21-adblock-phasemap.spec' },   // 0.60.183
   { spec: 'clear-glass/spec/browser-shell.spec', map: 'docs/2026-10-21-browser-shell-phasemap.spec' },
   { spec: 'docs/system-node-db.spec', map: 'docs/2026-10-22-system-node-db-phasemap.spec' },
   { spec: 'cos/spec/cos-spine.spec', map: 'docs/2026-10-23-cos-spine-phasemap.spec' },
-  { spec: 'docs/self-building-loop.spec', map: 'docs/2026-10-23-self-building-loop-phasemap.spec' },   // 2026-10-23 SL — his "so it can start building itself"   // 2026-10-23 CS — COS is the spine: versions are system states
+  { spec: 'docs/self-building-loop.spec', map: 'raid/spec/2026-10-23-self-building-loop-phasemap.spec' },   // 2026-10-23 SL — his "so it can start building itself"   // 2026-10-23 CS — COS is the spine: versions are system states
   { spec: 'clear-glass/spec/copilot-any-agent.spec', map: 'docs/2026-10-24-copilot-any-agent-phasemap.spec' },   // 2026-10-24 CL — his "get the cli working for guardian, use any agent as the copilot"
   { spec: 'cos/spec/cos-spine.spec', map: 'docs/2026-10-23-cos-spine-phasemap.spec' },   // 2026-10-23 CS — COS is the spine: versions are system states
   { spec: 'clear-glass/spec/flow-cores.spec', map: 'docs/2026-10-28-first-principles-phasemap.spec' },   // 2026-10-28 FP — the deterministic cores
@@ -56,15 +56,15 @@ const SPECS = [
   { spec: 'docs/project-spine.spec', map: 'docs/2026-10-29-finish-any-project-phasemap.spec' },   // 2026-10-29 FA — his "create all the capability to finish this or any other project in the repo"
   { spec: 'raid/pipeline/idearium/spec/spec-library.spec', map: 'docs/2026-10-31-spec-everything-phasemap.spec' },   // 2026-10-31 SE — his spec ids and types, the library and queue, phased only, traced to the origin
   { spec: 'docs/system-doors.spec', map: 'docs/2026-10-31-system-doors-phasemap.spec' },   // 2026-10-31 DO — his server.js per system on the registry; Cortex's boot.js retired
-  { spec: 'guardian/spec/guardian-nodes.spec', map: 'docs/2026-10-31-guardian-nodes-phasemap.spec' },   // 2026-10-31 GND — his "make sure all the nodes, are actual files"
+  { spec: 'guardian/spec/guardian-nodes.spec', map: 'guardian/spec/2026-10-31-guardian-nodes-phasemap.spec' },   // 2026-10-31 GND — his "make sure all the nodes, are actual files"
   { spec: 'diagnostic/spec/diagnostic-schemas.spec', map: 'docs/2026-10-31-diagnostic-schemas-phasemap.spec' },   // 2026-10-31 DSC — his "all the schemas for the diagnostic system"
   { spec: 'intelligence/spec/causal-interconnect.spec', map: 'docs/2026-10-31-causal-interconnect-phasemap.spec' },   // 2026-10-31 CI — his "the intelligence system, rfr2 and cfr need to be interconnected"
-  { spec: 'raid/pipeline/idearium/spec/agent-control.spec', map: 'docs/2026-10-31-agent-control-phasemap.spec' },   // 2026-10-31 AC — his agents' control panel, phase folders, page agents, skip buttons
+  { spec: 'raid/pipeline/idearium/spec/agent-control.spec', map: 'raid/spec/2026-10-31-agent-control-phasemap.spec' },   // 2026-10-31 AC — his agents' control panel, phase folders, page agents, skip buttons
   { spec: 'docs/emerge-system.spec', map: 'docs/2026-10-31-emerge-as-a-system-phasemap.spec' },
-  { spec: 'pillar/spec/pillar.spec', map: 'docs/2026-11-06-pillar-phasemap.spec' },
+  { spec: 'pillar/spec/pillar.spec', map: 'pillar/spec/2026-11-06-pillar-phasemap.spec' },
   { spec: 'warp/spec/warp-2.spec', map: null },   // 2026-11-06 the constrained relational field; its phases live in the 2026-10-02 map beside others' (EM2, CF1, RF1, CB1, MR11, FM1, CRF1)   // 2026-11-06 Pillar (his EAS_D8, PIL_D0)
-  { spec: 'docs/outperform.spec', map: 'docs/2026-11-01-outperform-phasemap.spec' },
-  { spec: 'docs/friction-map.spec', map: 'docs/2026-11-01-friction-map-phasemap.spec' },
+  { spec: 'docs/outperform.spec', map: 'raid/spec/2026-11-01-outperform-phasemap.spec' },
+  { spec: 'docs/friction-map.spec', map: 'intelligence/spec/2026-11-01-friction-map-phasemap.spec' },
   { spec: 'cos/spec/compartment.spec', map: null },
   { spec: 'docs/nexus-update.spec', map: null },
   { spec: 'cos/spec/pipeline-canvas.spec', map: 'docs/2026-11-08-pipeline-canvas-phasemap.spec' },   // 2026-11-08 PC — his "steps as boxes, with wires as the flow into the hooks of gates"
@@ -73,7 +73,7 @@ const SPECS = [
   { spec: 'cos/spec/cos-console.spec', map: null },   // 2026-11-03 SC8 — the coder's 0.60.380–0.60.382 modules, moved out of cos-manager.spec
   { spec: 'cos/spec/cos-disk.spec', map: null },      // 2026-11-03 SC8 — DK1, DK6 modules, moved out of cos-manager.spec
   { spec: 'cos/spec/network.spec', map: null },   // 2026-11-02 CA3 — his 'Gate behind settings to open. Make a full detailed settings for network.'   // 2026-11-02 CA1 — his 'clearglass needs a setting for automatically minimizing to tray after a period of time'   // 2026-11-01 UP13 — his 'make sure it hooks into idearium versionium, to backup the system'; compile only (UP0–UP12 predate the spec)   // 2026-11-01 CP0 begun — his 'continue moving the rest of the systems into cos ... resource management ... snapsjot'; compile only until every CP phase names it
-  { spec: 'raid/pipeline/idearium/spec-engine/templates/wiring-harness.spec', map: null },   // 2026-11-07 WH — his "The wiring harness" · "spec it."; compile only: four of its six modules are built by phases expanded in other maps (DB21, CIE10, CS3, IN5), the other two in docs/2026-11-07-wiring-harness-phasemap.spec
+  { spec: 'raid/pipeline/idearium/spec-engine/templates/wiring-harness.spec', map: null },   // 2026-11-07 WH — his "The wiring harness" · "spec it."; compile only: four of its six modules are built by phases expanded in other maps (DB21, CIE10, CS3, IN5), the other two in raid/spec/2026-11-07-wiring-harness-phasemap.spec
   { spec: 'docs/orchestration-console.spec', map: 'docs/2026-11-01-orchestration-console-phasemap.spec' },   // 2026-11-01 OC — his "rebuild brianos/orchastration ui with enterprise grade code"   // 2026-11-01 FT — his "the friction and tension mapping, between functions and primitives"   // 2026-11-01 OP — his "could it outperform you? use guardian also. can you spec this?"   // 2026-10-31 EAS — his "a system with a server.js": Emerge sovereign, through its door, nesting
 ];
 

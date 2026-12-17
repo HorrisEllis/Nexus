@@ -1,0 +1,11 @@
+use "../id-ledger.eg" as L
+
+test "a gate's lineage names its step and its request, root first" {
+  expect L.lineage([{ id: "g1", kind: "gate", parent: "s1" }, { id: "s1", kind: "step", parent: "r1" }, { id: "r1", kind: "request", parent: null }], "g1") == ["r1", "s1", "g1"]
+}
+test "an id with no rows is its own lineage" {
+  expect L.lineage([], "x") == ["x"]
+}
+test "a parent loop stops" {
+  expect L.lineage([{ id: "a", parent: "b" }, { id: "b", parent: "a" }], "a") == ["b", "a"]
+}

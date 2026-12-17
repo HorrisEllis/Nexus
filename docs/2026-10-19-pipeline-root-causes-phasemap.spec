@@ -428,7 +428,7 @@ Proof: test-pipeline-root-causes RC-07..RC-10 (RC-09 drives the bridge's real ha
 
 James, 2026-10-21: "go ahead with the census"
 
-The CNS1 census (docs/2026-10-21-brainos-into-idearium-phasemap.spec) read every phase in every map and found the shared phasemap parser
+The CNS1 census (raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec) read every phase in every map and found the shared phasemap parser
 silently skipping phases (§1.2). That parser is loom/scanners/phasemap-map.js, which DG1, DG2 and DG3 all read through.
 - PHASE_RE allowed one to three capitals and only digits before `_`. COSA1_…, MR3b_…, TB7a_… and the BX0a-style decisions were not
   phases, and a depends_on naming them was "dangling".

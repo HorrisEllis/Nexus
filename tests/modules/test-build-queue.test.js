@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-build-queue.test.js — SL0: what can be built now, and why every other open phase cannot (0.60.222)
- * Spec: docs/self-building-loop.spec MOD-SL-QUEUE. Map: docs/2026-10-23-self-building-loop-phasemap.spec SL0.
+ * Spec: docs/self-building-loop.spec MOD-SL-QUEUE. Map: raid/spec/2026-10-23-self-building-loop-phasemap.spec SL0.
  * James, 2026-10-23: "whats the most important? can you help me build, invent, innovate, ways for idearium to build phases, all of
  * them, we need this to work so it can start building itself." · "contiue getting idearium building phases"
  *

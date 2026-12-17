@@ -1,0 +1,43 @@
+// -- in it (written from this folder)
+use "./standing/standing.eg" as standing
+// -- end
+// judge.eg — the brain trying to break what it believes: nothing is leaned on more for being said, only for surviving.
+// James Brooks, 2026-12-16: "it tries to break its own models. em wants evidence to support claims."
+component Judge {
+  id = "brain.judge"
+  namespace = "brain"
+  version = "1.0.0"
+  state { last: "", standing: "", shaken: 0, held: 0, bent: 0, broke: 0, refused: "" }
+  constraint the_model_is_there hard { state.refused != "none" }
+  constraint an_attack_ends_held_bent_or_broke hard { state.refused != "no_end" }
+  constraint an_attack_has_its_evidence hard { state.refused != "no_evidence" }
+  constraint the_same_attack_counts_once hard { state.refused != "tried" }
+  constraint it_is_learned_once hard { state.refused != "same" }
+  constraint a_question_is_said hard { state.refused != "empty" }
+  constraint bent_says_where_it_stops hard { state.refused != "no_instead" }
+  in attack(x: { id: string, how: string, end: string, evidence: string, instead: string, by: string }) {
+    let r = standing.attack(x)
+    state.refused = r.why
+    if state.refused == "" {
+      state.last = x.id
+      state.standing = r.standing
+      state.shaken = r.shaken
+      if x.end == "held" { state.held += 1 }
+      if x.end == "bent" { state.bent += 1 }
+      if x.end == "broke" { state.broke += 1 }
+      emit out judged { id: x.id, standing: r.standing }
+    }
+  }
+  in worked(x: { ids: string, helped: bool }) {
+    state.refused = standing.worked(x.ids, x.helped)
+    if state.refused == "" { emit out judged { id: x.ids, standing: "used" } }
+  }
+  in meant(x: { question: string, id: string }) {
+    state.refused = standing.meant(x.question, x.id)
+    if state.refused == "" {
+      state.last = x.id
+      emit out judged { id: x.id, standing: "meant" }
+    }
+  }
+  out judged: { id: string, standing: string }
+}

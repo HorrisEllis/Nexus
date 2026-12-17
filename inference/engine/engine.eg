@@ -1,0 +1,70 @@
+// inference/engine/engine.eg — asking one model's engine (llama-server, one per model, PC20): is it up, wake it through COS, send the ask, read the
+// answer. The engine is a process COS's supervisor owns (his, 2026-11-24: "can you hook that into cos superviser?"); waking it is a restoring
+// act, done by COS and reported (PG5). Which model a step gets is the hat's, in inference's own settings (intent routing), RAID's booking when
+// PG4 is built. The same asks cos/build/emerge-build.js makes in JavaScript (askEngine, wakeEngine, 2026-12-03), here in Emerge.
+use "../route/route.eg" as R
+
+/** the engine answers /health with 200 once its model is loaded (503 while loading) */
+fn up(port) = R.call(port, "GET", "/health", null).status == 200
+
+/** COS wakes the engine (POST …/touch): { ok, why } */
+fn wake(cos, process) {
+  let a = R.call(cos, "POST", "/api/cos/systems/" + process + "/touch", { by: "inference" })
+  if a.status == 200 { return { ok: true, why: null } }
+  if a.status == 0 { return { ok: false, why: "COS does not answer on :" + str(cos) } }
+  return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }
+}
+
+/** COS puts an engine to sleep (POST …/stop): { ok, why }. 2026-12-06 (PG4): his card holds one 3b at a time (GTX 1650, 4 GB: the llama 3b
+ *  sat "Loading model" ten minutes beside the qwen 3b, "failed to fit params to free device memory"), so the engine woken first asks COS to
+ *  stop the others that are up. James, 2026-12-06: "i need copilot working for the chat tunnel end point and the models working." */
+fn sleep(cos, process) {
+  let a = R.call(cos, "POST", "/api/cos/systems/" + process + "/stop", { by: "inference: one model on the card at a time (PG4)" })
+  if a.status == 200 { return { ok: true, why: null } }
+  return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }
+}
+
+/** how far the engine is with what it is writing: the tokens written so far over its slots (llama-server's GET /slots, next_token.n_decoded),
+ *  -1 when it does not say. James, 2026-12-06: "need a timeout for building in copilot when not moving for for 60 seconds, it unloads and
+ *  reloads the model and reinjects the gates content." Moving is this number changing, not the clock. */
+fn progress(port) {
+  let a = R.call(port, "GET", "/slots", null)
+  if a.status != 200 { return -1 }
+  let v = parse_json(a.body)
+  if type_of(v) != "list" { return -1 }
+  var n = 0
+  for s in v {
+    var t = get(s, "next_token", null)
+    if type_of(t) == "list" and len(t) > 0 { t = t[0] }
+    if type_of(t) == "map" { n = n + num_or_zero(get(t, "n_decoded", 0)) }
+    n = n + num_or_zero(get(s, "n_prompt_tokens_processed", 0))
+  }
+  return n
+}
+
+fn num_or_zero(v) {
+  if type_of(v) == "num" { return v }
+  return 0
+}
+
+/** a chat asked of the engine; a grammar (GBNF), when given, is held by llama-server on every token: what cannot follow is never written.
+ *  James, 2026-12-06: "with autocorrect it blocks incorrect syntax. like two words that cant go together" · "like enforce syntax" */
+fn ask(port, model, messages, max_tokens, temperature, grammar) {
+  var body = { model: model, messages: messages, stream: false }
+  if max_tokens != null and max_tokens > 0 { body.max_tokens = max_tokens }
+  if temperature != null { body.temperature = temperature }
+  if grammar != null and grammar != "" { body.grammar = grammar }
+  return R.send_only(port, "POST", "/v1/chat/completions", body)
+}
+
+/** the engine's whole answer → { ok, text, why } */
+fn text_of(raw) {
+  let a = R.answer(raw)
+  if a.status != 200 { return { ok: false, text: "", why: "the engine answered " + str(a.status) + ": " + slice(a.body, 0, 300) } }
+  var j = null
+  try { j = parse_json(a.body) } else e { return { ok: false, text: "", why: "the engine's answer is not JSON: " + slice(a.body, 0, 200) } }
+  let cs = get(j, "choices", [])
+  if len(cs) == 0 { return { ok: false, text: "", why: "the engine answered no choice: " + slice(a.body, 0, 200) } }
+  let m = get(cs[0], "message", {})
+  return { ok: true, text: str(get(m, "content", "")), why: null }
+}

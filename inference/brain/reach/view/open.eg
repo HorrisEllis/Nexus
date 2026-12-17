@@ -1,0 +1,53 @@
+// open(question, room) — { known, part, ids, missing, gap, text }: what the brain has for it, opened into the working memory (working.eg) and nothing else.
+// known: something covers enough of it. part: how much the best one covers. missing: the words of it nothing here has. What matters least is left folded.
+use "../../know/model/folded.eg" as F
+use "../../know/model/cover.eg" as C
+use "../../know/model/read.eg" as R
+use "../../know/model/words.eg" as W
+use "../../know/model/settings.eg" as S
+use "./stands.eg" as St
+use "./keep.eg" as K
+fn open(question, room) {
+  let s = S.settings()
+  var most = s.room
+  if room > 0 { most = room }
+  let asked = W.words(question, s.plain)
+  let rows = F.folded()
+  if len(asked) == 0 {
+    K.keep(question, "", [], "")
+    return { known: false, part: 0, ids: [], missing: [], asked: asked, text: "" }
+  }
+  let c = C.cover(asked, rows, s)
+  var ids = []
+  var text = ""
+  var part = 0
+  var has_ = {}
+  for h in c.hits { for w in h.shares { has_[w] = true } }
+  let missing = filter(asked, fn(w) = not has(has_, w))
+  // what the opened ones cover together decides it: two lessons may each hold half of the answer
+  var got = {}
+  for h in c.hits {
+    if len(ids) < s.open and h.points >= s.near * c.hits[0].points {
+      let m = R.read(h.id)
+      let head = "[" + m.id + "] " + m.name + " (" + St.stands(m) + ")\n"
+      let left = most - len(text) - len(head)
+      if left > s.least {
+        var says = m.says
+        if len(says) > left { says = slice(says, 0, left - 30) + " … (more in " + m.id + ")" }
+        text = text + head + says + "\n\n"
+        ids[len(ids)] = m.id
+        for w in h.shares { got[w] = true }
+      }
+    }
+  }
+  var sum = 0.0
+  for w in keys(got) { sum = sum + c.weight[w] }
+  part = floor(sum / c.all * 100 + 0.5) / 100
+  let known = part >= s.knows and len(ids) > 0
+  if not known {
+    ids = []
+    text = ""
+  }
+  K.keep(question, text, ids, join(missing, " "))
+  return { known: known, part: part, ids: ids, missing: missing, asked: asked, text: text }
+}

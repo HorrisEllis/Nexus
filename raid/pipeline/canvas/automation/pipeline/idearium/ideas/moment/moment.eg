@@ -1,0 +1,6 @@
+// -- in it (written from this folder)
+use "./when.eg" as _when
+fn civil(days) = _when.civil(days)
+fn date(ms) = _when.date(ms)
+fn iso(ms) = _when.iso(ms)
+// -- end

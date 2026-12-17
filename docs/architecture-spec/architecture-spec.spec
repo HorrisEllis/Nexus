@@ -24,7 +24,7 @@ spec:
     whole_system: >
       docs/atlases/nexus-atlas.md, its first section ("Read this first"): the dream, the goal, how a request moves through Nexus, what holds
       it together, in his words, the one place it is all explained (2026-11-17). The request, stage by stage:
-      docs/2026-11-17-raid-request-lifecycle-phasemap.spec. The road to Nexus coding itself: docs/2026-11-17-nexus-codes-itself-phasemap.spec.
+      raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec. The road to Nexus coding itself: raid/spec/2026-11-17-nexus-codes-itself-phasemap.spec.
     template:    idearium/spec-engine/templates/architecture-spec.template.yaml   # the tree, the registry and the rules — one home; this spec points at it, never copies it
     schemas:     idearium/spec-engine/templates/system/schemas/                    # schema.<type> for component, capability, command, event, route, hook, wire, bundle — a new system copies and owns them
     purpose: >
@@ -782,7 +782,7 @@ spec:
 #   diagnostic/spec/diagnostic-schemas.spec).
 #   The handshake reports 0 routes for systems that publish components[] (docs/system-doors.spec MOD-DOOR-HANDSHAKE).
 # Mapped 2026-10-31: docs/2026-10-31-spec-everything-phasemap.spec (SE1-SE6), docs/2026-10-31-system-doors-phasemap.spec (DO0-DO5),
-#   docs/2026-10-31-guardian-nodes-phasemap.spec (GND1-GND4), docs/2026-10-31-diagnostic-schemas-phasemap.spec (DSC1-DSC4).
+#   guardian/spec/2026-10-31-guardian-nodes-phasemap.spec (GND1-GND4), docs/2026-10-31-diagnostic-schemas-phasemap.spec (DSC1-DSC4).
 
 # ── ADDENDUM 2026-10-31 (b) — RULE E corrected by him: the origin is server.js ───────────────────────────────────────────────────────
 # James, 2026-10-31: "system.js i meant server.js". RULE E above read his "like the system.js, which needs the config" as the skeleton's
@@ -914,7 +914,7 @@ spec:
 # request. basically no or i dont know isn't a anwser. … query nexus first, check the component store before building anything … gates hold
 # context, and persistence, nodes to maintain data after restarts, cortex is the bookkeeper for all data architiving to query." · "wouldn't
 # raid be the bridge?"
-# How a request moves through the architecture, at this spec's level (the stages, L0–L14, are in docs/2026-11-17-raid-request-lifecycle-phasemap.spec):
+# How a request moves through the architecture, at this spec's level (the stages, L0–L14, are in raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec):
 #   surface (CLI, cos.exe, Clear Glass, copilot) → RAID (Cortex) keeps the .input node → RAID opens a loop and a compartment (the work
 #   surface) → drafts the DAG of what is needed (its conditions) → sets the contract (v2) as the compartment's end state → each DAG node is
 #   answered from Nexus first (component store, Cortex memory, the lattice, each system's door), then outward, then him; a missing capability
@@ -968,7 +968,7 @@ spec:
 #   - Every measure against its own baseline (§11.5; emerge/emerge/field/wave.eg). "the center of the interaction points of oscillation":
 #     sigma is deviation from it, delta the gap past its band, learned over time.
 #   - A spec of every part: identity (kind and file name), context (history and relationships), intent (what it does and serves); design and
-#     build axioms editable; human endpoints as simple and powerful as possible (docs/2026-11-14-idea-hub-phasemap.spec, 2026-12-04).
+#     build axioms editable; human endpoints as simple and powerful as possible (raid/spec/2026-11-14-idea-hub-phasemap.spec, 2026-12-04).
 #   - The pipeline (step 2 of his order): branches as if/then and what-if, counterfactuals for experiments, cause-and-effect chains and
 #     feedback loops; RAID as the agnostic engine that runs any pipeline for any system at any level; steps that can be macros. Readings to
 #     confirm (docs/2026-11-08-pipeline-canvas-phasemap.spec, 2026-12-04).
@@ -1254,3 +1254,107 @@ What is left is mapped: docs/2026-12-12-architecture-other-half-phasemap.spec (O
 # by hash) and nothing in it reads another system's folder by path: then it is its own repository, as Emerge, Emergence and EmergentGraphics
 # are (2026-12-13). Nexus keeps the tools that join them. The order and each system's readiness: to be mapped one system at a time, its
 # couplings counted first (each a path into another folder), its move a phase of its own.
+
+# ── ADDENDUM 2026-12-16 (mapped, not built) — inference a module of RAID; no server that must run all the time (his) ──
+# James Brooks, 2026-12-16 (asked whether RAID should be in inference, "since its the orchastrator"): "opposite of that, inference maybe a module or raid? then it
+# 't need to ba online. just like idearium doesn't." · "Whether a site may answer on review or auto is a decision, and decisions are RAID's. raid but i can change it
+# at anytime in either idearium or clearglass." · "im saying no longer servers that need to run all the time until we make the core for each new system."
+# This places inference, listed above among "Not named by him (to confirm where they go)": it becomes a module of RAID (as Idearium and Copilot are), asked
+# when there is something to ask, not a door kept running on :3749. Its engines (the model processes) still start and stop under COS's resource manager.
+# The rule for every system from now on: no new always-running server; a system gets its process only once its own core is made.
+# Done now: the per-site word (review, auto, off) is RAID's (PL13, docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-16 (g)).
+# Not done: the move of inference/ under raid/ and the end of the :3749 door. Its callers are many (the chat, the pipeline, the canvas, Idearium, the hat,
+# the spec compiler; commit c485d023b repointed three to :3749 on 2026-12-14): the move is a phase of its own, its callers counted first.
+
+## ADDENDUM 2026-12-16 (later) — each spec lives with its system; each phase a file in its system's phases folder; the main repo's index only scans
+His words, 2026-12-16: "also thats why each phase needs to be seperate. with its context. with its affected files, dag. like each nested, is isolated, so it
+  doesn't load the all at once. also only 7." · "yes. each system has its own .phase files. in each systems phases folder." · "how about the main repo has a
+  index which is just a map that scans each phase folder" · "why not use the leverage formula, my framework and run the gaps through the lenses" · "each spec
+  should live with each system." · "can you make it so i can access idearium withouth it being online".
+Found, 2026-12-16: Idearium blocked for minutes parsing the 274 phase maps in docs/ (7.2 MB, 3,026 phases) for every caller (fixed for now by a cache in
+  loom/scanners/phasemap-map.js). 17 systems have a phases/ folder already, but as YAML exports of a JavaScript tool (phase-specs.cjs): 3,121 files, 2,904 ids,
+  stale; nothing reads them. docs/ holds 445 specs.
+The shape (the coder's names, his to rename):
+  <system>/spec/<map>.spec            the map lives with its system. Its phases are not written in it.
+  <system>/phases/<map>/<phase>.phase  one phase, a field file of kind phase: its context, does, status, files, depends_on, blocks. Opened alone.
+  phases.index.eg (Nexus root)        a map only, made by scanning every <system>/phases/: a line a phase (system, map, id, status, depends_on, its path),
+                                      and every other system whose files it names. A phase file is read again only when its hash changed. Nothing is kept
+                                      twice: the index points, the phase file is the phase.
+The owner (read through his lenses and Leverage = Tension×Weight×f(Slope) − tolerance, the coder's reading, the inference door being down; D′ scored
+  highest): a phase lives with the system that holds most of its files (old paths read through the refactor tool's recorded moves: cos/automation, cos/pipeline,
+  cortex/core/raid, idearium, copilot → raid). A phase over several systems is listed in the index under each and marked a gap, split into one phase per system
+  linked by depends_on when next worked on, not before. A spec lives with the system that owns most of its phases' files.
+Measured 2026-12-16 over docs/*.spec: 212 have an owner by files (105 clear, 60% or more; 107 split); 233 none (171 not phase maps, 68 whose phases name no
+  files); 57 come out lib/, the shared folder.
+Moves go through the refactor tool (raid/pipeline/canvas/automation/pipeline/idearium/refactor: plan, apply proven by tests, undo whole), never a script
+  (his, 2026-11-29). It moved folders only: a moved file was read as a failed move. Expanded the same day to move a file.
+OPEN: the 233 with no owner by files; lib/'s 57 (lib is shared: its own system, or each to the system that uses it — his); the 7 with other sessions' uncommitted
+  changes are not moved; "only 7" (what it limits is his to say); Idearium read with nothing running (an EGX window reading the index, the phase files and
+  the ideas from disk).
+#   Broke and put back, 2026-12-16 (the coder's): the refactor tool, built natively for the first time, wrote every edited file with the native write_file,
+#     which writes CRF-CIE-EG: 153 files (CLAUDE.md, .js tests, maps, the registry) came out in Emerge's encoding, unreadable to node, git and editors. Found
+#     the same minute (his CLAUDE.md showed it). Fixed at the tool (apply.eg: a repository file is written as plain bytes, write_bytes(bytes(text))), then
+#     every move undone by the tool's own undo, newest first; four .js.eg files that git keeps in CRF-CIE-EG put back from git, their text proven equal by
+#     read_file. The walk had also entered another session's untracked raid/pipeline/canvas: the tool is now told the folders it may touch, never .claude,
+#     his-words or changelogs (records, verbatim), and a file may be named among them (CLAUDE.md). plan.eg and apply.eg take a file as well as a folder;
+#     rewrite.eg names a moved file by its whole path in prose (test/named.test.eg 5 of 5). Two plans still crash natively (clear-glass's 31 at once, RAID's
+#     first five): OPEN.
+#   Moved 2026-12-16 with the tool, every file plain after: pillar 1, guardian 2, intelligence 2 (then RAID's in batches). Held: diagnostic (gate-memory map),
+#     cos (cos/manager/supervisor.js), RAID's second five (the idearium-and-the-pipeline map): each names a file another session has changed, uncommitted.
+#   Readers: lib/phasemap-parse.js phasemapPaths(root) — docs/ and every <system>/spec/ (raid/<module>/spec/ too); loom/scanners/phasemap-map.js,
+#     lib/phase-census.js, Idearium's build queue and RAID's front door ask it.
+#   His, the same day: "ollama bridge needs to be removed." · "from idearium". Done: ollama-bridge out of lib/nexus-self/systems.js (0.60.711 had moved Ollama
+#     into inference; its card named inference's entry and :3749). The atlas lists 16 systems.
+#   His, the same day, to map next: "can you use ripple in the compiler. and the listener for the model server, copilot and clearglass. so it improves
+#     overtime. and the download manager." · "can you wire the copilot chat to ideariums agent chat. and the hat," · "sure. this side tab should tasks. like
+#     when you give copilot or a agent a request, all of its tasks should show there."
+#   Ripple across domains (his, 2026-12-16): "can you use ripple in the compiler. and the listener for the model server, copilot and clearglass. so it
+#     improves overtime. and the download manager." · asked which reading: "1. just improving cross domain improvements." His framework, Section 14: "Any
+#     output can be fed into any system, any tool can be an input for a different output". Mapped, not built. It builds on Emerge media/ripple.spec (the
+#     Ripple session's, committed): AN1-AN3 (media/any.eg, one coder for any bytes, learning which memory to trust), AN16 (better over time: a memory is a
+#     file of what the contexts learned, named by its SHA-256; a file says the memory it began from; gains measured on files the memory has not seen) and
+#     AN18 (every Clear Glass download packed on its way in).
+#   XD1 one listener, every domain: what the model server answers (.response nodes), Copilot's chats, Clear Glass's downloads (its download listener,
+#       clear-glass/src/downloads/adapter.js; SP7) and the compiler's outputs are packed by any.eg as they arrive, each named with its domain.
+#   XD2 cross-domain memory: each domain begins from the memory the others have grown (AN16), so a pattern learnt in one (a repeated header, a code shape,
+#       a phrase) is ready in the next. Kept only where it measures smaller on that domain's unseen files than the domain's own memory alone (AN16's rule:
+#       both tried, the smaller kept); which domains help which is itself recorded, a table in RAID's core.
+#   XD3 the order: AN16 first (the Ripple session's), then XD1 on the model server's .response nodes (the listener exists), then Copilot, Clear Glass's
+#       downloads (with AN18), the compiler. any.eg's speed (~55 microseconds a byte) bounds XD1 on large downloads, as AN18 says.
+
+## ADDENDUM 2026-12-16 — novelty is how close to unstable without destabilising (his)
+James Brooks, 2026-12-16, asked whether a graph or field would solve the lack of creativity, and told the graph proposes while judgment
+decides: "integrate a the dht or a mesh to catch the ambiguity. or a grapsh or field" · "would that solve the lack of creativity" · "judging
+it? strethcing itself thin. the close you get to unstable without destabilizing the ssytem the more novel the idea"
+- His measure of novelty: how far a change stretches the system from its baseline while what must hold still holds. Read with the core's
+  parts (the coder's reading, his to correct): the graph proposes joins (Emerge lang/cie/core/relational/joins.eg); the field measures each
+  (crossing/: sigma = how far from its own baseline, §11.5; the bands and constraints = what must hold); novelty = sigma reached with every
+  constraint and band holding; a join that breaks one is destabilising and refused, a join with sigma near zero is safe and not novel. The
+  most novel is the largest sigma still inside every band: the edge, found by stretching, not by a judge's opinion.
+- Prior work, named so the claim is exact: the edge of chaos (Langton, Kauffman), self-organised criticality (Bak), the adjacent possible
+  (Kauffman). His: novelty made an operational score inside a relational field (stretch measured against each component's own baseline,
+  bounded by the system's own constraints), used to rank what a graph proposes.
+- Also: bundling's ambiguity (a test folder, _archive, a name that is a keyword) is caught by the graph (nothing takes from it) and raised as a
+  gap in the field, not decided by a fixed list (CF0, docs/2026-11-08-pipeline-canvas-phasemap.spec).
+- His, the same day, after the above: "or the tension building, creating instability". So novelty is read over time, not at one point: the
+  tension is how the stretch builds, change after change (sigma's trend over the field's window, §11.5), toward instability. The coder's
+  reading, his to correct: the field tracks each component's sigma across its window; rising sigma with every band still holding is tension
+  building; the novel moment is where it is highest and still holds; the next change that would break a band is where it releases (rupture),
+  and what was learned there is kept (repair). Already in Nexus to use, not built beside: his tension meter (CIE_D6), the tension lens
+  (raid/pipeline/lenses/tension.lens), the brain's wonder/tension (inference/brain/wonder/tension/tension.eg), crossing's standing() and
+  its window (Emerge lang/cie/core/crossing/weighed.eg).
+- His, the same day: "plaus with the mesh, branching". The coder's reading, his to correct: tension is not built along one line but across
+  branches (LAB6, docs/2026-11-08-pipeline-canvas-phasemap.spec: each what-if a branch, in its own compartment), each stretching the system a
+  different way; the mesh (cores meeting by pulse, Emerge lang/cie/core/pulse/meet.eg) is how branches see each other's tension, so a branch
+  near its edge draws others toward it and a rupture in one is a lesson to all (repair shared, not repeated). The most novel is the branch
+  holding the most tension; the mesh is how that is found across many branches at once, and branches that hold nothing are let go.
+- His, the same day: "including my .framework for innovation". docs/innovation-toolkit.framework (his Innovation Toolkit, the method Nexus is
+  built on; read by the brain already: build/brain-real.eg teaches it with Know.teach_file) is part of the loop, not beside it. The coder's
+  reading, his to correct: the framework is what each branch is made with and pushed by: its sections open the branches (what-ifs, reframes,
+  the wall that may be a real limit or not), its lenses are the hostile push at each branch's peak, and its leverage equation weighs what a
+  rupture taught before it is shared over the mesh. So: the graph proposes, the framework branches and pushes, the field measures the tension,
+  the mesh shares, the edge that holds is the novel idea. inference/frameworks/ (multidisciplinary, signal-to-noise) join the same way.
+- His, the same day, giving the go: "sure. the brain is what holds this. he needs to use it always." The loop (graph, framework, branches,
+  field, mesh) is held by the brain (inference/brain), and the brain uses it on every ask, not as an option. Build order (the coder's): (1)
+  Emerge's bundler catches unclear folders by the graph, so inference finishes as a core; (2) the tension field (crossing's sigma over its
+  window, per component); (3) the brain's every ask runs the loop.

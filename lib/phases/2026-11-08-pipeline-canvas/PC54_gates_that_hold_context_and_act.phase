@@ -1,0 +1,32 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+context: >-
+  pipeline phase PC54_gates_that_hold_context_and_act of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC54_gates_that_hold_context_and_act (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539747
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539747
+lastSeenAt: 1796825539747
+fingerprint: null
+payload:
+  id: PC54_gates_that_hold_context_and_act
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: '"OPEN (written 2026-12-06)"'
+  files:
+    - raid/pipeline/gate.eg
+    - raid/automation/pipeline.js
+  depends_on:
+    - PC50_idearium_is_the_pipeline_and_workflow_module
+    - PC51_raid_gates_and_decides_only
+  blocks: []
+  spec: null
+  graph: 8a820fda663e923b

@@ -4,7 +4,7 @@
 // "also we don't have 14 systems." (the systems: raid/core/systems.eg)
 use "../field.eg" as R
 
-let CORES = ["raid/raid.eg", "cos/cos.eg", "cortex/cortex.eg", "clear-glass/clear-glass.eg", "diagnostic/diagnostic.eg", "emerge/emerge/emerge.eg",
+let CORES = ["raid/raid.eg", "cos/compartment.eg", "cortex/cortex.eg", "clear-glass/clear-glass.eg", "diagnostic/diagnostic.eg", "emerge/emerge/emerge.eg",
   "versionium/versionium.eg"]
 
 fn all_in() {

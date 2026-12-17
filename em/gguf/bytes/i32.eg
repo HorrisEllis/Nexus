@@ -1,0 +1,7 @@
+// i32(b, o)  four bytes at o, low first, signed
+use "./u32.eg" as _u32
+fn i32(b, o) {
+  let v = _u32.u32(b, o)
+  if v >= 2147483648 { return v - 4294967296 }
+  return v
+}

@@ -67,7 +67,7 @@ The phases for intelligence as a module of RAID, found (none is a phase of its o
     among RAID's modules, so make_cores gives it no core; its folder is still intelligence/ at the top (648 files).
   - architecture-spec ADDENDUM 2026-12-12: "intelligence becomes a module of raid"; today: "intelligence isn't a system anymore".
   - intelligence/phases/ (its own 30-odd maps, 2026-08 to 2026-11, e.g. 2026-11-05-sovereignty SV5, 2026-11-26-raid-queue-and-signal-field
-    RQ3-RQ7) and docs/2026-11-05-intelligence-data-pipeline-phasemap.spec: they build inside intelligence; none moves it.
+    RQ3-RQ7) and intelligence/spec/2026-11-05-intelligence-data-pipeline-phasemap.spec: they build inside intelligence; none moves it.
   - Not in systems.eg: inference (named a system 2026-12-12, guardian its engine). Filed here as missing (open 6).
   What reaches into intelligence/ by require, 2026-12-13: 70 files (tests 32, lib 17, raid 8, guardian 6, orchestrator 4, versionium 1,
   diagnostic 1, architect 1); 350 files name the path at all (specs, docs, data). Out of it: cortex 7, emerge 5.

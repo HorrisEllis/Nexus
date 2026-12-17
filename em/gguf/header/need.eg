@@ -1,0 +1,6 @@
+// need(b, o, n)  raises short when the bytes in hand end before o + n
+use "./settings.eg" as _settings
+let S = _settings.settings()
+fn need(b, o, n) {
+  if o + n > byte_len(b) { raise(S.short) }
+}

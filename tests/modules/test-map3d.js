@@ -53,14 +53,14 @@ const HTML = fs.readFileSync(path.join(ROOT, 'cos', 'tablet', 'map3d.html'), 'ut
   });
 
   await test('T-008', 'diagnose() exposes movement + bottlenecks for the 3D map to render', async () => {
-    const diag = require(path.join(ROOT, 'raid/copilot/diagnostics'));
+    const diag = require(path.join(ROOT, 'inference/copilot/diagnostics'));
     const r = await diag.diagnose();
     assert.ok(r.movement && Array.isArray(r.movement.nodes), 'report must carry the movement graph');
     assert.ok(Array.isArray(r.bottlenecks), 'report must carry bottlenecks');
   });
 
   await test('T-009', 'the movement nodes are REAL systems (from live health), not placeholders', async () => {
-    const diag = require(path.join(ROOT, 'raid/copilot/diagnostics'));
+    const diag = require(path.join(ROOT, 'inference/copilot/diagnostics'));
     const r = await diag.diagnose();
     if (r.movement.nodes.length) {
       const names = r.movement.nodes.map(n => n.name);

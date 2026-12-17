@@ -1,0 +1,93 @@
+// finish/list.eg — the checklist of a project, from what its files gave: what stands between it and done. Pure. The six lines of Idearium's Finish tab.
+let SPINE = "nexus.spine.json"
+let TRY = ["", ".js", ".cjs", ".mjs", ".json", ".ts", "/index.js", "/index.mjs"]
+/** a path as written in a file, from that file's folder, its dots walked */
+fn walked(from, to) {
+  var at = split(from, "/")
+  at = slice(at, 0, len(at) - 1)
+  for s in split(to, "/") {
+    if s == ".." {
+      if len(at) == 0 { return null }
+      at = slice(at, 0, len(at) - 1)
+    } else if s != "." and s != "" { at = at + [s] }
+  }
+  return join(at, "/")
+}
+/** what a file reaches is there: in what was read, or on the disk (there: asked of a path that was not read) */
+fn _reached(kept, p, w, there) {
+  let at = walked(p, w)
+  if at == null { return true }       // out of the project: not its to answer for
+  for t in TRY { if has(kept, at + t) { return true } }
+  for t in TRY { if there(at + t) { return true } }
+  return false
+}
+fn _item(id, done, says) = { id: id, done: done, says: says }
+fn _some(l, n) = join(slice(l, 0, min(n, len(l))), ", ")
+fn _without_end(p) {
+  let l = split(p, ".")
+  return join(slice(l, 0, len(l) - 1), ".")
+}
+fn made(kept, there) {
+  var code = 0
+  var wires = 0
+  var unknown = []
+  var md = 0
+  var bare = []
+  var plans = []
+  var planned = 0
+  var split_up = []
+  var maps = 0
+  var phases = 0
+  var done = 0
+  var newest = 0
+  for p in keys(kept) {
+    let k = kept[p]
+    let f = k.fact
+    if f.kind == "code" or f.kind == "eg" {
+      code = code + 1
+      if k.ms > newest { newest = k.ms }
+      for w in f.reach {
+        wires = wires + 1
+        if not _reached(kept, p, w, there) { unknown[len(unknown)] = { path: p, says: w } }
+      }
+      let tried = find_text("/" + p, "/test/") >= 0 or find_text("/" + p, "/tests/") >= 0
+      if f.kind == "code" and not tried and f.units >= 6 and f.lines >= 250 { split_up[len(split_up)] = { path: p, lines: f.lines, units: f.units } }
+    }
+    if f.kind == "doc" {
+      md = md + 1
+      let b = _without_end(p)
+      if not has(kept, b + ".spec") and not has(kept, b + ".md.spec") { bare[len(bare)] = p }
+    }
+    if f.plan {
+      planned = planned + 1
+      if not has(kept, _without_end(p) + "-phasemap.spec") { plans[len(plans)] = p }
+    }
+    if f.kind == "map" {
+      maps = maps + 1
+      phases = phases + f.phases
+      done = done + f.done
+    }
+  }
+  split_up = reverse(sort_by(split_up, fn(x) = x.lines))
+  var items = []
+  let has_spine = has(kept, SPINE)
+  if not has_spine { items[0] = _item("spine", false, "no spine yet: {code} components, {wires} wires to register") }
+  else if kept[SPINE].ms >= newest { items[0] = _item("spine", true, "the spine is newer than all the code") }
+  else {
+    var after = 0
+    for p in keys(kept) { if (kept[p].fact.kind == "code" or kept[p].fact.kind == "eg") and kept[p].ms > kept[SPINE].ms { after = after + 1 } }
+    items[0] = _item("spine", false, "{after} files changed since the spine was written")
+  }
+  if len(unknown) == 0 { items[1] = _item("wires", true, "every wire reaches a file") }
+  else { items[1] = _item("wires", false, "{len(unknown)} reach no file: " + unknown[0].path + " wants " + unknown[0].says) }
+  if len(bare) == 0 { items[2] = _item("docs", true, "every document has its spec") }
+  else { items[2] = _item("docs", false, "{len(bare)} of {md} documents have no spec: " + _some(bare, 3)) }
+  if len(plans) == 0 and planned == 0 { items[3] = _item("plans", true, "no build plan written into a spec") }
+  else if len(plans) == 0 { items[3] = _item("plans", true, "every build plan has its phase map") }
+  else { items[3] = _item("plans", false, "{len(plans)} build plans have no phase map: " + _some(plans, 3)) }
+  if len(split_up) == 0 { items[4] = _item("split", true, "one component a file") }
+  else { items[4] = _item("split", false, "{len(split_up)} files hold several components: " + split_up[0].path + ", {split_up[0].lines} lines") }
+  if phases == 0 { items[5] = _item("phases", false, "no phases planned") }
+  else { items[5] = _item("phases", done == phases, "{done} of {phases} phases done, in {maps} maps") }
+  return { items: items, code: code, wires: wires, open: len(filter(items, fn(i) = not i.done)), unknown: unknown, split: split_up }
+}

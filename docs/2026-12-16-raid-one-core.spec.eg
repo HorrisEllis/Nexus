@@ -1,0 +1,262 @@
+// docs/2026-12-16-raid-one-core.spec.eg — RAID built from one core: the workflow (pipeline, automation engine, canvas) and inference its modules,
+// each module with a core of the same shape. A spec of the spec kind, compiled by Emerge's spec compiler (emerge/kinds/spec/compile.eg).
+// James Brooks, 2026-12-16: "i need the pipeline, automation engine and the canvas to be 3 layers of the same system." · "i want each system to
+// build from a singel core" · "the core is the compartment/ world in emerge. and a compressed archive of nested files" · then: "raid would have
+// the 3 layer automation workflow pipeline with canvas as a module.me move inference. each module connects to its core file using its adaptive
+// and nested database. identicle to the system core, but will connect to the main system when connected.what way we can mangage each system
+// through its core. no more having to rewire if something needs to move. components become dumb, and bundles of its primitives to define the
+// shape of the field. crwf each component. each component understands when its been acceessed. events for each capability. behavior, etc. for
+// warp and the relational field." · "bascially the core holds the complexity. everything builds from the core, the core is the foundation, the
+// smallest amound of code that can't change, without changing the whole sytem. the system adapts from the core"
+// Later the same day, his: "im needing recursive modularity. the core is build for each module with the ability to be soveegn of its core system.
+// everything nests when connected to the main core. but this will make it all portable, stable, debuggable, tracks the lineage, context, historty
+// effetcs using the relational fields. also look at idearium for the sigmas and deltas for a lot of things. though agnostic. runtime behavior,
+// benchmark, self-optimizing, self-diagnosing possibly, self-improving, tracks change, regression gate, friction detection for integration,
+// branching with the what ifs, if thens for a certain devaition. etc so agnostic." · "each core can interconnected automatically, using a
+// heartbeat and pulse to emit a packet of data, a micro eg file that can be detected be other cores to interconnect automatically? just an idea."
+// It expands what exists and maps nothing twice (his 2026-12-13: "It's what it does now. Look at it. Stop mapping redundancy"): raid/core/field.eg
+// and make_cores.eg (DB27), RB2, RAID6, RAID10. state says what exists today, read from the code or run 2026-12-16. Nothing here is built.
+field raid_one_core : spec id "spec.raid_one_core" uuid "dce1db40-38df-4ed0-8161-39fdd39f316a" {
+  field identity : identity id "spec.raid_one_core.identity" uuid "58ce1954-2c3f-4f1e-8843-21c518953aee" {
+    name = "raid_one_core"
+    kind = "spec"
+    file = "docs/2026-12-16-raid-one-core.spec.eg"
+  }
+  field context : context id "spec.raid_one_core.context" uuid "8781facf-3dae-453b-873d-3b1c571fa7e5" {
+    sources = ["raid/core/field.eg", "raid/core/make_cores.eg", "raid/core/systems.eg", "../Projects/1-Active/Emerge/emerge/spec/crwf.spec", "emerge/kinds/spec/genesis.template.eg", "../Projects/1-Active/Studio/database.eg", "../Projects/1-Active/Emergence/emergence.core.eg"]
+    history = "2026-12-09 each system builds from the core, each a module of the core; the canvas and the engine out of COS. 2026-12-13 the core is the foundation of any project, built the same way recursively. 2026-12-16 the three layers one module of RAID, inference with it"
+    relationships = ["expands RAID6_one_engine and RAID10_one_set_of_screens (docs/2026-12-04-idearium-and-the-pipeline-as-one-phasemap.spec)", "expands RB2 (docs/2026-11-06-cie-eg-build-phasemap.spec)", "the general parts are the Emerge core spec: Emerge repository, emerge/spec/emerge.spec ADDENDUM 2026-12-16", "Emerge first, then RAID (his ripple order, 2026-12-13)"]
+  }
+  field intent : intent id "spec.raid_one_core.intent" uuid "3e6a01b5-d6d6-41c2-83d5-f3aa095d00b7" {
+    functions = ["hold", "connect", "move", "record", "seal"]
+    capabilities = ["each system managed through its core", "a thing moves and nothing is rewired", "a module runs alone or connected", "every use of a component is an event"]
+    purpose = "the core holds the complexity, so everything built from it can stay simple and move"
+  }
+  field contract : contract id "spec.raid_one_core.contract" uuid "c3e0cd99-1f53-4664-8a98-9bdef50067d2" {
+    holds = ["one shape of core at every level: system, module, layer, component", "nothing outside a core knows a path or a port", "a layer speaks only to the layer next to it", "every module is sovereign: it runs, keeps its data and its history with no core above it", "a packet announces and never commands", "a core never changes its own foundation, nor what decides whether a change is kept, without his yes", "a measure names what it has too little to measure, never a guess", "nothing is copied to make a core: what exists is moved or used", "what works today keeps working until its replacement is proven", "Idearium is left as it is until he says what to keep and what to remove (his, 2026-12-16)"]
+  }
+  field end_state : end_state id "spec.raid_one_core.end_state" uuid "def356cd-b1ef-4bbd-821b-deb7dea9e999" {
+    field moves_without_rewiring : expectation id "spec.raid_one_core.end_state.moves_without_rewiring" uuid "7806fa2f-5dd2-4ed9-8e63-9fa4d4447780" {
+      is = "a module moved to another folder answers as before, and no other file was edited"
+      needs = ["core_address", "workflow_module"]
+    }
+    field three_layers_one_module : expectation id "spec.raid_one_core.end_state.three_layers_one_module" uuid "9bd20216-7d53-444e-8159-51d62f7b6f44" {
+      is = "pipeline, engine and canvas opened, run and changed from one core"
+      needs = ["workflow_module"]
+    }
+    field alone_or_connected : expectation id "spec.raid_one_core.end_state.alone_or_connected" uuid "9043921e-364a-4830-8114-6b7d01526fd3" {
+      is = "each module runs by itself, and joins RAID when connected"
+      needs = ["nested_core", "raid_core"]
+    }
+    field every_use_known : expectation id "spec.raid_one_core.end_state.every_use_known" uuid "ec2b14ad-3f81-4cff-8b2c-98bc90c7cd40" {
+      is = "for any component: when it was used, by what, and what followed"
+      needs = ["use_events"]
+    }
+    field connects_itself : expectation id "spec.raid_one_core.end_state.connects_itself" uuid "e769f90f-2ffa-4f62-836a-f805457a7ca5" {
+      is = "a core started beside others joins them with nothing configured, and only what its constraints admit"
+      needs = ["core_pulse"]
+    }
+    field knows_itself : expectation id "spec.raid_one_core.end_state.knows_itself" uuid "52bde0cc-0c49-4091-8f80-5f09db6806f7" {
+      is = "a core says what moved, why, what it tried and what it kept"
+      needs = ["core_measure", "proven_change"]
+    }
+    field one_file : expectation id "spec.raid_one_core.end_state.one_file" uuid "c4eeca09-b76e-4cd0-828f-ddcf52196fdc" {
+      is = "RAID is one file that opens into itself"
+      needs = ["sealed_core"]
+    }
+  }
+  field parts : parts id "spec.raid_one_core.parts" uuid "240ad92d-1d64-4e76-8097-86fbed899b6d" {
+    field foundation : part id "spec.raid_one_core.parts.foundation" uuid "f00162aa-658e-4220-840d-aed096ab732e" {
+      does = "the smallest part of a core that cannot change without changing the whole system: its kind, its primitives, its constraints, its way in. Its fingerprint is the fingerprint of the system. What grows (the database, the ledger, the nested files) is outside that fingerprint, so a system adapts without its foundation moving"
+      owner = "Emerge: kinds/spec/genesis.template.eg, kinds/core"
+      reuse = "genesis template core block (file, kind, primitives)"
+      state = "PART: the blocks exist; no core keeps a fingerprint of its foundation apart from what grows"
+      takes = []
+      gives = ["foundation"]
+      fails = "a change to the foundation that is not a new foundation, with its cause"
+      level = 0
+      proof = "add a row to a database: the fingerprint is the same; change a constraint: it is a new one, refused without a cause"
+    }
+    field address : part id "spec.raid_one_core.parts.address" uuid "e3dafa9e-e76e-49d8-8cd0-863285f70d6d" {
+      does = "a thing is reached by its core id, never by a folder or a port. The core alone knows where it is now. A core that moves and is hooked in again keeps its id and its word takes the new place"
+      owner = "Emerge: the general part of raid/core/field.eg goes down into kinds/core; raid/core/field.eg uses it"
+      reuse = "raid/core/field.eg hook_in, word, ask"
+      state = "GAP, run 2026-12-16: a module moved to another folder and hooked in again answers ok, and its word still points at the old folder (hook_in returns early when the hash is the same)"
+      takes = ["foundation"]
+      gives = ["core_address"]
+      fails = "two cores claiming one id; an id no core answers to"
+      level = 1
+      proof = "move a folder, hook in, ask: the answer comes from the new place and no other file was edited"
+    }
+    field nest : part id "spec.raid_one_core.parts.nest" uuid "0f8ed432-cddb-4539-84dc-0e52b405f234" {
+      does = "a module has a core of the same shape as the system core, with its own ledger and database. Alone it is the top. Connected, it is a node inside the core above it, its word closed until asked"
+      owner = "Emerge: kinds/core"
+      reuse = "raid/core/field.eg discover and its closed word; raid/core/make_cores.eg; field/synth.eg nest"
+      state = "GAP, run 2026-12-16: discover finds a module core in a deeper folder, but joins it flat to the root, never to the module above it; no module of RAID has a core file"
+      takes = ["core_address"]
+      gives = ["nested_core"]
+      fails = "a core nested inside itself; a child that cannot run alone"
+      level = 2
+      proof = "one module run alone, then connected: the same answers both ways; disconnected, the system above still runs"
+    }
+    field database : part id "spec.raid_one_core.parts.database" uuid "c07967da-a76e-49f2-8a24-c84fe00bf0ca" {
+      does = "each core has its database: an index per need and a table per kind of thing, read from its spec, nothing named in code. It grows by crossings, each with its cause. It is the registry and the router: components, primitives, functions, hooks, wires, constraints, where each one is"
+      owner = "Emerge: Studio/database.eg moves down, made general"
+      reuse = "Studio/database.eg (make, register, register_ui)"
+      state = "PART: built for the Studio only, outside the core; its indexes come from the spec already"
+      takes = ["foundation"]
+      gives = ["core_database"]
+      fails = "a table the spec does not declare; a row with no cause"
+      level = 2
+      proof = "a new index written in a spec appears in the core with no code changed"
+    }
+    field component : part id "spec.raid_one_core.parts.component" uuid "b6bff2ba-dd10-44f2-88f7-f7d71d8537f8" {
+      does = "a component is a bundle of its primitives and nothing more: what it takes, what it gives, its constraints. Its wiring, its place, its history and its settings are in its core. It is a CRWF field: constraint, relational, WARP, field"
+      owner = "Emerge: the component kind"
+      reuse = "pillar contracts (takes, gives, fails); lang/cie/units.eg (what connects to what)"
+      state = "GAP: 81 files in Nexus (code and config) name port 3749 themselves"
+      takes = ["nested_core", "core_database"]
+      gives = ["dumb_component"]
+      fails = "a component that names a path, a port, a store or another component"
+      level = 3
+      proof = "move or swap a component: only its core has a new entry"
+    }
+    field events : part id "spec.raid_one_core.parts.events" uuid "fd5b0db7-8d96-44a3-8708-ea7d88bb9f69" {
+      does = "every capability of a component says when it was used: by whom, its cause, its result, its sigma and delta. It is the same entry the WARP field and the relational field read, never a second log"
+      owner = "Emerge: lang/cie/crf.eg cross, effects.eg"
+      reuse = "crf.eg (a crossing with its cause, measure and regression as settings), effects.eg (cause to effects and back)"
+      state = "PART: an ask through a hook is written; reading a module word writes nothing (run 2026-12-16: 0 entries); below the hook, functions and primitives write nothing"
+      takes = ["dumb_component", "core_database"]
+      gives = ["use_events"]
+      fails = "a use that left no event; events that cost more than the work they record"
+      level = 4
+      proof = "use one component once: one entry, found from its cause; the cost per entry measured and said"
+    }
+    field pulse : part id "spec.raid_one_core.parts.pulse" uuid "9ec0a14e-0327-489f-899e-72ba266c54a5" {
+      does = "a core says it is there with one micro .eg packet: its id, where it is, its fingerprint, what it takes and what it gives. The core above hears it, proves it, judges it by its constraints and joins what one gives to what another takes. Its events are its heartbeat (his, 2026-12-09); silence past its own rhythm lets its wires go and keeps its word. A packet only announces: nothing in it is run"
+      owner = "Emerge: kinds/pulse.eg grows; the joining is the nest part"
+      reuse = "kinds/pulse.eg (one packet, no watcher, its own baseline), raid/core/field.eg discover and announced; PR7, PR8"
+      state = "PART: a beat today is plain text, a name and numbers. Run 2026-12-16 on throwaway programs: two modules, one packet of 323 bytes each, joined and matched gives to takes with nothing configured; a false fingerprint refused; a broken packet unread. Packets reach this machine only, and one program hears a port"
+      takes = ["nested_core", "core_address"]
+      gives = ["core_pulse"]
+      fails = "a packet that does not read, whose fingerprint is not its file, or whose connection a constraint refuses"
+      level = 4
+      proof = "start a module: it connects; stop it: the rest runs and says it is quiet; start it from another folder: it connects again"
+    }
+    field measure : part id "spec.raid_one_core.parts.measure" uuid "c0554819-f7ac-45f8-884e-9e05fc12e258" {
+      does = "every core measures itself by sigma and delta, the same way for anything: how it runs, its benchmarks, what changed, how it fits what it is joined to (friction), whether it drifts from its spec. The spec gives the bands, its own ledger gives the baseline; no measure knows what it is measuring"
+      owner = "Emerge: lang/cie/sigma_delta.eg, field/relationship.eg"
+      reuse = "sigma_delta.eg (declared, learned, drift), relationship.eg between (friction of two), regression.eg; from Idearium, the ideas and not the code: repo/deviation.js (from the first and from the last, two numbers never one), compiler/baseline-tracker.js (trend, best, worst), compiler/gap-field-engine.js, registry/friction.js"
+      state = "PART: built and scattered, about six instruments in Emerge, Idearium, RAID and Cortex, each joined by hand to one thing; a core gets none unless its spec declares it"
+      takes = ["use_events"]
+      gives = ["core_measure"]
+      fails = "a number called measured with too little behind it"
+      level = 5
+      proof = "the same measure, unchanged, on three unlike things: the speed of a function, a task of the pipeline, the answer of a model"
+    }
+    field branch : part id "spec.raid_one_core.parts.branch" uuid "fd3a214f-0ec8-46d1-8362-d9f6a4b869d9" {
+      does = "when a measure leaves its band the core branches: if this deviation, then this answer, where the spec says one; what if, where it does not. A branch is a copy of the core, closed off, run beside the original, so nothing live is touched; it comes back to where it left"
+      owner = "Emerge: whatif, a core forked; RAID: which answer to try"
+      reuse = "raid/pipeline/branch.eg (leave, solve, return), branches.eg (what-if, if-then), experiment.eg; whatif in lang/cie/world.eg; lenses/what-if.lens, if-then.lens"
+      state = "PART: built for the pipeline runs and for one program; not for a core, and no deviation starts one by itself"
+      takes = ["core_measure", "nested_core"]
+      gives = ["deviation_branch"]
+      fails = "a branch with no way back to where it left"
+      level = 6
+      proof = "push a core out of its band on purpose: the branch opens by itself, the original is unchanged"
+    }
+    field improve : part id "spec.raid_one_core.parts.improve" uuid "3db80bd4-9fe5-4d35-8743-bb73ddb487d5" {
+      does = "a core diagnoses itself (what moved, its cause, its effects), tries an answer in a branch, and keeps it only when the regression field finds it no worse anywhere and better somewhere. Kept, it is a new link in its lineage and can be undone. A core may change what grows by itself; its foundation changes only by his yes"
+      owner = "Emerge: lang/core/regression.eg, lang/cie/effects.eg; RAID: the proposals"
+      reuse = "regression.eg gate, effects.eg, lang/core/autocorrect.eg; raid/pipeline/idearium/lib/regress.eg (keep nothing that drops what the best held); cortex/self-heal (escalate in levels)"
+      state = "PART: the gate and the loop for code exist; not joined to a core measuring itself"
+      takes = ["core_measure", "deviation_branch"]
+      gives = ["proven_change"]
+      fails = "a change that is worse than the best proven, or that touches the foundation"
+      level = 7
+      proof = "one slow part made faster by the core itself, the before and after in its ledger; one tempting but worse change refused by name"
+    }
+    field pipeline : part id "spec.raid_one_core.parts.pipeline" uuid "4e28645a-ec97-4df5-80e2-8172ba14525b" {
+      does = "the bottom layer: what there is to do. The .pipeline, .task, .contract files, their order, the intents, methods, models"
+      owner = "RAID: raid/pipeline"
+      reuse = "raid/pipeline/run.eg, tasks.eg, feed.eg"
+      state = "PART: already Emerge (7,914 lines); no core of its own"
+      takes = ["nested_core", "use_events"]
+      gives = ["pipeline_core"]
+      fails = "a step with no end state"
+      level = 5
+      proof = "the layer opened alone from its core lists and checks a pipeline with the other two layers gone"
+    }
+    field engine : part id "spec.raid_one_core.parts.engine" uuid "25699965-22d3-421e-8c8f-4f8fcd812fbf" {
+      does = "the centre layer: does it, one step at a time, each step run, paused, edited, skipped or tried again. It takes a step from the pipeline core and gives back a result; it knows neither the canvas nor COS"
+      owner = "RAID: raid/automation"
+      reuse = "RAID6_one_engine (this is its way in); raid/automation, raid/pipeline/run.eg"
+      state = "GAP: 4,614 lines of JavaScript, run inside the COS process (cos/manager/automation-door.js requires it)"
+      takes = ["pipeline_core"]
+      gives = ["engine_core"]
+      fails = "a step the layer below does not hold"
+      level = 6
+      proof = "COS starts with the engine folder gone; a pipeline runs, pauses and goes on from disk"
+    }
+    field canvas : part id "spec.raid_one_core.parts.canvas" uuid "219a8e57-3e5c-407b-801c-41fbfc315d6f" {
+      does = "the top layer: what he sees and changes. It draws what the engine core says and sends back what he did. It keeps no state of its own, so it can be replaced whole"
+      owner = "RAID: the canvas; its drawing from EmergentGraphics"
+      reuse = "RAID10_one_set_of_screens; Emergence worlds; Studio/layer.eg (an element is admitted only if the core answers to it)"
+      state = "GAP: 2,350 lines of JavaScript and pages in cos/ui/automation, calling /api/cos and /pipeline-runs"
+      takes = ["engine_core"]
+      gives = ["canvas_core"]
+      fails = "a control that answers to nothing in the engine core"
+      level = 7
+      proof = "the canvas deleted and opened again loses nothing; a step edited on it is the .task changed on disk"
+    }
+    field workflow : part id "spec.raid_one_core.parts.workflow" uuid "59b0c1ec-0c42-4849-8ee4-714a845c986c" {
+      does = "one module of RAID, three layers, each a core nested in the module core. A layer speaks only to the one next to it, through the core. The name is the coder stand-in; his to give"
+      owner = "RAID"
+      reuse = "raid/core/systems.eg (modules)"
+      state = "GAP"
+      takes = ["pipeline_core", "engine_core", "canvas_core"]
+      gives = ["workflow_module"]
+      fails = "a layer reached around the one between"
+      level = 8
+      proof = "his own test: make a pipeline on the canvas, run one step, change it, run it again, never leaving the module"
+    }
+    field inference : part id "spec.raid_one_core.parts.inference" uuid "ac456426-7629-45ad-884c-2dc5b8d10234" {
+      does = "inference becomes a module of RAID with its own core: ask for a capability, the core knows the model, the port and the machine. The door at 3749 keeps answering until the last caller asks by core id"
+      owner = "RAID: inference/ moves last, when nothing names its folder"
+      reuse = "inference/drawbridge/drawbridge.eg, door.eg, route.eg"
+      state = "PART: already Emerge (1,500 lines) and a compartment; 81 files name its port, 74 outside it name its files"
+      takes = ["nested_core", "use_events"]
+      gives = ["inference_module"]
+      fails = "a model asked that is not there"
+      level = 5
+      proof = "the port changed in one place: every caller still answers"
+    }
+    field raid : part id "spec.raid_one_core.parts.raid" uuid "b6d27290-add0-46ff-8653-b0e19184d62f" {
+      does = "RAID core: workflow and inference joined beside the modules it has (copilot, intelligence, Idearium in the pipeline). COS supervises RAID as one compartment and holds none of it"
+      owner = "RAID: raid/raid.eg"
+      reuse = "raid/raid.eg, raid/raid.units.eg, raid/core/api.eg"
+      state = "PART: raid.eg exists, its modules are folders inside it and not cores"
+      takes = ["workflow_module", "inference_module", "core_pulse", "proven_change"]
+      gives = ["raid_core"]
+      fails = "a module that reaches another without the core"
+      level = 9
+      proof = "take a module out: the rest runs and says what is gone; put it back: it connects by itself"
+    }
+    field archive : part id "spec.raid_one_core.parts.archive" uuid "b1c139ca-8dbb-4e1f-85df-24738d3bf9b2" {
+      does = "a core closed into one file: the foundation, the database, the ledger and every nested file, compressed, each proven by its hash. Opened, only what is asked for unfolds"
+      owner = "Emerge: the encoder"
+      reuse = "lang/native/carry.eg (a core carrying 39 pieces inside one file); EmergentGraphics egx/host/zip.eg; kinds/compartment.eg (opening one as its miniworld: not yet)"
+      state = "GAP: carry.eg nests but does not compress; zip.eg opens compressed files and writes uncompressed ones; no general compressor of his own was found (Ripple compresses sound only)"
+      takes = ["raid_core"]
+      gives = ["sealed_core"]
+      fails = "one changed byte"
+      level = 10
+      proof = "seal RAID, open it in an empty folder, run it: same answers, same hashes; its size against the folder said"
+    }
+  }
+  field axioms : axioms id "spec.raid_one_core.axioms" uuid "2aea0154-b7ee-4005-881f-3572eaf00acc" {
+    named = ["§5.9 sovereignty", "§5.16 a registry per system, never central", "§3.5 the smallest unit first", "§8.6 reuse before build", "§16.8 the names are his", "§0.3 nothing lost"]
+    SMALLEST_UNIT = "the foundation is only what cannot change without changing the system"
+    HOT_SWAPPABLE = "a layer or a module is taken out and put back through its core"
+  }
+}

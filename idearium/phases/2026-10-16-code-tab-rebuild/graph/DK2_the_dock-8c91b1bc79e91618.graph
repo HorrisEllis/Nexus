@@ -1,0 +1,80 @@
+envelope: 1
+uuid: nexus-export-graph-phase:DK2_the_dock:8c91b1bc79e91618
+type: graph
+id: phase:DK2_the_dock:8c91b1bc79e91618
+context: dependency graph of phase DK2_the_dock
+intent: null
+summary: 7 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797467970775
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970775
+lastSeenAt: 1797467970775
+fingerprint: null
+payload:
+  for: DK2_the_dock
+  kind: phase
+  repo: null
+  hash: 8c91b1bc79e91618
+  nodes:
+    - path: idearium/ui/index.html
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/js/code-dock.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/js/code-surface.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/ui/js/repo-tasks.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: tests/modules/test-code-dock.test.js
+      role: changes
+      exists: true
+      system: null
+    - path: clear-glass/src/driver/glass.js
+      role: uses
+      exists: true
+      system: clear-glass
+    - path: lib/test-sandbox.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: tests/modules/test-code-dock.test.js
+      to: lib/test-sandbox.js
+      kind: requires
+    - from: tests/modules/test-code-dock.test.js
+      to: clear-glass/src/driver/glass.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
+    dependents:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK4_clear_done
+    upstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
+    downstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK4_clear_done
+    blockedBy: []
+    unlocks:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK4_clear_done
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1
+      - 'depends on (1): DK1_procedures_backend'
+      - 'needed by (1): DK4_clear_done · finishing it unlocks DK4_clear_done'
+    edges:
+      - from: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
+        kind: declared

@@ -1,0 +1,113 @@
+// raid/pipeline/idearium/ideas.eg — an idea kept by Idearium's own code, one file each, no server between (RAID4: Idearium a module of the
+// pipeline, the pipeline a module of RAID). James Brooks, 2026-12-09: "if they are all one system, they wouldn't need to call idearium" ·
+// earlier the same day: "each system needs to be soverien. ... stop using a server and start calling through each systems core". Found the
+// same hour: RAID's run logged each idea by HTTP to Idearium's server (:4800); with the server down, his idea could not be kept at all.
+// Each idea is a box file, <idearium>/data/ideas/<uuid>.idea, written by whoever holds the idea (RAID's run, Copilot, the hub), read by any
+// module of the same system. Idearium's running server folds the files it has not seen into its own table (index.js foldIdeaFiles, through
+// this module's cli: no second writer on its table, no JSON file). Said once: an idea with a ref already kept comes back as it was.
+//   keep(dir, text, o)                        → { ok, existed, uuid, file, why }   o: { quotes, said (ms), said_on, by, source, tags, ref, uuid, became }
+//   became(dir, uuid, what, version)          → what came from it, appended
+//   log(dir, text, tags, source, said, ref)   → keep(), the older call
+//   loop(dir, uuid, how, why, version)        → its open loop closed: how is "fulfilled" (its contract met) or "deleted" (its contract deleted);
+//                                               the idea is kept either way (§0.3)
+//   open(dir)                                 → the ideas whose loop is still open (an idea from before loops reads as open)
+//   all(dir)                                  → every idea kept, oldest first
+//   by_ref(dir, ref)                          → the idea with that ref, or null
+use "./store.eg" as S
+use "../moment/when.eg" as T
+
+let HEX = "0123456789abcdef"
+
+fn _hex(n: num): string {
+  let i = floor(n) % 16
+  return slice(HEX, i, i + 1)
+}
+
+/** a version-4 shaped uuid from sha256 over the text, the time and a draw (no uuid builtin in Emerge yet: said) */
+fn new_uuid(text: string): string {
+  let h = hex(sha256(bytes(text + "|" + str(now_ms()) + "|" + str(random()))))
+  return slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-4" + slice(h, 13, 16) + "-" + _hex(8 + (index_of(HEX, slice(h, 16, 17)) % 4)) + slice(h, 17, 20) + "-" + slice(h, 20, 32)
+}
+
+fn _folder(dir: string): string = dir + "/ideas"
+
+fn _slug(text: string): string {
+  var out = ""
+  for c in split(lower(text), "") {
+    if index_of("abcdefghijklmnopqrstuvwxyz0123456789", c) >= 0 { out = out + c } else if c == " " or c == "-" { out = out + "-" }
+  }
+  return slice(out, 0, min(50, len(out)))
+}
+
+fn all(dir: string): list {
+  if not path_exists(_folder(dir)) { return [] }
+  var out = []
+  for f in list_dir(_folder(dir)) { if f ends_with ".idea" { out = push(out, S.load(_folder(dir) + "/" + f)) } }
+  return sort_by(out, fn(i) = num(i.createdAt))
+}
+
+fn by_ref(dir: string, ref: string): any {
+  if ref == "" { return null }
+  for i in all(dir) { if str(get(i, "ref", "")) == ref { return i } }
+  return null
+}
+
+// 2026-12-09, his: "needs to be an idea.eg node. with exact quotes, data and time and what came from it". Each idea is a node of the idea kind
+// (emerge/kinds/idea.eg): text exact (his words, never cleaned up), quotes (each exact quote it holds, the text first), said (ms) and said_at
+// (the date and time, emerge/emerge/lang/core/when.eg, UTC) when the moment is known, said_on (the date) always, by, source, ref, tags, phase,
+// and became (what came from it, appended, never rewritten). An idea already kept elsewhere keeps its uuid (o.uuid), so Idearium never
+// shows it twice.
+fn keep(dir: string, text: string, o: map): map {
+  if len(text) < 3 { return { ok: false, why: "an idea needs at least 3 characters" } }
+  let ref = str(get(o, "ref", ""))
+  let had = by_ref(dir, ref)
+  if had != null { return { ok: true, existed: true, uuid: had.uuid, file: _folder(dir) + "/" + had.uuid + ".idea" } }
+  if not path_exists(dir) { make_dir(dir) }
+  make_dir(_folder(dir))
+  var uuid = str(get(o, "uuid", ""))
+  if uuid == "" { uuid = new_uuid(text) }
+  let at = now_ms()
+  let said = get(o, "said", null)
+  var idea = { uuid: uuid, slug: _slug(text), text: text, quotes: get(o, "quotes", [text]), by: str(get(o, "by", "James Brooks")),
+    source: str(get(o, "source", "chat")), tags: get(o, "tags", []), phase: "seed", loop: "open", became: get(o, "became", []), createdAt: at, updatedAt: at }
+  if said != null { idea.said = said; idea.said_at = T.iso(said); idea.said_on = T.date(said) } else { idea.said_on = str(get(o, "said_on", T.date(at))) }
+  if ref != "" { idea.ref = ref }
+  let file = _folder(dir) + "/" + uuid + ".idea"
+  S.save(file, "idea", idea)
+  return { ok: true, existed: false, uuid: uuid, file: file }
+}
+
+/** what came from it, appended: { what, version, at, at_iso } */
+fn became(dir: string, uuid: string, what: string, version: string): map {
+  let file = _folder(dir) + "/" + uuid + ".idea"
+  if not path_exists(file) { return { ok: false, why: "no idea " + uuid } }
+  var i = S.load(file)
+  let at = now_ms()
+  i.became = push(get(i, "became", []), { what: what, version: version, at: at, at_iso: T.iso(at) })
+  i.updatedAt = at
+  S.save(file, "idea", i)
+  return { ok: true, idea: i }
+}
+
+// 2026-12-09 — his: "also logging each new idea in the idearium hub. as open loops until the contract is fullfulled or deleted." Each idea is
+// an open loop from the moment it is kept; it closes only when the contract that came of it is fulfilled, or deleted. (The coder's reading of
+// "deleted": the contract deleted, the idea kept with its loop closed as deleted; his to correct.)
+fn loop(dir: string, uuid: string, how: string, why: string, version: string): map {
+  if how != "fulfilled" and how != "deleted" { return { ok: false, why: "a loop closes as fulfilled or deleted, not " + how } }
+  let file = _folder(dir) + "/" + uuid + ".idea"
+  if not path_exists(file) { return { ok: false, why: "no idea " + uuid } }
+  var i = S.load(file)
+  let at = now_ms()
+  i.loop = how
+  i.loop_closed = at
+  i.loop_why = why
+  i.became = push(get(i, "became", []), { what: "loop " + how + ": " + why, version: version, at: at, at_iso: T.iso(at) })
+  i.updatedAt = at
+  S.save(file, "idea", i)
+  return { ok: true, idea: i }
+}
+
+fn open(dir: string): list = filter(all(dir), fn(i) = get(i, "loop", "open") == "open")
+
+/** the older call, kept: the same as keep() */
+fn log(dir: string, text: string, tags: list, source: string, said: any, ref: string): map = keep(dir, trim(text), { tags: tags, source: source, said: said, ref: ref })

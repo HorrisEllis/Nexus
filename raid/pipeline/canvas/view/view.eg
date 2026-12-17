@@ -1,0 +1,21 @@
+// -- in it (written from this folder)
+
+// -- end
+// view.eg — the top layer: what a hand is looking at. Where the eye is, what is picked, and what a step just gave. The face (an Emergence zip) is drawn from
+// this and the layers under it, and can be thrown away and drawn again. James Brooks, 2026-12-16: "the canvas the top layer".
+component View {
+  id = "canvas.view"
+  namespace = "canvas"
+  version = "1.0.0"
+  state { picked: "", x: 0, y: 0, zoom: 1, last: "", is: "" }
+  in pick(x: { id: string }) { state.picked = x.id }
+  in eye(x: { x: num, y: num, zoom: num }) {
+    state.x = x.x
+    state.y = x.y
+    state.zoom = x.zoom
+  }
+  in tried(x: { id: string, is: string, came: string }) {
+    state.last = x.id
+    state.is = x.is
+  }
+}

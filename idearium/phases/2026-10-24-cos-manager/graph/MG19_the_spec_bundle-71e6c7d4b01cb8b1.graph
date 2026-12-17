@@ -1,0 +1,76 @@
+envelope: 1
+uuid: nexus-export-graph-phase:MG19_the_spec_bundle:71e6c7d4b01cb8b1
+type: graph
+id: phase:MG19_the_spec_bundle:71e6c7d4b01cb8b1
+context: dependency graph of phase MG19_the_spec_bundle
+intent: null
+summary: 4 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796544553888
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544553888
+lastSeenAt: 1796544553888
+fingerprint: null
+payload:
+  for: MG19_the_spec_bundle
+  kind: phase
+  repo: null
+  hash: 71e6c7d4b01cb8b1
+  nodes:
+    - path: idearium/api/index.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/cli/route-commands.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/repo/spec-bundle.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: tests/modules/test-spec-bundle.test.js
+      role: changes
+      exists: false
+      system: null
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG0b_the_full_spec
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG_D6_the_spec_is_the_system
+    dependents:
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG20_add_deploy_connect
+      - docs/2026-11-01-build-from-cos-phasemap.spec::BC5_open_loops_imported
+    upstream:
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG0b_the_full_spec
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG_D0_order
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG_D6_the_spec_is_the_system
+    downstream:
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG20_add_deploy_connect
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG21_the_add_screen
+      - docs/2026-11-01-build-from-cos-phasemap.spec::BC5_open_loops_imported
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ8_a_request_deploys_what_it_needs
+    blockedBy:
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG0b_the_full_spec
+      - docs/2026-10-24-cos-manager-phasemap.spec::MG_D6_the_spec_is_the_system
+    unlocks: []
+    conflicts:
+      - with: docs/2026-10-24-cos-manager-phasemap.spec::MG10_categories
+        files:
+          - idearium/cli/route-commands.js
+    dangling: []
+    lines:
+      - layer 2 · blocked by MG0b_the_full_spec, MG_D6_the_spec_is_the_system
+      - 'depends on (2): MG0b_the_full_spec, MG_D6_the_spec_is_the_system · all upstream 3'
+      - 'needed by (2): MG20_add_deploy_connect, BC5_open_loops_imported · all downstream 4'
+      - 'same files as MG10_categories with no order between them: idearium/cli/route-commands.js'
+    edges:
+      - from: docs/2026-10-24-cos-manager-phasemap.spec::MG0b_the_full_spec
+        kind: declared
+      - from: docs/2026-10-24-cos-manager-phasemap.spec::MG_D6_the_spec_is_the_system
+        kind: declared

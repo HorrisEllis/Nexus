@@ -1,0 +1,22 @@
+// -- in it (written from this folder)
+use "./f32.eg" as _f32
+fn f32(b, o) = _f32.f32(b, o)
+use "./f64.eg" as _f64
+fn f64(b, o) = _f64.f64(b, o)
+use "./i16.eg" as _i16
+fn i16(b, o) = _i16.i16(b, o)
+use "./i32.eg" as _i32
+fn i32(b, o) = _i32.i32(b, o)
+use "./i64.eg" as _i64
+fn i64(b, o) = _i64.i64(b, o)
+use "./i8.eg" as _i8
+fn i8(b, o) = _i8.i8(b, o)
+use "./u16.eg" as _u16
+fn u16(b, o) = _u16.u16(b, o)
+use "./u32.eg" as _u32
+fn u32(b, o) = _u32.u32(b, o)
+use "./u64.eg" as _u64
+fn u64(b, o) = _u64.u64(b, o)
+use "./u8.eg" as _u8
+fn u8(b, o) = _u8.u8(b, o)
+// -- end

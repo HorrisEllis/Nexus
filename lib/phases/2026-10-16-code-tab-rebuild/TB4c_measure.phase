@@ -1,0 +1,35 @@
+envelope: 1
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB4c_measure
+type: phase
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB4c_measure
+context: pipeline phase TB4c_measure of raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+intent: null
+summary: TB4c_measure (?) — 8 file(s)
+system: idearium
+tags: []
+exported_at: 1797467970771
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970771
+lastSeenAt: 1797467970771
+fingerprint: null
+payload:
+  id: TB4c_measure
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files:
+    - docs/CLAUDE.md
+    - lib/repo-agent.js
+    - lib/run-state.js
+    - raid/pipeline/idearium/ui/js/plan-panel.js
+    - raid/pipeline/idearium/repo/work-surface.js
+    - raid/pipeline/idearium/ui/js/work-surface.js
+    - raid/pipeline/idearium/ui/js/file-manage.js
+    - raid/pipeline/idearium/ui/js/repo-tasks.js
+  depends_on:
+    - TB4a_recall_in_the_dispatcher
+  blocks: []
+  spec: null
+  graph: 04d4bd1bc608ae52

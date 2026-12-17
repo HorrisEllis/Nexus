@@ -1,0 +1,2 @@
+// u8(b, o)  the byte at o
+fn u8(b, o) = b[o]

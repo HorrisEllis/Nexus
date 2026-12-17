@@ -1,0 +1,71 @@
+// joins(m, s) — what a model says, as joins: [{ a, how, b, from, whole }]: a thing, what joins it, another. "it" and "they" are the thing before; "and is …"
+// goes on about the same one. A sentence with no join it knows is whole: said as it is, never taken apart
+let OF_BEFORE = ["it ", "they ", "he ", "she ", "this "]
+fn _sentences(t) {
+  var l = []
+  // a line that only runs on is put back to the one before; a mark of a list is not said
+  var lines = []
+  for raw in split(replace(t, "\r", ""), "\n") {
+    let x = trim(raw)
+    if x == "" { lines[len(lines)] = "" }
+    else if x starts_with "- " or x starts_with "* " { lines[len(lines)] = slice(x, 2, len(x)) }
+    else if len(lines) == 0 { lines[0] = x }
+    else {
+      let b = lines[len(lines) - 1]
+      if b == "" or b ends_with "." or b ends_with ":" { lines[len(lines)] = x } else { lines[len(lines) - 1] = b + " " + x }
+    }
+  }
+  for line in lines {
+    for p in split(replace(replace(line, "! ", "!\t"), ". ", ".\t"), "\t") {
+      var x = trim(p)
+      if x ends_with "." { x = slice(x, 0, len(x) - 1) }
+      if x != "" { l[len(l)] = x }
+    }
+  }
+  return l
+}
+/** the first place a joining word stands, and the longest one there: { at, how } or null */
+fn _join(t, words) {
+  var best = null
+  let padded = t + " "
+  for w in words {
+    let at = find_text(padded, " " + w + " ")
+    if at > 0 {
+      var nearer = best == null
+      if not nearer { nearer = at < best.at or (at == best.at and len(w) > len(best.how)) }
+      if nearer { best = { at: at, how: w } }
+    }
+  }
+  return best
+}
+fn _starts(t, words) {
+  var best = ""
+  for w in words { if (t + " ") starts_with (w + " ") and len(w) > len(best) { best = w } }
+  return best
+}
+fn joins(m, s) {
+  let words = filter(map(split(s.joins, ","), fn(w) = trim(w)), fn(w) = w != "")
+  var l = []
+  var before = ""
+  for t in _sentences(m.says) {
+    let j = _join(t, words)
+    if j == null { l[len(l)] = { a: t, how: "", b: "", from: m.id, whole: true } }
+    else {
+      var a = trim(slice(t, 0, j.at))
+      for p in OF_BEFORE { if before != "" and (a + " ") == (upper(slice(p, 0, 1)) + slice(p, 1, len(p))) { a = before } }
+      before = a
+      // "… and is moored at …" goes on about the same thing
+      var how = j.how
+      var rest = trim(slice(t, j.at + 2 + len(j.how), len(t)))
+      for part in split(rest, " and ") {
+        let next = _starts(part, words)
+        if next != "" {
+          l[len(l)] = { a: a, how: next, b: trim(slice(part, len(next), len(part))), from: m.id, whole: false }
+        } else if len(l) > 0 and part != split(rest, " and ")[0] {
+          l[len(l) - 1].b = l[len(l) - 1].b + " and " + part
+        } else { l[len(l)] = { a: a, how: how, b: part, from: m.id, whole: false } }
+      }
+    }
+  }
+  return filter(l, fn(x) = x.whole or x.b != "")
+}

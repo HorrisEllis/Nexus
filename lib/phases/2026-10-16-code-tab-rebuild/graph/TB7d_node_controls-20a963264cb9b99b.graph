@@ -1,0 +1,259 @@
+envelope: 1
+uuid: nexus-export-graph-phase:TB7d_node_controls:20a963264cb9b99b
+type: graph
+id: phase:TB7d_node_controls:20a963264cb9b99b
+context: dependency graph of phase TB7d_node_controls
+intent: null
+summary: 28 node(s), 2 crossing(s)
+system: idearium
+tags: []
+exported_at: 1797467970761
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970761
+lastSeenAt: 1797467970761
+fingerprint: null
+payload:
+  for: TB7d_node_controls
+  kind: phase
+  repo: null
+  hash: 20a963264cb9b99b
+  nodes:
+    - path: lib/agent-tools/index.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tool-call-listener.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/compartment-engine.js
+      role: changes
+      exists: true
+      system: lib
+    - path: lib/run-state.js
+      role: changes
+      exists: true
+      system: lib
+    - path: guardian/ask.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: guardian/routes/autonomous-loop.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: guardian/server.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: guardian/tool-runtime.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: inference/copilot/server.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: inference/copilot/tool-runtime.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: inference/ollama/lib/ollama-client.js
+      role: used-by
+      exists: true
+      system: inference
+    - path: intelligence/framework-builder.js
+      role: used-by
+      exists: true
+      system: intelligence
+    - path: lib/agent-tools/generate-tool-nodes.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tool-guide.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/loom/harness.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/nexus/tool-layers.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: cortex/memory/jaa-db.js
+      role: uses
+      exists: true
+      system: cortex
+    - path: lib/agent-tools/tools/clear-glass/adblock.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/clear-glass/net.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/faculty/faculty-tools.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/faculty/ui-tools.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/agent-tools/tools/sandbox/cos-vault.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/event-types.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/fault-log.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/tool-config.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/tool-forge.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/tool-index.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/reasoning/index.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: lib/agent-tools/index.js
+      to: lib/tool-index.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/tool-config.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/fault-log.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/event-types.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: cortex/memory/jaa-db.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: raid/reasoning/index.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/agent-tools/tools/faculty/faculty-tools.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/agent-tools/tools/faculty/ui-tools.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/agent-tools/tools/clear-glass/net.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/agent-tools/tools/clear-glass/adblock.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/tool-forge.js
+      kind: requires
+    - from: lib/agent-tools/index.js
+      to: lib/agent-tools/tools/sandbox/cos-vault.js
+      kind: requires
+    - from: guardian/ask.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: guardian/routes/autonomous-loop.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: guardian/server.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: guardian/tool-runtime.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: inference/copilot/server.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: inference/copilot/tool-runtime.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: inference/ollama/lib/ollama-client.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: intelligence/framework-builder.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: lib/agent-tools/generate-tool-nodes.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: lib/agent-tools/tool-guide.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: lib/agent-tools/tools/loom/harness.js
+      to: lib/agent-tools/index.js
+      kind: requires
+    - from: lib/agent-tools/tools/nexus/tool-layers.js
+      to: lib/agent-tools/index.js
+      kind: requires
+  crossings:
+    - from: lib/agent-tools/index.js
+      to: cortex/memory/jaa-db.js
+      fromSystem: lib
+      toSystem: cortex
+      kind: upward
+      known: true
+    - from: lib/agent-tools/index.js
+      to: raid/reasoning/index.js
+      fromSystem: lib
+      toSystem: raid
+      kind: upward
+      known: false
+  ready: true
+  dag:
+    layer: 5
+    deps:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+    dependents: []
+    upstream:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB0_decisions
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB1_read_model_per_tab
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB2_persistence_audit
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB5_tab_shell
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7a_edges_recorded
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+    downstream: []
+    blockedBy:
+      - raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+    unlocks: []
+    conflicts:
+      - with: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB8_proof_and_wiring
+        files:
+          - lib/run-state.js
+      - with: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB3a_tool_calls_saved
+        files:
+          - lib/agent-tools/tool-call-listener.js
+      - with: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB4c_measure
+        files:
+          - lib/run-state.js
+    dangling: []
+    lines:
+      - layer 5 · blocked by TB7c_graph_and_zoom
+      - 'depends on (1): TB7c_graph_and_zoom · all upstream 6'
+      - 'needed by (0): —'
+      - 'same files as TB8_proof_and_wiring with no order between them: lib/run-state.js'
+      - >-
+        same files as TB3a_tool_calls_saved with no order between them:
+        lib/agent-tools/tool-call-listener.js
+      - 'same files as TB4c_measure with no order between them: lib/run-state.js'
+    edges:
+      - from: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec::TB7c_graph_and_zoom
+        kind: declared

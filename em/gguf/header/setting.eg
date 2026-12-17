@@ -1,0 +1,5 @@
+// setting(g, key)  one setting's value by its key, or null
+fn setting(g, key) {
+  for s in g.settings { if s.key == key { return s.value } }
+  return null
+}

@@ -1,0 +1,11 @@
+// inference/_archive/declare-now.eg — inference writes its COS declaration (inference.cos) by its own declare(), run natively: the declare hook is asked
+// through send, which the native compiler does not compile yet (lower.eg: "send to an instance's hook is not in the native subset yet").
+// 2026-12-16, for "All into inference" (his): Co-pilot is inference's member (inference.eg MEMBERS), so it is declared here.
+use "../drawbridge/drawbridge.eg" as I
+use "../settings/settings.eg" as S
+let b = I.base("")
+let s = S.merge(b.defaults, S.overrides(I.FILE))
+let ps = I.declare(b, s)
+var names = []
+for p in ps { names = push(names, p.name) }
+print(json({ ok: true, processes: names }))

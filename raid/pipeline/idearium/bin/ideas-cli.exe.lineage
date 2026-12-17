@@ -1,0 +1,189 @@
+field e1 : build.begin id "ideas-cli.1" uuid "6341ab89-011a-54f0-1a85-f220a9d73a64" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "6341ab89011a54f01a85f220a9d73a646d17a086da8c64fc8b57aa32f05e1365"
+  field body : body id "ideas-cli.1.body" uuid "8cd934cf-2bac-b2f6-28be-a1efc331365f" {
+    compiler = "emerge"
+    main = "raid/pipeline/idearium/ideas-cli.eg"
+    target = "windows"
+    version = "1.13.0"
+  }
+}
+field e2 : build.module id "ideas-cli.2" uuid "1bc116aa-9fbe-2bc0-bd54-aefa7ff5d01a" {
+  seq = 2
+  prev = "6341ab89011a54f01a85f220a9d73a646d17a086da8c64fc8b57aa32f05e1365"
+  hash = "1bc116aa9fbe2bc0bd54aefa7ff5d01a403d96a290f17ba1b5dcd5c6ffa7df30"
+  field body : body id "ideas-cli.2.body" uuid "9a7abaf1-448e-caa1-bfbb-f07ba721193a" {
+    cause = "build"
+    hash = "528f276d07b17665a2c7c11b29b947d9d2c0c13fadcedab2e11a84966d6305a8"
+    id = "rt"
+    path = "<runtime>/rt.eg"
+    uses = []
+  }
+}
+field e3 : build.module id "ideas-cli.3" uuid "e5a7b6c3-d073-0f93-b0f5-00f6bce29d1d" {
+  seq = 3
+  prev = "1bc116aa9fbe2bc0bd54aefa7ff5d01a403d96a290f17ba1b5dcd5c6ffa7df30"
+  hash = "e5a7b6c3d0730f93b0f500f6bce29d1d7c3f68ffabc035dd5b23c67abea7222f"
+  field body : body id "ideas-cli.3.body" uuid "14495c03-4898-f588-6b64-2c745b4fd7a6" {
+    cause = "build"
+    hash = "fd1ee82069e7d176238d7402f50d7df3c1d2ef420d2eab10978e39d7874ed25a"
+    id = "prelude"
+    path = "<prelude>"
+    uses = []
+  }
+}
+field e4 : build.module id "ideas-cli.4" uuid "571dc67f-ef89-0ffc-3fc0-2714b71a2f22" {
+  seq = 4
+  prev = "e5a7b6c3d0730f93b0f500f6bce29d1d7c3f68ffabc035dd5b23c67abea7222f"
+  hash = "571dc67fef890ffc3fc02714b71a2f2238d773b58b9e793f561055a1f6f5e2c6"
+  field body : body id "ideas-cli.4.body" uuid "c8e582b4-b4c5-1305-e1f9-f1d07ca2163c" {
+    cause = "m4"
+    hash = "e029040bbbf522239dbf4aae46b1b6ec7e973547e1afefee8df6da72adc0519c"
+    id = "m2"
+    path = "emerge/kinds/core/box.eg"
+    uses = []
+  }
+}
+field e5 : build.module id "ideas-cli.5" uuid "55df033f-28b9-eaef-e3e9-d83e27642eb0" {
+  seq = 5
+  prev = "571dc67fef890ffc3fc02714b71a2f2238d773b58b9e793f561055a1f6f5e2c6"
+  hash = "55df033f28b9eaefe3e9d83e27642eb0ccef0e0910c63dbdb359ab133d686a80"
+  field body : body id "ideas-cli.5.body" uuid "38878443-f3af-3047-68e5-c874560aec1e" {
+    cause = "m4"
+    hash = "b7ca2de10e8e5644bcf5f8202d52b2a94564a09b5a2c8be14120b4f0d820bf27"
+    id = "m3"
+    path = "emerge/kinds/convert/box-value.eg"
+    uses = ["m2"]
+  }
+}
+field e6 : build.module id "ideas-cli.6" uuid "891c258a-8c4b-3583-6f3a-e9cd1d9c3c56" {
+  seq = 6
+  prev = "55df033f28b9eaefe3e9d83e27642eb0ccef0e0910c63dbdb359ab133d686a80"
+  hash = "891c258a8c4b35836f3ae9cd1d9c3c560ac2da63ff5cc3330ce8accd6580ef00"
+  field body : body id "ideas-cli.6.body" uuid "2f855ba2-1437-66b3-6e43-5b4c023a6534" {
+    cause = "m12"
+    hash = "57ba803b9105d423ab48d927f1d2509a756f2384517315cc54e7a720a9485cc0"
+    id = "m4"
+    path = "raid/pipeline/store.eg"
+    uses = ["m2", "m3"]
+  }
+}
+field e7 : build.module id "ideas-cli.7" uuid "c5bdce7a-6518-7c2a-3835-a42e6822ab00" {
+  seq = 7
+  prev = "891c258a8c4b35836f3ae9cd1d9c3c560ac2da63ff5cc3330ce8accd6580ef00"
+  hash = "c5bdce7a65187c2a3835a42e6822ab009c7590b74ed713d8f30a934c0526bcda"
+  field body : body id "ideas-cli.7.body" uuid "cca439df-4277-c921-6fec-21ea83ce105e" {
+    cause = "m12"
+    hash = "01da9a67a84a14e5ea0f942720d0777abb5cfc55ec231eb8d43dd0add083ba05"
+    id = "m5"
+    path = "emerge/emerge/lang/core/when.eg"
+    uses = []
+  }
+}
+field e8 : build.module id "ideas-cli.8" uuid "5733d10d-0c61-448f-1047-260054d8c801" {
+  seq = 8
+  prev = "c5bdce7a65187c2a3835a42e6822ab009c7590b74ed713d8f30a934c0526bcda"
+  hash = "5733d10d0c61448f1047260054d8c80119333c6d3d5974f8d4a8c0b75b07ff5e"
+  field body : body id "ideas-cli.8.body" uuid "c9ce7864-bf70-5d57-bdbe-e51f1bf91d10" {
+    cause = "m7"
+    hash = "ca3f1d26c5d0788ccee122949c6a1534dbf952c43886ac88b37ac15dfc2ee6d6"
+    id = "m6"
+    path = "<cie>/form_utf8.eg"
+    uses = []
+  }
+}
+field e9 : build.module id "ideas-cli.9" uuid "193e3c37-0030-84e5-bb37-8cd991aad4ee" {
+  seq = 9
+  prev = "5733d10d0c61448f1047260054d8c80119333c6d3d5974f8d4a8c0b75b07ff5e"
+  hash = "193e3c37003084e5bb378cd991aad4ee7c7f2396f20a6c6e23f6fe2ad71fc622"
+  field body : body id "ideas-cli.9.body" uuid "7a50dba7-a9dd-042f-355a-e156e8b0f66e" {
+    cause = "m8"
+    hash = "1d93771915ea37dd4ec37b64e4e79c525bd7226dba7e6e1770e07265f6e01d46"
+    id = "m7"
+    path = "<cie>/ledger_v2.eg"
+    uses = ["m6"]
+  }
+}
+field e10 : build.module id "ideas-cli.10" uuid "7bb7ea51-48bc-3898-8cc9-2d342c130101" {
+  seq = 10
+  prev = "193e3c37003084e5bb378cd991aad4ee7c7f2396f20a6c6e23f6fe2ad71fc622"
+  hash = "7bb7ea5148bc38988cc92d342c130101bf889619d61073abf82bb101e2f26fb8"
+  field body : body id "ideas-cli.10.body" uuid "acd4d60a-360e-a5e5-74a5-8bd7c69fac18" {
+    cause = "m11"
+    hash = "dc7e01d8bbf07dfbd5b5a03b946efea6f8d06a39ba22123fcd2b6d38b6fb50fe"
+    id = "m8"
+    path = "<cie>/ledger.eg"
+    uses = ["m7"]
+  }
+}
+field e11 : build.module id "ideas-cli.11" uuid "4e013ae0-ca73-e2de-9e80-4b19dd781596" {
+  seq = 11
+  prev = "7bb7ea5148bc38988cc92d342c130101bf889619d61073abf82bb101e2f26fb8"
+  hash = "4e013ae0ca73e2de9e804b19dd78159696a68707619d68263b847d8f9d26af69"
+  field body : body id "ideas-cli.11.body" uuid "eb852549-e30e-39bc-b5a4-c324818fd74f" {
+    cause = "m11"
+    hash = "c27bfbb8385e76888a07bb016cf1484c8f6451c21c76fff1ca39b0f1998a1ba8"
+    id = "m9"
+    path = "<cie>/contract.eg"
+    uses = ["m8"]
+  }
+}
+field e12 : build.module id "ideas-cli.12" uuid "b0567842-70d4-0cb3-a765-04c03a5314a0" {
+  seq = 12
+  prev = "4e013ae0ca73e2de9e804b19dd78159696a68707619d68263b847d8f9d26af69"
+  hash = "b056784270d40cb3a76504c03a5314a069654da7527ab915b6a56b2b8498dcf4"
+  field body : body id "ideas-cli.12.body" uuid "f8d2668d-c275-2679-d4c5-964394db587b" {
+    cause = "m11"
+    hash = "336006a1e43bbc23a5250e97fcea280bb67219fcea0cc73aab7865250eb2b8af"
+    id = "m10"
+    path = "<field>/field.eg"
+    uses = []
+  }
+}
+field e13 : build.module id "ideas-cli.13" uuid "3428e791-9d23-5aaa-915f-6d653a17d06e" {
+  seq = 13
+  prev = "b056784270d40cb3a76504c03a5314a069654da7527ab915b6a56b2b8498dcf4"
+  hash = "3428e7919d235aaa915f6d653a17d06e0401b386c85e2b8963b149a210319d20"
+  field body : body id "ideas-cli.13.body" uuid "1c4ab216-f0ab-b622-5b3b-c331de959b74" {
+    cause = "m12"
+    hash = "8865dc264c77bf5542925e569a976aa8cc2b20f26efaecb700e882fdc9f6035a"
+    id = "m11"
+    path = "<cie>/world.eg"
+    uses = ["m8", "m9", "m10"]
+  }
+}
+field e14 : build.module id "ideas-cli.14" uuid "f6a8bb6c-da28-48cd-31de-6a8f186ed530" {
+  seq = 14
+  prev = "3428e7919d235aaa915f6d653a17d06e0401b386c85e2b8963b149a210319d20"
+  hash = "f6a8bb6cda2848cd31de6a8f186ed5307e61b311719cfbdf56e2d09a3f19c057"
+  field body : body id "ideas-cli.14.body" uuid "bfae87fa-d857-bf4e-0dfc-616555d5c09f" {
+    cause = "m13"
+    hash = "935885dddd7857bbc88f98944c88639aa5c44db6e63c827f14f90e6c973893e0"
+    id = "m12"
+    path = "raid/pipeline/idearium/ideas.eg"
+    uses = ["m4", "m5", "m11"]
+  }
+}
+field e15 : build.module id "ideas-cli.15" uuid "b47b7cad-0ac3-4871-e453-40512bed44ee" {
+  seq = 15
+  prev = "f6a8bb6cda2848cd31de6a8f186ed5307e61b311719cfbdf56e2d09a3f19c057"
+  hash = "b47b7cad0ac34871e45340512bed44eea7a4e9f8c264d40d5b8a66c0ed081a04"
+  field body : body id "ideas-cli.15.body" uuid "b2c49d82-d949-d578-aa43-c9875affc916" {
+    cause = "build"
+    hash = "bf5877b2554049d6eb2479bb81d3eec2107f2034435385b55b964c01053eb970"
+    id = "m13"
+    path = "raid/pipeline/idearium/ideas-cli.eg"
+    uses = ["m12"]
+  }
+}
+field e16 : build.output id "ideas-cli.16" uuid "4f65b73d-8d39-74fa-8cb2-d3f1d54ad420" {
+  seq = 16
+  prev = "b47b7cad0ac34871e45340512bed44eea7a4e9f8c264d40d5b8a66c0ed081a04"
+  hash = "4f65b73d8d3974fa8cb2d3f1d54ad420b8cc6556cc878141e2cd764fcc62e8f9"
+  field body : body id "ideas-cli.16.body" uuid "f765ae0f-52b5-4d57-6a5d-7220431e41f9" {
+    bytes = 498688
+    hash = "00984ada30228a800c21975509f5720cd7b5f0b058502caf76526cfc4ea7e8ba"
+    path = "raid/pipeline/idearium/bin/ideas-cli.exe"
+  }
+}

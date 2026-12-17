@@ -100,8 +100,16 @@ async function _ideariumAlive(base) {
   } catch (_) { return false; }
 }
 
+// 2026-12-16 — his "idearium offline — click to retry": retry only asked :4800, which COS had stopped, so nothing woke it. COS (:7799)
+// is asked to start it, at most once every 20 s; the page then finds it as before.
+let _wokeAt = 0;
+function _wakeIdearium() {
+  if (Date.now() - _wokeAt < 20000) return; _wokeAt = Date.now();
+  try { fetch('http://127.0.0.1:7799/touch/idearium', { method: 'POST', mode: 'no-cors' }).catch(() => {}); } catch (_) {}
+}
 async function nexusConnect(manual=false) {
   setConnUI('connecting');
+  if (manual) _wakeIdearium();
   for (const base of API_CANDIDATES) {
     if (await _ideariumAlive(base)) { API_BASE = base; CONNECTED = true; setConnUI('online', base); if (window.IdeariumTheme) IdeariumTheme.load(base); await loadAll(); openSSE(); _startHealthWatch(); return true; }
   }
@@ -138,6 +146,7 @@ function _startHealthWatch() {
           setConnUI('offline');
         }
       } else {
+        _wakeIdearium();
         for (const base of API_CANDIDATES) {
           if (await _ideariumAlive(base)) { API_BASE = base; CONNECTED = true; setConnUI('online', base); await loadAll(); openSSE(); break; }
         }
@@ -3786,7 +3795,9 @@ function renderApiRepoPanel(repo) {
   if (repo && repo.lite) {
     const kept = _keepFiles(repo);
     if (kept && !kept.lite) repo = kept;
-    else { _fullRepo(repo.uuid).then(full => { if (full) renderApiRepoPanel(full); }); return; }
+    // 2026-12-16 — his "this is meant to show the atlas": the open tab was drawn before the whole repo came, found no repo and drew nothing,
+    // and nothing drew it again once it came (Home stayed "← select a repo"). The tab is drawn when the repo is here.
+    else { _fullRepo(repo.uuid).then(full => { if (full) { renderApiRepoPanel(full); if (CURRENT_REPO_SUBTAB && CURRENT_API_REPO && CURRENT_API_REPO.uuid === full.uuid) renderCurrentRepoSubtab(); } }); return; }
     _fullRepo(repo.uuid).then(full => { if (full && CURRENT_API_REPO && CURRENT_API_REPO.uuid === full.uuid) { CURRENT_API_REPO = full; const i = API_REPOS.findIndex(r => r.uuid === full.uuid); if (i >= 0) API_REPOS[i] = { ...full, lite: false }; } });
   }
   if (repo && typeof rtRepoShown === 'function') { try { rtRepoShown(repo); } catch (_) {} }   // §0.39.366 the repo's Tasks panel

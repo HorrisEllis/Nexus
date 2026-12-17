@@ -1,0 +1,37 @@
+// end(id, answer, by, also: ids opened on the way) — { why, rests, loose }: the model's answer kept in its thought, with the ids it names that were open (rests) and those that were not
+// (loose: an id made up). why: "" kept, "none", "answered" (a thought is answered once: it is never written over), "empty", "not_known"
+use "../../know/model/said.eg" as S
+use "../../know/model/unsaid.eg" as U
+use "../../know/model/put.eg" as P
+use "../../know/model/is_id.eg" as I
+use "./path.eg" as Pa
+fn end(id, answer, by, also) {
+  let no = fn(why) = { why: why, rests: "", loose: "" }
+  let p = Pa.path(id)
+  if p == null { return no("none") }
+  if not path_exists(p) { return no("none") }
+  if trim(answer) == "" { return no("empty") }
+  let text = utf8(read_bytes(p))
+  if text contains "\n  answer = " { return no("answered") }
+  var open = ""
+  var prompt = ""
+  for line in split(text, "\n") {
+    if line starts_with "  open = " { open = U.unsaid(slice(line, 9, len(line))) }
+    if line starts_with "  prompt = " { prompt = U.unsaid(slice(line, 11, len(line))) }
+  }
+  if prompt == "" { return no("not_known") }
+  open = open + " " + also
+  var rests = []
+  var loose = []
+  let cut = split(answer, "[")
+  for i in 1..len(cut) {
+    let named = trim(split(cut[i], "]")[0])
+    if I.is_id(named) {
+      if split(open, " ") contains named { if not (rests contains named) { rests[len(rests)] = named } }
+      else if not (loose contains named) { loose[len(loose)] = named }
+    }
+  }
+  let body = slice(text, 0, len(text) - 2)
+  P.put(p, body + "  answer = " + S.said(answer) + "\n  by = " + S.said(by) + "\n  rests = " + S.said(join(rests, " ")) + "\n  loose = " + S.said(join(loose, " ")) + "\n\}\n")
+  return { why: "", rests: join(rests, " "), loose: join(loose, " ") }
+}

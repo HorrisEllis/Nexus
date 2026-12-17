@@ -1,0 +1,84 @@
+// travel(question, ids, s) — the joins the signal goes through, in order: [{ a, how, b, from, whole, heat, step, after }]. It begins where the question
+// lights; from each thing it goes to what is known of that thing, a part weaker each step, until it is too weak, too far or enough is said
+use "../../know/model/folded.eg" as F
+use "../../know/model/cover.eg" as C
+use "../../know/model/read.eg" as R
+use "../../know/model/words.eg" as W
+use "./joins.eg" as J
+use "./thing.eg" as T
+// what a question word wants to hear about, by how the answer is joined
+let WANTS = { where: [" at ", " in ", " on ", " near ", " under ", " by ", " behind ", " beside "], why: [" because ", " so ", " needs "], when: [" at ", " in ", " when ", " after ", " before ", " on "] }
+fn _wants(question) {
+  let q = " " + lower(trim(question)) + " "
+  for k, v in WANTS { if q starts_with (" " + k + " ") { return v } }
+  return []
+}
+fn _is_wanted(j, wants) {
+  let t = " " + j.how + " " + j.b + " "
+  for w in wants { if t contains w { return true } }
+  return false
+}
+fn travel(question, ids, s) {
+  let asked = W.words(question, s.plain)
+  let rows = F.folded()
+  let wants = _wants(question)
+  let weight = C.cover(asked, rows, s).weight
+  var all = 0.0
+  for w in asked { all = all + weight[w] }
+  var there = []
+  for id in ids { there = there + J.joins(R.read(id), s) }
+  for j in there {
+    let mine = W.words(j.a + " " + j.how + " " + j.b, s.plain)
+    var got = 0.0
+    for w in asked { if mine contains w { got = got + weight[w] } }
+    j["heat"] = got / all
+    j["thing"] = T.thing(j.a, s.plain)
+    j["to"] = T.thing(j.b, s.plain)
+  }
+  there = sort_by(there, fn(j) = 0 - j.heat)
+  if len(there) == 0 { return [] }
+  let top = there[0]
+  if top.heat == 0 { return [] }
+  var path = []
+  var said = {}
+  let put = fn(j, step, after) = { a: j.a, how: j.how, b: j.b, from: j.from, whole: j.whole, heat: j.heat, step: step, after: after, thing: j.thing, to: j.to }
+  // where it begins: the joins the question lights most. Asked where, why or when, of the same thing, only what answers that
+  var begin = filter(there, fn(j) = j.heat >= s.close * top.heat)
+  if len(wants) > 0 {
+    let fit = filter(there, fn(j) = j.thing == top.thing and _is_wanted(j, wants))
+    // it answers for the thing that was lit, so it is as lit
+    for j in fit { j["heat"] = top.heat }
+    if len(fit) > 0 { begin = [top] + filter(fit, fn(j) = j.a + j.how + j.b != top.a + top.how + top.b) }
+  }
+  for j in begin { if len(path) < s.says and not has(said, j.a + j.how + j.b) {
+    said[j.a + j.how + j.b] = true
+    path[len(path)] = put(j, 0, -1)
+  } }
+  // and on: from what it came to, to what is known of that
+  var i = 0
+  while i < len(path) and len(path) < s.says {
+    let p = path[i]
+    let heat = p.heat * s.fade
+    if p.step < s.steps and heat >= s.floor and not p.whole and p.to != "" {
+      let words = split(p.to, " ")
+      for h in C.cover(words, rows, s).hits {
+        if len(h.shares) * 2 >= len(words) and len(path) < s.says {
+          for j in J.joins(R.read(h.id), s) {
+            let th = T.thing(j.a, s.plain)
+            // the same thing, or one it ends with ("moored at Pell harbour" → "Pell harbour")
+            let same = th != "" and not j.whole and (th == p.to or len(filter(split(th, " "), fn(w) = not (words contains w))) == 0)
+            if same and th != p.thing and not has(said, j.a + j.how + j.b) and len(path) < s.says {
+              said[j.a + j.how + j.b] = true
+              j["heat"] = heat
+              j["thing"] = th
+              j["to"] = T.thing(j.b, s.plain)
+              path[len(path)] = put(j, p.step + 1, i)
+            }
+          }
+        }
+      }
+    }
+    i = i + 1
+  }
+  return path
+}

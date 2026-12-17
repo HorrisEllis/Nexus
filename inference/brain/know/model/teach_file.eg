@@ -1,0 +1,47 @@
+// teach_file(path, under, by) — { why, id, count }: a document as nested mental models, one for each heading with words under it, each with its source and line
+use "./folded.eg" as F
+use "./fold.eg" as Fo
+use "./next_id.eg" as N
+use "./write.eg" as W
+fn _depth(line) {
+  var n = 0
+  while n < len(line) and slice(line, n, n + 1) == "#" { n = n + 1 }
+  if n > 0 and n < 7 and slice(line, n, n + 1) == " " { return n }
+  return 0
+}
+fn teach_file(path, under, by) {
+  if not path_exists(path) { return { why: "no_file", id: "", count: 0 } }
+  var taken = {}
+  for r in F.folded() { taken[r.id] = true }
+  if under != "" and not has(taken, under) { return { why: "no_parent", id: "", count: 0 } }
+  let file = split(replace(path, "\\", "/"), "/")
+  let lines = split(replace(utf8(read_bytes(path)), "\r", ""), "\n")
+  var parts = [{ depth: 0, name: file[len(file) - 1], at: 1, says: [] }]
+  var code = false
+  for i in 0..len(lines) {
+    let l = lines[i]
+    if l starts_with "```" { code = not code }
+    var d = 0
+    if not code { d = _depth(l) }
+    if d > 0 { parts[len(parts)] = { depth: d, name: trim(slice(l, d, len(l))), at: i + 1, says: [] } }
+    else {
+      let last = parts[len(parts) - 1]
+      last.says[len(last.says)] = l
+    }
+  }
+  var made = []
+  var above = []          // [{ depth, id }]: what a heading is nested under
+  for p in parts {
+    while len(above) > 0 and above[len(above) - 1].depth >= p.depth { above = slice(above, 0, len(above) - 1) }
+    var u = under
+    if len(above) > 0 { u = above[len(above) - 1].id }
+    let id = N.next_id(u, taken)
+    taken[id] = true
+    above[len(above)] = { depth: p.depth, id: id }
+    var says = trim(join(p.says, "\n"))
+    if says == "" { says = "(what is under it)" }
+    made[len(made)] = W.write({ id: id, kind: "document", name: p.name, says: says, source: path + ":" + str(p.at), by: by, attacks: [] }, "read in")
+  }
+  Fo.fold(made)
+  return { why: "", id: made[0].id, count: len(made) }
+}

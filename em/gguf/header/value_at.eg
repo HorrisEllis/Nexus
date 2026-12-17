@@ -1,0 +1,52 @@
+// value_at(b, c, t)  one value of type t at the cursor, the cursor moved past it. An array is { of, items }
+use "./settings.eg" as _settings
+use "./need.eg" as _need
+use "./str_at.eg" as _str_at
+use "./type_name.eg" as _type_name
+use "../bytes/u8.eg" as _u8
+use "../bytes/i8.eg" as _i8
+use "../bytes/u16.eg" as _u16
+use "../bytes/i16.eg" as _i16
+use "../bytes/u32.eg" as _u32
+use "../bytes/i32.eg" as _i32
+use "../bytes/f32.eg" as _f32
+use "../bytes/u64.eg" as _u64
+use "../bytes/i64.eg" as _i64
+use "../bytes/f64.eg" as _f64
+let S = _settings.settings()
+fn value_at(b, c, t) {
+  let o = c.at
+  if t >= 0 and t < len(S.value_sizes) { _need.need(b, o, S.value_sizes[t]) }
+  if t == 0 { c.at = o + 1
+    return _u8.u8(b, o) }
+  if t == 1 { c.at = o + 1
+    return _i8.i8(b, o) }
+  if t == 2 { c.at = o + 2
+    return _u16.u16(b, o) }
+  if t == 3 { c.at = o + 2
+    return _i16.i16(b, o) }
+  if t == 4 { c.at = o + 4
+    return _u32.u32(b, o) }
+  if t == 5 { c.at = o + 4
+    return _i32.i32(b, o) }
+  if t == 6 { c.at = o + 4
+    return _f32.f32(b, o) }
+  if t == 7 { c.at = o + 1
+    return b[o] != 0 }
+  if t == 8 { return _str_at.str_at(b, c) }
+  if t == 9 {
+    let it = _u32.u32(b, o)
+    let n = _u64.u64(b, o + 4)
+    c.at = o + 12
+    var items = []
+    for i in 0..n { items[len(items)] = value_at(b, c, it) }
+    return { of: _type_name.type_name(it), items: items }
+  }
+  if t == 10 { c.at = o + 8
+    return _u64.u64(b, o) }
+  if t == 11 { c.at = o + 8
+    return _i64.i64(b, o) }
+  if t == 12 { c.at = o + 8
+    return _f64.f64(b, o) }
+  raise("gguf: a value of type " + str(t) + " at byte " + str(o) + ", not one the file format has")
+}

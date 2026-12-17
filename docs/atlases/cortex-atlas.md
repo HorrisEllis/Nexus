@@ -133,7 +133,7 @@ James, 2026-11-17: "input into nexus goes to raid. creates a input node for the 
 whats needed to fullfill the request creating a contract as setting is as the end state of the compartment. … raid decides what to do with
 each request." · "wouldn't raid be the bridge?"
 
-The whole line is mapped in `docs/2026-11-17-raid-request-lifecycle-phasemap.spec`, stage by stage, each with what exists and the gap:
+The whole line is mapped in `raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec`, stage by stage, each with what exists and the gap:
 
 | Stage | What | Status | Where it lives |
 |---|---|---|---|

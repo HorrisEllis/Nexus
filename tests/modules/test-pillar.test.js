@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-pillar.test.js — PIL1_pillar_stands (docs/2026-11-06-pillar-phasemap.spec), MOD-PIL-SYSTEM (pillar/spec/pillar.spec).
+ * tests/modules/test-pillar.test.js — PIL1_pillar_stands (pillar/spec/2026-11-06-pillar-phasemap.spec), MOD-PIL-SYSTEM (pillar/spec/pillar.spec).
  * James, 2026-11-06 (EAS_D8): "One kernel, merged". Pillar is written in Emerge (PIL_D3); this file only runs Emerge's own tools on it for the
  * Nexus suite. Scripts and tests may require a system's code; Pillar itself requires nothing.
  *   PI-01  eg check passes on every pillar/**.eg; eg test passes on every pillar/test/*.test.eg; eg run pillar/cli.eg contracts answers

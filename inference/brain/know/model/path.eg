@@ -1,0 +1,3 @@
+// path(id) — a model's file. Underscores for dots, and the top id first, so a folder listing reads as the nesting
+use "./home.eg" as H
+fn path(id) = H.home() + "/models/" + replace(id, ".", "_") + ".model"

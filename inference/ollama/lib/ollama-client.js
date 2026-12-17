@@ -284,7 +284,7 @@ function callOllamaChatWithTools(model, messages, toolSchemas, timeoutMs, caller
   if (rp && rp.hit) { OA.record({ caller: `${caller} (replayed)`, op: 'chat+tools', model, promptChars: chars, numCtx: ctx.numCtx, ms: 0, ok: true }); return Promise.resolve({ text: rp.res.text, toolCalls: rp.res.toolCalls || [] }); }
   // 2026-11-26 — James: "Yes. Inference. All the model and agent tools and components." Tool calls went to Ollama's /api/chat, and Ollama was
   // uninstalled when COS's model server replaced it (2026-11-24): every agent's tools were wired to an engine that was gone. They now go to the
-  // model's own server (llama-server, started with --jinja by inference/server.eg), OpenAI style: a call's arguments travel as a JSON string
+  // model's own server (llama-server, started with --jinja by inference/server/server.eg), OpenAI style: a call's arguments travel as a JSON string
   // and come back to the loop as an object; a tool's result names the call it answers. Unused: `body` above (Ollama's shape, kept for the tape).
   void body;
   const asOpenAI = (ms) => { const ids = []; return (ms || []).map((m, i) => {

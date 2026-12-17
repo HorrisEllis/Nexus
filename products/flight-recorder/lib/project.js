@@ -2,7 +2,7 @@
 /**
  * products/flight-recorder/lib/project.js — FR4a: the flight recorder over any project folder, on its own.
  * Product: flight-recorder   (part of products/flight-recorder; the branch tool carries every file tagged so)
- * Map: docs/2026-10-16-repo-carve-phasemap.spec (FR4_stands_alone)
+ * Map: raid/spec/2026-10-16-repo-carve-phasemap.spec (FR4_stands_alone)
  *
  * James, 2026-10-17: "Okay. Keep going." (FR4, after FR1-FR3). The record (FR1), the test before it lands (FR2) and the undo
  * (FR3) were built for Idearium's repos. This opens a plain folder instead: everything the flight recorder keeps goes in

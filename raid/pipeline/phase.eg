@@ -1,4 +1,4 @@
-// cos/pipeline/phase.eg — one phase read from its map file: data, never a route (L1 / RQ13, docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
+// cos/pipeline/phase.eg — one phase read from its map file: data, never a route (L1 / RQ13, raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec).
 // James Brooks, 2026-12-04: "all files, context and etc. collected before the pipeline forms. not api calls unless its using a capabiliy thats
 // not stored in data." · "exacly. axioms are law. do not deviate from them. then get the pipeline working". Before, COS asked Idearium's
 // GET /api/phases/one for a phase its own disk holds; with Idearium asleep no pipeline could form.

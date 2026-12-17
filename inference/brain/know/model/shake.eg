@@ -1,0 +1,31 @@
+// shake(id, why) — how many models rest on it, directly or through another: each marked to check again
+use "./folded.eg" as F
+use "./fold.eg" as Fo
+use "./read.eg" as R
+use "./write.eg" as W
+fn shake(id, why) {
+  var rests = []
+  for r in F.folded() { if r.rests != "" and r.kind != "gap" { rests[len(rests)] = r } }
+  var hit = {}
+  hit[id] = true
+  var changed = []
+  var more = true
+  while more {
+    more = false
+    for m in rests {
+      if not has(hit, m.id) {
+        for r in split(m.rests, " ") {
+          if has(hit, r) and not has(hit, m.id) {
+            hit[m.id] = true
+            more = true
+            var t = R.read(m.id)
+            t.check = why
+            changed[len(changed)] = W.write(t, "to check: " + why)
+          }
+        }
+      }
+    }
+  }
+  if len(changed) > 0 { Fo.fold(changed) }
+  return len(changed)
+}

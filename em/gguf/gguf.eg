@@ -1,0 +1,34 @@
+// -- in it (written from this folder)
+use "./bytes/bytes.eg" as bytes
+use "./header/header.eg" as header
+use "./weights/weights.eg" as weights
+// -- end
+// em/gguf/gguf.eg — the component: piece 1 of em, our engine (PG14 path D). A model file read: its header, its settings and its weight table.
+// No math. A bundle of its primitives: bytes (a number from its bytes), weights (the table, its types and its check), header (the settings and
+// the table read, only the header's bytes asked for). Each primitive a bundle of its functions, one file each. The names are the coder's, his to
+// rename. James Brooks, 2026-12-16: "lets work on llama. piece by piece" · "1. GGUF reader: reads the model file's header, its settings and its
+// weight table. No math. This is first." · "a core is a bundle of its components, each component a bundle of its primitives, pritimves a bundle
+// of its funcations." Spec: Nexus docs/2026-11-25-cos-pages-the-models-phasemap.spec PG14 D.
+component Gguf {
+  id = "em.gguf"
+  namespace = "em"
+  version = "1.0.0"
+  state { last: "", read: 0, refused: "" }
+  constraint the_file_is_a_model_file hard { state.refused != "not_gguf" }
+  constraint the_weight_table_holds hard { state.refused != "table" }
+  in read(x: { path: string }) {
+    state.refused = ""
+    var g = null
+    try { g = header.read(x.path) } else e { state.refused = "not_gguf" }
+    if state.refused == "" {
+      let r = weights.check(g)
+      if not r.ok { state.refused = "table" }
+      if state.refused == "" {
+        state.last = x.path
+        state.read += 1
+        emit out header { path: x.path, version: g.version, settings: len(g.settings), tensors: len(g.tensors), data_start: g.data_start, size: g.size }
+      }
+    }
+  }
+  out header: { path: string, version: int, settings: int, tensors: int, data_start: int, size: int }
+}

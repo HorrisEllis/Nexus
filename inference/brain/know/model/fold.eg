@@ -1,0 +1,28 @@
+// fold(models) — their lines in the folded list put in, or in the place of the ones before; every other line as it was
+use "./home.eg" as H
+use "./put.eg" as Put
+use "./words.eg" as W
+use "./settings.eg" as S
+fn _one(s) = replace(replace(replace(str(s), "\t", " "), "\r", " "), "\n", " ")
+fn _line(m, plain) = join([m.id, _one(m.kind), _one(m.name), _one(m.standing), _one(m.check), str(m.held), str(m.used), str(m.asked), join(W.words(m.name + " " + get(m, "meant", ""), plain), " "), join(W.words(m.name + " " + get(m, "meant", "") + " " + m.says, plain), " "), _one(m.rests)], "\t")
+fn fold(models) {
+  let p = H.home() + "/models/folded.txt"
+  let plain = S.settings().plain
+  var mine = {}
+  for m in models { mine[m.id] = _line(m, plain) }
+  var lines = []
+  if path_exists(p) {
+    for line in split(utf8(read_bytes(p)), "\n") {
+      if line != "" {
+        let id = split(line, "\t")[0]
+        if has(mine, id) {
+          lines[len(lines)] = mine[id]
+          mine = without(mine, id)
+        } else { lines[len(lines)] = line }
+      }
+    }
+  }
+  for m in models { if has(mine, m.id) { lines[len(lines)] = mine[m.id] } }
+  Put.put(p, join(lines, "\n") + "\n")
+  return len(lines)
+}

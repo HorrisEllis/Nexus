@@ -1,0 +1,114 @@
+// raid/idearium/hub/origins.eg — his ideas as Nexus already holds them: every phasemap's origin (his words, dated, verbatim), as hub entries.
+// James Brooks, 2026-12-07: "we need the idea hub in idearium, merged with the ideas and notes tab features, like an enterprise gRAde idea
+// tracking system. which would hold all my ideas. that way it would also be proof for the framework" (IH3 expanded_2026_12_07,
+// docs/2026-11-14-idea-hub-phasemap.spec). Pure: reads text, no I/O but the files it is given.
+//   origin_of(text)          → the origin's words ("" when the map has none): the first origin: line, inline or the block indented under it
+//   status_of(text)          → the map's top-level status, one line
+//   date_in(s)               → the first YYYY-MM-DD in s, or ""
+//   said_ms(date)            → that day at noon UTC, in ms (0 when no date)
+//   entry(file, text)        → { ref, text, said, date, source, tags, status, title } or null when the map holds no origin
+//   all(root)                → every entry, from docs/*-phasemap.spec
+
+fn _indent(line: string): num {
+  var n = 0
+  while n < len(line) and slice(line, n, n + 1) == " " { n = n + 1 }
+  return n
+}
+
+fn _unquote(s: string): string {
+  var t = trim(s)
+  if len(t) >= 2 and slice(t, 0, 1) == "\"" and slice(t, len(t) - 1, len(t)) == "\"" { t = replace(slice(t, 1, len(t) - 1), "\\\"", "\"") }
+  else if len(t) >= 2 and slice(t, 0, 1) == "'" and slice(t, len(t) - 1, len(t)) == "'" { t = replace(slice(t, 1, len(t) - 1), "''", "'") }
+  return t
+}
+
+fn origin_of(text: string): string {
+  let lines = split(replace(text, "\r\n", "\n"), "\n")
+  var i = 0
+  while i < len(lines) {
+    let l = lines[i]
+    let t = trim(l)
+    if slice(t, 0, 7) == "origin:" and _indent(l) <= 4 {
+      let rest = trim(slice(t, 7, len(t)))
+      if len(rest) > 0 and slice(rest, 0, 1) != ">" and slice(rest, 0, 1) != "|" { return _unquote(rest) }
+      let base = _indent(l)
+      var out = []
+      var j = i + 1
+      while j < len(lines) and (trim(lines[j]) == "" or _indent(lines[j]) > base) {
+        if trim(lines[j]) != "" { out = push(out, trim(lines[j])) }
+        j = j + 1
+      }
+      return join(out, " ")
+    }
+    i = i + 1
+  }
+  return ""
+}
+
+fn status_of(text: string): string {
+  for l in split(replace(text, "\r\n", "\n"), "\n") {
+    if slice(l, 0, 7) == "status:" { return slice(_unquote(trim(slice(l, 7, len(l)))), 0, 120) }
+  }
+  return ""
+}
+
+fn _digit(c: string): bool = index_of("0123456789", c) >= 0
+
+fn date_in(s: string): string {
+  var i = 0
+  while i + 10 <= len(s) {
+    let d = slice(s, i, i + 10)
+    if slice(d, 0, 2) == "20" and _digit(slice(d, 2, 3)) and _digit(slice(d, 3, 4)) and slice(d, 4, 5) == "-" and _digit(slice(d, 5, 6)) and _digit(slice(d, 6, 7)) and slice(d, 7, 8) == "-" and _digit(slice(d, 8, 9)) and _digit(slice(d, 9, 10)) { return d }
+    i = i + 1
+  }
+  return ""
+}
+
+/** days since 1970-01-01 of a civil date (Howard Hinnant's days_from_civil), then noon UTC so no time zone moves the day */
+fn said_ms(date: string): num {
+  if len(date) != 10 { return 0 }
+  var y = num(slice(date, 0, 4))
+  let m = num(slice(date, 5, 7))
+  let d = num(slice(date, 8, 10))
+  if m <= 2 { y = y - 1 }
+  let era = floor(y / 400)
+  let yoe = y - era * 400
+  var mp = m - 3
+  if m <= 2 { mp = m + 9 }
+  let doy = floor((153 * mp + 2) / 5) + d - 1
+  let doe = yoe * 365 + floor(yoe / 4) - floor(yoe / 100) + doy
+  let days = era * 146097 + doe - 719468
+  return days * 86400000 + 43200000
+}
+
+fn _name(file: string): string {
+  let parts = split(replace(file, "\\", "/"), "/")
+  var n = replace(parts[len(parts) - 1], "-phasemap.spec", "")
+  if len(date_in(n)) == 10 and slice(n, 0, 10) == date_in(n) { n = slice(n, 11, len(n)) }
+  return n
+}
+
+fn entry(file: string, text: string): any {
+  let o = origin_of(text)
+  if len(o) < 3 { return null }
+  let parts = split(replace(file, "\\", "/"), "/")
+  let base = parts[len(parts) - 1]
+  var date = date_in(o)
+  if date == "" { date = date_in(base) }
+  var words = o
+  if len(words) > 2000 { words = slice(words, 0, 2000) + "…" }
+  let name = _name(file)
+  return { ref: "phasemap:" + base, text: words, said: said_ms(date), date: date, source: "phasemap", title: replace(name, "-", " "),
+    tags: ["his", "phasemap", name], status: status_of(text) }
+}
+
+fn all(root: string): list {
+  var out = []
+  for n in list_dir(root + "/docs") {
+    if find_text(n, "-phasemap.spec") > 0 and slice(n, len(n) - 14, len(n)) == "-phasemap.spec" {
+      let e = entry("docs/" + n, read_file(root + "/docs/" + n))
+      if e != null { out = push(out, e) }
+    }
+  }
+  return out
+}

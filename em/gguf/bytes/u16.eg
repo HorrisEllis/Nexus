@@ -1,0 +1,2 @@
+// u16(b, o)  two bytes at o, low first
+fn u16(b, o) = b[o] + b[o + 1] * 256

@@ -1,0 +1,7 @@
+// stands(m) — how far a model can be leaned on, in words: only said, held, bent, crystallized; and when something it rests on changed
+fn stands(m) {
+  var t = m.standing
+  if m.held > 0 { t = t + ", held " + str(m.held) + " of " + str(m.held + m.bent) + " attacks" }
+  if m.check != "" { t = t + ", to check again: " + m.check }
+  return t
+}

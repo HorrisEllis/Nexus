@@ -4,7 +4,7 @@ spec:
   # docs/brainos-in-idearium.spec — BrainOS rebuilt in Idearium's style and brought into Idearium's Code tab: the pipeline as a
   # live graph (phases, steps, gates, agents), the agent mesh, the route/pipeline editor and the automation workflows, beside the
   # code they act on. Format: emerge module spec (specDepth 1.0, no BLACK, invariants valid).
-  # Phases: docs/2026-10-21-brainos-into-idearium-phasemap.spec. Status: SPECCED — nothing built; readings and his calls marked.
+  # Phases: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec. Status: SPECCED — nothing built; readings and his calls marked.
   # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
   meta:
@@ -162,7 +162,7 @@ spec:
       uuid: nexus-bx-census-v1-0000-2026-1021-001
       path: docs/brainos-feature-census.md
       phase: BX1_census
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         CT0's census of the Code tab, extended to BrainOS: every Code-tab view/panel/dock tab and every BrainOS feature (CANVAS, node menu,
         drag-to-connect, DEPLOY, BAYES, PIPELINE builder, AUTOMATION editor, right panel NODE / CHAT LOGS / PIPELINE / TOOL CALLS / ACTIVITY,
@@ -181,7 +181,7 @@ spec:
       uuid: nexus-bx-phase-census-v1-0000-2026-1021-002
       path: lib/phase-census.js
       phase: CNS1_phase_census
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         James, 2026-10-21: "Follow the axioms in docs. Use them as law, and for every decision. It built 5 phases in a row. I think I see
         what you mean but there are way more idearium phases than that." · "go ahead with the census". Deterministic (no model): every
@@ -205,7 +205,7 @@ spec:
       uuid: nexus-bx-sources-v1-0000-2026-1021-001
       path: idearium/lib/flow-sources.js
       phase: BX2_flow_sources
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         Idearium's server gathers the FlowGraph: the repo's phases and DAG (lib/phase-dag.js), its runs (run-state, idearium_phase_runs), the
         mesh's agents and routes (Clear Glass :7704, fetched server-side with a short timeout), the RAID queue (cortex :3748). Routes:
@@ -225,7 +225,7 @@ spec:
       uuid: nexus-bx-canvas-v1-0000-2026-1021-001
       path: idearium/ui/js/flow-canvas.js
       phase: BX3_flow_canvas
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         The Code tab's new view, Flow: an SVG graph in Idearium's style (tokens, .cs-* panes and chips) of the repo's phases by DAG layer,
         each with its state; the running phase opens into its steps and gates (TB7c's zoom: repo → phase → step → call), the agent on each
@@ -244,7 +244,7 @@ spec:
       uuid: nexus-bx-agents-v1-0000-2026-1021-001
       path: idearium/ui/js/flow-agents.js
       phase: BX4_agents_layer
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         BrainOS's CANVAS as a layer of the Flow view: the mesh's agents and systems (heartbeat-gated), the routes between them, which step
         each serves; right-click a node for BrainOS's menu (spawn, dispatch, open, health probe, settings), each item a `flow` command row.
@@ -260,7 +260,7 @@ spec:
       uuid: nexus-bx-controls-v1-0000-2026-1021-001
       path: idearium/lib/phase-controls.js
       phase: BX5_node_controls
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         idearium-control's PC1 delivered on the graph: pause, resume, stop, retry from step n, pin an agent for a phase, send to another rung —
         backend first (the build loop honours them between steps), then routes, rows (`phase pause|resume|retry <repo> <phase> [--from n]`,
@@ -277,7 +277,7 @@ spec:
       uuid: nexus-bx-edit-v1-0000-2026-1021-001
       path: idearium/ui/js/flow-edit.js
       phase: BX6_pipeline_edit
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         BrainOS's PIPELINE builder in the Flow view's edit mode: drag from node to node to connect (route-graph), a step popup, JSON import /
         export, SUGGEST (RAID decide) — and, new, phase dependencies (a phase's depends_on, written as a phasemap addendum through the
@@ -294,7 +294,7 @@ spec:
       uuid: nexus-bx-automation-v1-0000-2026-1021-001
       path: idearium/ui/js/code-automation.js
       phase: BX7_automation
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         BrainOS's AUTOMATION editor in the Code tab (a Flow side panel): workflows with their steps, run / stop, import / export, cron
         (clear-glass/src/automation/cron.js) — plus steps that drive the pipeline: build phase, build next ready (the rest of AB1:
@@ -311,7 +311,7 @@ spec:
       uuid: nexus-bx-dock-v1-0000-2026-1021-001
       path: idearium/ui/js/code-dock.js
       phase: BX8_dock_panels
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         BrainOS's right panel as Code-dock panels: Node (the selected node's details), RAID (queue, route chosen, fallback, cost), Tool calls,
         Chat logs — ACTIVITY is already the runs panel. DEPLOY (redeploy a provider userscript) goes to the dock's Tools; BAYES (CFR field) to
@@ -328,7 +328,7 @@ spec:
       uuid: nexus-bx-retire-v1-0000-2026-1021-001
       path: lib/ui/brainos/index.html
       phase: BX9_retire
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         Once the census shows every feature reached in its new home and he says so: ui/brainos archived (§0.3), Clear Glass's "⬡ BrainOS" menu
         row opens Idearium's Code tab at Flow, the stale tests (the four known gaps testing the removed brainos.js) archived with the page, the
@@ -345,7 +345,7 @@ spec:
       uuid: nexus-bx-float-v1-0000-2026-1021-001
       path: clear-glass/src/providers/provider-widget.js
       phase: BX10_float
-      map: docs/2026-10-21-brainos-into-idearium-phasemap.spec
+      map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec
       description: >-
         His call (BX0c, 2026-10-21): "What if we rebuilt it into a small widget for clearglass provider pages, dynamic to provider? Either that
         or retire it." A small widget on Clear Glass's provider pages (outside the page's DOM, like the floating CLI), its contents following the

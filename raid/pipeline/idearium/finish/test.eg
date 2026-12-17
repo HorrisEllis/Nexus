@@ -1,0 +1,53 @@
+// finish/test.eg — the Finish reader held to what it says: each fact, each line of the list, and that only what changed is read again (FA11).
+use "./facts.eg" as F
+use "./reads.eg" as R
+use "./list.eg" as L
+let JS = "'use strict';\nconst a = require('./a.js');\n// require('./not-this')\nfunction one() \{\n  const x = require(\"../up/b\");\n\}\nconst two = (n) => n;\nconst three = 3;\nclass Four \{\}\n"
+let MAP = "name: x\nphases:\n  P1_first:\n    status: \"DONE 1.2\"\n  P2_second:\n    title: t\n    status: >\n      done, and said so\n  P3_third:\n    status: \"NOT STARTED\"\n  P4_fourth:\n    status_before: \"DONE\"\n"
+test "what a file reaches and the units it holds; a comment reaches nothing" {
+  let f = F.of_text("lib/x.js", JS)
+  expect f.units == 3
+  expect len(f.reach) == 2 and f.reach contains "./a.js" and f.reach contains "../up/b"
+}
+test "phases are counted by their own status, on its line or under it" {
+  let f = F.of_text("docs/x-phasemap.spec", MAP)
+  expect f.phases == 4 and f.done == 2
+}
+test "a path is walked from the file that wrote it" {
+  expect L.walked("a/b/c.js", "../d.js") == "a/d.js" and L.walked("c.js", "./d.js") == "d.js" and L.walked("c.js", "../d.js") == null
+}
+test "what was kept reads back the same" {
+  let k = { "a b/x.js": { ms: 12, fact: F.of_text("x.js", JS) } }
+  let b = R.kept_in(R.written(k))
+  expect b["a b/x.js"].ms == 12 and b["a b/x.js"].fact.units == 3 and len(b["a b/x.js"].fact.reach) == 2
+}
+test "only what changed is read again" {
+  let d = "finish-test"
+  if path_exists(d) { remove_path(d) }
+  make_dir(d + "/lib")
+  make_dir(d + "/data")
+  write_bytes(d + "/lib/a.js", bytes("const b = require('./b');\n"))
+  write_bytes(d + "/lib/c.js", bytes("1\n"))
+  write_bytes(d + "/data/no.js", bytes("1\n"))
+  write_bytes(d + "/README.md", bytes("# x\n"))
+  let one = R.delta(d, {})
+  expect one.files == 3 and len(one.read) == 3
+  let two = R.delta(d, one.kept)
+  expect len(two.read) == 0 and len(two.gone) == 0
+  let there = fn(p) = path_exists(d + "/" + p)
+  let m = L.made(two.kept, there)
+  expect m.items[1].done == false and find_text(m.items[1].says, "lib/a.js wants ./b") > 0
+  sleep_ms(30)
+  write_bytes(d + "/lib/b.js", bytes("2\n"))
+  remove_path(d + "/lib/c.js")
+  let three = R.delta(d, two.kept)
+  expect three.read == ["lib/b.js"] and three.gone == ["lib/c.js"]
+  expect L.made(three.kept, there).items[1].done
+  remove_path(d)
+}
+test "done and open are said for each of the six" {
+  let m = L.made({}, fn(p) = false)
+  expect len(m.items) == 6
+  let ids = map(m.items, fn(i) = i.id)
+  expect ids == ["spine", "wires", "docs", "plans", "split", "phases"]
+}

@@ -32,7 +32,7 @@ const SURFACE_FILES = {
   cortex:       ['cortex/boot.js'],
   orchestrator: ['orchestrator/orchestrator.js'],
   idearium:     ['raid/pipeline/idearium/api/index.js'],
-  copilot:      ['raid/copilot/server.js'],
+  copilot:      ['inference/copilot/server.js'],
   architect:    ['architect/service.js'],
   ollama:       ['inference/ollama/server.js'],
   // §RETIRED 2026-09-06 — bridge entry removed, files archived.

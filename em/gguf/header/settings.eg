@@ -1,0 +1,10 @@
+// settings()  what the header is read by: the value types by their number in the file, the bytes each holds before its value can be read (a
+// string's length, an array's item type and count), what is said when the bytes in hand end before the header does (read() then asks for
+// more), and the first ask of a file in bytes (em:0.6b's header is 5.9 MB, 2026-12-16; each ask after is four times the last)
+fn settings() = {
+  value_types: ["u8", "i8", "u16", "i16", "u32", "i32", "f32", "bool", "str", "arr", "u64", "i64", "f64"],
+  value_sizes: [1, 1, 2, 2, 4, 4, 4, 1, 8, 12, 8, 8, 8],
+  short: "gguf: the bytes in hand end before the header does",
+  first_ask: 8388608,
+  grow: 4
+}

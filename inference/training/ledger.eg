@@ -1,0 +1,93 @@
+// inference/training/ledger.eg — every finished job kept for good before the door lets go of it: what a model was asked, what it answered, with
+// which settings. The lessons Em is trained on start here. OL10a, docs/2026-11-18-ollama-local-agent-phasemap.spec ADDENDUM 2026-12-16. James
+// Brooks, 2026-12-16: "Move OL10 ahead" · "Build the fix". Found the same day: the door removed the file of every finished job past its newest 50.
+// One .eg box a job, in a folder a day, in inference's own data (never committed). The verdict is "unknown" until the caller that judged the
+// answer says otherwise (OL10b); an answer nobody judged is never counted as a pass. It trains nothing.
+//   keep(j)                → { ok, why }   written and read back equal, or why not
+//   room(jobs, held, now)  → the jobs still held: the newest `held` finished ones, every unfinished one, and any that could not be kept
+use "../jobs/jobs.eg" as J
+use "../../emerge/kinds/convert/box-value.eg" as BV
+use "../../emerge/kinds/core/box.eg" as B
+
+let HOME = ["inference", "inference/inference.database", "inference/inference.database/training", "inference/inference.database/training/attempts"]
+let RETRY_MS = 60000
+
+fn two(n) {
+  if n < 10 { return "0" + str(n) }
+  return str(n)
+}
+
+/** the day of a time in ms, "2026-12-16" (UTC; days to a date by the civil calendar's own 400-year cycle) */
+fn day_of(ms) {
+  let z = idiv(ms, 86400000) + 719468
+  let era = idiv(z, 146097)
+  let doe = z - era * 146097
+  let yoe = idiv(doe - idiv(doe, 1460) + idiv(doe, 36524) - idiv(doe, 146096), 365)
+  let doy = doe - (365 * yoe + idiv(yoe, 4) - idiv(yoe, 100))
+  let mp = idiv(5 * doy + 2, 153)
+  let d = doy - idiv(153 * mp + 2, 5) + 1
+  var m = mp + 3
+  if m > 12 { m = m - 12 }
+  var y = yoe + era * 400
+  if m <= 2 { y = y + 1 }
+  return str(y) + "-" + two(m) + "-" + two(d)
+}
+
+fn when_of(j) {
+  if get(j, "done", null) != null { return j.done }
+  return j.created
+}
+
+fn file_of(j) = HOME[len(HOME) - 1] + "/" + day_of(when_of(j)) + "/" + j.id + ".eg"
+
+/** the row: the job as it is kept, and its verdict */
+fn row_of(j) {
+  var r = J.kept_of(j)
+  r.verdict = "unknown"
+  return r
+}
+
+fn keep(j) {
+  try {
+    for d in HOME + [HOME[len(HOME) - 1] + "/" + day_of(when_of(j))] { if not is_dir(d) { make_dir(d) } }
+    let f = file_of(j)
+    // a row already there stays as it is: it may hold a verdict by now
+    if path_exists(f) { return { ok: true, why: null } }
+    let text = B.write([BV.as_box(j.id, "attempt", "inference.attempt." + j.id, row_of(j))])
+    write_file(f, text)
+    if read_file(f) != text {
+      remove_path(f)
+      return { ok: false, why: f + " did not read back as it was written" }
+    }
+    return { ok: true, why: null }
+  } else e { return { ok: false, why: str(e) } }
+}
+
+fn finished(j) = j.status == "complete" or j.status == "failed"
+
+fn room(jobs, held, now) {
+  var done = 0
+  for j in jobs { if finished(j) { done = done + 1 } }
+  if done <= held { return jobs }
+  var drop = done - held
+  var out = []
+  for j in jobs {
+    if drop > 0 and finished(j) {
+      drop = drop - 1
+      let tried = get(j, "keep_tried", 0)
+      if tried > 0 and now - tried < RETRY_MS { out = push(out, j) }
+      else {
+        let k = keep(j)
+        if k.ok { J.drop_file(j.id) }
+        else {
+          // never lost silently: its file stays, it is said, and it is tried again in a minute
+          eprint("inference: " + j.id + " not kept for training, so its file stays: " + k.why)
+          var x = j
+          x.keep_tried = now
+          out = push(out, x)
+        }
+      }
+    } else { out = push(out, j) }
+  }
+  return out
+}

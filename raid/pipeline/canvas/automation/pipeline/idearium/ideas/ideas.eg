@@ -1,0 +1,46 @@
+// -- in it (written from this folder)
+use "./found/found.eg" as found
+use "./kept/kept.eg" as kept
+use "./moment/moment.eg" as moment
+use "./origins/origins.eg" as origins
+// -- end
+// ideas.eg — an idea kept, its words exact, and what came of it: a copy of Idearium's own ideas (raid/pipeline/idearium/ideas.eg, hub/origins.eg), which
+// stay where they are and go on working. One file an idea, in the same form, so both read the same folder. James Brooks, 2026-12-16: "copy all you can from
+// idearium to the pipeline as modile".
+component Ideas {
+  id = "idearium.ideas"
+  namespace = "idearium"
+  version = "1.0.0"
+  state { folder: "", count: 0, open: 0, last: "", found: [], refused: "" }
+  constraint it_is_kept hard { state.refused == "" }
+  in folder(x: { path: string }) {
+    state.folder = x.path
+    state.count = len(kept.all(x.path))
+    state.open = len(kept.open(x.path))
+  }
+  in idea(x: { text: string, tags: list, source: string }) {
+    let r = kept.keep(state.folder, x.text, { tags: x.tags, source: x.source })
+    if not r.ok { state.refused = r.why }
+    else {
+      state.last = r.uuid
+      state.count = state.count + 1
+      state.open = state.open + 1
+    }
+  }
+  in find(x: { text: string }) { state.found = found.with_words(kept.all(state.folder), x.text) }
+  in bring(x: { uuid: string }) {
+    let i = found.one(kept.all(state.folder), x.uuid)
+    if i == null { state.refused = "no idea " + x.uuid }
+    else {
+      state.last = x.uuid
+      emit out have { name: "idea " + x.uuid }
+      emit out put { id: "idea-" + slice(x.uuid, 0, 8), does: i.text, kind: "hold", needs: ["idea " + x.uuid], gives: ["done " + slice(x.uuid, 0, 8)] }
+    }
+  }
+  in close(x: { uuid: string, how: string, why: string }) {
+    let r = kept.loop(state.folder, x.uuid, x.how, x.why, "canvas")
+    if not r.ok { state.refused = r.why } else { state.open = max(0, state.open - 1) }
+  }
+  out have: { name: string }
+  out put: { id: string, does: string, kind: string, needs: list, gives: list }
+}

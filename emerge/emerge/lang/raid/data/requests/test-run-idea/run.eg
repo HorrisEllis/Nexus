@@ -1,0 +1,13 @@
+field run : run id "run.run-eg" uuid "fc8f62dc-b16f-4970-8f45-a436d441920a" {
+  name = "test-run-idea"
+  words = "x"
+  state = "running"
+  steps = []
+  ask = null
+  field approved : approved id "run.run-eg.approved" uuid "1c7837f4-cc9b-42c7-89e2-d7392d9e015d" {
+    yes = true
+    by = "person"
+    at = "1796832718586"
+    said = "yes"
+  }
+}

@@ -143,6 +143,14 @@ spec:
       files: [idearium/cli/route-commands.js, lib/agent-tools/tool-catalog.js]
       does: "`gate show <id>`, `contracts find <text>`, `context find <request>` as command rows; the repo agent's context tool climbs the ladder before searching on its own, so 'the tools the agents use' come back with what Nexus already knew."
 
+    GM9_crwf_gates_hold_the_task:
+      status: "MAPPED 2026-12-15 — the gate becomes a CRWF field that holds everything its .task needs; nothing built"
+      depends_on: [GM5_the_context_ladder]
+      james: "then i want each gate in the pipeline replaced with a crwf as reprogrammable gates. they hold all of the context for the agents for each .task. like maybe each .task has to hold all the context. non of this is linear. maybe all working code is kept the rest are marked as gaps. gaps are marked in the spec, each field tags the status and whether its built or a gap still. gaps use the 5 lenses to fill them in."
+      does: "The coder's reading, his to correct. Each gate between .task steps is no longer a fixed check: it is a CRWF field (emerge/spec/crwf.spec) whose constraints are its settings, declared, so it is reprogrammed by changing its spec, not its code (crf.eg settings, 2026-12-15). The .task holds all the context its agent needs (what it takes, the code it touches, its gaps, its history), so any agent, any session, can run it cold (GM1's gate record and GM2's resume become the .task's own field). The graph is not a line (raid/pipeline/tasks.eg: any task whose needs are met runs). Working code is kept as built; everything not working is a gap; each field of the spec carries its status, built or gap (emerge/kinds/spec/status-words.eg, gaps.eg). A gap is filled by running the lenses on it (raid/pipeline/lenses/lens.eg), then the result goes back through his framework."
+      files: [raid/pipeline/tasks.eg, emerge/emerge/lang/cie/crf.eg, emerge/kinds/spec/gaps.eg, emerge/kinds/spec/status-words.eg, raid/pipeline/lenses/lens.eg]
+      relationalfield_out: "a .task run cold by a fresh agent from its own field alone; its gate changed by editing its spec, no code touched; a gap in the spec filled through the lenses and marked built"
+      open: "his: which five lenses (raid/pipeline/lenses has eleven: contrast-thinking, counterfactuals, first-principles, fractal-analysis, if-then, interstitial-space, inverse-thinking, negative-space, shadow-space, tension, what-if)"
   build_order: "none — addendum (b): pieces in any order, held back only by a real depends_on. Free now: GM4, GM5. Then GM1 (after GM0a, his), GM3, GM7, GM2, GM6, GM8 as each one's depends_on is met."
   build_order_first_design: [GM0a (his), GM4, GM1, GM3, GM5, GM7, GM2, GM6, GM8]
   build_order_reason_first_design: >-
@@ -239,3 +247,10 @@ spec:
 # responses, the staged changes); "pre-commit" is the compartment before its end state is met and approved, then promoted.
 # Still his: one compartment per map or per phase (asked; carried as CE0a of the compartment-environment map). GM1 maps into
 # the compartment once that is answered.
+
+# ## ADDENDUM 2026-12-15 — GM9, the gates as CRWF fields that hold each .task's context
+# His words (23:04) are GM9's james:. Since this map was written the gates became relational fields (his 2026-12-10: "we stop using gates.
+# we use relational fields"), the crossing's behaviour became the field's own declared settings (crf.eg, 2026-12-15: "nothing static"), and
+# the Studio's work became .task and .condition files (D:/Emergence/Projects/1-Active/Studio/pipeline). GM9 joins them: the gate record GM1
+# wanted is the .task's own field, and the context GM5's ladder finds is written into it. The agent's own memory across sessions is mapped in
+# Emerge (emerge/spec/mental-model.spec, his same message). Open, his: the five lenses.

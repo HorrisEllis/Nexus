@@ -77,7 +77,7 @@ const PAGE = { url: 'https://jobs.acme.io/role/42', title: 'Backend Engineer at 
   });
 
   await test('OC-04', 'the door: Copilot\'s routes, the command rows, the agent tool', async () => {
-    const R = require(path.join(ROOT, 'raid/copilot/routes/opportunity.js'));
+    const R = require(path.join(ROOT, 'inference/copilot/routes/opportunity.js'));
     const hit = async (method, p, body) => {
       let out = null; const url = new URL('http://x' + p);
       await R.handle({}, {}, { method, url, pathname: url.pathname, json: (res, code, d) => { out = { code, d }; }, readBody: async () => body || {} });

@@ -10,7 +10,7 @@
 
 field raid : system id "nexus.system.raid" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090001" {
   dir = "raid"
-  modules = ["raid/pipeline", "raid/pipeline/idearium", "raid/copilot", "intelligence"]
+  modules = ["raid/pipeline", "raid/pipeline/idearium", "inference/copilot", "intelligence"]
   hats = ["copilot"]
   why = "copilot is a hat for raid and the chat; idearium a module of the pipeline, the pipeline of raid; intelligence a module of raid"
 }
@@ -28,7 +28,9 @@ field diagnostic : system id "nexus.system.diagnostic" uuid "9a1f6d2e-0b3c-4e5f-
 }
 field emerge : system id "nexus.system.emerge" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090006" {
   dir = "emerge/emerge"
-  modules = ["emerge/kinds"]
+  modules = ["emerge/kinds", "em", "pillar"]
+  // his, 2026-12-16: "emerge needs to list: em / pillar SDK / emerge SDK / emergence SDK / emergentgraphics SDK"
+  lists = ["em", "pillar SDK", "emerge SDK", "emergence SDK", "emergentgraphics SDK"]
 }
 field versionium : system id "nexus.system.versionium" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090008" {
   dir = "versionium"

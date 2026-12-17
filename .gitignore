@@ -64,3 +64,32 @@ emerge/bench/build-data/
 cos/data/manager/session-hook/
 # 2026-12-02 emerge.adaptive.spec AD1: compiled program boxes, rebuilt from their code (never committed)
 data/emerge/kinds-cache/
+raid/tasks/runs/
+raid/tasks/*.database/
+raid/tasks/.pulse/
+# the brain's own memory is his words (inference/spec/adaptive-brain-mental-model.spec (i))
+inference/brain/models/
+inference/brain/thoughts/
+inference/brain/working.eg
+inference/brain/*.database/
+inference/brain/.pulse/
+# 2026-12-16: these stores moved with their systems (idearium into raid/pipeline, copilot into inference); the rules above still named the old folders,
+# so 180,000 files written as they run, recorded prompts among them, showed as new work
+raid/pipeline/idearium/data/projects/
+raid/pipeline/idearium/data/.home.json
+raid/pipeline/idearium/data/specs/
+raid/pipeline/idearium/data/nodes/
+raid/pipeline/idearium/data/node-index/
+raid/pipeline/idearium/data/nexus-self/
+raid/pipeline/idearium/repo/repos/
+inference/copilot/data/
+raid/copilot/data/
+inference/ollama/data/
+# 2026-12-16: a core's own database: models, engines and what it holds (inference/data before it), never in git
+inference/inference.database/
+*.database/
+# undo copies the refactor tool keeps, and what is built to be tried
+data/refactor/
+/build/
+# a private key is never added again (it is in the history since the first import: to be replaced)
+_archive/**/*private*.pem

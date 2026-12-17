@@ -1,0 +1,67 @@
+# SIGNAL TO NOISE — James Brooks's filter, for Em. CODER'S DRAFT, his to correct; he and Em work on it together.
+# James, 2026-12-16: ".framework file of my mutidisciplary framework. signal to noise filter for garbage. that me and him can work on. i want
+# to teach it."
+
+## His words it stands on (docs/innovation-toolkit.framework, Part 5 and Part 6, unchanged)
+- Signal = alignment + fidelity + expansion
+  - Alignment = what serves you / adds meaning. Fidelity = accuracy, clarity, richness (question assumptions).
+    Expansion = how much it grows understanding/creativity/capacity (magnitude).
+- Purpose decides what's worth attention before any deep loop.
+- Fidelity is the filter: without it, urgency and importance lose meaning.
+
+## What it runs on
+Anything on its way into Em's brain or its training: a lesson, a model's answer, an old recorded call, a page, a note.
+
+## Two rules the draft holds to
+- Noise is set aside with the reason, never deleted. Either of them can bring it back.
+- An anomaly or a contradiction is not garbage. His ADDENDUM 2026-12-09: "Tension points are kept, never discarded". It goes to the gaps.
+
+## Steps — executable (the coder's draft)
+```eg framework-steps
+field signal-to-noise : framework id "framework.signal-to-noise" uuid "7c1f0b52-5f0e-4a55-9a53-3f1c5a1e2d10" {
+  name = "Signal to noise"
+  status = "draft"
+  agent = "claude"
+}
+field purpose : step id "framework.signal-to-noise.purpose" uuid "0b7c6a0e-63b1-4c0b-8f0e-5f7b7a6f1a21" {
+  section = "Purpose first"
+  does = "Say what this is for: the end state it should serve. With no purpose, stop and ask him."
+  takes = []
+  gives = ["context"]
+}
+field tension : step id "framework.signal-to-noise.tension" uuid "5a0de0c4-2f6b-4f5e-8a3b-8b1f0f0c7d32" {
+  section = "Is it a tension point?"
+  does = "Does it contradict what is known, or stand out from the baseline? Then it is a gap to work on, never noise."
+  takes = ["context"]
+  gives = ["gap"]
+  after = ["purpose"]
+}
+field fidelity : step id "framework.signal-to-noise.fidelity" uuid "e6a1f5c8-94a7-4a0c-b7d6-2d5c9a4b8e43" {
+  section = "Fidelity, the filter"
+  does = "Is it accurate and clear? Name its source. Verified, attacked or assumed? A claim with no source is marked unknown, not signal."
+  takes = ["context", "gap"]
+  gives = ["synthesis"]
+  after = ["tension"]
+}
+field alignment : step id "framework.signal-to-noise.alignment" uuid "91d3b7aa-0c5e-4e6f-a2c9-6e7d1b3f9c54" {
+  section = "Alignment"
+  does = "Does it serve the purpose, or add meaning to it? Say how in one line; if no line can be written, it does not."
+  takes = ["context", "synthesis"]
+  gives = ["synthesis"]
+  after = ["fidelity"]
+}
+field expansion : step id "framework.signal-to-noise.expansion" uuid "c2f80d19-7b64-4d3a-9e15-4a8f6c2d0b65" {
+  section = "Expansion"
+  does = "Does it grow what is understood, or repeat what is already kept? A repeat adds to the count of the first one, it is not kept twice."
+  takes = ["synthesis"]
+  gives = ["hypothesis"]
+  after = ["alignment"]
+}
+field verdict : step id "framework.signal-to-noise.verdict" uuid "3de95b7c-18af-4b92-8d64-b0c7e5a1f276" {
+  section = "Signal, noise, or not sure"
+  does = "Signal: keep it. Noise: set it aside with the reason. Not sure: ask him, with the readings side by side; his answer is a lesson."
+  takes = ["hypothesis", "gap"]
+  gives = ["output"]
+  after = ["expansion", "tension"]
+}
+```

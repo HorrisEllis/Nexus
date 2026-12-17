@@ -43,7 +43,7 @@ Nexus is the system that turns that into practice. Two parts improve each other:
 > "i need nexus coding asap. like basically dynamic end state. the pipeline is everything." · "nexus is built to replace you." (2026-11-17)
 
 Nexus builds Nexus, with its own pipeline and local models. A paid model is needed only when a failure's root cause is beyond a local one.
-The graph from today to that end state, tier by tier: [`docs/2026-11-17-nexus-codes-itself-phasemap.spec`](docs/2026-11-17-nexus-codes-itself-phasemap.spec) (NX1, NX2).
+The graph from today to that end state, tier by tier: [`raid/spec/2026-11-17-nexus-codes-itself-phasemap.spec`](raid/spec/2026-11-17-nexus-codes-itself-phasemap.spec) (NX1, NX2).
 
 ### How a request moves through Nexus
 
@@ -81,7 +81,7 @@ The graph from today to that end state, tier by tier: [`docs/2026-11-17-nexus-co
    - Failure modes, faults and gaps are written on the contract.
    - Each system keeps its own data, its own failure reports included (`<system>/data/failures/`, his 2026-11-17: "every system is meant to do that"). Cortex keeps the books, for query.
 
-Stage by stage, with what is built and what is still a gap: [`docs/2026-11-17-raid-request-lifecycle-phasemap.spec`](docs/2026-11-17-raid-request-lifecycle-phasemap.spec) (L0–L14,
+Stage by stage, with what is built and what is still a gap: [`raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec`](raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec) (L0–L14,
 RL_D1–RL_D8). The pipeline itself, formally: [`cos/spec/pipeline.spec`](cos/spec/pipeline.spec) (PL-001..PL-012).
 
 ### What holds it together

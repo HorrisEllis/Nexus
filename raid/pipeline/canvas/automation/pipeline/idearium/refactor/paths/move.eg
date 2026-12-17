@@ -1,0 +1,20 @@
+// idearium/refactor/move.eg — where a path goes when folders move (RF2). A move is { from, to }, both repository-relative folders.
+// James Brooks, 2026-12-04: "yes build it. all of it" · "refactor tool. since thats resuable". Pure, no disk.
+//   moved_to(p, moves)   the new path of p, or null when no move holds it
+//   after(p, moves)      the new path of p, or p itself
+use "./path.eg" as P
+
+fn moved_to(p, moves) {
+  let n = P.norm(p)
+  for m in moves {
+    let f = P.norm(m.from)
+    if P.inside(n, f) { return P.norm(m.to) + slice(n, len(f)) }
+  }
+  return null
+}
+
+fn after(p, moves) {
+  let t = moved_to(p, moves)
+  if t == null { return P.norm(p) }
+  return t
+}

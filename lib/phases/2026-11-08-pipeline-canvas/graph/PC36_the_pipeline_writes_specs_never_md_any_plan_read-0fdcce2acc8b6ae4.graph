@@ -1,0 +1,70 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC36_the_pipeline_writes_specs_never_md_any_plan_read:0fdcce2acc8b6ae4
+type: graph
+id: phase:PC36_the_pipeline_writes_specs_never_md_any_plan_read:0fdcce2acc8b6ae4
+context: dependency graph of phase PC36_the_pipeline_writes_specs_never_md_any_plan_read
+intent: null
+summary: 5 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796825539590
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539590
+lastSeenAt: 1796825539590
+fingerprint: null
+payload:
+  for: PC36_the_pipeline_writes_specs_never_md_any_plan_read
+  kind: phase
+  repo: null
+  hash: 0fdcce2acc8b6ae4
+  nodes:
+    - path: docs/looking-glass/PHASEMAP.md
+      role: changes
+      exists: true
+      system: null
+    - path: idearium/repo/roadmap-import.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: raid/pipeline/idearium/repo/roadmap-import.js
+      role: changes
+      exists: true
+      system: raid
+    - path: raid/pipeline/idearium/api/index.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: lib/phasemap-parse.js
+      role: uses
+      exists: true
+      system: lib
+  edges:
+    - from: raid/pipeline/idearium/repo/roadmap-import.js
+      to: lib/phasemap-parse.js
+      kind: requires
+    - from: raid/pipeline/idearium/api/index.js
+      to: raid/pipeline/idearium/repo/roadmap-import.js
+      kind: requires
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+    dependents: []
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+    downstream: []
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by PC26_lineage_is_the_canvas
+      - 'depends on (1): PC26_lineage_is_the_canvas'
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+        kind: declared

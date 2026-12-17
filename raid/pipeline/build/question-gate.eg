@@ -1,0 +1,248 @@
+// raid/pipeline/build/question-gate.eg — the question gate: sigma and delta as a repression gate on every ask (pure, no model; cheap).
+// James Brooks, 2026-12-14: "it needs to be using sigmas and deltas as a repression gate for the questions. like have the model look at the question
+// as a problem to solve. reframe the problem, or the solution. never the same way twice. like if it finds a constraint, error, gap or anything
+// needs to understand it first with my framework for multi perspectives or ideas for the same outcome. like if it knows the answer it needs to
+// apply the solution."
+// Seen (section_default, 182 tries in 33 ways): every ask said the same fix, "write the rule they share"; briefPiece kept only the last two
+// Refused / The fix lines of the lesson, so the best try (EMB14) never reached the small model and nothing in the ask ever changed.
+//
+//   delta(total, held)   the gap's distance: the examples not yet held (CFR delta)
+//   sigma(scores)        the last try's deviation from the baseline of the tries before it, in mean absolute deviations (CFR sigma); below 0 it regressed
+//   decide(state)        the one move for the next ask:
+//                          done        delta is 0, nothing to ask
+//                          apply       a known fix not yet applied on this node: apply it exactly (it knows the answer, so it uses it)
+//                          understand  a framework step, looked at as the problem or as the solution, never one already used on this node
+//                          method      every framing used: zoom out, change the model, or ask James
+//   block(d, state)      the words that go into the ask
+//   repeats(asked, q, n) the repression: a question that reads like one already asked is refused, and the caller takes the next framing
+
+let LETTERS = "abcdefghijklmnopqrstuvwxyz"
+
+// the framework's steps for understanding, in his order (his Section 0; open-loop.eg branches names the same ones)
+let STEPS = [
+  { id: "index", q: "index what you already have", ask: "Look at the functions already written in this module and at what each one gives. Name the one that does part of this, and call it instead of rewriting it." },
+  { id: "assumption", q: "question the weakest load-bearing assumption", ask: "Name the one thing your last try took for granted (a name, a builtin, how a value is shaped). Test it against one example by hand before you write the body." },
+  { id: "reframe", q: "reframe", ask: "Say the answer as parts joined together: what stays the same in every expected output, and what changes with the input. Write each part on its own line, then join them." },
+  { id: "problem_or_assumption", q: "is it a problem or an assumption", ask: "Compare the expected outputs with each other and with the sentence. Find what is the same in every one and what differs. Write only what they share as the rule." },
+  { id: "downstream", q: "the downstream effects of the solution", ask: "Write only the smallest piece the caller needs to get its next value, and nothing around it." },
+  { id: "emergent", q: "the emergent properties", ask: "Look at which examples the best try already holds. Change only the line that decides the example it fails, and keep every other line as it is." }
+]
+let ZOOM = { id: "zoom", q: "zoom out and see the process", ask: "Every framing was used on this piece: change method (another model, the sentence asked again, or ask James)." }
+let AXES = ["problem", "solution"]
+
+fn step_of(id: string): any {
+  for s in STEPS { if s.id == id { return s } }
+  return ZOOM
+}
+
+// kind_of(said) — what kind of refusal the last try met: contract (compiled, wrong answer), compile (Emerge refused it), gate (the build's own gate)
+fn kind_of(said: any): string {
+  let s = trim(str(said))
+  if s starts_with "compiles, but" { return "contract" }
+  if s contains "error:" { return "compile" }
+  if s == "" { return "none" }
+  return "gate"
+}
+
+// order_for(kind) — the steps in the order the kind of refusal makes useful
+fn order_for(kind: string): list {
+  if kind == "contract" { return ["reframe", "problem_or_assumption", "emergent", "index", "assumption", "downstream"] }
+  if kind == "compile" { return ["assumption", "reframe", "index", "problem_or_assumption", "downstream", "emergent"] }
+  return ["index", "assumption", "reframe", "problem_or_assumption", "downstream", "emergent"]
+}
+
+// delta(total, held) -> num — the examples not held yet
+fn delta(total: any, held: any): any {
+  let d = total - held
+  if d < 0 { return 0 }
+  return d
+}
+
+fn mean_of(xs: any): any {
+  if len(xs) == 0 { return 0 }
+  var t = 0
+  for x in xs { t = t + x }
+  return t / len(xs)
+}
+
+fn abs_of(x: any): any {
+  if x < 0 { return 0 - x }
+  return x
+}
+
+// sigma(scores) -> num — the last score against the baseline of those before it, in mean absolute deviations; 0 with fewer than two scores;
+// a baseline that never moved reads +3 or -3 when the last score moved, 0 when it did not
+fn sigma(scores: any): any {
+  if len(scores) < 2 { return 0 }
+  let last = scores[len(scores) - 1]
+  let base = slice(scores, 0, len(scores) - 1)
+  let m = mean_of(base)
+  var spread = 0
+  for b in base { spread = spread + abs_of(b - m) }
+  spread = spread / len(base)
+  let off = last - m
+  if spread == 0 {
+    if off == 0 { return 0 }
+    if off > 0 { return 3 }
+    return 0 - 3
+  }
+  return off / spread
+}
+
+fn key_of(step: string, axis: string): string = step + ":" + axis
+
+fn out(move: string, step: string, axis: string, fix: string, d: any, sg: any): any {
+  return { move: move, step: step, axis: axis, fix: fix, delta: d, sigma: sg, key: key_of(step, axis) }
+}
+
+// decide(state) -> map — state is { total, held, scores, said, known, applied, used }:
+//   total the examples, held the best try's score, scores the tries' scores, said the last refusal, known the fixes the gates know for it,
+//   applied the fixes already applied on this node, used the "step:axis" framings already asked on this node
+fn decide(st: any): any {
+  let d = delta(st.total, st.held)
+  let sg = sigma(st.scores)
+  if d <= 0 { return out("done", "", "", "", d, sg) }
+  for f in st.known {
+    if not (st.applied contains f) { return out("apply", "", "", f, d, sg) }
+  }
+  for id in order_for(kind_of(st.said)) {
+    for ax in AXES {
+      if not (st.used contains key_of(id, ax)) { return out("understand", id, ax, "", d, sg) }
+    }
+  }
+  return out("method", "zoom", "", "", d, sg)
+}
+
+// block(dc, st) -> string — the words added to the ask; "" when there is nothing to add
+fn block(dc: any, st: any): string {
+  if dc.move == "done" or dc.move == "method" { return "" }
+  var lines = []
+  if dc.move == "apply" {
+    lines = push(lines, "A fix is known for this refusal. Apply it exactly, do not reword it, do not look for another way: " + dc.fix)
+  } else {
+    let s = step_of(dc.step)
+    var lens = "Look at the PROBLEM:"
+    if dc.axis == "solution" { lens = "Look at the SOLUTION you would write:" }
+    lines = push(lines, "Before you write, understand it. Treat this as a problem to solve, not a body to guess. " + lens + " " + s.q + ".")
+    lines = push(lines, s.ask)
+  }
+  lines = push(lines, "Where it stands: " + str(st.held) + " of " + str(st.total) + " examples hold (delta " + str(dc.delta) + ", sigma " + str(dc.sigma) + ").")
+  if dc.sigma < 0 { lines = push(lines, "Your last try held fewer examples than the tries before it. Go back to the best try below, not the last one.") }
+  if len(st.used) > 0 { lines = push(lines, "Ways already used on this piece, none to be repeated: " + join(st.used, ", ") + ".") }
+  if str(st.best_body) != "" { lines = push(lines, "The best try so far (keep what it does, change only what fails):\n" + str(st.best_body)) }
+  return join(lines, "\n")
+}
+
+// words(text) -> list — the distinct words of three letters or more, in order of appearance
+fn words(text: any): any {
+  let s = lower(str(text))
+  var out = []
+  var cur = ""
+  var i = 0
+  while i <= len(s) {
+    var c = " "
+    if i < len(s) { c = slice(s, i, i + 1) }
+    if find_text(LETTERS, c) >= 0 { cur = cur + c }
+    else {
+      if len(cur) >= 3 and not (out contains cur) { out = push(out, cur) }
+      cur = ""
+    }
+    i += 1
+  }
+  return out
+}
+
+// similarity(a, b) -> num — the words two texts share over the words either has, 0 to 1
+fn similarity(a: any, b: any): any {
+  let wa = words(a)
+  let wb = words(b)
+  if len(wa) == 0 and len(wb) == 0 { return 1 }
+  var shared = 0
+  for w in wa { if wb contains w { shared += 1 } }
+  let all = len(wa) + len(wb) - shared
+  if all == 0 { return 1 }
+  return shared / all
+}
+
+// fingerprint(q) -> string — the question's words, kept short enough to store on the node
+fn fingerprint(q: any): string {
+  let ws = words(q)
+  if len(ws) > 120 { return join(slice(ws, 0, 120), " ") }
+  return join(ws, " ")
+}
+
+// repeats(asked, q, limit) -> bool — q reads like a question already asked (the repression: the same way is never asked twice)
+fn repeats(asked: any, q: any, limit: any): any {
+  for a in asked {
+    if similarity(a, q) >= limit { return true }
+  }
+  return false
+}
+
+test "delta is what is not held yet" {
+  expect delta(6, 2) == 4
+  expect delta(6, 6) == 0
+  expect delta(2, 5) == 0
+}
+
+test "sigma reads the last try against the ones before it" {
+  expect sigma([]) == 0
+  expect sigma([2]) == 0
+  expect sigma([1, 1, 1, 1]) == 0
+  expect sigma([1, 1, 1, 3]) == 3
+  expect sigma([2, 2, 2, 0]) == 0 - 3
+  expect sigma([1, 3, 1, 3, 5]) > 0
+  expect sigma([3, 1, 3, 1, 0]) < 0
+}
+
+test "a known fix is applied before anything is reframed, and only once" {
+  let st = { total: 2, held: 0, scores: [0, 0], said: "main.eg:3:1: error: \"title\" is already declared", known: ["name it something else"], applied: [], used: [] }
+  let a = decide(st)
+  expect a.move == "apply"
+  expect a.fix == "name it something else"
+  let st2 = { total: 2, held: 0, scores: [0, 0, 0], said: st.said, known: st.known, applied: ["name it something else"], used: [] }
+  expect decide(st2).move == "understand"
+}
+
+test "a framing is never used twice on a node, the problem first, then the solution" {
+  let said = "compiles, but breaks its contract: f(1) gave 2, its contract says 3"
+  var used = []
+  var seen = []
+  var i = 0
+  while i < 12 {
+    let dc = decide({ total: 4, held: 1, scores: [1, 1, 1], said: said, known: [], applied: [], used: used })
+    expect dc.move == "understand"
+    expect not (seen contains dc.key)
+    seen = push(seen, dc.key)
+    used = push(used, dc.key)
+    i += 1
+  }
+  expect seen[0] == "reframe:problem"
+  expect seen[1] == "reframe:solution"
+  expect decide({ total: 4, held: 1, scores: [1, 1, 1], said: said, known: [], applied: [], used: used }).move == "method"
+}
+
+test "a node whose examples all hold asks nothing" {
+  expect decide({ total: 3, held: 3, scores: [3], said: "", known: [], applied: [], used: [] }).move == "done"
+  expect block(decide({ total: 3, held: 3, scores: [3], said: "", known: [], applied: [], used: [] }), { total: 3, held: 3, used: [], best_body: "" }) == ""
+}
+
+test "the block says the lens, the step, where it stands, and goes back to the best on a regression" {
+  let st = { total: 4, held: 2, scores: [2, 2, 2, 0], said: "compiles, but breaks its contract: x", known: [], applied: [], used: [], best_body: "return a" }
+  let dc = decide(st)
+  let b = block(dc, st)
+  expect find_text(b, "Look at the PROBLEM") >= 0
+  expect find_text(b, "2 of 4 examples hold") >= 0
+  expect find_text(b, "Go back to the best try") >= 0
+  expect find_text(b, "return a") >= 0
+}
+
+test "a question that reads like one already asked is refused, a reframed one is not" {
+  let q1 = "Write the body of section_default. It must give exactly these. The fix: make every example hold, write the rule they share."
+  let q2 = "Write the body of section_default. It must give exactly these. The fix: make every example hold, write the rule they share!"
+  let q3 = "Before you write, understand it. Look at the PROBLEM: reframe. Say the answer as parts joined together, then join them. Write the body of section_default."
+  let asked = [fingerprint(q1)]
+  expect repeats(asked, q2, 0.9) == true
+  expect repeats(asked, q3, 0.9) == false
+  expect similarity("a b", "a b") == 1
+}

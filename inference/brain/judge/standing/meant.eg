@@ -1,0 +1,20 @@
+// meant(question, id) — "" when the brain has learned that this question means that model: its words lead there from now on. The model's own words are not
+// touched, and the question is kept as it was asked. "none", "empty", "same" (learned already). James Brooks, 2026-12-16: "my quotes to train it to understand me."
+use "../../know/model/read.eg" as R
+use "../../know/model/write.eg" as W
+use "../../know/model/fold.eg" as F
+use "../../know/model/close.eg" as C
+fn meant(question, id) {
+  let t = replace(trim(question), "\n", " ")
+  if t == "" { return "empty" }
+  var m = R.read(id)
+  if m == null { return "none" }
+  if m.kind == "gap" { return "none" }
+  let had = filter(split(get(m, "meant", ""), "\n"), fn(x) = x != "")
+  if had contains t { return "same" }
+  m["meant"] = join(had + [t], "\n")
+  m = W.write(m, "meant by: " + t)
+  F.fold([m])
+  C.close(m)
+  return ""
+}

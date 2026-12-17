@@ -1,0 +1,8 @@
+// weight_type(t)  a weight type's [name, numbers in a block, bytes in a block]; null for a type not known here
+use "./settings.eg" as _settings
+let S = _settings.settings()
+fn weight_type(t) {
+  let k = "t" + str(t)
+  if has(S.weight_types, k) { return S.weight_types[k] }
+  return null
+}

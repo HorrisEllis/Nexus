@@ -1,0 +1,26 @@
+// finish/finish.eg — finish.exe <project folder> <file it keeps what it learned in>  → what stands between the project and done, a line each, tabs between:
+//   said  <open> <components> <wires> <files> <read again> <gone> <ms>      then     item  <id> <1 done, 0 open> <says>
+// Nexus docs/2026-10-29-finish-any-project-phasemap.spec FA11. Nothing of the project is written; only the kept file is.
+use "./reads.eg" as R
+use "./list.eg" as L
+let a = args()
+fn run(root, file) {
+  let t = now_ms()
+  if not is_dir(root) {
+    print("wrong\tno folder at " + root)
+    return null
+  }
+  var was = {}
+  if path_exists(file) { was = R.kept_in(read_file(file)) }
+  let d = R.delta(root, was)
+  if len(d.read) > 0 or len(d.gone) > 0 { write_bytes(file, bytes(R.written(d.kept))) }
+  let m = L.made(d.kept, fn(p) = path_exists(root + "/" + p))
+  print(join(["said", str(m.open), str(m.code), str(m.wires), str(d.files), str(len(d.read)), str(len(d.gone)), str(now_ms() - t)], "\t"))
+  for i in m.items {
+    var done = "0"
+    if i.done { done = "1" }
+    print(join(["item", i.id, done, i.says], "\t"))
+  }
+  return null
+}
+if len(a) == 2 { run(a[0], a[1]) }

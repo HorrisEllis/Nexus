@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./regress.eg" as _regress
+fn has_all(xs, ys) = _regress.has_all(xs, ys)
+fn keep(best, cand) = _regress.keep(best, cand)
+fn dropped(best, cand) = _regress.dropped(best, cand)
+fn plateau(scores, n) = _regress.plateau(scores, n)
+fn lesson(best, total) = _regress.lesson(best, total)
+// -- end

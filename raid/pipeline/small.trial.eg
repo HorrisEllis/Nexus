@@ -1,0 +1,68 @@
+// small.trial.eg — does the canvas help a small model? A real plan, one step taken out at a time, the same model asked to put it back two ways: free (shown the
+// plan's own file, asked to write the step in it, once) and held (small.eg). Counted by the core, not by eye: does what it wrote read, and is the gap closed
+// with the plan still whole; and how many of the names the real step needed it chose.   small.trial <canvas folder> <plan> <door> <model> <most>
+use "./small.eg" as M
+use "../../emerge/kinds/core/box.eg" as bx
+fn right(needs, truth) {
+  var n = 0
+  for x in needs { if truth contains x { n = n + 1 } }
+  return n
+}
+fn free(dir, plan, door, model, lack, flow) {
+  M.ask(dir, "", [{ takes: "Flow.keep", with: { path: dir + "/shown.flow.eg" } }])
+  let p = bx.parse(read_file(dir + "/shown.flow.eg"), [])
+  // the file's own words, its boxes written out, so it has the form before it
+  var words = ""
+  for b in p.boxes[0].boxes { words = words + "field " + b.name + " : step \{\n  does = " + json(slice(b.fields.does, 0, M.WORDS_SHOWN)) + "\n  needs = " + json(b.fields.needs) + "\n  gives = " + json(b.fields.gives) + "\n\}\n" }
+  let t = M.said(door, model, words + "\nThis plan has a gap: nothing gives \"" + lack + "\". Write the one missing step in the same form. Reply with the step only.\n", "", 0)
+  let at = find_text(t, "field ")
+  if at < 0 { return { read: false, closed: false, needs: [] } }
+  let end = find_text(slice(t, at, len(t)), "\n\}")
+  if end < 0 { return { read: false, closed: false, needs: [] } }
+  let one = replace(slice(t, at, at + end + 2), ": step \{", ": step id \"a\" uuid \"00000000-0000-4000-8000-000000000001\" \{")
+  var q = null
+  try { q = bx.parse(one, []) } else e { return { read: false, closed: false, needs: [] } }
+  if not q.ok { return { read: false, closed: false, needs: [] } }
+  let f = q.boxes[0].fields
+  for k in ["does", "needs", "gives"] { if not has(f, k) { return { read: false, closed: false, needs: [] } } }
+  if type_of(f.needs) != "list" or type_of(f.gives) != "list" { return { read: false, closed: false, needs: [] } }
+  let a = M.ask(dir, "whatif", [{ takes: "Flow.put", with: { id: q.boxes[0].name, does: str(f.does), kind: "hold", needs: f.needs, gives: f.gives } }])
+  return { read: true, closed: get(a, "kept", 0) == 1, needs: f.needs }
+}
+let a = args()
+let dir = a[0]
+fn fresh() = M.ask(dir, "", [{ takes: "Flow.read", with: { path: a[1] } }])
+let whole = fresh().held.Flow
+var n = 0
+var sum = { free: { read: 0, closed: 0, right: 0, chose: 0 }, held: { read: 0, closed: 0, right: 0, chose: 0 } }
+var truths = 0
+for id in keys(whole.steps) {
+  let truth = whole.steps[id].needs
+  // a step that only one thing waits on by one name: taking it out leaves one gap
+  fresh()
+  let left = M.ask(dir, "", [{ takes: "Flow.take_out", with: { id: id } }])
+  if left.ok and len(left.held.Flow.missing) == 1 and n < num(a[4]) {
+    n = n + 1
+    truths = truths + len(truth)
+    let lack = left.held.Flow.missing[0]
+    let f = free(dir, a[1], a[2], a[3], lack, left.held.Flow)
+    fresh()
+    M.ask(dir, "", [{ takes: "Flow.take_out", with: { id: id } }])
+    let h = M.close(dir, a[2], a[3], lack)
+    var hn = []
+    if h.kept > 0 { hn = h.tries[h.kept - 1].needs }
+    let rows = { free: f, held: { read: len(h.tries) > 0, closed: h.kept > 0, needs: hn } }
+    for k in ["free", "held"] {
+      if rows[k].read { sum[k].read = sum[k].read + 1 }
+      if rows[k].closed {
+        sum[k].closed = sum[k].closed + 1
+        sum[k].right = sum[k].right + right(rows[k].needs, truth)
+        sum[k].chose = sum[k].chose + len(rows[k].needs)
+      }
+    }
+    print(lack + "  free: read " + str(f.read) + " closed " + str(f.closed) + "  held: closed " + str(h.kept > 0) + " (" + h.why + ")")
+    print("   needed " + json(truth) + "  free " + json(f.needs) + "  held " + json(hn))
+  }
+}
+fresh()
+for k in ["free", "held"] { print(k + ": read " + str(sum[k].read) + " of " + str(n) + ", gap closed " + str(sum[k].closed) + " of " + str(n) + ", names right " + str(sum[k].right) + " of " + str(sum[k].chose) + " it chose (" + str(truths) + " to find)") }

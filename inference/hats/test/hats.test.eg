@@ -1,0 +1,75 @@
+// inference/hats/test/hats.test.eg — PG6a: a hat made, changed, undone, copied, put away and brought back, each read from disk. It writes under
+// inference/inference.database of the folder it RUNS IN, so it runs from an empty folder (it refuses in Nexus's): emerge.exe inference/hats/test/hats.test.eg
+// -o t.exe --target windows; then t.exe, and t.exe again: the second run is the restart, and only reads what the first left.
+use "../hats.eg" as H
+
+if path_exists("_archive/retired-2026-12-16/inference/door.eg") {
+  print("run this from an empty folder: it writes under inference/inference.database")
+  exit(2)
+}
+var passed = 0
+var failed = 0
+fn check(id, ok, what) {
+  if ok { print(id + " PASS " + what) } else { print(id + " FAIL " + what) }
+  return ok
+}
+fn tail() { if failed > 0 { exit(1) } }
+
+if path_exists("inference/inference.database/hats/the-critic.hat") {
+  let h = H.read("the-critic").hat
+  if check("HS-20", h.version == 6 and h.voice == "Blunt — \"kind\"\nand short" and h.away == false, "after a restart: the hat as it was left") { passed = passed + 1 } else { failed = failed + 1 }
+  if check("HS-21", len(H.versions("the-critic").versions) == 6 and len(H.list(false).hats) == 2, "after a restart: every version and both hats") { passed = passed + 1 } else { failed = failed + 1 }
+  let n = H.change("the-critic", { voice: "Soft" }, "after the restart", 99)
+  if check("HS-22", n.ok and n.hat.version == 7, "after a restart: changed again, version 7") { passed = passed + 1 } else { failed = failed + 1 }
+  print(str(passed) + " passed, " + str(failed) + " failed")
+  tail()
+  exit(0)
+}
+
+if check("HS-01", H.list(false).ok and len(H.list(false).hats) == 0, "no hats yet: an empty list, not an error") { passed = passed + 1 } else { failed = failed + 1 }
+let first = { name: "The Critic", who: "someone who wants it to hold", voice: "Blunt — \"kind\"\nand short", rules: ["say the weakest part first", "never insult"],
+  examples: [{ asked: "is it good?", answered: "Not yet. \{The middle\} carries nothing." }], tools: ["read_file"], settings: { temperature: 0.4, top_k: 20 } }
+let m = H.make(first, 10)
+if check("HS-02", m.ok and m.hat.id == "the-critic" and m.hat.version == 1 and m.hat.brain == "on top" and m.hat.model == null, "made: version 1, on top of the brain, any model") { passed = passed + 1 } else { failed = failed + 1 }
+let r = H.read("the-critic").hat
+if check("HS-03", r.voice == first.voice and r.rules == first.rules and r.examples[0].answered == first.examples[0].answered and r.settings.temperature == 0.4 and r.settings.top_k == 20,
+  "read back whole: quotes, lines, rules, examples, settings") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-04", not H.make({ name: "the critic!" }, 11).ok, "the same name again is refused") { passed = passed + 1 } else { failed = failed + 1 }
+
+let c1 = H.change("the-critic", { voice: "Gentle", rules: [] }, "softer", 20)
+let c2 = H.change("the-critic", { name: "The Friend", brain: "its own" }, "a friend", 30)
+if check("HS-05", c1.hat.version == 2 and c2.hat.version == 3 and c2.hat.id == "the-critic" and c2.hat.name == "The Friend" and c2.hat.voice == "Gentle" and len(c2.hat.rules) == 0,
+  "changed twice: the id stays, what was not said stays") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-06", H.change("the-critic", { voice: "Gentle" }, "", 31).hat.version == 3, "a change to the same makes no version") { passed = passed + 1 } else { failed = failed + 1 }
+
+let b = H.back_to("the-critic", 1, 40)
+if check("HS-07", b.ok and b.hat.version == 4 and b.hat.name == "The Critic" and b.hat.voice == first.voice and len(b.hat.rules) == 2 and b.hat.brain == "on top",
+  "back to version 1, as version 4") { passed = passed + 1 } else { failed = failed + 1 }
+let vs = H.versions("the-critic").versions
+if check("HS-08", len(vs) == 4 and vs[1].why == "softer" and vs[3].why == "back to version 1", "every version kept, each with its why") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-09", not H.back_to("the-critic", 9, 41).ok, "a version that never was is refused") { passed = passed + 1 } else { failed = failed + 1 }
+
+let p = H.put_away("the-critic", "not now", 50)
+if check("HS-10", p.hat.away and len(H.list(false).hats) == 0 and len(H.list(true).hats) == 1 and H.read("the-critic").ok, "put away: out of the list, not deleted") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-11", not H.change("the-critic", { voice: "x" }, "", 51).ok and not H.make({ name: "The Critic" }, 52).ok, "put away: not changed, its name not taken") { passed = passed + 1 } else { failed = failed + 1 }
+let bb = H.bring_back("the-critic", 60)
+if check("HS-12", bb.ok and bb.hat.version == 6 and len(H.list(false).hats) == 1 and bb.hat.voice == first.voice, "brought back whole") { passed = passed + 1 } else { failed = failed + 1 }
+
+let k = H.copy("the-critic", "The Coach", 70)
+let k2 = H.change("the-coach", { voice: "Warm" }, "", 71)
+if check("HS-13", k.ok and k.hat.copied_from == "the-critic version 6" and k2.hat.voice == "Warm" and H.read("the-critic").hat.voice == first.voice, "copied: the copy changes, the first does not") { passed = passed + 1 } else { failed = failed + 1 }
+
+var refused = 0
+for bad in [{}, { name: "!!" }, { name: "a", honesty: false }, { name: "a", brain: "none" }, { name: "a", rules: "be nice" }, { name: "a", examples: [{ asked: "x" }] }, { name: "a", settings: { temperature: [1] } }] {
+  if not H.make(bad, 80).ok { refused = refused + 1 }
+}
+if check("HS-14", refused == 7 and len(H.list(false).hats) == 2, "what cannot be kept is refused with why, nothing written") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-15", not H.read("../../settings").ok and not H.read("").ok and not H.read("nobody").ok, "an id never reaches outside the hats") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-16", H.ask({ do: "read", id: "the-coach" }, 90).ok and not H.ask({ do: "burn" }, 91).ok, "asked by name, an unknown ask refused") { passed = passed + 1 } else { failed = failed + 1 }
+write_file("inference/inference.database/hats/broken.hat", "field broken : hat \{")
+let l = H.list(false)
+if check("HS-17", not l.ok and len(l.hats) == 2 and find_text(l.why, "broken.hat") >= 0, "a hat that cannot be read is said; the others still listed") { passed = passed + 1 } else { failed = failed + 1 }
+remove_path("inference/inference.database/hats/broken.hat")
+
+print(str(passed) + " passed, " + str(failed) + " failed")
+tail()

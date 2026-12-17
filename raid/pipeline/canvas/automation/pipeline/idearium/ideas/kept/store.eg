@@ -1,0 +1,24 @@
+// raid/pipeline/store.eg — every file RAID's pipeline keeps is a field file (Emerge's own format, emerge/kinds/core/box.eg), never JSON.
+// James Brooks, 2026-12-06: "never use json" (and 2026-12-05: "no json!! emerge only. no md no json."). A value is turned into a field and
+// back by emerge/kinds/convert/box-value.eg, the one place that shape is decided; a file that does not read back is refused, said.
+//   save(path, kind, v)  → writes v (a map) as one field of that kind
+//   load(path)           → the map again
+use "<emerge>/box.eg" as box
+use "./box_value.eg" as bv
+
+fn _id(kind: string, path: string): string {
+  let parts = split(replace(path, "\\", "/"), "/")
+  return kind + "." + replace(replace(parts[len(parts) - 1], ".", "-"), " ", "-")
+}
+
+fn save(path: string, kind: string, v: map): any {
+  let b = bv.as_box(kind, kind, _id(kind, path), v)
+  write_file(path, box.write([b]))
+  return null
+}
+
+fn load(path: string): map {
+  let p = box.parse(read_file(path), [])
+  if not p.ok { raise("store: " + path + " is not a field file: " + str(p.why)) }
+  return bv.as_value(p.boxes[0])
+}

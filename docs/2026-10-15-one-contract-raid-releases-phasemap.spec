@@ -20,7 +20,7 @@ spec:
       for each version. it was added to the wrong place. like I want versionium to be working fully for versioning and
       revisioning, with the worksurface, file changes and diff."
     supersedes_in_part: >-
-      docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec priority 6 ("RD0–RD2: RAID owns its contract and
+      raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec priority 6 ("RD0–RD2: RAID owns its contract and
       Idearium routes through RAID") — named there, never written as phases; written here. docs/2026-10-07-versionium-
       releases-phasemap.spec RN1–RN3 — built here, with one change named below (notes from commits before the lattice).
       0.60.34's GitHub-first release (the workflow decides a release) — demoted to a mirror (RN1). Nothing archived:

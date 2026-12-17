@@ -1,0 +1,68 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC29_copilot_orchestrates_nexus:123bb45cb439b548
+type: graph
+id: phase:PC29_copilot_orchestrates_nexus:123bb45cb439b548
+context: dependency graph of phase PC29_copilot_orchestrates_nexus
+intent: null
+summary: 3 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796825539530
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539530
+lastSeenAt: 1796825539530
+fingerprint: null
+payload:
+  for: PC29_copilot_orchestrates_nexus
+  kind: phase
+  repo: null
+  hash: 123bb45cb439b548
+  nodes:
+    - path: copilot/intents.js
+      role: changes
+      exists: false
+      system: copilot
+    - path: copilot/server.js
+      role: changes
+      exists: false
+      system: copilot
+    - path: copilot/tool-runtime.js
+      role: changes
+      exists: false
+      system: copilot
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+    dependents:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+    downstream:
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN2_fewer_tabs_no_dropdown
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN6_a_hat_per_pipeline
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+    unlocks:
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by PC26_lineage_is_the_canvas
+      - 'depends on (1): PC26_lineage_is_the_canvas'
+      - >-
+        needed by (3): RQ9_the_cockpit, RQ10_the_chat_that_remembers,
+        TN1_talk_to_copilot_on_the_canvas · all downstream 5 · finishing it unlocks
+        TN1_talk_to_copilot_on_the_canvas
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+        kind: declared

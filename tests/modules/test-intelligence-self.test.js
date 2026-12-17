@@ -1,5 +1,5 @@
 'use strict';
-// tests/modules/test-intelligence-self.test.js — IP13 (docs/2026-11-05-intelligence-data-pipeline-phasemap.spec).
+// tests/modules/test-intelligence-self.test.js — IP13 (intelligence/spec/2026-11-05-intelligence-data-pipeline-phasemap.spec).
 // James, 2026-11-18: "using the intelligence system to scan itself?" · "it needs to be able to do". Runs the door on this process.
 const fs = require('fs');
 const os = require('os');

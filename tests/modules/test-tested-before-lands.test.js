@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-tested-before-lands.test.js — FR2 (docs/2026-10-16-repo-carve-phasemap.spec), 0.60.114
+ * tests/modules/test-tested-before-lands.test.js — FR2 (raid/spec/2026-10-16-repo-carve-phasemap.spec), 0.60.114
  * James, 2026-10-16: "merge. then next phase." — the flight recorder's second piece: a change is tested before it lands, in the
  * tree it belongs to, and a staged batch is tested together. A real fixture repo with real tests:
  *   lib/a.js  exports f          lib/b.js  calls a.f          tests/a.test.js and tests/b.test.js

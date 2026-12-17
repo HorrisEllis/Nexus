@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./keep.eg" as _keep
+fn keep(question, text, ids, missing) = _keep.keep(question, text, ids, missing)
+use "./open.eg" as _open
+fn open(question, room) = _open.open(question, room)
+use "./stands.eg" as _stands
+fn stands(m) = _stands.stands(m)
+// -- end

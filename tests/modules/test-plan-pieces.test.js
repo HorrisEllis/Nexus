@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-plan-pieces.test.js — PP1–PP4 (docs/2026-10-16-code-tab-rebuild-phasemap.spec addendum (e)), 0.60.123.
+ * tests/modules/test-plan-pieces.test.js — PP1–PP4 (raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec addendum (e)), 0.60.123.
  * James, 2026-10-17: "look at the plan panel, can you integrate it with the rest of the new panels? like this should be
  * the plan panel (second image) each chunk/dependancy a piece of the progress indication. progress shows for each task
  * with a full run history, and log to make it explicit. like the panels should remain interconnected. so strip the

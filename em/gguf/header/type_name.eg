@@ -1,0 +1,7 @@
+// type_name(t)  a value type's name, by its number in the file
+use "./settings.eg" as _settings
+let S = _settings.settings()
+fn type_name(t) {
+  if t >= 0 and t < len(S.value_types) { return S.value_types[t] }
+  return "type " + str(t)
+}

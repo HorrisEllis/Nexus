@@ -3,7 +3,7 @@ spec:
   # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   # pillar/spec/pillar.spec — Pillar: one kernel of primitives, merged from Emerge's core, the ERAVOS kernel and Nexus's
   # shared primitives, each concept once, each with its contract and its conformance tests. Format: emerge's module spec
-  # (kg-builder, specDepth 1.0, no BLACK). Phases: docs/2026-11-06-pillar-phasemap.spec.
+  # (kg-builder, specDepth 1.0, no BLACK). Phases: pillar/spec/2026-11-06-pillar-phasemap.spec.
   # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
   meta:

@@ -1,0 +1,19 @@
+// cortex/core/raid/id-ledger.eg — RQ2 (docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec): from one id, its lineage up the ledger.
+// James Brooks, 2026-12-06: "you build it. the pipeline aint doing shit. it is stuck. just fucking build it yourself!!!!" (the 3b ladder held
+// after 35 tries on lineage; written by the coder).
+//   lineage(rows, id) → the ids from the root down to id: each row { id, kind, parent }; an id with no row, or a parent loop, stops the walk
+
+fn parent_of(rows: list, id: any): any {
+  for r in rows { if r.id == id { return get(r, "parent", null) } }
+  return null
+}
+
+fn lineage(rows: list, id: any): list {
+  var out = [id]
+  var at = parent_of(rows, id)
+  while at != null and not (out contains at) {
+    out = [at] + out
+    at = parent_of(rows, at)
+  }
+  return out
+}

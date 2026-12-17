@@ -1,0 +1,20 @@
+// -- in it (written from this folder)
+use "./tension/tension.eg" as tension
+// -- end
+// wonder.eg — curious: "not known" is where it starts. James Brooks, 2026-12-16: "yes i want to make it curious. if it doesn't know it finds out, asks, expiraments".
+// It says what to look into; finding out, trying and asking are done by who asked it, and come back as lessons and attacks.
+component Wonder {
+  id = "brain.wonder"
+  namespace = "brain"
+  version = "1.0.0"
+  state { id: "", about: "", why: "", times: 0 }
+  in next(x: { reason: string }) {
+    let n = tension.next()
+    state.id = n.id
+    state.about = n.says
+    state.why = n.why
+    state.times += 1
+    emit out wondered { id: n.id }
+  }
+  out wondered: { id: string }
+}

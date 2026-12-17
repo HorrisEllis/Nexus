@@ -1,0 +1,9 @@
+// tensor_bytes(dims, t)  the bytes a tensor holds, or -1 when its type's size is not known here
+use "./weight_type.eg" as _weight_type
+fn tensor_bytes(dims, t) {
+  let w = _weight_type.weight_type(t)
+  if w == null { return -1 }
+  var n = 1
+  for d in dims { n = n * d }
+  return idiv(n, w[1]) * w[2]
+}

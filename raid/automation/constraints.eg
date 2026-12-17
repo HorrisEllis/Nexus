@@ -1,5 +1,5 @@
 // cos/automation/constraints.eg — a gate that stays closed until its step's constraints are solved (HN7, 2026-11-30).
-// Map: docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec HN7, decision HN_D3. James Brooks, 2026-11-30: "could nexus do that for the agents?
+// Map: raid/spec/2026-11-30-each-hat-a-mini-nexus-phasemap.spec HN7, decision HN_D3. James Brooks, 2026-11-30: "could nexus do that for the agents?
 // maybe gates won't pass until the constraints are solved. maybe rate them by hard or soft, and all soft constraints have to be solved before
 // the gates pass." · the same day, on the pipeline: "the pipeline should focus on its constraints maybe we could make that a gate condition."
 // Pure. pipeline.js gateOpen calls check() for a gate that names constraints; nothing here reads a file.

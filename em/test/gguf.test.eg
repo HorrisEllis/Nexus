@@ -1,0 +1,107 @@
+// em/test/gguf.test.eg — piece 1 proven against llama's own reading of the same file (PG14 D).
+// Run from Nexus: emerge.exe em/test/gguf.test.eg -o <exe> --test, then the exe (exit 0 passes).
+// What llama read from em's file (llama-tokenize.exe -lv 5, 2026-12-16): GGUF V3, 28 key-value pairs, 310 tensors, 113 f32 and 197 q8_0,
+// file type Q8_0, 604.15 MiB; the keys and values below are as llama printed them.
+use "../gguf/header/header.eg" as H
+use "../gguf/weights/weights.eg" as W
+use "../gguf/gguf.eg" as GG
+
+let EM = "inference/data/models/blobs/sha256-9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+// read once (three whole reads of 639 MB ran this PC out of memory, 2026-12-16, exit 139); since read_bytes(path, from, count), only the header is read
+let EMG = H.read(EM)
+
+test "only the header is asked for: em's 5.9 MB header from a 639 MB file in one ask of 8 MB" {
+  expect EMG.asked == 8388608
+  // bytes that end inside the header are said short, not misread
+  var said = ""
+  try { H.read_bytes_of(read_bytes(EM, 0, 1000)) } else e { said = e.message }
+  expect said == "gguf: the bytes in hand end before the header does"
+}
+
+test "every model file on this PC is read by its header, the 10.4 GB one too, and each weight table holds" {
+  let dir = "inference/data/models/blobs/"
+  var read = 0
+  for f in list_dir(dir) {
+    let head = read_bytes(dir + f, 0, 4)
+    if byte_len(head) == 4 and utf8(head) == "GGUF" {
+      let g = H.read(dir + f)
+      let r = W.check(g)
+      print("  " + H.setting(g, "general.architecture") + " " + str(len(g.tensors)) + " tensors, header " + str(g.data_start) + " bytes, asked " + str(g.asked) + ", file " + str(g.size) + ": " + json(r))
+      expect r.ok
+      read = read + 1
+    }
+  }
+  expect read == 6
+}
+
+test "a file that is not GGUF is refused, named" {
+  var said = ""
+  try { H.read_bytes_of(bytes("not a model file at all, longer than 24")) } else e { said = e.message }
+  expect find_text(said, "not a GGUF file") >= 0
+}
+
+test "em's file: the header as llama read it" {
+  let g = EMG
+  expect g.version == 3
+  expect len(g.settings) == 28
+  expect len(g.tensors) == 310
+  let c = W.type_counts(g)
+  expect c.f32 == 113
+  expect c.q8_0 == 197
+  expect len(keys(c)) == 2
+}
+
+test "em's settings, in llama's order, with llama's values" {
+  let g = EMG
+  expect g.settings[0].key == "general.architecture"
+  expect g.settings[27].key == "general.file_type"
+  expect H.setting(g, "general.architecture") == "qwen3"
+  expect H.setting(g, "general.name") == "Qwen3 0.6B Instruct"
+  expect H.setting(g, "qwen3.block_count") == 28
+  expect H.setting(g, "qwen3.context_length") == 40960
+  expect H.setting(g, "qwen3.embedding_length") == 1024
+  expect H.setting(g, "qwen3.feed_forward_length") == 3072
+  expect H.setting(g, "qwen3.attention.head_count") == 16
+  expect H.setting(g, "qwen3.attention.head_count_kv") == 8
+  expect H.setting(g, "qwen3.rope.freq_base") == 1000000.0
+  let eps = H.setting(g, "qwen3.attention.layer_norm_rms_epsilon")
+  expect eps > 0.00000099 and eps < 0.00000101
+  expect H.setting(g, "qwen3.attention.key_length") == 128
+  expect H.setting(g, "tokenizer.ggml.model") == "gpt2"
+  expect H.setting(g, "tokenizer.ggml.pre") == "qwen2"
+  expect H.setting(g, "tokenizer.ggml.eos_token_id") == 151645
+  expect H.setting(g, "tokenizer.ggml.bos_token_id") == 151643
+  expect H.setting(g, "tokenizer.ggml.add_bos_token") == false
+  expect H.setting(g, "general.quantization_version") == 2
+  expect H.setting(g, "general.file_type") == 7
+}
+
+test "em's vocabulary and merges, the lists the tokenizer (piece 2) reads" {
+  let g = EMG
+  let toks = H.setting(g, "tokenizer.ggml.tokens")
+  expect toks.of == "str"
+  expect len(toks.items) == 151936
+  expect toks.items[0] == "!"
+  expect toks.items[1] == "\""
+  let types = H.setting(g, "tokenizer.ggml.token_type")
+  expect types.of == "i32"
+  expect len(types.items) == 151936
+  expect types.items[0] == 1
+  let merges = H.setting(g, "tokenizer.ggml.merges")
+  expect len(merges.items) == 151387
+  expect merges.items[0] == "Ġ Ġ"
+  expect merges.items[2] == "i n"
+  expect find_text(H.setting(g, "tokenizer.chat_template"), "\{%- if tools %\}") == 0
+}
+
+test "em's weight table holds: each on its alignment, none overlapping, ending where the file ends" {
+  let g = EMG
+  let r = W.check(g)
+  expect r.why == null
+  expect r.ok
+  // llama's "file size = 604.15 MiB" is the weights' bytes, not the file's (found 2026-12-16): 633,495,552 bytes is 604.15 MiB.
+  // The header (settings and weight table) and the weights make the whole file, to the byte.
+  expect W.weights_bytes(g) == 633495552
+  expect g.data_start + W.weights_bytes(g) == g.size
+  expect g.size == 639446688
+}

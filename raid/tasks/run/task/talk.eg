@@ -1,0 +1,12 @@
+// talk(id, says) → "" when what was said is kept in the run's file, after what was said before; "none" when there is no such run, "empty" when nothing was said
+use "./read.eg" as R
+use "./write.eg" as W
+fn talk(id, says) {
+  if trim(says) == "" { return "empty" }
+  var run = R.read(id)
+  if run == null { return "none" }
+  run.said[len(run.said)] = says
+  run.changed_at = str(now_ms())
+  W.write(id, run)
+  return ""
+}

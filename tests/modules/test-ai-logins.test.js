@@ -224,7 +224,7 @@ async function run() {
   const chatDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ail-chat-'));
   process.env.INFERENCE_PORT = String(door.address().port);
   process.env.NEXUS_CHAT_DATA = chatDir;
-  const chat = require(path.join(ROOT, 'raid/copilot/chat/server.js'));
+  const chat = require(path.join(ROOT, 'inference/copilot/chat/server.js'));
   const srv = http.createServer(chat.handle); await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const C = (method, p, body) => new Promise((ok, no) => { const b = body ? JSON.stringify(body) : null;
     const q = http.request({ host: '127.0.0.1', port: srv.address().port, path: p, method, headers: b ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) } : {} },
@@ -248,12 +248,12 @@ async function run() {
     await C('POST', '/logins', { op: 'logout', provider: 'chatgpt', accountId: 'acc-1' });
     assert.ok(glassSaw.some(([m, u]) => m === 'POST' && u === '/api/web/logout?m=web:acc-1'));
     assert.strictEqual(JSON.parse(fs.readFileSync(path.join(chatDir, 'state.json'), 'utf8')).agent, 'nexus', 'signing out the login in use goes back to Nexus');
-    const comps = path.join(chatDir, 'raid', 'copilot', 'data', 'compartments');
+    const comps = path.join(chatDir, 'inference', 'copilot', 'data', 'compartments');
     assert.ok(fs.existsSync(comps) && fs.readdirSync(comps).length > 0, 'the turns went to a chat compartment in the test\'s own folder, never his');
   });
 
   await t('AIL-07', 'the chat page: SIGNED IN in the menu under the chat bar, ⚙ › Logins, each act posting to /logins (rendered in jsdom)', async () => {
-    const html = fs.readFileSync(path.join(ROOT, 'raid/copilot/chat/index.html'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'inference/copilot/chat/index.html'), 'utf8');
     const posts = [];
     const LOG = { ok: true, logins: [{ provider: 'chatgpt', name: 'ChatGPT', askable: true, accounts: [{ id: 'acc-1', label: 'work', signedIn: true }] },
       { provider: 'gemini', name: 'Gemini', askable: true, accounts: [] }, { provider: 'claude', name: 'Claude', askable: false, accounts: [] }] };

@@ -212,7 +212,7 @@ The rule, for Nexus's routing and for this coder:
   - closing what other agents could not.
   It does not do bulk file writing that a planned brief and a local model can do.
 - **Count it.** Agent calls and tokens per phase are recorded, so "as little as possible" is a number, not a feeling
-  (phase AG1, docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec).
+  (phase AG1, raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec).
 
 ## Order of delivery (2026-10-07)
 
@@ -485,7 +485,7 @@ stop getting written and start getting, they expand."
   gate, SL11, when built) and **expand it**: its does:, files:, depends_on: and proof grow, with a dated addendum quoting why. A new phase is
   written only when none covers the work.
 - Every phase id is unique across all maps. Found 2026-11-03: TB1 and PF1 each written in two maps for two different things.
-- Map: docs/2026-10-23-self-building-loop-phasemap.spec SL_D11, SL11 (expanded there, not a new map).
+- Map: raid/spec/2026-10-23-self-building-loop-phasemap.spec SL_D11, SL11 (expanded there, not a new map).
 
 ## ADDENDUM 2026-11-04 — empirical evidence for his framework and his cross-domain synthesis goes in the proof doc
 James, 2026-11-04: "also put in the claude to add any empirical evidence for my framework or crossdomain synthesis in the proof doc."
@@ -500,7 +500,7 @@ James, 2026-11-04: "also put in the claude to add any empirical evidence for my 
 
 ## ADDENDUM 2026-11-06 (0.60.419) — always log in the phase ledger (his rule)
 James, 2026-11-06: "we also need to add a phase ledger, to idearium, then add to claude.md to to always log in the ledger". Said the day he asked
-to stay focused, after a session that wrote and expanded phases in four maps. The ledger is SL11 (docs/2026-10-23-self-building-loop-phasemap.spec),
+to stay focused, after a session that wrote and expanded phases in four maps. The ledger is SL11 (raid/spec/2026-10-23-self-building-loop-phasemap.spec),
 Idearium's: `idearium/spec-engine/phase-ledger.cjs`, its log the committed `idearium/phases/LEDGER.jsonl`.
 - **Always log in the ledger.** Every phase written, expanded, built or closed gets one line, in the same commit as the work:
   `node idearium/spec-engine/phase-ledger.cjs log <phase> <written|expanded|built|closed|note> "<why>" --version <x.y.z> [--map docs/…] [--by coder]`

@@ -62,7 +62,7 @@ box clear-glass : compartment id "compartment.clear-glass" uuid "4247a1f4-f65b-4
       cmd = "electron"
       args = [".", "--background"]
       cwd = "clear-glass/lite"
-      about = "CGE5 (0.60.890), James, 2026-12-11: \"like app logins. opens/runs clearglass to login to add it the model server. so we can use it for copilot\" · \"make sure it runs in the background and uses what guardian used to. maybe we can strip guradian down to the smallest version to make into an inference engine\". Clear Glass Lite in the background: its provider logins, each signed-in account a model web:<id>, asked by its inference engine on :7712 (plain text). The model server (inference/door.eg) wakes it through COS when a web model is asked."
+      about = "CGE5 (0.60.890), James, 2026-12-11: \"like app logins. opens/runs clearglass to login to add it the model server. so we can use it for copilot\" · \"make sure it runs in the background and uses what guardian used to. maybe we can strip guradian down to the smallest version to make into an inference engine\". Clear Glass Lite in the background: its provider logins, each signed-in account a model web:<id>, asked by its inference engine on :7712 (plain text). The model server (inference/_archive/door.eg) wakes it through COS when a web model is asked."
       phase = 5
       optional = true
       critical = false

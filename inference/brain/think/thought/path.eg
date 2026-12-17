@@ -1,0 +1,8 @@
+// path(id) — a thought's file; null when the id is none of ours
+use "../../know/model/home.eg" as H
+fn path(id) {
+  if not (id starts_with "thought-") or len(id) > 40 { return null }
+  let n = slice(id, 8, len(id))
+  for i in 0..len(n) { if find_text("0123456789", slice(n, i, i + 1)) < 0 { return null } }
+  return H.home() + "/thoughts/" + id + ".thought"
+}

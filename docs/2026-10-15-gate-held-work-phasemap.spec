@@ -3,7 +3,7 @@
 # a failure is a macro, a run can be rewound and replicated, and copilot works through the same gates.
 # MAPPED 2026-10-15, before building (docs/CLAUDE.md rule 1). Registered in docs/SPEC-REGISTRY.spec.
 # Follows docs/2026-10-15-code-tab-run-state-phasemap.spec (CE1-CE5, CE10 built, 0.60.50),
-# docs/2026-10-15-automatic-tracking-phasemap.spec (GT2, GA1 built), docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec
+# docs/2026-10-15-automatic-tracking-phasemap.spec (GT2, GA1 built), raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec
 # (CT0-CT1b, SC0, EX0 built; GT0, MEM0, CX0 open) and docs/2026-10-05-failure-reproduction-phasemap.spec (FM1-FM4 open).
 # 2026-10-15 second pass: GW11-GW18 (the agents' test environment: snapshots, optional desktop, the SSH door, copy-in, every file tested,
 # parallel branches, friction, debug by bisect). This map adds no parallel plan. It indexes the phases that already own each ask, says what is built, and names what is new.

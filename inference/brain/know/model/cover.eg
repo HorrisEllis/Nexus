@@ -1,0 +1,58 @@
+// cover(asked, rows, s) — how much of what is asked each model covers, best first: [{ id, name, part, points, shares, row }], and each word's rarity here.
+// A word's weight is how rare it is in this brain: one that only one model has tells the most, one that every model has tells nothing.
+use "./links.eg" as L
+fn cover(asked, rows, s) {
+  var count = {}
+  for w in asked { count[w] = 0 }
+  var hits = []
+  var known = 0
+  for r in rows {
+    if r.kind != "gap" and r.standing != "broke" {
+      known = known + 1
+      let mine = " " + r.words + " "
+      var shares = []
+      for w in asked {
+        if mine contains (" " + w + " ") {
+          count[w] = count[w] + 1
+          shares[len(shares)] = w
+        }
+      }
+      if len(shares) > 0 { hits[len(hits)] = { id: r.id, name: r.name, shares: shares, row: r } }
+    }
+  }
+  var weight = {}
+  var all = 0.0
+  for w in asked {
+    weight[w] = 1.0
+    if known > 1 { weight[w] = 1.0 - 0.9 * (max(0, count[w] - 1) / known) }
+    all = all + weight[w]
+  }
+  // signal to noise: the same words say more in a model that is mostly about them than buried in one that says a little of everything
+  var said = 0
+  for r in rows { if r.kind != "gap" and r.standing != "broke" { said = said + len(split(r.words, " ")) } }
+  let usual = said / max(1, known)
+  let links = L.links()
+  var scored = []
+  for h in hits {
+    var got = 0.0
+    var named = 0.0
+    let nw = " " + h.row.name_words + " "
+    for w in h.shares {
+      got = got + weight[w]
+      if nw contains (" " + w + " ") { named = named + weight[w] }
+    }
+    let part = got / all
+    let signal = (1 + s.noise) / (1 + s.noise * len(split(h.row.words, " ")) / usual)
+    var points = part * signal + (s.name - 1) * named / all
+    if h.row.held > 0 { points = points + s.proven * part * h.row.held / (h.row.held + 1) }
+    scored[len(scored)] = { id: h.id, name: h.name, part: part, points: points, shares: h.shares, row: h.row }
+  }
+  scored = sort_by(scored, fn(x) = 0 - x.points)
+  // what helped beside the best one before comes nearer (MM5)
+  if len(scored) > 1 {
+    let best = scored[0].id
+    for x in scored { if has(links, best + " " + x.id) { x.points = x.points + s.link * links[best + " " + x.id] / (links[best + " " + x.id] + 1) } }
+    scored = sort_by(scored, fn(x) = 0 - x.points)
+  }
+  return { hits: scored, weight: weight, all: all }
+}

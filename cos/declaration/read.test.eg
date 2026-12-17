@@ -19,7 +19,7 @@ fn printed(dir) {
   return json(v)
 }
 
-let dirs = ["architect", "clear-glass", "cortex", "diagnostic", "emerge/emerge", "guardian", "raid/copilot", "inference/ollama", "intelligence",
+let dirs = ["architect", "clear-glass", "cortex", "diagnostic", "emerge/emerge", "guardian", "inference/copilot", "inference/ollama", "intelligence",
   "loom", "raid/pipeline/idearium", "versionium"]
 var same = 0
 var why = ""

@@ -330,7 +330,7 @@ async function run() {
 
   // ── HTTP: copilot's route table ───────────────────────────────────────────────────────────────────────
   await t('OP-701', 'copilot /api/opportunity: status, list, approve is by:user, unknown id is 404, agent tool cannot reach approve', async () => {
-    const routes = require('../../raid/copilot/routes/opportunity.js');
+    const routes = require('../../inference/copilot/routes/opportunity.js');
     const srv = http.createServer(async (req, res) => {
       const url = new URL(req.url, 'http://x');
       const json = (r, code, body) => { r.writeHead(code, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(body)); };
@@ -407,7 +407,7 @@ async function run() {
     const cgTools = require('../../clear-glass/src/copilot/tools.js').BY_NAME;
     assert.ok(cgTools['opportunity.boards'] && cgTools['opportunity.sells'], 'Copilot has both tools by name');
     const src = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
-    assert.match(src('raid/copilot/routes/opportunity.js'), /'\/api\/opportunity\/boards'[\s\S]*'\/api\/opportunity\/sells'[\s\S]*'\/api\/opportunity\/:id'/, 'both routes, before /:id');
+    assert.match(src('inference/copilot/routes/opportunity.js'), /'\/api\/opportunity\/boards'[\s\S]*'\/api\/opportunity\/sells'[\s\S]*'\/api\/opportunity\/:id'/, 'both routes, before /:id');
     assert.match(src('clear-glass/src/ipc/bridge.js'), /\(status\|list\|contacts\|boards\|sells\)/, 'the Applications proxy allows both');
     assert.match(src('raid/pipeline/idearium/cli/route-commands.js'), /key: 'opp\.boards'[\s\S]*key: 'opp\.sells'/);
     assert.match(src('clear-glass/renderer/settings/sections/applications.js'), /title: 'Job boards'[\s\S]*title: 'What sells'/);
@@ -495,7 +495,7 @@ async function run() {
     assert.strictEqual(JSON.stringify(toasts), JSON.stringify(['Submitted.', 'Answered: now RESPONDED.', '1 follow-up due, each drafted']));
     assert.strictEqual(reran, 3);
     // the route the screen reaches is the one that refuses an agent's submit (OP-604) and records the answer (markResponse)
-    const routes = fs.readFileSync(path.join(__dirname, '../../raid/copilot/routes/opportunity.js'), 'utf8');
+    const routes = fs.readFileSync(path.join(__dirname, '../../inference/copilot/routes/opportunity.js'), 'utf8');
     assert.match(routes, /'\/api\/opportunity\/:id\/submit',\s*\(O, \{ p \}\) => O\.submit\(p\.id, \{ by: 'user' \}\)/);
     assert.match(routes, /'\/api\/opportunity\/:id\/mark',\s*\(O, \{ p, body \}\) => O\.markResponse/);
   });

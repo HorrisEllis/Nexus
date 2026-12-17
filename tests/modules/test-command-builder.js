@@ -81,7 +81,7 @@ const cb = require(path.join(__dirname, '../..', 'lib/command-builder'));
   });
 
   await test('T-013', 'a denied build (RAID gate) does not store anything', async () => {
-    const sm = require(path.join(__dirname, '../..', 'raid/copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     const r = await cb.buildCommand({ component: 'loom', ability: 'health check', name: 'should-not-exist' });
@@ -91,7 +91,7 @@ const cb = require(path.join(__dirname, '../..', 'lib/command-builder'));
   });
 
   await test('T-014', 'a denied run (RAID gate, checked separately from build) does not execute', async () => {
-    const sm = require(path.join(__dirname, '../..', 'raid/copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     const r = await cb.runCommand(builtName, {});

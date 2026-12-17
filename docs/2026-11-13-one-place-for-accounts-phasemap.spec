@@ -53,7 +53,7 @@ decisions:
       flagged as its "against"). Kept whole (par 0.3), corrected here: "COS's vault" stays the answer, but as a LIBRARY, not a service. Every
       system requires cos/vault/*.js directly, in its own process -- no HTTP call, no COS process has to be running. What COS's manager
       gains instead (AC1, revised) is a thin route onto the SAME files, for its own Accounts page and audit -- showing, never gating.
-      This is PIL_D2's own precedent applied here ("a library with a CLI... no server.js, no door", docs/2026-11-06-pillar-phasemap.spec):
+      This is PIL_D2's own precedent applied here ("a library with a CLI... no server.js, no door", pillar/spec/2026-11-06-pillar-phasemap.spec):
       the vault is the kind of system that is not a process.
   AC_D2_one_list_of_agents_signed_out:
     status: "DECIDED by the axioms (§8.6 one source): whichever place AC_D1 picks, which agents work signed out is said once there; Guardian's LOGIN_OPTIONAL copy is read from it, not kept."

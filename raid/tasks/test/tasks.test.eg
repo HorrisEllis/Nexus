@@ -1,0 +1,62 @@
+// raid/tasks/test/tasks.test.eg — RAID's tasks core (docs/2026-11-08-pipeline-canvas-phasemap.spec PL14), asked through its own program on a copy of its folder:
+// a run started, talked about, cancelled, tried again; each run it cannot touch refused with nothing written.
+//   from raid/tasks:  <emerge>/lang/native/bin/emerge.exe test/tasks.test.eg -o ../../build/t-raid-tasks.exe --target windows --no-changes && ../../build/t-raid-tasks.exe
+var passed = 0
+fn check(name, ok) {
+  if not ok { raise("FAILED " + name) }
+  print("  " + name)
+  passed += 1
+}
+fn copy(from, to) {
+  if not path_exists(to) { make_dir(to) }
+  for n in list_dir(from) {
+    if is_dir(from + "/" + n) { if not (n ends_with ".database") and n != "runs" and n != ".pulse" and n != "test" { copy(from + "/" + n, to + "/" + n) } }
+    else { write_bytes(to + "/" + n, read_bytes(from + "/" + n)) }
+  }
+  return null
+}
+let work = "../../build/test-raid-tasks"
+if path_exists(work) { remove_path(work) }
+copy(".", work)
+let exe = replace(work + "/tasks.exe", "/", "\\")
+fn ask(hook, lines) {
+  write_file(work + "/ask.eg", "field ask : ask id \"tasks.ask\" uuid \"0d9b7a52-3c1e-4f68-9a20-71c5e8d4b605\" \{\n" + join(lines, "\n") + "\n\}\n")
+  return proc_run(exe, ["Run." + hook, work + "/ask.eg"])
+}
+fn said(r, key) {
+  let at = find_text(r.out, key + " = \"")
+  if at < 0 { return "" }
+  let rest = slice(r.out, at + len(key) + 4, len(r.out))
+  return slice(rest, 0, find_text(rest, "\""))
+}
+fn file(id) = read_file(work + "/runs/" + id + ".task")
+fn runs() = len(list_dir(work + "/runs"))
+
+let a = ask("start", ["  does = \"write the test first for CS12\"", "  provider = \"claude\"", "  cause = \"the test\""])
+let id = said(a, "last")
+check("a run started is a .task file, waiting, its first try", a.code == 0 and id starts_with "run-" and file(id) contains "status = \"waiting\"" and file(id) contains "tries = \"1\"")
+check("the run's file is a field of kind task", file(id) starts_with "field " and file(id) contains " : task id \"raid.tasks." + id + "\"")
+check("its event names its cause", a.out contains "<- the test")
+let t1 = ask("talk", ["  id = \"" + id + "\"", "  says = \"why did it stop at the provider tab?\""])
+let t2 = ask("talk", ["  id = \"" + id + "\"", "  says = \"use \\\"gemini\\\" instead\""])
+check("what is said is kept in the run's file, in order", t1.code == 0 and t2.code == 0 and file(id) contains "said_1 = \"why did it stop at the provider tab?\"" and file(id) contains "said_2 = \"use \\\"gemini\\\" instead\"")
+let before = file(id)
+let t3 = ask("talk", ["  id = \"" + id + "\"", "  says = \"  \""])
+check("nothing said is refused, and nothing written", t3.code != 0 and file(id) == before)
+let c1 = ask("cancel", ["  id = \"" + id + "\""])
+check("a waiting run is cancelled", c1.code == 0 and file(id) contains "status = \"cancelled\"" and file(id) contains "said_2")
+let after = file(id)
+let c2 = ask("cancel", ["  id = \"" + id + "\""])
+check("an ended run is not cancelled again: refused, nothing written", c2.code != 0 and file(id) == after)
+let r1 = ask("retry", ["  id = \"" + id + "\""])
+let id2 = said(r1, "last")
+check("an ended run is tried again as a new run: retry_of the old, its second try", r1.code == 0 and id2 != id and file(id2) contains "retry_of = \"" + id + "\"" and file(id2) contains "tries = \"2\"" and file(id2) contains "status = \"waiting\"")
+check("the old run is left as it was", file(id) == after)
+let n = runs()
+let r2 = ask("retry", ["  id = \"" + id2 + "\""])
+check("a run not ended is not tried again: refused, no run made", r2.code != 0 and runs() == n)
+let c3 = ask("cancel", ["  id = \"run-nothere\""])
+check("a run that is not there is refused", c3.code != 0 and runs() == n)
+let c4 = ask("cancel", ["  id = \"../tasks\""])
+check("an id that is a path is refused, nothing outside runs/ is read", c4.code != 0 and runs() == n)
+print("raid tasks: " + str(passed) + " passed, 0 failed")

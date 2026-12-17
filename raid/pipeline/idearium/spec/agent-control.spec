@@ -4,7 +4,7 @@ spec:
   # idearium/spec/agent-control.spec — a full control panel for each repo's agents (their intents and everything they touch), each phase's
   # own target folder, his choice of agent for the Spatial Void and the Spec Workshop, the Void built on his Innovation Toolkit, and skip
   # buttons that fill a step's defaults. Format: emerge's module spec (kg-builder, specDepth 1.0, no BLACK).
-  # Phases: docs/2026-10-31-agent-control-phasemap.spec. Ideas+Notes as one and the Code tab are docs/2026-10-19-idearium-control-phasemap.spec.
+  # Phases: raid/spec/2026-10-31-agent-control-phasemap.spec. Ideas+Notes as one and the Code tab are raid/spec/2026-10-19-idearium-control-phasemap.spec.
   # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
   meta:

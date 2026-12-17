@@ -1,0 +1,39 @@
+// worked(ids, yes) — "" when kept: each model used, whether it helped, and that they helped together (what links them, MM5). "none" when one is not there
+use "../../know/model/read.eg" as R
+use "../../know/model/write.eg" as W
+use "../../know/model/fold.eg" as F
+use "../../know/model/links.eg" as L
+use "../../know/model/home.eg" as H
+use "../../know/model/put.eg" as P
+fn worked(ids, yes) {
+  let list = filter(split(ids, " "), fn(i) = i != "")
+  var ms = []
+  for i in list {
+    let m = R.read(i)
+    if m == null { return "none" }
+    ms[len(ms)] = m
+  }
+  if len(ms) == 0 { return "none" }
+  var kept = []
+  for m in ms {
+    var n = m
+    n.used = n.used + 1
+    if yes { n.helped = n.helped + 1 }
+    kept[len(kept)] = W.write(n, "used")
+  }
+  F.fold(kept)
+  if yes and len(list) > 1 {
+    var l = L.links()
+    for a in list { for b in list { if a < b {
+      let t = get(l, a + " " + b, 0) + 1
+      l[a + " " + b] = t
+    } } }
+    var lines = []
+    for k in sort(keys(l)) {
+      let p = split(k, " ")
+      if p[0] < p[1] { lines[len(lines)] = p[0] + "\t" + p[1] + "\t" + str(l[k]) }
+    }
+    P.put(H.home() + "/models/links.txt", join(lines, "\n") + "\n")
+  }
+  return ""
+}

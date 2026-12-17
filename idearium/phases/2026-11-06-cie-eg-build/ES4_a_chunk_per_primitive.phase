@@ -1,0 +1,30 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+type: phase
+id: docs_2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+context: pipeline phase ES4_a_chunk_per_primitive of docs/2026-11-06-cie-eg-build-phasemap.spec
+intent: null
+summary: ES4_a_chunk_per_primitive (?) — 2 file(s)
+system: idearium
+tags: []
+exported_at: 1796544003419
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544003419
+lastSeenAt: 1796544003419
+fingerprint: null
+payload:
+  id: ES4_a_chunk_per_primitive
+  map: docs/2026-11-06-cie-eg-build-phasemap.spec
+  repo: null
+  layer: null
+  status: MAPPED 2026-12-04
+  files:
+    - idearium/spec-engine/spec-compiler/chunk/index.js
+    - idearium/spec-engine/spec-compiler/compiler/tier-contract.js
+  depends_on:
+    - ES2_the_deterministic_tiers_in_emerge
+    - ES3_the_gap_field_and_invariants_as_primitives
+  blocks: []
+  spec: null
+  graph: 99abbbcacaeb7c63

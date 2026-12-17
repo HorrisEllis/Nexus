@@ -1,0 +1,35 @@
+// sentence(path) — the path as sentences: one for each thing it began at, its joins together, and what it went on to as "which …". Each join names its model
+fn _cap(t) = upper(slice(t, 0, 1)) + slice(t, 1, len(t))
+fn _clause(path, i) {
+  var t = trim(path[i].how + " " + path[i].b) + " [" + path[i].from + "]"
+  let on_ = filter(range(0, len(path)), fn(k) = path[k].after == i)
+  var l = []
+  for k in on_ { l[len(l)] = _clause(path, k) }
+  if len(l) > 0 { t = t + ", which " + join(l, " and ") }
+  return t
+}
+fn _goes_on(path, i) {
+  for p in path { if p.after == i { return true } }
+  return false
+}
+fn sentence(path) {
+  var out_ = []
+  var done = {}
+  for i in 0..len(path) {
+    let p = path[i]
+    if p.after == -1 and p.whole { out_[len(out_)] = _cap(p.a) + " [" + p.from + "]." }
+    else if p.after == -1 and not has(done, p.thing) {
+      done[p.thing] = true
+      // what goes on to another thing is said last, so "which" is next to what it is about
+      var short = []
+      var long = []
+      for k in i..len(path) { if path[k].after == -1 and not path[k].whole and path[k].thing == p.thing { if _goes_on(path, k) { long[len(long)] = _clause(path, k) } else { short[len(short)] = _clause(path, k) } } }
+      let l = short + long
+      var t = l[0]
+      if len(l) == 2 { t = l[0] + " and " + l[1] }
+      if len(l) > 2 { t = join(slice(l, 0, len(l) - 1), ", ") + ", and " + l[len(l) - 1] }
+      out_[len(out_)] = _cap(p.a) + " " + t + "."
+    }
+  }
+  return join(out_, " ")
+}

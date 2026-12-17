@@ -1,0 +1,11 @@
+// -- in it (written from this folder)
+use "./fresh.eg" as _fresh
+fn fresh(name) = _fresh.fresh(name)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+use "./step.eg" as _step
+fn with_state(s, to, why, now) = _step.with_state(s, to, why, now)
+fn step(s, alive, code, ask, now) = _step.step(s, alive, code, ask, now)
+use "./with_state.eg" as _with_state
+fn with_state(s, to, why, now) = _with_state.with_state(s, to, why, now)
+// -- end

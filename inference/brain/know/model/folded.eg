@@ -1,0 +1,12 @@
+// folded() — every model as its one line: { id, kind, name, standing, check, held, used, asked, words, rests }. The one file read to choose what to open
+use "./home.eg" as H
+fn folded() {
+  let p = H.home() + "/models/folded.txt"
+  var rows = []
+  if not path_exists(p) { return rows }
+  for line in split(utf8(read_bytes(p)), "\n") {
+    let a = split(line, "\t")
+    if len(a) == 11 { rows[len(rows)] = { id: a[0], kind: a[1], name: a[2], standing: a[3], check: a[4], held: num(a[5]), used: num(a[6]), asked: num(a[7]), name_words: a[8], words: a[9], rests: a[10] } }
+  }
+  return rows
+}

@@ -1,0 +1,52 @@
+// gaps(steps, wants, has) → the names needed, or wanted, that nothing gives · giver(steps, name) → the step that gives it, or "" · before(steps, id) → the
+// steps that must be done before it · circle(steps) → a step that waits on itself, or "" · ready(steps, at) → the steps whose needs are done
+fn giver(steps, name) {
+  for id in keys(steps) { if steps[id].gives contains name { return id } }
+  return ""
+}
+fn gaps(steps, wants, has_it) {
+  var l = []
+  var all = wants
+  for id in keys(steps) { all = all + steps[id].needs }
+  for n in all { if giver(steps, n) == "" and not (has_it contains n) and not (l contains n) { l[len(l)] = n } }
+  return l
+}
+fn before(steps, id) {
+  var l = []
+  if not has(steps, id) { return l }
+  for n in steps[id].needs {
+    let g = giver(steps, n)
+    if g != "" and not (l contains g) { l[len(l)] = g }
+  }
+  return l
+}
+/** taken away layer by layer: those nothing is before, then those only they were before. What is left is in a circle, or after one */
+fn circle(steps) {
+  var left = keys(steps)
+  var done = {}
+  var moved = true
+  while moved {
+    moved = false
+    var rest = []
+    for id in left {
+      var free = true
+      for b in before(steps, id) { if not has(done, b) { free = false } }
+      if free {
+        done[id] = true
+        moved = true
+      } else { rest[len(rest)] = id }
+    }
+    left = rest
+  }
+  if len(left) == 0 { return "" }
+  return left[0]
+}
+fn ready(steps, at) {
+  var l = []
+  for id in keys(steps) {
+    var free = get(at, id, "") == ""
+    for b in before(steps, id) { if get(at, b, "") != "done" { free = false } }
+    if free { l[len(l)] = id }
+  }
+  return l
+}

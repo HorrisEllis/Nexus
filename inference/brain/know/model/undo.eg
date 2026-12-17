@@ -1,0 +1,19 @@
+// undo(id) — "" when the model is as it was before its last change of words, as a new version, so this can be undone too. Else "none", "nothing_before"
+use "./home.eg" as H
+use "./read.eg" as R
+use "./path.eg" as P
+use "./write.eg" as W
+use "./fold.eg" as F
+fn undo(id) {
+  let now = R.read(id)
+  if now == null { return "none" }
+  let f = H.home() + "/models/was/" + replace(id, ".", "_") + "." + str(now.version - 1) + ".model"
+  if not path_exists(f) { return "nothing_before" }
+  let keep = read_bytes(P.path(id))
+  write_bytes(P.path(id), read_bytes(f))
+  var old = R.read(id)
+  write_bytes(P.path(id), keep)
+  old.version = now.version
+  F.fold([W.write(old, "back to version " + str(now.version - 1))])
+  return ""
+}

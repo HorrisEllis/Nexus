@@ -380,8 +380,9 @@ export class IdeaOS {
       if (!existsSync(dir)) return 0;
       const mt = statSync(dir).mtimeMs;
       if (mt === this._ideaFilesSeen) return 0;
-      const eg = join(__dir, '..', '..', '..', 'emerge', 'emerge', 'lang', 'eg.js');
-      const out = execFileSync(process.execPath, [eg, 'run', join(__dir, 'ideas-cli.eg'), 'list', dirname(dir)], { encoding: 'utf8', timeout: 60000, windowsHide: true });
+      // 2026-12-16 — his "just get idearium working" · "end to end": the idea files are CRF-CIE-EG (C0 C1 header); the interpreter (eg.js) read
+      // them as plain text and refused the first, so no idea folded in. ideas-cli.eg is run as its native build, whose read_file decodes them.
+      const out = execFileSync(join(__dir, 'bin', 'ideas-cli.exe'), ['list', dirname(dir)], { encoding: 'utf8', timeout: 60000, windowsHide: true });
       const at = out.indexOf('{"ok"');
       const v = at >= 0 ? JSON.parse(out.slice(at).trim().split('\n')[0]) : null;
       if (!v || !v.ok) { console.error(`[idearium][ERROR] foldIdeaFiles: ideas-cli answered ${out.slice(0, 160)}`); return 0; }

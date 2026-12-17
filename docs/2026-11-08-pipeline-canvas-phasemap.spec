@@ -236,7 +236,7 @@ phases:
   PC3_the_build_request_step:
     expanded_2026_11_17_lifecycle: >-
       James, 2026-11-17, giving the request lifecycle whole ("input into nexus goes to raid … raid decides what to do with each request … WE need a huge document for all of this, a map keep it all logged and referencable."): "if it doesn't have the capability is can use idearium to build the capability."
-      Owns L6 of docs/2026-11-17-raid-request-lifecycle-phasemap.spec: a capability no registry offers (the component store checked first, RL_D3) becomes a build request to Idearium, a DAG node the contract waits on.
+      Owns L6 of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec: a capability no registry offers (the component store checked first, RL_D3) becomes a build request to Idearium, a DAG node the contract waits on.
     status: OPEN
     layer: integration
     depends_on: [PC1_one_box_shape, PC_D3_when_a_step_becomes_a_build_request, PC_D5_emerge_writes_the_code, PC_D10_the_canvas_is_the_surface_tools_are_made, AE_D4_the_hub_structural, OC8_the_console]
@@ -463,7 +463,7 @@ phases:
       - "'step by step macro': recorded steps (Clear Glass's macro recorder) turned into the pipeline's steps; a later phase, not this one"
     then: >-
       His pipeline from idea to build as pages (ADDENDUM 2026-12-04 PC13 expanded below): idea, brainstorm with Copilot, template, spec, phases,
-      build; then RAID's choices as page steps where he wants to choose himself (L9 expanded, docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
+      build; then RAID's choices as page steps where he wants to choose himself (L9 expanded, raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec).
 
 expands:
   # the phases that own the rest of the ask, each expanded in its own map with his words (2026-11-08), not rewritten here
@@ -1098,7 +1098,7 @@ built_2026_11_09_plan:
 # cos/pipeline/index.js ideariumRoute swallowed the parse failure and went on with {}. HB-09 and CP-20 passed because the stand-in's answer was
 # 60 characters. Fixed: the caller says how much it takes (Idearium's routes: whole); a cut answer is marked; an answer that cannot be read is
 # said (§1.2, §0.0). The stand-in in test-cos-pipeline now answers at real size, so the old code fails that test.
-# Second cause, in Idearium (SL0, docs/2026-10-23-self-building-loop-phasemap.spec addendum of the same date): the census, 7 to 13 s per call.
+# Second cause, in Idearium (SL0, raid/spec/2026-10-23-self-building-loop-phasemap.spec addendum of the same date): the census, 7 to 13 s per call.
 # Proof: test-cos-pipeline 20/21 (CP-13 expects Clear Glass down; it was running). Live: the pipeline's five reading steps (ready, covered, map,
 # dag, graph) each answered 200 through POST /api/cos/automation/step for IN0_baseline; ready in 876 ms after the fix (7,327 ms before).
 # Not done: COS's manager not restarted (his), so the chooser on his screen is still empty until then; build, evidence and ledger steps not run.
@@ -1403,7 +1403,7 @@ expanded_2026_11_13_hub:
     files_2026_11_17_ui: [cos/ui/automation/page.js, cos/ui/automation/engine.js, cos/ui/automation/canvas.js, idearium/ui/js/agent-options.js, lib/repo-agent.js]
     expanded_2026_11_17_lifecycle: >-
       James, 2026-11-17, giving the request lifecycle whole ("input into nexus goes to raid … raid decides what to do with each request … WE need a huge document for all of this, a map keep it all logged and referencable.").
-      And before it: "wouldn't raid be the bridge?" · "yes but look at the nodes." (RL_D1 of docs/2026-11-17-raid-request-lifecycle-phasemap.spec). RAID decides AND delivers: one door knows each
+      And before it: "wouldn't raid be the bridge?" · "yes but look at the nodes." (RL_D1 of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec). RAID decides AND delivers: one door knows each
       agent's kind (lib/agent-reach.js KIND: the local bridge for ollama/mistral, guardian's NCP for browser agents); his preferences and the fallback per intent
       are RAID's tunables; callers stop choosing. The officiator's 0.60.552 switch and officiatorAgents move into RAID (replaced, not duplicated); copilot/lifeline.js
       _tryOllama/_tryGuardian become RAID's delivery, not a caller's. First in the lifecycle's build order (L9).
@@ -1562,7 +1562,7 @@ decisions_2026_11_13_model_server:
       declaration; RAID approves through its port; gates reach it by its routes; the engine is a plugin. Before Ollama is retired (g), ours is
       benchmarked against the Ollama path on the same pieces (time, passes, memory), and passes.
     slices_2026_11_24: >-
-      The system is inference/ (a name of the coder's: his to rename). a) BUILT 2026-11-24: inference/models.eg reads the models on his PC from
+      The system is inference/ (a name of the coder's: his to rename). a) BUILT 2026-11-24: inference/models/models.eg reads the models on his PC from
       Ollama's store (manifests to GGUF blobs: name, file, bytes) and finds the engine (llama-server, the first candidate that exists);
       inference/test/models.test.eg 4/4 on a fixture store; on his PC it found the 3b (1.9 GB), the 16b (10.4 GB), the 30b (18.6 GB) and
       Ollama's llama-server.exe (llama.cpp's options: -m, --port, -np slots, -c context, -ngl GPU layers, --slot-save-path). b) start and stop one
@@ -1871,7 +1871,7 @@ phases_addendum_2026_11_24_model_server:
     layer: backend
     james: '"Need to have a download manager for that. The engines. And models. Now that we aren''t using ollama." · "model server."'
     depends_on: [PC18_cos_runs_the_model_server]
-    files: [inference/catalog.eg, inference/downloads.eg, inference/inference.eg, inference/models.eg, inference/test/downloads.test.eg]
+    files: [inference/catalog.eg, inference/downloads.eg, inference/drawbridge/drawbridge.eg, inference/models/models.eg, inference/test/downloads.test.eg]
     reuse: "clear-glass/src/downloads/store.js's shape (a list of downloads, each with state), read not imported (§5.9); models.eg's GGUF reading; lib/versionium-record.js for each file landed"
     does: >-
       The model server owns its downloads. A catalog (catalog.eg: engines, llama.cpp's server for this PC's card — CUDA on the GTX 1650, else CPU;
@@ -1886,7 +1886,7 @@ phases_addendum_2026_11_24_model_server:
     status: OPEN
     layer: backend
     depends_on: [PC19_the_model_server_downloads_its_engines_and_models]
-    files: [inference/compartment.json, inference/server.eg, inference/test/server.test.eg]
+    files: [inference/compartment.json, inference/server/server.eg, inference/test/server.test.eg]
     reuse: "the supervisor's start, restart and circuit (PC18); runtime.process, as every system declares it"
     does: "inference/compartment.json declares its process, so COS starts the model server, starts each model that is on (settings: on, port, slots), restarts one that crashes, and stops them with COS"
     proof: "COS's /api/cos/systems/inference answers; the 3b's llama-server answers /health on its port; a killed one is restarted"
@@ -1895,7 +1895,7 @@ phases_addendum_2026_11_24_model_server:
     layer: backend
     james: '"We need to have the model server integrated with hats; agent tools, etc. What ever we can have the 3b do." · "lib folder"'
     depends_on: [PC20_cos_runs_the_inference_system]
-    files: [inference/inference.eg, lib/hat-forge.js, lib/agent-tools/tool-catalog.js, lib/agent-tool-call.js, inference/test/infer.test.eg]
+    files: [inference/drawbridge/drawbridge.eg, lib/hat-forge.js, lib/agent-tools/tool-catalog.js, lib/agent-tool-call.js, inference/test/infer.test.eg]
     reuse: "lib/hat-forge.js (a hat: base agent + scoped tools + persona); lib/agent-tools' catalog; lib/agent-tool-call.js's parser; ollama/lib/dispatch.js's job lifecycle, moved to the model server where it is the model server's"
     does: >-
       A new in hook, infer { hat, request, tools }: the hat composed by the hat forge, its scoped tools offered to the local model, a tool call in
@@ -1983,7 +1983,7 @@ phases_addendum_2026_11_24_model_server:
         Ollama that is not installed; inference's own engines (llama-server per model) were never asked by it. The bridge had also crashed six
         times in five minutes behind a wall still naming the old ollama/ folder, and 0.60.734 stopped announcing it.
       does: >-
-        inference's door, in Emerge, run as door.exe built by emerge.exe (no node process): inference/door.eg (the loop: requests, jobs, the beat),
+        inference's door, in Emerge, run as door.exe built by emerge.exe (no node process): inference/_archive/door.eg (the loop: requests, jobs, the beat),
         route.eg (a call to another system's route, AXIOMS §5.9), engine.eg (a model's engine: up, woken through COS's touch, asked
         /v1/chat/completions), beat.eg (its heartbeat to COS, §5.17), jobs.eg (each job an .eg box on disk, emerge/kinds/job.eg; his persistence
         law). It answers on the bridge's port in the shapes its callers send (POST /api/jobs and GET /api/jobs/:id for Co-pilot, Ollama's
@@ -1992,7 +1992,7 @@ phases_addendum_2026_11_24_model_server:
         by the axioms (the coder's reading of his RAID question, to confirm): RAID decides (books a step's model, PG4, not built), COS runs the
         processes (wakes an engine: a restoring act, done and reported, PG5), inference serves every model call through one door. inference.eg
         declares the door ("inference", heartbeat "inference", always on) and builds door.exe itself when its sources changed.
-      files_added: [inference/door.eg, inference/route.eg, inference/engine.eg, inference/beat.eg, inference/jobs.eg, emerge/kinds/job.eg, inference/test/door.test.eg, inference/inference.eg, inference/cli.eg, inference/settings.eg]
+      files_added: [inference/_archive/door.eg, inference/route/route.eg, inference/engine/engine.eg, inference/beat/beat.eg, inference/jobs/jobs.eg, emerge/kinds/job.eg, inference/test/door.test.eg, inference/drawbridge/drawbridge.eg, inference/cli/cli.eg, inference/settings/settings.eg]
       measured: >-
         On his PC, 2026-12-06: a Co-pilot-shaped job answered by the qwen 3b in 717 ms (engine already up; woken through COS before in 30 s); the
         Ollama shapes answered held; a restart read its jobs back from their .eg files; door.exe 10.3 MB, 10.7 MB after 600 requests (the node
@@ -2013,7 +2013,7 @@ phases_addendum_2026_11_24_model_server:
     james: '"migrate the bridge into the model server/" (2026-11-24, after "Yes move to the model" for hats, and with the coder''s split asked of him)'
     depends_on: [PC19_the_model_server_downloads_its_engines_and_models]
     files: [inference/compartment.json, inference/bridge/server.js, inference/bridge/config.js, inference/bridge/lib/ollama-client.js, inference/bridge/ollama-runtime.js, inference/bridge/lib/model-inventory.js, inference/bridge/routes/ollama-compat.js, cos/build/emerge-build.js, clear-glass/src/copilot/bridge.js, guardian/lib/dispatcher.js, idearium/agent-suite/index.js, lib/cli/nexus-repl.js, lib/cli/nexus.js, lib/hat-seed-ollama-personalities.js, lib/vector-memory.js, orchestrator/lib/autonomous-loop.js]
-    reuse: "the whole Ollama bridge (3,756 lines: jobs, dispatch, the one line of turns, the tape, idle unload, streaming, the Ollama-shaped routes), moved not rewritten; inference/server.eg start/stop for each model's llama-server; models.eg's list"
+    reuse: "the whole Ollama bridge (3,756 lines: jobs, dispatch, the one line of turns, the tape, idle unload, streaming, the Ollama-shaped routes), moved not rewritten; inference/server/server.eg start/stop for each model's llama-server; models.eg's list"
     why: >-
       Found 2026-11-24: Nexus's build step (cos/build/build-phase.js → emerge-build.js) reaches every model through the bridge (:3749 /api/jobs),
       and the bridge speaks Ollama's API to :11434. With Ollama's app gone nothing answers, so the pipeline cannot ask any model anything.
@@ -2057,7 +2057,7 @@ phases_addendum_2026_11_24_model_server:
       copilot hat for raid." · "yes hats are linked to the intent routing, building, copilot, etc." · and, asked whether Guardian becomes an engine:
       "yes to guardian. its not even working well anyways since the dom mutator isnt listening correcly."
       Where it already lives (found, not new): hats are lib/hat-forge.js and docs/2026-09-27-agent-hat-memory-download-manager-phasemap.spec;
-      intent routing is inference/settings.eg's intents (coding, spec, reason, debug, copilot: first, wall, then), shown in COS › Settings ›
+      intent routing is inference/settings/settings.eg's intents (coding, spec, reason, debug, copilot: first, wall, then), shown in COS › Settings ›
       Model server › Intent routing. The coder's reading, his to confirm: everything that talks to models moves into inference as a capability
       (Co-pilot, the bridge's jobs, the agent tools, Guardian as an engine); a hat is an intent of inference's routing (copilot, building, coding,
       …) worn by a model; Co-pilot is the hat RAID wears to talk with him and orchestrate, its model always running. "no bridgfe" settled by
@@ -3028,7 +3028,7 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # What exists (the coder's reading): pipelines are node files (.pipeline, lib/node-schemas/schema.pipeline; idearium/pipelines/his-request.pipeline,
 # idearium-build.pipeline, cos/pipeline/pipelines/framework-trial.pipeline); a .framework runs as a procedure step (PC_D2, PC2); a method or
 # framework is set per step or gate (PC2 expanded 2026-11-20); gate types are programmable (PC5); each run is mapped before it runs (PC7 slice a).
-# The gap: RAID's own lifecycle (docs/2026-11-17-raid-request-lifecycle-phasemap.spec, L0–L14) is code across cortex, not a .pipeline he can
+# The gap: RAID's own lifecycle (raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec, L0–L14) is code across cortex, not a .pipeline he can
 # open and edit. PC_D13 already says RAID's decisions are recorded as steps; no phase yet makes RAID's process itself a pipeline. Mapped here,
 # not built; to be written as an expansion of PC_D13 / L9, on his word.
 
@@ -3154,7 +3154,7 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # qwen2-5-coder-abliterate-3b" and four more, system "inference"), from inference/inference.cos, which inference.eg writes from its settings; it
 # has no compartment of its own and no process of its own beside the models. Copilot (:3750) and ollama-bridge (:3749) run as their own systems.
 # PC18 grows: Inference is one system in COS, its own compartment carrying all its settings (models, engines, ports, intents, the recorder:
-# inference/settings.eg), its own process with its drawbridge, its models its children; Copilot's model calls and the Ollama system's callers go to
+# inference/settings/settings.eg), its own process with its drawbridge, its models its children; Copilot's model calls and the Ollama system's callers go to
 # it; the Ollama system's server is retired (archived, §0.3). Whether "no copilot server" means Copilot's whole server ends (its chat, scheduler,
 # triggers and agents moving into Inference) or only that Copilot stops calling models itself: asked of him.
 # ── ADDENDUM 2026-12-04 — compartment.json goes; PC20 corrected (his) ──────────────────────────────────────────────────────────────
@@ -3250,7 +3250,7 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # whether the Ollama system's server is retired rather than merged (his earlier "no ollama server"), are his; asked.
 # James, 2026-12-04, answering the name and the shape: "its called inference. guardian becomes an engine. inference becomes our model server
 # with llama as an engine like it says in the spec.s" Decided (his): the system is Inference, Nexus's model server; its engines are llama
-# (llama.cpp's llama-server, as inference/settings.eg already lists: engines [{ id: "llama-server", use: "every model" }, …]) and Guardian
+# (llama.cpp's llama-server, as inference/settings/settings.eg already lists: engines [{ id: "llama-server", use: "every model" }, …]) and Guardian
 # (the web model providers, through its userscripts), Guardian no longer a system of its own. Found: settings.eg also lists an "ollama" engine
 # (http://127.0.0.1:11434, "when plugin 1 cannot run the model"); with his "no ollama server", whether that engine stays: asked. The coder's
 # reading to confirm: "model server" here is his description of what Inference is, not a name (the COS screen's label stays "Inference").
@@ -3269,18 +3269,18 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # b12716 CUDA 12.4 build it downloaded) and only its own store (inference/data/models); the three models in C:/Users/horri/.ollama/models
 # are copied into it (the originals left in place until he says, §0.3); Ollama's install folder and store are no longer candidates. PC19.
 # PC19, done 2026-12-04 on his "Yes, own engine only": inference/data/engines/llama.cpp/b12716-cuda-12.4 unpacked from its two zips (56 files;
-# llama-server.exe --version: build 12716, commit bb692efaa, the same build that sat in Ollama's install folder); inference/inference.eg base()
+# llama-server.exe --version: build 12716, commit bb692efaa, the same build that sat in Ollama's install folder); inference/drawbridge/drawbridge.eg base()
 # looks only in inference/data/engines/llama.cpp/<build>/ for the engine and inference/data/models for the store (Ollama's install folder and
 # ~/.ollama no longer candidates); inference tests 12/12 (models 4, server 3, settings 5). The three ~/.ollama models copied into
 # inference/data/models with robocopy (originals left, §0.3); his settings' stores then set to Inference's own store only, through its own
-# save command (inference/cli.eg save). The running 3b keeps its old paths until COS starts it again: that restart is his.
+# save command (inference/cli/cli.eg save). The running 3b keeps its old paths until COS starts it again: that restart is his.
 # PC19, finished 2026-12-04 (~01:15 UTC Dec 5): the copy landed (inference/data/models: 5 models, 19.7 GB: DeepSeek-Coder-V2-Lite Q4_K_M,
-# llama3.2-abliterate 3b, qwen2.5-coder-abliterate 3b and 7b, smallthinker-abliterated 3b); his settings saved through inference/cli.eg save:
+# llama3.2-abliterate 3b, qwen2.5-coder-abliterate 3b and 7b, smallthinker-abliterated 3b); his settings saved through inference/cli/cli.eg save:
 # stores = [inference/data/models] only, engines = [llama-server at inference/data/engines/llama.cpp/b12716-cuda-12.4/llama-server.exe] only
 # (the "ollama" engine entry no longer in them; the file before: kept in the coder's scratch). `models` lists all five from the own store;
 # `settings` names the own engine. inference/inference.cos still names Ollama's llama-server.exe until the next launch rewrites it (declare());
 # that launch restarts the running 3b, so it is his.
-# James, 2026-12-04: "Yes, relaunch". Done: inference/cli.eg launch rewrote inference/inference.cos (cmd: Inference's own llama-server.exe);
+# James, 2026-12-04: "Yes, relaunch". Done: inference/cli/cli.eg launch rewrote inference/inference.cos (cmd: Inference's own llama-server.exe);
 # COS restarted model-huihui-ai-qwen2-5-coder-abliterate-3b with his words as by; COS's ledger: spawn ".../inference/data/engines/llama.cpp/
 # b12716-cuda-12.4/llama-server.exe -m .../inference/data/models/blobs/sha256-938ca13d…"; /health 200 after ~35 s; a chat call answered "OK".
 # Found: COS marks it degraded ("no health within 30s of spawn", cos/manager/supervisor.js:398) and, for a spawned process with no pulse, never
@@ -3289,7 +3289,7 @@ handoff_2026_11_29_a_canvas_he_can_use: >-
 # James, 2026-12-04: "Yes, fix it". Done: cos/manager/supervisor.js, the spawn's health watch: after "no health within 30s of spawn" a process is
 # watched on every 5 s and moved to up when it answers, said in the ledger ("answers after N s: up"), as an adopted one already was. node --check
 # ok; test-cos-supervisor 12/12, test-cos-heartbeat 7/7 (no test yet drives a spawn slower than the gate: to add). Takes effect when COS loads
-# its code again. Found in passing, said: COS's code-moved rule restarted the 3b at 01:14 UTC when inference/inference.eg was edited (before his
+# its code again. Found in passing, said: COS's code-moved rule restarted the 3b at 01:14 UTC when inference/drawbridge/drawbridge.eg was edited (before his
 # "Yes, relaunch"), on the old Ollama paths, because its declaration had not been rewritten yet; the relaunch at 01:22 UTC put it on its own.
 
   # ── ADDENDUM 2026-12-04 — PC42 slice (4): the canvas page in pages (0.60.703) ──────────────────────────────────────────────────────
@@ -3332,7 +3332,7 @@ phases_addendum_2026_12_05_one_door:
     layer: backend
     james: '"guardian is supposed to be an engine" (2026-12-05) · "guardian becomes an engine" (2026-12-04)'
     depends_on: []
-    files: [inference/settings.eg, inference/inference.eg, inference/engines/guardian.eg (new), inference/test/settings.test.eg, cos/ui/models/page.js]
+    files: [inference/settings/settings.eg, inference/drawbridge/drawbridge.eg, inference/engines/guardian.eg (new), inference/test/settings.test.eg, cos/ui/models/page.js]
     reuse: "settings.eg's engines list and its merge; Guardian's own route for a job (guardian/ask.js, reached through Guardian's routes, never required, §5.9)"
     does: >-
       engines gains { id: "guardian", system: "guardian", agents: [chatgpt, claude, gemini], use: "the web agents" }: in the defaults, and in his
@@ -3343,7 +3343,7 @@ phases_addendum_2026_12_05_one_door:
     status: OPEN
     layer: backend
     depends_on: [PC18a_guardian_an_engine_of_inference]
-    files: [inference/inference.eg, inference/engines/llama.eg (new), inference/engines/guardian.eg, inference/test/ask.test.eg (new)]
+    files: [inference/drawbridge/drawbridge.eg, inference/engines/llama.eg (new), inference/engines/guardian.eg, inference/test/ask.test.eg (new)]
     reuse: "the queue and dispatcher kept from ollama/ (the bridge's /api/jobs); Guardian's job route; the out hook answer"
     does: "in hook ask { prompt, model or agent, intent, by }: the engine chosen from settings (a model name → llama-server through the queue; an agent → guardian), the answer through out answer, a refusal or a gap said (P2), never a made-up reply"
     proof: "ask.test.eg on stand-ins for both engines; then his PC: one ask answered by the 3b, one by ChatGPT through Guardian, both through COS's hook"
@@ -3367,12 +3367,12 @@ phases_addendum_2026_12_05_one_door:
       His words, 2026-12-05, later the same day: "okay and the model server setting in the cos ui settings need to migrage to inference".
       Measured against "in the settings of cos settings" above (§8.8, the newer wins; the earlier kept, §0.3): COS Settings › Model server
       (Engines, Models, Intent routing, Modes, Memory, Queue, Ladder and walls, Recorder and rewind, Gates; cos/ui/models/page.js, reading
-      inference/settings.eg) moves to inference's own page in COS (its cockpit, 0.60.720), the system that owns it (§5.9). COS's Settings keeps
+      inference/settings/settings.eg) moves to inference's own page in COS (its cockpit, 0.60.720), the system that owns it (§5.9). COS's Settings keeps
       no Model server tab. RAID's system settings (the chat's model, kept loaded, Co-pilot always on) stand. Not built.
 
 # ── ADDENDUM 2026-12-05 (0.60.725) — PC18a expanded: architect's capabilities, Guardian and Loom into inference ──
 # James, 2026-12-05: "alspo migrate architects capabilites and guardiam into an inference engine in inference and loom migrated and
-# capabilities". PC18a had Guardian only (an engine in inference/settings.eg's list). Expanded, the coder's reading to confirm with him:
+# capabilities". PC18a had Guardian only (an engine in inference/settings/settings.eg's list). Expanded, the coder's reading to confirm with him:
 #   (a) Guardian (its web agents) becomes an engine of inference, as PC18a says;
 #   (b) architect's capabilities (what architect can do, from its own registry) become engines or capabilities of inference too, and architect's
 #       process retires once each one answers from inference;
@@ -3596,7 +3596,7 @@ phases_addendum_2026_12_05_one_door:
 
 # ── ADDENDUM 2026-12-09 — the 2026-12-04 gap ("RAID's own process editable by hand") taken up on his word: L9 expanded ──
 # James, 2026-12-09: "each step in the pipeline should be a editable workflow. each step in the framework." Mapped as L9's expansion in
-# docs/2026-11-17-raid-request-lifecycle-phasemap.spec (same day); the canvas that edits each workflow is EmergentGraphics/canvas.spec.
+# raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec (same day); the canvas that edits each workflow is EmergentGraphics/canvas.spec.
 
 # ── ADDENDUM 2026-12-09 (0.60.822) — PC40a built: what-ifs are branches, back to the gate left (his) ──
 # James, 2026-12-09: "what ifs are branches. like in the emerge code. ideas. solutions. problems that need to be fixed before proceeding, branch to
@@ -3686,3 +3686,444 @@ phases_addendum_2026_12_05_one_door:
 # raid/pipeline/build/rung.cjs: a piece's first try on the smallest model is the core loop (EMERGE_RUNG_CORE=0 turns it off); what it writes
 # still goes through every check after it. Proven: coding.test 7/7 (two new: remembered with no model; a failed try kept on the chain),
 # code-piece 5/5. Not yet proven: the core loop writing a real piece; see the release's changelog for the slug runs.
+
+# ## ADDENDUM 2026-12-16 — the canvas in three layers; a run for .tasks; intents per step with a model and a method; ideas into tasks
+# His words, 2026-12-16 (verbatim): "can we have this in the canvas using the automation engine. the canvas being the top layer, the pipeline
+# being the bottom layer. the automation engine is the center layer. the ability to add a run for .tasks, with a add method for .frameworks,
+# .macros, .pipelines, then a section for lenses. intent per task. intent for(each with a model to select, and method, including let raid or
+# the model choose.): analyzing, hostile attacking, mapping/speccing, compiling, gap finding. like each step they should executable, are one
+# step each" · and: "it would be nice if copilot could import my ideas after being analyzed, one by one, using the database tables, that feed
+# into each other, one .task each, then fed into the spec compiler. just the quickest path to it coding. nothing more right now."
+# The coder's reading, his to correct:
+#   layers: canvas (top: what he sees and edits) · automation engine (centre: runs) · pipeline (bottom: the .pipeline/.task files on disk)
+#   a run: added to any .task; a method added from a .framework, a .macro or a .pipeline; a lenses section on each step
+#   intent per task, one executable step each: analyzing · hostile attacking · mapping/speccing · compiling · gap finding; each step names a
+#     model (or "let RAID choose" / "let the model choose") and a method
+#   ideas in: Copilot takes Idearium's ideas one by one, analysed, each written as one .task through the database's tables (each table feeding
+#     the next), then given to the spec compiler (emerge/kinds/spec/compile.eg) — the quickest path to coding comes first
+# Done the same night: the keystone is on his PC (raid/pipeline/idearium/lib/emerge-rung.cjs 1.6.0: the 3b writes JavaScript, from_js turns
+#   it into Emerge; checked: a JS reply comes back as Emerge). Nothing of the three layers is built yet; this records the design in his order.
+
+# ## ADDENDUM 2026-12-16 (b) — the spec first, the file tree from it; Idearium already has it; the intent map; held for his keep/remove rebuild
+# His words, 2026-12-16, in order (verbatim), after the handoff (D:\Emergence\HANDOFF-2026-12-16.md) moved the work to Claude Code:
+#   "ask questions in relation to what the spec needs." · "use my framework for it." · "yes. but it needs tspec from today says. then
+#   everything builds from that. so the file tree. fucking idearium has this already" · "i needs this doing something of use today. also
+#   idearium has a hell of a lot more than that, look at its atlas, tabs, all of it. this needs to be useful. idearium does way too much. hook
+#   them together. like the chunking idearium does, all the graphs, all of it. it is a coding envirement, its huge and was the best part of
+#   nexus at one poiint." · "what about intent map, which has a drop down on the left insside of the input for copilot for its intention, which
+#   maps to a model and a command ,tool or .framework" · "idearium has all of this also. idearium. i will make a rebuild in my head of what  to
+#   keep and what needs to be removed. im sick of this. it should be offline." · "add the addendum first"
+# His order, as said: the spec first; everything builds from it; the spec gives the file tree; Idearium already does this, so it is hooked in,
+#   never rebuilt beside (his 2026-11-29 law: "Never build what exists").
+# What exists, read from the code this session (evidence, not memory):
+#   - Spec → file tree, first (his §FILE-TREE-FIRST, 2026-09-21: "the file tree needs to be generated first with the list of files, the kernel,
+#     engine and runtime"): lib/file-tree-plan.js plans every real file in a layer (kernel → engine → runtime → test) with its purpose, from a COS
+#     template plus the agent; raid/pipeline/idearium/spec-engine/index.js createFileTreeSpec (line 698) makes one chunk per real file, each
+#     waiting only on the files it needs, built bottom-up; a template's files and placeholders cost no model call.
+#   - Idearium as a coding environment (docs/atlases/idearium-atlas.md): repo tabs Home, Idea, Files, Code (chunk cards, search by meaning or
+#     text), Architect, Spec, Phases, Intelligence (L0–L8 verification, graph), Agent, Debug, Versionium, Sync & CI, Settings; import runs
+#     MAPPING → CHUNKING → VERIFYING → INDEXING → GRAPHING; one chunk's build reuses before it spends (component store, prior sections, hat,
+#     memory, WARP cache, then a model).
+#   - Intent, in at least five places today: raid/pipeline/intents.eg (words → an Emerge kind and its fields, read by kind-build.eg);
+#     raid/copilot/chat/build.intent (the words that start a build, read by chat/server.js); the front door's intents in chat/server.js
+#     (recall, explain, ask, act); Idearium's ui/js/repo-intent.js (+ .eg) and ui/js/upload-intent.js; phases IR0_intent_routing_for_reasoning
+#     and AC1_intents_and_what_they_touched (both OPEN). And the "who answers" picker (model or agent) already sits under Copilot's input.
+# Why decompose over-asks (read from raid/pipeline/decompose.eg, not yet measured): every node is framed by three questions, then broken down,
+#   and each pieces/percent/prerequisites answer is checked for evidence, counter evidence and two attacks, over up to 24 nodes (decompose_max):
+#   about ten calls or more per node. Reading, his to correct: with the spec's file tree as the breakdown, the 3b is given one planned file at a
+#   time and his questions run only where the tree leaves a gap.
+# The intent map (his idea, this day): a drop-down on the left inside Copilot's input; the intention picked maps to a model and to a command, a
+#   tool or a .framework. NOT built: the coder began to design it beside the intent pieces above and stopped on his "idearium has all of this
+#   also". It is placed on his keep/remove rebuild, not before it.
+# Held (his): he is working out what of Idearium to keep and what to remove. Nothing is built, moved or removed until he gives that list.
+# Open, his to answer (asked, not guessed): "it should be offline" — read as (a) the models and pipeline run with no internet, local only, or
+#   (b) Idearium taken offline while he decides what stays. And "the spec from today": this file's ADDENDUM 2026-12-16 above, or the genesis
+#   template's per-component block (emerge/kinds/spec/genesis.template.eg: interface, identity, file_tree, primitives, axioms).
+# Framework thread (docs/FRAMEWORK-THREADS.md, conceptual, not run): his toolkit's sections 2–10 used to frame the spec questions. Prediction,
+#   registered before any result: decompose runs about 10 calls per node today; with the file tree as the breakdown, 3 or fewer per node.
+# Nothing changed in code this session; this addendum is the only write.
+
+# ## ADDENDUM 2026-12-16 (c) — the new canvas: three layers, each the bundle of the one under it; a canvas a 3B can use (PL1 to PL8)
+# His words, 2026-12-16, in order (verbatim): "no js. then move the canvas from cos to the pipeline, automation workflow, and build the new canvvas for
+#   the workflow and auotamation engine. find the canvas space. use the new core spec. break it up as much as possible, and use egx for all ui scenes
+#   and faces, etc. the sdk using my framework to reduce down to first principles. then copy all you can from idearium to the pipeline as modile" ·
+#   "no js at all." · "one core." · "one file, a bundle of layer before it. each layer building on the last. pipeline should the bottom, automation the
+#   center and the canvas the top layer we could build a new canvas that the 3bs can understand, would that help? like what could w e do to bridge?"
+# This is his go-ahead for what ADDENDUM (b) held ("copy all you can from idearium"): copied, nothing of Idearium removed.
+# Core: D:/Emergence/Projects/1-Active/Emerge/emerge/spec/core.spec.eg. Every folder here is that one shape; no JS, no port, no server.
+#   PL1 the layers .... raid/pipeline/canvas/ (top) holds automation/ (centre), which holds pipeline/ (bottom). Each has one file, the bundle of what is in it.
+#   PL2 reduced ....... (first principles) a pipeline is steps. A step says what it does, what it needs and what it gives. Nothing else is a thing: a wire
+#                  is a name one step gives and another needs; the order is what is ready; a gap is a name needed that nothing gives.
+#   PL3 pipeline ...... component Flow: want, have, put, change, move, take_out, read (a .pipeline in JSON, a folder of .task, or its own .flow.eg), keep (written
+#                  as .flow.eg). Refused: a circle; a step with no name. gaps is its one measure, its band 0.
+#   PL4 automation .... component Run: next (one step, never two: his c6e97852), look (has it ended), go (a held step let on), again (a step and all that
+#                  came of it, to be done over). How a step is done is its kind, a file each: say, hold, program, ask (a model through the door).
+#   PL5 canvas ........ component View: what is picked, where the eye is. The face is an Emergence zip; every picture of it an EGX scene file.
+#   PL6 idearium ...... a component in pipeline/, its working Emerge modules under it: ideas, hub, refactor, autocorrect, hints, regress, events. An idea is
+#                  brought in as a want, its words kept exact.
+#   PL7 a 3B's hand ... raid/pipeline/small.eg, a program outside the core, as a person's hand is. It is given one gap and the names there are, held to a
+#                  grammar, asked a few times; the core tries each answer (whatif, emerge.spec BR1 to BR5) and keeps the best, or none.
+#   PL8 the old one ... cos/ui/automation stays and works until this does all it does; then it is archived, by his word.
+# Proof before it is called built: the core's own tests; a run of real steps; a real .pipeline read; a real 3B closing real gaps, counted.
+# BUILT 2026-12-16, PL1 to PL7 (PL8 waits for his word). Measured the same day:
+#   PL3 read: 2 of the 5 real .pipeline files (written as JSON; the 3 in YAML are refused by name: nothing native reads YAML yet) and the 26 .task of the Studio.
+#   PL4 done: programs, a model through the door, steps held for a person. Emergence listen/song.flow.eg: 7 steps, 6 notes to 28.7 s of sound, kept as Ripple.
+#   PL6 copied and working: ideas, origins, refactor (plan, apply, undo, unused, shape), autocorrect, hints, the regression gate. Not copied: hub/import and hub/cli
+#                  (they speak to the old server), spec/idearium-on-egx (its parts are stubs over the old one), and the 172 files turned by machine from JS, which
+#                  do not compile. Idearium itself is untouched and goes on.
+#   PL7 llama3.2 3B, 23 real gaps of the Studio's plan: writing the step freely, 10 read and 6 closed the gap; through the canvas, 23 read and 23 closed it. The names
+#                  it chose were the real step's own 3 of 6 times freely and 4 of 20 held: the canvas makes what it writes right in form, not in judgement.
+#   open ......... a step that needs judgement still needs a check of its own (a gate on what came); triggers, retries and time limits of the old engine are not here
+#                  yet; a core that is asked hundreds of times grows (919 MB after the trial): what an ask made is not let go (Emerge, the running core).
+# ## ADDENDUM 2026-12-16 (d) — the judge that is already here, put on the small hand (PL9)
+# His words: "We have judgment checks. I mean this is the second thing we made with emerge". PL7's open point (the names a 3B picks) asked for a new check; none
+#   is built. PL9 uses decompose.eg attack (his hostile questions, HOLDS or FAILS, a FAILS only on what is shown) in the wording calibrate.eg found each model
+#   judges best by. One model writes, the one calibrated higher judges. Measured first, on PL7's own 23 gaps, every name that could have been chosen: how often
+#   a name the real step needs holds, and one it does not. Only if it tells them apart is it put between the 3B and the core.
+#   PL9 MEASURED 2026-12-16: the judge does not tell them apart, so it is NOT put between the 3B and the core for this. qwen2.5-coder 3B (16 of the 23 gaps, the
+#     run's time limit): held 2 of 16 names really needed, kept 0 of the 2 right picks. llama3.2 3B (14 gaps): held 3 of 13, kept 1 of 2 right and 6 of 10 wrong.
+#     The question was unfair to a model: what it was shown does not say what a step needs. Each judged name was put as "X must be there before Y can be started".
+#     Changed so it runs natively at all: decompose.eg takes overlap from overlap.eg; work.eg say_held writes its ask as plain bytes.
+#   PL10 (his words: "Lifeline. And clearglass. That's wha the spec compiler is for"): what a step needs is looked up in the spec, never asked of a 3B. Emerge's spec
+#     compiler (Emerge kinds/spec/compile.eg) compiled natively, no model: studio.spec.eg compiled, order and prerequisites given, 2.5 s. Of PL7's 23 gaps, 12 are
+#     in the spec and all 12 are answered; 11 the same as the plan, 1 (ideas or inputs) without the plan's extra need of core. The other 11 (canvas, census,
+#     components, core, eravos-field, night-fast, registry, settings, spec-browser, spec-projects, workflow) are tasks no part of studio.spec.eg states.
+#     The plan's studio.* tasks share the spec's names, so agreement there shows the answer is stated, not that it was worked out afresh.
+#     OPEN: those 11 as parts in the spec; the canvas reading the compiler's order; a hole that fails its check going to Lifeline, then Clear Glass, natively
+#     (raid/copilot/lifeline.js and clear-glass/lite are JavaScript today; Guardian's port 7820 was not answering).
+# ## ADDENDUM 2026-12-16 (e) — each site its own review, auto or off, kept by the model server, obeyed by the workflow (PL11)
+# His words: "Clear glass light in copilot chat. Could use deepseek. Gemini. ChatGPT. In clearglass. Guardian. Cc. Accept using per site settings." · "yes look at
+#   how idearium code tab works." · "yes like i want it integrated with the pipeline and workflow. right/"
+# Taken from Idearium's code tab (agent-options.js injectMode: review, auto, off), per site instead of per repo. Every ask of a web login passes the model server, so it
+#   is held there once, for the chat, the pipeline and the workflow alike; nothing of it in Clear Glass Lite.
+#   sites   inference settings web.sites = { <provider>: "review" | "auto" | "off" }; a site not named, or named wrongly, is off. inference/sites.eg, pure.
+#   off     the ask is refused before anything is typed on the site, with the way to switch it on.    review   asked; its answer says accept: review.    auto   says auto.
+#   ask     a workflow's ask step whose answer says review is held with the answer in it until a person, or what drives the canvas, says go; go with no words keeps it.
+#   set     only by the CLI there already is (inference/cli/cli.eg save { change: { web: { sites: { <provider>: "review" } } } }), never over the port: a web page open on this PC can post to a local port. Read over it: GET /api/web/sites.
+# Every site starts off: switched on by him after reading that site's terms (cleardriver.eg's own rule). No JavaScript. Tested with a stand-in for Lite, no account used.
+#   PL11 BUILT 2026-12-16: inference/sites.eg (pure, 5 tests), settings.eg refuses a wrong word, web-call.eg provider_of, door.eg holds each web ask to its site and
+#     puts accept on every answer; canvas run/doing/ask.eg holds a review answer, run.eg go with no words keeps it. Checked through a stand-in for Lite on another
+#     port, the model server and canvas.exe both real: nothing set, off and not signed in refused and nothing sent; review held, the next step not begun until go;
+#     auto used at once. No real account, no real site. OPEN: the running model server is the build before this (it takes a restart); DeepSeek is in no list of
+#     Lite's (clear-glass/lite/providers.js and infer/page.js, JavaScript); the chat's own switch for it (its settings page is JavaScript); Claude Code as a step.
+# ## ADDENDUM 2026-12-16 (f) — every per-site setting in one place (PL12)
+# His words: "create settings for it. the  per site settings. all of the element engine settings, macros, automation, autofill, bookmarks and cookies, the settings."
+#   Nothing is kept twice: Clear Glass holds a site's settings (src/site-settings, its key table says what each is), the model server holds a site's answers (PL11).
+#   sites.exe    clear-glass/sites, Emerge: asked by one file, it answers one: the sites, and for one site its rows. A row is { id, part, name, does, kind, of, says,
+#                value, from, may, why } whatever it is of, so what draws it knows nothing of Clear Glass. Read over 127.0.0.1 (Clear Glass 7702, model server 3749).
+#   parts        Answers (review, auto, off) · Elements (picked fields, targets, keys, gates) · Autofill · Macros (each one: runs when a page opens) · Automation ·
+#                Bookmarks · Accounts and cookies · Agents · Page (permissions, zoom, blocking, downloads, route); a feature not yet known gets a part of its own name.
+#   his alone    driver.allowed, mesh.enabled, guardian.listen, guardian.capture, network.via: shown, not changed here; Clear Glass says only its own window may.
+#   never        a cookie's value or a password. Cookies have no route outside Clear Glass's window: which accounts sign in is shown, and that gap is said on the screen.
+#   checked here permission, zoom and blocking are checked before they are sent: the route they go by checks nothing.
+# ## ADDENDUM 2026-12-16 (g) — each site's word is RAID's decision, changed in Idearium or Clear Glass (PL13)
+# His words, 2026-12-16 (to "Whether a site may answer on review or auto is a decision, and decisions are RAID's"): "raid but i can change it at anytime in either
+#   idearium or clearglass." · "opposite of that, inference maybe a module or raid? then it 't need to ba online. just like idearium doesn't." · "im saying no longer
+#   servers that need to run all the time until we make the core for each new system."
+# This reverses PL11's keeper (the model server's settings, web.sites) and keeps PL11's rule (a site not named, or named wrongly, is off; every site starts off).
+#   keeper   RAID: raid/data/sites.txt, one line a site: <provider> <word>. Plain words, no JSON (his, 2026-12-10: "no json! least amount of tokens."). Not committed (data).
+#   reader   raid/sites/sites.eg, pure but for read/keep: the same mode, verdict, any_on, shown, problems as PL11's, over RAID's lines.
+#   changer  raid/sites/site.eg (moved from inference/site.eg): site.exe <provider> <word> keeps one word; site.exe says them all. A file's change, never a port's.
+#   obeyer   the model server (inference/_archive/door.eg) asks RAID's reader just before a web ask is sent: inference is to be a module of RAID (architecture-spec ADDENDUM
+#            2026-12-16), so it reads RAID's file as RAID's own. inference/settings/settings.eg no longer holds or checks web.sites.
+#   screens  Idearium (its code tab already has review/auto/off per repo: ui/js/agent-options.js) and Clear Glass (src/site-settings) both change the same
+#            file. Both screens are JavaScript today: OPEN, his call, against "no js at all" (2026-12-16) — each a row that runs site.exe, or each screen's Emerge port.
+#   PL13 BUILT 2026-12-16 (reader, changer, obeyer, tests). OPEN: the two screens.
+# ## ADDENDUM 2026-12-16 (h) — a task run is a .task file in RAID's tasks core: cancelled, tried again, talked about (PL14)
+# His words, 2026-12-16: "also needs to be actual .task files that i can cancel, retry, talk to the model about." · "look at the new core. how powerful it is."
+#   · (asked: build the rest on the new core, or carry on in today's JavaScript Idearium) "Build on the core". · earlier the same day: ".tasks should from raid"
+#   (Studio S-053) · "use .tasks. like raid down or copilot. then havea a tasks side panel." · "no js".
+# Why: Idearium's Tasks panel shows runs that are entries in a JavaScript log (GET /api/repos/:id/tasks, fromLog), not files: nothing to cancel or try again by
+#   hand, nothing to talk about. The .task files RAID has (raid/pipeline/tasks/<framework>/*.task) are definitions — a step, what it takes and gives — not runs.
+#   tasks    raid/tasks/: a core in Emerge's default shape (Emerge core.spec.eg, made by core.exe new), kind module: run alone it is the tasks system, and it nests
+#            in RAID as its module once RAID itself is a core of that shape (raid/raid.eg is today the older core file, a field with a drawbridge; the same name
+#            in the new shape is the collision that waits for that). No port: asked as tasks.exe Run.<hook> <ask file>; asked while it runs, the running one answers.
+#   a run    raid/tasks/runs/<id>.task: a field file of kind task, one line a field: does, status (waiting, running, done, failed, cancelled), tries, retry_of,
+#            provider, cause, and said_<n> for each thing said about it. The file is the run; the core's tables hold its events, each naming its cause.
+#   hooks    Run.start (a run, waiting) · Run.cancel (waiting or running → cancelled; an ended run is refused and nothing is written) · Run.retry (an ended run →
+#            a new run, retry_of the old, tries one more; a run not ended is refused) · Run.talk (what is said kept in the run's file, in order).
+#   OPEN     the model's answer to what is said: the model is asked through inference, which is to be RAID's module (architecture-spec ADDENDUM 2026-12-16)
+#            and is today a server; until then what is said is kept and the answer is a named gap. The 60 runs in the old log, taken into files. The Tasks
+#            side panel drawn from runs/ (EGX, no JavaScript). The coder's names (Run, task, runs/) are his to rename.
+#   Test     raid/tasks/test/tasks.test.eg, native, on a folder of its own.
+#   PL14 BUILT 2026-12-16: raid/tasks/ made by core.exe new (Emerge's default core), its component run/run.eg (Run: start, cancel, retry, talk) a bundle of one
+#            primitive, run/task/ (home, path, read, write, start, cancel, retry, talk: a function a file). core.exe build → raid/tasks/tasks.exe. A refusal is
+#            the core's own: its why names the law that did not hold (an_ended_run_is_not_cancelled, only_an_ended_run_is_tried_again, a_run_is_there,
+#            something_is_said). Test: 12 of 12 natively (build/t-raid-tasks.exe). Not committed: runs/, tasks.database/, .pulse/ (data).
+# ── ADDENDUM 2026-12-16 (i) — tasks made into pipelines on the canvas; tool calls that failed (his) ──
+#   His words: "its missing its agent tools. need to be able to cikc on tasks and expand. see details. retry if it failed." · "this should use the
+#   automation and worflow pipeline and canvas. like created from the tasks."
+#   Found (measured): the chat "fhjtf" of 14:22:45 made 4 tool calls; 3 failed (code_search, code_map, code_search). COS's ledger: at 14:22:58 COS
+#   restarted Copilot (rule:code-moved, "restarting as asked"), and it gave no beat for 30 s, so the agent's tools went away mid-chat. Called by
+#   hand at 14:35, the same tools answer (code/search 0.14 s, code/overview 0.1 s, the tool list 134). repo-activity.js end() keeps only each
+#   call's name and ok; the error is dropped, so the panel cannot say why.
+#   PL15 a task is a pipeline: each request given to Copilot or an agent becomes a .pipeline file (one step per tool call, its args, its result or
+#        error), drawn on the pipeline canvas; clicking a task opens it there. Retry runs the failed steps again from that file, the rest kept.
+#        Builds on PL14 (raid/tasks, Run.start/retry) and PC2/PC3 (the canvas). Files: raid/tasks/, lib/repo-activity.js (end() keeps the error).
+#   PL16 a restart for moved code waits for the system's running tasks to end (COS; cos/manager/supervisor.js is another session's, held).
+# ── ADDENDUM 2026-12-16 (j) — PC25: the agents and their tools in the model server (his) ──
+#   His words (2026-12-16, after the chat "fhjtf" lost 3 of 4 tool calls when COS restarted Copilot mid-chat, ADDENDUM (i)): "agent tools should
+#   go through the model server. copilot is meant ot be in inference. all of the agents are."
+#   Maps to PC25 (the bridge moves into the model server): its tool loop never reached inference's door. door.eg answers POST /api/jobs/tools with
+#   501 "not in inference's door yet: the bridge's tool loop (inference/ollama/lib/ollama-client.js dispatchWithTools) has not moved into Emerge".
+#   So the agent's tools ride on Copilot's process (raid/copilot), and go when it restarts.
+#   Newer than, and measured against (§8.8): 2026-12-05 "migrate everything to inference as capabilies and make the copilot hat for raid";
+#   2026-12-06 (expanded_2026_12_06_copilot_a_module_of_raid) "move it to an module to raid"; 2026-12-11 "copilot is in raid". Kept (§0.3).
+#   PC25 e (to build) the tool loop in the door, in Emerge: /api/jobs/tools runs the model and each tool call in inference's own process; a tool
+#        call that fails is retried there and kept in the job's .eg box with its error (feeds PL15's task pipeline).
+#   PC25 f (his reading to give) where the agents live: whole into inference (their folders moved by the refactor tool, RAID keeps the hats that
+#        route to them), or their running in inference and Copilot's chat and hat staying RAID's module as of 2026-12-06.
+#   PC25 f answered (his, 2026-12-16): "All into inference" (reading A): every agent, Copilot included, moves into inference by the refactor
+#        tool (one plan per agent, undone whole if a test fails); RAID keeps the hats that route to them. Supersedes 2026-12-06's "move it to an
+#        module to raid" and 2026-12-11's "copilot is in raid" (§8.8; kept, §0.3).
+#   PC25 f DONE (2026-12-16): raid/copilot moved to inference/copilot by the refactor tool (COPILOT2: 176 files edited, 1 folder moved, 0 encodings
+#        flipped, 83 lines left for a person: history kept as written; the tests' data paths, Copilot's wall and RAID's two declarations edited by
+#        hand). inference.eg MEMBERS = ["inference/copilot/compartment.json"]; raid.cos and raid/compartment.eg declare no process. inference.cos
+#        written by inference/_archive/declare-now.eg (the declare hook is asked by send, not native yet). Tests: working 12/0, chat 9/0, RAID home 3/0;
+#        cos/declaration tests stop at versionium/compartment.json, deleted in 0.60.842 (before this). Copilot answers on 3750 from inference.
+#        Broke and put back: the native write_file wrote inference.cos in CRF-CIE-EG; COS's rescan could not read it and dropped inference's door
+#        and models for about a minute; rewritten as plain bytes, rescanned, all back. Its cause: COS reads plain JSON; write_file in a declaration
+#        writer must be write_bytes (the same as the refactor tool's keep_kind, this morning). Open: declare-now.eg to use write_bytes.
+#        Found: the 14:19 path edits in Copilot's files were the coder's (the RAID spec moves); COS restarted Copilot for them mid-chat (ADDENDUM (i)).
+# ── ADDENDUM 2026-12-16 (k) — no door; intents in an index; the toolbox; the personality; repo settings in the repo (his) ──
+#   His words: "no door. hook directorly to the service. i want to be able to add an intent to the index , with a method, and lens, with a hat.
+#   toolbox builder. fully detailed personality." · "repo specific settings need to be in the repo."
+#   Maps to: PG6 (the hat index, inference/data/hats) and PG7 (the personality editor: every behaviour of a hat) in
+#   docs/2026-11-25-cos-pages-the-models-phasemap.spec, both pending; inference/settings/settings.eg intents (coding, spec, reason, debug: first, wall,
+#   then); his lenses (raid/pipeline/lenses/*.lens); Copilot's tool compartments (inference/copilot/compartments/tools/<tool>/).
+#   PC25 g the intent index: one entry per intent, each with its method, its lens and its hat; added from the screen. PC25 h the toolbox builder:
+#        a hat's tools chosen and made there. PC25 i the personality in full (PG7). PC25 j the agents hook into the model server's core directly,
+#        no HTTP door between them (which "service" is his to say: inference's core, or COS's service).
+#   PC25 k repo settings in the repo: today a repo's agent settings are rows of Idearium's table repo_agent_settings (lib/repo-inject.js:66),
+#        not in the repo; they move into a file in the repo itself.
+#   PC25 j answered (his, 2026-12-16): "Model server's core" (reading A): the agents call inference's core (inference/drawbridge/drawbridge.eg, its hooks)
+#        directly, with no HTTP door between them; COS's service is not the reading.
+#   PC25 j measured and ordered (2026-12-16): inference's core (inference.eg) has hooks for settings, save, declare, models, launch, chats and
+#        the web logins, but none to ask a model: asking, the engines, the 60 s stall reload and the reroute live only in door.eg's HTTP loop.
+#        Every job is already a .eg box on disk (inference/jobs/jobs.eg, inference/data/jobs/, 50 now), read back only at the door's start.
+#        Callers of :3749 today: 37 files (Copilot's server.js, lifeline.js and analysis.js; lib 6; cos/ui/pipeline-editor 5; raid 9; guardian 4...).
+#        The order: (1) the core gets hooks ask (writes a waiting job box, answers its id), job (its state and answer) and cancel; inference made
+#        a core by core.exe (new, bundle, build), as raid/tasks was, since send is not native yet; (2) the running inference process (door.eg's
+#        loop, its HTTP part kept only while callers remain) takes new waiting boxes from disk each turn, so a job asked through the core runs on
+#        the same engines, stall reload and reroute; (3) Copilot's three callers ask the core (inference.exe Inference.ask <askfile>) instead of
+#        :3749; (4) the tool loop in the core (PC25 e), each tool call kept on the job with its error (PL15's details and retry); (5) the other 34
+#        callers moved one system at a time; (6) the door's HTTP removed when none remain.
+#   Correction to ADDENDUM (i), 2026-12-16: the chat's own tool-call records (raid/pipeline/idearium/data/nodes/tool_call/tc~83eac0a0-…~0..3)
+#        say ok: true with result: null for all four, while the task marks three ✗; neither keeps an error. The Copilot restart (14:22:58) falls
+#        inside the chat but is not proven its cause. Older records in the same store fail with "idearium did not answer in time". So PL15's
+#        first step (keep each call's result and error) is also what tells the cause next time.
+# ── ADDENDUM 2026-12-16 (l) — our own engine and a base model trained (his; unpins PINNED 2026-11-13) ──
+#   His words: "how long do you think. until we successfully build your replacement for my needs" · "can we make our own llmama.exe. and use a
+#   base model to train" · "spec compiler. idearium. pipeline and workflow. intelligrence gates. raid aind integrating with the intelligence system"
+#   Measured, this PC: GTX 1650 (4 GB), 16 GB memory (4.9 GB free at the time), Ryzen 7 3700X (8 cores). The pinned reading (2026-11-13) stands:
+#   a small pretrained model adapted (LoRA) up to about 3B on the 1650, slowly; from nothing is out of reach here.
+#   ENG1 our engine (llama.exe, his name to give): a model file read and run in Emerge, a tiny model first, its answers equal to llama-server's
+#        token for token; speed needs the compiler's unboxed numbers and the GPU door (Ripple AN13 asks for the same door).
+#   ENG2 the training set: the verified attempts (OL10), each refused try with its refusal, its fix and the right body (pieces-not-order map).
+#   ENG3 the adapter: a base model adapted on ENG2 on the 1650, measured against the unadapted one on held-out tasks (a prediction kept first,
+#        docs/FRAMEWORK-THREADS.md).
+#   His list of what it must do, the five domains: the spec compiler, Idearium, the pipeline and workflow, the intelligence gates, RAID with the
+#   intelligence system. Read by the coder as the tasks the trained model is measured on (his to confirm).
+#   ENG2 measured (2026-12-16): OL10 (inference/ollama/phases/2026-11-18-ollama-local-agent/OL10_training_ledger.phase) is OPEN; its files
+#        (ollama/training/ledger.eg, export.eg) were never written, so no training ledger exists. ENG2 starts by building OL10: every attempt
+#        kept as it happens (try, refusal, fix, right body), from now on. Earlier tries exist only as scattered records (281 counted 2026-10-17).
+# ── ADDENDUM 2026-12-16 (m) — the compiler that debugs and corrects itself, in RAID, trained in Emerge; after the OS (his) ──
+#   His words: "wait the compiler debugs. autocorrect. using my framework. the lenses. build it into raid. and train it in emerge." · "should
+#   wait for the os. then it could be the copilot for the entire system;."
+#   ENG4 the compiler debugs and autocorrects through his framework and lenses (raid/pipeline/lenses, lens.eg; the autocorrect of the
+#        pieces-not-order map, EMB3; components/nexus-idearium.idearium.lib.autocorrect/1.0.0/autocorrect.eg), built into RAID; what it learns
+#        trained in Emerge (ENG2's ledger, OL10), not in a borrowed trainer.
+#   Order, his: WAITS for the OS (COS, Compartment OS: stable and optimised, his order of 2026-12-04). Then it becomes the copilot for the whole
+#   system. ENG1-ENG3 and ENG4 are held behind it; OL10 (keeping every attempt) is the coder's to raise with him as the one piece that loses
+#   data while it waits.
+#   His words, after (m): "look at emerges compiler. also the framework and lenses would be the model. youve used many times,"
+#   Read in Emerge's compiler (2026-12-16): lang/core/coding.eg already is the loop he describes, with no model required: (1) the autocomplete
+#   writes a word it is sure of; (2) "the model" is a function handed in, held(words, grammar, heat), held to a grammar of what has followed what
+#   in checked Emerge; (3) the autocorrect (lang/core/autocorrect.eg, keywords from front.eg), Emerge's own parser, his expectations run natively;
+#   (4) it learns: a try that passed is read in, a failed one counted against its links, saved in CRF-CIE-EG; (5) each gate's own ledger
+#   (<name>.ledger.eg). lang/learn/learn.eg breaks lessons down with no model. intelligence/equations.eg holds his leverage equation;
+#   raid/pipeline/build/question-gate.eg asks his questions. His framework has been run 30 times on record (docs/FRAMEWORK-THREADS.md T1-T30),
+#   and by hand today (cross-domain Ripple, the owner rule D′).
+#   ENG5 (replaces ENG1-ENG3 as the first way; they are kept, §0.3): the model held is his framework and lenses, run as Emerge: each step and
+#        each lens a set of questions whose answers are held to a grammar and measured (leverage equation), not an LLM's prose. Today lens.eg
+#        hands each lens to a local model through the door; that is the gap. The 30 recorded uses (each problem, the steps, the answer, what held
+#        under hostile verification) are its first lessons, learnt by coding.eg's step 4. Waits for the OS like ENG4 (his).
+#   Corrected (his, 2026-12-16): "imsaying we train it using my framework, have it use the lnses for gaps. have it completely tranined for me
+#   and nexus". ENG5 does NOT replace ENG1-ENG3: the model is trained (a base model, ENG3), his framework is how it is trained (its curriculum:
+#   each problem taken through his steps to an answer that held under hostile verification), the lenses are what it uses on its own gaps (a gap
+#   found, read through each lens, the reading trained on), and it is trained completely for him and Nexus. Trained in Emerge (his, (m)): ENG1's
+#   engine plus the training math in Emerge. Size, measured: on the 1650 (4 GB) a model to about 3B adapted, slowly; a small one from nothing.
+#   Still waits for the OS (his, (m)).
+#   His, 2026-12-16: "you mean like the confidence score and adversarial system. like look at copilot. trained in epistemic humilityt"
+#   ENG6 what training rewards: the confidence score against the adversarial system. A claim's stated confidence is compared with whether it held
+#        under attack (his Section 10, Copilot's adversarial faculty, PC25 d): confident and wrong costs most, unsourced said as sure costs, "not
+#        known" said where it was not known is rewarded. That is the loss for epistemic humility; the leverage equation weighs the lessons.
+#        Read today: inference/copilot/adversarial.js attacks intuition and analysis (a contradiction is a gap); chat/server.js attacks each claim
+#        and keeps each step's evidence; confidence is mostly a fixed number (adversarial.js:114 sets 0.7), not measured: the gap to close first.
+#   ENG6 corrected (his, 2026-12-16: "im saying copilot has that"): it does. The coder read one file (adversarial.js:114, a fixed 0.7) and
+#        called confidence unmeasured; wrong. inference/copilot/working/plan.eg close_judged: each step's evidence (tool results) and counter
+#        (failed calls), attacked with his framework's attack questions (D.attack), confidence = D.confidence(evidence, counter, holds, fails,
+#        attacks), capped by the judge's measured accuracy across its runs (C.cap, 0.60.808); a FAILS leaves the step unverified at 0.1, never done.
+#        So the training signal exists and is measured: confidence against what held under attack, with the judge calibrated. ENG6 is to train on
+#        these records, not to build them.
+#   His, 2026-12-16: "coding slms need to find problems and fix problems. my framework does both"
+#   ENG7 the two halves of each lesson, both his framework's: FIND (Section 3 finding the gaps, Section 17 failure mode detection, the lenses on
+#        each gap) and FIX (Section 6 rebuild, Section 10 hostile verification on the fix). A coding lesson = the broken code, the problem found
+#        and named through the framework, the fix, and the attack the fix survived. The records already shaped this way: each refused try with its
+#        refusal and its fix (pieces-not-order map, 281 counted 2026-10-17; OL10 to keep them from now on), and Copilot's plan steps with their
+#        evidence, attacks and confidence (plan.eg). The small model is measured on both halves apart: problems found, and fixes that held.
+# ── ADDENDUM 2026-12-16 (n) — a lab for experiments and play (his) ──
+#   His words: "i want like a lab for running expiraments. play. i guess that would be the model server ui. all of the agent features.
+#   compartments for mental simulations. using the pipelin efor is reasoning, and logi,c thinking."
+#   His framework, Section 8 (Creative Sandbox Principle): "Any ideas can be expanded using what ifs." · Section 4 (compartmentalization for
+#   counterfactuals and mental simulations).
+#   What exists: COS's Lab page (cos/ui/lab, EMB4, 0.60.644; read-only: RAID's requests, each build, its pieces and graded issues);
+#   COS › Settings › Model server (cos/ui/models, PC18: the model server's settings and save through its drawbridge hooks); raid/experiments/
+#   (band-edge.eg, relationship.eg, p1-forced-words.eg: experiments run on real records, by hand); COS compartments (a request's own folder,
+#   Copilot's per-request and per-chat compartments, inference/copilot/working); the pipeline's decompose and attack (raid/pipeline/decompose.eg).
+#   LAB1 an experiment is a compartment: a what-if or an if-then, its inputs copied in, the original untouched (the core's branch, Emerge K9).
+#   LAB2 its reasoning runs as a pipeline: decompose, his questions, the attack, the confidence, each step a node on the canvas.
+#   LAB3 every agent feature at hand there: the models, the hats (PG6), the personality (PG7), the tools, the intents with method and lens.
+#   LAB4 kept or thrown away: a result kept only with its measure against a baseline (his §11.5), the rest discarded with the compartment.
+#   Where it lives is his to say (he said "i guess"): COS's Lab grown from read-only, the model server's page, or an Emergence surface.
+#   His, 2026-12-16: "yeah we could have ever compiled code output back into the slm. yes branching. what fis. end state problem solving.
+#   anything i want"
+#   LAB5 every compile's output goes back into the small model: what compiled, what was refused and why, what its tests said: each a lesson
+#        (ENG7's find and fix). lang/core/coding.eg step 4 already learns this way for the grammar and links; the model's own training is ENG3.
+#   LAB6 branching: a what-if or an if-then opens a branch (Emerge K9), the original untouched, a way back; the branches compared by measure.
+#   LAB7 the end state is anything he gives (his 2026-12-09: "ideas. systems. outcomes. problem solving. strategy, planning, risk assessment,
+#        possible paths. anything."): the lab works backward from it the same way for code or not code.
+#   His, 2026-12-16: "rename that spec to inference. also a hypothosis engine, and reflection engin"
+#   LAB8 the hypothesis engine: each experiment states its hypothesis and its prediction before it runs (his FRAMEWORK-THREADS rule: predictions
+#        registered before results), and the result is judged against it. Exists only as words: the reflection map's "hypothosis" (his), and
+#        intelligence/adversarial.js's reconciled_hypothesis; no engine.
+#   LAB9 the reflection engine: after each run, what happened scored against what was expected, kept as a lesson. Exists in JavaScript:
+#        lib/reflection.js (Phase 11, fills each decision's satisfaction slot from feedback; UNRESOLVED kept as honest uncertainty). To be in Emerge.
+#   "rename that spec to inference": which spec is his to say (asked).
+#   His, 2026-12-16: "also the tokenizer. also the adaptive brain mental model spec"
+#   ENG8 the tokenizer: ours, in Emerge, for ENG1's engine and ENG3's training. None exists: his words alone (lang/core/coding.eg's header,
+#        2026-12-04: "use a predictive algorithm and tokenizer? Wouldn't it only have to use my grammer of words."). Read with that: the words
+#        are his grammar's (Emerge's keywords from front.eg, the kind links coding.eg learns), not a borrowed vocabulary (his rule, Emerge is his).
+#   "the adaptive brain mental model spec": not found by that name (searched Nexus docs, raid, intelligence, cortex, pillar, Emerge's specs).
+#        Near it: Emerge's emerge.adaptive.spec (adaptive .eg files), docs/2026-12-03-the-brain-phase-of-nexus.md (his side map), Ripple's AN
+#        section ("a small brain of different memory architecturess"), coding.eg's gate memory ("mental models, gates as working memory"). Asked.
+#   ENG9 (his, 2026-12-16: "no i meant just the base model we train. have it trained to utilie it from the start"): the base model is trained
+#        from the start to use the graphs, agent memories, mental models, lessons, the pattern engine and memory (each called by its mini id),
+#        answering from what they return; inference/spec/adaptive-brain-mental-model.spec AB6.
+# ── ADDENDUM 2026-12-16 (o) — OL10 moved ahead of the OS (his: "Move OL10 ahead") ──
+#   OL10 (keeping every attempt) no longer waits for the OS; the rest of (m)'s order stands. Its slices a-f, with the flight recorder and the
+#   rewind engine (his), are in docs/2026-11-18-ollama-local-agent-phasemap.spec ADDENDUM 2026-12-16.
+#   Corrected: (l) said the earlier tries exist "only as scattered records (281 counted 2026-10-17)". Counted 2026-12-16: 30,719 calls on the old
+#   bridge's tape (no verdicts), 678 .gap files with attempts, 47 attempts.eg. And inference deletes every finished job past the newest 50.
+
+# ── ADDENDUM 2026-12-16 (p) — Idearium runs through the pipeline and the automation engine; each piece a .task (his) ──
+# James Brooks, 2026-12-16, verbatim: "idearium needs to run through the pipelie and automation engine, each piece is a .task for the automation
+#   workflow and canvas."
+# This is CLAUDE.md order #1 (automation with COS as the engine, then the pipeline canvas) reaching Idearium itself: Idearium's own work (a chat, a
+#   phase build, a review, a repair — today lib/repo-activity.js tasks) stops being its own code path and becomes pieces run THROUGH the pipeline and
+#   the automation engine, each piece a .task node on the automation workflow and the canvas (persistence is non-negotiable: each .task a node on
+#   disk, §7.8). The coder's reading, his to correct: the repo-activity "task" and the automation ".task" become one — what Idearium does is authored
+#   and watched on the same canvas as every other automation, not in a panel of its own. Lands on the pipeline-in-COS work (PC8, PC_D13) and the
+#   automation engine move (docs/2026-10-25-automation-engine-to-orchestrator-phasemap.spec). MAPPED as direction, not built; the hat store (PG6a) and
+#   clear-done (DK4) built today are steps under it, not the whole.
+
+# ── ADDENDUM 2026-12-16 (q) — inference is a core, inference.eg; Copilot moves into it as features, no port (his) ──
+# James Brooks, 2026-12-16, verbatim, in order: "all of copilot needs to move to inference. as afeatures" · "inference should now be a core.
+#   copilot should migrate into inference without a port." · "not .exe" · "should be inference.eg"
+# Supersedes for inference: PC25 j's "(1) inference made a core by core.exe (new, bundle, build)" and "(3) Copilot's three callers ask the core
+#   (inference.exe Inference.ask <askfile>)" — no inference.exe; the core is inference.eg. Also departs, for inference, from
+#   emerge/spec/core.spec.eg's "<name>.exe the core, running" (his, 2026-12-16): a departure of his, kept (§0.3), named here so it is not lost.
+# The coder's reading, his to correct: inference/ takes Emerge's default core shape (Projects/1-Active/Emerge core/, made by core.exe new, used
+#   only as the maker): inference.eg is the core (what it is, every number it goes by, the bundle of its components); inference.database.eg and
+#   inference.database/; crf-cie-eg/ (it is the core that runs); each Copilot capability one component folder <feature>/<feature>.eg, a bundle
+#   of its primitives. No port between Copilot and inference: a feature is a hook of inference.eg, asked by name, never over HTTP (:3750 and the
+#   member inference/copilot/compartment.json retire when the last feature lands; :3749 stays only while the 37 outside callers remain, PC25 j 5-6).
+# Copilot today (measured 2026-12-16): 46 .js files, 13,809 lines in inference/copilot; 3,404 more outside (clear-glass/src/copilot/*,
+#   clear-glass/renderer/copilot-cli.js, lib/hooks/copilot.hooks.js, lib/ui/copilot/*, lib/cli/copilot-window.js) and Nexus/copilot/data.
+# The features, from its files (each built in Emerge, its JS archived — not deleted — only when its feature passes its tests):
+#   CF0 core      inference/ in the default core shape; inference.eg keeps every hook it has (settings, save, declare, models, launch, chats,
+#                 web_*, hats). Proof: the existing inference tests pass; door.exe still builds from inference.eg; COS still sees inference.
+#   CF1 ask       hooks ask (a waiting job box, its id), job (state, answer), cancel — PC25 j (1)-(2). First: every feature below asks a model.
+#   CF2 tools     tool-runtime, registry-components, capability-extend, compartments/tools, clear-glass tools + verbs — the tool loop in the
+#                 core (PC25 e), each call kept on its job with its result and error (PL15).
+#   CF3 intents   intents, lib/grammar-router, lib/intent-learning, lib/reword, lib/autonomy-router — the intent index (PC25 g).
+#   CF4 judge     adversarial, intuition, analysis, axiom-manager — the confidence and epistemic humility (ENG6); measured against
+#                 inference/brain/judge before either is kept.
+#   CF5 diagnose  diagnostics, diagnostic-sweep, recursive-diagnose, repair-on-prompt, system-status, optimizer.
+#   CF6 memory    lib/self-model, lib/user-model, routes/person-model, lib/activity-recall, lib/workset, lib/copilot-context, lib/nexus-awareness,
+#                 lib/expectation-watcher, lib/descriptor-projector, movement-map, routes/opportunity.
+#   CF7 build     module-builder, adaptive-fulfillment, assist-loop.
+#   CF8 lifeline  lifeline, lib/lifeline-contracts.
+#   CF9 chat      server.js, chat/server.js, cli, stream-digest, event-taxonomy, config, lib/inject-config, schemas, lib/capabilities,
+#                 lib/nexus-ask, the clear-glass bridge/chat-store/context-need/wake-relay and the UI files. Last: the :3750 process ends here.
+#   Hats stay RAID's (PC25 f). Nexus/copilot/data moves to inference/copilot's data by the refactor tool (DL2: each system its own data).
+# Order: CF0, CF1, then CF2-CF8 one at a time, CF9 last. Each: spec line → build → its tests → proof appended here.
+# His, 2026-12-16, after the above: "copilot should merge or it needs a copilot.eg core" — asked which; answered: "copilot.eg module".
+#   So: inference/copilot/ is a module core in inference (core.spec.eg: "<module>/ a core in it, the same shape, with its own database and no
+#   encoder"): inference/copilot/copilot.eg, copilot.database.eg + copilot.database/, no crf-cie-eg/ (inference's binds it). CF1-CF9 are
+#   copilot's components (inference/copilot/<feature>/<feature>.eg), not inference's; inference.eg bundles the module. Still no port, no exe.
+#   The folder moves whole (the core's "moved" expectation).
+# His, 2026-12-16: "it should integrate automatically" — read: nothing wired by hand. inference.eg's "in it" is written by the core maker's
+#   bundle from the folder (core.exe bundle), as brain.eg's is; a module folder put in inference/ (copilot/, brain/) joins on the next bundle,
+#   and a feature folder put in copilot/ joins copilot.eg the same way. Proof: a new folder is bundled with no file edited by hand.
+# His, 2026-12-16: "there no more door.exe. i deleted it. it uses the core now or nothing" — door.exe is gone (deleted by him); inference runs as
+#   its core, inference.eg, or not at all. Supersedes CF0's "door.exe still builds from inference.eg" and PC25 j (2) and (6): no door loop kept for
+#   callers; the 37 :3749 callers are unanswered until each asks the core. build_door/DOOR_* in the old inference.eg retire with it.
+# His, 2026-12-16 (asked how inference runs with no door.exe and no inference.exe): "from the service" — read: COS's service runs inference.eg
+#   itself; no program of inference's own. (PC25 j had named "COS's service" as the other reading of "hook directly to the service".)
+# CF0 measured 2026-12-16, before building (so nothing is wired by hand and nothing is littered):
+#   - "from the service" already has its road: COS's manager answers POST /api/systems/<sys>/hook/<name> by running <sys>/cli.eg (cos/manager/
+#     server.js:434-441). So inference is asked through COS's service by hook name, no port of its own; inference/cli/cli.eg stays its drawbridge.
+#   - Emerge's core maker (lang/cie/core/make.eg) only builds a core into <name>.exe (build, live); his "not .exe" means inference uses only
+#     core new (the core file and crf-cie-eg/) and core bundle (the automatic joining), never build or live.
+#   - core bundle walks every folder under the core and writes <folder>/<folder>.eg in each folder holding loose .eg files. Run on inference/ as it
+#     is, it would write data/jobs/jobs.eg over the 50 job boxes, test/test.eg, chats/chats.eg, training/training.eg, ollama's and copilot's
+#     (56 .eg) folders, and change hats/hats.eg. So inference takes the core shape first, then bundle runs:
+#       data/ → inference.database/ (bundle and find skip *.database); the 16 loose root files (answer beat cli compartment declare-now door engine
+#       inference jobs models route server settings stop web-call web) each into a component folder (the old inference.eg → drawbridge/; door.eg,
+#       route.eg, stop.eg retire with door.exe); copilot/ gets copilot.eg (core new, kind module, no encoder) and its data/ → copilot.database/.
+#     Each move by the refactor tool, its uses rewritten, undone whole if a test fails.
+# ── After (q), this session builds inference's core (his, 2026-12-16: "fix it so it uses the core." · "inference core." · "connected to the
+#   compartment which connects to cos ui and the superviser. then the core connects to the service als?" · "okay. it needs to be the main core" ·
+#   "compile the js in the compiler"). The Copilot inference migration session moved to the llama replacement (PG14) and stays out of inference/.
+#   CF0 the main core: inference made from Emerge's default core (Projects/1-Active/Emerge/core/, core.exe new … core), no .exe (his).
+#   CF10 the links, measured: inference/compartment.eg already names core = "inference/drawbridge/drawbridge.eg" (COS's UI and supervisor read it); COS's
+#        service asks a hook by name (cos/manager/server.js ~434, POST /api/cos/systems/<sys>/hook/<name>) but runs <sys>/cli.eg through the
+#        JavaScript interpreter (emerge/emerge/lang/eg.js): the service must ask the core natively.
+#   CF11 the JavaScript compiled by Emerge's compiler: lang/cie/from_js.eg (js/lex, parse, emit; his 2026-12-09 "parse and re-encode js into
+#        ours") turns each Copilot feature's .js into Emerge, every refused piece named; replaces the hand rewrite the brain spec's H2 feared. The
+#        north star's keystone (D:/Emergence/NORTH-STAR.md). Each converted file kept only when its tests pass; its .js archived, not deleted.
+#   CF0 measured on a copy (2026-12-16, scratch): core.exe new refuses a folder that is not empty (safe); made in an empty folder it writes
+#        inference.eg (the core, from the main core) and crf-cie-eg/; core bundle then joined each component folder into inference.eg's "in it"
+#        by itself (answer, beat, chats, engine, jobs, models, server, settings, web, web-call) and left root files (cli.eg, compartment.eg) out,
+#        so cli.eg stays where COS's service runs it. The moves, one refactor plan (INFCORE1), undone whole if a test fails:
+#          each root component X.eg → X/X.eg (answer beat engine jobs models route server settings web web-call); the old component
+#          inference.eg → drawbridge/drawbridge.eg (his word for the registry, hooks and contract; the reading the other session proposed);
+#          door.eg, stop.eg, declare-now.eg → _archive/ (door.exe deleted, his; kept §0.3); data/ → inference.database/ (the core's own data,
+#          skipped by bundle; .gitignore follows). Then the core file and crf-cie-eg/ from core new, then core bundle. No core build: no .exe.
+#   CF0 built in part, 2026-12-16 (refactor INFCORE1, data/refactor/INFCORE1; 53 files edited, 15 moved, 2 lines left that are other
+#        folders' own models.eg and cli.eg): answer beat engine jobs models route server settings web web-call each in its folder; the old
+#        inference.eg → drawbridge/drawbridge.eg; cli.eg → cli/cli.eg, nested (his: "cli.eg hooks into the core as a nested component");
+#        door.eg, stop.eg, declare-now.eg → _archive/. Proof: every moved file and the 7 inference tests build natively; cli/cli.eg answers
+#        registry, settings and models as COS runs it. COS's hook route finds <sys>/cli/cli.eg first (cos/manager/server.js, CF10), in force
+#        when COS restarts. HELD: data/ → inference.database/ (INFCORE2): move_path is refused for that folder (23 GB) by something holding
+#        it, not a locked file (none is); every planned edit was undone. Until it moves, core bundle is not run (it would write into data/).
+#        Also to follow it: inference.database/settings.json and inference.cos hold absolute paths into data/ (data, not code).
+#   His, 2026-12-16, while CF0 was built: "a core is a bundle of its components, each component a bundle of its primitives, pritimves a bundle
+#        of its funcations." The shape CF0 is held to, and what core bundle writes (tree/bundle.eg): inference.eg bundles each component folder;
+#        each component's <name>.eg bundles the primitive files in it; a primitive file holds its functions. So inference's components today
+#        (one .eg file each, functions in it) are each one primitive; breaking a component into its primitives is the next layer (§3.5), file by
+#        file, bundled automatically, nothing wired by hand.
+#   CF0 DONE 2026-12-16: data/ → inference.database/ (INFCORE2; the hold was an Explorer window on data/bin, not COS); inference/_archive →
+#        _archive/retired-2026-12-16/inference (INFCORE4: an archive is not in a live core); inference.eg made from the main core (core.exe new)
+#        with its crf-cie-eg/, then core bundle: 16 components joined, 62 programs and tests left out and named, cli/cli.eg nested (it reaches
+#        in). Emerge's bundler gained the rule (Emerge spec/core.spec.eg addendum 2026-12-16). inference.eg compiles; models 4/4, settings 5/5,
+#        server 3/3; cli/cli.eg answers models from inference.database. No exe in inference (his "not .exe"). compartment.eg re-encoded after
+#        the path edit broke its proof (seen by the other session). Next: CF1 (ask, job, cancel hooks); the brain's loop (architecture-spec).
+#   CF0 CORRECTED 2026-12-16 (his: "the database is meant to map the relationships. not a bundler" · "AXIOM: DO NOT FRAGMENT MY SYSTEM",
+#        AXIOMS §5.19): the bundle step above is undone. Emerge's tree/bundle.eg and core.exe restored; the files bundle wrote in inference
+#        removed (chats.eg, copilot.eg, copilot/working/working.eg, training.eg; drawbridge.eg's block); inference.eg back to what core new made.
+#        Kept: the component folders, cli/cli.eg nested, inference.database, the archive moved out. Inference's relationships are mapped by the
+#        core itself into its database (Emerge core.eg _tell_all: cores, components, primitives, functions, hooks, constraints, lineage) when
+#        the core runs; not yet run for inference. Fragments still standing, named: cos/manager/server.js looks in two places for a system's cli
+#        (cli/cli.eg, then cli.eg) until every system's cli is nested; inference's CF phases are written here, not in inference/spec/.

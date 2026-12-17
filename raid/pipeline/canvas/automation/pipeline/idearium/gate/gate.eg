@@ -1,0 +1,22 @@
+// -- in it (written from this folder)
+use "./best/best.eg" as best
+// -- end
+// gate.eg — the best try so far, kept only for one that loses nothing it held and holds more. A copy of Idearium's regression gate (raid/pipeline/idearium/
+// lib/regress.eg). James Brooks, 2026-11-29: "should we have a regression gate? to make sure its additive or iterative".
+component Gate {
+  id = "idearium.gate"
+  namespace = "idearium"
+  version = "1.0.0"
+  state { body: "", held: [], score: 0, scores: [], lost: [], stuck: false, stuck_after: 5 }
+  in tried(x: { body: string, held: list, score: num }) {
+    let was = { held: state.held, score: state.score }
+    state.lost = best.dropped(was, x)
+    if best.keep(was, x) {
+      state.body = x.body
+      state.held = x.held
+      state.score = x.score
+    }
+    state.scores = push(state.scores, x.score)
+    state.stuck = best.plateau(state.scores, state.stuck_after)
+  }
+}

@@ -2,7 +2,7 @@
 /**
  * tests/modules/test-sync-off-thread.test.js — SW1–SW3 (0.60.124), from James's 0.60.122 boot log.
  * His words with it: the log itself, and the screenshots before it (every dock panel at "reading…", Home at "loading the
- * Nexus atlas…"). docs/2026-10-16-code-tab-rebuild-phasemap.spec addendum (g).
+ * Nexus atlas…"). raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec addendum (g).
  *
  *   SW-01  the import pipeline in its own thread gives the same result as inline (state, files, chunks, symbols), its
  *          events come back, and it says it ran off the thread

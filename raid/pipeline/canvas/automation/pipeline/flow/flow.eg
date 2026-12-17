@@ -1,0 +1,82 @@
+// -- in it (written from this folder)
+use "./order/order.eg" as order
+use "./paper/paper.eg" as paper
+// -- end
+// flow.eg — the bottom layer: steps, and nothing else. A step says what it does, what it needs and what it gives. A wire is a name one gives and
+// another needs, so none is kept. gaps is how many names are needed, or wanted at the end, that nothing gives: the one measure of a plan.
+// James Brooks, 2026-12-16: "pipeline should the bottom" · "using my framework to reduce down to first principles."
+component Flow {
+  id = "pipeline.flow"
+  namespace = "pipeline"
+  version = "1.0.0"
+  state { name: "", file: "", steps: {}, wants: [], has: [], missing: [], gaps: 0, unread: "" }
+  constraint no_circle hard { order.circle(state.steps) == "" }
+  constraint every_step_is_named hard { not has(state.steps, "") }
+  constraint it_reads hard { state.unread == "" }
+  in want(x: { name: string }) {
+    if not (state.wants contains x.name) { state.wants = push(state.wants, x.name) }
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+    emit out laid { steps: state.steps }
+  }
+  in unwant(x: { name: string }) {
+    state.wants = filter(state.wants, fn(n) = n != x.name)
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+  }
+  in have(x: { name: string }) {
+    if not (state.has contains x.name) { state.has = push(state.has, x.name) }
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+  }
+  in put(x: { id: string, does: string, kind: string, needs: list, gives: list }) {
+    state.steps = order.with_step(state.steps, x)
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+    emit out laid { steps: state.steps }
+  }
+  in change(x: { id: string, key: string, value: string }) {
+    state.steps = order.changed(state.steps, x.id, x.key, x.value)
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+    emit out laid { steps: state.steps }
+  }
+  in join(x: { from: string, to: string }) {
+    state.steps = order.joined(state.steps, x.from, x.to)
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+    emit out laid { steps: state.steps }
+  }
+  in part(x: { from: string, to: string }) {
+    state.steps = order.parted(state.steps, x.from, x.to)
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+    emit out laid { steps: state.steps }
+  }
+  in move(x: { id: string, x: num, y: num }) { state.steps = order.moved(state.steps, x.id, x.x, x.y) }
+  in take_out(x: { id: string }) {
+    state.steps = order.without_step(state.steps, x.id)
+    state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+    emit out laid { steps: state.steps }
+  }
+  in read(x: { path: string }) {
+    let r = paper.read(x.path)
+    if not r.ok { state.unread = r.why }
+    else {
+      state.name = r.name
+      state.file = x.path
+      state.steps = r.steps
+      state.wants = r.wants
+      state.has = r.has
+      state.missing = order.gaps(state.steps, state.wants, state.has)
+    state.gaps = len(state.missing)
+      emit out laid { steps: state.steps }
+    }
+  }
+  in keep(x: { path: string }) {
+    paper.write(x.path, state.name, state.steps, state.wants, state.has)
+    state.file = x.path
+  }
+  out laid: { steps: map }
+}

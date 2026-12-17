@@ -1,0 +1,61 @@
+// inference/training/test/ledger.test.eg — OL10a: no finished job leaves the door before it is kept. It writes under inference/inference.database of the folder
+// it RUNS IN, so it is run from an empty folder, never from Nexus's (it refuses there): emerge.exe inference/training/test/ledger.test.eg -o t.exe
+// --target windows, then t.exe from an empty folder. Each line TL-nn PASS or FAIL; the last line the count; exit 1 when one failed.
+use "../ledger.eg" as T
+use "../../jobs/jobs.eg" as J
+use "../../../emerge/kinds/convert/box-value.eg" as BV
+use "../../../emerge/kinds/core/box.eg" as B
+
+if path_exists("_archive/retired-2026-12-16/inference/door.eg") {
+  print("run this from an empty folder: it writes and removes files under inference/inference.database")
+  exit(2)
+}
+var passed = 0
+var failed = 0
+fn check(id, ok, what) {
+  if ok { print(id + " PASS " + what) } else { print(id + " FAIL " + what) }
+  return ok
+}
+let NOW = 1797465600000
+let WORDS = "line one\nline \"two\" " + json({ braces: 1 }) + " — and a dash"
+fn job(n, status) = { id: "job-" + str(n), status: status, owner: "ollama:generate", hat: null, asked: "m:3b", model: "m:3b", shape: "generate",
+  messages: [{ role: "user", content: WORDS + str(n) }], max_tokens: 64, temperature: 0.2, grammar: "root ::= \"a\"", result: "answer " + str(n),
+  error: null, created: NOW + n, done: NOW + n }
+fn files_in(d) {
+  if not is_dir(d) { return 0 }
+  return len(list_dir(d))
+}
+
+if check("TL-01", T.day_of(0) == "1970-01-01" and T.day_of(1709164800000) == "2024-02-29" and T.day_of(NOW) == "2026-12-17", "the day of a time, a leap day too") { passed = passed + 1 } else { failed = failed + 1 }
+
+for d in ["inference", "inference/inference.database"] { if not is_dir(d) { make_dir(d) } }
+var jobs = []
+for n in 0..60 { jobs = push(jobs, job(n, "complete")) }
+jobs = push(jobs, job(60, "running"))
+for j in jobs { J.keep(j) }
+let DAY = "inference/inference.database/training/attempts/2026-12-17"
+
+// the ledger's folder refused (a file stands where it goes): nothing may be let go
+write_file("inference/inference.database/training", "in the way")
+let stuck = T.room(jobs, 50, NOW)
+if check("TL-02", len(stuck) == 61 and files_in("inference/inference.database/jobs") == 61, "the ledger refused: all 61 jobs still held, no file removed") { passed = passed + 1 } else { failed = failed + 1 }
+remove_path("inference/inference.database/training")
+if check("TL-03", len(T.room(stuck, 50, NOW + 1000)) == 61, "not tried again within the minute") { passed = passed + 1 } else { failed = failed + 1 }
+
+let held = T.room(stuck, 50, NOW + 61000)
+if check("TL-04", len(held) == 51 and files_in("inference/inference.database/jobs") == 51, "then kept: the newest 50 finished held, and the running one") { passed = passed + 1 } else { failed = failed + 1 }
+if check("TL-05", files_in(DAY) == 10, "the 10 let go are all in the ledger") { passed = passed + 1 } else { failed = failed + 1 }
+if check("TL-06", held[0].id == "job-10" and held[50].id == "job-60", "the oldest went first; the running one was never let go") { passed = passed + 1 } else { failed = failed + 1 }
+
+let p = B.parse(read_file(DAY + "/job-3.eg"), [])
+let r = BV.as_value(p.boxes[0])
+if check("TL-07", p.ok and r.messages[0].content == WORDS + "3" and r.result == "answer 3" and r.model == "m:3b" and r.grammar == "root ::= \"a\"" and r.temperature == 0.2 and r.verdict == "unknown",
+  "a row reads back whole: words, answer, model, grammar, temperature, verdict unknown") { passed = passed + 1 } else { failed = failed + 1 }
+
+// a verdict written later is not overwritten
+write_file(DAY + "/job-3.eg", "judged")
+let again = T.keep(job(3, "complete"))
+if check("TL-08", again.ok and read_file(DAY + "/job-3.eg") == "judged", "a row already kept is left as it is") { passed = passed + 1 } else { failed = failed + 1 }
+
+print(str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }

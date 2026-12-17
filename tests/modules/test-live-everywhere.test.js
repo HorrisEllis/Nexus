@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-live-everywhere.test.js — LV1 + LV4 (0.60.142), the guardian and userscript side of "see it live".
- * Map: docs/2026-10-16-code-tab-rebuild-phasemap.spec addendum (h).
+ * Map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec addendum (h).
  * James, 2026-10-17: "modified a file but no where to be found. i want to see it live in the code tab. … like i want to see
  * all agent responses in realtime,"
  * (LV2's Code › changes and open-file streaming, and LV3's docked Plan, are driven in Clear Glass by test-agent-live LS-05

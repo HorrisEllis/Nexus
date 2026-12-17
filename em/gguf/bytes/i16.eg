@@ -1,0 +1,7 @@
+// i16(b, o)  two bytes at o, low first, signed
+use "./u16.eg" as _u16
+fn i16(b, o) {
+  let v = _u16.u16(b, o)
+  if v >= 32768 { return v - 65536 }
+  return v
+}

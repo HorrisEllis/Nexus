@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '../..');
 const roles = require(path.join(ROOT, 'lib/sigma-roles'));
 const leverage = require(path.join(ROOT, 'lib/pattern-leverage'));
 const edges = require(path.join(ROOT, 'lib/edge-cases'));
-const optimizer = require(path.join(ROOT, 'raid/copilot/optimizer'));
+const optimizer = require(path.join(ROOT, 'inference/copilot/optimizer'));
 
 (async () => {
   // ── OB10 ──

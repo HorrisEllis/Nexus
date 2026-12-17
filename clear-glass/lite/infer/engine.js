@@ -15,7 +15,7 @@
  *   GET  /jobs                   one line each: <job> <state> <model> <asked_at>
  *   GET  /job?id=<job>           the .job        GET /response?id=<job>    the .response
  *
- * Its drawbridge is the model server's core file, inference/inference.eg (the web_* hooks). James, 2026-12-11: ".command nodes... with
+ * Its drawbridge is the model server's core file, inference/drawbridge/drawbridge.eg (the web_* hooks). James, 2026-12-11: ".command nodes... with
  * events" · "drawbridge is the crf-cie-eg of the relevant system" · "the core.eg file is the drawbridge" · "inference." Every ask is a .job
  * and every answer a .response (infer/records.js), as Clear Glass's downloads manager keeps them: ".job .response. look at clearglass
  * downlaod manager." POST /ask takes &j=<the model server's job id>, kept on both.

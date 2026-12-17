@@ -1,0 +1,254 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC53_one_by_one_tried_again_never_failed:c09e6e2e46b37630
+type: graph
+id: phase:PC53_one_by_one_tried_again_never_failed:c09e6e2e46b37630
+context: dependency graph of phase PC53_one_by_one_tried_again_never_failed
+intent: null
+summary: 16 node(s), 4 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796825539737
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539737
+lastSeenAt: 1796825539737
+fingerprint: null
+payload:
+  for: PC53_one_by_one_tried_again_never_failed
+  kind: phase
+  repo: null
+  hash: c09e6e2e46b37630
+  nodes:
+    - path: raid/automation/pipeline.js
+      role: changes
+      exists: true
+      system: raid
+    - path: cos/manager/automation-door.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/manager/server.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: lib/automation/pipeline.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: raid/automation/engine.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/automation/nodes.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: raid/automation/routes.js
+      role: used-by
+      exists: true
+      system: raid
+    - path: emerge/emerge/lang/runtime.js
+      role: uses
+      exists: true
+      system: emerge
+    - path: lib/bda/pendulum.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/node-export.js
+      role: uses
+      exists: true
+      system: lib
+    - path: lib/versionium-record.js
+      role: uses
+      exists: true
+      system: lib
+    - path: raid/automation/eg-build/bundle.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/engine.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/scripts.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/steps.js
+      role: uses
+      exists: true
+      system: raid
+    - path: raid/automation/template.js
+      role: uses
+      exists: true
+      system: raid
+  edges:
+    - from: raid/automation/pipeline.js
+      to: raid/automation/template.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: emerge/emerge/lang/runtime.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: raid/automation/eg-build/bundle.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: raid/automation/steps.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: raid/automation/engine.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: lib/node-export.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: lib/versionium-record.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: lib/bda/pendulum.js
+      kind: requires
+    - from: raid/automation/pipeline.js
+      to: raid/automation/scripts.js
+      kind: requires
+    - from: cos/manager/automation-door.js
+      to: raid/automation/pipeline.js
+      kind: requires
+    - from: cos/manager/server.js
+      to: raid/automation/pipeline.js
+      kind: requires
+    - from: lib/automation/pipeline.js
+      to: raid/automation/pipeline.js
+      kind: requires
+    - from: raid/automation/engine.js
+      to: raid/automation/pipeline.js
+      kind: requires
+    - from: raid/automation/nodes.js
+      to: raid/automation/pipeline.js
+      kind: requires
+    - from: raid/automation/routes.js
+      to: raid/automation/pipeline.js
+      kind: requires
+  crossings:
+    - from: raid/automation/pipeline.js
+      to: emerge/emerge/lang/runtime.js
+      fromSystem: raid
+      toSystem: emerge
+      kind: system
+      known: false
+    - from: cos/manager/automation-door.js
+      to: raid/automation/pipeline.js
+      fromSystem: cos
+      toSystem: raid
+      kind: system
+      known: false
+    - from: cos/manager/server.js
+      to: raid/automation/pipeline.js
+      fromSystem: cos
+      toSystem: raid
+      kind: system
+      known: false
+    - from: lib/automation/pipeline.js
+      to: raid/automation/pipeline.js
+      fromSystem: lib
+      toSystem: raid
+      kind: upward
+      known: false
+  ready: true
+  dag:
+    layer: 21
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC51_raid_gates_and_decides_only
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+    dependents: []
+    upstream:
+      - docs/2026-10-02-spatial-void-phasemap.spec::V7_proof
+      - docs/2026-10-02-spatial-void-phasemap.spec::V8_the_void_sets_the_end_state
+      - docs/2026-10-02-spatial-void-phasemap.spec::VOID_D1_the_void_sets_the_end_state
+      - docs/2026-10-28-first-principles-phasemap.spec::FP1_where_a_request_opens
+      - docs/2026-10-28-first-principles-phasemap.spec::FP2_which_option_is_meant
+      - docs/2026-10-28-first-principles-phasemap.spec::FP3_is_the_gate_open
+      - docs/2026-10-28-gated-flows-phasemap.spec::FG2_dropdown_choose
+      - docs/2026-10-28-gated-flows-phasemap.spec::FG_D1_gate_is_a_step_field
+      - docs/2026-10-28-gated-flows-phasemap.spec::FG_D2_choice_is_read_back
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF1_every_field_found_by_its_section
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF2_every_editor_page_known
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF3_text_and_lists_filled_and_read_back
+      - docs/2026-10-28-gated-flows-phasemap.spec::GF4_friction_goes_to_his_site_keys
+      - docs/2026-10-28-gated-flows-phasemap.spec::GG1_every_part_gated
+      - docs/2026-10-28-gated-flows-phasemap.spec::GM1_the_fill_menu_model
+      - docs/2026-10-28-gated-flows-phasemap.spec::GM2_fill_only_what_is_ticked
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB1_choose_waits_and_keys
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB2_site_keys
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB3_site_keys_ui
+      - docs/2026-10-28-gated-flows-phasemap.spec::KB4_gates_on_macro_steps
+      - docs/2026-10-28-gated-flows-phasemap.spec::UG1_one_gate_for_every_element
+      - docs/2026-10-29-finish-any-project-phasemap.spec::FA11_bidirectional_causal_chain
+      - docs/2026-10-29-finish-any-project-phasemap.spec::FA1_adapters_javascript_and_documents
+      - docs/2026-10-29-finish-any-project-phasemap.spec::FA2_the_registry_is_the_spine
+      - docs/2026-10-29-finish-any-project-phasemap.spec::FA8_intent_to_contract
+      - docs/2026-10-29-finish-any-project-phasemap.spec::FA_D2_registry_is_the_spine_reading
+      - docs/2026-10-29-finish-any-project-phasemap.spec::FA_D4_adapters_first
+      - docs/2026-10-29-pipelines-phasemap.spec::PA4_a_gate_after_every_step
+      - docs/2026-10-29-pipelines-phasemap.spec::PL1_pipeline_core
+      - docs/2026-10-29-pipelines-phasemap.spec::PL6_the_gate_step
+      - docs/2026-10-29-pipelines-phasemap.spec::PL_D1_a_task_is_one_engine_step
+      - docs/2026-10-29-pipelines-phasemap.spec::PL_D2_pipelines_live_in_the_engine_that_runs_them
+      - docs/2026-10-29-pipelines-phasemap.spec::PL_D4_a_gate_is_a_pipeline_block
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB1_the_gate_between
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB2_the_blocks_ui
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB3_one_shape_with_pipelines
+      - docs/2026-11-01-macro-blocks-phasemap.spec::MB_D0_blocks_and_gates
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC12_the_survey
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC1_task_nodes
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC4_deploy_to_any_system
+      - docs/2026-11-01-orchestration-console-phasemap.spec::OC_D0_one_console_in_cos
+      - docs/2026-11-01-procedures-phasemap.spec::PD1_procedure_nodes_and_commands
+      - docs/2026-11-01-procedures-phasemap.spec::PD_D0_a_procedure_is_a_node_file
+      - docs/2026-11-01-procedures-phasemap.spec::PD_D0_addendum_one_procedure_type
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC11_nothing_sent_teaches_nothing
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC13_his_request_built_by_the_pipeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC1_one_box_shape
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC44_pick_what_the_framework_proposes
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC47_branches_as_alternative_timelines
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC48_the_page_step
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC49_the_node_in_emerge
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC50_idearium_is_the_pipeline_and_workflow_module
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC51_raid_gates_and_decides_only
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC5_programmable_gate_types
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D0_reuse_first
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D13_the_pipeline_works_first_then_cos_optimised
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D1_gates_as_compartments
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D4_language
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC_D8_options_not_neat_boxes
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD1_the_unit_a_piece_with_its_parent_contract_gate_a
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD24_the_dag_from_the_end_state_backwards
+      - docs/2026-11-25-break-anything-down-phasemap.spec::UD2_is_it_even_a_framework_problem_the_gate_before_b
+    downstream: []
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC51_raid_gates_and_decides_only
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+    unlocks: []
+    conflicts:
+      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC54_gates_that_hold_context_and_act
+        files:
+          - raid/automation/pipeline.js
+    dangling: []
+    lines:
+      - >-
+        layer 21 · blocked by PC51_raid_gates_and_decides_only,
+        PC52_the_end_state_worked_backwards_from_the_maps
+      - >-
+        depends on (2): PC51_raid_gates_and_decides_only,
+        PC52_the_end_state_worked_backwards_from_the_maps · all upstream 64
+      - 'needed by (0): —'
+      - >-
+        same files as PC54_gates_that_hold_context_and_act with no order between them:
+        raid/automation/pipeline.js
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC51_raid_gates_and_decides_only
+        kind: declared
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+        kind: declared

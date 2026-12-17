@@ -1,0 +1,34 @@
+// -- in it (written from this folder)
+use "./doing/doing.eg" as doing
+use "./paths/paths.eg" as paths
+use "./planning/planning.eg" as planning
+use "./seeing/seeing.eg" as seeing
+// -- end
+// refactor.eg — folders moved with every path that names them made right: planned, then applied only if planning still says the same, then undone whole if a
+// test fails. A copy of Idearium's refactor (raid/pipeline/idearium/refactor/), its command lines left behind: a core is asked, not started.
+component Refactor {
+  id = "idearium.refactor"
+  namespace = "idearium"
+  version = "1.0.0"
+  state { root: ".", id: "", edits: 0, left: 0, unused: [], refused: "" }
+  constraint it_is_safe hard { state.refused == "" }
+  in plan(x: { root: string, id: string, moves: string, dirs: list }) {
+    let r = doing.propose(x.root, x.id, doing.moves_of(x.moves), x.dirs)
+    if not r.ok { state.refused = r.why }
+    else {
+      state.root = x.root
+      state.id = x.id
+      state.edits = len(r.edits)
+      state.left = len(r.left)
+    }
+  }
+  in apply(x: { moves: string, dirs: list, tests: list }) {
+    let r = doing.apply(state.root, state.id, doing.moves_of(x.moves), x.dirs, x.tests)
+    if not r.ok { state.refused = r.why }
+  }
+  in undo(x: {}) {
+    let r = doing.undo(state.root, state.id)
+    if not r.ok { state.refused = r.why }
+  }
+  in never_called(x: { files: list }) { state.unused = seeing.unused(x.files) }
+}

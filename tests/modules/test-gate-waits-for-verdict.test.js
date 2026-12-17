@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-gate-waits-for-verdict.test.js — GV1–GV4 (0.60.257). Map: docs/2026-10-26-gate-waits-for-verdict-phasemap.spec
+ * tests/modules/test-gate-waits-for-verdict.test.js — GV1–GV4 (0.60.257). Map: raid/spec/2026-10-26-gate-waits-for-verdict-phasemap.spec
  * James, 2026-10-26: "the gate doesn't wait for me to accept it or not before it fails. i want to be able to build nexus inside of nexus.
  * need nexus to use those gates. like raid or orchastrator. look at recent phases."
  *

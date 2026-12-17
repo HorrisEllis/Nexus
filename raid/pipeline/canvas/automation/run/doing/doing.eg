@@ -1,0 +1,9 @@
+// -- in it (written from this folder)
+use "./ask.eg" as _ask
+fn words_for(id, step, came) = _ask.words_for(id, step, came)
+fn reply(text) = _ask.reply(text)
+use "./doing_it.eg" as _doing_it
+fn begin(id, step, came) = _doing_it.begin(id, step, came)
+fn look(id, step) = _doing_it.look(id, step)
+fn leave() = _doing_it.leave()
+// -- end

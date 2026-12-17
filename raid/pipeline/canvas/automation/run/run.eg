@@ -1,0 +1,66 @@
+// -- in it (written from this folder)
+use "./doing/doing.eg" as doing
+use "./turn/turn.eg" as turn
+// -- end
+// run.eg — the centre layer: the steps done, one at a time. It holds where each step is (doing, held, done, failed) and what came of it; what the
+// steps are is the pipeline's to say. How a step is done is its kind (doing/). James Brooks: "each step is done step by step,task by task. never all
+// at once." (2026-12-10) · "the automation engine is the center layer." (2026-12-16)
+component Run {
+  id = "automation.run"
+  namespace = "automation"
+  version = "1.0.0"
+  state { steps: {}, at: {}, came: {}, busy: "", refused: "" }
+  constraint one_at_a_time hard { state.refused != "one_at_a_time" }
+  constraint something_is_ready hard { state.refused != "something_is_ready" }
+  constraint it_is_held hard { state.refused != "it_is_held" }
+  in laid(x: { steps: map }) {
+    state.steps = x.steps
+    state.at = turn.kept(state.at, x.steps)
+    if not has(state.at, state.busy) { state.busy = "" }
+  }
+  in next(x: {}) {
+    let l = turn.ready(state.steps, state.at)
+    if state.busy != "" { state.refused = "one_at_a_time" }
+    else if len(l) == 0 { state.refused = "something_is_ready" }
+    else {
+      let r = doing.begin(l[0], state.steps[l[0]], state.came)
+      state.at = turn.set_in(state.at, l[0], r.is)
+      state.came = turn.set_in(state.came, l[0], r.came)
+      if r.is == "doing" { state.busy = l[0] }
+      emit out tried { id: l[0], is: r.is, came: r.came }
+    }
+  }
+  in look(x: {}) {
+    if state.busy != "" {
+      let r = doing.look(state.busy, state.steps[state.busy])
+      if r.is != "doing" {
+        let id = state.busy
+        state.at = turn.set_in(state.at, id, r.is)
+        state.came = turn.set_in(state.came, id, r.came)
+        state.busy = ""
+        emit out tried { id: id, is: r.is, came: r.came }
+      }
+    }
+  }
+  in go(x: { id: string, words: string }) {
+    if get(state.at, x.id, "") != "held" { state.refused = "it_is_held" }
+    else {
+      state.at = turn.set_in(state.at, x.id, "done")
+      // no words: what is already there is accepted as it is (an answer held for review)
+      var words = x.words
+      if words == "" { words = get(state.came, x.id, "") }
+      state.came = turn.set_in(state.came, x.id, words)
+      emit out tried { id: x.id, is: "done", came: words }
+    }
+  }
+  in again(x: { id: string }) {
+    let l = turn.after(state.steps, x.id)
+    state.at = turn.dropped(state.at, l)
+    state.came = turn.dropped(state.came, l)
+    if l contains state.busy {
+      doing.leave()
+      state.busy = ""
+    }
+  }
+  out tried: { id: string, is: string, came: string }
+}

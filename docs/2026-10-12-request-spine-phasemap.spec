@@ -332,7 +332,7 @@ spec:
     RQ7_the_context_obligations:
       expanded_2026_11_17_lifecycle: >-
         James, 2026-11-17, giving the request lifecycle whole ("input into nexus goes to raid … raid decides what to do with each request … WE need a huge document for all of this, a map keep it all logged and referencable.").
-        Revived by his word today (shelved 2026-11-07): this phase owns L2 (the DAG of what is needed) and L4 (Nexus first, then outward) of docs/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
+        Revived by his word today (shelved 2026-11-07): this phase owns L2 (the DAG of what is needed) and L4 (Nexus first, then outward) of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
       layer: library
       status: "LATER — an idea, shelved 2026-11-07 (his: 'Those are all top of my head ideas'; the door is one idea, docs/FRAMEWORK-THREADS.md T8; picked up by the system that owns it: each system its own door, docs/2026-11-07-phases-are-ideas-phasemap.spec PIC0); was: OPEN"
       james: '"a checklist of context needed per dependancy. Incremental and one step at a time, to account for small llms."'
@@ -355,7 +355,7 @@ spec:
     RQ8_the_gap_is_a_question:
       expanded_2026_11_17_lifecycle: >-
         James, 2026-11-17, giving the request lifecycle whole ("input into nexus goes to raid … raid decides what to do with each request … WE need a huge document for all of this, a map keep it all logged and referencable.").
-        Revived by his word today (shelved 2026-11-07): this phase owns L5 (no or I don't know is not an answer) and L7 (the follow-up question) of docs/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
+        Revived by his word today (shelved 2026-11-07): this phase owns L5 (no or I don't know is not an answer) and L7 (the follow-up question) of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
       layer: library
       status: "LATER — an idea, shelved 2026-11-07 (his: 'Those are all top of my head ideas'; the door is one idea, docs/FRAMEWORK-THREADS.md T8; picked up by the system that owns it: each system its own door, docs/2026-11-07-phases-are-ideas-phasemap.spec PIC0); was: OPEN"
       james: '"anything that it can’t find context to, is a gap that the agents needs to prompt the user for."'
@@ -437,7 +437,7 @@ spec:
     RQ13_the_work_surface_and_provenance:
       expanded_2026_11_17_lifecycle: >-
         James, 2026-11-17, giving the request lifecycle whole ("input into nexus goes to raid … raid decides what to do with each request … WE need a huge document for all of this, a map keep it all logged and referencable.").
-        Revived by his word today (shelved 2026-11-07): this phase owns L1 (the open loop and the compartment, the .input node inside) and L7 (the fill index) of docs/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
+        Revived by his word today (shelved 2026-11-07): this phase owns L1 (the open loop and the compartment, the .input node inside) and L7 (the fill index) of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
       expanded_2026_12_03_copied_not_routed: >-
         James, 2026-12-03: "all context for each node, contract, pipeline, etc. needs to be copied to the raid compartment to use as a work area. not routes." The work surface holds read-only copies (source and hash kept), the synthesis and the models' mental models, not a projection; "It stores nothing of its own" below is superseded in part, kept (§0.3). The DAG as the work area's checklist table: L2 expanded_2026_12_03_the_dag_is_a_table. Four readings to confirm with him are listed at L1 expanded_2026_12_03_copied_not_routed.
       layer: library
@@ -578,7 +578,7 @@ spec:
     RQ21_the_contract_file_is_its_record:
       expanded_2026_11_17_lifecycle: >-
         James, 2026-11-17, giving the request lifecycle whole ("input into nexus goes to raid … raid decides what to do with each request … WE need a huge document for all of this, a map keep it all logged and referencable.").
-        Revived by his word today (shelved 2026-11-07): this phase owns L3 (the contract is the end state of the compartment) of docs/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
+        Revived by his word today (shelved 2026-11-07): this phase owns L3 (the contract is the end state of the compartment) of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec. The stage there says what exists and the gap.
       layer: library
       status: "LATER — an idea, shelved 2026-11-07 (his: 'Those are all top of my head ideas'; the door is one idea, docs/FRAMEWORK-THREADS.md T8; picked up by the system that owns it: each system its own door, docs/2026-11-07-phases-are-ideas-phasemap.spec PIC0); was: OPEN"
       james: '"like these need to be real .contract files(literally .contract as the extension using the yaml files like the rest of the system uses for nodes.)" · "each gate, tags, updates the progress in idearium"'
@@ -834,14 +834,14 @@ spec:
 ## ADDENDUM 2026-10-13 — RQ9 · RQ12 · RQ15 · RQ21 partly delivered under another map (0.60.15–0.60.18)
 
 # Two maps of one thing, surfaced and not collapsed. The contract phasemap
-# (docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec, CT0–EX0) delivered:
+# (raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec, CT0–EX0) delivered:
 # - RQ9, the chunked contract: .contract v2 bricks, split, learned budgets.
 # - RQ12, the phase DAG: depends_on, the plan's import edges as edges.
 # - RQ15, cells in parallel: schedule() runs independent bricks at once.
 # - RQ21, the contract file is its record: the saved contract, checkpoints, audit.
 
 # What these phases still own: RQ21's single fulfilled-contract file per request (RD4), and RQ15 beyond phase builds. RQ2,
-# RQ3, RQ4 and RQ24 fold into GT1, and RQ6 into RT1, in docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec
+# RQ3, RQ4 and RQ24 fold into GT1, and RQ6 into RT1, in raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec
 # (James: "each gate can route, diagnose, and retry also, failure modes and fault taxonomy to help nexus learn").
 
 

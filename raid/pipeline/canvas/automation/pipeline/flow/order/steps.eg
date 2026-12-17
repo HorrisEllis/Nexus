@@ -1,0 +1,79 @@
+// The steps after one change: with_step, changed, joined, parted, moved, without_step. Each gives a new map; none is told what it is for.
+use "./names.eg" as _names
+fn _copy(steps) {
+  var m = {}
+  for k in keys(steps) { m[k] = clone(steps[k]) }
+  return m
+}
+/** a place of its own: right of all it waits on, under what is already there */
+fn _placed(steps, x) {
+  var left = 0
+  for n in x.needs {
+    let g = _names.giver(steps, n)
+    if g != "" { left = max(left, steps[g].x + 240) }
+  }
+  var y = 0
+  for id in keys(steps) { if steps[id].x == left { y = max(y, steps[id].y + 110) } }
+  return { x: left, y: y }
+}
+fn with_step(steps, x) {
+  var m = _copy(steps)
+  var s = { does: x.does, kind: x.kind, needs: x.needs, gives: x.gives, of: {} }
+  if len(s.gives) == 0 { s.gives = [x.id] }
+  var p = null
+  if has(m, x.id) {
+    p = m[x.id]
+    s.of = p.of
+  } else { p = _placed(m, s) }
+  s.x = p.x
+  s.y = p.y
+  m[x.id] = s
+  return m
+}
+/** does and kind are the step's own; any other word is a setting of its kind */
+fn changed(steps, id, key, value) {
+  var m = _copy(steps)
+  if not has(m, id) { return m }
+  var s = m[id]
+  if key == "does" or key == "kind" { s[key] = value }
+  else {
+    var o = clone(s.of)
+    o[key] = value
+    s.of = o
+  }
+  m[id] = s
+  return m
+}
+fn joined(steps, from, to) {
+  var m = _copy(steps)
+  if not has(m, from) or not has(m, to) { return m }
+  var s = m[to]
+  let n = m[from].gives[0]
+  if not (s.needs contains n) { s.needs = push(s.needs, n) }
+  m[to] = s
+  return m
+}
+fn parted(steps, from, to) {
+  var m = _copy(steps)
+  if not has(m, from) or not has(m, to) { return m }
+  var s = m[to]
+  let g = m[from].gives
+  s.needs = filter(s.needs, fn(n) = not (g contains n))
+  m[to] = s
+  return m
+}
+fn moved(steps, id, x, y) {
+  var m = _copy(steps)
+  if has(m, id) {
+    var s = m[id]
+    s.x = x
+    s.y = y
+    m[id] = s
+  }
+  return m
+}
+fn without_step(steps, id) {
+  var m = {}
+  for k in keys(steps) { if k != id { m[k] = clone(steps[k]) } }
+  return m
+}

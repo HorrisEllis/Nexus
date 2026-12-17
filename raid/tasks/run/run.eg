@@ -1,0 +1,47 @@
+// -- in it (written from this folder)
+use "./task/task.eg" as task
+// -- end
+// run.eg — a task run, as a .task file (runs/<id>.task): started, cancelled, tried again, talked about. A run it cannot touch is refused, and nothing is written.
+// James Brooks, 2026-12-16: "also needs to be actual .task files that i can cancel, retry, talk to the model about." · "Build on the core".
+// The model's answer to what is said is not here yet: the model is asked through inference, to be RAID's module (docs/2026-11-08-pipeline-canvas-phasemap.spec PL14).
+component Run {
+  id = "tasks.run"
+  namespace = "tasks"
+  version = "1.0.0"
+  state { last: "", started: 0, cancelled: 0, retried: 0, said: 0, refused: "" }
+  constraint a_run_is_there hard { state.refused != "none" }
+  constraint an_ended_run_is_not_cancelled hard { state.refused != "ended" }
+  constraint only_an_ended_run_is_tried_again hard { state.refused != "not_ended" }
+  constraint something_is_said hard { state.refused != "empty" }
+  in start(x: { does: string, provider: string }) {
+    state.last = task.start(x.does, x.provider, "", 1)
+    state.started += 1
+    emit out changed { id: state.last, status: "waiting" }
+  }
+  in cancel(x: { id: string }) {
+    state.refused = task.cancel(x.id)
+    if state.refused == "" {
+      state.last = x.id
+      state.cancelled += 1
+      emit out changed { id: x.id, status: "cancelled" }
+    }
+  }
+  in retry(x: { id: string }) {
+    let r = task.retry(x.id)
+    state.refused = r.why
+    if state.refused == "" {
+      state.last = r.id
+      state.retried += 1
+      emit out changed { id: r.id, status: "waiting" }
+    }
+  }
+  in talk(x: { id: string, says: string }) {
+    state.refused = task.talk(x.id, x.says)
+    if state.refused == "" {
+      state.last = x.id
+      state.said += 1
+      emit out changed { id: x.id, status: "said" }
+    }
+  }
+  out changed: { id: string, status: string }
+}

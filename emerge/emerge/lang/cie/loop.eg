@@ -1,11 +1,11 @@
 // emerge/emerge/lang/cie/loop.eg — FC4 seed: the 3b loop, in pure Emerge. Convert a JavaScript file; for each gap the converter names, ask a
 // local 3b (through the inference door, :3749) for the Emerge, and record the crossing to a ledger so the next run reads its own history and does
 // not redo — the seed of sigma/delta non-regression (FC4). James Brooks, 2026-12-14: "the 3bs can do that. when you run the js to it" · "get it
-// done" · "nothing hardcoded". Uses what Nexus has: inference/route.eg (the door's HTTP client), from_js.translate (the converter). No js, no node.
+// done" · "nothing hardcoded". Uses what Nexus has: inference/route/route.eg (the door's HTTP client), from_js.translate (the converter). No js, no node.
 // Run: emerge.exe emerge/emerge/lang/cie/loop.eg -o emerge/emerge/data/bin/loop.exe --target windows
 //      loop.exe <file.js> [model]       (from Nexus's folder; default model is copilot's 3b)
 use "./from_js.eg" as JS
-use "../../../../inference/route.eg" as route
+use "../../../../inference/route/route.eg" as route
 
 let DOOR = 3749
 let LEDGER = "loop.ledger.eg"   // FC4 proper gives it a home under data/; here it sits in the working folder, never committed

@@ -305,7 +305,7 @@ caught it; autocorrect was found to break text holding an escaped quote.
     choice, and answering it honestly exposed a real defect: the branched copy was missing the very pieces just built.
     The choice he made (build in Nexus, branch at each release, with a boundary that checks itself) avoids maintaining
     two copies of the code.
-  - **Evidence:** `docs/2026-10-16-repo-carve-phasemap.spec` (`decision_where_the_product_is_built`);
+  - **Evidence:** `raid/spec/2026-10-16-repo-carve-phasemap.spec` (`decision_where_the_product_is_built`);
     `CHANGELOG-0.60.116.md`; `tests/modules/test-repo-carve.test.js` CV-13, CV-14.
 
 - **2026-10-17: "merge. then next phase."** (FR2: tested before it lands)
@@ -329,7 +329,7 @@ caught it; autocorrect was found to break text holding an escaped quote.
   - **What it shows:** pushing past "it's copied" to "does it work alone". The answer is now measured, not guessed:
     168 files, 8 systems, and every one of its own files loads in an empty folder. The first attempt failed that check,
     on a data folder no require mentions; the check is why it was found.
-  - **Evidence:** `CHANGELOG-0.60.113.md`; `docs/2026-10-16-repo-carve-phasemap.spec` (CV2, FR1-FR5);
+  - **Evidence:** `CHANGELOG-0.60.113.md`; `raid/spec/2026-10-16-repo-carve-phasemap.spec` (CV2, FR1-FR5);
     `tests/modules/test-repo-carve.test.js` CV-09..12.
 
 - **2026-10-16: "look at rfr2. versionium. event ledgers. causal graph. cos test env. its a product?"** · then: "can you branch it into a idearium repo?"
@@ -339,7 +339,7 @@ caught it; autocorrect was found to break text holding an escaped quote.
     need: trust in what AI coding agents change, plus a way to undo it. Then he asked for it as its own project, not a
     rewrite. The carve that followed measured, rather than guessed, how far it is from standing alone: 217 files,
     15 systems.
-  - **Evidence:** `CHANGELOG-0.60.112.md`; `docs/2026-10-16-repo-carve-phasemap.spec`;
+  - **Evidence:** `CHANGELOG-0.60.112.md`; `raid/spec/2026-10-16-repo-carve-phasemap.spec`;
     `tests/modules/test-repo-carve.test.js` CV-01..08.
 
 - **2026-10-16: "please fix this. the naming in github doesn't even match that..."**
@@ -379,7 +379,7 @@ caught it; autocorrect was found to break text holding an escaped quote.
     - A real Versionium snapshot came first (vtm-82eaa81b).
     - Claude Code proposed `lib/notes.js` and `tests/notes.test.js`.
     - The proof ran `node tests/notes.test.js` against the proposals: exit 0, 1 of 1 condition met.
-    - Recorded in the LIVE RUN note of `docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec`.
+    - Recorded in the LIVE RUN note of `raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec`.
 
     It ran on the cloud copy, not on his PC.
 
@@ -594,7 +594,7 @@ caught it; autocorrect was found to break text holding an escaped quote.
     question "why so much regression?" pointed at the cause, an agent returning a cut-down whole file, and that cause is
     now refused before it reaches him.
   - **Evidence:** `tests/modules/test-reject-learn-retry.test.js` (7/7, including his intent-hat-router and
-    schema.intent shapes); `docs/2026-10-16-reject-learn-retry-phasemap.spec`; `CHANGELOG-0.60.105.md`.
+    schema.intent shapes); `raid/spec/2026-10-16-reject-learn-retry-phasemap.spec`; `CHANGELOG-0.60.105.md`.
 - **2026-10-16: "need this fixed. completely" (Google: "Couldn't sign you in")**
   - **Context:** Google refused sign-in inside Clear Glass, his own browser, which every provider account runs through.
     He stopped other work for it.
@@ -1577,7 +1577,7 @@ thing at once.
 - **Downgraded 2026-11-07, his critique.** James: "yeah but that's bias information. you would have to use it to predict and i would have to run
   it in isolation from you." He's right. The coder chose the units, knew their invariant counts and read the results, and the "prediction" was
   stated in the same hands that judged it. Nothing was written down before the run. This entry is **a post-hoc signal, not a blind test**. The
-  blind test he described is registered as thread T7 (docs/FRAMEWORK-THREADS.md) and phase PIL6 (docs/2026-11-06-pillar-phasemap.spec).
+  blind test he described is registered as thread T7 (docs/FRAMEWORK-THREADS.md) and phase PIL6 (pillar/spec/2026-11-06-pillar-phasemap.spec).
 
 ## 2026-10-31 — Emerge made his to code in: his words in, code out, no AI
 

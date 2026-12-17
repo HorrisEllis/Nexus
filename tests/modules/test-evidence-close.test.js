@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-evidence-close.test.js — SL2: an open phase closes by evidence, its own tests passing (0.60.224)
- * Spec: docs/self-building-loop.spec MOD-SL-EVIDENCE-CLOSE. Map: docs/2026-10-23-self-building-loop-phasemap.spec SL2.
+ * Spec: docs/self-building-loop.spec MOD-SL-EVIDENCE-CLOSE. Map: raid/spec/2026-10-23-self-building-loop-phasemap.spec SL2.
  * James, 2026-10-23: "next" (after SL1 merged; the map's order: SL2 closes the stale backlog).
  *
  *   EC-01  which tests may judge a phase: its own test file; a test specific to one of its files (named for it, or one of few that

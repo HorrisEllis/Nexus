@@ -9,6 +9,15 @@ use "./plan.eg" as PL
 
 // the record lives in the repository's data/ (never committed), so a move of idearium/ itself never moves the record mid-apply
 fn rec_of(root, id) = root + "/data/refactor/" + id
+/** a repository file written in the encoding it already has: CRF-CIE-EG when it begins C0 C1 (git keeps some .js.eg so), plain bytes otherwise
+ *  (2026-12-16: written always one way, 153 files changed encoding, then four the other way) */
+fn keep_kind(p, text) {
+  if path_exists(p) {
+    let raw = read_bytes(p)
+    if len(raw) >= 2 and raw[0] == 192 and raw[1] == 193 { return write_file(p, text) }
+  }
+  return write_bytes(p, bytes(text))
+}
 
 fn say(rec, what) {
   var t = ""
@@ -94,8 +103,10 @@ fn apply(root, id, moves, dirs, tests) {
   for e in p.edits {
     let keep = rec + "/before/" + e.file
     make_dirs(P.dir_of(keep))
-    write_file(keep, read_file(root + "/" + e.file))
-    write_file(root + "/" + e.file, e.text)
+    // 2026-12-16 — a repository file is written as plain bytes: the native write_file writes CRF-CIE-EG, which turned every edited .js, .md and
+    // .spec into Emerge's encoding (CLAUDE.md among them), unreadable to node, git and editors. read_file reads either.
+    write_bytes(keep, bytes(read_file(root + "/" + e.file)))
+    keep_kind(root + "/" + e.file, e.text)
     applied = applied + "edited " + e.file + "\n"
     write_file(rec + "/applied", applied)
   }
@@ -103,14 +114,15 @@ fn apply(root, id, moves, dirs, tests) {
     // a folder of CommonJS moved under a package that says "type": "module" would be read as ES modules: it carries its own kind with it
     // (found 2026-12-04, the first IP2 apply: idearium/package.json, undone by its own test)
     let own = root + "/" + m.from + "/package.json"
-    if not path_exists(own) and module_at(root, P.dir_of(m.to)) and not module_at(root, P.dir_of(m.from)) {
-      write_file(own, "{{ \"type\": \"commonjs\" }}\n")
+    // 2026-12-16 — a file moves too (his "each spec should live with each system"): only a folder carries a package.json
+    if is_dir(root + "/" + m.from) and not path_exists(own) and module_at(root, P.dir_of(m.to)) and not module_at(root, P.dir_of(m.from)) {
+      write_bytes(own, bytes("{{ \"type\": \"commonjs\" }}\n"))
       applied = applied + "wrote " + m.from + "/package.json\n"
       write_file(rec + "/applied", applied)
     }
     make_dirs(root + "/" + P.dir_of(m.to))
     move_path(root + "/" + m.from, root + "/" + m.to)
-    if not is_dir(root + "/" + m.to) {
+    if not path_exists(root + "/" + m.to) {
       say(rec, "move failed: " + m.from + " -> " + m.to + " (a file in it may be open); undoing")
       undo(root, id)
       return { ok: false, why: "the move of " + m.from + " failed" }
@@ -135,7 +147,7 @@ fn undo(root, id) {
     let a = split(acts[i], " ")
     if len(a) == 3 and a[0] == "moved" { move_path(root + "/" + a[2], root + "/" + a[1]) }
     if len(a) == 2 and a[0] == "wrote" { remove_path(root + "/" + a[1]) }
-    if len(a) == 2 and a[0] == "edited" { write_file(root + "/" + a[1], read_file(rec + "/before/" + a[1])) }
+    if len(a) == 2 and a[0] == "edited" { keep_kind(root + "/" + a[1], read_file(rec + "/before/" + a[1])) }
     i = i - 1
   }
   move_path(rec + "/applied", rec + "/undone-" + str(now_ms()))

@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./turns.eg" as _turns
+fn ready(steps, at) = _turns.ready(steps, at)
+fn after(steps, id) = _turns.after(steps, id)
+fn kept(at, steps) = _turns.kept(at, steps)
+fn set_in(given, id, v) = _turns.set_in(given, id, v)
+fn dropped(given, ids) = _turns.dropped(given, ids)
+// -- end

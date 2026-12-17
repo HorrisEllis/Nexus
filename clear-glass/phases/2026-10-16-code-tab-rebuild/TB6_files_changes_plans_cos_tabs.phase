@@ -1,0 +1,29 @@
+envelope: 1
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB6_files_changes_plans_cos_tabs
+type: phase
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::TB6_files_changes_plans_cos_tabs
+context: >-
+  pipeline phase TB6_files_changes_plans_cos_tabs of
+  raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+intent: null
+summary: TB6_files_changes_plans_cos_tabs (?) — 0 file(s)
+system: idearium
+tags: []
+exported_at: 1797467970746
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1797467970746
+lastSeenAt: 1797467970746
+fingerprint: null
+payload:
+  id: TB6_files_changes_plans_cos_tabs
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
+  repo: null
+  layer: null
+  status: OPEN
+  files: []
+  depends_on:
+    - TB5_tab_shell
+  blocks: []
+  spec: null
+  graph: 8d5d182fa986dfed

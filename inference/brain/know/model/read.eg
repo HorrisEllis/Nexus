@@ -1,0 +1,22 @@
+// read(id) — the model opened: its fields, its attacks in order; null when there is none
+use "./path.eg" as P
+use "./is_id.eg" as I
+use "./unsaid.eg" as U
+let NUMBERS = ["version", "held", "bent", "broke", "used", "helped", "asked"]
+fn read(id) {
+  if not I.is_id(id) { return null }
+  let p = P.path(id)
+  if not path_exists(p) { return null }
+  var m = { id: id, attacks: [] }
+  for line in split(utf8(read_bytes(p)), "\n") {
+    let at = find_text(line, " = ")
+    if at > 0 and line starts_with "  " {
+      let k = trim(slice(line, 0, at))
+      let v = U.unsaid(slice(line, at + 3, len(line)))
+      if k starts_with "attack_" { m.attacks[len(m.attacks)] = v }
+      else if NUMBERS contains k { m[k] = num(v) }
+      else { m[k] = v }
+    }
+  }
+  return m
+}

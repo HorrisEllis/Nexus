@@ -105,7 +105,7 @@ phases:
       Co-pilot's own component registry lists the chat's public routes (today the hard-coded CHAT_PATHS and the /upload and /core/ prefixes in
       chat/server.js), and isChat reads that list, so there is one list and it is Co-pilot's (§5.16). The chat also learns to treat a request
       carrying the front door's signature as remote (CW-002), and to refuse the rest of :3750 to anything that is not loopback or signed.
-      Related, not the same work: HN1/HN3 (docs/2026-11-30-each-hat-a-mini-nexus-phasemap.spec) also touch copilot/chat/server.js, for the
+      Related, not the same work: HN1/HN3 (raid/spec/2026-11-30-each-hat-a-mini-nexus-phasemap.spec) also touch copilot/chat/server.js, for the
       chat's hat and reach; this phase changes only who may reach the chat and which paths.
     expands: none found (the ledger's covers check names HN1 and HN3 for the same file, different intent)
     proof: "a signed request with a non-chat path is refused; an unsigned request from another machine's address is refused; the same from loopback is unchanged; the contract file lists the routes"

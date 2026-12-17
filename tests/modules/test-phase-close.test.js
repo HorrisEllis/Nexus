@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-phase-close.test.js — SL1: a proven, landed phase closes itself; undoing its change reopens it (0.60.223)
- * Spec: docs/self-building-loop.spec MOD-SL-CLOSE. Map: docs/2026-10-23-self-building-loop-phasemap.spec SL1.
+ * Spec: docs/self-building-loop.spec MOD-SL-CLOSE. Map: raid/spec/2026-10-23-self-building-loop-phasemap.spec SL1.
  * James, 2026-10-23: "whats the most important? can you help me build, invent, innovate, ways for idearium to build phases, all of
  * them, we need this to work so it can start building itself." · "contiue getting idearium building phases"
  *

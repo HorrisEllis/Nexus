@@ -1,6 +1,6 @@
-// inference/web.test.eg — inference/web.eg's own checks (CGE5), the parts that run without Clear Glass Lite: what a web model is, the chat
+// inference/web.test.eg — inference/web/web.eg's own checks (CGE5), the parts that run without Clear Glass Lite: what a web model is, the chat
 // made one message, Lite's answer read. The asks themselves need Lite and his sign-ins (his run).
-use "../web.eg" as W
+use "../web/web.eg" as W
 var passed = 0
 var failed = 0
 fn check(name, ok) {

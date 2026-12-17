@@ -1,0 +1,10 @@
+// -- in it (written from this folder)
+use "./joins.eg" as _joins
+fn joins(m, s) = _joins.joins(m, s)
+use "./sentence.eg" as _sentence
+fn sentence(path) = _sentence.sentence(path)
+use "./thing.eg" as _thing
+fn thing(t, plain) = _thing.thing(t, plain)
+use "./travel.eg" as _travel
+fn travel(question, ids, s) = _travel.travel(question, ids, s)
+// -- end

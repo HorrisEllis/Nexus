@@ -1,0 +1,53 @@
+// laid(steps): every step given its place, for a plan that came without any: as far right as what it waits on is long, and beside what it waits on, so a
+// wire runs forward and is short. Two steps never have one place.
+use "./names.eg" as _names
+let ACROSS = 250
+let DOWN = 92
+fn _depths(steps) {
+  var d = {}
+  for id in keys(steps) { d[id] = 0 }
+  var moved = true
+  var turns = 0
+  while moved and turns <= len(keys(steps)) {
+    moved = false
+    for id in keys(steps) { for b in _names.before(steps, id) { if d[b] + 1 > d[id] {
+      d[id] = d[b] + 1
+      moved = true
+    } } }
+    turns = turns + 1
+  }
+  return d
+}
+fn laid(steps) {
+  let d = _depths(steps)
+  var deep = 0
+  for id in keys(d) { deep = max(deep, d[id]) }
+  var y = {}
+  var m = {}
+  for c in 0..(deep + 1) {
+    var l = []
+    for id in keys(steps) { if d[id] == c {
+      let b = _names.before(steps, id)
+      var at = 100000 + len(l)        // one that waits on nothing goes under those that wait
+      if len(b) > 0 {
+        at = 0
+        for o in b { at = at + y[o] / len(b) }
+      }
+      l[len(l)] = { id: id, at: at }
+    } }
+    var next = 0
+    for r in sort_by(l, fn(x) = x.at) {
+      var to = next
+      if r.at < 100000 { to = max(next, round(r.at / DOWN) * DOWN) }
+      y[r.id] = to
+      next = to + DOWN
+    }
+  }
+  for id in keys(steps) {
+    var s = clone(steps[id])
+    s.x = d[id] * ACROSS
+    s.y = y[id]
+    m[id] = s
+  }
+  return m
+}

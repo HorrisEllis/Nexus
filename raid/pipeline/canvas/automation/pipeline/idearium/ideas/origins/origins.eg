@@ -1,0 +1,9 @@
+// -- in it (written from this folder)
+use "./origins_of.eg" as _origins_of
+fn origin_of(text) = _origins_of.origin_of(text)
+fn status_of(text) = _origins_of.status_of(text)
+fn date_in(s) = _origins_of.date_in(s)
+fn said_ms(date) = _origins_of.said_ms(date)
+fn entry(file, text) = _origins_of.entry(file, text)
+fn all(root) = _origins_of.all(root)
+// -- end

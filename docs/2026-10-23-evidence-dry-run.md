@@ -1,6 +1,6 @@
 # Done by evidence — the first dry run over Nexus (2026-10-23, 0.60.224)
 
-James, 2026-10-23: "next" (SL2, docs/2026-10-23-self-building-loop-phasemap.spec). Nothing here was written to a map: this is the dry run, for him to read.
+James, 2026-10-23: "next" (SL2, raid/spec/2026-10-23-self-building-loop-phasemap.spec). Nothing here was written to a map: this is the dry run, for him to read.
 
 - 137 open phases had every file and a test that may judge them; 202 distinct tests ran (180 passed, 1 timed out), each in its own sandbox.
 - **107 would close.** Only 2 on a test the phase names itself ("its own"); the rest on a test specific to one of its files ("linked"). A linked pass says the file works, not that the phase's whole intent was built: read before applying.

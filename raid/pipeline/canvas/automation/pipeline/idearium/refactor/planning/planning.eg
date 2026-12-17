@@ -1,0 +1,19 @@
+// -- in it (written from this folder)
+use "./plan.eg" as _plan
+fn last_part(d) = _plan.last_part(d)
+fn mentions(text, moves) = _plan.mentions(text, moves)
+fn left_in(file, text, moves) = _plan.left_in(file, text, moves)
+fn plan(root, moves, dirs) = _plan.plan(root, moves, dirs)
+fn pieces_of(d) = _plan.pieces_of(d)
+fn stray(p) = _plan.stray(p)
+fn plan_text(p) = _plan.plan_text(p)
+use "./rewrite.eg" as _rewrite
+fn exists(root, p) = _rewrite.exists(root, p)
+fn target(root, s, old_file, new_file, moves) = _rewrite.target(root, s, old_file, new_file, moves)
+fn pieces(line, moves) = _rewrite.pieces(line, moves)
+fn file_edits(root, old_file, text, moves) = _rewrite.file_edits(root, old_file, text, moves)
+use "./walk.eg" as _walk
+fn is_code(name) = _walk.is_code(name)
+fn walk(root, d, out) = _walk.walk(root, d, out)
+fn code_files(root, dirs) = _walk.code_files(root, dirs)
+// -- end

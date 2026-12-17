@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-route-eligibility.test.js — RT1 (docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec):
+ * tests/modules/test-route-eligibility.test.js — RT1 (raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec):
  * a route is eligibility, then preference. lib/route-eligibility.js · lib/model-door.js route.
  * James: "and we have intent routing? that way the complex reasoning can be done by the bigger models or agents. like
  * claude or deepseek?" · "yes we need to get it all working."
@@ -116,7 +116,7 @@ const oks = (kind, provider, n) => Array.from({ length: n }, () => ({ jobType: k
   });
 
   await test('RE-08', 'wired: copilot passes readiness; the command, the API and the Routing page show it', () => {
-    const srv = fs.readFileSync(path.join(ROOT, 'raid/copilot/server.js'), 'utf8');
+    const srv = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
     assert.ok(/guardianReady\(\{ url: GD_URL \}\)/.test(srv) && /tabs, ready \}\)/.test(srv), 'copilot asks guardian who is ready');
     const api = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/api/index.js'), 'utf8');
     assert.ok(api.includes('out.door = '), 'route.assess returns the door\'s route');

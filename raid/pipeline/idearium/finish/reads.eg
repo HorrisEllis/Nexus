@@ -1,0 +1,65 @@
+// finish/reads.eg — a project read by its deltas. What is expected of a file is its time when it was last read; a time that differs, or a file that came or
+// went, is the deviation, and only that is read. What each file gave is kept in one plain file, a line each, so nothing else is opened.
+use "./facts.eg" as F
+let NOT_IN = ["node_modules", "data", "_archive", "archive", "dist", "build", "vendor", "kinds-cache"]
+let BIGGEST = 2097152      // a file over 2 MB is not read, as in Idearium's own reader
+fn _list(root, dir, all) {
+  for n in list_dir(root + "/" + dir) {
+    let p = dir + n
+    let k = F.kind(p)
+    if k != "" or n == "nexus.spine.json" { all[p] = modified_ms(root + "/" + p) }
+    else if not (n starts_with ".") and not (NOT_IN contains n) and is_dir(root + "/" + p) { _list(root, p + "/", all) }
+  }
+  return null
+}
+fn listed(root) {
+  var all = {}
+  _list(root, "", all)
+  return all
+}
+/** every file a project may be asked to show is in kept: path → { ms, fact } */
+fn written(kept) {
+  var out = []
+  for p in keys(kept) {
+    let k = kept[p]
+    let f = k.fact
+    var plan = "0"
+    if f.plan { plan = "1" }
+    out[len(out)] = join([p, str(k.ms), f.kind, str(f.lines), str(f.units), plan, str(f.phases), str(f.done), join(f.reach, "|")], "\t")
+  }
+  return join(out, "\n")
+}
+fn kept_in(text) {
+  var kept = {}
+  for line in split(text, "\n") {
+    let a = split(line, "\t")
+    if len(a) == 9 {
+      var reach = []
+      if a[8] != "" { reach = split(a[8], "|") }
+      kept[a[0]] = { ms: num(a[1]), fact: { kind: a[2], lines: num(a[3]), units: num(a[4]), plan: a[5] == "1", phases: num(a[6]), done: num(a[7]), reach: reach } }
+    }
+  }
+  return kept
+}
+/** the project as it is now, from what was kept: { kept, read: [paths read again], gone: [paths], files } */
+fn delta(root, was) {
+  let now = listed(root)
+  var r = { kept: {}, read: [], gone: [], files: len(keys(now)) }
+  for p in keys(now) {
+    let old = get(was, p, null)
+    var same = false
+    if old != null { same = old.ms == now[p] }
+    if same { r.kept[p] = old }
+    else {
+      var fact = F.blank(F.kind(p))
+      if fact.kind != "" {
+        let b = read_bytes(root + "/" + p)
+        if byte_len(b) <= BIGGEST { fact = F.of_text(p, read_file(root + "/" + p)) }
+      }
+      r.kept[p] = { ms: now[p], fact: fact }
+      r.read[len(r.read)] = p
+    }
+  }
+  for p in keys(was) { if not has(now, p) { r.gone[len(r.gone)] = p } }
+  return r
+}

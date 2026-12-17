@@ -1,6 +1,6 @@
 'use strict';
 /**
- * intelligence/self/door.js — Intelligence scans itself (IP13, docs/2026-11-05-intelligence-data-pipeline-phasemap.spec).
+ * intelligence/self/door.js — Intelligence scans itself (IP13, intelligence/spec/2026-11-05-intelligence-data-pipeline-phasemap.spec).
  * James, 2026-11-18: "using the intelligence system to scan itself?" · "it needs to be able to do" · "also emerge?"
  * Only Node can read its own heap, so this door takes the numbers; the judgment is Emerge's (intelligence/self/scan.eg).
  *   register(name, fn)  a module says what it holds: fn() → { items, approxMB? }

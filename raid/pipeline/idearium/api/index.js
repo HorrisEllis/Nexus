@@ -842,7 +842,7 @@ async function _queueFor(repo) {
   let maps, root, repos;
   if (!repo) {
     root = _require('../../../../lib/nexus-self/systems.js').ROOT;
-    maps = fs.readdirSync(path.join(root, 'docs')).filter(f => f.endsWith('-phasemap.spec')).map(f => ({ path: `docs/${f}`, text: fs.readFileSync(path.join(root, 'docs', f), 'utf8') }));
+    maps = _require('../../../../lib/phasemap-parse.js').phasemapPaths(root).filter(p => p.endsWith('-phasemap.spec')).map(p => ({ path: p, text: fs.readFileSync(path.join(root, p), 'utf8') }));   // 2026-12-16: docs/ and each <system>/spec/
     repos = getRepoLayer().list({}).filter(r => r.nexusSelf);
   } else {
     const PH = await import('../repo/phases.js');
@@ -868,7 +868,7 @@ function _trust() { const T = _require('../../../../lib/trust-rule.js'); T.setSt
 // §GV2 0.60.257 — James, 2026-10-26: "the gate doesn't wait for me to accept it or not before it fails." His verdict on a run RAID held
 // for him (awaiting-verdict). accept: a proven row in his words, the run's proposals land (approved by him), the phase closes, RAID's
 // queue row passes. reject: the run's changes are reverted (proposed ones rejected, applied ones reverted), unproven in his words,
-// RAID's queue row fails. Map: docs/2026-10-26-gate-waits-for-verdict-phasemap.spec (GV_D2).
+// RAID's queue row fails. Map: raid/spec/2026-10-26-gate-waits-for-verdict-phasemap.spec (GV_D2).
 async function _phaseVerdict(repo, { runId, accept, words = '' } = {}, who = 'person') {
   const PC = _require('../../../../lib/phase-close.js'), RI = _require('../../../../lib/repo-inject.js');
   const b = runId ? PC.baseRun(String(runId)) : null;
@@ -2471,7 +2471,7 @@ async function _tellAgentRejected(repo, n, reason, modes = null) {
   return r;
 }
 
-// §0.60.105 RL2 — a rejection, learned from before it is retried (docs/2026-10-16-reject-learn-retry-phasemap.spec).
+// §0.60.105 RL2 — a rejection, learned from before it is retried (raid/spec/2026-10-16-reject-learn-retry-phasemap.spec).
 // The modes come from the evidence (lib/phase-faults.js rejectionModes), the agent is told them and asked which it was,
 // its answer goes on the fault, and the retry's note carries the modes, the evidence and its own diagnosis. An agent that
 // does not answer does not hold the retry: the classified modes are enough to go on.
@@ -3811,6 +3811,7 @@ const ROUTE_CAP = {
   'repo.agent.stream': CAPS.WRITE_IDEAS,   // §0.39.356 LS3
   'repo.agent.feed': CAPS.READ_IDEAS,   // §0.60.143 TL1b
   'repo.tasks': CAPS.READ_IDEAS,   // §0.39.366
+  'repo.tasks.clear': CAPS.WRITE_IDEAS,   // §0.60.909 — dismiss settled tasks from the panel (durable log untouched)
   'projects.overview': CAPS.READ_IDEAS,   // §0.60.74 COSA10
   'phases.next': CAPS.READ_IDEAS, 'repo.phases.next': CAPS.READ_IDEAS, 'phases.one': CAPS.READ_IDEAS,   // §SL0 — reads only
   'repo.phases.closes': CAPS.READ_IDEAS,   // §SL1 — reads only
@@ -4348,6 +4349,7 @@ function _matchRoute(method, url) {
     ['POST',   ['api','repos',    ':uuid','agent','tool-event'], 'repo.agent.tool.event'],   // §CT8 — copilot reports each tool call live
     ['GET',    ['api','repos',    ':uuid','agent','tool-events'], 'repo.agent.tool.events'], // §CT8 — the last calls, for a page that opens mid-run
     ['GET',    ['api','repos',    ':uuid','tasks'],  'repo.tasks'],      // §0.39.366 — everything the agent wearing this repo's hat is doing, and did
+    ['POST',   ['api','repos',    ':uuid','tasks','clear'], 'repo.tasks.clear'],  // §0.60.909 — dismiss settled tasks from the panel; the Log view keeps them (§0.3)
     ['GET',    ['api','repos',    ':uuid','activity'],  'repo.activity'],
     ['GET',    ['api','repos',    ':uuid','notes'],     'repo.notes'],         // §0.60.6 — the repo's notes: ?q=&kind=&status=&tag=
     ['GET',    ['api','repos',    ':uuid','history-nodes'],             'repo.history-nodes'],            // 0.60.285 HN3 — the repo's history as nodes: ?lang=&provider=&limit=
@@ -8527,7 +8529,7 @@ async function handle(req, res, route, query, body) {
           let text = RA.fillListedTools(RA.compose({ hat, message, context, repoUuid: params.uuid, backend, memory: _mem.text, atlas: mem.atlas, directory: mem.directory, prereqs: _pre && _pre.text }), params.uuid);
           let toolsFilled = false;
           if (/\{tools\}|\{tool_guide\}/.test(text)) {
-            try { const TR = _require('../../../copilot/tool-runtime.js'); text = TR.fillToolPlaceholders(text, RA.scopeFor(params.uuid, hat)); toolsFilled = true; } catch (_) { toolsFilled = false; }
+            try { const TR = _require('../../../../inference/copilot/tool-runtime.js'); text = TR.fillToolPlaceholders(text, RA.scopeFor(params.uuid, hat)); toolsFilled = true; } catch (_) { toolsFilled = false; }
           }
           return ok(res, { repoUuid: params.uuid, provider, backend, text, chars: text.length, toolsFilled, context: context.kind || 'none', memory: { chars: (_mem.text || '').length }, atlas: mem.info });
         }
@@ -9024,6 +9026,10 @@ async function handle(req, res, route, query, body) {
       if (!getRepoLayer().get(params.uuid)) return err(res, 404, `repo not found: ${params.uuid}`);
       const lim = Math.max(1, Math.min(200, Number(query && query.limit) || 80));
       return ok(res, { ok: true, repoUuid: params.uuid, ..._repoActivity().list(params.uuid, { limit: lim }) });
+    }
+    case 'repo.tasks.clear': {
+      if (!getRepoLayer().get(params.uuid)) return err(res, 404, `repo not found: ${params.uuid}`);
+      return ok(res, { ok: true, repoUuid: params.uuid, ..._repoActivity().clear(params.uuid) });
     }
     case 'repo.agent.stream': {
       if (!getRepoLayer().get(params.uuid)) return err(res, 404, `repo not found: ${params.uuid}`);
@@ -11838,7 +11844,15 @@ export async function _route(method, url, body = {}) {
 export function startAPI() {
   const os = getIdeaOS();
 
+  // 2026-12-16 — his screenshot "idearium offline — click to retry": COS stopped it as idle (600 s) while his page was open, because the page
+  // talks to :4800 directly and COS counts use only by its touch. Any request here tells COS it is in use, at most once a minute.
+  let _toldCos = 0;
+  const _inUse = () => {
+    const t = Date.now(); if (t - _toldCos < 60000) return; _toldCos = t;
+    try { const q = http.request({ host: '127.0.0.1', port: 7799, path: '/touch/idearium', method: 'POST', timeout: 2000 }); q.on('error', () => {}); q.on('timeout', () => q.destroy()); q.end(); } catch (_) {}
+  };
   const server = http.createServer(async (req, res) => {
+    _inUse();
     // §0.58.0 IA0 — who is asking decides the CORS answer (idearium/lib/access.cjs): a loopback page, a listed origin or a
     // signed-in caller gets its own origin back; a website gets none, so it can neither read Idearium nor be told it may.
     let _cors = null;

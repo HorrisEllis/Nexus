@@ -1,0 +1,35 @@
+// words(text, plain) — the words a text is found by: small letters, no marks, no plain words, plain endings off, each once
+let UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+let LOW = "abcdefghijklmnopqrstuvwxyz"
+let MARKS = [".", ",", ";", ":", "!", "?", "(", ")", "[", "]", "\{", "\}", "<", ">", "\"", "'", "`", "/", "\\", "|", "*", "_", "#", "=", "+", "-", "~", "@", "%", "&", "$", "^", "\n", "\r", "\t", "—", "–", "…", "·", "→", "“", "”", "‘", "’"]
+fn _root(w) {
+  let n = len(w)
+  if n > 5 and w ends_with "ies" { return slice(w, 0, n - 3) + "y" }
+  if n > 5 and w ends_with "ing" { return slice(w, 0, n - 3) }
+  if n > 4 and w ends_with "ed" { return slice(w, 0, n - 2) }
+  if n > 4 and w ends_with "es" { return slice(w, 0, n - 2) }
+  if n > 3 and w ends_with "s" and not (w ends_with "ss") { return slice(w, 0, n - 1) }
+  if n > 4 and w ends_with "e" { return slice(w, 0, n - 1) }
+  return w
+}
+fn words(text, plain) {
+  var t = str(text)
+  // an apostrophe joins (don't → dont), every other mark parts
+  t = replace(replace(t, "'", ""), "’", "")
+  for m in MARKS { t = replace(t, m, " ") }
+  for i in 0..26 { t = replace(t, slice(UP, i, i + 1), slice(LOW, i, i + 1)) }
+  var leave = {}
+  for p in split(plain, " ") { leave[p] = true }
+  var seen = {}
+  var found = []
+  for w in split(t, " ") {
+    if len(w) > 1 and not has(leave, w) {
+      let r = _root(w)
+      if not has(seen, r) {
+        seen[r] = true
+        found[len(found)] = r
+      }
+    }
+  }
+  return found
+}

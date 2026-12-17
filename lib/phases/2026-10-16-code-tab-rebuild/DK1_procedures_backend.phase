@@ -1,21 +1,21 @@
 envelope: 1
-uuid: nexus-export-phase-docs_2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
+uuid: nexus-export-phase-raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
 type: phase
-id: docs_2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
-context: pipeline phase DK1_procedures_backend of docs/2026-10-16-code-tab-rebuild-phasemap.spec
+id: raid_spec_2026-10-16-code-tab-rebuild-phasemap.spec::DK1_procedures_backend
+context: pipeline phase DK1_procedures_backend of raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
 intent: null
 summary: DK1_procedures_backend (?) — 5 file(s)
 system: idearium
 tags: []
-exported_at: 1792874370563
+exported_at: 1797467970773
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1792874370563
-lastSeenAt: 1792874370563
+firstSeenAt: 1797467970773
+lastSeenAt: 1797467970773
 fingerprint: null
 payload:
   id: DK1_procedures_backend
-  map: docs/2026-10-16-code-tab-rebuild-phasemap.spec
+  map: raid/spec/2026-10-16-code-tab-rebuild-phasemap.spec
   repo: null
   layer: null
   status: OPEN
@@ -28,4 +28,4 @@ payload:
   depends_on: []
   blocks: []
   spec: null
-  graph: cd1d85b7cc9d5a67
+  graph: 8352ecb66291ff53

@@ -150,3 +150,14 @@ phases:
     spec: docs/project-spine.spec
     blocks: [MOD-CAUSAL-CHAIN]
     does: "backward from the end state, forward from the change; the meeting set is the DAG; one-sided sets are gaps and side effects"
+
+# ADDENDUM 2026-12-16 — the Finish tab by deltas, in Emerge (FA11, FA12)
+# James Brooks, 2026-12-16: "the finish tab. also can we have it only update or redraw changes using deltas and sigmas" · "fix rsync".
+# Why: GET /finish reads every text file of the project in Idearium's own process, then works the whole project out again, each time it is opened.
+# FA11 raid/pipeline/idearium/finish/ (Emerge, its own program): what is expected of a file is what it was last time (its time on the disk); the
+#      deviation (sigma) is a time that differs, or a file come or gone; only those are read again (the delta). What each file gave is kept, so the
+#      checklist is made from kept facts. It says how many it read of how many there are.
+#      The same six lines as the screen of FA7: spine, unknown-wires, docs, plans, split, phases, by the same rules (lib/project-*.js), except:
+#      the spine "matches" when no code file is newer than it (its contents are not compared); a unit is a line that starts one at the margin.
+# FA12 the face is an Emergence zip (zips-src/finish, Emergence spec EMG73), never a web page: Emerge has no browser target and no JavaScript is written.
+# Proof: finish/test.eg. Open: Write, Convert, Split and Refactor (the buttons of FA7) still run in Idearium.

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-phase-census.test.js — CNS1 (0.60.188), lib/phase-census.js
- * Map: docs/2026-10-21-brainos-into-idearium-phasemap.spec (CNS1). Spec: docs/brainos-in-idearium.spec MOD-BX-PHASE-CENSUS.
+ * Map: raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec (CNS1). Spec: docs/brainos-in-idearium.spec MOD-BX-PHASE-CENSUS.
  * James, 2026-10-21: "It built 5 phases in a row. I think I see what you mean but there are way more idearium phases than that." · "go ahead
  * with the census"
  *

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-change-record.test.js — FR1 (docs/2026-10-16-repo-carve-phasemap.spec), 0.60.114
+ * tests/modules/test-change-record.test.js — FR1 (raid/spec/2026-10-16-repo-carve-phasemap.spec), 0.60.114
  * James, 2026-10-16: "next" — the flight recorder's first piece: one record per change an agent makes.
  *   CR-01  propose() inside a task keeps the task (the forward fix); outside one, null
  *   CR-02  the record joins it all: lines, who, why (run by the task's session), checked, landed, timeline, undo

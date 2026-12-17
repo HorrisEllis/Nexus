@@ -1,0 +1,8 @@
+// type_counts(g)  how many tensors of each weight type: { <type name>: count }
+fn type_counts(g) {
+  var m = {}
+  for t in g.tensors {
+    if has(m, t.type_name) { m[t.type_name] = m[t.type_name] + 1 } else { m[t.type_name] = 1 }
+  }
+  return m
+}

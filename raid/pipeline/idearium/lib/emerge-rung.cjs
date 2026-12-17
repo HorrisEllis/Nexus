@@ -92,17 +92,29 @@ const _q = (s) => String(s == null ? '' : s);
 // equal by value, a map's key order not counted (a piece's answer against its contract, EMB8)
 const _deq = (a, b) => (a === b) || (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)
   && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => Object.prototype.hasOwnProperty.call(b, k) && _deq(a[k], b[k])));
+// 0.60.910 — the keystone (RAID7, expanded 2026-12-15). James, 2026-12-15: "lets do it. follow the axioms in doc folder, axioms 3.1"; his North
+// Star: "the 3bs code JS, the compiler makes Emerge". The whole-module ask is for JavaScript; his compiler (emerge/emerge/lang/cie/from_js.eg, built
+// to _emerge/lang/cie/from_js.eg.cjs) re-encodes the reply into Emerge, and everything after it (check, build, expectation) is unchanged. The gap
+// fill (briefPiece) still asks for Emerge (his option A, the same day: the whole-module prompt only). A reply in Emerge is still taken as before.
+const CARD_JS = `You write plain JavaScript functions. It is turned into Emerge by a compiler, so keep it plain:
+function name(a, b) { ... }   — top-level functions only; each one is an export
+const, let, if / else, for (const x of xs), for (let i = 0; i < n; i++), while, return
+arrays [1, 2], objects { ok: true }, xs.length, xs.push(v), strings and +
+No classes, no this, no async, no require or import, no module.exports, no throw: a failure is a returned object, e.g. return { error: "path taken" }.
+Compare explicitly (x !== null, xs.length > 0, s !== ""); do not lean on truthiness. No spread (...), no computed keys ({ [k]: v }), no regex.
+Write the general rule. Never compare the input with the examples' own values: the test has other inputs.`;
+
 function brief({ file, exports = [], expectation = null, context = '', feedback = null } = {}) {
   const names = exports.map(e => (typeof e === 'string' ? e : e.name)).filter(Boolean);
   return [
-    CARD,
+    CARD_JS,
     '',
-    `Write the Emerge module that becomes ${file}.`,
+    `Write the JavaScript functions that become ${file}.`,
     names.length ? `It must define these top-level functions (they are its exports): ${names.join(', ')}.` : 'Its top-level functions are its exports.',
     expectation ? `\nIt must pass this test (the expectation, run against its exports):\n\`\`\`js\n${_q(expectation).slice(0, 6000)}\n\`\`\`` : '',
     context ? `\nWhat Nexus holds for this piece:\n${_q(context).slice(0, 3000)}` : '',
-    feedback ? `\nYOUR LAST TRY FAILED — fix exactly this, keep what was right:\n${_q(feedback).slice(0, 2000)}` : '',
-    '\nReply with only the Emerge code in one fenced code block (```eg). No explanation.',
+    feedback ? `\nYOUR LAST TRY FAILED — fix exactly this, keep what was right (a compiler message names the Emerge your JavaScript became):\n${_q(feedback).slice(0, 2000)}` : '',
+    '\nReply with only the JavaScript in one fenced code block (```js). No explanation.',
   ].filter(x => x !== '').join('\n');
 }
 
@@ -112,6 +124,37 @@ function extract(text) {
   const m = /```(?:eg|emerge)\s*\n([\s\S]*?)```/i.exec(t) || /```[a-z]*\s*\n([\s\S]*?)```/i.exec(t);
   const code = m ? m[1] : '';
   return code.trim() ? code.replace(/\s+$/, '') + '\n' : null;
+}
+
+// his compiler, loaded like the autocorrect; absent, a JavaScript reply is refused by name (§1.2), never passed on as Emerge
+let _fj;
+function _fromJs() {
+  if (_fj !== undefined) return _fj;
+  try { const { createRuntime } = require('../../../../_emerge/lang/runtime.js'); _fj = require('../../../../_emerge/lang/cie/from_js.eg.cjs')(createRuntime({ file: 'from_js.eg', loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.cjs'))(r) })); } catch (_) { _fj = null; }
+  return _fj;
+}
+/** the JavaScript in a reply: a ```js / ```javascript block, else an unlabelled block that declares a function; else null */
+function extractJs(text) {
+  const t = _q(text);
+  let m = /```(?:js|javascript|mjs|cjs)\s*\n([\s\S]*?)```/i.exec(t);
+  if (!m) { const u = /```\s*\n([\s\S]*?)```/.exec(t); if (u && /\bfunction\s+[A-Za-z_$][\w$]*\s*\(/.test(u[1])) m = u; }
+  return m && m[1].trim() ? m[1].replace(/\s+$/, '') + '\n' : null;
+}
+/** a reply → { source, stage, why }: JavaScript re-encoded into Emerge by from_js; Emerge taken as it is; nothing, said */
+function fromReply(text, { converter } = {}) {
+  const js = extractJs(text);
+  if (!js) { const eg = extract(text); return eg ? { source: eg, from: 'eg' } : { source: null, stage: 'no-code', why: 'the reply had no JavaScript code block (```js)' }; }
+  const FJ = converter || _fromJs();
+  if (!FJ) return { source: null, stage: 'no-converter', why: 'the compiler (from_js) is not built at _emerge/lang/cie/from_js.eg.cjs' };
+  let e; try { e = FJ.translate(js, 'reply.js', 'js/js.eg'); } catch (err) { return { source: null, stage: 'convert', why: 'the compiler stopped: ' + err.message }; }
+  const gaps = Array.from((e && e.refused) || []).map((g) => (typeof g === 'string' ? g : JSON.stringify(g)));
+  if (!e || !e.ok || gaps.length) return { source: null, stage: 'convert', why: 'the compiler could not carry this JavaScript' + (e && e.why ? ': ' + e.why : '') + (gaps.length ? ' — ' + gaps.join('; ') : '') + '. Write it plainer.' };
+  const text2 = String(e.text);
+  const uses = (text2.match(/^use "[^"]+"/gm) || []).map((u) => u.slice(4));
+  // 2026-12-15, found: the compiler writes `use "js/js.eg"` and `use "<emerge>/truth.eg"` for spread, computed keys and truthiness, and this
+  // Emerge's builder reads neither (ENOENT). Said as a failed try with what to change, not built around (his: report a missing capability).
+  if (uses.length) return { source: null, stage: 'convert', why: 'the Emerge it became needs ' + uses.join(', ') + ', which this build cannot load. Compare explicitly (x !== null, xs.length > 0), no spread, no computed keys.' };
+  return { source: text2, from: 'js' };
 }
 
 /** the planned file: Emerge's runtime, then the built module's top-level functions as plain exports. In an ES-module folder (0.60.621: the
@@ -710,8 +753,7 @@ function createRung({ root = path.resolve(__dirname, '..', '..', '..', '..'), as
     for (let n = 1; n <= maxTries; n++) {
       const t0 = Date.now(); const fail = (stage, why) => { tries.push({ n, stage, why: _q(why).slice(0, 1500), ms: Date.now() - t0 }); feedback = `${stage === 'compile' ? "Emerge's compiler said" : stage === 'expect' ? 'The expectation test said' : stage === 'exports' ? 'Missing' : 'Problem'}: ${why}`; };
       let text; try { text = await ask(brief({ file: f, exports, expectation, context, feedback }), { tryNo: n }); } catch (e) { tries.push({ n, stage: 'no-answer', why: e.message, ms: Date.now() - t0 }); break; }
-      source = extract(text);
-      if (!source) { fail('no-code', 'the reply had no Emerge code block'); continue; }
+      { const got = fromReply(text); source = got.source; if (!source) { fail(got.stage, got.why); continue; } }
       const ck = await eg('lang-check', source);
       if (ck.missing) { tries.push({ n, stage: 'no-emerge', why: ck.stderr, ms: Date.now() - t0 }); break; }
       if (!ck.ok) { fail('compile', firstLines(ck.stderr) || 'it did not check'); continue; }
@@ -759,4 +801,4 @@ async function agreedExamples({ name, signature, does, readers }) {
   return { examples, tension, why: `${examples.length} of ${cases.length} cases agreed by three readers (${readers.map((r) => r.name).join(', ')}), not confirmed by James` };
 }
 
-module.exports = { MODULE_ID, VERSION: '1.5.0', adversaryCheck, agreedExamples, CARD, brief, briefPiece, cardFor, briefTemplate, templateOf, TEMPLATE_MENU, extract, adapter, createRung, skeletonOf, paramsOf, bodyOf, briefGap, gapStore, taskDirOf, listGaps, moduleTypeOf };
+module.exports = { MODULE_ID, VERSION: '1.6.0', adversaryCheck, agreedExamples, CARD, CARD_JS, extractJs, fromReply, brief, briefPiece, cardFor, briefTemplate, templateOf, TEMPLATE_MENU, extract, adapter, createRung, skeletonOf, paramsOf, bodyOf, briefGap, gapStore, taskDirOf, listGaps, moduleTypeOf };

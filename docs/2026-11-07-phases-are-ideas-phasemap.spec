@@ -60,7 +60,7 @@ phases:
   PIC0_the_door_maps:
     status: "BUILT 2026-11-07 — 143 phases shelved in 10 maps (the parser counted 147: 4 drawbridge entries are artifacts, not phases); 65 tests run, 56 pass; docs/cleaning/2026-11-07-the-door.md"
     depends_on: [PIC_D0_an_idea_owes_nothing, PIC_D1_proof_is_kept_and_logged, PIC_D2_the_shelf_not_a_new_status]
-    files: [docs/2026-09-11-sovereign-node-architecture-phasemap.spec, docs/2026-10-12-request-spine-phasemap.spec, docs/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec,
+    files: [docs/2026-09-11-sovereign-node-architecture-phasemap.spec, docs/2026-10-12-request-spine-phasemap.spec, raid/spec/2026-10-13-nexus-memory-gates-and-contract-phasemap.spec,
             docs/2026-10-15-one-contract-raid-releases-phasemap.spec, docs/2026-10-17-system-drawbridge-phasemap.spec, docs/2026-10-19-infrastructure-spine-phasemap.spec,
             docs/2026-10-23-cos-spine-phasemap.spec, docs/2026-10-24-sovereign-systems-phasemap.spec, docs/2026-10-31-system-doors-phasemap.spec,
             docs/2026-11-05-sovereignty-phasemap.spec, docs/cleaning/2026-11-07-the-door.md, docs/PROOF-OF-COMPETENCY.md]

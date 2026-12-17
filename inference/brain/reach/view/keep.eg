@@ -1,0 +1,7 @@
+// keep(question, text, ids, missing) — the working memory as it is now (working.eg): what is open, for what, and what is missing. A restart reads it and goes on
+use "../../know/model/home.eg" as H
+use "../../know/model/put.eg" as P
+use "../../know/model/said.eg" as S
+fn keep(question, text, ids, missing) {
+  return P.put(H.home() + "/working.eg", "field working : working id \"brain.working\" uuid \"3e0c7a91-5d24-4b8f-a6e1-c97f02d4b853\" \{\n  question = " + S.said(question) + "\n  open = " + S.said(join(ids, " ")) + "\n  missing = " + S.said(missing) + "\n  holds = " + S.said(text) + "\n\}\n")
+}

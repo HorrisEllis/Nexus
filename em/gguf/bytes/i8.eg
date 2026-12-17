@@ -1,0 +1,6 @@
+// i8(b, o)  the byte at o, signed
+fn i8(b, o) {
+  let v = b[o]
+  if v >= 128 { return v - 256 }
+  return v
+}

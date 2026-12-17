@@ -145,9 +145,9 @@ addendum_2026_11_29_internet:
 #     against its terms; his call, made knowing it).
 #   - ChatGPT, Gemini, Perplexity by their pages: "Yes, my accounts, my risk" (the coder said their terms restrict automated use).
 # Mapped, by his axioms: Clear Glass Lite lives at clear-glass/lite/ (Clear Glass's, §5.15), one engine process COS supervises (SR2, like each
-# llama-server), asked by the model server through its route the way inference/engine.eg asks an engine (/health; /logins; /login {provider}, which
+# llama-server), asked by the model server through its route the way inference/engine/engine.eg asks an engine (/health; /logins; /login {provider}, which
 # opens the provider's sign-in window for him; /ask {login, prompt}, which types in the account's own window, hidden when closed, and reads the
-# answer back). The model server (inference) lists each signed-in login as a model (inference/models.eg, kind web), so Copilot's menu under the chat
+# answer back). The model server (inference) lists each signed-in login as a model (inference/models/models.eg, kind web), so Copilot's menu under the chat
 # bar (SIGNED IN, already drawn from the web models) and RAID's routing get it with no change of their own. The model server's screen
 # (cos/ui/models) shows one row per provider and account, like app passwords, with Sign in. Selectors for Claude and Perplexity are lifted from
 # guardian/userscript-claude.js and userscript-perplexity.js, as warp-ui lifted ChatGPT's and Gemini's.
@@ -171,7 +171,7 @@ addendum_2026_11_29_internet:
 #   clear-glass/lite/infer/anchors.js  userData/anchors, one line per provider and role
 #   clear-glass/lite/infer/engine.js   127.0.0.1:7712, plain text: /health /models /ask /progress /login /logout /rename
 #   clear-glass/lite/main.js, cli.js, config.js (enginePort), interaction-contract.json, README.md, CLAUDE.md
-#   inference/web.eg, web-call.eg, answer.eg (route.eg's answer reading moved, unchanged), route.eg (send_text, call_text), door.eg (web jobs,
+#   inference/web/web.eg, web-call.eg, answer.eg (route.eg's answer reading moved, unchanged), route.eg (send_text, call_text), door.eg (web jobs,
 #     /api/web/*), inference.eg (DOOR_SOURCES)
 #   clear-glass/compartment.eg (process clear-glass-lite, on demand), raid/copilot/chat/server.js and index.html (through the model server)
 # Proof: tests/modules/clear-glass-lite-infer.test.js 6/6; test-ai-logins 9/9 (AIL-06 expanded); inference/test/web.test.eg 6/6.
@@ -191,7 +191,7 @@ addendum_2026_11_29_internet:
 
 # ADDENDUM 2026-12-11, expanded again (0.60.892) — the drawbridge is inference.eg; every ask a .job, every answer a .response (his)
 # James, 2026-12-11, after 0.60.891: "the core.eg file is the drawbridge" · "inference." · ".job .response. look at clearglass downlaod manager."
-# The coder's reading, acted on: the web logins' drawbridge is the model server's core file, inference/inference.eg (in hooks web_models,
+# The coder's reading, acted on: the web logins' drawbridge is the model server's core file, inference/drawbridge/drawbridge.eg (in hooks web_models,
 # web_login, web_logout, web_rename, web_events, web_jobs, web_job), and Lite is the engine behind them, as llama-server is behind a local model.
 # 0.60.891's .command nodes and their gate are archived (clear-glass/lite/_archive/2026-12-11-command-nodes, §0.3). Each ask is
 # userData/jobs/<id>.job, rewritten as it moves; each answer userData/responses/<id>.response, raw, fsynced first (the source of truth, as
@@ -217,8 +217,8 @@ addendum_2026_11_29_internet:
 #   POST :7702/cli/ai/ask     { model|accountId, prompt } -> { done: { ok, text, model, label } | { ok:false, why } }   (bridge _aiRun drives ask_start/ask_next to done; blocking, one call — no queue/poll)
 #   POST :7702/cli/ai/login { provider, accountId? } · /logout { accountId } · /rename { accountId, label }
 #   JSON both ways (CGE5's "no json!" was Lite's; the full door is JSON). Clear Glass (full) is woken by COS when a web model is asked, in place of clear-glass-lite.
-# The build (CGE7), its files: inference/web.eg + web-call.eg (JSON + /cli/ai/*, port 7702, PROCESS "clear-glass"; models/answer parsers rewritten
-#   from plain-text to JSON; web.eg's events/jobs drop — the full door has no ledger routes); inference/door.eg (/api/web/* -> /cli/ai/*; a web
+# The build (CGE7), its files: inference/web/web.eg + web-call.eg (JSON + /cli/ai/*, port 7702, PROCESS "clear-glass"; models/answer parsers rewritten
+#   from plain-text to JSON; web.eg's events/jobs drop — the full door has no ledger routes); inference/_archive/door.eg (/api/web/* -> /cli/ai/*; a web
 #   model's ask is one blocking /cli/ai/ask, not the queue/poll loop); inference.eg (web_* hooks; web_events/web_jobs/web_job retired; W.PROCESS
 #   "clear-glass"); clear-glass/lite kept, archived as the web engine (§0.3). Then rebuild door.exe (clean via the SR1 stop hook, 0.60.892) and deploy.
 # Not code, his per site (so a login actually answers, same as Lite needed): the full Clear Glass running; the login signed in with its bookmark
@@ -230,7 +230,7 @@ addendum_2026_11_29_internet:
 #   be used in the pipeline, emerge, etc")
 #   depends_on: [CGE5_sign_in_buttons_like_app_passwords]
 #   files: clear-glass/lite/main.js (the account windows' session), clear-glass/src/adblock/engine.js + lists.js (Clear Glass's adblocker, to be
-#     reached, not copied, unless his Lite rule 1 says copy), inference/settings.eg (INTENTS, intents.<hat>.first), inference/door.eg (pick: a
+#     reached, not copied, unless his Lite rule 1 says copy), inference/settings/settings.eg (INTENTS, intents.<hat>.first), inference/_archive/door.eg (pick: a
 #     web:<id> as a hat's first), raid/copilot/chat/server.js (the hat), raid/pipeline (a step's model)
 #   does: (a) the adblocker on every Lite account window, as in the RAID chat; (b) a web login can be a hat's model (copilot first; the
 #     intent routing's first/then may name web:<id>), so Copilot's hat, the pipeline's steps and Emerge's builds ask it like any model.

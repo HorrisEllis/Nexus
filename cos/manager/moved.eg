@@ -1,0 +1,63 @@
+// cos/manager/moved.eg — which code files changed after a time, for COS's rule:code-moved (cos/spec/cos-manager.spec MV1, 2026-12-16). COS read
+// each file's date itself, and answered nobody while a busy disk made it wait; this runs beside it and says the answer in one line.
+// James Brooks, 2026-12-16: "fix rsync" · "like idearium is unstable".
+//   moved.exe <root> <since, ms> <levels> <endings, comma separated> <folder> ...  → [{ "f": "cos/manager/x.js", "t": 1797464492272 }, ...]
+// levels: how many folders deep under each one named (0: only the files in it). Data, packages and tests are not looked in.
+
+let NOT_IN = ["data", "node_modules", "test", "tests", ".git", ".nex", "backup", "backups"]
+
+fn is_code(name: string, endings: list): bool {
+  for e in endings { if name ends_with "." + e { return true } }
+  return false
+}
+
+fn skipped(name: string): bool = NOT_IN contains name
+
+/** the files under dir changed after since; a folder that is not there has none */
+fn moved(root: string, dir: string, since: num, levels: num, endings: list): list {
+  var out = []
+  if not is_dir(root + "/" + dir) { return out }
+  for name in list_dir(root + "/" + dir) {
+    let rel = dir + "/" + name
+    if is_code(name, endings) {
+      let t = modified_ms(root + "/" + rel)
+      if t > since { out = push(out, { f: rel, t: t }) }
+    } else if levels > 0 and not skipped(name) and is_dir(root + "/" + rel) {
+      out = out + moved(root, rel, since, levels - 1, endings)
+    }
+  }
+  return out
+}
+
+let a = args()
+if len(a) >= 5 {
+  var all = []
+  for dir in slice(a, 4, len(a)) { all = all + moved(a[0], dir, num(a[1]), num(a[2]), split(a[3], ",")) }
+  print(json(all))
+}
+
+test "an ending decides what is code" {
+  expect is_code("a.js", ["js", "eg"]) and is_code("b.eg", ["js", "eg"])
+  expect not is_code("a.json", ["js", "eg"]) and not is_code("js", ["js"])
+}
+
+test "data, packages and tests are not looked in" {
+  expect skipped("data") and skipped("node_modules") and not skipped("lib")
+}
+
+test "only what changed after the time is said, as deep as asked" {
+  let d = "moved-test"
+  make_dir(d + "/in/one/two")
+  make_dir(d + "/in/data")
+  write_file(d + "/in/top.js", "1")
+  write_file(d + "/in/one/mid.js", "1")
+  write_file(d + "/in/one/two/low.js", "1")
+  write_file(d + "/in/data/no.js", "1")
+  write_file(d + "/in/no.txt", "1")
+  expect len(moved(d, "in", 0, 0, ["js"])) == 1
+  expect len(moved(d, "in", 0, 1, ["js"])) == 2
+  expect len(moved(d, "in", 0, 2, ["js"])) == 3
+  expect len(moved(d, "in", now_ms() + 60000, 2, ["js"])) == 0
+  expect len(moved(d, "gone", 0, 2, ["js"])) == 0
+  remove_path(d)
+}

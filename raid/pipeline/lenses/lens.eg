@@ -2,7 +2,7 @@
 // hands the end-state to a local model through the inference door framed by that lens, and returns the reading. Agnostic: the end-state is any
 // text — an idea, a system, an outcome, a problem, a pile of gaps. James Brooks, 2026-12-14: "my framework ... agnostic ... in all ways" · "Yes".
 // Run: lens <lens.lens> <end-state-file> [model]
-use "../../../inference/route.eg" as route
+use "../../../inference/route/route.eg" as route
 use "../../../emerge/kinds/core/box.eg" as box
 use "../../../emerge/kinds/convert/box-value.eg" as bv
 

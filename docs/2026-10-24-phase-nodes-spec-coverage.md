@@ -40,7 +40,7 @@ Written by `node emerge/compiler/phase-specs.js --all`: every phase of the 166 m
 - docs/2026-10-21-snowflake-compartment-phasemap.spec
 - docs/2026-10-22-system-node-db-phasemap.spec
 - docs/2026-10-23-cos-spine-phasemap.spec
-- docs/2026-10-23-self-building-loop-phasemap.spec
+- raid/spec/2026-10-23-self-building-loop-phasemap.spec
 - docs/2026-10-23-site-profile-processes-phasemap.spec
 - docs/session-2026-08-18-axioms-governed-phasemap.spec
 

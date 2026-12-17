@@ -1,0 +1,268 @@
+// inference/drawbridge/drawbridge.eg — our own model server, as a component: known by its record in Emerge's component registry, reached only through
+// its in hooks (the drawbridge, AXIOMS §5.16: the component registry is also the event bus, the interaction contract and the bridge into the
+// compartment). What it offers is its hooks; there is no second list. Every answer leaves by the one out hook, answer.
+// James Brooks, 2026-11-24: "also everything has to use the drawbridge" · "is it better decoupled?" · "Remeber no coupling".
+use "../models/models.eg" as M
+use "../settings/settings.eg" as S
+use "../server/server.eg" as V
+use "../chats/claude-export.eg" as CC
+use "../chats/chatgpt-export.eg" as CG
+use "../chats/ledger.eg" as CL
+use "../web/web.eg" as W
+use "../web-call/web-call.eg" as WC
+use "../hats/hats.eg" as HT
+
+let FILE = "inference/inference.database/settings.json"
+let OWN = "inference/inference.database"
+
+// the homes to look in: the one given first, then every user folder on this machine (2026-11-24: COS runs as a Windows service, SYSTEM's
+// home has no models; his are under C:/Users/<him>). His saved store and engine paths win over all of these.
+fn homes(home: string): list {
+  var out = [home]
+  for root in ["C:/Users/", "/home/", "/Users/"] {
+    if path_exists(root) {
+      for u in list_dir(root) { if is_dir(root + u) and not (out contains root + u) { out = push(out, root + u) } }
+    }
+  }
+  return out
+}
+
+fn base(home: string): map {
+  let mine = S.overrides(FILE)
+  // 2026-12-04, James Brooks: "Yes, own engine only". Its own store and its own engine, nothing else: Ollama's install folder and its
+  // ~/.ollama store are no longer looked in (were, before: the 3b ran from Ollama's llama-server.exe and ~/.ollama/models; PC19).
+  var store = OWN + "/models"
+  var cands = []
+  let eng = OWN + "/engines/llama.cpp"
+  if path_exists(eng) {
+    for b in list_dir(eng) {
+      for x in ["/llama-server.exe", "/llama-server"] { cands = push(cands, eng + "/" + b + x) }
+    }
+  }
+  if has(mine, "stores") and len(mine.stores) > 0 { store = mine.stores[0] }
+  if has(mine, "engines") and len(mine.engines) > 0 and has(mine.engines[0], "paths") { cands = mine.engines[0].paths }
+  // every store in his settings, not only the first (2026-11-25, his: "three different 3b": the two new ones went to D:, C: had 4 GB free;
+  // his tiering, the HDD for models used less)
+  var ms = M.models(store)
+  if has(mine, "stores") {
+    for st in mine.stores {
+      if st != store { for m in M.models(st) { ms = push(ms, m) } }
+    }
+  }
+  let e = M.engine(cands)
+  return { models: ms, engine: e, defaults: S.defaults(ms, e, store) }
+}
+
+// PC20 (2026-11-24, his: "can you hook that into cos superviser?"): each model's engine is a process COS's supervisor owns (started when asked,
+// stopped when idle, restarted on a crash, stopped with COS), declared by the model server itself in its own declaration file, from its settings.
+// The file holds this PC's paths, so it is written here on each PC and never committed.
+let DECL = "inference/inference.cos"
+// 2026-12-06, his: "this shouldn't be showing ollama brige. systems anounce themselves" · "Stop announcing it": ollama is no longer a member
+// whose process inference announces; Ollama comes into inference as capabilities (PC25), never as a bridge (his: "no bridgfe")
+// 2026-12-06, his: "move it to an module to raid. don't couple it. wire into the drawbdrive" · "inference should be in the supervisor. raid
+// is the reasoning." · "luke a subprocess": Co-pilot moved to raid/copilot and is RAID's subprocess (raid/raid.cos); inference carries none
+// 2026-12-16, his: "agent tools should go through the model server. copilot is meant ot be in inference. all of the agents are." · "All
+// into inference": Co-pilot moved to inference/copilot by the refactor tool (COPILOT2); its process is inference's member again, from its own
+// declaration (PC25 f, docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-16 (j)); RAID declares no process for it
+let MEMBERS = ["inference/copilot/compartment.json"]
+
+/** the process name COS knows a model's engine by */
+fn process_of(model: string): string {
+  var out = ""
+  for c in split(lower(model), "") {
+    if index_of("abcdefghijklmnopqrstuvwxyz0123456789", c) >= 0 { out = out + c } else if len(out) > 0 and not (out ends_with "-") { out = out + "-" }
+  }
+  return "model-" + out
+}
+
+// 2026-12-06 (CIE10, PC25) — inference's own process is its door in Emerge (door.eg), run as door.exe built by emerge.exe: no node process for
+// it. James Brooks, 2026-12-06: "get inference working ... a system built running, able to be opened in cos automatically from its heartbeat.
+// full emerge." It is built here, where inference declares itself, whenever its sources changed (their hash beside the exe), so a new PC or a
+// changed door needs no step outside inference. It beats to COS as "inference" (beat.eg); COS knows it up from that beat.
+let DOOR_SOURCES = ["_archive/retired-2026-12-16/inference/door.eg", "inference/route/route.eg", "inference/answer/answer.eg", "inference/web/web.eg", "inference/web-call/web-call.eg", "_archive/retired-2026-12-16/inference/stop.eg", "inference/engine/engine.eg", "inference/beat/beat.eg", "inference/jobs/jobs.eg", "inference/training/ledger.eg", "inference/hats/hats.eg", "inference/drawbridge/drawbridge.eg",
+  "inference/settings/settings.eg", "inference/models/models.eg", "inference/server/server.eg", "emerge/kinds/convert/box-value.eg", "emerge/kinds/core/box.eg"]
+let DOOR_EXE = "inference/inference.database/bin/door.exe"
+let EMERGE_EXE = "emerge/emerge/lang/native/bin/emerge.exe"
+
+/** door.exe built from its sources when they changed: { ok, built, why } */
+fn build_door(): map {
+  var all = ""
+  for f in DOOR_SOURCES { if path_exists(f) { all = all + read_file(f) } }
+  let h = hex(sha256(all))
+  let mark = DOOR_EXE + ".sha256"
+  if path_exists(DOOR_EXE) and path_exists(mark) and trim(read_file(mark)) == h { return { ok: true, built: false, why: null } }
+  if not path_exists(EMERGE_EXE) { return { ok: false, built: false, why: "no emerge.exe at " + EMERGE_EXE } }
+  if not is_dir("inference/inference.database/bin") { make_dir("inference/inference.database/bin") }
+  // proc_start, not proc_run: this file is in the door itself, built native for Windows, where proc_run is not yet (said by emerge.exe). And
+  // not proc_wait: found 2026-12-06, the interpreter's proc_wait reads Linux's /proc, so on Windows it knows no process ("no such process of
+  // this program"); a gap in the interpreter, which CIE11 retires. Until then the build is waited for by its exe: gone first, then there and
+  // the same size twice in a row, within two minutes.
+  if path_exists(DOOR_EXE) { remove_path(DOOR_EXE) }
+  proc_start(EMERGE_EXE, ["_archive/retired-2026-12-16/inference/door.eg", "-o", DOOR_EXE, "--target", "windows"])
+  var was = -1
+  var t = 0
+  var whole = false
+  while not whole and t < 600 {
+    sleep_ms(200)
+    t = t + 1
+    if path_exists(DOOR_EXE) {
+      let n = len(read_bytes(DOOR_EXE))
+      if n > 0 and n == was { whole = true }
+      was = n
+    }
+  }
+  if not path_exists(DOOR_EXE) { return { ok: false, built: false, why: "emerge.exe did not build " + DOOR_EXE } }
+  write_file(mark, h)
+  return { ok: true, built: true, why: null }
+}
+
+/** inference's own process: its door (named apart from the system, so COS lists inference once, its door among its processes) */
+fn door_process(): map = { name: "inference-door", cmd: "\{\{root\}\}/" + DOOR_EXE, args: ["3749", "7799"], port: 3749, heartbeat: "inference",
+  healthUrl: "http://127.0.0.1:3749/health", phase: 3, optional: true, critical: false, onDemand: false,
+  onDemandWhy: "2026-12-06, his: \"okay well system is worthless without copilot for me to talk to\": every model call comes through this door, so it always runs; the models' engines stay on demand" }
+
+/** the model server's own declaration: its door, and one engine per model that is on */
+fn declare(b: map, s: map): list {
+  var ps = []
+  if build_door().ok { ps = push(ps, door_process()) }
+  for m in b.models {
+    if has(s.models, m.name) and s.models[m.name].on {
+      let ms = s.models[m.name]
+      ps = push(ps, { name: process_of(m.name), model: m.name, cmd: b.engine, args: V.args_for(m.file, ms), healthUrl: "http://127.0.0.1:" + str(ms.port) + "/health", onDemand: true, optional: true, critical: false, phase: 5 })
+    }
+  }
+  // his, 2026-12-04: "copilot, ollama need to migrate into inference": each member keeps its own declaration (its compartment.json); its
+  // process is carried here, under its own name, so COS starts it from inference/ and no caller breaks
+  for f in MEMBERS {
+    if path_exists(f) {
+      let c = parse_json(read_file(f))
+      if c != null and has(c, "runtime") and has(c.runtime, "process") { ps = push(ps, c.runtime.process) }
+    }
+  }
+  write_bytes(DECL, bytes(json({ type: "cos", about: "written by inference/drawbridge/drawbridge.eg from its settings (PC20) and its members' own declarations; this PC's paths: never committed", payload: { name: "inference", runtime: { processes: ps } } })))
+  return ps
+}
+
+component Inference {
+  id = "inference.server"
+  namespace = "inference"
+  version = "0.1.0"
+  intent = "our own model server: the models on this PC, each with its own engine server and settings; reached only through these hooks"
+
+  in settings(q: { home: string }) {
+    let b = base(q.home)
+    let s = S.merge(b.defaults, S.overrides(FILE))
+    emit out answer { hook: "settings", ok: true, value: { settings: s, overrides: S.overrides(FILE), models: b.models, engine: b.engine, problems: S.problems(s) }, why: null }
+  }
+
+  in save(q: { home: string, change: map }) {
+    let r = S.save(FILE, base(q.home).defaults, q.change)
+    var why = null
+    if not r.ok { why = join(r.problems, "; ") }
+    emit out answer { hook: "save", ok: r.ok, value: r, why: why }
+  }
+
+  // 2026-12-06 — inference declares itself to COS (its door and its engines, inference.cos), building its door when it changed
+  in declare(q: { home: string }) {
+    let b = base(q.home)
+    let s = S.merge(b.defaults, S.overrides(FILE))
+    let d = build_door()
+    let ps = declare(b, s)
+    emit out answer { hook: "declare", ok: d.ok, value: { door: d, processes: map(ps, fn(p) = p.name) }, why: d.why }
+  }
+
+  in models(q: { home: string }) {
+    let b = base(q.home)
+    emit out answer { hook: "models", ok: true, value: { models: b.models, engine: b.engine }, why: null }
+  }
+
+  // 2026-11-24 PC25 b, his: "i just want to get back to the pipeline". How one model's engine is started: the engine, its options from the
+  // model's own settings (server.eg args_for) and its port. The model server's process (the bridge, which stays running) starts it; a hook is
+  // a short process, and an engine started from it would hold COS's call open.
+  in launch(q: { home: string, model: string }) {
+    let b = base(q.home)
+    let s = S.merge(b.defaults, S.overrides(FILE))
+    var file = ""
+    for m in b.models { if m.name == q.model { file = m.file } }
+    if file == "" or not has(s.models, q.model) {
+      emit out answer { hook: "launch", ok: false, value: null, why: "no model " + q.model + " in the model server's store" }
+    } else if b.engine == "" {
+      emit out answer { hook: "launch", ok: false, value: null, why: "no engine found (llama-server)" }
+    } else {
+      let ms = s.models[q.model]
+      declare(b, s)
+      emit out answer { hook: "launch", ok: true, value: { model: q.model, engine: b.engine, args: V.args_for(file, ms), port: ms.port, on: ms.on, process: process_of(q.model) }, why: null }
+    }
+  }
+
+  // CIE10_chats (a), 2026-12-10 — his chats in his ledger. James Brooks: "so i can log my chats in a ledger. i have bpd and i need help
+  // anchoring in my identity and tracking my growth" · "baking it into inference please?". file: an export's conversations.json; from:
+  // "claude" or "chatgpt"; account: his name for the account. Each message appended once (a second import of the same export adds nothing).
+  in chats(q: { home: string, file: string, from: string, account: string }) {
+    if not path_exists(q.file) {
+      emit out answer { hook: "chats", ok: false, value: null, why: "no file " + q.file }
+    } else if q.from != "claude" and q.from != "chatgpt" {
+      emit out answer { hook: "chats", ok: false, value: null, why: "from is claude or chatgpt, not " + q.from }
+    } else {
+      let text = utf8(read_bytes(q.file))
+      var msgs = []
+      if q.from == "claude" { msgs = CC.messages(text, q.account) } else { msgs = CG.messages(text, q.account) }
+      let dir = q.home + "/inference/inference.database/chats"
+      if not path_exists(dir) { make_dir(dir) }
+      let r = CL.append(dir + "/chats.ledger", msgs)
+      emit out answer { hook: "chats", ok: true, value: { read: len(msgs), added: r.added, skipped: r.skipped, head: r.head }, why: null }
+    }
+  }
+
+  // CGE5 (0.60.892), 2026-12-11 — the web logins are the model server's: each account signed in through Clear Glass Lite is a model web:<id>,
+  // and these are their ways in. James Brooks, 2026-12-11: ".command nodes... with events" · "drawbridge is the crf-cie-eg of the relevant
+  // system" · "the core.eg file is the drawbridge" · "inference." Lite is the engine behind them (as llama-server is behind a local model), on
+  // :7712 in plain text; it keeps every event of every ask in its ledger, read here by web_events. An ask itself goes as a job (the door's
+  // POST /api/jobs, model web:<id>), so it is queued, stall-checked and kept on disk like every other model's.
+  //   events an ask writes: ask.queued, ask.typed, ask.sent, ask.reply, ask.done | ask.failed, anchor.learned, anchor.picked
+  //   the others: login.opened, logout.done, rename.done, engine.started; each line names its job
+  // Every ask is a .job and every answer a .response in Lite's data, as Clear Glass's downloads manager keeps them (his, the same day: ".job
+  // .response. look at clearglass downlaod manager."): web_jobs lists them, web_job reads one (its .job, or its .response).
+  in web_models(q: { home: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", "/models", null)
+    emit out answer { hook: "web_models", ok: a.status == 200, value: W.lines(a.body), why: W.why(a) }
+  }
+  in web_login(q: { home: string, provider: string, account: any }) {
+    var p = "/login?p=" + q.provider
+    if q.account != null and q.account != "" { p = p + "&a=" + str(q.account) }
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "POST", p, "")
+    emit out answer { hook: "web_login", ok: a.status == 200, value: trim(a.body), why: W.why(a) }
+  }
+  in web_logout(q: { home: string, model: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "POST", "/logout?m=" + q.model, "")
+    emit out answer { hook: "web_logout", ok: a.status == 200, value: trim(a.body), why: W.why(a) }
+  }
+  in web_rename(q: { home: string, model: string, label: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "POST", "/rename?m=" + q.model + "&l=" + W.query(q.label), "")
+    emit out answer { hook: "web_rename", ok: a.status == 200, value: trim(a.body), why: W.why(a) }
+  }
+  in web_events(q: { home: string, since: num }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", "/ledger?since=" + str(q.since), null)
+    emit out answer { hook: "web_events", ok: a.status == 200, value: W.events(a.body), why: W.why(a) }
+  }
+
+  in web_jobs(q: { home: string }) {
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", "/jobs", null)
+    emit out answer { hook: "web_jobs", ok: a.status == 200, value: W.jobs(a.body), why: W.why(a) }
+  }
+  in web_job(q: { home: string, job: string, response: bool }) {
+    var p = "/job?id=" + q.job
+    if q.response { p = "/response?id=" + q.job }
+    let a = WC.pass(W.port(S.merge(base(q.home).defaults, S.overrides(FILE))), "GET", p, null)
+    emit out answer { hook: "web_job", ok: a.status == 200, value: a.body, why: W.why(a) }
+  }
+
+  // PG6a, 2026-12-16 — his hats: a personality made, read, changed, copied, undone, put away, brought back (hats/hats.eg). James Brooks: "i want
+  // in inference to be able to edit, manage, create personalities as hats." ask: { do, id, hat, name, version, away, why }
+  in hats(q: { home: string, ask: map }) {
+    let r = HT.ask(q.ask, now_ms())
+    emit out answer { hook: "hats", ok: r.ok, value: r, why: r.why }
+  }
+
+  out answer: { hook: string, ok: bool, value: any, why: any }
+}

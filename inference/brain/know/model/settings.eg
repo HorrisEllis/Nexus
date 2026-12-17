@@ -1,0 +1,37 @@
+// settings() — the numbers the brain goes by: these, and what brain.settings in its folder says instead (one line each: name = value), his to change
+use "./home.eg" as H
+let OWN = {
+  knows: 0.5,          // how much of a question must be covered before the brain says it knows anything about it
+  room: 2400,          // how many letters the working memory holds
+  least: 40,           // with less room left than this a model is not opened
+  open: 5,             // how many models are opened for one question at most
+  near: 0.5,           // a model is opened beside the best one only when it covers at least this part of what the best covers
+  name: 2,             // a word in a model's name counts this many times one in what it says, when two cover the same
+  noise: 1,            // how much a model that says many other things counts for less (0: not at all)
+  link: 0.15,          // what having helped together before adds
+  proven: 0.15,        // what surviving attacks adds
+  close: 0.8,          // a join is said beside the one that answers best only when it answers at least this part as well
+  fade: 0.6,           // what is left of the signal after each step from one thing to the next
+  floor: 0.1,          // weaker than this it stops
+  steps: 3,            // how many things it goes through at most
+  says: 5,             // how many joins one answer says at most
+  joins: "is called,are called,is moored at,is,are,was,were,has,have,had,holds,hold,needs,need,makes,make,gives,give,means,mean,becomes,become,rises,rise,runs,run,keeps,keep,uses,use,must,can,will,causes,cause,feeds,feed,comes from,come from,leads to,lead to,grows,grow,wants,want,lives,live,knows,belongs to",
+  crystal: 3,          // how many different attacks held make it crystallized (his three)
+  plain: "a an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its just me my no not of on or our out she so than that the their them then there these they this those to too up us was we were what when where which while who why will with would you your about tell give say show want need know"
+}
+fn settings() {
+  var s = {}
+  for k, v in OWN { s[k] = v }
+  let p = H.home() + "/brain.settings"
+  if path_exists(p) {
+    for line in split(replace(read_file(p), "\r", ""), "\n") {
+      let at = find_text(line, " = ")
+      if at > 0 {
+        let k = trim(slice(line, 0, at))
+        let v = trim(slice(line, at + 3, len(line)))
+        if has(OWN, k) { if type_of(OWN[k]) == "string" { s[k] = v } else { s[k] = num(v) } }
+      }
+    }
+  }
+  return s
+}

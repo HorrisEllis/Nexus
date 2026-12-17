@@ -1,9 +1,9 @@
 // inference/test/door.test.eg — the door's own parts, without a model or COS: reading an HTTP answer (whole and chunked), the engine's answer,
 // and a job kept as .eg and read back equal. Run from Nexus's folder: emerge.exe inference/test/door.test.eg -o t.exe --target windows, then
 // t.exe. Each line DR-nn PASS or FAIL; the last line the count; exit 1 when one failed.
-use "../route.eg" as R
-use "../engine.eg" as E
-use "../jobs.eg" as J
+use "../route/route.eg" as R
+use "../engine/engine.eg" as E
+use "../jobs/jobs.eg" as J
 use "../../emerge/kinds/convert/box-value.eg" as BV
 use "../../emerge/kinds/core/box.eg" as B
 

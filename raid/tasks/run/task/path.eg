@@ -1,0 +1,3 @@
+// path(id) → the run's .task file: runs/<id>.task in the core's folder
+use "./home.eg" as H
+fn path(id) = H.home() + "/runs/" + id + ".task"

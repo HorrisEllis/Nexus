@@ -21,7 +21,7 @@ test('T-001', 'exposes openCopilotWindow', () => {
 test('T-002', 'targets the CONSOLIDATED co-pilot CLI (copilot/cli.js)', () => {
   const src = fs.readFileSync(path.join(ROOT, 'lib', 'cli', 'copilot-window.js'), 'utf8');
   assert.ok(/copilot['"]?\s*,\s*['"]cli\.js|copilot\/cli\.js|'copilot', 'cli\.js'/.test(src), 'must launch copilot/cli.js');
-  assert.ok(fs.existsSync(path.join(ROOT, 'raid/copilot/cli.js')), 'the target CLI must exist');
+  assert.ok(fs.existsSync(path.join(ROOT, 'inference/copilot/cli.js')), 'the target CLI must exist');
 });
 
 test('T-003', 'handles all three platforms (win/mac/linux)', () => {

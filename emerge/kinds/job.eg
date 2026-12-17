@@ -1,6 +1,6 @@
 // emerge/kinds/job.eg — the job kind, whole in one file (emerge.adaptive.spec AD14): one ask of a model, kept on disk as it changes, so a
 // restart resumes it (his law, 2026-11-14: "stop using memory for storage. persistence is non negiatiable until the contract has been
-// fullfilled"). Its name is the bridge's own ("a job", inference/ollama/routes/jobs.js), carried into inference's door (inference/door.eg).
+// fullfilled"). Its name is the bridge's own ("a job", inference/ollama/routes/jobs.js), carried into inference's door (inference/_archive/door.eg).
 // Delete this file and the kind is gone; nothing else breaks.
 
 field job : kind id "kind.job" uuid "5b0f7a0e-3c1d-4e59-9a47-6c2f1d0b8e21" {

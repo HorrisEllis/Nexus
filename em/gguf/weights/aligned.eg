@@ -1,0 +1,6 @@
+// aligned(n, a)  n, or the next multiple of a after it
+fn aligned(n, a) {
+  let r = n - idiv(n, a) * a
+  if r == 0 { return n }
+  return n + a - r
+}

@@ -1,0 +1,21 @@
+// next_id(under, rows, taken) — the next free id: under a model its number, at the top its letters (a … z, aa …). An id is never given twice
+let LETTERS = "abcdefghijklmnopqrstuvwxyz"
+fn _letters(n) {
+  var s = ""
+  var k = n
+  while k >= 0 {
+    s = slice(LETTERS, k % 26, k % 26 + 1) + s
+    k = floor(k / 26) - 1
+  }
+  return s
+}
+fn next_id(under, taken) {
+  var n = 0
+  if under == "" {
+    while has(taken, _letters(n)) { n = n + 1 }
+    return _letters(n)
+  }
+  n = 1
+  while has(taken, under + "." + str(n)) { n = n + 1 }
+  return under + "." + str(n)
+}

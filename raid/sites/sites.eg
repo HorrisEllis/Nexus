@@ -1,0 +1,72 @@
+// raid/sites/sites.eg — what a web login's site may do: off, review or auto, one word a site. RAID's decision (PL13, docs/2026-11-08-pipeline-canvas-phasemap.spec
+// ADDENDUM 2026-12-16 (g)); first built as the model server's setting (PL11, ADDENDUM (e)). James Brooks, 2026-12-16: "Accept using per site settings." · "i want it
+// integrated with the pipeline and workflow." · "raid but i can change it at anytime in either idearium or clearglass." Idearium's code tab's own three words, per site.
+// RAID keeps them in raid/data/sites.txt, one line a site: <provider> <word> (no JSON: his, 2026-12-10, "no json! least amount of tokens."). A site not named, or
+// named wrongly, is off. Pure but for read and keep:
+//   read(path) → the sites, provider → word as written      keep(path, provider, word) → { ok, sites, problems } (nothing kept when wrong)
+//   mode(s, provider) → the site's word      verdict(s, model, provider) → { go, accept, why }      any_on(s) → is one site on at all
+//   shown(s) → one line a site: <provider> <word>      problems(s) → what is wrong with his lines      parse(text), lines_of(s)
+let MODES = ["off", "review", "auto"]
+let FILE = "raid/data/sites.txt"
+
+fn parse(text) {
+  var out = {}
+  for l in split(str(text), "\n") {
+    let t = trim(l)
+    if t != "" and not (t starts_with "//") {
+      let parts = split(t, " ")
+      var word = ""
+      if len(parts) > 1 { word = trim(parts[len(parts) - 1]) }
+      out[trim(parts[0])] = word
+    }
+  }
+  return out
+}
+
+fn read(path) {
+  if not path_exists(path) { return {} }
+  return parse(read_file(path))
+}
+
+fn mode(s, provider) {
+  let m = get(s, str(provider), "off")
+  if MODES contains m { return m }
+  return "off"
+}
+
+fn any_on(s) {
+  for p in keys(s) { if mode(s, p) != "off" { return true } }
+  return false
+}
+
+fn how(provider) = "set " + provider + " to review or auto in Idearium or Clear Glass (or raid/sites/site.eg " + provider + " review)"
+
+fn verdict(s, model, provider) {
+  if provider == null or provider == "" { return { go: false, accept: "off", why: str(model) + " is no signed-in login of Clear Glass Lite's" } }
+  let m = mode(s, provider)
+  if m == "off" { return { go: false, accept: m, why: provider + " is off, so nothing was sent to it. Its terms read: " + how(provider) } }
+  return { go: true, accept: m, why: null }
+}
+
+fn lines_of(s) {
+  var l = []
+  for p in keys(s) { l = push(l, p + " " + mode(s, p)) }
+  return l
+}
+
+fn shown(s) = join(lines_of(s), "\n")
+
+fn problems(s) {
+  var out = []
+  for p in keys(s) { if not (MODES contains s[p]) { out = push(out, p + ": " + join(MODES, ", ") + ", not " + str(s[p])) } }
+  return out
+}
+
+fn keep(path, provider, word) {
+  var next = read(path)
+  next[str(provider)] = str(word)
+  let p = problems(next)
+  if len(p) > 0 { return { ok: false, sites: read(path), problems: p } }
+  write_bytes(path, bytes(shown(next) + "\n"))
+  return { ok: true, sites: next, problems: [] }
+}

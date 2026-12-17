@@ -13,7 +13,7 @@ function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const SRC = fs.readFileSync(path.join(ROOT, 'raid/copilot/lifeline.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'inference/copilot/lifeline.js'), 'utf8');
 
 test('T-001', 'an askBeforeEscalate branch exists in route()', () => {
   assert.ok(/opts\.askBeforeEscalate/.test(SRC), 'route must check askBeforeEscalate');

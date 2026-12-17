@@ -1,0 +1,64 @@
+envelope: 1
+uuid: nexus-export-graph-phase:ES3_the_gap_field_and_invariants_as_primitives:6bec4022c1168a92
+type: graph
+id: phase:ES3_the_gap_field_and_invariants_as_primitives:6bec4022c1168a92
+context: dependency graph of phase ES3_the_gap_field_and_invariants_as_primitives
+intent: null
+summary: 4 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796544003417
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796544003417
+lastSeenAt: 1796544003417
+fingerprint: null
+payload:
+  for: ES3_the_gap_field_and_invariants_as_primitives
+  kind: phase
+  repo: null
+  hash: 6bec4022c1168a92
+  nodes:
+    - path: emerge/emerge/field/field.eg
+      role: changes
+      exists: true
+      system: emerge
+    - path: idearium/spec-engine/spec-compiler/compiler/gap-field-engine.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: idearium/spec-engine/spec-compiler/compiler/invariants-engine.js
+      role: changes
+      exists: false
+      system: idearium
+    - path: pillar/contracts/contracts.eg
+      role: changes
+      exists: true
+      system: pillar
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 1
+    deps:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    dependents:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    upstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    downstream:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES4_a_chunk_per_primitive
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES6_the_javascript_retired
+    blockedBy:
+      - docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 1 · blocked by ES1_the_spec_shape
+      - 'depends on (1): ES1_the_spec_shape'
+      - 'needed by (2): ES4_a_chunk_per_primitive, ES6_the_javascript_retired'
+    edges:
+      - from: docs/2026-11-06-cie-eg-build-phasemap.spec::ES1_the_spec_shape
+        kind: declared

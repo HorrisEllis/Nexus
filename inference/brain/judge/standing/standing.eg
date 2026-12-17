@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./attack.eg" as _attack
+fn attack(x) = _attack.attack(x)
+use "./meant.eg" as _meant
+fn meant(question, id) = _meant.meant(question, id)
+use "./worked.eg" as _worked
+fn worked(ids, yes) = _worked.worked(ids, yes)
+// -- end

@@ -371,4 +371,4 @@ James — "im so sick of zips" · "how will it link to github?"
 
   - `8aa4dddb` 2026-10-15 13:26 — npm run update: the latest Nexus without a zip (0.60.48)
     7 file(s), +185 −2; systems: docs, lib, root, scripts, tests
-    `CHANGELOG-0.60.48.md` · `docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec` · `lib/version.js` · `package.json` · `scripts/update.js` · `tests/modules/run-all.js` · `tests/modules/test-update-script.test.js`
+    `CHANGELOG-0.60.48.md` · `raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec` · `lib/version.js` · `package.json` · `scripts/update.js` · `tests/modules/run-all.js` · `tests/modules/test-update-script.test.js`

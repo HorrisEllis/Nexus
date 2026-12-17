@@ -1,0 +1,39 @@
+// inference/jobs/jobs.eg — every job kept on disk as it changes, one .eg box a job (emerge/kinds/job.eg), so a restart of inference resumes what was
+// waiting and still answers what was done. His law, 2026-11-14: "stop using memory for storage. persistence is non negiatiable until the
+// contract has been fullfilled, or dag is complete". 2026-12-05: "no json!! emerge only." In inference's own data folder (AXIOMS §5.9).
+use "../../emerge/kinds/convert/box-value.eg" as BV
+use "../../emerge/kinds/core/box.eg" as B
+
+let DIR = "inference/inference.database/jobs"
+
+/** what is kept of a job: its words and its answer, never the sockets it was waiting on */
+fn kept_of(j) = { id: j.id, status: j.status, owner: j.owner, hat: j.hat, model: j.model, shape: j.shape, messages: j.messages,
+  max_tokens: j.max_tokens, result: j.result, error: j.error, created: j.created, done: j.done,
+  // OL10a (2026-12-16): what it was asked with, so a kept try can be learned from and asked again the same
+  asked: get(j, "asked", null), temperature: get(j, "temperature", null), grammar: get(j, "grammar", null) }
+
+fn keep(j) {
+  if not is_dir(DIR) { make_dir(DIR) }
+  write_file(DIR + "/" + j.id + ".eg", B.write([BV.as_box(j.id, "job", "inference.job." + j.id, kept_of(j))]))
+}
+
+/** the jobs on disk: [records], oldest first by id */
+fn load() {
+  var out = []
+  if not is_dir(DIR) { return out }
+  for f in list_dir(DIR) {
+    if f ends_with ".eg" {
+      try {
+        let p = B.parse(read_file(DIR + "/" + f), [])
+        if p.ok and len(p.boxes) > 0 { out = push(out, BV.as_value(p.boxes[0])) }
+      } else e { eprint("inference: the job " + f + " could not be read: " + str(e)) }
+    }
+  }
+  return out
+}
+
+/** a finished job's file removed once it is no longer held (the newest 50 are) */
+fn drop_file(id) {
+  let p = DIR + "/" + id + ".eg"
+  if path_exists(p) { remove_path(p) }
+}

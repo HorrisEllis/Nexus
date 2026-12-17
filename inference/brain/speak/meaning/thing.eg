@@ -1,0 +1,3 @@
+// thing(t, plain) — what a phrase is, apart from how it is written: its words in order, so "the Pell harbour" and "Pell harbour" are one thing
+use "../../know/model/words.eg" as W
+fn thing(t, plain) = join(sort(W.words(t, plain)), " ")

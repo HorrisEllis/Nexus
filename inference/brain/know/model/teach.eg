@@ -1,0 +1,25 @@
+// teach(x) — { why, id, closed }: a mental model kept, under another or at the top, used from the next question. x: { under, kind, name, says, source, by, rests }
+// why: "" kept, "empty" (no name or nothing said), "no_parent", "rests_on_nothing" (it rests on an id that is not there). closed: gaps it answers
+use "./next_id.eg" as N
+use "./folded.eg" as F
+use "./fold.eg" as Fo
+use "./write.eg" as W
+use "./close.eg" as C
+use "./read.eg" as R
+fn teach(x) {
+  if trim(x.name) == "" or trim(x.says) == "" { return { why: "empty", id: "", closed: 0 } }
+  var taken = {}
+  for r in F.folded() {
+    taken[r.id] = true
+    // the same lesson said again is the one it has, not another
+    if r.kind != "gap" and r.name == trim(x.name) and r.standing != "broke" {
+      let had = R.read(r.id)
+      if had.says == trim(x.says) { return { why: "", id: r.id, closed: 0, again: true } }
+    }
+  }
+  if x.under != "" and not has(taken, x.under) { return { why: "no_parent", id: "", closed: 0 } }
+  for r in split(x.rests, " ") { if r != "" and not has(taken, r) { return { why: "rests_on_nothing", id: "", closed: 0 } } }
+  let m = W.write({ id: N.next_id(x.under, taken), kind: x.kind, name: trim(x.name), says: trim(x.says), source: x.source, by: x.by, rests: x.rests, attacks: [] }, "taught")
+  Fo.fold([m])
+  return { why: "", id: m.id, closed: C.close(m), again: false }
+}

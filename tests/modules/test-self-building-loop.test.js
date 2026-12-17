@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-self-building-loop.test.js — SL4 the loop and SL5 his rule for what lands (0.60.225)
- * Spec: docs/self-building-loop.spec MOD-SL-LOOP, MOD-SL-TRUST. Map: docs/2026-10-23-self-building-loop-phasemap.spec SL4, SL5.
+ * Spec: docs/self-building-loop.spec MOD-SL-LOOP, MOD-SL-TRUST. Map: raid/spec/2026-10-23-self-building-loop-phasemap.spec SL4, SL5.
  * James, 2026-10-24: "yes do it." (to: B, the 2 closes, and start SL4)
  *
  *   LP-01  his rule: the recorded default is B with his words; A asks; B lands a proven project change, asks in a Nexus repo, asks

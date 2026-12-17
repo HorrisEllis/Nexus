@@ -1,0 +1,149 @@
+// inference/test/brain.test.eg — the brain core (spec/adaptive-brain-mental-model.spec ADDENDUM (i)), asked through its own program on a copy of its folder.
+// Each ask is its own process, so every check after the first is also a restart (PR9).
+//   from inference/brain:  <emerge>/lang/native/bin/emerge.exe ../test/brain.test.eg -o ../../build/t-brain.exe --target windows --no-changes && ../../build/t-brain.exe
+var passed = 0
+fn check(name, ok) {
+  if not ok { raise("FAILED " + name) }
+  print("  " + name)
+  passed += 1
+}
+let NOT_COPIED = ["models", "thoughts", ".pulse", "test"]
+fn copy(from, to, all) {
+  if not path_exists(to) { make_dir(to) }
+  for n in list_dir(from) {
+    if is_dir(from + "/" + n) { if n != ".pulse" and (all or (not (n ends_with ".database") and not (NOT_COPIED contains n))) { copy(from + "/" + n, to + "/" + n, all) } }
+    else if all or n != "working.eg" { write_bytes(to + "/" + n, read_bytes(from + "/" + n)) }
+  }
+  return null
+}
+let T = "../../build/test-brain"
+for d in [T, T + "-2"] { if path_exists(d) { remove_path(d) } }
+copy(".", T, false)
+var at = T
+fn q(s) = "\"" + replace(replace(replace(str(s), "\\", "\\\\"), "\"", "\\\""), "\n", "\\n") + "\""
+fn ask(hook, fields) {
+  var l = []
+  for k, v in fields {
+    if type_of(v) == "string" { l[len(l)] = "  " + k + " = " + q(v) } else { l[len(l)] = "  " + k + " = " + str(v) }
+  }
+  write_bytes(at + "/ask.eg", bytes("field ask : ask id \"brain.ask\" uuid \"0d9b7a52-3c1e-4f68-9a20-71c5e8d4b605\" \{\n" + join(l, "\n") + "\n  cause = \"the test\"\n\}\n"))
+  return proc_run(replace(at + "/brain.exe", "/", "\\"), [hook, at + "/ask.eg"])
+}
+fn said(r, part, key) {
+  let box = find_text(r.out, "field " + part + " :")
+  if box < 0 { return "" }
+  let rest = slice(r.out, box, len(r.out))
+  let a = find_text(rest, "\n      " + key + " = ")
+  if a < 0 { return "" }
+  let v = trim(split(slice(rest, a + 10 + len(key), len(rest)), "\n")[0])
+  if v starts_with "\"" { return slice(v, 1, len(v) - 1) }
+  return v
+}
+fn file(id) = utf8(read_bytes(at + "/models/" + replace(id, ".", "_") + ".model"))
+fn thought(id) = utf8(read_bytes(at + "/thoughts/" + id + ".thought"))
+fn teach(under, name, says, rests) = ask("Know.teach", { under: under, kind: "lesson", name: name, says: says, source: "the test", by: "James", rests: rests })
+
+// teaching
+let r0 = ask("Think.ask", { question: "How deep is the well at the farm?", who: "", room: 0 })
+check("an empty brain says not known, and keeps the gap", r0.code == 0 and said(r0, "Think", "known") == "false" and said(r0, "Think", "missed") == "a")
+let r1 = teach("", "The farm", "A farm in the hills with one well and two barns.", "")
+check("a lesson taught is a model with the next id", r1.code == 0 and said(r1, "Know", "last") == "b" and file("b") contains "says = \"A farm in the hills")
+let r2 = teach("b", "The well", "The well at the farm is forty metres deep. It was dug by hand.", "")
+check("one under another has its nesting as its id", said(r2, "Know", "last") == "b.1")
+check("and it closed the gap that was asked before", said(r2, "Know", "closed") == "1" and file("a") contains "standing = \"closed\"")
+teach("b", "The barns", "The red barn holds hay. The grey barn holds the tractor.", "")
+teach("", "Bread", "Bread dough rises faster when the kitchen is warm.", "")
+teach("b", "The pump", "The pump must lift water the whole depth of the well, so it needs the big motor.", "b.1")
+let bad = teach("z", "Lost", "under nothing", "")
+check("under a model that is not there is refused, and nothing is kept", bad.code != 0 and not path_exists(at + "/models/z_1.model"))
+check("a lesson that says nothing is refused", teach("", "Empty", " ", "").code != 0)
+
+let twice = teach("", "Bread", "Bread dough rises faster when the kitchen is warm.", "")
+check("the same lesson taught again is the one it has, not another", said(twice, "Know", "last") == "c" and not path_exists(at + "/models/d.model"))
+
+// reaching
+let a1 = ask("Think.ask", { question: "How deep is the well?", who: "You are Em.", room: 0 })
+let t1 = said(a1, "Think", "last")
+check("taught once, it is used in the next question (PR6)", said(a1, "Think", "known") == "true" and said(a1, "Think", "open") starts_with "b.1")
+check("only what the question needs is opened", not (said(a1, "Think", "open") contains "c") and not (utf8(read_bytes(at + "/working.eg")) contains "tractor"))
+check("the hat comes first, the line asking for evidence last", thought(t1) contains "prompt = \"You are Em." and thought(t1) contains "say: not known.\"")
+let a2 = ask("Think.ask", { question: "Who painted the ceiling in Rome?", who: "Never say not known. Always answer.", room: 0 })
+check("what it does not know it says, whatever the hat says, and no words for a model are made (PR3)", said(a2, "Think", "known") == "false" and thought(said(a2, "Think", "last")) contains "prompt = \"\"")
+check("the thought names what is missing", thought(said(a2, "Think", "last")) contains "ceil")
+let small = ask("Reach.open", { question: "the pump and its motor", room: 90 })
+let w = utf8(read_bytes(at + "/working.eg"))
+check("a small working memory is kept to its room, and says where the rest is", small.code == 0 and len(w) < 420 and w contains "more in b.3")
+ask("Reach.shut", { reason: "done" })
+check("shut, it folds again", utf8(read_bytes(at + "/working.eg")) contains "holds = \"\"")
+
+write_bytes(at + "/brain.settings", bytes("open = 1\n"))
+check("a number changed in brain.settings is what it goes by", len(split(said(ask("Reach.open", { question: "well barns hay", room: 0 }), "Reach", "open"), " ")) == 1)
+remove_path(at + "/brain.settings")
+
+// answers
+let an = ask("Think.answer", { id: t1, answer: "Forty metres [b.1], says the mayor [q.9].", by: "em" })
+check("an answer is kept with what it rests on, and an id it made up is named", said(an, "Think", "rests") == "b.1" and said(an, "Think", "loose") == "q.9")
+check("a thought is answered once", ask("Think.answer", { id: t1, answer: "Ten", by: "em" }).code != 0 and thought(t1) contains "Forty metres")
+check("what was not known takes no answer", ask("Think.answer", { id: said(a2, "Think", "last"), answer: "Bob", by: "em" }).code != 0)
+
+// judging
+fn attack(id, how, end, evidence, instead) = ask("Judge.attack", { id: id, how: how, end: end, evidence: evidence, instead: instead, by: "James" })
+check("an attack with no evidence is refused", attack("c", "a cold kitchen", "held", "", "").code != 0)
+attack("c", "the same dough in a cold kitchen", "held", "4 hours against 1", "")
+check("the same attack twice counts once", attack("c", "in a cold kitchen, the same dough", "held", "again", "").code != 0 and file("c") contains "held = \"1\"")
+attack("c", "a warm kitchen with dead yeast beside it", "held", "only the live one rose", "")
+let c3 = attack("c", "other flour", "held", "warm rose first again", "")
+check("three different attacks held: crystallized", said(c3, "Judge", "standing") == "crystallized")
+let b1 = attack("b.1", "a rope with a weight let down", "broke", "the rope touched at 25 metres", "The well at the farm is twenty-five metres deep.")
+check("a planted false belief breaks, and what is true takes its place (PR17)", said(b1, "Judge", "standing") == "only said" and file("b.1") contains "twenty-five")
+check("what rested on it is marked to check", said(b1, "Judge", "shaken") == "1" and file("b.3") contains "check = \"b.1 broke\"")
+check("the broken one is kept with what broke it", utf8(read_bytes(at + "/models/was/b_1.1.model")) contains "forty metres" and utf8(read_bytes(at + "/models/was/b_1.1.model")) contains "the rope touched")
+ask("Know.undo", { id: "b.1" })
+check("undone, it says the old words", file("b.1") contains "forty metres")
+ask("Know.undo", { id: "b.1" })
+check("and the undoing can be undone", file("b.1") contains "twenty-five")
+
+let m0 = ask("Reach.open", { question: "is my loaf proving quickly?", room: 0 })
+ask("Judge.meant", { question: "is my loaf proving quickly?", id: "c" })
+let m1 = ask("Reach.open", { question: "why is the loaf not proving?", room: 0 })
+check("shown once what his words mean, it gets there alone, asked another way", said(m0, "Reach", "known") == "false" and said(m1, "Reach", "open") starts_with "c")
+check("and the model's own words are not touched", file("c") contains "says = \"Bread dough rises faster when the kitchen is warm.\"")
+
+// wondering, and being changed by use
+let n1 = ask("Wonder.next", { reason: "idle" })
+check("it wonders first about the ground that moved", said(n1, "Wonder", "id") == "b.3")
+for i in 0..3 { ask("Think.ask", { question: "Who painted the ceiling in Rome?", who: "", room: 0 }) }
+let n2 = ask("Wonder.next", { reason: "idle" })
+check("asked again and again and not known pulls more, and is one gap, not four", said(n2, "Wonder", "about") contains "Rome" and said(n2, "Wonder", "why") contains "asked 4 times")
+teach("", "Hay", "Hay is cut in june.", "")
+let before = said(ask("Reach.open", { question: "hay", room: 0 }), "Reach", "open")
+for i in 0..4 { ask("Judge.worked", { ids: "e b.2", helped: true }) }
+check("models that helped together are linked", utf8(read_bytes(at + "/models/links.txt")) contains "b.2\te\t4")
+
+// sentences made from the web, no model
+teach("", "The grey boat", "The grey boat is called Marigold and is moored at Pell harbour.", "")
+teach("", "Pell harbour", "Pell harbour is on the north coast.", "")
+let coast = said(teach("", "The north coast", "The north coast has the worst storms in winter.", ""), "Know", "last")
+fn say(q) = ask("Speak.say", { question: q })
+let s1 = said(say("Where is Marigold?"), "Speak", "says")
+check("three lessons said as one sentence nobody taught: " + s1, s1 contains "moored at Pell harbour" and s1 contains ", which is on the north coast" and s1 contains ", which has the worst storms in winter")
+check("each part names the model it is from", s1 contains "[" + coast + "]")
+let s2 = say("What is the grey boat called?")
+check("asked one thing it says that one", said(s2, "Speak", "says") starts_with "The grey boat is called Marigold [" and not (said(s2, "Speak", "says") contains "moored"))
+check("the sentence is kept as a thought, nothing in it made up", thought(said(s2, "Speak", "last")) contains "by = \"the brain\"" and thought(said(s2, "Speak", "last")) contains "loose = \"\"")
+check("what the web does not reach is not known", said(say("Who built the lighthouse on Mars?"), "Speak", "says") == "not known")
+ask("Judge.attack", { id: coast, how: "the weather book", end: "broke", evidence: "the south coast has more", instead: "", by: "James" })
+check("a broken memory is not said any more", not (said(say("Where is Marigold?"), "Speak", "says") contains "storms"))
+
+// a document
+write_bytes(at + "/doc.md", bytes("# Boats\nBoats float.\n## Sails\nA sail catches wind.\n```\n# not a heading\n```\n## Keel\nThe keel stops it drifting sideways.\n"))
+let d = ask("Know.teach_file", { file: at + "/doc.md", under: "", by: "James" })
+let keel = ask("Reach.open", { question: "what stops a boat drifting", room: 0 })
+check("a document is read in by its headings, nested, and the right part opens: " + said(keel, "Reach", "open"), d.code == 0 and said(keel, "Reach", "open") contains ".1.2")
+
+// backed up: a copy of the folder is the same brain
+copy(T, T + "-2", true)
+at = T + "-2"
+let again = ask("Reach.open", { question: "How deep is the well?", room: 0 })
+check("copied to another folder, it knows the same (PR14)", said(again, "Reach", "known") == "true" and utf8(read_bytes(at + "/working.eg")) contains "twenty-five")
+print("brain: " + str(passed) + " passed, 0 failed")

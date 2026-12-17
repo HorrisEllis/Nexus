@@ -1,0 +1,78 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC26_lineage_is_the_canvas:89b95bed62a5df3d
+type: graph
+id: phase:PC26_lineage_is_the_canvas:89b95bed62a5df3d
+context: dependency graph of phase PC26_lineage_is_the_canvas
+intent: null
+summary: 2 node(s), 0 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796825539504
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539504
+lastSeenAt: 1796825539504
+fingerprint: null
+payload:
+  for: PC26_lineage_is_the_canvas
+  kind: phase
+  repo: null
+  hash: 89b95bed62a5df3d
+  nodes:
+    - path: docs/2026-10-13-projects-raid-and-gates-phasemap.spec
+      role: changes
+      exists: true
+      system: null
+    - path: raid/pipeline/branches.eg
+      role: changes
+      exists: true
+      system: raid
+  edges: []
+  crossings: []
+  ready: true
+  dag:
+    layer: 0
+    deps: []
+    dependents:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC27_each_output_measured_by_his_equations
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC29_copilot_orchestrates_nexus
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC31_origin_first_end_state_last_on_every_pipeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC36_the_pipeline_writes_specs_never_md_any_plan_read
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+    upstream: []
+    downstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC27_each_output_measured_by_his_equations
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC29_copilot_orchestrates_nexus
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC31_origin_first_end_state_last_on_every_pipeline
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC36_the_pipeline_writes_specs_never_md_any_plan_read
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ10_the_chat_that_remembers
+      - docs/2026-11-26-raid-queue-and-signal-field-phasemap.spec::RQ9_the_cockpit
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN1_talk_to_copilot_on_the_canvas
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN2_fewer_tabs_no_dropdown
+      - docs/2026-11-26-talk-to-nexus-phasemap.spec::TN6_a_hat_per_pipeline
+    blockedBy: []
+    unlocks:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC27_each_output_measured_by_his_equations
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC29_copilot_orchestrates_nexus
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC36_the_pipeline_writes_specs_never_md_any_plan_read
+    conflicts: []
+    dangling: []
+    lines:
+      - layer 0 · ready
+      - 'depends on (0): —'
+      - >-
+        needed by (7): PC27_each_output_measured_by_his_equations, PC29_copilot_orchestrates_nexus,
+        PC31_origin_first_end_state_last_on_every_pipeline,
+        PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te,
+        PC35_mental_simulations_a_tab_in_the_pipeline_canvas_,
+        PC36_the_pipeline_writes_specs_never_md_any_plan_read, RQ9_the_cockpit · all downstream 11 ·
+        finishing it unlocks PC27_each_output_measured_by_his_equations,
+        PC29_copilot_orchestrates_nexus, PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te,
+        PC36_the_pipeline_writes_specs_never_md_any_plan_read
+      - no depends_on line in its map — the standard is to write one ([] when it depends on nothing)
+    edges: []

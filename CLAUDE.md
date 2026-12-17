@@ -22,12 +22,12 @@ like emerge does automatically." · "like i dont want things to get burried." So
 AD2, AD9, AD11, AD12), COS stable and optimised; (2) the pipeline working with Emerge (RAID's process itself a .pipeline he edits: the gap in
 docs/2026-11-08-pipeline-canvas-phasemap.spec, ADDENDUM 2026-12-04); (3) the spec compiler (raid/pipeline/idearium/spec-engine/spec-compiler) upgraded to
 the new primitives, speccing Emerge code: map first, then each primitive chunked automatically. His ideas of 2026-12-04 (a spec of every part:
-identity, context, intent; editable design and build axioms; human endpoints simple and powerful) are in docs/2026-11-14-idea-hub-phasemap.spec.
+identity, context, intent; editable design and build axioms; human endpoints simple and powerful) are in raid/spec/2026-11-14-idea-hub-phasemap.spec.
 Also his, the same day: "yes we need to also continue looking glass and update it after we finish emerge." Looking Glass,
 renamed EmergentGraphics (EGX) 2026-12-02 (his: "emergentgraphics (formally looking glass)", 2026-12-04; its repository
 D:/Projects/1-Active/EmergentGraphics; an older copy sits at D:\Backups\Downloads\nexus-0.60.356\Looking-Glass), is continued and brought up
 to the new Emerge once the Emerge steps above are done. Its scope, his 2026-12-04: system snapshots and a ledger of file changes, and the
-Clear Glass render and TV UI layers (docs/2026-11-14-idea-hub-phasemap.spec, ADDENDUM 2026-12-04 after 0.60.695).
+Clear Glass render and TV UI layers (raid/spec/2026-11-14-idea-hub-phasemap.spec, ADDENDUM 2026-12-04 after 0.60.695).
 **The focus, 2026-11-20 (his):** "this is making me hopeful. need to focus on the coding with local models until we can train a base model."
 Coding with local models comes first: the Emerge rung (EMB2: gap files per contract, lessons, the gap chain, the model ladder smallest first,
 a method per step or gate), measured by the flight recorder (lib/flight-data.js) and the Ollama tape (ollama/lib/tape.js), until the verified
@@ -130,7 +130,7 @@ hostile verification, graded honestly; Nexus is the first idea run through it.
 "always use was nexus has." · earlier: "always make effective use of what you already have." Before building, proposing or answering: find
 what Nexus already has (its screens, its settings, its tools, its stores, its components: Idearium's Settings and code tools, Clear Glass's
 engines, COS's pipeline, RAID, the node stores) and use or move it. A new screen, setting, door or tool is made only when nothing existing
-can do it, and the reply says what was checked. The agents follow the same order (L4 of docs/2026-11-17-raid-request-lifecycle-phasemap.spec).
+can do it, and the reply says what was checked. The agents follow the same order (L4 of raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec).
 
 ## He does not do CLI (his, 2026-11-17)
 "no. i dont do cli. im not trying to remember all that. idearium already has the ui for this, which needs to migrate to cos automation pipeline and workflow canvas." Tell him what to do in the UI (the screen, the tab, the button), never a command to type. Commands are for agents and the coder.

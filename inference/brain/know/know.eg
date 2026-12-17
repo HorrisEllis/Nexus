@@ -1,0 +1,54 @@
+// -- in it (written from this folder)
+use "./model/model.eg" as model
+// -- end
+// know.eg — what the brain knows: mental models, each one file, nested by its id (a.3.1). Taught, read in from a document, corrected, undone. Never deleted.
+// James Brooks, 2026-12-16: "i want to teach it things, uses the expansive brain to store lessons also. and nested systesm that arent expanded when needed."
+component Know {
+  id = "brain.know"
+  namespace = "brain"
+  version = "1.0.0"
+  state { last: "", taught: 0, corrected: 0, undone: 0, closed: 0, refused: "" }
+  constraint a_model_has_a_name_and_says_something hard { state.refused != "empty" }
+  constraint what_it_is_under_is_there hard { state.refused != "no_parent" }
+  constraint what_it_rests_on_is_there hard { state.refused != "rests_on_nothing" }
+  constraint the_model_is_there hard { state.refused != "none" }
+  constraint the_document_is_there hard { state.refused != "no_file" }
+  constraint a_correction_changes_something hard { state.refused != "same" }
+  constraint there_is_a_version_before hard { state.refused != "nothing_before" }
+  in teach(x: { under: string, kind: string, name: string, says: string, source: string, by: string, rests: string }) {
+    let r = model.teach(x)
+    state.refused = r.why
+    if state.refused == "" {
+      state.last = r.id
+      if not r.again { state.taught += 1 }
+      state.closed += r.closed
+      emit out changed { id: r.id, how: "taught" }
+    }
+  }
+  in teach_file(x: { file: string, under: string, by: string }) {
+    let r = model.teach_file(x.file, x.under, x.by)
+    state.refused = r.why
+    if state.refused == "" {
+      state.last = r.id
+      state.taught += r.count
+      emit out changed { id: r.id, how: "read in" }
+    }
+  }
+  in correct(x: { id: string, says: string, reason: string, by: string }) {
+    state.refused = model.correct(x.id, x.says, x.reason, x.by)
+    if state.refused == "" {
+      state.last = x.id
+      state.corrected += 1
+      emit out changed { id: x.id, how: "corrected" }
+    }
+  }
+  in undo(x: { id: string }) {
+    state.refused = model.undo(x.id)
+    if state.refused == "" {
+      state.last = x.id
+      state.undone += 1
+      emit out changed { id: x.id, how: "undone" }
+    }
+  }
+  out changed: { id: string, how: string }
+}

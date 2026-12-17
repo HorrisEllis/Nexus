@@ -5,7 +5,7 @@ spec:
   # James, 2026-11-14: "can we make a spec or some formal document for the pipeline, im sick of trying to put it into words."
   # This is the definition and the contract. The modules already built are specified in cos/spec/pipeline-canvas.spec (the box, the gate
   # types, the runs, the loop, the canvas) and are named here, not repeated. Maps: docs/2026-11-08-pipeline-canvas-phasemap.spec,
-  # docs/2026-10-21-brainos-into-idearium-phasemap.spec (the editor), docs/2026-10-13-projects-raid-and-gates-phasemap.spec RD9 (input → RAID).
+  # raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec (the editor), docs/2026-10-13-projects-raid-and-gates-phasemap.spec RD9 (input → RAID).
   # Format: emerge's module spec, compiled by idearium/spec-engine/spec-compiler at specDepth 1.0.
   # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -299,4 +299,4 @@ spec:
 # persistent, and Nexus can read its own processes. The pipeline is what makes a request programmable, observable, diagnosable, debuggable
 # and its bottlenecks measured; Emerge runs through it per word and per primitive so a model of any size can do a step, with visual coding and
 # debugging on the canvas. Idearium's map-before-build machinery moves here (IF_D1, docs/2026-11-15-the-factory-phasemap.spec).
-# Where the request starts and ends, stage by stage: docs/2026-11-17-raid-request-lifecycle-phasemap.spec (RL_D5–RL_D8).
+# Where the request starts and ends, stage by stage: raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec (RL_D5–RL_D8).

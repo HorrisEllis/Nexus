@@ -1,0 +1,25 @@
+// missed(question, words) — the id of the gap kept for what the brain does not reach: the same one again counts up, it is not kept twice
+use "./folded.eg" as F
+use "./fold.eg" as Fo
+use "./next_id.eg" as N
+use "./read.eg" as R
+use "./write.eg" as W
+use "./words.eg" as Wo
+use "./settings.eg" as S
+fn missed(question, words) {
+  let asked = join(sort(words), " ")
+  var taken = {}
+  for r in F.folded() {
+    taken[r.id] = true
+    if r.kind == "gap" and join(sort(split(r.name_words, " ")), " ") == asked {
+      var g = R.read(r.id)
+      g.asked = g.asked + 1
+      g.standing = "open"
+      Fo.fold([W.write(g, "asked again")])
+      return g.id
+    }
+  }
+  let g = W.write({ id: N.next_id("", taken), kind: "gap", name: question, says: "not known: nothing here reaches it", standing: "open", asked: 1, attacks: [] }, "asked, and not known")
+  Fo.fold([g])
+  return g.id
+}

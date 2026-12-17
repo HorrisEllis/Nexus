@@ -1,0 +1,41 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC52_the_end_state_worked_backwards_from_the_maps
+context: >-
+  pipeline phase PC52_the_end_state_worked_backwards_from_the_maps of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC52_the_end_state_worked_backwards_from_the_maps (?) — 6 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539728
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539728
+lastSeenAt: 1796825539728
+fingerprint: null
+payload:
+  id: PC52_the_end_state_worked_backwards_from_the_maps
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: >-
+    "OPEN (part done 2026-12-06: raid/pipeline/grow.eg; a worded end-state is matched by word
+    rarity, to move to Idearium's search)"
+  files:
+    - raid/pipeline/grow.eg
+    - raid/pipeline/backward.eg
+    - raid/idearium/lib/void.js
+    - raid/idearium/ui/void.html
+    - lib/intent-flow.js
+    - lib/end-state.js
+  depends_on:
+    - PC50_idearium_is_the_pipeline_and_workflow_module
+    - PC51_raid_gates_and_decides_only
+    - V8_the_void_sets_the_end_state
+    - UD24_the_dag_from_the_end_state_backwards
+    - FA11_bidirectional_causal_chain
+  blocks: []
+  spec: null
+  graph: e3eccfeb710bd3ba

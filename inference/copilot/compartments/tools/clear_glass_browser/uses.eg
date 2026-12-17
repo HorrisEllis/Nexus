@@ -1,0 +1,123 @@
+field uses : uses id "copilot.tool.clear_glass_browser.uses" uuid "4d707439-0030-4e5b-8e01-9cb7a25548ba" {
+  tool = "clear_glass_browser"
+  field uses-1 : uses id "copilot.tool.clear_glass_browser.uses.uses-1" uuid "b3999f34-0518-435b-8eda-4b02bfa6fb08" {
+    request = "chat-1796917318228"
+    args = "{\"action\":\"open\",\"url\":\"https://www.example.com\"}"
+    ok = true
+    at = "1796917442990"
+  }
+  field uses-2 : uses id "copilot.tool.clear_glass_browser.uses.uses-2" uuid "4df24769-3daa-4897-8c16-ed7d8e77d627" {
+    request = "chat-1796917318228"
+    args = "{\"action\":\"open\",\"url\":\"https://site.com\"}"
+    ok = true
+    at = "1796917443092"
+  }
+  field uses-3 : uses id "copilot.tool.clear_glass_browser.uses.uses-3" uuid "13454b6f-2a3a-4ea3-882d-619d3f0917fe" {
+    request = "chat-1796917321758"
+    args = "{\"action\":\"open\",\"url\":\"https://www.example.com/antivirus-malware\"}"
+    ok = false
+    at = "1796917470032"
+  }
+  field uses-4 : uses id "copilot.tool.clear_glass_browser.uses.uses-4" uuid "9fb45374-0279-4fa0-807a-a9e93f0275ab" {
+    request = "chat-1796917321758"
+    args = "{\"action\":\"open\",\"url\":\"https://www.example.com/antivirus-malware\"}"
+    ok = true
+    at = "1796917470109"
+  }
+  field uses-5 : uses id "copilot.tool.clear_glass_browser.uses.uses-5" uuid "1fc25ccd-dc2a-403d-86a6-6cad761531ba" {
+    request = "chat-1796917318213"
+    args = "{\"action\":\"open\",\"url\":\"https://www.microsoft.com/en-us/windows/10/what-is-malware\"}"
+    ok = false
+    at = "1796917478701"
+  }
+  field uses-6 : uses id "copilot.tool.clear_glass_browser.uses.uses-6" uuid "ed276c05-ff43-49f5-8e6b-448dad2c27aa" {
+    request = "chat-1796917318213"
+    args = "{\"action\":\"open\",\"url\":\"https://www.microsoft.com/en-us/windows/10/what-is-malware\"}"
+    ok = true
+    at = "1796917478818"
+  }
+  field uses-7 : uses id "copilot.tool.clear_glass_browser.uses.uses-7" uuid "7b0e3536-c7d7-49a1-8b96-ea864f713b75" {
+    request = "chat-1796917318213"
+    args = "{\"action\":\"read\",\"mode\":\"text\",\"selector\":\"body\"}"
+    ok = true
+    at = "1796917478935"
+  }
+  field uses-8 : uses id "copilot.tool.clear_glass_browser.uses.uses-8" uuid "f8f87f27-dfed-4128-8f59-80a56ec78132" {
+    request = "chat-1796917477677"
+    args = "{\"action\":\"open\",\"url\":\"https://docs.microsoft.com/en-us/windows/win32/sysinfo/malware-definition-files\"}"
+    ok = false
+    at = "1796917672971"
+  }
+  field uses-9 : uses id "copilot.tool.clear_glass_browser.uses.uses-9" uuid "7f59454f-41f1-4f22-86b8-b22f5cb034ba" {
+    request = "chat-1796917477705"
+    args = "{\"action\":\"open\",\"url\":\"https://www.example.com\"}"
+    ok = true
+    at = "1796917673977"
+  }
+  field uses-10 : uses id "copilot.tool.clear_glass_browser.uses.uses-10" uuid "411e696d-1b8f-4d13-8f48-b4040b9fc307" {
+    request = "chat-1796917477665"
+    args = "{\"action\":\"open\",\"url\":\"https://malware.com\"}"
+    ok = false
+    at = "1796917676043"
+  }
+  field uses-11 : uses id "copilot.tool.clear_glass_browser.uses.uses-11" uuid "eabfb877-28fe-4b13-8f56-8e0f125a79f2" {
+    request = "chat-1796917477720"
+    args = "{\"action\":\"open\",\"url\":\"https://www.example.com/software-downloads\"}"
+    ok = true
+    at = "1796917679106"
+  }
+  field uses-12 : uses id "copilot.tool.clear_glass_browser.uses.uses-12" uuid "88d6988b-0385-47c6-8e30-18885357d6c7" {
+    request = "in-1797017744469-d52b19"
+    args = "{\"action\":\"open\",\"url\":\"https://site.com\"}"
+    ok = true
+    at = "1797017829564"
+  }
+  field uses-13 : uses id "copilot.tool.clear_glass_browser.uses.uses-13" uuid "0c032b05-7516-48da-87bd-e4e54711cdf7" {
+    request = "in-1797017744469-d52b19"
+    args = "{\"action\":\"read\",\"mode\":\"text\",\"selector\":\"main\"}"
+    ok = true
+    at = "1797017878530"
+  }
+  field uses-14 : uses id "copilot.tool.clear_glass_browser.uses.uses-14" uuid "41bb584e-1e41-4b79-8e1a-e8b0a6020299" {
+    request = "in-1797045102658-501e33"
+    args = "{\"action\":\"open\",\"url\":\"https://example.com\"}"
+    ok = true
+    at = "1797045177500"
+  }
+  field uses-15 : uses id "copilot.tool.clear_glass_browser.uses.uses-15" uuid "3ce3a003-8b7c-4d86-82a1-3811f018a504" {
+    request = "in-1797045102658-501e33"
+    args = "{\"action\":\"read\",\"mode\":\"text\",\"selector\":\"main\"}"
+    ok = false
+    at = "1797045177609"
+  }
+  field uses-16 : uses id "copilot.tool.clear_glass_browser.uses.uses-16" uuid "18c6b055-48c9-43a0-8a6c-bbf79d4a9364" {
+    request = "in-1797467910854-84b3d0"
+    args = "{\"action\":\"open\",\"url\":\"https://site.com\"}"
+    ok = true
+    at = "1797467995815"
+  }
+  field uses-17 : uses id "copilot.tool.clear_glass_browser.uses.uses-17" uuid "06b5b325-f033-4654-83dc-ca9932d1ff9f" {
+    request = "in-1797467910854-84b3d0"
+    args = "{\"action\":\"page\"}"
+    ok = true
+    at = "1797467995920"
+  }
+  field uses-18 : uses id "copilot.tool.clear_glass_browser.uses.uses-18" uuid "49a51e21-9269-4482-8a84-c386dc3e10b8" {
+    request = "in-1797467976540-a8dd0b"
+    args = "{\"action\":\"open\",\"url\":\"https://nexus.com\"}"
+    ok = true
+    at = "1797468027010"
+  }
+  field uses-19 : uses id "copilot.tool.clear_glass_browser.uses.uses-19" uuid "f1a357a7-25b1-468e-84bf-7e156257bfb8" {
+    request = "in-1797468176815-727ed0"
+    args = "{\"action\":\"open\",\"url\":\"https://site.com\"}"
+    ok = true
+    at = "1797468254103"
+  }
+  field uses-20 : uses id "copilot.tool.clear_glass_browser.uses.uses-20" uuid "5cdebfa9-0038-41f8-8e60-168cdd6c6ed7" {
+    request = "in-1797468199466-5f9c59"
+    args = "{\"action\":\"open\",\"url\":\"https://site.com\"}"
+    ok = true
+    at = "1797468255875"
+  }
+}

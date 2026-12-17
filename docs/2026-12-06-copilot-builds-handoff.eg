@@ -53,12 +53,12 @@ field h-3-next : section id "handoff.2026-12-06.next" uuid "h1206a03-1206-4a03-9
      contract with the previous output, and the contract goes back on the queue.
      MAP FIRST, do not guess: raid/data/input, raid/data/inputs and raid/data/contracts exist. The drainer is in raid/automation/engine.js
      ("agent-mesh's drainer", lib/seam/queue.js, this.enqueue()) and raid/copilot/server.js about line 636. Read the RAID atlas
-     (docs/atlases/) and docs/2026-11-17-raid-request-lifecycle-phasemap.spec before building.
+     (docs/atlases/) and raid/spec/2026-11-17-raid-request-lifecycle-phasemap.spec before building.
   2. Build with Copilot, UI last: "i want to take an idea and have it build then can make an ui based on the project, like it builds the ui
      last to shape what might be needed. creates the tests to shape expectation." Order: idea → project (kind fields) → tests (the test
      kind, to shape expectation) → UI last (the screen path), each from the one before.
   3. Ideas from the chat saved in the Idea Hub: "im saying i want to be able to say that to copilot and have the ideas saved in the idea
-     hub." His feedback, said in chat, is kept as ideas. Map: docs/2026-11-14-idea-hub-phasemap.spec. His drafts are in
+     hub." His feedback, said in chat, is kept as ideas. Map: raid/spec/2026-11-14-idea-hub-phasemap.spec. His drafts are in
      D:/Backups/Downloads/FEATURE-REQUEST.md, idea-hub.zip and agent-tools.zip. Their open questions block feature 0.
   4. His framework list (2026-12-06), each a thread for later. Do not start them together; he is overwhelmed by many at once:
      - "the adversarial system needs to be more strict": poke a hole; red team "if x then y"; Copilot "if y then x"; a good outcome and a bad outcome.

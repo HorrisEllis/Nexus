@@ -137,7 +137,7 @@ phases:
     does: >-
       Build the BrainOS fold as already specced (docs/brainos-in-idearium.spec MOD-BX-SOURCES … MOD-BX-DOCK): deploy agents on the
       canvas, the mesh, the route/pipeline editor, automation — every deployed agent passing the confidence gate (CG2). This phase is
-      the entry; the brainos spec's modules are its sub-phases (docs/2026-10-21-brainos-into-idearium-phasemap.spec BX2–BX8).
+      the entry; the brainos spec's modules are its sub-phases (raid/spec/2026-10-21-brainos-into-idearium-phasemap.spec BX2–BX8).
     proof: "flowFor(repo) returns the graph; a node deployed from the canvas spawns an agent through guardian, gated by CG"
 
   AU1_automation_union:

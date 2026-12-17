@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-profile-tabs.test.js — PF1 (docs/2026-10-13-gates-that-learn-and-priorities-phasemap.spec): a tab per
+ * tests/modules/test-profile-tabs.test.js — PF1 (raid/spec/2026-10-13-gates-that-learn-and-priorities-phasemap.spec): a tab per
  * account profile. guardian/lib/ncp.js · guardian/lib/profile-lanes.js · guardian/lib/dispatcher.js ·
  * guardian/lib/dispatch-pool-bridge.js · clear-glass/src/providers/profile-tabs.js.
  * James: "dynamic routing to profiles in clearglass, which can hook into hats. each tab can beb a compartment or different

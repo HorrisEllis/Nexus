@@ -1,0 +1,27 @@
+// close(m) — how many open gaps the model answers: each gap it covers well enough is closed, with what closed it
+use "./folded.eg" as F
+use "./fold.eg" as Fo
+use "./read.eg" as R
+use "./write.eg" as W
+use "./words.eg" as Wo
+use "./settings.eg" as S
+fn close(m) {
+  let s = S.settings()
+  let mine = " " + join(Wo.words(m.name + " " + get(m, "meant", "") + " " + m.says, s.plain), " ") + " "
+  var done = []
+  for r in F.folded() {
+    if r.kind == "gap" and r.standing == "open" {
+      let asked = split(r.name_words, " ")
+      var got = 0
+      for w in asked { if mine contains (" " + w + " ") { got = got + 1 } }
+      if got / max(1, len(asked)) >= s.knows {
+        var g = R.read(r.id)
+        g.standing = "closed"
+        g.rests = m.id
+        done[len(done)] = W.write(g, "closed by " + m.id)
+      }
+    }
+  }
+  if len(done) > 0 { Fo.fold(done) }
+  return len(done)
+}

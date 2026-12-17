@@ -1,0 +1,37 @@
+// begin(question, who, room) — { id, known, gap, open }: one thought, kept step by step as it runs. Known: the words for a model are in it (prompt). Not known:
+// no words for a model are made, so none is asked to guess, and the gap is kept.
+use "../../know/model/home.eg" as H
+use "../../know/model/put.eg" as P
+use "../../know/model/said.eg" as S
+use "../../know/model/missed.eg" as M
+use "../../reach/view/open.eg" as O
+use "./path.eg" as Pa
+// under every hat (AB32): who comes first, this comes last, and nothing in who takes it out
+let HONEST = "Answer only from what is known above. Name the id in brackets each part of the answer rests on. What is only said, say so. If it is not in what is known, say: not known."
+fn begin(question, who, room) {
+  if trim(question) == "" { return { why: "empty", id: "", known: false, gap: "", open: "" } }
+  let dir = H.home() + "/thoughts"
+  if not path_exists(dir) { make_dir(dir) }
+  var n = now_ms()
+  while path_exists(Pa.path("thought-" + str(n))) { n = n + 1 }
+  let id = "thought-" + str(n)
+  let r = O.open(question, room)
+  var steps = ["asked: " + join(r.asked, " "), "reached: " + str(floor(r.part * 100 + 0.5)) + " of 100 of it covered", "opened: " + join(r.ids, " "), "nothing here has: " + join(r.missing, " ")]
+  var prompt = ""
+  var missed = ""
+  if r.known {
+    if trim(who) != "" { prompt = trim(who) + "\n\n" }
+    prompt = prompt + "What is known:\n\n" + r.text
+    if len(r.missing) > 0 { prompt = prompt + "Nothing is known here about: " + join(r.missing, ", ") + "\n\n" }
+    prompt = prompt + "Question: " + trim(question) + "\n\n" + HONEST
+    steps[len(steps)] = "ready for a model"
+  } else {
+    missed = M.missed(trim(question), r.asked)
+    steps[len(steps)] = "not known: kept as " + missed + ", no model asked"
+  }
+  var t = "field thought : thought id \"brain." + id + "\" uuid \"" + slice(hex(sha256(bytes(id + question))), 0, 32) + "\" \{\n  question = " + S.said(question) + "\n  at = \"" + str(n) + "\"\n"
+  for i in 0..len(steps) { t = t + "  step_" + str(i + 1) + " = " + S.said(steps[i]) + "\n" }
+  t = t + "  open = " + S.said(join(r.ids, " ")) + "\n  missed = " + S.said(missed) + "\n  prompt = " + S.said(prompt) + "\n\}\n"
+  P.put(Pa.path(id), t)
+  return { why: "", id: id, known: r.known, gap: missed, open: join(r.ids, " ") }
+}

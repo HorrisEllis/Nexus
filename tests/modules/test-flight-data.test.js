@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/modules/test-flight-data.test.js — FR6 (docs/2026-10-16-repo-carve-phasemap.spec), 0.60.144
+ * tests/modules/test-flight-data.test.js — FR6 (raid/spec/2026-10-16-repo-carve-phasemap.spec), 0.60.144
  * James, 2026-10-17: "we need to continue building the flight recorder. look at rfr2, and cfr for friction and tension."
  *
  * The fixture is his IM1 run of 2026-10-17 as his log shows it (attachment, autopilot log 21:41–22:43): gemini cancelled at

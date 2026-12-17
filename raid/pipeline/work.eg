@@ -1,5 +1,5 @@
 // raid/pipeline/work.eg — a request's open questions answered one at a time, each by a model through the model door (inference, Ollama's
-// shape only: Nexus's own model door, inference/door.eg, on its llama-server engines; no Ollama), with what is already known of its gate as the context, so no model holds the request. James Brooks, 2026-12-06: "analyzes it with
+// shape only: Nexus's own model door, inference/_archive/door.eg, on its llama-server engines; no Ollama), with what is already known of its gate as the context, so no model holds the request. James Brooks, 2026-12-06: "analyzes it with
 // questions one by one" · "get it working end to end." A model's answer is logged with who gave it (unverified until its gate checks it); an
 // answer of UNKNOWN leaves the question a gap, asked. The door and the model are fields, never fixed here.
 //   prompt(what, known, question)          → the words sent
@@ -49,7 +49,7 @@ fn say_held(door: string, model: string, words: string, grammar: string, tempera
   // (2026-12-09, the first native run: "proc_run: cannot start curl")
   for d in ["raid/data", "raid/data/build"] { if not path_exists(d) { make_dir(d) } }
   let ask = "raid/data/build/ask-" + uid() + ".json"
-  write_file(ask, json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } }))
+  write_bytes(ask, bytes(json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } })))   // plain bytes: a native write_file keeps text encoded, and the door reads plain JSON (2026-12-16)
   let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", "@" + ask])
   remove_path(ask)
   if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", why: model + " could not be loaded or did not reply (curl " + str(r.code) + ": " + slice(trim(r.out + " " + str(get(r, "err", ""))), 0, 200) + ")" } }

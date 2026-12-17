@@ -1,0 +1,55 @@
+// inference/server/server.eg — our own model server, slice b: one llama-server per model, started and stopped by us (PC_D17, PC18).
+// James Brooks, 2026-11-24: "its dumb you cant set that per model, but we could right?" · "do it."
+// Each model has its own settings (his to set, additive: a key left out is the engine's own default, never a number fixed here):
+//   { port, slots (-np: requests at once), ctx (-c: context), gpu_layers (-ngl), threads (-t), slot_dir (--slot-save-path: the rewind hook) }
+// The engine is a plugin (llama-server today); these are its options, read from its own --help.
+
+/** the engine's options for one model and its settings */
+fn args_for(file: string, s: map): list {
+  var a = ["-m", file, "--host", "127.0.0.1"]
+  if has(s, "port") { a = push(push(a, "--port"), str(s.port)) }
+  if has(s, "slots") { a = push(push(a, "-np"), str(s.slots)) }
+  // 2026-11-24 (PC25 b): the slots share one context pool (-kvu), so one request may use all of ctx; without it the engine splits ctx evenly
+  // between the slots (the 3b's 4096 over 3 slots was 1,365 tokens a request, too small for a build's brief)
+  if has(s, "slots") and s.slots > 1 { a = push(a, "-kvu") }
+  if has(s, "ctx") { a = push(push(a, "-c"), str(s.ctx)) }
+  if has(s, "gpu_layers") { a = push(push(a, "-ngl"), str(s.gpu_layers)) }
+ 
+  // 2026-11-30 (his: "Dynamic everything"): threads "auto" is decided by COS when the model starts ({{threads}}, cos/manager/allocate.eg)
+  if has(s, "threads") and s.threads == "auto" { a = push(push(a, "-t"), "\{\{threads\}\}") }
+  else if has(s, "threads") { a = push(push(a, "-t"), str(s.threads)) }
+  if has(s, "slot_dir") { a = push(push(a, "--slot-save-path"), s.slot_dir) }
+ 
+  // 2026-11-25 (EMB12, his "three different 3b"): a reasoning model (smallthinker) at the requests' low temperature repeats one paragraph until
+  // its tokens run out and never answers; the engine's own repetition penalty, per model, his to set
+ 
+  if has(s, "repeat_penalty") { a = push(push(a, "--repeat-penalty"), str(s.repeat_penalty)) }
+  // 2026-12-02 — found: the engine keeps a prompt cache in RAM, up to 8,192 MiB by default (its own --help: "-cram, --cache-ram N"). A 1.8 GB
+  // 3b server grew to 5.9 GB and a 2 GB one to 8.6 GB over a day of builds; on his 16 GB PC free memory fell to 4%, COS's manager stopped
+  // answering and every pipeline run was cut off (his: "get the pipeline working end to end. need proof"). The cache is bounded per model.
+ 
+  if has(s, "cache_ram") { a = push(push(a, "--cache-ram"), str(s.cache_ram)) }
+  // 2026-12-02 (his: "optimized the settings and backend as much as possible"): flash attention and the KV cache type, per model
+  if has(s, "flash_attn") { a = push(push(a, "-fa"), str(s.flash_attn)) }
+  if has(s, "cache_type") { a = push(push(push(push(a, "-ctk"), str(s.cache_type)), "-ctv"), str(s.cache_type)) }
+
+  // 2026-11-26 — James: "Yes. Inference. All the model and agent tools and components." The engine answers tool calls only with its chat
+  // templates on (--jinja); on unless a model's settings say tools: false
+
+  if not has(s, "tools") or s.tools { a = push(a, "--jinja") }
+  return a
+}
+
+/** start one model's server: { pid, args } (the pid is what stop takes) */
+fn start(engine: string, file: string, s: map): map {
+  let a = args_for(file, s)
+  return { pid: proc_start(engine, a), args: a }
+}
+
+/** ask it to stop (15), and end it (9) when it has not within ms: true when it is gone */
+fn stop(pid: num, ms: num): bool {
+  proc_signal(pid, 15)
+  if proc_wait_ms(pid, ms) != null { return true }
+  proc_signal(pid, 9)
+  return proc_wait_ms(pid, ms) != null
+}

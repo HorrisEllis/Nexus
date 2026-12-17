@@ -5,7 +5,7 @@ spec:
   # check failed, his "innovate the method", many cheap tries) build better than one frontier model working alone? Measured, never asserted.
   # Format: emerge's module spec (lib/emerge/SPEC_COMPILER.spec), compiled by lib/emerge/compiler/kg-builder.js; every module and schema at
   # specDepth 1.0, invariants valid, no BLACK node (tests/modules/test-substrate-spec.test.js). If the code is lost, it is rebuilt from here.
-  # Phases: docs/2026-11-01-outperform-phasemap.spec (`blocks:` name these modules).
+  # Phases: raid/spec/2026-11-01-outperform-phasemap.spec (`blocks:` name these modules).
   # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
   meta:

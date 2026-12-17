@@ -13,7 +13,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const rt = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
+const rt = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
 
 (async () => {
   await test('T-001', 'copilot has the full tool set loaded (all 10)', () => {
@@ -62,7 +62,7 @@ const rt = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
   });
 
   await test('T-007', 'P2 GATE: a fact persisted this session reads back via buildUserContext (survives restart, cortex-backed)', () => {
-    const um = require(path.join(ROOT, 'raid/copilot/lib/user-model'));
+    const um = require(path.join(ROOT, 'inference/copilot/lib/user-model'));
     const { jaaDB } = require(path.join(ROOT, 'cortex/memory/jaa-db'));
     um.init(jaaDB);
     const marker = `p2-test-marker-${Date.now()}`;
@@ -74,14 +74,14 @@ const rt = require(path.join(ROOT, 'raid/copilot/tool-runtime.js'));
   });
 
   await test('T-008', 'P2: user-model exposes the reader+writers the endpoint uses', () => {
-    const um = require(path.join(ROOT, 'raid/copilot/lib/user-model'));
+    const um = require(path.join(ROOT, 'inference/copilot/lib/user-model'));
     for (const fn of ['buildUserContext', 'recordIntent', 'observe']) {
       assert.strictEqual(typeof um[fn], 'function', `user-model must export ${fn}`);
     }
   });
 
   await test('T-009', 'P3: normalizeStream turns live events into injectable readable text', () => {
-    const { normalizeStream } = require(path.join(ROOT, 'raid/copilot/stream-digest'));
+    const { normalizeStream } = require(path.join(ROOT, 'inference/copilot/stream-digest'));
     const events = [
       { type: 'cortex.gap.found', system: 'cortex', payload: {}, ts: Date.now() - 3000 },
       { type: 'guardian.job.complete', system: 'guardian', payload: {}, ts: Date.now() },
