@@ -947,13 +947,14 @@ if (require.main === module) {
       const uiPort = Number(process.env.COS_UI_PORT) || 7797, mgr = `http://127.0.0.1:${srv.address().port}`;
       const answers = () => new Promise((res) => { const q = http.get({ host: '127.0.0.1', port: uiPort, path: '/', timeout: 3000 }, (r) => { r.resume(); res(true); }); q.on('error', () => res(false)); q.on('timeout', () => { q.destroy(); res(false); }); });
       const start = () => {
-        const serve = path.join(root, 'cos', 'ui', 'serve.js'), cp = require('child_process');
+        // started in a console of its own that is hidden, and shared by the page: with detached, Windows gave a console program a new one, a black window
+        // 2026-12-17 (MG34), his: "like no more node.exe": the page is served by Emerge (cos/ui/serve.eg, built to cos/ui/bin/serve.exe)
+        const serve = path.join(root, 'cos', 'ui', 'bin', 'serve.exe'), cp = require('child_process');
         try {
-          const c = process.platform === 'win32'
-            ? cp.spawn('cmd.exe', ['/d', '/c', 'start', '""', '/b', process.execPath, serve, '--port', String(uiPort), '--manager', mgr], { detached: true, stdio: 'ignore', windowsHide: true, cwd: root })
-            : cp.spawn(process.execPath, [serve, '--port', String(uiPort), '--manager', mgr], { detached: true, stdio: 'ignore', cwd: root });
+          if (!require('fs').existsSync(serve)) throw new Error('cos/ui/bin/serve.exe is not there: build cos/ui/serve.eg');
+          const c = cp.spawn('cmd.exe', ['/d', '/s', '/c', `"start "" /b "${serve}" --port ${uiPort} --manager ${mgr} --root "${root}""`], { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true, cwd: root });
           c.unref(); console.log(`[cos] cockpit floating on http://127.0.0.1:${uiPort}/ (its own process, outside COS's tree)`);
-        } catch (e) { console.log(`[cos] the cockpit did not start on :${uiPort} (${e.message}) — the manager runs on without it; node cos/ui/serve.js --port <n> starts it by hand`); }
+        } catch (e) { console.log(`[cos] the cockpit did not start on :${uiPort} (${e.message}) — the manager runs on without it; cos/ui/bin/serve.exe --port <n> starts it by hand`); }
       };
       answers().then((up) => { if (up) console.log(`[cos] cockpit already floating on http://127.0.0.1:${uiPort}/ (its own process): adopted`); else start(); });
       // MG33b (2026-12-16): started once and never looked at again, a page that ended left COS's window blank. Two looks in a row with nothing listening

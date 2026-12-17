@@ -51,7 +51,7 @@ const DEFAULTS = {
     },
     {
       // 2026-12-17 (his: "wire it into copilot.anonymousservers.info") — the chat with the model server (talk to the 3b, back and forth):
-      // inference/copilot/chat/server.js on 47160, which asks the drawbridge (no port). The chat binds localhost; the proxy fronts the subdomain.
+      // inference/chat/server.js on 47160, which asks the drawbridge (no port). The chat binds localhost; the proxy fronts the subdomain.
       host:   'copilot.anonymousservers.info',
       target: 'http://127.0.0.1:47160'
     }
