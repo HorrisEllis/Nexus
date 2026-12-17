@@ -55,4 +55,7 @@
 // 0.13.0 (Nexus 0.60.893): James, 2026-12-11: "NEED THE MANUAL UPDATER TO WORK. LIKE THE DRAG AND DROP". A dropped zip, with a Nexus folder
 // linked, now updates that folder when he presses Switch: Nexus stopped, the release copied over it (every data/ folder, node_modules and .git
 // left alone, nothing deleted, each replaced file kept), Nexus started again; Roll back undoes it (store.updateLinked, rollbackLinked).
-module.exports = { version: '0.13.0' };
+// 0.14.0 (Nexus 0.60.914): James, 2026-12-13: "that needs to start with copilot? since it is one of its tools?" The window starts the systems
+// that have a window when the service named COS holds Nexus, and reads them from compartment.eg ("compartment.eg file"), so Clear Glass Lite
+// starts with Co-pilot; an on-demand one starts when COS asks.
+module.exports = { version: '0.14.0' };

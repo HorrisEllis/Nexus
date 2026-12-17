@@ -1,0 +1,67 @@
+// raid/pipeline/iterate-cli.eg — the queue from outside (what Copilot, the canvas or a schedule calls). James Brooks, 2026-12-13: "i need copilot
+// to have that. using the contract drainer. like a queue."
+//   add <pieces.eg> <dir>                  every piece of a .pieces file onto the queue; one already there takes the new examples and keeps its best
+//   drain <dir> <model> [polish] [turns]   until nothing is open; a line for each turn; killed and started again it goes on from its files
+//   status <dir>                           every piece
+//   module <dir> <out.eg>                  the finished pieces as one Emerge file
+// A .pieces file: field <name> : pieces { field <piece> : piece { params, does, shown = ["ask -> gives"], kept = ["ask -> gives"] } … }
+use "./iterate.eg" as I
+use "./iterate-emerge.eg" as IE
+use "../../emerge/kinds/core/box.eg" as bx
+
+let DOOR = "http://127.0.0.1:3749"
+let NATIVE = "emerge/emerge/lang/native/bin/emerge.exe"
+
+fn example(s: string): map {
+  let p = split(s, " -> ")
+  if len(p) != 2 { raise("an example is \"ask -> gives\": " + s) }
+  return { ask: trim(p[0]), gives: trim(p[1]) }
+}
+
+fn pieces_in(file: string): list {
+  let r = bx.parse(read_file(file), [])
+  if not r.ok { raise(file + " could not be read: " + str(r.why)) }
+  return map(r.boxes[0].boxes, fn(b) = { id: b.name, name: b.name, params: b.fields.params, does: b.fields.does,
+    examples: map(b.fields.shown, example), kept: map(get(b.fields, "kept", []), example) })
+}
+
+fn row(r: map): string = r.id + ": " + r.state + ", holds " + str(r.held) + " of " + str(r.of) + ", " + str(r.turns) + " turns"
+
+fn tell(id: string, n: num, r: map): any {
+  var w = "refused"
+  if r.admitted { w = "kept" }
+  if get(r, "again", false) { w = "the same again" }
+  print(str(n) + " " + id + " " + w + ": holds " + str(r.held) + " of " + str(r.of) + " (lost " + str(len(r.lost)) + ", gained " + str(len(r.gained)) + ")")
+  return null
+}
+
+fn make_dirs(d: string): any {
+  var at = ""
+  for p in split(d, "/") { at = at + p; if not path_exists(at) { make_dir(at) }; at = at + "/" }
+  return null
+}
+
+fn main() {
+  let a = args()
+  if len(a) < 2 { print("add, drain, status or module, then the queue's folder"); exit(2) }
+  if a[0] == "add" { make_dirs(a[2]); for c in pieces_in(a[1]) { I.add(a[2], c) } }
+  var dir = a[1]
+  if a[0] == "add" { dir = a[2] }
+  if a[0] == "drain" {
+    var polish = 0
+    var turns = 1000
+    if len(a) > 3 { polish = num(a[3]) }
+    if len(a) > 4 { turns = num(a[4]) }
+    let t0 = now_ms()
+    let r = I.drain(dir, IE.held_by(DOOR, a[2]), IE.check(NATIVE, "raid/data/build/iterate"), { hold: 12, polish: polish, turns: turns, tell: tell })
+    if r.away != null { print("stopped: " + r.away) }
+    print(str(r.turns) + " turns in " + str((now_ms() - t0) / 1000) + " s")
+  }
+  if a[0] == "module" {
+    let m = IE.module(dir, "// " + a[2] + ": written one function at a time by a model through raid/pipeline/iterate.eg, each kept only when it lost nothing")
+    write_file(a[2], m.text)
+    if len(m.open) > 0 { print("not finished: " + join(m.open, ", ")) }
+  }
+  for r in I.status(dir) { print(row(r)) }
+}
+main()

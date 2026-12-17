@@ -129,7 +129,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
     const [maj, min] = require(path.join(ROOT, 'cos/app/version.js')).version.split('.').map(Number); assert.ok(maj > 0 || min >= 5, 'COS 0.5.0 or later carries the service');
     const M = fs.readFileSync(path.join(ROOT, 'cos/app/desktop/main.js'), 'utf8');
     assert.match(M, /Run Nexus as a Windows service \(admin, at boot\)/);
-    assert.match(M, /if \(serviceOn\(\) && ctl\.linkedDir\(\)\)/);
+    assert.match(M, /if \(\(serviceOn\(\) \|\| serviceRuns\(\)\) && ctl\.linkedDir\(\)\)/);
   });
 
   await test('SV-07', 'the controller hands the service his linked folder, its entry and node; the windowed systems from that folder', async () => {

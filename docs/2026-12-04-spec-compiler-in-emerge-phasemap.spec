@@ -805,3 +805,12 @@ spec:
 #     lib/spec-collect.js 136, raid/copilot/module-builder.js 702), tests/modules/test-substrate-spec.test.js, tests/nexus-full-audit.js,
 #     lib/cli/diagnose.js. Found reading it: kg-builder drops a dep whose id it does not know when it has no name (no edge, no BLACK).
 #     Of the specs that matter, 18 have modules; cos-console.spec, cos-design-v1.7.0.spec and cos.spec are not YAML (neither compiler reads them).
+
+# ── ADDENDUM 2026-12-13 (0.60.910) — SE10: the .pipeline it writes is read by COS ──
+# James, 2026-11-08: "hooking in idearium. The pipeline in idearium is meant to be shown on the canvas."
+#   - briefs.eg file_text opens the file with a # heading line, then the node as JSON (which is YAML). COS reads a text starting with a brace as
+#     the old workflow export (raid/automation/nodes.js parse) and refused both compiled workflows ("no steps list"). The node was right; only
+#     how the file opened was not. Fixed here and not in COS's reader, so every compiled spec lands (coder's reading; §17.13, no new JS).
+#   - Proof: tests/briefs.eg 7/7, the new check red on the old writer first; COS's importer on a scratch store: 11 and 17 steps, valid.
+#   - Open: "keep" of idearium_on_egx is already built and the compiler still writes it as a hole (reuse, SE5); Nexus needs a CRF-CIE-EG
+#     reader before it takes the compiler whose write_file writes that form, or COS cannot read these files again.

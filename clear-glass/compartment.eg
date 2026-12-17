@@ -67,8 +67,8 @@ box clear-glass : compartment id "compartment.clear-glass" uuid "4247a1f4-f65b-4
       optional = true
       critical = false
       healthUrl = "http://127.0.0.1:7712/health"
-      onDemand = true
-      onDemandWhy = "Only needed when a web login is asked or signed into; the model server touches it through COS then."
+      onDemand = false
+      onDemandWhy = "2026-12-13, James: \"that needs to start with copilot? since it is one of its tools?\": Co-pilot's web logins are asked through it, so it runs whenever Co-pilot does. Before: only when a web login was asked or signed into."
       cmdCandidates = ["{{root}}/clear-glass/lite/node_modules/.bin/electron", "{{root}}/clear-glass/node_modules/.bin/electron", "{{root}}/node_modules/.bin/electron"]
     }
   }

@@ -1,0 +1,200 @@
+// raid/pipeline/iterate-emerge.eg — iterate.eg for pieces that are one Emerge function each: momentum is a model (a 3b) through Nexus's own model
+// door, check is Emerge's native compiler and the piece's examples. No Node. James Brooks, 2026-12-13: "can you do this in away that a 3b could
+// make it?" · "3bs can build automatically. the smallest pieces are needed for every layer and primitive."
+// A piece: { id, name, params: [..], does, examples: [{ ask: "gain([1, 2], 2)", gives: "[2, 4]" }], kept?: [..] } (kept: examples never shown to
+// the model, so one that only copies the answers is found; regress.eg's "never compare the input with the examples' own values")
+//   held_by(door, model, ladder_heat)   → momentum: the card, what to write, the best so far, what refused the last try → a function
+//   check(native, work)                 → each example run on its own; which hold, what the others gave; timings when all hold
+//   module(dir, head)                   → every finished piece as one Emerge file
+use "./store.eg" as S
+use "./work.eg" as W
+use "./iterate.eg" as I
+use "../../emerge/emerge/lang/core/autocorrect.eg" as A
+
+// Emerge on one page for a model that has never seen it; from the rung's (raid/pipeline/build/rung.cjs CARD), as data
+let CARD = join([
+  "You write Emerge (.eg). Syntax you may use:",
+  "fn name(a: num, b: list): map \{ ... \}      fn name(x: num): bool = <expression>",
+  "types: num, bool, list, map, string, any",
+  "let x = 1   (constant)     var y = 0   (variable)     y = 2   y += 1   y -= 1",
+  "if a and b \{ ... \} else if not c \{ ... \} else \{ ... \}        or, and, not",
+  "while i < len(xs) \{ ... \}      for k in 1..n \{ ... \}   (k goes 1 .. n-1; the end is excluded)",
+  "for e in xs \{ ... \}   (each item of a list: no parentheses, no let, no of)",
+  "return value     break     skip (continue)",
+  "comparisons: == != < <= > >=      arithmetic: + - * / %",
+  "lists: [1, 2, 3]   xs[i]   len(xs)   push(xs, v) returns a NEW list (use: xs = push(xs, v))",
+  "maps: \{ ok: true, n: 3 \}   m.ok   (== compares lists and maps by value)",
+  "strings: \"text\"   s + t   len(s)",
+  "No semicolons. No classes. No imports. Blocks use \{ \}. Every top-level fn is exported.",
+  "No throw, no try: a failure is a returned map, e.g. return \{ error: \"path taken\" \}.",
+  "Loop variables and parameters are read-only. To change the items of a list, build a new list and give it back as it is:",
+  "  var out = []",
+  "  for x in xs \{",
+  "    if x > 3 \{ out = push(out, x * 2) \} else \{ out = push(out, x) \}",
+  "  \}",
+  "  return out",
+  "Every answer is given with return, in an if too: if x < 0 \{ return 0 \}",
+  "for only counts up by one. To count down, or by two, use while:",
+  "  var i = len(xs) - 1",
+  "  while i >= 0 \{ out = push(out, xs[i]); i = i - 1 \}",
+  "floor(x), abs(x), min(a, b), max(a, b) are there. Never name a variable after one of them.",
+  "Never x.value = v, never xs[i] = v. Compare with ==, !=, and, or, not (never !, &&, ||).",
+  "Inside a string, \{ \} is code: write a brace in the text itself twice, \"if not x \{\{ y \}\}\".",
+  "Text: split(s, sep) -> list, join(xs, sep) -> string, slice(s, from, to), find_text(s, t) (-1 when absent). s starts_with t, s ends_with t, s contains t are words between two values, never calls.",
+  "To replace every t in s: join(split(s, t), u). In split(s, \"\\\"\"), the odd parts are the text inside double quotes.",
+  "Write the general rule. Never compare the input with the examples' own values: the test has other inputs.",
+], "\n")
+
+fn signature(c: map): string = "fn " + c.name + "(" + join(c.params, ", ") + ")"
+
+/** the function with the contract's own first line: the model writes only what is inside (2026-12-13: it left a parameter out, 12 tries of 12) */
+fn with_head(code: string, c: map): string {
+  let a = find_text(code, "\{")
+  if a < 0 { return code }
+  return signature(c) + " " + slice(code, a, len(code))
+}
+
+/** the function alone, out of a reply: from its first line to the brace that closes it; "" when it is not there */
+fn function_in(reply: string, name: string): string {
+  let t = replace(reply, "\r", "")
+  let a = find_text(t, "fn " + name + "(")
+  if a < 0 { return "" }
+  var i = a
+  var depth = 0
+  var quoted = false
+  let n = len(t)
+  while i < n {
+    let ch = slice(t, i, i + 1)
+    if quoted { if ch == "\\" { i = i + 1 } else if ch == "\"" { quoted = false } }
+    else if ch == "\"" { quoted = true }
+    else if ch == "\{" { depth = depth + 1 }
+    else if ch == "\}" { depth = depth - 1; if depth == 0 { return slice(t, a, i + 1) } }
+    else if ch == "`" and depth == 0 { return trim(slice(t, a, i)) }
+    i = i + 1
+  }
+  if depth == 0 { return trim(slice(t, a, n)) }
+  return ""
+}
+
+fn _shown(c: map): string = join(map(c.examples, fn(x) = x.ask + " == " + x.gives), "\n")
+
+fn words(c: map): string {
+  var s = CARD + "\n\nWrite this one Emerge function:\n" + signature(c) + "\nWhat it does: " + c.does + "\nIt must hold for each of these, and for any other input:\n" + _shown(c) + "\n"
+  let done = c.best != "" and len(c.held) == len(c.examples)
+  if done { s = s + "\nThis version is right:\n" + c.best + "\nWrite it so it does less work and gives exactly the same answers.\n" }
+  else if c.best != "" { s = s + "\nThe best so far holds " + str(len(c.held)) + " of " + str(len(c.examples)) + ":\n" + c.best + "\nKeep what it does right and fix what fails.\n" }
+  if c.last != "" and c.last != c.best and c.since % 2 == 1 { s = s + "\nThis try was refused, write it differently:\n" + c.last + "\n" }
+  if c.why != "" and not done { s = s + "\nWhat went wrong: " + slice(c.why, 0, 900) + "\n" }
+  return s + "\nReply with only the function, in one code block. No explanation."
+}
+
+/** the model as momentum: steady at first, freer the longer nothing better came (so a stuck piece is tried another way) */
+fn held_by(door: string, model: string): any = fn(c) = _ask(door, model, c)
+fn _ask(door: string, model: string, c: map): map {
+  let heat = min(0.9, 0.1 + 0.1 * c.since)
+  for d in ["raid/data", "raid/data/build"] { if not path_exists(d) { make_dir(d) } }
+  let f = "raid/data/build/ask-" + uid() + ".json"
+  write_file(f, json({ model: model, prompt: W.ascii(words(c)), stream: false, options: { temperature: heat, num_predict: 700 } }))
+  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", "@" + f])
+  remove_path(f)
+  if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", by: model, why: model + " did not answer (curl " + str(r.code) + "): " + slice(trim(r.out), 0, 200) } }
+  let code = function_in(str(get(parse_json(r.out), "response", "")), c.name)
+  if code == "" { return { text: "", by: model, why: null } }
+  return { text: with_head(str(get(A.autocorrect(code), "body", code)), c), by: model, why: null }
+}
+
+/** each example run on its own, so one that fails hides no other. A program that never ends is stopped */
+let LIMIT = 8000
+let ROUNDS = 7
+
+fn _line(x: map): string = "  try \{ let got = " + x.ask + "; let want = " + x.gives + "; if got == want \{ out = out + \"H\\n\" \} else \{ out = out + \"N\" + replace(json(got), \"\\n\", \" \") + \"\\n\" \} \} else e \{ out = out + \"N\" + replace(str(get(e, \"message\", e)), \"\\n\", \" \") + \"\\n\" \}"
+
+fn program(c: map, text: string, at: string): string {
+  let xs = c.examples + get(c, "kept", [])
+  let runs = join(map(c.examples, fn(x) = "    let r" + str(index_of(c.examples, x)) + " = " + x.ask), "\n")
+  return text + "\n\nfn round(n) \{\n  let t0 = now_ms()\n  var i = 0\n  while i < n \{\n    let m = region_begin()\n" + runs + "\n    region_end(m, null)\n    i = i + 1\n  \}\n  return now_ms() - t0\n\}\n\n" +
+    "fn main() \{\n  var out = \"\"\n" + join(map(xs, _line), "\n") + "\n  write_file(\"" + at + ".out\", out)\n" +
+    "  if len(args()) > 0 \{\n    var n = 200\n    while round(n) < 25 and n < 4000000 \{ n = n * 2 \}\n    var ts = []\n    var k = 0\n    while k < " + str(ROUNDS) + " \{ ts = push(ts, round(n) * 1000000 / n); k = k + 1 \}\n    write_file(\"" + at + ".ms\", join(map(ts, fn(x) = str(x)), \"\\n\"))\n  \}\n\}\nmain()\n"
+}
+
+fn index_of(xs: list, x: any): num {
+  var i = 0
+  while i < len(xs) { if xs[i] == x { return i }; i = i + 1 }
+  return -1
+}
+
+fn _run(exe: string, a: list): string {
+  let p = proc_start(exe, a)
+  let code = proc_wait_ms(p, LIMIT)
+  if code == null { proc_signal(p, 9); proc_wait(p); return "it never ended (stopped after " + str(LIMIT / 1000) + " s)" }
+  if code != 0 { return "it stopped with an error (" + str(code) + ")" }
+  return ""
+}
+
+/** the compiler's first reason, with the line of the piece it speaks of */
+fn refusal_of(log: string, text: string): string {
+  let l = find(split(log, "\n"), fn(x) = find_text(x, "error:") >= 0)
+  if l == null { return slice(trim(log), 0, 300) }
+  let p = split(l, "error: ")
+  let said = p[len(p) - 1]
+  for w in split(l, " ") {
+    let q = split(w, ":")
+    if len(q) >= 3 and ends(q[0], ".eg") and q[1] matches "^[0-9]+$" and find_text(q[0], "front") < 0 {
+      let ls = split(text, "\n")
+      let n = num(q[1])
+      if n >= 1 and n <= len(ls) { return said + ", in the line: " + trim(ls[n - 1]) }
+    }
+  }
+  return said
+}
+fn ends(s: string, t: string): bool = len(s) >= len(t) and slice(s, len(s) - len(t), len(s)) == t
+
+fn check(native: string, work: string): any = fn(c, text) = _check(native, work, c, text)
+fn _check(native: string, work: string, c: map, text: string): map {
+  if text == "" { return { held: [], ms: [], why: "the reply held no function named " + c.name } }
+  if not path_exists(work) { make_dir(work) }
+  let at = work + "/" + c.id + "-" + str(c.turns)
+  write_file(at + ".eg", program(c, text, at))
+  // the compiler says why on its error output, which proc_run does not give back (2026-12-13: the model was told "refused it: " and no more)
+  proc_wait(proc_start_io(native, [at + ".eg", "-o", at + ".exe", "--target", "windows", "--no-changes"], ".", at + ".log"))
+  var held = []
+  var ms = []
+  var why = ""
+  if not path_exists(at + ".exe") { why = "Emerge refused it: " + refusal_of(read_file(at + ".log"), text) }
+  else {
+    let w = _run(at + ".exe", [])
+    if not path_exists(at + ".out") { why = w }
+    else {
+      let ls = split(read_file(at + ".out"), "\n")
+      var i = 0
+      var bad = []
+      for x in c.examples {
+        if i < len(ls) and ls[i] == "H" { held = push(held, x.ask) } else { bad = push(bad, x.ask + " gave " + slice(ls[i], 1, len(ls[i])) + " and must give " + x.gives) }
+        i = i + 1
+      }
+      var hidden = 0
+      for x in get(c, "kept", []) { if ls[i] != "H" { hidden = hidden + 1 }; i = i + 1 }
+      why = join(bad, "\n")
+      // right on every example shown and wrong on one kept back: it copied answers, or missed the rule. One shown example is not counted held,
+      // so the piece is never finished on it, and the reason says why
+      if len(bad) == 0 and hidden > 0 { held = slice(held, 0, len(held) - 1); why = "right on the examples and wrong on " + str(hidden) + " other input(s): write the general rule" }
+      if len(held) == len(c.examples) {
+        why = _run(at + ".exe", ["time"])
+        if path_exists(at + ".ms") { ms = map(split(read_file(at + ".ms"), "\n"), fn(x) = num(x)) }
+      }
+    }
+  }
+  for e in [".eg", ".exe", ".out", ".ms", ".log"] { if path_exists(at + e) { remove_path(at + e) } }
+  return { held: held, ms: ms, why: why }
+}
+
+/** every finished piece, as one Emerge file; what is not finished is named, never left out in silence */
+fn module(dir: string, head: string): map {
+  var out = head + "\n"
+  var open = []
+  for id in I.ids(dir) {
+    let c = I.load(dir, id)
+    if c.state == "done" { out = out + "\n/** " + c.does + " */\n" + c.best + "\n" } else { open = push(open, id) }
+  }
+  return { text: out, open: open }
+}

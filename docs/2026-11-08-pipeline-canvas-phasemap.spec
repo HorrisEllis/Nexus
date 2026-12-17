@@ -3686,3 +3686,12 @@ phases_addendum_2026_12_05_one_door:
 # raid/pipeline/build/rung.cjs: a piece's first try on the smallest model is the core loop (EMERGE_RUNG_CORE=0 turns it off); what it writes
 # still goes through every check after it. Proven: coding.test 7/7 (two new: remembered with no model; a failed try kept on the chain),
 # code-piece 5/5. Not yet proven: the core loop writing a real piece; see the release's changelog for the slug runs.
+
+# ── ADDENDUM 2026-12-13 (0.60.912) — EMB14's regression judging as a queue of small contracts for the 3b (built, first slice) ──
+# James Brooks, 2026-12-13: "i want to replace ffmpeg with our own, and each media file replacement. emg33 should be called ripple. look at the newest version of nexus. can you do this in away that a 3b could make it? could even make it iterative using sigmas and deltas for regression gating via the relational field, so it can iterate over and over without regressing. i need copilot to have that. using the contract drainer. like a queue. its laggy so you know. you can use my desktop to look at it. look at emergence. The goal is to make a canvas that litterally change into another ui for something else but changing the entire ui into something else. i want to use emerge to play to expirament. like i am a man with a million ideas and 3bs can build automatically. the smallest pieces are needed for every layer and primitive. like each relational field can be programmed also for anything between frames, transitions, scenes, components, anything, between any edge. so like morphing, running a toast, running a branching system, expanding using what ifs and worlds to expirament. like i want that the what ifs. i want to play. warp 2 has the why, crf-cie-eg has the when and where."
+#   Built: raid/pipeline/iterate.eg. regress.eg's rule (drops nothing the best held, holds more) now judged by CRF-CIE-EG with the deltas
+#   written with each crossing, and speed against the best's own band (wave.eg). His what-ifs: experiment.eg and branches.eg hold them; an
+#   idea tried as a branch on this queue is next. "warp 2 has the why, crf-cie-eg has the when and where": each crossing already carries its
+#   cause; WARP 2's links over these ledgers are not read yet.
+#   The lag he named: RAID's drainer takes one contract per 15 s tick (worker.js INTERVAL_MS). This queue does not wait. Moving RAID's onto it
+#   changes the running system: his go first. Copilot is not laggy (his, the same day).

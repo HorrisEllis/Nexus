@@ -255,3 +255,43 @@ component Inference {
 
   out answer: { hook: string, ok: bool, value: any, why: any }
 }
+
+// ── the core asked by name ── James Brooks, 2026-12-13: "the compartment uses the core as the runtime. right? like it was the server.js, the
+// core was to replace it". The core answers its own hooks here, natively, so COS runs the core and not a second program in the older Emerge.
+var last = null
+wire Inference.answer -> "inference.answer"
+on "inference.answer" (a) { last = a }
+
+fn own_record(): map {
+  for c in components().components { if c.namespace == "inference" { return c } }
+  return null
+}
+
+fn hooks(): list {
+  let r = own_record()
+  var out = []
+  if r == null { return out }
+  for h in components().hooks { if h.component_id == r.id { out = push(out, { name: h.name, direction: h.direction }) } }
+  return out
+}
+
+/** one in hook asked by its name, its answer given back ({ hook, ok, value, why }); registry: the core's record and its hooks */
+fn ask(cmd: string, q: map): any {
+  last = null
+  if cmd == "registry" { return { ok: true, hook: "registry", value: { record: own_record(), hooks: hooks() }, why: null } }
+  if cmd == "settings" { send Inference.settings { home: q.home } }
+  else if cmd == "save" { send Inference.save { home: q.home, change: q.change } }
+  else if cmd == "models" { send Inference.models { home: q.home } }
+  else if cmd == "declare" { send Inference.declare { home: q.home } }
+  else if cmd == "launch" { send Inference.launch { home: q.home, model: q.model } }
+  else if cmd == "chats" { send Inference.chats { home: q.home, file: q.file, from: q.from, account: q.account } }
+  else if cmd == "web_models" { send Inference.web_models { home: q.home } }
+  else if cmd == "web_login" { send Inference.web_login { home: q.home, provider: q.provider, account: get(q, "account", null) } }
+  else if cmd == "web_logout" { send Inference.web_logout { home: q.home, model: q.model } }
+  else if cmd == "web_rename" { send Inference.web_rename { home: q.home, model: q.model, label: q.label } }
+  else if cmd == "web_events" { send Inference.web_events { home: q.home, since: get(q, "since", 0) } }
+  else if cmd == "web_jobs" { send Inference.web_jobs { home: q.home } }
+  else if cmd == "web_job" { send Inference.web_job { home: q.home, job: q.job, response: get(q, "response", false) } }
+  else { return { ok: false, hook: cmd, value: null, why: "no in hook " + cmd + "; ask registry for the hooks" } }
+  return last
+}

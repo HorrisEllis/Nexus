@@ -1,0 +1,108 @@
+// raid/pipeline/test/breakdown-layers.test.eg — every layer, with answers handed in; and his .framework read as RAID reads it
+use "../breakdown.eg" as B
+use "../breakdown-layers.eg" as BL
+use "../backward.eg" as BW
+use "../framework.eg" as FW
+use "../run.eg" as RN
+
+let FILE = "raid/pipeline/frameworks/breakdown.framework"
+fn dir(n: string): string { if not path_exists("raid/data") { make_dir("raid/data") }; return "raid/data/test-layers-" + n + "-" + uid() }
+fn a(t: string): map = { text: t, why: null }
+fn has_t(s: string, t: string): bool = find_text(s, t) >= 0
+fn qs(): list = B.questions_of(read_file(FILE), "program")
+/** a shop is made of a till; the till's pay is big, and is made of a reader whose swipe is small. again is big at every layer */
+/** the question itself, without the answers shown above it */
+fn asked_in(w: string): string { let i = find_text(w, "\nQuestion about"); if i < 0 { return w }; return slice(w, i, len(w)) }
+fn says(w0: string): map {
+  let w = asked_in(w0)
+  if has_t(w, "need what") { if has_t(w, "Does till need what shelf") or has_t(w, "Does slot need what wire") { return a("YES") }; return a("NO") }
+  if has_t(w, "What are all") { if has_t(w0, "The idea: shop") { return a("shelf - holds things; gives goods\ntill - takes money") }; return a("wire - carries it\nslot - reads a card") }
+  if has_t(w, "In what order") { if has_t(w0, "The idea: shop") { return a("shelf\ntill") }; return a("wire\nslot") }
+  if has_t(w, "primitives?") {
+    if has_t(w, "about till") { return a("pay - takes money, gives a receipt") }
+    if has_t(w, "about shelf") { return a("put - takes a thing") }
+    if has_t(w, "about slot") { return a("pay - takes a card") }
+    return a("swipe - takes a card, gives its number")
+  }
+  if has_t(w, "separate functions") { if has_t(w, "idea") { return a("the idea was shown") }; if w starts_with "pay:" { return a("About 1,200") }; return a("1") }
+  return a("it does its job")
+}
+fn shop(n: string): string { let d = dir(n); B.start(d, "shop", "a thing is sold", "windows", qs()); return d }
+
+test "L-01 his .framework holds, compiles to a pipeline, and every question of it reaches the table in his words" {
+  let c = FW.compile(read_file(FILE))
+  expect c.ok
+  expect c.framework.steps == 11
+  expect find(qs(), fn(q) = q.id == "behavior").ask == "What behavior needs to happen from the core for the idea to exist?"
+  expect find(FW.frameworks_in("raid/pipeline/frameworks"), fn(f) = get(f, "id", "") == "breakdown").runs
+  for q in qs() { for k in ["@part", "@smallest", "@size", "@one"] { expect not has_t(str(get(q, "how", "")) + str(get(q, "few_how", "")), k) } }
+}
+test "L-02 another architecture is the same questions in its own words" {
+  let p = B.questions_of(read_file(FILE), "plan")
+  expect len(p) == len(qs())
+  expect has_t(find(p, fn(q) = q.id == "size").how, "hours")
+  expect find(p, fn(q) = q.id == "size").limit == 1
+}
+test "L-03 a piece too big gets a layer of its own, what is small does not, and a piece is never opened inside itself" {
+  let d = shop("c")
+  let r = BL.run(d, says, {})
+  expect r.away == null and not r.left
+  let t = BL.tree(d)
+  expect map(t, fn(l) = l.depth) == [1, 2]
+  expect t[1].path == ["pay"]
+  expect has_t(B.context(t[1].t, null), "one piece of something bigger: shop")
+  expect len(BL.leaves(d)) == 3
+  expect len(filter(t[1].t.gaps, fn(g) = has_t(g.what, "no number"))) == 0
+}
+test "L-04 cut off anywhere, it goes on from disk and asks nothing twice" {
+  let d = shop("d")
+  expect BL.run(d, says, { max: 5 }).left
+  let more = BL.run(d, says, {})
+  let e = shop("e")
+  expect more.asked + 5 == BL.run(e, says, {}).asked
+}
+test "L-05 the deepest layer stops it, and what is still too big there is said" {
+  let d = shop("f")
+  expect BL.run(d, says, { deepest: 1 }).layers == 1
+  expect len(filter(BL.gaps(d), fn(g) = has_t(g.what, "pay is still too big"))) == 1
+}
+test "L-06 the request's DAG takes every layer: nothing left open, each smallest piece a unit, what needs what kept" {
+  let d = shop("g")
+  BL.run(d, says, {})
+  let g = BL.into(BW.start("a thing is sold", null), d)
+  expect BW.open_of(g) == []
+  expect len(filter(values(g.nodes), fn(n) = n.unit)) == 3
+  let till = find(values(g.nodes), fn(n) = n.what starts_with "till:")
+  let shelf = find(values(g.nodes), fn(n) = n.what starts_with "shelf:")
+  expect till.needs contains shelf.id
+  expect len(unique(map(BW.ready_of(g, []), fn(i) = g.nodes[i].unit))) == 1
+}
+test "L-07 RAID's run: his framework fills the request's DAG; cut off it says so, run again it finishes, and a third time adds nothing" {
+  let d = dir("h")
+  let g = BW.start("a thing is sold", null)
+  let first = BL.fill(g, d, "shop", read_file(FILE), "program", says, 4)
+  expect has_t(first.why, "goes on from there") and first.dag == g
+  let next = BL.fill(g, d, "shop", read_file(FILE), "program", says, 900)
+  expect next.why == null and len(next.dag.nodes) > 5 and BW.open_of(next.dag) == []
+  let again = BL.fill(next.dag, d, "shop", read_file(FILE), "program", says, 900)
+  expect again.asked == 0 and keys(again.dag.nodes) == keys(next.dag.nodes)
+  expect BL.fill(g, dir("i"), "shop", read_file(FILE), "program", fn(w) = { text: "", why: "door shut" }, 900).why == "the model did not answer: door shut"
+}
+test "L-08 the run's step names its framework, and a request can name another" {
+  expect RN.method_of(".", "decompose", {}) == "decompose"
+  expect RN.method_of(".", "decompose", { framework: "breakdown" }) == "breakdown"
+  expect RN.method_of(".", "answer", {}) == ""
+}
+fn says_few(w: string): map {
+  if w starts_with "pay:" and has_t(w, "does its work") { if has_t(w, "in 2 steps") and has_t(w, "as a function of its own") { return a("pay - pays\nswipe - reads the card\nprint - prints the receipt") }; return a("the count was not said") }
+  if has_t(w, "separate functions") { if w starts_with "pay:" { return a("2") }; return a("1") }
+  return says(w)
+}
+test "L-09 a piece only a few pieces big is asked for just those, never as a whole new idea, and it is not a piece of itself" {
+  let d = shop("j")
+  BL.run(d, says_few, {})
+  let l = BL.tree(d)[1]
+  expect map(l.t.rows, fn(r) = r.level + " " + r.name) == ["component pay", "primitive swipe", "primitive print"]
+  expect not has(l.t.answers, "behavior") and not has(l.t.answers, "components")
+  expect BW.open_of(BL.into(BW.start("x", null), d)) == []
+}

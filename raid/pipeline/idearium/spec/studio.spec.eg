@@ -1,0 +1,171 @@
+// raid/pipeline/idearium/spec/studio.spec.eg — Idearium, the studio of the SDKs: made, versioned, kept up to date, every project on them tracked.
+// MAPPED: no part built. A new system, so it fills genesis (emerge/kinds/spec/genesis.template.eg), every law stated.
+// James Brooks, 2026-12-13: "idearium becoming the studio for emerge sdk and pillar sdk" · "and a way to track it all and keep it up to date." ·
+// "with copilot able to assist with anything. also look genesis. like it all builds from the core using crf-cie-eg"
+// It takes the place of idearium-on-egx.spec.eg of the same day (kept): its keep, start, plan, build are the pipeline's; its deploy COS's; its
+// track and view are here. Where the rest of Idearium goes: census.eg beside this. The parts and their order are the coder's, to confirm.
+field studio : spec id "spec.idearium.studio" uuid "d99ffa02-a7c6-40ea-93fd-24a19089b0e2" {
+  field identity : identity id "spec.idearium.studio.identity" uuid "04c5ea8a-1a54-4071-a3a8-d3a125a8ef59" {
+    name = "idearium"
+    kind = "system"
+    file = "idearium.eg"
+  }
+  field context : context id "spec.idearium.studio.context" uuid "37ad45cb-c099-4985-907c-da67bb82c4da" {
+    sources = ["raid/pipeline/idearium/spec/census.eg"]
+    history = "Idearium today: 515 routes and 285 code files, about 77,700 lines, mostly JavaScript (census.eg, 2026-12-13). Its agent features go to inference, its pipeline features to the pipeline, its workshop and editors to Field in EmergentGraphics; what stays is this."
+    relationships = ["Emerge: the language and its compiler, offered by its core as an SDK", "Pillar: the packages of the Emerge SDK, offered by its core", "EmergentGraphics: where applications are made with the SDKs; its own core offered the same way", "the pipeline (RAID): ideas to projects, planned and built", "inference: the models and the agent", "COS: runs, starts and stops what is built", "Versionium: the versions"]
+    his = ["im saying the agent features build as features added to inference for the agent features. like all the pipeline features added to the pipeline.", "idearium becoming the studio for emerge sdk and pillar sdk", "and a way to track it all and keep it up to date.", "the sdk will keep them seperate and then we can version and update them", "with copilot able to assist with anything."]
+  }
+  field intent : intent id "spec.idearium.studio.intent" uuid "e5025109-51e6-421f-bd0a-68e4a63827a8" {
+    functions = ["read", "check", "release", "ripple", "track"]
+    capabilities = ["what each SDK offers, read from its core", "a change judged against every project that uses it before anything is rebuilt", "a release that reaches every project in order", "every project seen: up to date, behind, or stopped and why", "Copilot asks through the same hooks a person does"]
+    purpose = "the place the SDKs are made, versioned and kept up to date, and every project built on them is tracked"
+  }
+  field contract : contract id "spec.idearium.studio.contract" uuid "5cb23221-c5b6-4817-a5e0-d6690bce8e4b" {
+    holds = ["an SDK is a project's core: what it offers, with the shapes of its ins and outs (emerge.spec API1); there is no second list", "nothing reaches a project except through its core", "no project is rebuilt on a release that does not fit it: the mismatch is named first", "the studio never asks what a project makes", "every hook a person has, Copilot has; what Copilot proposes is judged as a person's change is", "every act a WARP 2 link: reversed, never regressing"]
+  }
+  field end_state : end_state id "spec.idearium.studio.end_state" uuid "2fcc6fe7-913a-4c5c-83fe-c70c2790dfb3" {
+    field sdks_offered : expectation id "spec.idearium.studio.end_state.sdks_offered" uuid "2eb84db5-5ec6-4097-b4c7-22d892c6ee88" {
+      needs = ["release"]
+    }
+    field kept_up_to_date : expectation id "spec.idearium.studio.end_state.kept_up_to_date" uuid "96c0de48-bf7d-43c4-90bf-5c3b08115594" {
+      needs = ["updated"]
+    }
+    field tracked : expectation id "spec.idearium.studio.end_state.tracked" uuid "b96dd04b-82f3-4a5b-a3ff-88a2587ca81f" {
+      needs = ["tracked"]
+    }
+    field shown : expectation id "spec.idearium.studio.end_state.shown" uuid "b110e6f5-21bd-43c0-b6f1-e4996f8605fe" {
+      needs = ["view"]
+    }
+  }
+  field parts : parts id "spec.idearium.studio.parts" uuid "a9e5db54-6b18-481a-a63c-2dd7e90020dc" {
+    handed = ["cores"]
+    field read : part id "spec.idearium.studio.parts.read" uuid "973233e7-5572-47f4-9a83-7056815dcfb2" {
+      takes = ["cores"]
+      gives = ["offers", "uses"]
+      fails = "a core that does not read as CRF-CIE-EG"
+      level = 0
+      reuse = "Emerge kinds/core/emerge.eg and the box reader; emerge.spec API1"
+    }
+    field check : part id "spec.idearium.studio.parts.check" uuid "0021dc8e-d980-4ea9-b55e-50c07ee1a580" {
+      takes = ["offers", "uses"]
+      gives = ["mismatches"]
+      fails = "a changed piece that a project uses, not named"
+      level = 1
+      reuse = "Emerge field/field.eg; emerge.spec API2"
+    }
+    field release : part id "spec.idearium.studio.parts.release" uuid "b70a89f5-7a5e-48d1-aa84-3544434515c2" {
+      takes = ["offers", "mismatches"]
+      gives = ["release"]
+      fails = "a release with no version or no proof it builds"
+      level = 2
+      reuse = "Versionium; the compiler's fixed point"
+    }
+    field ripple : part id "spec.idearium.studio.parts.ripple" uuid "dfca079d-9ec2-476b-a09d-1aece2e68279" {
+      takes = ["release", "uses"]
+      gives = ["updated"]
+      fails = "a project left on a release its tests refuse, unsaid"
+      level = 3
+      reuse = "emerge.spec API3, his order: Emerge, Pillar, EmergentGraphics, the applications"
+    }
+    field track : part id "spec.idearium.studio.parts.track" uuid "472fa39c-8692-406c-9d34-74b511f83001" {
+      takes = ["cores", "updated"]
+      gives = ["tracked"]
+      fails = "a project shown as up to date when its core says otherwise"
+      level = 4
+      reuse = "lib/projects.cjs, in Emerge"
+    }
+    field show : part id "spec.idearium.studio.parts.show" uuid "d68aff5b-66f9-4cc5-8bbf-ca6bbef7305a" {
+      takes = ["tracked", "mismatches", "release"]
+      gives = ["view"]
+      fails = "a screen that keeps state of its own"
+      level = 5
+      reuse = "EmergentGraphics"
+    }
+  }
+  field axioms : axioms id "spec.idearium.studio.axioms" uuid "a76dd80f-abfa-4b44-9822-d30be93ecfb6" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded"]
+    SOVEREIGN = "the studio keeps only its own: the list of projects is their cores, read when asked"
+    AGNOSTIC = "it reads a core by its kind and never asks what the project makes: an app, a game, an operating system are the same to it"
+    NOTHING_INLINE = "another project is reached only through what its core offers"
+    UUID_PER_FILE = "every file is a field with its uuid"
+    SMALLEST_UNIT = "each part below is its own file, with one intent"
+    HOT_SWAPPABLE = "a part is replaced through the relational field, the studio running"
+    CONFIG_OUTSIDE_CODE = "which projects, in which order a release reaches them: data in the core"
+    LEDGER_IS_TRUTH = "every release, check and update is a link in the ledger with its cause"
+    GATE_BEFORE_CROSS = "every crossing is judged by the relational field (read as his 2026-12-10)"
+    REGISTRY_IS_THE_DOORWAY = "the hooks below are the only way in"
+    COMPONENT_SHAPE = "each part has its capability, the hook that asks it, and the event it leaves"
+    COMPONENT_BUNDLE = "a part is the bundle of its files, declared in the core"
+    NODE_TYPE_IN_TAXONOMY = "the kinds it writes (release, mismatch) are kind files before one is written"
+    SYSTEM_OWNS_ITS_OWN = "its core, ledger and data in its own folder"
+    ALL_DATA_ARE_NODES = "a release and a mismatch are fields on disk, never only in memory"
+    REGISTRY_IS_THE_DRAWBRIDGE = "the drawbridge block is its contract and its event bus"
+    SOVEREIGN_FOLDER = "its own project folder; it stands on Emerge, Pillar and EmergentGraphics by their pinned cores"
+    FILES_WITH_THEIR_SYSTEM = "nothing it alone uses lives in lib/"
+    NODES_IN_RELATION = "what each project offers and uses is the relation, read from both cores"
+    TOASTS_IN_THE_REGISTRY = "a mismatch and a finished update are events a person sees, declared as hooks"
+    ONE_WRITER_PER_STORE = "the studio writes its ledger; each project writes its own core"
+    SEAM_IS_DUMB = "the crossing carries CRF-CIE-EG and decides nothing"
+    SHARED_CHUNKS = "what two projects both need is a Pillar package, never a copy"
+    ACTIVATED_WHEN_RELEVANT = "a check runs when a core changes or a person asks, not on a timer"
+    TRACED_TO_THE_ORIGIN = "every file is reached from idearium.eg"
+    PHASED_ONLY = "built by the phases ST1 to ST6"
+    BEHAVIOR_IS_THE_COMPONENT = "a part takes and gives; it remembers nothing"
+    THE_CONTRACT_JOINS_THEM = "takes and gives are checked on every edge by the spec compiler"
+    DATA_IS_GATED_LIKE_CODE = "a core that does not read as CRF-CIE-EG is refused, named"
+    HOOKED_INTO_RAID = "its core hooks into RAID; asks and events go through it"
+    CRF_CIE_EG_IS_THE_CONTRACT = "its drawbridge is CRF-CIE-EG"
+    ADAPTIVE_AND_FLUID = "a project added or removed is a core added or removed; nothing in the studio is edited"
+    ONE_FILE_MANY_FACES = "the same core is what runs, what the screen shows and what Copilot reads"
+    CONTRACTS_WHEN_IDLE = "idle, only its hooks stand"
+    A_DATABASE_FOR_THE_NODES = "the database block below"
+    IT_DEBUGS_ITSELF = "a failed update is read back from the ledger to the link that caused it"
+    EMERGE_RUNS_IT = "idearium.eg, run by emerge.exe; no Node, no port"
+  }
+  field core : core id "spec.idearium.studio.core" uuid "ecb47ea1-5b1d-4e4e-ac28-a72542fe1119" {
+    file = "idearium.eg"
+    kind = "system"
+    primitives = ["core read as a field", "relation between two cores", "release", "link in the ledger"]
+  }
+  field compartment : compartment id "spec.idearium.studio.compartment" uuid "76874d74-db55-46ab-b0f9-725c2cfc7b35" {
+    file = "idearium/compartment.eg"
+  }
+  field drawbridge : drawbridge id "spec.idearium.studio.drawbridge" uuid "558142a0-878c-4ea1-96b9-cd8bf3e6dc88" {
+    field projects : hook id "spec.idearium.studio.drawbridge.projects" uuid "f4d136e4-7d10-42bc-a0f9-23017efaecfa" {
+      does = "every project with its state"
+      needs = ["cores"]
+    }
+    field sdk : hook id "spec.idearium.studio.drawbridge.sdk" uuid "4a737499-a878-491e-b8c2-4956bc1b4c91" {
+      does = "what one SDK offers, with its versions"
+      needs = ["name"]
+    }
+    field check : hook id "spec.idearium.studio.drawbridge.check" uuid "b18cb572-8bbc-4dd5-8f30-702b095f1aa9" {
+      does = "what a change would break, before it is made"
+      needs = ["change"]
+    }
+    field release : hook id "spec.idearium.studio.drawbridge.release" uuid "95f9c555-dc0f-4010-9676-048fdc9eeed5" {
+      does = "a new version of an SDK"
+      needs = ["name", "change"]
+    }
+    field update : hook id "spec.idearium.studio.drawbridge.update" uuid "acd5d239-8557-4f2b-a965-be6da0f2d3d8" {
+      does = "a project brought to a release"
+      needs = ["project", "release"]
+    }
+    field reverse : hook id "spec.idearium.studio.drawbridge.reverse" uuid "68c07cfb-b24c-4611-9e52-90090f539d08" {
+      does = "a release or an update taken back to the link before it"
+      needs = ["link"]
+    }
+  }
+  field database : database id "spec.idearium.studio.database" uuid "01e67fb0-1585-4f11-95ec-d1369f6e36ed" {
+    field projects : index id "spec.idearium.studio.database.projects" uuid "65810dbc-5781-4749-b171-ca46d6ce253c" {
+      tables = ["offers", "uses"]
+    }
+    field releases : index id "spec.idearium.studio.database.releases" uuid "71aad3c8-7938-4c54-b64d-12f9c403683a" {
+      tables = ["release", "mismatch"]
+    }
+  }
+  field ledger : ledger id "spec.idearium.studio.ledger" uuid "0dcfd22d-8bd9-4517-802e-31b409bff2f0" {
+    holds = "every read, check, release, update and reversal with its cause (idearium.ledger.eg)"
+  }
+}

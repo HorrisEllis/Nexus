@@ -1070,3 +1070,64 @@ Status: **open**. Written and committed before any file below was chosen, fetche
   - Grade **B** (a prediction written first, a baseline, the numbers; run by the same hands that built it). Bias named: the coder wrote the
     predictions, chose the selection rule and ran it; the bars were set conservatively below the music result. Grade A needs his run or a
     stranger's.
+
+## T30 — "use my framework. to estimate again": the size of the new Idearium, and one file becoming another kind, registered 2026-12-13T21:11:04.433Z before any code (three held, one failed)
+His words, 2026-12-13: "use my framework. to estimate again then show me, log it and well use that test to see if it is accurate or not. might as
+well the oppertunity has presented itself. okay and thats all in emerge eg files? also use my framework to build it". The test is the one put to
+him just before: his synthwave world plays, and halfway through it becomes a working tool, its core and its UI together.
+- **How his framework was used (the coder's reading, his to judge):**
+  - End state first: the file is open, a video; at its half it is a tool that makes sound; nothing it held is lost; taken back, it is the video.
+  - What is known and proven (Section 3): morph, `when`, layers, live editing; and L-084 (2026-12-05, EmergentGraphics 05866a9), "one .eg: the
+    screen and the code behind it", built and tested and never merged into main. Found by looking before writing. Brought back, not rewritten.
+  - The gap (tension): nothing in a playing file has a clock of its own, holds state across a change of kind, or judges that change.
+  - f(slope), slope tolerance = certainty + structure: each part is sized, then spread by how little is certain and built under it. Steady 0.8
+    to 1.3, middling 0.7 to 1.6, steep 0.6 to 2.2. The factors are the coder's guess; this test is their first measure.
+  - Hostile (Section 10), on the first estimate of the same day: its weakest assumption was that the pipeline's and the agent's code is only in
+    their own files. api/index.js (12,359 lines) holds their routes too, so their share of it (131 and 70 of 515 routes) is counted now.
+- **The test, lines of .eg added (comments counted), likely (low to high):**
+  - a file carries its own core (brought back, L-084, its hook with it): 100 (80 to 130, steady)
+  - the hook that gives a core its clock: 12 (10 to 16, steady)
+  - a file becoming another kind, judged and reversible: 130 (78 to 286, steep)
+  - the player: the clock, the asks, no UI: 65 (39 to 143, steep)
+  - the video core: 35 (25 to 56, mid)
+  - the tool core (it makes sound): 130 (78 to 286, steep)
+  - the two UIs (one scene, data): 260 (182 to 416, mid)
+  - tests: 130 (91 to 208, mid)
+  - sum 862 (583 to 1541)
+- **The whole, by the same method:** Field 5,275 · studio 2,114 · pipeline features 3,565 · agent features 847 · their screens 822. Code 12,600; with
+  tests at 0.4, **17,700 (12,100 to 30,200)**. The first estimate said 14,000 (11,000 to 20,000).
+- **Predictions:**
+  - P1: the test lands inside its range. P1b: within 25 % of its likely sum.
+  - P2: the engine's part (the first four rows, 307) is nearer 307 than the first estimate's 750 (400 for the change, 350 for the UI above its core).
+  - P3: the row that misses by most, in proportion, is one marked steep.
+  - P4: the change loses nothing held and can be taken back, and with no UI drawn the core holds the same values. Each is a test.
+  Each fails if it does not hold; a failure is kept with its cause.
+- **Bias, named:** the coder made the estimate and writes the code, so grade B at most. The lines are counted by git, not by the coder.
+- **Evidence, 2026-12-13 22:23Z (72 minutes after it was registered; nothing above rewritten):** built in EmergentGraphics, every line .eg. Lines added, by git:
+
+  | part | estimate | real |
+  |---|---|---|
+  | a file carries its own core (L-084, its hook) | 100 | 101 |
+  | the clock hook | 12 | 10 |
+  | becoming another kind, judged, reversible | 130 | 87 |
+  | the player | 65 | 70 |
+  | the video core | 35 | 31 |
+  | the tool core | 130 | 137 |
+  | the two UIs | 260 | **425** |
+  | tests | 130 | 134 |
+  | not foreseen: drawing it fast enough, what glides (raster.eg, motion.eg) | 0 | 24 |
+  | **sum** | **862** | **1,019** |
+
+  - P1 **held**: 1,019 is inside 583 to 1,541. P1b **held**: 18 % over the likely sum (the bar was 25 %).
+  - P2 **held**: the engine's part is 268, or 292 with the part not foreseen; nearer 307 than 750.
+  - P3 **failed**: the row that missed by most is the two UIs, 63 % over and outside its own range (182 to 416), and it was marked middling, not
+    steep. Cause: a scene is data, about one line for each property, and it was sized from how hard it is, not from how it is written. The steep
+    rows came in at 67 %, 108 % and 105 % of their estimate.
+  - P4 **held**: tests/become.eg 22 of 22 (K-01 to K-08, H-01 to H-07: nothing held is lost, taken back exactly, a hundred turns without drift);
+    the core holds the same values with no UI at 2000, 4030 and 6000 ms.
+  - Not in the sum, said: scenes/counter.eg (112) and tests/own_code.eg (42), L-084's own example and test, brought back; 21 lines in Emerge (5
+    of the fix and 16 of its test, 0.60.911).
+  - What the estimate did not see at all: running it in a real window found a fault in Emerge's runtime (0.60.911), and finding it took longer
+    than writing the file did. The method counts lines; it says nothing of what hides under them.
+  - Calibration, post-hoc, so not evidence: at this test's ratio (1.18) the whole is about 20,900, not 17,700, and still inside its range.
+  - Grade **B**: registered first, counted by git, but estimated and built by the same hands.

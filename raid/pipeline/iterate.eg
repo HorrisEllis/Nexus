@@ -1,0 +1,166 @@
+// raid/pipeline/iterate.eg — one piece made better over and over, never worse, and the queue that drains such pieces (the coder's working name
+// for the file; §16.8: his to name). James Brooks, 2026-12-13: "can you do this in away that a 3b could make it? could even make it iterative
+// using sigmas and deltas for regression gating via the relational field, so it can iterate over and over without regressing. i need copilot
+// to have that. using the contract drainer. like a queue." · "the smallest pieces are needed for every layer and primitive."
+// A piece is a contract: what it does, and worked examples of it. Its best version is a constraint field (CRF-CIE-EG), and every new version is
+// a crossing into it, judged and written to the piece's own ledger before anything changes:
+//   lost    delta: how many examples the best holds and this one does not. Must be 0: nothing held is ever lost
+//   slower  delta: how far past the band of the best's own timings this one is (field/wave.eg). Must be 0, once every example holds
+//   gained  examples newly held; with none, it must be faster than that band. A version that brings nothing is not taken
+// What refused a version is told to the next try, beside the best so far. Agnostic: momentum (who writes) and check (who tries it) are handed
+// in (his names, 2026-12-09); nothing here knows a model or a language.
+//   add(dir, c)                  → the piece. c: { id, does, examples: [{ ask, gives }], … }; given again with more examples, it goes back on the
+//                                  queue with its best kept and the old examples still binding
+//   next(dir)                    → the open piece with the fewest turns, or null
+//   turn(dir, id, momentum, check, o) → one try: { admitted, why, held, of, lost, gained }
+//   drain(dir, momentum, check, o)    → turns until none is open or o.turns are spent: straight on, no waiting between
+//   status(dir)                  → every piece: state, held, of, turns
+// o: { hold: turns before a piece that is stuck is held for him (a gap, never a failure), polish: turns spent making a finished piece faster }
+use "./store.eg" as S
+use "../../emerge/emerge/lang/cie/crf.eg" as CRF
+use "../../emerge/emerge/field/wave.eg" as W
+
+fn _file(dir: string, id: string): string = dir + "/" + id + ".contract"
+fn _ledger(dir: string, id: string): string = dir + "/" + id + ".ledger.eg"
+fn load(dir: string, id: string): map = S.load(_file(dir, id))
+fn _save(dir: string, c: map): any = S.save(_file(dir, c.id), "contract", c)
+
+fn _has_ask(xs: list, ask: string): bool = find(xs, fn(x) = x.ask == ask) != null
+
+fn add(dir: string, c: map): map {
+  if not path_exists(dir) { make_dir(dir) }
+  if not path_exists(_file(dir, c.id)) {
+    var n = clone(c)
+    n.state = "open"
+    n.turns = 0
+    n.since = 0
+    n.polished = 0
+    n.best = ""
+    n.held = []
+    n.ms = []
+    n.why = ""
+    n.last = ""
+    n.seen = []
+    _save(dir, n)
+    return n
+  }
+  var old = load(dir, c.id)
+  var more = 0
+  for e in c.examples { if not _has_ask(old.examples, e.ask) { old.examples = push(old.examples, e); more = more + 1 } }
+  if more > 0 { old.state = "open"; old.since = 0; old.polished = 0; old.ms = []; old.seen = [] }
+  _save(dir, old)
+  return old
+}
+
+fn ids(dir: string): list {
+  var out = []
+  if not path_exists(dir) { return out }
+  for f in sort(list_dir(dir)) {
+    let p = split(f, ".")
+    if len(p) == 2 and p[1] == "contract" { out = push(out, p[0]) }
+  }
+  return out
+}
+
+fn next(dir: string): any {
+  var best = null
+  for id in ids(dir) {
+    let c = load(dir, id)
+    if c.state == "open" and (best == null or c.turns < best.turns) { best = c }
+  }
+  return best
+}
+
+/** the piece's field: what may cross into it. The state is the best so far; a crossing sets what the new version measures against it */
+fn field_of(dir: string, c: map): map = CRF.measured(CRF.constraint_field(c.id, _ledger(dir, c.id), { lost: 0, slower: 0, gained: 0, faster: 0, held: len(c.held) }, [
+  { id: "nothing lost", field: "lost", min: 0, max: 0, way: "spike" },
+  { id: "not slower", field: "slower", min: 0, max: 0, way: "spike" },
+  { id: "brings something", check: fn(s) { if s.gained > 0 or s.faster > 0 { return null }; return "it holds nothing new and is no faster" } },
+]))
+
+/** a new version against the best: r is the check's answer { held: [asks], ms: [timings, when all hold], why } */
+fn against(c: map, r: map): map {
+  let lost = filter(c.held, fn(a) = not (r.held contains a))
+  let gained = filter(r.held, fn(a) = not (c.held contains a))
+  var slower = 0
+  var faster = 0
+  if len(c.ms) > 0 and len(r.ms) > 0 {
+    let now = sort(r.ms)[idiv(len(r.ms), 2)]
+    let m = W.measure(c.ms, now, "both")
+    if m.gap and now > m.baseline.edge_hi { slower = m.delta }
+    if m.gap and now < m.baseline.edge_lo { faster = m.delta }
+  }
+  return { lost: lost, gained: gained, slower: slower, faster: faster }
+}
+
+fn turn(dir: string, id: string, momentum: any, check: any, o: map): map {
+  var c = load(dir, id)
+  let done = len(c.held) == len(c.examples)
+  c.turns = c.turns + 1
+  let m = momentum(c)
+  // the writer not there is not the piece's fault: no try is counted, the piece stays as it is
+  if m.why != null { return { admitted: false, away: true, why: m.why, held: len(c.held), of: len(c.examples), lost: [], gained: [] } }
+  // a version already refused is not tried again: what it did is known, and the next ask is a freer one
+  let mark = hex(sha256(m.text))
+  if c.seen contains mark {
+    c.since = c.since + 1
+    c.again = get(c, "again", 0) + 1
+    if c.since >= get(o, "hold", 12) and len(c.held) < len(c.examples) { c.state = "held" }
+    if len(c.held) == len(c.examples) { c.polished = c.polished + 1; if c.polished >= get(o, "polish", 0) { c.state = "done" } }
+    _save(dir, c)
+    return { admitted: false, again: true, why: "the same version again", held: len(c.held), of: len(c.examples), lost: [], gained: [] }
+  }
+  var r = check(c, m.text)
+  // only the piece's own examples count as held, whatever the check names
+  r.held = filter(r.held, fn(a) = _has_ask(c.examples, a))
+  let a = against(c, r)
+  let x = CRF.cross(field_of(dir, c), { id: "turn " + str(c.turns), cause: { by: get(m, "by", "momentum"), from: "turn " + str(c.turns - 1), text: m.text, said: r.why },
+    set: { lost: len(a.lost), slower: a.slower, gained: len(a.gained), faster: a.faster, held: len(r.held) } })
+  let ok = x.verdict.admitted
+  if ok {
+    c.best = m.text
+    c.held = r.held
+    c.ms = r.ms
+    c.since = 0
+    c.why = r.why
+    c.last = ""
+  } else {
+    c.since = c.since + 1
+    c.why = r.why
+    if len(a.lost) > 0 { c.why = "it lost what already worked: " + join(a.lost, "; ") + ". " + r.why }
+    c.last = m.text
+    c.seen = push(c.seen, mark)
+  }
+  if done { c.polished = c.polished + 1 }
+  if len(c.held) == len(c.examples) { if c.polished >= get(o, "polish", 0) { c.state = "done" } }
+  else if c.since >= get(o, "hold", 12) { c.state = "held" }
+  _save(dir, c)
+  return { admitted: ok, why: if_ok(ok, r.why, x.verdict.why), held: len(c.held), of: len(c.examples), lost: a.lost, gained: a.gained, slower: a.slower, faster: a.faster, sigma: x.measure.declared }
+}
+fn if_ok(ok: bool, a: string, b: string): string { if ok { return a }; return b }
+
+let AWAY = 3
+
+fn drain(dir: string, momentum: any, check: any, o: map): map {
+  var n = 0
+  var away = null
+  var silent = 0   // asks in a row with no answer; AWAY of them and the queue stops (found 2026-12-13: the model door garbles an ask now and then)
+  while n < get(o, "turns", 1000) {
+    let c = next(dir)
+    if c == null { break }
+    let r = turn(dir, c.id, momentum, check, o)
+    if get(r, "away", false) {
+      silent = silent + 1
+      if silent >= AWAY { away = r.why; break }
+      skip
+    }
+    silent = 0
+    n = n + 1
+    let tell = get(o, "tell", null)
+    if tell != null { tell(c.id, n, r) }
+  }
+  return { turns: n, away: away, pieces: status(dir) }
+}
+
+fn status(dir: string): list = map(ids(dir), fn(id) = row_of(load(dir, id)))
+fn row_of(c: map): map = { id: c.id, state: c.state, held: len(c.held), of: len(c.examples), turns: c.turns, why: c.why }

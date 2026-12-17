@@ -392,7 +392,9 @@ else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == 
       climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
       compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
       root: str(get(q, "root", "D:/Backups/Downloads/nexus-0.60.356/nexus")), round: get(q, "round", 1),
-      chat: get(q, "chat", null)
+      chat: get(q, "chat", null),
+      // 2026-12-13: the framework this request is taken apart by ("" leaves it to run.framework), and in which architecture's words
+      framework: str(get(q, "framework", "")), architecture: str(get(q, "architecture", "program"))
     }
     let r = runner.start(".", name, str(get(q, "words", "")), o)
     print(json({ ok: r.state == "waiting for his verdict", state: r.state, dir: r.dir }))

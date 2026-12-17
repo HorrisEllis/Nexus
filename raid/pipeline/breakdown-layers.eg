@@ -1,0 +1,172 @@
+// raid/pipeline/breakdown-layers.eg — the breakdown at every layer: a piece still too big is the end state of a layer of its own, asked the same
+// questions, until every piece is the smallest (the coder's working name for the file). James Brooks, 2026-12-13: "im saying thats a
+// decomposition pipeline for reverse engineering an end state." · "like recursive decomposition. each layer and each architecture."
+// One layer is breakdown.eg and its table; this only decides which piece gets one. A layer lives in a folder inside the one above, named by its
+// piece, so the folders are the tree, and a run cut off anywhere goes on from disk.
+//   run(dir, say, o) → { asked, layers, away, left }    o: { deepest, max, tell }   layer by layer, the top one whole before any under it
+//   tree(dir)        → every layer: [{ dir, depth, path, t }]
+//   leaves(dir)      → every smallest piece: [{ path, row }]        gaps(dir) → [{ path, what }], every layer's and the tree's own
+//   fill(dag, dir, words, text, architecture, say, max) → { dag, asked, why }   what RAID's run calls: start or go on, every layer, into its DAG
+//   into(dag, dir)   → the request's DAG with every layer in it (backward.eg's shape), what RAID's run goes on with
+use "./breakdown.eg" as B
+use "./backward.eg" as BW
+use "./framework.eg" as FW
+
+fn under(dir: string, p: map): string = dir + "/" + p.part + "." + p.name
+
+fn _at(dir: string, depth: num, path: list): list {
+  let t = B.load(dir)
+  var out = [{ dir: dir, depth: depth, path: path, t: t }]
+  for p in B.rows_of(t, "primitive") { if path_exists(under(dir, p) + "/table.eg") { out = out + _at(under(dir, p), depth + 1, push(path, p.name)) } }
+  return out
+}
+fn tree(dir: string): list = sort_by(_at(dir, 1, []), fn(l) = l.depth)
+
+/** the end state of a piece's own layer is what it is for; what is above it goes with it */
+fn open_layer(l: map, p: map, full_over: num): any {
+  let d = under(l.dir, p)
+  make_dir(d)
+  var t = B.start(d, p.name + ": " + p.does, get(p.answers, "serves", p.does), str(get(l.t.answers, "platform", "")), l.t.questions)
+  t.above = trim(str(get(l.t, "above", "")) + " > " + l.t.idea)
+  if t.above starts_with "> " { t.above = slice(t.above, 2, len(t.above)) }
+  t.root = p.uuid
+  // a question that is his is asked once, at the top: a gap there is not said again at every layer
+  for q in t.questions { if get(q, "asks", "") == "him" and not (t.asked contains "idea/" + q.id) { t.asked = push(t.asked, "idea/" + q.id) } }
+  // only a few pieces big: it is its own one component, asked for just that many pieces; bigger, it is asked everything, as an idea is
+  let n = B.number_in(str(get(p.answers, "size", "")))
+  if n != null and n <= full_over {
+    t.count = str(n)
+    t = B.add_rows(t, "component", "", [{ name: p.name, does: p.does }])
+    for q in t.questions { if not get(q, "few", false) { t.asked = t.asked + map(B.subjects(t, q), fn(s) = s.key + "/" + q.id) } }
+  }
+  B.save(d, t)
+  return null
+}
+
+/** the pieces of a layer that get one of their own: too big, not opened, not the piece this layer already is (that would never end) */
+fn to_open(l: map, deepest: num): list {
+  if l.depth >= deepest { return [] }
+  return filter(B.rows_of(l.t, "primitive"), fn(p) = get(p, "big", false) and not path_exists(under(l.dir, p) + "/table.eg") and not (l.path contains p.name))
+}
+
+fn run(dir: string, say: any, o: map): map {
+  let deepest = num(get(o, "deepest", 3))   // o.full_over: a piece of at most this many pieces is not asked everything
+  let max = num(get(o, "max", 400))
+  let tell = get(o, "tell", null)
+  var asked = 0
+  var silent = 0
+  while true {
+    // the first layer, top down, with a question left
+    var worked = false
+    for l in tree(dir) {
+      if worked { skip }
+      if B.next(l.t) == null and get(l.t, "closed", false) { skip }
+      worked = true
+      if asked >= max { return { asked: asked, layers: len(tree(dir)), away: null, left: true } }
+      let r = B.step(l.dir, say)
+      if r.done { var t = B.load(l.dir); t.closed = true; B.save(l.dir, t) }
+      else if has(r, "away") { silent = silent + 1; if silent >= 3 { return { asked: asked, layers: len(tree(dir)), away: r.away, left: true } } }
+      else { silent = 0; asked = asked + 1; if tell != null { tell(l, r.asked) } }
+    }
+    if not worked {
+      var opened = 0
+      // a piece named in two places is broken down once; where it lives is already a gap
+      var names = flat_paths(tree(dir))
+      for l in tree(dir) { for p in to_open(l, deepest) { if names contains p.name { skip }; names = push(names, p.name); open_layer(l, p, num(get(o, "full_over", 7))); opened = opened + 1 } }
+      if opened == 0 { return { asked: asked, layers: len(tree(dir)), away: null, left: false } }
+    }
+  }
+}
+
+fn flat_paths(ls: list): list { var out = []; for l in ls { out = out + l.path }; return out }
+
+/** the smallest: it has no layer of its own, or its layer named nothing but itself */
+fn is_leaf(dir: string, p: map): bool {
+  let f = under(dir, p)
+  if not path_exists(f + "/table.eg") { return true }
+  return get(B.load(f), "whole", false) == true
+}
+
+fn leaves(dir: string): list {
+  var out = []
+  for l in tree(dir) { for p in B.rows_of(l.t, "primitive") { if is_leaf(l.dir, p) { out = push(out, { path: push(push(l.path, p.part), p.name), row: p }) } } }
+  return out
+}
+
+fn gaps(dir: string): list {
+  var out = []
+  for l in tree(dir) { for g in l.t.gaps { out = push(out, { path: l.path, what: g.what }) } }
+  let opened = flat_paths(tree(dir))
+  // a piece asked for its pieces that named only itself is the smallest after all
+  let wholes = flat_paths(filter(tree(dir), fn(l) = get(l.t, "whole", false)))
+  for x in leaves(dir) { if get(x.row, "big", false) and not (opened contains x.row.name) and not (wholes contains x.row.name) { out = push(out, { path: x.path, what: x.row.name + " is still too big, and was not broken down further" }) } }
+  // one smallest piece in two layers is one piece with two users: it has one home
+  let ls = leaves(dir)
+  for n in unique(map(ls, fn(x) = x.row.name)) {
+    let same = filter(ls, fn(x) = x.row.name == n)
+    if len(unique(map(same, fn(x) = join(slice(x.path, 0, len(x.path) - 2), "/")))) > 1 { out = push(out, { path: [], what: n + " is in " + str(len(same)) + " layers: it has one home, which?" }) }
+  }
+  return out
+}
+
+fn _mark(dag: map, id: string, fields: map): map {
+  var d = dag
+  var n = d.nodes[id]
+  for k in keys(fields) { n[k] = fields[k] }
+  d.nodes[id] = n
+  return d
+}
+
+/** how deep, how much, and what counts as a few pieces: the framework's own numbers */
+fn limits(text: string, max: num): map {
+  let fw = FW.block_of(text)
+  return { deepest: num(get(fw, "deepest", 3)), full_over: num(get(fw, "full_layer_over", 7)), max: max }
+}
+
+/** the request's end state, broken down by a .framework, into the request's DAG. Cut off, it says so and goes on from disk when run again */
+fn fill(dag: map, dir: string, words: string, text: string, architecture: string, say: any, max: num): map {
+  if not path_exists(dir + "/table.eg") { B.start(dir, words, dag.nodes["end"].what, "", B.questions_of(text, architecture)) }
+  let r = run(dir, say, limits(text, max))
+  if r.away != null { return { dag: dag, asked: r.asked, why: "the model did not answer: " + r.away } }
+  if r.left { return { dag: dag, asked: r.asked, why: str(r.asked) + " questions asked and not finished; run it again and it goes on from there" } }
+  return { dag: into(dag, dir), asked: r.asked, why: null }
+}
+
+/** every layer into the request's DAG: the end state on its components, a component on its pieces, a big piece on its own layer's components.
+ *  What one component needs of another is added to its needs; the causal layer holds one path a piece, so it keeps only what is made of what */
+fn into(dag: map, dir: string): map { return _into(dag, "end", dir, "") }
+fn _into(dag: map, at: string, dir: string, path: string): map {
+  let t = B.load(dir)
+  let cs = B.rows_of(t, "component")
+  if len(cs) == 0 { return _mark(dag, at, { asked: true, gap: "its layer gave no components" }) }
+  var d = dag
+  var ids = {}
+  for c in cs {
+    // a layer of a few pieces is the piece itself: its pieces go straight under it
+    if has(t, "count") { d = _pieces(d, at, t, c, dir, path); skip }
+    let pr = BW.propose(d, at, [{ what: path + c.name + ": " + c.does, pass_when: "its pieces hold together, and it does not go wrong this way: " + str(get(c.answers, "fails", "not known")) }], [])
+    d = pr.dag
+    if len(pr.added) == 0 { skip }
+    let id = pr.added[0]
+    ids[c.name] = id
+    d = _mark(d, id, { asked: true, framed: true, ref: c.uuid })
+    d = _pieces(d, id, t, c, dir, path)
+  }
+  for c in cs { for n in c.needs { if has(ids, c.name) and has(ids, n) { d = _mark(d, ids[c.name], { needs: unique(push(d.nodes[ids[c.name]].needs, ids[n])) }) } } }
+  return d
+}
+fn _pieces(dag: map, id: string, t: map, c: map, dir: string, path: string): map {
+  var d = dag
+  let mine = filter(B.rows_of(t, "primitive"), fn(x) = x.part == c.name)
+  if len(mine) == 0 { return _mark(d, id, { gap: c.name + " gave no pieces" }) }
+  for p in mine {
+    let sub = under(dir, p)
+    let deeper = not is_leaf(dir, p)
+    let pp = BW.propose(d, id, [{ what: path + c.name + "/" + p.name + ": " + p.does, pass_when: "its worked examples hold", unit: not deeper }], [])
+    d = pp.dag
+    if len(pp.added) == 0 { skip }
+    d = _mark(d, pp.added[0], { asked: true, framed: true, ref: p.uuid })
+    if deeper { d = _into(d, pp.added[0], sub, path + c.name + "/" + p.name + "/") }
+  }
+  return d
+}

@@ -1,0 +1,140 @@
+// raid/pipeline/pieces/sound.eg: written one function at a time by a model through raid/pipeline/iterate.eg, each kept only when it lost nothing
+
+/** The list from its last item to its first. */
+fn backwards(xs) { var out = []
+  for i in range(len(xs) - 1, -1, -1) {
+    out = push(out, xs[i])
+  }
+  return out }
+
+/** Keeps a sample inside what 16 bits hold: below -32768 gives -32768, above 32767 gives 32767, else x. */
+fn clip(x) {
+  if x < -32768 { return -32768 }
+  if x > 32767 { return 32767 }
+  return x
+}
+
+/** The list xs without the items from index from up to index to (to itself is kept). */
+fn cut_out(xs, from, to) {
+  if from >= to { return xs }
+  var out = []
+  var i = 0
+  while i < len(xs) {
+    if i < from or i >= to { out = push(out, xs[i]) }
+    i = i + 1
+  }
+  return out
+}
+
+/** The first n samples grow from silence: the sample at index i (i below n) becomes xs[i] times i divided by n, rounded down with floor. The rest stay as they are. */
+fn fade_in(xs, n) {
+  var out = []
+  for i in 0..n {
+    out = push(out, floor(xs[i] * i / n))
+  }
+  for i in n..len(xs) {
+    out = push(out, xs[i])
+  }
+  return out
+}
+
+/** The last n samples fall to silence. Let left be len(xs) - 1 - i for the sample at index i. When left is below n it becomes xs[i] times left divided by n, rounded down with floor. The rest stay as they are. */
+fn fade_out(xs, n) {
+  var out = []
+  for i in 0..len(xs) {
+    var left = len(xs) - 1 - i
+    if left < n {
+      out = push(out, floor(xs[i] * left / n))
+    } else {
+      out = push(out, xs[i])
+    }
+  }
+  return out
+}
+
+/** Half as many samples: each two neighbours become one, the two added and divided by 2, rounded down with floor. A last one alone stays as it is. */
+fn half_rate(xs) {
+  var out = []
+  var i = 0
+  while i < len(xs) - 1 {
+    var sum = xs[i] + xs[i + 1]
+    var avg = floor(sum / 2)
+    out = push(out, avg)
+    i = i + 2
+  }
+  if i < len(xs) {
+    out = push(out, xs[i])
+  }
+  return out
+}
+
+/** How long a sound lasts in thousandths of a second, rounded down with floor: samples divided by channels, times 1000, divided by rate. */
+fn length_ms(samples, rate, channels) {
+  return floor(samples / channels * 1000 / rate)
+}
+
+/** Two sounds played together: at each index the two samples added. Where one list has ended, the other's sample alone. As long as the longer list. */
+fn mix(a, b) {
+  var out = []
+  var i = 0
+  var j = 0
+  while i < len(a) and j < len(b) {
+    out = push(out, a[i] + b[j])
+    i = i + 1
+    j = j + 1
+  }
+  while i < len(a) {
+    out = push(out, a[i])
+    i = i + 1
+  }
+  while j < len(b) {
+    out = push(out, b[j])
+    j = j + 1
+  }
+  return out
+}
+
+/** The loudest sample: the largest distance from 0 in the list, always 0 or more. An empty list gives 0. */
+fn peak(xs) {
+  if len(xs) == 0 { return 0 }
+  var max = 0
+  for x in xs {
+    if abs(x) > max { max = abs(x) }
+  }
+  return max
+}
+
+/** Reads one 16 bit sample from a list of bytes: v is bs[2 * i] plus 256 times bs[2 * i + 1]; when v is 32768 or more, take away 65536. */
+fn sample_at(bs, i) {
+  var v = bs[2 * i] + 256 * bs[2 * i + 1]
+  if v >= 32768 { v -= 65536 }
+  return v
+}
+
+/** A list of n zeros. */
+fn silence(n) {
+  var out = []
+  for _ in 0..n {
+    out = push(out, 0)
+  }
+  return out
+}
+
+/** Every number of the list written twice, one after the other. */
+fn to_stereo(xs) {
+  var out = []
+  for x in xs {
+    out = push(out, x)
+    out = push(out, x)
+  }
+  return out
+}
+
+/** Every sample of the list xs times percent divided by 100, rounded down with floor. */
+fn volume(xs, percent) {
+  var out = []
+  for x in xs {
+    out = push(out, floor(x * percent / 100))
+  }
+  return out
+}
