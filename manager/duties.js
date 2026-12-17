@@ -186,7 +186,11 @@ function autoUpdate(cos, names, log, duty = null) {
     p.on('error', (e) => resolve({ ok: false, error: e.message }));
     p.on('close', (code) => resolve(code === 0 ? { ok: true } : { ok: false, error: `exit ${code}: ${err.trim().split('\n').slice(-2).join(' ')}` }));
   });
-  const h = U.startAuto({ root: ROOT, idle: () => cos.idle(), restart: (name) => cos.restart(name, 'rule:auto-update'), npmAsync, kernels: names, log, ...(duty ? { around: duty } : {}) });
+  const checkFn = () => new Promise((resolve) => {   // in its own process, as every other update step is (update-run.js): COS runs on while git works
+    require('child_process').execFile(process.execPath, [path.join(__dirname, 'update-run.js'), 'check', ROOT, '{}'], { cwd: ROOT, timeout: 15 * 60000, maxBuffer: 64 * 1024 * 1024, windowsHide: true }, (err, out, er) => {
+      try { return resolve(JSON.parse(String(out || '').trim().split('\n').filter(Boolean).pop())); } catch (_) {}
+      resolve({ ok: false, error: err ? err.message : `no answer from the check (${String(er || '').trim().split('\n').pop() || 'empty'})` }); }); });
+  const h = U.startAuto({ root: ROOT, idle: () => cos.idle(), restart: (name) => cos.restart(name, 'rule:auto-update'), npmAsync, checkFn, kernels: names, log, ...(duty ? { around: duty } : {}) });
   log(`[update] automatic updates: ${U.getPolicy({ root: ROOT }).policy} (first check in 2 min; the Updates page changes it)`);
   return h;
 }
