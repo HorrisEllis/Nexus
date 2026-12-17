@@ -53,9 +53,9 @@ fn _new(r: map, verbs: list, from: map): string {
 
 fn _kept(r: map, f: map): string {
   if has(f, "low") {
-    return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is from " + str(f.low) + " to " + str(f.high) + "\nfn " + _safe(f.name) + "(all) \{\n  for id in keys(all) \{\n    if all[id]." + f.name + " < " + _n(f.low) + " or all[id]." + f.name + " > " + _n(f.high) + " \{ return false \}\n  \}\n  return true\n\}\n"
+    return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is from " + str(f.low) + " to " + str(f.high) + "\nfn " + _safe(f.name) + "(all) \{\n  for id in keys(all) \{\n    if get(all[id], \"" + f.name + "\", null) != null and (all[id]." + f.name + " < " + _n(f.low) + " or all[id]." + f.name + " > " + _n(f.high) + ") \{ return false \}\n  \}\n  return true\n\}\n"
   }
-  return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is one it allows: " + join(f.allowed, ", ") + "\nfn " + _safe(f.name) + "(all) \{\n  for id in keys(all) \{\n    if not (" + json(f.allowed) + " contains all[id]." + f.name + ") \{ return false \}\n  \}\n  return true\n\}\n"
+  return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is one it allows: " + join(f.allowed, ", ") + "\nfn " + _safe(f.name) + "(all) \{\n  for id in keys(all) \{\n    if get(all[id], \"" + f.name + "\", null) != null and not (" + json(f.allowed) + " contains all[id]." + f.name + ") \{ return false \}\n  \}\n  return true\n\}\n"
 }
 
 /** a value as Emerge text: a brace in words is kept a brace */

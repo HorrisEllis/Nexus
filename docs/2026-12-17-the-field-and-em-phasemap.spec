@@ -101,3 +101,14 @@ A   a spec he wrote becomes an app he uses, and nobody wrote code between
 B   Em is right about what he meant more often than the 3b alone, on his own sentences
 C   the count of jobs finished without a paid model goes up from one month to the next
 D   someone else uses it without being shown how
+
+## 10. The first slice: a spec dropped on the canvas becomes an app      (2026-12-17, "Build it"  "have nexus do as much as it can")
+
+Nexus   raid/pipeline/from-spec.eg, one program, no model:
+          read <spec>                what it understood: title, about, what it keeps, what can happen, the questions left
+          answer <spec> <id> <value> the answer written in the spec, in its place
+          new <spec>                 a first spec, small and whole, to write over
+          build <spec> <folder>      the core laid, filled, built, started, stopped, folded to two files; each step said as it is done
+Canvas  zips-src/workshop: shows what the program says and hands it the presses. It reads no spec itself and keeps nothing.
+        A spec let go on the canvas is kept in home/specs. EDIT THE WORDS opens it in Notepad; saved there, it is read again here.
+        Built, it is put in a zip and given to the canvas. What an earlier build of the same name kept stays. A name the canvas has from elsewhere is refused.

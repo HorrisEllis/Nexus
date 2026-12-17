@@ -917,3 +917,6 @@ spec:
 #     and is asked of him. Kept, it is written in the spec under "## Answers" as "(his lenses, the 3b, 8 of 11)", so it is never taken for his word and he can change it.
 #   The compiler still knows no source (reuse.eg): RAID hands this one in.
 #   first measured, before it is joined to anything: gaps whose answer is known, and gaps that cannot be known, with his lenses and without them the same number of times.
+# SE22 ADDENDUM 2026-12-17 (a spec can be changed after things were kept). James Brooks, 2026-12-17: "Build it"; he writes, builds, uses, changes a line, builds again. Found by doing it: a
+#   field added to a spec is in nothing kept before it, and the rule on that field stopped the core from starting. A rule on a field says nothing of a thing that has no such value yet;
+#   a new thing must still give one. raid/pipeline/from-spec.eg gives what the one in use keeps to the new one, and the new one takes its place only when it starts with it.

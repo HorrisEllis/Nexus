@@ -69,3 +69,8 @@ test "a spec may use a word that is one of Emerge's own: its function takes anot
   expect p contains "doc/kept/state_.eg" and not (p contains "doc/kept/state.eg"), json(p)
   for f in r.files { if f.path == "doc/doc.eg" { expect f.text contains "kept.state_(state.all)" and f.text contains "state: string" } }
 }
+
+test "a rule on a field says nothing of a thing kept before the field was there" {
+  let r = SL.files(W.read("# T\n\n## 2. What it keeps\n\n```\nThing \{\n  id: UUID\n  cost: int 0..10\n  stage: 'a' | 'b'\n\}\n```\n\n- `thing.added` fired when a thing is put down.\n"), {})
+  for n in ["cost", "stage"] { expect len(filter(r.files, fn(f) = f.path == "thing/kept/" + n + ".eg" and find_text(f.text, "\"" + n + "\", null) != null and") >= 0)) == 1, n }
+}
