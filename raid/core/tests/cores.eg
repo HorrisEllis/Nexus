@@ -40,7 +40,7 @@ test "what each module exists in relation to is in the field: its data, the syst
   let a = all_in()
   var kinds = {}
   for x in R.relations_of(a.r, "cortex") { kinds[x.kind] = get(kinds, x.kind, 0) + 1 }
-  expect get(kinds, "uses", 0) == 3, str(kinds)   // raid, emerge, and inference, a system since 2026-12-16
+  expect get(kinds, "uses", 0) == 3, str(kinds)   // raid, versionium, and inference, a system since 2026-12-16
   expect get(kinds, "data", 0) == 1
   expect get(kinds, "units", 0) == 1
   var calls = []
