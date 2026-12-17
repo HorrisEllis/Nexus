@@ -5,15 +5,15 @@ id: architect.blueprint.list
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786584
+exported_at: 1794983247404
 source: architect/registry-components.js:architect.blueprint.list
 occurrences: 1
-firstSeenAt: 1789250730062
-lastSeenAt: 1790684786584
+firstSeenAt: 1794983247404
+lastSeenAt: 1794983247404
 fingerprint: 258587176a4c8a8d038a1a95
 payload:
   intent: []

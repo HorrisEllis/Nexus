@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.health
 type: capability
 id: diagnostic.get.health
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787095
-source: diagnostic/interaction-contract.json:diagnostic.get.health
+exported_at: 1793856772248
+source: diagnostic/registry-components.js:diagnostic.get.health
 occurrences: 1
 firstSeenAt: 1790684787095
-lastSeenAt: 1790684787095
-fingerprint: 7df70f30d0e8353b176051e2
+lastSeenAt: 1793856772248
+fingerprint: 19896440ef7741742e5cae1a
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.health
   namespace: diagnostic
-  name: /health
-  version: 1.0.0
+  name: get.health
+  version: 0.2.0
   route:
     method: GET
     path: /health
   description: Health check
+  params: []
+  permissions:
+    - system

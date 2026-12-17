@@ -5,15 +5,15 @@ id: architect.contract
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786563
+exported_at: 1794983247378
 source: architect/registry-components.js:architect.contract
 occurrences: 1
-firstSeenAt: 1789250730051
-lastSeenAt: 1790684786563
+firstSeenAt: 1794983247378
+lastSeenAt: 1794983247378
 fingerprint: ca4ed7335d399f65e48aee2b
 payload:
   intent: []

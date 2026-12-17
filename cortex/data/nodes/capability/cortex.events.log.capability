@@ -5,16 +5,16 @@ id: cortex.events.log
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787084
+exported_at: 1793856772098
 source: cortex/registry-components.js:cortex.events.log
 occurrences: 1
 firstSeenAt: 1790684787084
-lastSeenAt: 1790684787084
-fingerprint: a0b5901325f85e1d63546d26
+lastSeenAt: 1793856772098
+fingerprint: 51f99e6b3c54580cdb161234
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.events.log
   namespace: cortex
   name: events.log
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/events

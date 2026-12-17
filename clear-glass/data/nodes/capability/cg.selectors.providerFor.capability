@@ -5,16 +5,16 @@ id: cg.selectors.providerFor
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718015
+exported_at: 1793856771843
 source: clear-glass/registry-components.js:cg.selectors.providerFor
 occurrences: 1
 firstSeenAt: 1790684786733
-lastSeenAt: 1790936718015
-fingerprint: 553ce4134f9f96dc3053679e
+lastSeenAt: 1793856771843
+fingerprint: 1ded2f4e464f7c0f6aa71fcd
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.selectors.providerFor
   namespace: cg
   name: selectors.providerFor
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: selectors:provider-for-url

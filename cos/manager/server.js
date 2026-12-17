@@ -80,10 +80,41 @@ function createServer(sup, opts = {}) {
   // 0.60.543 — his run, 2026-11-14, with 3 of 13 systems up and Idearium down: a pipeline step that needs a system starts it. Resolving
   // nexus://<system> marks it busy (touch: COS's idle rule does not stop it mid-step) and, when it is down and not held (circuit open, paused),
   // COS starts it, said in the ledger as by 'pipeline'; the step then waits for it to answer (2, 4, 8, 16, 30 s, 0.60.538).
-  automation.setResolver((name) => { const d = sup.declarations().find(x => x.name === name || x.system === name);
+  // 0.60.591 — James, 2026-11-19: "this is why we need to use nexus:// for each system instead of a port so we multiplex … so nothing is hardcoded."
+  // nexus://<system>.<surface> is the address the system declares under that name (runtime.process.addresses: { cmd: … }); nexus://<system> its
+  // main one (its health's origin), as before. Found: Clear Glass's commands are on :7702, its health on :7704, and a guess from the health
+  // address sent Open UI to the wrong one. One resolver for the pipeline's api steps and COS's own acts.
+  // what a system declares itself (the bootstrap, and what COS hands RAID): never the answer while RAID answers
+  const declaredAddress = (name) => { const [sys, surface] = String(name).split('.'); const d = sup.declarations().find(x => x.name === sys || x.system === sys); if (!d) return null;
+    if (surface) return (d.addresses && d.addresses[surface]) || null;
+    try { return d.healthUrl ? new URL(d.healthUrl).origin : null; } catch (_) { return null; } };
+  // 0.60.592 — James, 2026-11-19: "shouldn't it be the resolver" (RAID handles inbound requests). COS hands RAID the table of every system's own
+  // addresses and asks RAID to resolve; RAID's answers are kept (cos/data/manager/raid-addresses.json) so names resolve while RAID restarts; only
+  // a name RAID never answered falls back to the declaration, said once. RAID's own address (cortex's declaration) is the one bootstrap entry.
+  const _cacheFile = path.join(path.dirname(sup.ledgerFile), 'raid-addresses.json');
+  const _cache = (() => { try { return JSON.parse(require('fs').readFileSync(_cacheFile, 'utf8')); } catch (_) { return {}; } })();
+  const _keep = () => { try { require('fs').writeFileSync(_cacheFile, JSON.stringify(_cache)); } catch (_) {} };
+  const _raid = (method, pth, body) => new Promise((resolve) => { const o = declaredAddress('cortex'); if (!o) return resolve(null);
+    const data = body === undefined ? null : Buffer.from(JSON.stringify(body));
+    const q = http.request(o + pth, { method, timeout: 2000, headers: data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {} }, (r) => { let t = ''; r.on('data', (c) => { t += c; }); r.on('end', () => { try { resolve({ status: r.statusCode, body: JSON.parse(t) }); } catch (_) { resolve(null); } }); });
+    q.on('timeout', () => q.destroy()); q.on('error', () => resolve(null)); if (data) q.write(data); q.end(); });
+  const addressTable = () => { const t = {}; for (const d of sup.declarations()) { let main = null; try { main = d.healthUrl ? new URL(d.healthUrl).origin : null; } catch (_) {}
+    const surfaces = {}; for (const [k, v] of Object.entries(d.addresses || {})) if (k !== 'about' && typeof v === 'string') surfaces[k] = v; t[d.name] = { main, surfaces }; } return t; };
+  let _pushed = null;
+  const pushAddresses = async () => { const t = addressTable(), sig = JSON.stringify(t); if (sig === _pushed) return; const r = await _raid('POST', '/api/raid/addresses', { table: t, by: 'cos' }); if (r && r.status === 200) _pushed = sig; };
+  setTimeout(() => { pushAddresses().catch(() => {}); }, 5000).unref(); setInterval(() => { pushAddresses().catch(() => {}); }, 5 * 60 * 1000).unref();
+  const _saidFallback = new Set();
+  const addressOf = async (name) => {
+    const r = await _raid('GET', `/api/raid/resolve?name=${encodeURIComponent(name)}`);
+    if (r && r.body && r.body.ok) { const base = r.body.url; if (_cache[name] !== base) { _cache[name] = base; _keep(); } return base; }
+    if (r && r.body && r.body.ok === false && r.status === 404) { await pushAddresses(); const again = await _raid('GET', `/api/raid/resolve?name=${encodeURIComponent(name)}`); if (again && again.body && again.body.ok) { _cache[name] = again.body.url; _keep(); return again.body.url; } }
+    if (_cache[name]) return _cache[name];   // RAID away: its last answer
+    const d = declaredAddress(name); if (d && !_saidFallback.has(name)) { _saidFallback.add(name); console.log(`[cos] ${name}: RAID did not resolve it (${(r && r.body && r.body.why) || 'RAID did not answer'}); its own declaration used`); }
+    return d; };
+  automation.setResolver(async (name0) => { const name = String(name0).split('.')[0]; const d = sup.declarations().find(x => x.name === name || x.system === name);
     if (d) { try { sup.touch(d.name); const v = sup.get(d.name);
       if (!v.pid && !['paused', 'starting', 'restarting'].includes(v.state) && !(v.circuit && v.circuit.open)) sup.start(d.name, { by: 'pipeline' }); } catch (_) {} }
-    try { return d && d.healthUrl ? new URL(d.healthUrl).origin : null; } catch (_) { return null; } });
+    return addressOf(name0); });
   // PC1 — the box shape, through COS's door (cos/pipeline/boxes.js → Emerge's cos/pipeline/box.eg); Idearium's procedures by its route
   const _ideariumGet = (pth) => new Promise((resolve, reject) => {
     const d = sup.declarations().find(x => x.name === 'idearium'); let o; try { o = new URL(d && d.healthUrl).origin; } catch (_) { return reject(new Error('idearium declares no address')); }
@@ -425,6 +456,27 @@ function createServer(sup, opts = {}) {
       const pr = /^\/api\/cos\/proposals\/([^/]+)\/(take|drop)$/.exec(p);
       if (pr && m === 'POST') { try { return send(res, 200, { ok: true, ...(pr[2] === 'take' ? proposals.take(decodeURIComponent(pr[1]), { by: body.by }) : proposals.drop(decodeURIComponent(pr[1]), { by: body.by, why: body.why })) }); }
         catch (e) { return send(res, typeof e.code === 'number' ? e.code : 500, { ok: false, error: e.message }); } }
+      // 0.60.589 — James, 2026-11-18: "I need to be able to open idearium. I can't without opening Firefox" · "It should be consistent with clearglass or
+      // ideariums compartments when they popup." A system that declares its UI ({ ui: { kind: html, path } }) is opened in its own Clear Glass
+      // compartment (window.open with agentId compartment:<name>: its own partition), never a browser of his. Clear Glass runs in his session;
+      // when it does not answer, that is said with what to do.
+      const ou = /^\/api\/cos\/systems\/([^/]+)\/open-ui$/.exec(p);
+      if (ou && m === 'POST') {
+        const name = decodeURIComponent(ou[1]); const s = sup.list().find(x => x.name === name);
+        if (!s) return send(res, 404, { ok: false, error: `no system ${name}` });
+        if (!s.ui || s.ui.kind !== 'html') return send(res, 409, { ok: false, error: `${name} declares no html UI (its compartment's runtime.process.ui)` });
+        let url = null; try { url = new URL(s.ui.path || '/', (await addressOf(s.ui.surface ? `${name}.${s.ui.surface}` : name)) || undefined).href; } catch (_) {}   // 0.60.592: RAID resolves it
+        if (!url) return send(res, 409, { ok: false, error: `${name} has no address to open (no healthUrl)` });
+        const cgo = (await addressOf('clear-glass.cmd')) || (await addressOf('clear-glass'));   // 0.60.591: its declared command address (nexus://clear-glass.cmd), never a guess
+        const r = await new Promise((resolve) => { if (!cgo) return resolve({ error: 'Clear Glass is not declared' });
+          // 0.60.593 — his "i said a compartment" · "clearglass is meant to be cli first": Clear Glass's own command, compartment open (its own
+          // partition, a compartment window, never the full agent browser that window.open gave)
+          const data = Buffer.from(JSON.stringify({ name, url, title: `${name}` }));
+          const q = http.request(`${cgo}/cli/compartment/open`, { method: 'POST', timeout: 5000, headers: { 'Content-Type': 'application/json', 'Content-Length': data.length } }, (rr) => { let t = ''; rr.on('data', (c) => { t += c; }); rr.on('end', () => { try { resolve(JSON.parse(t)); } catch (_) { resolve({ error: `HTTP ${rr.statusCode}` }); } }); });
+          q.on('timeout', () => q.destroy(new Error('no answer in 5 s'))); q.on('error', (e) => resolve({ error: e.code || e.message })); q.write(data); q.end(); });
+        if (r && r.ok) { sup.note('open-ui', `${name}'s UI opened in its Clear Glass compartment: ${url}`, { by: body.by || 'person', system: name }); return send(res, 200, { ok: true, system: name, url, compartment: `compartment:${name}` }); }
+        return send(res, 503, { ok: false, url, error: `Clear Glass did not open it (${(r && r.error) || 'no answer'}): Clear Glass runs in your session — start it from the COS window, then open again` });
+      }
       const act = /^\/api\/cos\/systems\/([^/]+)(?:\/(start|stop|restart|touch|reset-circuit|pause|resume))?$/.exec(p);
       if (act && m === 'GET' && !act[2]) return send(res, 200, { ok: true, system: sup.get(decodeURIComponent(act[1])) });
       // MG-006: a start, stop, restart, boot or policy change is a person's act or a rule's, and says whose; touch is a request for the system
@@ -438,11 +490,16 @@ function createServer(sup, opts = {}) {
           const by = String(body.by);
           if (/^agent:/.test(by)) return send(res, 403, { ok: false, error: `an agent proposes; a ${act[2]} is a person's act or a rule's RAID approved (CP-005)` });
           if (/^rule:/.test(by)) {
-            let ok = null; try { ok = await require('../../lib/raid-port.js').approveTool('cos', `cos.${act[2]} ${name}`, { action: act[2], intent: { action: act[2], target: name }, causedBy: by }); } catch (e) { ok = { approved: false, reason: `RAID unreachable: ${e.message}` }; }
+            let ok = null; try { ok = await require('../../lib/raid-port.js').approveTool('cos', `cos.${act[2]} ${name}`, { action: act[2], intent: { action: act[2], target: name }, causedBy: by, proof: body.proof || null })   /* 0.60.595: a rule's evidence goes to RAID, which decides */; } catch (e) { ok = { approved: false, reason: `RAID unreachable: ${e.message}` }; }
             if (!ok || !ok.approved) { sup.note('raid-refused', `RAID did not approve ${act[2]} of ${name} by ${by}: ${(ok && ok.reason) || 'no answer'}`, { by, system: name }); return send(res, 403, { ok: false, error: `RAID did not approve: ${(ok && ok.reason) || 'no answer'}` }); }
           }
           const v = await sup[act[2]](name, { by });
           return send(res, v.said ? 409 : 200, { ok: !v.said, system: v, ...(v.said ? { said: v.said } : {}) });   // said = nothing was done, and why
+        }
+        // 0.60.597 lean build mode (his "Lean build mode"): a rule's stop or start is RAID's to approve too, with its proof, as a rule's pause is
+        if (/^rule:/.test(String(body.by)) && (act[2] === 'stop' || act[2] === 'start')) {
+          let ok = null; try { ok = await require('../../lib/raid-port.js').approveTool('cos', `cos.${act[2]} ${name}`, { action: act[2], intent: { action: act[2], target: name }, causedBy: body.by, proof: body.proof || null }); } catch (e) { ok = { approved: false, reason: `RAID unreachable: ${e.message}` }; }
+          if (!ok || !ok.approved) { sup.note('raid-refused', `RAID did not approve ${act[2]} of ${name} by ${body.by}: ${(ok && ok.reason) || 'no answer'}`, { by: body.by, system: name }); return send(res, 403, { ok: false, error: `RAID did not approve: ${(ok && ok.reason) || 'no answer'}` }); }
         }
         const fn = { start: sup.start, stop: sup.stop, restart: sup.restart, 'reset-circuit': sup.resetCircuit }[act[2]];
         return send(res, 200, { ok: true, system: fn(name, { by: body.by }) });
@@ -473,6 +530,17 @@ if (require.main === module) {
   const root = arg('root') ? path.resolve(arg('root')) : path.resolve(__dirname, '..', '..');
   const only = arg('only') ? arg('only').split(',').map(s => s.trim()).filter(Boolean) : null;
   const sup = createSupervisor({ root });
+  // MG20 (2026-11-18) — James: "im getting sick of nexus being so unstalbe". Found: the Windows service killed this manager 8 times today for not
+  // answering /api/cos/health (its event loop blocked 50 s+, measured 15:10), taking the systems it started with it (Idearium's builds lost).
+  // The block's cause is not found by reading, so the manager says it: every synchronous child process over 2 s is a ledger line with its
+  // command and time, and any stall of the event loop over 5 s is one too. Measured, never guessed.
+  (() => { const cp = require('child_process'); const SLOW = 2000;
+    for (const fn of ['execSync', 'execFileSync', 'spawnSync']) { const orig = cp[fn];
+      cp[fn] = function (...a) { const t0 = Date.now(); try { return orig.apply(this, a); } finally { const ms = Date.now() - t0;
+        if (ms > SLOW) { const what = (Array.isArray(a[1]) ? [a[0], ...a[1]] : [a[0]]).join(' ').slice(0, 200); try { sup.record && sup.record('slow-sync', null, `${fn} took ${Math.round(ms / 100) / 10} s, blocking COS: ${what}`); } catch (_) {} console.log(`[cos] slow-sync ${ms} ms: ${fn} ${what}`); } } }; }
+    let last = Date.now(); const lag = setInterval(() => { const now = Date.now(), d = now - last - 1000; last = now;
+      if (d > 5000) { try { sup.record && sup.record('stall', null, `COS's event loop was blocked ${Math.round(d / 100) / 10} s (ended ${new Date(now).toISOString()})`); } catch (_) {} console.log(`[cos] stall ${d} ms`); } }, 1000);
+    if (lag.unref) lag.unref(); })();
   let srvRef = null, uiRef = null, duties = null;
   // CE2b — COS restarts itself, after his yes: answer first, stop its systems, then come back — autopilot starts it again (exit 75), else relaunch.js
   const restartCos = ({ by = 'person' } = {}) => {

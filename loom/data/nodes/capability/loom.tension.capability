@@ -5,16 +5,16 @@ id: loom.tension
 context: loom/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: loom
 tags:
   - loom
   - capability
-exported_at: 1790684787466
+exported_at: 1793856773026
 source: loom/registry-components.js:loom.tension
 occurrences: 1
 firstSeenAt: 1789250730154
-lastSeenAt: 1790684787466
-fingerprint: 3bbee8600cbc2f3b3b4a250c
+lastSeenAt: 1793856773026
+fingerprint: 7d37e3f850272d5161b7e602
 payload:
   intent: []
   grammar:
@@ -30,7 +30,7 @@ payload:
   route:
     method: GET
     path: /api/tension
-  description: Per-system tension (friction + gap accumulation), proxied live from the diagnostic kernel
+  description: Per-system tension, Intelligence's (CI6, 2026-11-01), from the diagnostic kernel
   params: []
   permissions:
     - system

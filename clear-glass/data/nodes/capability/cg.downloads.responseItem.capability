@@ -5,16 +5,16 @@ id: cg.downloads.responseItem
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718012
+exported_at: 1793856771836
 source: clear-glass/registry-components.js:cg.downloads.responseItem
 occurrences: 1
 firstSeenAt: 1790684786732
-lastSeenAt: 1790936718012
-fingerprint: 623ab38f3edc7579ce9487e0
+lastSeenAt: 1793856771836
+fingerprint: ce9cf2fc7cd476c1a29a895c
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.downloads.responseItem
   namespace: cg
   name: downloads.responseItem
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: GET
     path: /cli/downloads/responses/:id

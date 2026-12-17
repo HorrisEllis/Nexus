@@ -5,16 +5,16 @@ id: cg.mesh.list
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717922
+exported_at: 1793856771717
 source: clear-glass/registry-components.js:cg.mesh.list
 occurrences: 1
 firstSeenAt: 1789250730161
-lastSeenAt: 1790936717922
-fingerprint: 7c7988b8dc4ae0b0ad18482d
+lastSeenAt: 1793856771717
+fingerprint: 1c627d7b1c7a05a6da245f8f
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.mesh.list
   namespace: cg
   name: mesh.list
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: GET
     path: /agents

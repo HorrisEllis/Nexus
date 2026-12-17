@@ -5,16 +5,16 @@ id: loom
 context: loom — the system record, regenerated from loom/registry-components.js
 intent: null
 summary: null
-system: null
+system: loom
 tags:
   - loom
   - system
-exported_at: 1790684787481
+exported_at: 1793856773050
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1789250730154
-lastSeenAt: 1790684787481
-fingerprint: d6b014cb7410e2da9689d203
+lastSeenAt: 1793856773050
+fingerprint: 98621743eb93d67fe3ab957a
 payload:
   id: loom
   kernel: loom
@@ -24,11 +24,31 @@ payload:
   label: null
   purpose: null
   hasCapabilities: true
-  capabilities: 25
-  commands: 25
+  capabilities: 28
+  commands: 28
   declaredNotServed: []
   servedNotDeclared: 0
   sources:
     declared: loom/registry-components.js
     served: null
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 28
+  consumed_by:
+    - system: lib
+      kind: upward
+      edges: 25
+    - system: idearium
+      kind: system
+      edges: 5
+    - system: copilot
+      kind: system
+      edges: 2
+    - system: cortex
+      kind: system
+      edges: 1
+    - system: diagnostic
+      kind: system
+      edges: 1

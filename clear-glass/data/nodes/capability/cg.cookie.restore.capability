@@ -5,16 +5,16 @@ id: cg.cookie.restore
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717915
+exported_at: 1793856771711
 source: clear-glass/registry-components.js:cg.cookie.restore
 occurrences: 1
 firstSeenAt: 1789250730160
-lastSeenAt: 1790936717915
-fingerprint: e832dde54f86ea8f0df4dd63
+lastSeenAt: 1793856771711
+fingerprint: 861af6d21790babcd6c4b19a
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.cookie.restore
   namespace: cg
   name: cookie.restore
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

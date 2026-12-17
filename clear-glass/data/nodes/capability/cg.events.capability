@@ -5,16 +5,16 @@ id: cg.events
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717899
+exported_at: 1793856771695
 source: clear-glass/registry-components.js:cg.events
 occurrences: 1
 firstSeenAt: 1789250730157
-lastSeenAt: 1790936717899
-fingerprint: e484ba1b53de363f6fdeb7a8
+lastSeenAt: 1793856771695
+fingerprint: 281b11b66c69b3fcc7d65d87
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.events
   namespace: cg
   name: events
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: GET
     path: /events

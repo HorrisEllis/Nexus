@@ -5,16 +5,16 @@ id: loom.friction
 context: loom/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: loom
 tags:
   - loom
   - capability
-exported_at: 1790684787466
+exported_at: 1793856773025
 source: loom/registry-components.js:loom.friction
 occurrences: 1
 firstSeenAt: 1789250730154
-lastSeenAt: 1790684787466
-fingerprint: abca7954f1143dce7e529545
+lastSeenAt: 1793856773025
+fingerprint: 1fbc55cb315c619438a5e4d2
 payload:
   intent: []
   grammar:
@@ -30,7 +30,9 @@ payload:
   route:
     method: GET
     path: /api/friction
-  description: Per-system friction score, proxied live from the diagnostic kernel (:7825)
+  description: >-
+    Per-system friction, Intelligence's (CI6, 2026-11-01): asked of /api/intelligence/friction,
+    Diagnostic's raw measure if Intelligence is down
   params: []
   permissions:
     - system

@@ -5,15 +5,15 @@ id: architect.hook.deprecate
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786575
+exported_at: 1794983247399
 source: architect/registry-components.js:architect.hook.deprecate
 occurrences: 1
-firstSeenAt: 1789250730057
-lastSeenAt: 1790684786575
+firstSeenAt: 1794983247399
+lastSeenAt: 1794983247399
 fingerprint: 426f7a7ce5401d69b03a7c98
 payload:
   intent: []

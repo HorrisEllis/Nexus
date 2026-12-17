@@ -5,16 +5,16 @@ id: cg.dom.query
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717903
+exported_at: 1793856771698
 source: clear-glass/registry-components.js:cg.dom.query
 occurrences: 1
 firstSeenAt: 1789250730157
-lastSeenAt: 1790936717903
-fingerprint: be0913794fbd8fd96278e625
+lastSeenAt: 1793856771698
+fingerprint: 433d5ccb53d882e1a21656d5
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.dom.query
   namespace: cg
   name: dom.query
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

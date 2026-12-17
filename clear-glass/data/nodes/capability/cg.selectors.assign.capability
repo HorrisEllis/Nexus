@@ -5,16 +5,16 @@ id: cg.selectors.assign
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718016
+exported_at: 1793856771844
 source: clear-glass/registry-components.js:cg.selectors.assign
 occurrences: 1
 firstSeenAt: 1790684786734
-lastSeenAt: 1790936718016
-fingerprint: b9ab6cd9daa3ab2df7ebadaf
+lastSeenAt: 1793856771844
+fingerprint: e09ab7cb7a8fa938a5efe59d
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.selectors.assign
   namespace: cg
   name: selectors.assign
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: selectors:assign

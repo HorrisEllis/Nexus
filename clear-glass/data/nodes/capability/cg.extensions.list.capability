@@ -5,16 +5,16 @@ id: cg.extensions.list
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717957
+exported_at: 1793856771758
 source: clear-glass/registry-components.js:cg.extensions.list
 occurrences: 1
 firstSeenAt: 1789250730169
-lastSeenAt: 1790936717957
-fingerprint: ce77cc1dbaa08fa55849dcb9
+lastSeenAt: 1793856771758
+fingerprint: 4a6cf190a652dddc39a351bc
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.extensions.list
   namespace: cg
   name: extensions.list
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: extensions:list

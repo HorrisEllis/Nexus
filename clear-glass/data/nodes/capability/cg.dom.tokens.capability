@@ -5,16 +5,16 @@ id: cg.dom.tokens
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717908
+exported_at: 1793856771703
 source: clear-glass/registry-components.js:cg.dom.tokens
 occurrences: 1
 firstSeenAt: 1789250730158
-lastSeenAt: 1790936717908
-fingerprint: 3241b354e5d74318b18f0c12
+lastSeenAt: 1793856771703
+fingerprint: 68ecb416bbce79baa7eb795c
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.dom.tokens
   namespace: cg
   name: dom.tokens
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

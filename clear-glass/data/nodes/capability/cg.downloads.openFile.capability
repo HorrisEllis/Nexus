@@ -5,16 +5,16 @@ id: cg.downloads.openFile
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718014
+exported_at: 1793856771841
 source: clear-glass/registry-components.js:cg.downloads.openFile
 occurrences: 1
 firstSeenAt: 1790684786733
-lastSeenAt: 1790936718014
-fingerprint: d76d448b9d38e0bf7f10b15f
+lastSeenAt: 1793856771841
+fingerprint: c75113c3949a242292944e46
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.downloads.openFile
   namespace: cg
   name: downloads.openFile
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: downloads:openFile

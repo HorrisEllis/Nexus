@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.integrity.snapshot
 type: capability
 id: diagnostic.get.integrity.snapshot
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787109
-source: diagnostic/interaction-contract.json:diagnostic.get.integrity.snapshot
+exported_at: 1793856772282
+source: diagnostic/registry-components.js:diagnostic.get.integrity.snapshot
 occurrences: 1
 firstSeenAt: 1790684787109
-lastSeenAt: 1790684787109
-fingerprint: 304a0b744552e02bb9ca7c31
+lastSeenAt: 1793856772282
+fingerprint: 9620d63c94f8ddaa12daa513
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.integrity.snapshot
   namespace: diagnostic
-  name: /integrity/snapshot
-  version: 1.0.0
+  name: get.integrity.snapshot
+  version: 0.2.0
   route:
     method: GET
     path: /integrity/snapshot
   description: Point-in-time integrity snapshot
+  params: []
+  permissions:
+    - system

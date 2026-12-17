@@ -190,12 +190,50 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       const old = fs.readdirSync(STATE).filter(f => /^running-\d+\.node$/.test(f)).sort(); for (const f of old.slice(0, Math.max(0, old.length - 5))) { try { fs.unlinkSync(path.join(STATE, f)); } catch (_) {} }
     } catch (e) { log(`the running state could not be kept: ${e.message}`); }
   }
+  // MG15c: an adopted system's health, waited for: up when it answers; after 30 s without an answer it is said degraded (busy), never stopped
+  // for it. It stays degraded until it answers; its end is seen by the reaper as for any adopted pid; stopping it is a person's act.
+  function _waitUp(s, pr, d) {
+    if (!d.healthUrl) { s.state = 'up'; return; }
+    (async () => { const t0 = Date.now(); let said = false;
+      while (s.proc === pr) { if (await checkHealth(d.healthUrl)) { if (s.state === 'starting' || s.state === 'degraded') s.state = 'up'; if (said) write('adopted-up', d.name, `pid ${pr.pid} answers after ${Math.round((Date.now() - t0) / 1000)} s`, { pid: pr.pid }); return; }
+        if (!said && Date.now() - t0 > (P.busyAfterMs || 30000)) { said = true; if (s.state === 'starting') s.state = 'degraded'; write('adopted-busy', d.name, `pid ${pr.pid} does not answer at ${d.healthUrl} after 30 s: kept as degraded (busy is not dead), not stopped`, { pid: pr.pid }); }
+        await new Promise(r => setTimeout(r, said ? 5000 : 500)); } })();
+  }
+  // MG15b: the pid listening on a local port (Windows: netstat; elsewhere not read, so nothing is adopted by port)
+  function _holderOf(port) {
+    if (process.platform !== 'win32') return null;
+    try { const r = require('child_process').spawnSync('netstat', ['-ano', '-p', 'TCP'], { windowsHide: true, encoding: 'utf8', timeout: 5000 });
+      for (const l of String(r.stdout || '').split(/\r?\n/)) { const m = /^\s*TCP\s+\S+:(\d+)\s+\S+\s+LISTENING\s+(\d+)/.exec(l); if (m && Number(m[1]) === port) return Number(m[2]); } } catch (_) {}
+    return null;
+  }
   // an adopted process: started by an earlier manager, still alive; stopped by its pid; its end seen by the kill or the reaper's minute
+  // 0.60.584: the pid may be filled in later (an escaped spawn, MG21); its end is watched every 2 s by a signal-0 check (no process started);
+  // taskkill runs async so a slow Windows never blocks COS (MG20).
   function _adopted(name, pid) {
     const pr = { pid, adopted: true, on() {}, kill(sig) {
-      try { if (process.platform === 'win32') require('child_process').spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }); else process.kill(pid, sig || 'SIGTERM'); } catch (_) {}
-      const t = setTimeout(() => { if (!_alive(pid)) onExit(name, pr, null, sig || 'SIGTERM'); }, 1500); if (t.unref) t.unref(); return true; } };
+      const done = () => { const t = setTimeout(() => { if (!_alive(pr.pid)) onExit(name, pr, null, sig || 'SIGTERM'); }, 1500); if (t.unref) t.unref(); };
+      if (!pr.pid) { done(); return true; }
+      if (process.platform === 'win32') require('child_process').execFile('taskkill', ['/PID', String(pr.pid), '/T', '/F'], { windowsHide: true, timeout: 15000 }, done);
+      else { try { process.kill(pr.pid, sig || 'SIGTERM'); } catch (_) {} done(); }
+      return true; } };
+    const watch = setInterval(() => { const s = S.get(name); if (!s || s.proc !== pr) return clearInterval(watch); if (pr.pid && !_alive(pr.pid)) { clearInterval(watch); onExit(name, pr, null, null); } }, 2000);
+    if (watch.unref) watch.unref();
     return pr;
+  }
+  // MG21 (0.60.584) — James, 2026-11-18: "Both" (stop the freezes, and the systems COS starts survive a kill of its manager). Found: the Windows
+  // service kills the manager's process tree when its health does not answer; every system this manager had started died with it (Idearium's
+  // NM1 builds at 14:38 and 14:59), while systems adopted from an earlier manager lived on (their parent was gone). On Windows a system is
+  // therefore started through a launcher that starts it detached and exits at once: the system's parent is gone, it is outside the tree, and
+  // COS holds it as it holds an adopted one (its pid, its log files, its end seen in 2 s). Elsewhere, and in tests with their own spawn, as before.
+  const ESCAPE_JS = "const o=JSON.parse(process.env.COS_ESCAPE);const fs=require('fs');const out=fs.openSync(o.out,'a'),err=fs.openSync(o.err,'a');" +
+    "const c=require('child_process').spawn(o.cmd,o.args,{cwd:o.cwd,env:process.env,stdio:['ignore',out,err],detached:true,shell:o.shell,windowsHide:true});" +
+    "c.on('error',(e)=>{process.stderr.write(String(e.message));process.exit(1);});if(c.pid){process.stdout.write(String(c.pid));c.unref();process.exit(0);}";
+  function _escape(name, c, env, fds) {
+    // the launcher runs to its end here (about 0.1-0.3 s, only when a system starts), so the system's pid is known at once, as with a direct spawn
+    const L = require('child_process').spawnSync(process.execPath, ['-e', ESCAPE_JS], { env: { ...env, COS_ESCAPE: JSON.stringify({ cmd: c.cmd, args: c.args, cwd: c.cwd, shell: c.shell || false, out: fds.out.f, err: fds.err.f }) }, encoding: 'utf8', timeout: 20000, windowsHide: true });
+    const pid = parseInt(L.stdout, 10);
+    if (!pid) throw new Error(`the launcher did not start it: ${(L.error && L.error.message) || String(L.stderr || '').trim() || 'exit ' + L.status}`);
+    const pr = _adopted(name, pid); pr.escaped = true; return pr;
   }
   async function _adopt(by) {
     if (!OUT) return [];
@@ -204,8 +242,10 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     for (const [n, r] of Object.entries((node.payload && node.payload.systems) || {})) {
       const s = S.get(n); if (!s || s.proc || !r || !_alive(r.pid)) continue;
       const d = eff(s.decl); let ok = true; if (d.healthUrl) { try { ok = !!(await checkHealth(d.healthUrl)); } catch (_) { ok = false; } }
-      if (!ok) { write('adopt-refused', n, `pid ${r.pid} is alive but its health does not answer at ${d.healthUrl}: not adopted (started by the boot as usual)`, { by }); continue; }
-      s.proc = _adopted(n, r.pid); s.pid = r.pid; s.state = 'up'; s.startedAt = r.startedAt || Date.now(); s.by = by;
+      // MG15c (2026-11-18): busy is not dead. A live pid that does not answer is still the system (a second copy could never take its port);
+      // it is adopted as degraded and its health is waited for. Found running it: Idearium was refused here mid-build, a copy started, the build lost.
+      if (!ok) write('adopted-busy', n, `pid ${r.pid} is alive but its health does not answer at ${d.healthUrl}: adopted as degraded (busy is not dead), its health waited for`, { by, pid: r.pid });
+      s.proc = _adopted(n, r.pid); s.pid = r.pid; s.state = ok ? 'up' : 'degraded'; if (!ok) _waitUp(s, s.proc, d); s.startedAt = r.startedAt || Date.now(); s.by = by;
       for (const kind of ['out', 'err']) { const f = path.join(LOGS, `${n}.${kind}.log`); let end = 0; try { end = fs.statSync(f).size; } catch (_) {} _tail(s, n, kind, f, end); }
       write('adopted', n, `adopted pid ${r.pid}, left running by manager ${node.payload.manager} (${new Date(node.at).toISOString()}): not started again`, { by, pid: r.pid }); got.push(n);
     }
@@ -240,7 +280,9 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     if (Array.isArray(d.cmdCandidates)) {
       const ext = process.platform === 'win32' ? '.cmd' : '';
       const hit = d.cmdCandidates.map(c => c + ext).find(c => fs.existsSync(c));
-      if (hit) cmd = hit; else if (ext) cmd += ext;
+      // 0.60.588: a candidate's electron.exe is used even when its .bin launcher is missing (it was: "spawn electron ENOENT")
+      const viaExe = d.cmdCandidates.map(c => realElectron(c + ext)).find((x, i) => x !== d.cmdCandidates[i] + ext);
+      if (hit) cmd = hit; else if (viaExe) cmd = viaExe; else if (ext) cmd += ext;
       cmd = realElectron(cmd);
     } else if (d.cwd && !path.isAbsolute(cmd) && /[\\/]/.test(cmd)) cmd = path.join(cwd, cmd);
     let args = [...(d.args || [])]; let env = null, via = null;
@@ -282,10 +324,24 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       if (s.state !== 'desktop') write('refused', name, 'has a window: under the Windows service it starts in your session (the COS window starts it), not here', { by });
       s.state = 'desktop'; return false;
     }
+    // MG15b (2026-11-18) — found running it: a system left alive by an earlier manager but missing from running.node held its port, so every new
+    // start died on "port already in use" until the circuit opened (Idearium 4800, Guardian 7820, Orchestrator 9000). The holder is adopted
+    // instead of a doomed second copy; its health decides up, and a holder whose health does not answer is stopped so a fresh one can start.
+    const port = d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null;
+    const holder = OUT && port ? _holderOf(port) : null;
+    if (holder && holder !== process.pid && _alive(holder)) {
+      const pr = _adopted(name, holder); s.proc = pr; s.pid = holder; s.state = 'starting'; s.startedAt = Date.now(); s.by = by;
+      write('adopted', name, `port ${port} already held by pid ${holder}: adopted, not started again (its health decides up)`, { by, pid: holder });
+      for (const kind of ['out', 'err']) { const f = path.join(LOGS, `${name}.${kind}.log`); let end = 0; try { end = fs.statSync(f).size; } catch (_) {} _tail(s, name, kind, f, end); }
+      _saveState();
+      _waitUp(s, pr, d);   // MG15c: never stopped for a slow answer; busy is not dead
+      return true;
+    }
     if (!write('spawn', name, `${c.via ? `in compartment ${d.compartment || d.name}, behind its wall (${(d.boundary.mode || 'enforce')}${c.via === 'NODE_OPTIONS' ? ', through NODE_OPTIONS' : ''}): ` : ''}${c.cmd} ${c.args.join(' ')}`, { by })) return false;
     let proc; let fds = null;
     if (OUT && !isWindowed(d, c)) { try { fds = _openLogs(name); } catch (e) { log(`[${name}] its log files could not be opened (${e.message}): piped to this manager`); fds = null; } }   // MG15
-    try { proc = spawnFn(c.cmd, c.args, { cwd: c.cwd, env: { ...process.env, ...(d.env || {}), ...(c.env || {}) }, stdio: fds ? ['ignore', fds.out.fd, fds.err.fd] : ['ignore', 'pipe', 'pipe'], detached: !!fds, shell: c.shell, windowsHide: !isWindowed(d, c) }); }   /* SC16 (0.60.400): no console window per system; a windowed one (Clear Glass) shows its own */
+    const escape = fds && process.platform === 'win32' && spawnFn === spawn && P.escape !== false;   // MG21
+    try { proc = escape ? _escape(name, c, { ...process.env, ...(d.env || {}), ...(c.env || {}) }, fds) : spawnFn(c.cmd, c.args, { cwd: c.cwd, env: { ...process.env, ...(d.env || {}), ...(c.env || {}) }, stdio: fds ? ['ignore', fds.out.fd, fds.err.fd] : ['ignore', 'pipe', 'pipe'], detached: !!fds, shell: c.shell, windowsHide: !isWindowed(d, c) }); }   /* SC16 (0.60.400): no console window per system; a windowed one (Clear Glass) shows its own */
     catch (err) { if (fds) { try { fs.closeSync(fds.out.fd); fs.closeSync(fds.err.fd); } catch (_) {} } onExit(name, proc, null, null, `spawn threw: ${err.message}`); return false; }
     if (fds) { try { fs.closeSync(fds.out.fd); fs.closeSync(fds.err.fd); } catch (_) {} }   // the child holds its own
     s.proc = proc; s.pid = proc.pid || null; s.state = 'starting'; s.startedAt = Date.now(); s.by = by; s.sawAddrInUse = false;
@@ -424,7 +480,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   function view(s) {
     const d = eff(s.decl);
     return { name: d.name, system: d.system, state: s.state === 'desktop' && s.desktopUp ? 'up' : s.state, inYourSession: s.state === 'desktop' ? !!s.desktopUp : undefined, pause: s.pause ? { ...s.pause, pids: [...s.pause.pids] } : null, pid: s.pid, port: d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null,
-      healthUrl: d.healthUrl || null, critical: !!d.critical, compartment: d.compartment || null, walled: !!(d.boundary && d.boundary.allow), wallMode: d.boundary ? (d.boundary.mode || 'enforce') : null, wallVia: d.boundary && d.boundary.allow ? (/electron/i.test(String(d.cmd)) ? 'NODE_OPTIONS' : '--require') : null, bootPhase: d.onDemand ? null : (d.phase ?? null), onDemand: !!d.onDemand,
+      healthUrl: d.healthUrl || null, ui: d.ui || null, critical: !!d.critical, compartment: d.compartment || null, walled: !!(d.boundary && d.boundary.allow), wallMode: d.boundary ? (d.boundary.mode || 'enforce') : null, wallVia: d.boundary && d.boundary.allow ? (/electron/i.test(String(d.cmd)) ? 'NODE_OPTIONS' : '--require') : null, bootPhase: d.onDemand ? null : (d.phase ?? null), onDemand: !!d.onDemand,
       restarts: { count: s.restarts, last: s.lastExit ? s.lastExit.ts : null, backoffMs: s.backoffMs }, circuit: { ...s.circuit }, startedAt: s.startedAt, by: s.by,
       // MG16: what autopilot's /status carried, so the door answers in its shape
       crashesInWindow: (prune(s), s.crashes.length), lastExit: s.lastExit, downSince: s.state === 'down' || s.state === 'circuit-open' ? (s.lastExit && s.lastExit.ts) : null, lastActivity: s.lastActivity };
@@ -433,7 +489,11 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     let lines = []; try { lines = fs.readFileSync(LEDGER, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)); } catch (_) {}
     return (system ? lines.filter(e => e.system === system) : lines).slice(-limit);
   }
-  function shutdown({ by = 'person' } = {}) { clearInterval(reaper); clearInterval(desktopWatch); for (const [n, s] of S) if (running(s)) stop(n, { by }); write('stop', null, 'supervisor shutdown', { by }); }
+  function shutdown({ by = 'person' } = {}) { clearInterval(reaper); clearInterval(desktopWatch);
+    // MG21: an adopted or escaped system is outside this process's tree, so a shutdown (the service's Stop) ends it here and waits for it:
+    // the manager may exit right after, and an async kill would leave it running
+    for (const s of S.values()) if (running(s) && s.proc && s.proc.adopted && s.proc.pid && process.platform === 'win32') { try { require('child_process').spawnSync('taskkill', ['/PID', String(s.proc.pid), '/T', '/F'], { windowsHide: true, timeout: 15000 }); } catch (_) {} }
+    for (const [n, s] of S) if (running(s)) stop(n, { by }); write('stop', null, 'supervisor shutdown', { by }); }
 
   // MG17: a line the supervisor did not act on but must keep (the handover, naming the version that made it)
   function note(kind, why, { by = 'person', system = null } = {}) { if (!/^[a-z][a-z-]{1,30}$/.test(String(kind))) throw new Error(`a note's kind is a word: ${kind}`); return write(kind, system, why, { by }); }
@@ -442,7 +502,8 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
 
   const api = { watchDesktop, boot, note, logs, pause, resume, on: (ev, fn) => bus.on(ev, fn), off: (ev, fn) => bus.off(ev, fn), declarations: () => decls.map(d => ({ ...d })), list: () => [...S.values()].map(view), get: (n) => view(must(n)), start, stop, restart, touch, resetCircuit, ledger,
     policy: () => JSON.parse(JSON.stringify(P)), setPolicy: (patch, { by = 'person' } = {}) => { Object.assign(P, patch || {}); write('policy', null, `policy changed: ${JSON.stringify(patch)}`, { by }); return JSON.parse(JSON.stringify(P)); },
-    shutdown, handOver, outlive: OUT, DEFAULTS, ledgerFile: LEDGER, beat, memoryObserve, memoryBaseline, memoryJudge, lastBoot: null, setHooks: (h) => { Object.assign(hooks, h || {}); },
+    shutdown, handOver, record: (kind, system, why, extra) => write(kind, system, why, extra),   // MG20: the manager says what blocks it
+    outlive: OUT, DEFAULTS, ledgerFile: LEDGER, beat, memoryObserve, memoryBaseline, memoryJudge, lastBoot: null, setHooks: (h) => { Object.assign(hooks, h || {}); },
     // SC4 — a system added while COS runs (its declaration just written by add-system.js): declared live, never started by this
     declare: (d) => { if (!d || !d.name) throw Object.assign(new Error('a declaration needs a name'), { code: 400 }); if (S.has(d.name)) throw Object.assign(new Error(`"${d.name}" is already declared`), { code: 409 });
       decls.push(d); add(d); write('declared', d.name, `added while COS runs: ${d.cmd || 'node'} ${(d.args || []).join(' ')}`, { by: d.addedBy || 'person' }); return view(S.get(d.name)); },

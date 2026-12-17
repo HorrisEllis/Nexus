@@ -5,16 +5,16 @@ id: cg.accounts.defaults
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717997
+exported_at: 1793856771811
 source: clear-glass/registry-components.js:cg.accounts.defaults
 occurrences: 1
 firstSeenAt: 1790684786710
-lastSeenAt: 1790936717997
-fingerprint: 5f2e3184bb1cc46335a45df7
+lastSeenAt: 1793856771811
+fingerprint: 436fd8b2adbcd23c28b74e60
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.accounts.defaults
   namespace: cg
   name: accounts.defaults
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: accounts:defaults

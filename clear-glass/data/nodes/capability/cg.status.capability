@@ -5,16 +5,16 @@ id: cg.status
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717895
+exported_at: 1793856771693
 source: clear-glass/registry-components.js:cg.status
 occurrences: 1
 firstSeenAt: 1789250730157
-lastSeenAt: 1790936717895
-fingerprint: b9c36403fbd7c31f4807bd0c
+lastSeenAt: 1793856771693
+fingerprint: 0f0da81e1d62df2a41d7ddb0
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cg.status
   namespace: cg
   name: status
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: GET
     path: /status

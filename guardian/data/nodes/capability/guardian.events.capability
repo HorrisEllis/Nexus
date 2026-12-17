@@ -5,16 +5,16 @@ id: guardian.events
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456570
+exported_at: 1793856770061
 source: guardian/registry-components.js:guardian.events
 occurrences: 1
 firstSeenAt: 1789250730128
-lastSeenAt: 1790698456570
-fingerprint: 9ffb3b0c0a344b9830ce282f
+lastSeenAt: 1793856770061
+fingerprint: 93508fe00e0ff45ce39722a7
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: guardian.events
   namespace: guardian
   name: events
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /events

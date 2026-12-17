@@ -32,6 +32,11 @@ function _text(v) { if (v == null) return ''; if (typeof v === 'string') return 
 function _preview(v, max = 2000) { const s = _text(v); return s.length > max ? `${s.slice(0, max)}… (${s.length} characters)` : (typeof v === 'string' || v == null ? v : (() => { try { return JSON.parse(s); } catch (_) { return s; } })()); }
 
 /** gateOpen(gate, output) — every key given must hold; no gate → open */
+let _reuseMod = null;   // 0.60.594: cos/automation/reuse.eg, compiled (eg build), run in this process
+function _reuseEg() { if (!_reuseMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _reuseMod = require('./eg-build/reuse.js')(RT.createRuntime({ file: require('path').join(__dirname, 'reuse.eg') })); } return _reuseMod; }
+// IF22 (0.60.602) — his "each step or gate needs to be able to try another agent, and i need to be able to change that also": the ladder, in Emerge
+let _ladderMod = null;
+function _ladderEg() { if (!_ladderMod) { const RT = require('../../emerge/emerge/lang/runtime.js'); _ladderMod = require('./eg-build/ladder.js')(RT.createRuntime({ file: require('path').join(__dirname, 'ladder.eg') })); } return _ladderMod; }
 function gateOpen(gate, output) {
   if (gate && gate.element !== undefined) { gate = { ...gate }; delete gate.element; }   // the element gate is read by the gate step (PL7)
   // PC12a (0.60.522) — a closed gate says the owner's own words when it names where they are in the output (reasonAt: "body.check.reasons"):
@@ -93,6 +98,7 @@ function validate(p, { stepTypes = null, validateStep = null } = {}) {
     if (t.depends_on != null && !Array.isArray(t.depends_on)) problems.push(`${at}: depends_on is a list of task ids`);
     if (t.retries != null && !(Number.isInteger(t.retries) && t.retries >= 0 && t.retries <= 5)) problems.push(`${at}: retries is 0 to 5`);
     if (t.onFail != null && !['stop', 'continue', 'hold'].includes(t.onFail)) problems.push(`${at}: onFail is stop, continue or hold`);
+    if (t.agents != null && !(Array.isArray(t.agents) && t.agents.length <= 8 && t.agents.every(x => typeof x === 'string' && x.trim()))) problems.push(`${at}: agents is a list of up to 8 agent names (IF22)`);
     // 2026-11-09 — when: { left (a value or template: {{tasks.<id>.output}}, {{vars.x}}), op (steps.js OPS), value } — the step runs only when it holds
     if (t.when != null) { const ops = require('./steps.js').OPS.map(o => o.value);
       if (typeof t.when !== 'object' || Array.isArray(t.when)) problems.push(`${at}: when is { left, op, value }`);
@@ -101,7 +107,7 @@ function validate(p, { stepTypes = null, validateStep = null } = {}) {
     for (const k of ['takes', 'gives']) if (t[k] != null && (!Array.isArray(t[k]) || t[k].some(x => typeof x !== 'string' || !/^[a-z][a-z0-9_]{0,40}$/.test(x)))) problems.push(`${at}: ${k} is a list of node types (chunk, contract, context …)`);
     if (t.gate != null) {
       if (typeof t.gate !== 'object') problems.push(`${at}: the gate is { notEmpty, contains, equals, matches, element }`);
-      else { for (const k of Object.keys(t.gate)) if (!['notEmpty', 'contains', 'equals', 'matches', 'element', 'type', 'with', 'reasonAt'].includes(k)) problems.push(`${at}: unknown gate key "${k}"`);   // PC5: type + with, a typed gate
+      else { for (const k of Object.keys(t.gate)) if (!['notEmpty', 'contains', 'equals', 'matches', 'element', 'type', 'with', 'reasonAt', 'debug'].includes(k)) problems.push(`${at}: unknown gate key "${k}"`);   // PC5: type + with, a typed gate
         if (t.gate.type != null && (typeof t.gate.type !== 'string' || !/^[\w-]{1,60}$/.test(t.gate.type))) problems.push(`${at}: the gate's type names a gate type`);
         if (t.gate.matches != null) { try { new RegExp(t.gate.matches); } catch (e) { problems.push(`${at}: the gate's pattern is invalid (${e.message})`); } }
         // 2026-10-30 PL7 — an element gate: one of his gates (gateId) or a condition on an element, read after the task by the gate step
@@ -221,6 +227,7 @@ class Pipelines {
         // 2026-11-09 — the node types a step takes from the steps it waits on, and gives (.chunk, .contract, .context …, lib/node-schemas): the wires carry them
         ...(t.when && typeof t.when === 'object' ? { when: t.when } : {}),   // 2026-11-09 — BrainOS's conditions, on a pipeline step: it runs only when this holds
         ...(Array.isArray(t.takes) && t.takes.length ? { takes: t.takes.map(String) } : {}), ...(Array.isArray(t.gives) && t.gives.length ? { gives: t.gives.map(String) } : {}),
+        ...(Array.isArray(t.agents) && t.agents.length ? { agents: t.agents.map(String) } : {}),   // IF22: the step's agent ladder
         retries: t.retries || 0, onFail: t.onFail || 'stop' })) };
   }
   create(p = {}) {
@@ -228,6 +235,29 @@ class Pipelines {
     const now = Date.now(); const pipe = { id: randomUUID(), ...this._clean(p), archived: false, createdAt: now, updatedAt: now };
     this._writePipe(pipe); this._emit('automation.pipeline.created', { pipelineId: pipe.id, name: pipe.name });
     return { ok: true, pipeline: pipe };
+  }
+  /** 0.60.590 setGate(id, task, { set, unset, gate }) — his "Just add the ability to edit gates conditions. Not whole runs.": one task's gate edited
+   *  in place (set: { key: value } merged into the gate, into gate.with for a typed gate's conditions; unset: [keys] removed; gate: replaces it), and
+   *  the pipeline saved through update(), so it is validated as any edit is. debug: true is the gate's debug setting (decided in Emerge). */
+  setGate(id, task, { set = null, unset = null, gate = undefined } = {}) {
+    const p = this.get(id); if (!p) return { ok: false, error: `no pipeline ${id}` };
+    const tasks = JSON.parse(JSON.stringify(p.tasks || [])); const t = tasks.find(x => x.id === task); if (!t) return { ok: false, error: `no task ${task} in ${p.name || id}` };
+    let g = gate !== undefined ? gate : (t.gate ? { ...t.gate } : {});
+    if (g && set) for (const [k, v] of Object.entries(set)) { if (g.type && k !== 'type' && k !== 'debug') g.with = { ...(g.with || {}), [k]: v }; else g[k] = v; }
+    if (g && unset) for (const k of [].concat(unset)) { delete g[k]; if (g.with) delete g.with[k]; }
+    if (g && !Object.keys(g).length) g = null;
+    if (g) t.gate = g; else delete t.gate;
+    const r = this.update(id, { tasks });
+    return r && r.ok === false ? r : { ok: true, pipeline: id, task, gate: t.gate || null };
+  }
+  /** IF22 (0.60.602) setAgents(id, task, agents) — his "i need to be able to change that also": one step's agent ladder; [] or null clears it */
+  setAgents(id, task, agents) {
+    const p = this.get(id); if (!p) return { ok: false, status: 404, error: `no pipeline ${id}` };
+    const tasks = JSON.parse(JSON.stringify(p.tasks || [])); const t = tasks.find(x => x.id === task); if (!t) return { ok: false, status: 404, error: `no task ${task} in ${p.name || id}` };
+    if (agents != null && !(Array.isArray(agents) && agents.length <= 8 && agents.every(x => typeof x === 'string' && x.trim()))) return { ok: false, status: 400, error: 'agents is a list of up to 8 agent names' };
+    if (agents && agents.length) t.agents = agents.map(s => s.trim()); else delete t.agents;
+    const r = this.update(id, { tasks });
+    return r && r.ok === false ? r : { ok: true, pipeline: id, task, agents: t.agents || [] };
   }
   update(id, patch = {}) {
     const cur = this.get(id); if (!cur) return { ok: false, status: 404, error: `no pipeline ${id}` };
@@ -246,7 +276,10 @@ class Pipelines {
   // using memory for storage. persistence is non negiatiable until the contract has been fullfilled, or dag is complete". Each step of a run is its
   // own node file, runs/<run>/<step>.process_step, written on every change: its state, its event ledger and its WHOLE output (what later steps
   // read; before this it was held only in memory), so a run cut off by a restart resumes from what is on disk (resumeInterrupted).
+  _reuseFile() { return path.join(path.dirname(this.runsDir), 'reuse-index.json'); }
+  _reuseIndex() { try { return JSON.parse(fs.readFileSync(this._reuseFile(), 'utf8')); } catch (_) { return {}; } }
   _saveStep(p, run, id, output) {
+    { const t0 = run.tasks[id] || {}; if (t0.status === 'done' && t0.inputKey && !t0.reused && !t0.openGate) { try { const ix = this._reuseIndex(); ix[`${p.id}::${id}`] = { key: t0.inputKey, status: 'done', gate: (t0.gate && t0.gate.outcome) || 'open', openGate: false, run: run.id, at: Date.now() }; ix[`key:${t0.inputKey}`] = { ...ix[`${p.id}::${id}`], pipeline: p.id, task: id }; fs.writeFileSync(this._reuseFile(), JSON.stringify(ix)); } catch (_) {} } }   // 0.60.594
     try { const NX = require('../../lib/node-export.js'); const t = run.tasks[id] || {}; const def = (p.tasks || []).find(x => x.id === id) || {};
       const payload = { id, run: run.id, pipeline: p.id, pipelineName: p.name, label: def.label || id, after: def.depends_on || [], gives: ['output'], run_step: def.step || null,
         gate: def.gate || null, status: t.status, attempts: t.attempts, startedAt: t.startedAt || null, finishedAt: t.finishedAt || null, ms: t.ms != null ? t.ms : null,
@@ -276,18 +309,31 @@ class Pipelines {
   /** resumeInterrupted() — a run on disk still "running" with no driver in this process was cut off (COS restarted). It is marked interrupted and a
    *  new run of the same pipeline starts with its done steps met from their step nodes (their whole outputs), so only the rest run. Said, never silent. */
   async resumeInterrupted({ by = 'cos (boot)' } = {}) {
+    const gates = null;   // 0.60.589: an interrupted run keeps its own (r.openGates)
     const out = [];
     for (const r of this.runs(null, 500)) {
       if (!r || r.status !== 'running' || this._active.has(r.id)) continue;
       const steps = this.steps(r.id), done = {};
       for (const [id, t] of Object.entries(r.tasks || {})) if (t.status === 'done') done[id] = steps[id] && steps[id].output !== undefined ? steps[id].output : t.output;
       const full = this.getRun(r.id) || r; full.status = 'interrupted'; full.finishedAt = Date.now(); full.error = 'cut off by a restart; resumed from its last finished step';
-      const res = await this.run(r.pipelineId, { vars: r.vars || {}, wait: false, done, meta: { resume_of: r.id, by } });
+      const res = await this.run(r.pipelineId, { vars: r.vars || {}, wait: false, done, meta: { resume_of: r.id, by }, gates: (gates || (r.openGates ? 'open' : null)) });
       full.resumedBy = res && res.runId || null; this._saveRun(full);
       this._emit('automation.pipeline.resumed', { pipelineId: r.pipelineId, runId: res && res.runId, resume_of: r.id, met: Object.keys(done) });
       out.push({ was: r.id, now: res && res.runId, met: Object.keys(done), ok: !!(res && res.ok) });
     }
     return out;
+  }
+  /** FX1a (2026-11-18) — resume(runId): a run that ended (failed, interrupted, cancelled) starts again from what it finished: its done steps met from
+   *  their step nodes, `redo` names steps to run again even if done. James: "i want the automation and pipeline built. commands, first, api routes".
+   *  Found running NM1: the build was still going in Idearium when the run failed after it; a fresh run would have started a second build. */
+  async resume(runId, { by = 'person', redo = [], gates = null } = {}) {
+    const r = this.getRun(runId); if (!r) return { ok: false, error: `no run ${runId}` };
+    if (r.status === 'running' || this._active.has(r.id)) return { ok: false, error: `run ${runId} is still running` };
+    const again = new Set([].concat(redo || []).map(String)), steps = this.steps(r.id), done = {};
+    for (const [id, t] of Object.entries(r.tasks || {})) if (t.status === 'done' && !again.has(id)) done[id] = steps[id] && steps[id].output !== undefined ? steps[id].output : t.output;
+    const res = await this.run(r.pipelineId, { vars: r.vars || {}, wait: false, done, meta: { resume_of: r.id, by }, gates: (gates || (r.openGates ? 'open' : null)), redo: [...again] });
+    this._emit('automation.pipeline.resumed', { pipelineId: r.pipelineId, runId: res && res.runId, resume_of: r.id, met: Object.keys(done), by });
+    return { ...(res || { ok: false }), resume_of: r.id, met: Object.keys(done) };
   }
   runs(pipelineId, limit = 20) {
     let names = []; try { names = fs.readdirSync(this.runsDir).filter(f => f.endsWith('.json')); } catch (_) { return []; }
@@ -320,10 +366,11 @@ class Pipelines {
   needs(p, vars = {}) {
     const all = { ...(p.vars || {}), ...vars }, out = new Set();
     for (const t of p.tasks || []) { const u = t.step && t.step.config && t.step.config.url; if (typeof u !== 'string') continue;
-      for (const m of u.matchAll(/\{\{\s*vars\.([A-Za-z_][\w]*)[^}]*\}\}/g)) if (all[m[1]] === undefined || all[m[1]] === null || String(all[m[1]]).trim() === '') out.add(m[1]); }
+      for (const m of u.matchAll(/\{\{\s*vars\.([A-Za-z_][\w]*)[^}]*\}\}/g)) if (!(m[1] === 'agent' && Array.isArray(t.agents) && t.agents.length) && all[m[1]] === undefined || all[m[1]] === null || String(all[m[1]]).trim() === '') out.add(m[1]); }
     return [...out];
   }
-  async run(id, { vars = {}, wait = true, done = null, meta = null } = {}) {
+  async run(id, { vars = {}, wait = true, done = null, meta = null, gates = null, redo = null } = {}) {
+    if (gates === 'open') vars = { ...vars, gates: 'open' };   // 0.60.589: the steps see it too ({{vars.gates}}), so a system's own gates can open
     const p = this.get(id); if (!p) return { ok: false, status: 404, error: `no pipeline ${id}` };
     if (p.archived) return { ok: false, error: 'that pipeline is archived; restore it to run it' };
     const v = this.validate(p); if (!v.ok) return { ok: false, error: `the pipeline is not valid: ${v.problems.join('; ')}`, problems: v.problems };
@@ -331,7 +378,7 @@ class Pipelines {
     // 2026-11-10 — James: "it is stuck" (GET /api/repos//phases/map → 404). A value the pipeline puts in an address, left empty, makes a broken
     // address several steps in; it is asked for before anything runs instead: { needs: [names] }, and a run can give them (vars)
     const needs = this.needs(p, vars); if (!done && needs.length) return { ok: false, status: 400, needs, error: `give ${needs.map(n => `vars.${n}`).join(', ')} first: ${needs.length > 1 ? 'they are' : 'it is'} part of a step's address, and empty` };
-    const run = { id: randomUUID(), pipelineId: p.id, pipelineName: p.name, status: 'running', order: layers(p), startedAt: Date.now(), finishedAt: null, vars, ...(meta && meta.resume_of ? { resume_of: meta.resume_of } : {}),
+    const run = { id: randomUUID(), pipelineId: p.id, pipelineName: p.name, status: 'running', openGates: gates === 'open', redo: Array.isArray(redo) ? redo.map(String) : null, order: layers(p), startedAt: Date.now(), finishedAt: null, vars, ...(meta && meta.resume_of ? { resume_of: meta.resume_of } : {}),
       tasks: Object.fromEntries(p.tasks.map(t => [t.id, done && Object.prototype.hasOwnProperty.call(done, t.id) ? { label: t.label, status: 'done', attempts: 0, ms: 0, output: _preview(done[t.id]), error: null, blockedBy: null, met: 'earlier' } : { label: t.label, status: 'waiting', attempts: 0, ms: null, output: null, error: null, blockedBy: null }])) };
     this._active.set(run.id, run); this._saveRun(run);
     // vars ride on the start event so a run started anywhere (a trigger, a workflow's pipeline step) is a request the host can keep and resume;
@@ -354,7 +401,7 @@ class Pipelines {
     // 0.60.538 — James, 2026-11-14: "need an event ledger per step also i feel like, so we can debug it". Every change to a step is kept, in
     // order, on the step itself (run.tasks[id].events, saved with the run): when, what it became, the attempt, the note, the error, the gate.
     const ledger = (id, patch) => { const e = { at: Date.now() };
-      for (const k of ['status', 'attempts', 'note', 'error', 'ms', 'waitMs']) if (patch[k] !== undefined && patch[k] !== null) e[k] = patch[k];
+      for (const k of ['status', 'attempts', 'note', 'error', 'ms', 'waitMs', 'agent']) if (patch[k] !== undefined && patch[k] !== null) e[k] = patch[k];
       if (patch.gate) e.gate = { outcome: patch.gate.outcome, why: patch.gate.why || null }; if (patch.decisions) e.decision = patch.decisions[patch.decisions.length - 1];
       if (patch.held) e.held = patch.held.why; if (patch.output !== undefined && patch.status === 'done') e.output = typeof patch.output === 'string' ? patch.output.slice(0, 300) : patch.output;
       if (Object.keys(e).length < 2) return; const ev = run.tasks[id].events || (run.tasks[id].events = []); ev.push(e); if (ev.length > 200) ev.splice(0, ev.length - 200); };
@@ -369,14 +416,27 @@ class Pipelines {
     };
     const runTask = async (t) => {
       const scope = { tasks: Object.fromEntries((t.depends_on || []).map(d => [d, { output: outputs[d] }])) };
-      const tries = 1 + (t.retries || 0); const t0 = Date.now(); let last = null;
+      // 0.60.594 — James, 2026-11-19: "any gate that has passed. Doesn't need to be run again. Reuses the same step." The step's inputs are a
+      // fingerprint (its step, its gate, the run's vars, what it takes from the steps before); a step whose gate passed with the same fingerprint
+      // in an earlier run is not run again: that run's node stands, its whole output read back. The decision is Emerge's (cos/automation/reuse.eg).
+      { const ownVars = Object.fromEntries(Object.entries({ ...(p.vars || {}), ...vars }).filter(([k]) => !k.startsWith('__')));
+        const key = require('crypto').createHash('sha256').update(JSON.stringify({ step: t.step, gate: t.gate || null, vars: ownVars, inputs: (t.depends_on || []).map(d => outputs[d] === undefined ? null : outputs[d]) })).digest('hex').slice(0, 32);
+        run.tasks[t.id].inputKey = key;
+        const _ix = this._reuseIndex(); const prev0 = _ix[`${p.id}::${t.id}`] || _ix[`key:${key}`] || null; const prev = prev0 && { ...prev0, runEnded: prev0.run === run.id ? 'ok' : ((this.getRun(prev0.run) || {}).status || 'unknown') };   // 0.60.609: how the run it passed in ended   // 0.60.600: or the same step, passed in ANY pipeline (his cross-domain synthesis)
+        let d = { reuse: false }; try { d = _reuseEg().decide({ prev, key, gated: !!t.gate, reuse: t.reuse !== false, redo: !!(run.redo && run.redo.includes(t.id)) }); } catch (_) {}
+        if (d.reuse) { const node = this.steps(prev.run)[prev.task || t.id]; const out = node && node.output !== undefined ? node.output : undefined;
+          if (out !== undefined) { outputs[t.id] = out; full.set(t.id, out); set(t.id, { status: 'done', reused: { from: prev.run, at: prev.at, ...(prev.pipeline && prev.pipeline !== p.id ? { pipeline: prev.pipeline, task: prev.task } : {}) }, note: `reused — ${d.why}`, ms: 0, finishedAt: Date.now(), error: null, output: _preview(out) }); return true; } } }
+      const ladder = Array.isArray(t.agents) ? t.agents : []; let tries = 1 + (t.retries || 0); try { tries = Math.max(tries, _ladderEg().tries({ agents: ladder, retries: t.retries || 0 })); } catch (_) {}
+      const t0 = Date.now(); let last = null;
       for (let a = 1; a <= tries; a++) {
         if (run.cancelled) { last = { error: run.cancelled }; break; }
         // PC8 slice a (2026-11-10, his "each step measured by a delta"): when the step started, and its wait after the steps it waits on finished
         if (a === 1) { const after = Math.max(run.startedAt, ...(t.depends_on || []).map(d => run.tasks[d] && run.tasks[d].finishedAt || 0)); const now = Date.now();
           set(t.id, { status: 'running', attempts: a, startedAt: now, waitMs: now - after }); } else set(t.id, { status: 'running', attempts: a });
         // __pipelineChain: the pipelines this run sits inside (PL9) — a task that runs a pipeline already in it is refused (a loop)
-        const tv = { ...(p.vars || {}), ...vars, __pipelineChain: [...(Array.isArray(vars.__pipelineChain) ? vars.__pipelineChain : []), p.id], __parent: { engineRun: run.id, task: t.id } };   // 2026-11-09: a step that runs a pipeline names itself as the child's parent (recursive requests)
+        // IF22: this attempt's agent, from the step's ladder (Emerge decides); the step reads {{vars.agent}}, a typed gate gets with.agent
+        let rung = { agent: null }; if (ladder.length) { try { rung = _ladderEg().pick({ agents: ladder, attempt: a }); } catch (e) { rung = { agent: ladder[Math.min(a, ladder.length) - 1], why: `rung ${Math.min(a, ladder.length)}` }; } set(t.id, { agent: rung.agent, note: `agent: ${rung.why}` }); }
+        const tv = { ...(p.vars || {}), ...vars, ...(rung.agent ? { agent: rung.agent } : {}), __pipelineChain: [...(Array.isArray(vars.__pipelineChain) ? vars.__pipelineChain : []), p.id], __parent: { engineRun: run.id, task: t.id } };   // 2026-11-09: a step that runs a pipeline names itself as the child's parent (recursive requests)
         let r; try { r = await this.engine.runStep(t.step, { vars: tv, scope }); } catch (e) { r = { ok: false, error: e.message }; }
         // PC8 slice a: a decision taken during the step (RAID choosing the agent) becomes a step of the run, as it happens
         if (r && r.decision) { const d = { ...r.decision, task: t.id, attempt: a }; run.decisions = [...(run.decisions || []), d];
@@ -393,8 +453,8 @@ class Pipelines {
         // its event) for the canvas. A gate of keys (notEmpty, contains …) is decided here, as before, and recorded the same way.
         if (r && r.ok && t.gate && t.gate.type) {
           let g; if (!this.engine._gate) g = { outcome: 'closed', open: false, why: `this engine has no gate types: "${t.gate.type}" is decided by COS's gates`, saw: [], actions: [] };
-          else { try { g = await this.engine._gate({ pipelineId: p.id, task: t.id, runId: run.id, attempt: a, gate: t.gate, output: r.output }); } catch (e) { g = { outcome: 'closed', open: false, why: `the gate could not decide: ${e.message}`, saw: [], actions: [] }; } }
-          run.tasks[t.id].gate = { type: t.gate.type, outcome: g.outcome, why: g.why || null, saw: g.saw || [], held: !!g.held, actions: g.actions || [], ...(g.options && g.options.length ? { options: g.options.map(o => o.label) } : {}) };
+          else { try { g = await this.engine._gate({ pipelineId: p.id, task: t.id, runId: run.id, attempt: a, gate: rung.agent ? { ...t.gate, with: { ...(t.gate.with || {}), agent: rung.agent } } : t.gate, output: r.output }); } catch (e) { g = { outcome: 'closed', open: false, why: `the gate could not decide: ${e.message}`, saw: [], actions: [] }; } }
+          run.tasks[t.id].gate = { type: t.gate.type, outcome: g.outcome, why: g.why || null, ...(g.would ? { would: g.would, debug: true } : {}), saw: g.saw || [], held: !!g.held, actions: g.actions || [], ...(g.options && g.options.length ? { options: g.options.map(o => o.label) } : {}) };
           if (g.open) { outputs[t.id] = r.output; full.set(t.id, r.output); set(t.id, { status: 'done', ms: Date.now() - t0, finishedAt: Date.now(), output: _preview(r.output), error: null }); return true; }
           last = { error: `gate ${g.outcome}: ${g.why}`, output: r.output };
           if (!g.retry) break;   // a gate that says hold, stop or gap is not retried: it has decided
@@ -414,6 +474,19 @@ class Pipelines {
       // 0.60.496 PC8 — James, 2026-10-26: "the gate doesn't wait for me to accept it or not before it fails." · 2026-11-11: "Do it". A step with
       // onFail hold does not fail the run: the run is paused by the pipeline, naming the step and why; the step stays waiting, and continue
       // (the same door as a pause by him) asks it again. Cancelled, it fails as any step does.
+      // 0.60.589 open gates — James, 2026-11-18: "Wouldn't it be better if we can set gates to open instead of pass, so we can have the whole pipeline
+      // debugged at once?" A run started with gates open records each failure as the verdict it would have been ("would stop here: …") and lets
+      // the steps after it run on what it gave, so one run shows every step's failure. Its steps are marked so the run is never read as met.
+      // 0.60.590: or this task's own gate is set to debug (his "edit gates conditions. Not whole runs."): the same record, for this step only
+      const _debug = !!(t.gate && (t.gate.debug === true || (t.gate.with && t.gate.with.debug === true)));
+      if ((run.openGates || _debug) && !run.cancelled) {
+        if (last.output !== undefined) { full.set(t.id, last.output); outputs[t.id] = last.output; }
+        const why = last.error + (tries > 1 ? ` (after ${tries} attempts)` : '');
+        set(t.id, { status: 'done', openGate: { why, at: Date.now() }, note: `gate open — would stop here: ${why}`, ms: Date.now() - t0, finishedAt: Date.now(), error: null, output: last.output !== undefined ? _preview(last.output) : null });
+        (run.openFailures = run.openFailures || []).push({ task: t.id, why });
+        this._emit('automation.pipeline.gate-open', { pipelineId: p.id, runId: run.id, task: t.id, why });
+        return true;
+      }
       if (t.onFail === 'hold' && !run.cancelled) {
         if (last.output !== undefined) full.set(t.id, last.output);
         const why = last.error + (tries > 1 ? ` (after ${tries} attempts)` : '');
@@ -456,7 +529,8 @@ class Pipelines {
     }
     const states = Object.values(run.tasks).map(x => x.status);
     run.status = run.cancelled ? 'cancelled' : states.every(s => s === 'done' || s === 'skipped') ? 'ok' : 'failed';
-    if (run.status !== 'ok') { const f = p.tasks.find(t => run.tasks[t.id].status === 'failed'); run.error = run.cancelled || (f ? `${f.id}: ${run.tasks[f.id].error}` : 'not every task ran'); }
+    if (run.status === 'ok' && (run.openFailures || []).length) { run.status = 'debugged'; run.error = `gates open: ${run.openFailures.length} step(s) would have stopped it — ${run.openFailures.map(x => x.task + ': ' + x.why).join(' · ').slice(0, 1500)}`; }   // 0.60.589: never read as met
+    if (run.status !== 'ok' && run.status !== 'debugged') { const f = p.tasks.find(t => run.tasks[t.id].status === 'failed'); run.error = run.cancelled || (f ? `${f.id}: ${run.tasks[f.id].error}` : 'not every task ran'); }
     // a task never reached (the run stopped) stays waiting; said as not run
     for (const t of p.tasks) if (run.tasks[t.id].status === 'waiting') run.tasks[t.id].error = stop ? 'not run: the pipeline stopped' : 'not run';
     run.finishedAt = Date.now(); this._saveRun(run);

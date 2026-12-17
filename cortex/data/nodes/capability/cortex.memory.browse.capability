@@ -5,16 +5,16 @@ id: cortex.memory.browse
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787081
+exported_at: 1793856772088
 source: cortex/registry-components.js:cortex.memory.browse
 occurrences: 1
 firstSeenAt: 1790684787081
-lastSeenAt: 1790684787081
-fingerprint: 557f8a9adf4930948bfd9eff
+lastSeenAt: 1793856772088
+fingerprint: 513b74665b9cabc199c1b44a
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cortex.memory.browse
   namespace: cortex
   name: memory.browse
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/memory

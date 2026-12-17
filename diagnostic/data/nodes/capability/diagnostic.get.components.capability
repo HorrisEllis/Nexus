@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.components
 type: capability
 id: diagnostic.get.components
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787108
-source: diagnostic/interaction-contract.json:diagnostic.get.components
+exported_at: 1793856772276
+source: diagnostic/registry-components.js:diagnostic.get.components
 occurrences: 1
 firstSeenAt: 1790684787108
-lastSeenAt: 1790684787108
-fingerprint: 17268298d5e7d4475ed85e44
+lastSeenAt: 1793856772276
+fingerprint: 777619632181d1109a2dcc49
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.components
   namespace: diagnostic
-  name: /components
-  version: 1.0.0
+  name: get.components
+  version: 0.2.0
   route:
     method: GET
     path: /components
   description: Component registry snapshot
+  params: []
+  permissions:
+    - system

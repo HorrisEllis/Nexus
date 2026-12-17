@@ -5,16 +5,16 @@ id: cg.downloads.listListeners
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717941
+exported_at: 1793856771737
 source: clear-glass/registry-components.js:cg.downloads.listListeners
 occurrences: 1
 firstSeenAt: 1789250730166
-lastSeenAt: 1790936717941
-fingerprint: f3e858f3751d09f57d18d536
+lastSeenAt: 1793856771737
+fingerprint: 6b442cfe59b736bb8e80905e
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.downloads.listListeners
   namespace: cg
   name: downloads.listListeners
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: downloads:listListeners

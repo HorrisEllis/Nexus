@@ -5,16 +5,16 @@ id: clear-glass
 context: clear-glass — the system record, regenerated from clear-glass/registry-components.js
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - system
-exported_at: 1790936560004
+exported_at: 1795130974616
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1789250730175
-lastSeenAt: 1790936560004
-fingerprint: c33f36f497f3abf0aab517a7
+lastSeenAt: 1795130974616
+fingerprint: 95056e850f3ad191253308ae
 payload:
   id: clear-glass
   kernel: clear-glass
@@ -26,11 +26,34 @@ payload:
     Sovereign NEXUS browser. SISO-native →E→E→. Electron + Chromium + Firefox fingerprint + TLS JA4
     + ErosmancerOS wire.
   hasCapabilities: true
-  capabilities: 109
-  commands: 91
+  capabilities: 131
+  commands: 113
   declaredNotServed: []
   servedNotDeclared: 0
   sources:
     declared: clear-glass/registry-components.js
     served: null
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 52
+    - system: cos
+      kind: system
+      edges: 8
+    - system: copilot
+      kind: system
+      edges: 2
+    - system: ollama
+      kind: system
+      edges: 1
+  consumed_by:
+    - system: guardian
+      kind: system
+      edges: 4
+    - system: lib
+      kind: upward
+      edges: 4
+    - system: orchestrator
+      kind: system
+      edges: 1

@@ -5,16 +5,16 @@ id: cortex.events.write
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787084
+exported_at: 1793856772099
 source: cortex/registry-components.js:cortex.events.write
 occurrences: 1
 firstSeenAt: 1790684787084
-lastSeenAt: 1790684787084
-fingerprint: 7fc4dc6eeac277b51f5ebcaa
+lastSeenAt: 1793856772099
+fingerprint: d64a393e23f65c6fbd89843f
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cortex.events.write
   namespace: cortex
   name: events.write
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: POST
     path: /api/event

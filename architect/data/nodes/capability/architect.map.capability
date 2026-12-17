@@ -5,15 +5,15 @@ id: architect.map
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786592
+exported_at: 1794983247422
 source: architect/registry-components.js:architect.map
 occurrences: 1
-firstSeenAt: 1789250730068
-lastSeenAt: 1790684786592
+firstSeenAt: 1794983247422
+lastSeenAt: 1794983247422
 fingerprint: 81994e1c0ae04e2461ef6065
 payload:
   intent: []

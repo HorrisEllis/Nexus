@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.tension.edges
 type: capability
 id: diagnostic.get.tension.edges
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787107
-source: diagnostic/interaction-contract.json:diagnostic.get.tension.edges
+exported_at: 1793856772274
+source: diagnostic/registry-components.js:diagnostic.get.tension.edges
 occurrences: 1
 firstSeenAt: 1790684787107
-lastSeenAt: 1790684787107
-fingerprint: 13955181a79a8385675e0ee9
+lastSeenAt: 1793856772274
+fingerprint: 18cba14e173b586b19639c41
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.tension.edges
   namespace: diagnostic
-  name: /tension/edges
-  version: 1.0.0
+  name: get.tension.edges
+  version: 0.2.0
   route:
     method: GET
     path: /tension/edges
   description: Tension by relationship edge
+  params: []
+  permissions:
+    - system

@@ -5,15 +5,15 @@ id: architect.blueprint.diff
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786587
+exported_at: 1794983247406
 source: architect/registry-components.js:architect.blueprint.diff
 occurrences: 1
-firstSeenAt: 1789250730064
-lastSeenAt: 1790684786587
+firstSeenAt: 1794983247406
+lastSeenAt: 1794983247406
 fingerprint: c56911a144191d664e1f17ec
 payload:
   intent: []

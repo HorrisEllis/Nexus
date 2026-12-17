@@ -5,16 +5,16 @@ id: cg.mesh.send
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717919
+exported_at: 1793856771715
 source: clear-glass/registry-components.js:cg.mesh.send
 occurrences: 1
 firstSeenAt: 1789250730160
-lastSeenAt: 1790936717919
-fingerprint: db15b3018c6a716f02d66b2c
+lastSeenAt: 1793856771715
+fingerprint: c1c9e77847f847e3f606b003
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.mesh.send
   namespace: cg
   name: mesh.send
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

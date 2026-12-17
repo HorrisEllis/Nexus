@@ -5,16 +5,16 @@ id: cortex.memory.insert
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787082
+exported_at: 1793856772089
 source: cortex/registry-components.js:cortex.memory.insert
 occurrences: 1
 firstSeenAt: 1790684787082
-lastSeenAt: 1790684787082
-fingerprint: a992977ebf3e5f615de1b4b6
+lastSeenAt: 1793856772089
+fingerprint: e90d651848030807e22a4734
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cortex.memory.insert
   namespace: cortex
   name: memory.insert
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: POST
     path: /api/memory/insert

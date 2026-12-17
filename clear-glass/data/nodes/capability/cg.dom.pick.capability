@@ -5,16 +5,16 @@ id: cg.dom.pick
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717906
+exported_at: 1793856771701
 source: clear-glass/registry-components.js:cg.dom.pick
 occurrences: 1
 firstSeenAt: 1789250730158
-lastSeenAt: 1790936717906
-fingerprint: f42ef004b8c35d574563b5b8
+lastSeenAt: 1793856771701
+fingerprint: 23ba039dc5df1c381b3152c5
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.dom.pick
   namespace: cg
   name: dom.pick
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

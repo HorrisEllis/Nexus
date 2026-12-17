@@ -5,15 +5,15 @@ id: architect.blueprint.history
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786590
+exported_at: 1794983247421
 source: architect/registry-components.js:architect.blueprint.history
 occurrences: 1
-firstSeenAt: 1789250730067
-lastSeenAt: 1790684786590
+firstSeenAt: 1794983247421
+lastSeenAt: 1794983247421
 fingerprint: 229ea4906372e0c88e4e05d8
 payload:
   intent: []

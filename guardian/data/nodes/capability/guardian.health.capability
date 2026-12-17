@@ -5,16 +5,16 @@ id: guardian.health
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456567
+exported_at: 1793856770046
 source: guardian/registry-components.js:guardian.health
 occurrences: 1
 firstSeenAt: 1789250730122
-lastSeenAt: 1790698456567
-fingerprint: 1212a4e8e96347c8d38c0dac
+lastSeenAt: 1793856770046
+fingerprint: 448f6c34e65572c03ea33562
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.health
   namespace: guardian
   name: health
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /health

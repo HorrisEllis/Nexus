@@ -5,15 +5,15 @@ id: architect.health
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786554
+exported_at: 1794983247373
 source: architect/registry-components.js:architect.health
 occurrences: 1
-firstSeenAt: 1789250730045
-lastSeenAt: 1790684786554
+firstSeenAt: 1794983247373
+lastSeenAt: 1794983247373
 fingerprint: 9253394cbef23222290b61cd
 payload:
   intent: []

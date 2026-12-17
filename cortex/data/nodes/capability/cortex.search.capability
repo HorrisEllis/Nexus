@@ -5,16 +5,16 @@ id: cortex.search
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787086
+exported_at: 1793856772110
 source: cortex/registry-components.js:cortex.search
 occurrences: 1
 firstSeenAt: 1790684787086
-lastSeenAt: 1790684787086
-fingerprint: eaab66ebd200f335ae1cb539
+lastSeenAt: 1793856772110
+fingerprint: 1b642521f5d9d0ce0e37d4b9
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.search
   namespace: cortex
   name: search
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/search

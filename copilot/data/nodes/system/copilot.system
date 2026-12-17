@@ -5,16 +5,16 @@ id: copilot
 context: copilot — the system record, regenerated from copilot/registry-components.js
 intent: null
 summary: null
-system: null
+system: copilot
 tags:
   - copilot
   - system
-exported_at: 1790684787076
+exported_at: 1794624773951
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1789250730183
-lastSeenAt: 1790684787076
-fingerprint: 890c7340133c1327e6148391
+lastSeenAt: 1794624773951
+fingerprint: 1a2da023b6c7eacf2680d4a6
 payload:
   id: copilot
   kernel: copilot
@@ -33,3 +33,38 @@ payload:
     declared: copilot/registry-components.js
     served: null
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 100
+    - system: cortex
+      kind: system
+      edges: 11
+    - system: intelligence
+      kind: system
+      edges: 6
+    - system: loom
+      kind: system
+      edges: 2
+    - system: orchestrator
+      kind: system
+      edges: 1
+  consumed_by:
+    - system: lib
+      kind: upward
+      edges: 27
+    - system: clear-glass
+      kind: system
+      edges: 2
+    - system: cortex
+      kind: system
+      edges: 2
+    - system: orchestrator
+      kind: system
+      edges: 2
+    - system: guardian
+      kind: system
+      edges: 1
+    - system: idearium
+      kind: system
+      edges: 1

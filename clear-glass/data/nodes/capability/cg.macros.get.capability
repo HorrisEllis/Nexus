@@ -5,16 +5,16 @@ id: cg.macros.get
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717975
+exported_at: 1793856771777
 source: clear-glass/registry-components.js:cg.macros.get
 occurrences: 1
 firstSeenAt: 1789250730174
-lastSeenAt: 1790936717975
-fingerprint: 92f22a93ad92878b49df8195
+lastSeenAt: 1793856771777
+fingerprint: 2870b73c96eb97ef4ebeba9b
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.macros.get
   namespace: cg
   name: macros.get
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: macros:get

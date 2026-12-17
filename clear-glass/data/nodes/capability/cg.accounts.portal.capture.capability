@@ -5,16 +5,16 @@ id: cg.accounts.portal.capture
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718001
+exported_at: 1793856771816
 source: clear-glass/registry-components.js:cg.accounts.portal.capture
 occurrences: 1
 firstSeenAt: 1790684786714
-lastSeenAt: 1790936718001
-fingerprint: 5c58094fe23f2a34e695bef0
+lastSeenAt: 1793856771816
+fingerprint: bf6e3083d2353d748a3eb09c
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.accounts.portal.capture
   namespace: cg
   name: accounts.portal.capture
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: accounts:portal:capture

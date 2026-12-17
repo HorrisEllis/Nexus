@@ -5,16 +5,16 @@ id: cortex.raid.decide
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787084
+exported_at: 1793856772101
 source: cortex/registry-components.js:cortex.raid.decide
 occurrences: 1
 firstSeenAt: 1790684787084
-lastSeenAt: 1790684787084
-fingerprint: 175bee3fe5fa80f12ac87d93
+lastSeenAt: 1793856772101
+fingerprint: 4dda415ba724a8aa2ac7e876
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cortex.raid.decide
   namespace: cortex
   name: raid.decide
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: POST
     path: /api/raid/decide

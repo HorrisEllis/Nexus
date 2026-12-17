@@ -7,16 +7,16 @@ context: >-
   ollama/lib/command-index.js (ollama/routes/*.js)
 intent: null
 summary: null
-system: null
+system: ollama
 tags:
   - ollama
   - system
-exported_at: 1790684787510
+exported_at: 1795010997448
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1789250730191
-lastSeenAt: 1790684787510
-fingerprint: 70c80a7ad5ac1333104a6c6b
+lastSeenAt: 1795010997448
+fingerprint: 261957a63165676db63d8c9b
 payload:
   id: ollama
   kernel: ollama-bridge
@@ -26,11 +26,31 @@ payload:
   label: OLLAMA
   purpose: Sovereign local model bridge. Isolated from Guardian.
   hasCapabilities: true
-  capabilities: 7
-  commands: 17
+  capabilities: 9
+  commands: 20
   declaredNotServed: []
-  servedNotDeclared: 10
+  servedNotDeclared: 11
   sources:
     declared: ollama/registry-components.js
     served: ollama/lib/command-index.js (ollama/routes/*.js)
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 22
+  consumed_by:
+    - system: lib
+      kind: upward
+      edges: 4
+    - system: idearium
+      kind: system
+      edges: 3
+    - system: clear-glass
+      kind: system
+      edges: 1
+    - system: guardian
+      kind: system
+      edges: 1
+    - system: orchestrator
+      kind: system
+      edges: 1

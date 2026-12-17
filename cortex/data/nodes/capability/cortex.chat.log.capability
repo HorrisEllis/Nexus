@@ -5,16 +5,16 @@ id: cortex.chat.log
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787086
+exported_at: 1793856772109
 source: cortex/registry-components.js:cortex.chat.log
 occurrences: 1
 firstSeenAt: 1790684787086
-lastSeenAt: 1790684787086
-fingerprint: 100b378a4aa660bd7bd01e0e
+lastSeenAt: 1793856772109
+fingerprint: 914bd66d159e53cbf323c942
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.chat.log
   namespace: cortex
   name: chat.log
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/chat-log

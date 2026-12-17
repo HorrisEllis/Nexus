@@ -5,16 +5,16 @@ id: architect.hooks.validate
 context: architect command — declared · served unknown (no dispatch extractor)
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - command
   - declared
-exported_at: 1790684786601
+exported_at: 1794983248162
 source: architect/registry-components.js
 occurrences: 1
-firstSeenAt: 1789250730060
-lastSeenAt: 1790684786601
+firstSeenAt: 1794983248162
+lastSeenAt: 1794983248162
 fingerprint: a6bcf63db396c254111d1ad2
 payload:
   method: GET

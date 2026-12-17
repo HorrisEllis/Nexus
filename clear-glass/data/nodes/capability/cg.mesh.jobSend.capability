@@ -5,16 +5,16 @@ id: cg.mesh.jobSend
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718009
+exported_at: 1793856771831
 source: clear-glass/registry-components.js:cg.mesh.jobSend
 occurrences: 1
 firstSeenAt: 1790684786730
-lastSeenAt: 1790936718009
-fingerprint: 568cabbd8cfd53952414866c
+lastSeenAt: 1793856771831
+fingerprint: 51258dc0a858b9b159f73ee7
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.mesh.jobSend
   namespace: cg
   name: mesh.jobSend
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /agent-mesh/send

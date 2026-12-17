@@ -5,15 +5,15 @@ id: architect.hook.wire
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786576
+exported_at: 1794983247400
 source: architect/registry-components.js:architect.hook.wire
 occurrences: 1
-firstSeenAt: 1789250730058
-lastSeenAt: 1790684786576
+firstSeenAt: 1794983247400
+lastSeenAt: 1794983247400
 fingerprint: 0a7f0adf073b53d86e7e9e36
 payload:
   intent: []

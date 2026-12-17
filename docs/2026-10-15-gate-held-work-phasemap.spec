@@ -117,7 +117,9 @@ phases:
   # order: bottom-up (§3.1). Each phase: backend -> API -> command (a route-commands row, so every agent has it) -> UI.
 
   GW1_the_baton:
-    status: OPEN
+    # roadmap edit 2026-11-17: OPEN -> IN PROGRESS 2026-11-17.
+    status_previous: "OPEN"
+    status: "IN PROGRESS 2026-11-17."
     systems: [cortex, core, idearium]
     files: [cortex/core/raid/contract-gates.js, lib/run-state.js, cortex/core/raid/contract-adapters.js, lib/repo-prompt-blocks.js]
     depends_on: []

@@ -5,16 +5,16 @@ id: architect.hooks.check
 context: architect command — declared · served unknown (no dispatch extractor)
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - command
   - declared
-exported_at: 1790684786609
+exported_at: 1794983248184
 source: architect/registry-components.js
 occurrences: 1
-firstSeenAt: 1789250730062
-lastSeenAt: 1790684786609
+firstSeenAt: 1794983248184
+lastSeenAt: 1794983248184
 fingerprint: 07be4af135393aa54a30beaa
 payload:
   method: POST

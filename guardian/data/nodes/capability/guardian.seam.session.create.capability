@@ -5,16 +5,16 @@ id: guardian.seam.session.create
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456587
+exported_at: 1793856770097
 source: guardian/registry-components.js:guardian.seam.session.create
 occurrences: 1
 firstSeenAt: 1789250730141
-lastSeenAt: 1790698456587
-fingerprint: 058adb8867ab7832fdafc29f
+lastSeenAt: 1793856770097
+fingerprint: cdfe1a645763d3c2797f1435
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.seam.session.create
   namespace: guardian
   name: seam.session.create
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: POST
     path: /seam/sessions

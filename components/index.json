@@ -16,14 +16,76 @@
      "createdAt": "2026-11-11T09:13:25.724Z"
     }
    }
+  },
+  "nexus-core.lib.semantic-variant": {
+   "id": "nexus-core.lib.semantic-variant",
+   "project": "nexus-core",
+   "path": "lib/semantic-variant.js",
+   "latest": "1.0.0",
+   "versions": {
+    "1.0.0": {
+     "sha256": "e51f5de201aa08eb4db7731b2b2b08b5a8cd9047c48708753b179f02735f4eb6",
+     "file": "semantic-variant.js",
+     "deps": 0,
+     "unresolved": 1,
+     "createdAt": "2026-11-18T02:06:13.201Z"
+    }
+   }
+  },
+  "nexus-core.lib.quality-stream": {
+   "id": "nexus-core.lib.quality-stream",
+   "project": "nexus-core",
+   "path": "lib/quality-stream.eg",
+   "latest": "1.0.1",
+   "versions": {
+    "1.0.0": {
+     "sha256": "520b9e0da5164e2c8c62a8dbf9d9964d062e4f057592e02783c53c693abeb6d5",
+     "file": "quality-stream.eg",
+     "deps": 0,
+     "unresolved": 0,
+     "createdAt": "2026-11-18T02:59:54.800Z",
+     "tested": "verified"
+    },
+    "1.0.1": {
+     "sha256": "b1bccfe2a93366ad0ddaec75df33e2acaf217f54add154c644da4a683f273651",
+     "file": "quality-stream.js",
+     "deps": 0,
+     "unresolved": 2,
+     "createdAt": "2026-11-18T03:01:20.265Z"
+    }
+   }
+  },
+  "nexus-core.lib.file-identity": {
+   "id": "nexus-core.lib.file-identity",
+   "project": "nexus-core",
+   "path": "lib/file-identity.eg",
+   "latest": "1.0.0",
+   "versions": {
+    "1.0.0": {
+     "sha256": "290f5f57b396870de68ed5479b99a55f16e3611af789935fbddb61fe4628a33d",
+     "file": "file-identity.eg",
+     "deps": 0,
+     "unresolved": 0,
+     "createdAt": "2026-11-19T17:06:12.729Z",
+     "tested": "verified"
+    }
+   }
   }
  },
  "byContract": {
   "f63cb7ca178fb3e48af46e06eedbea35": [
    "nexus-core.scripts.tree-census",
    "1.0.0"
+  ],
+  "710683d6033a4d3463b5ff64f0a5e8b3": [
+   "nexus-core.lib.semantic-variant",
+   "1.0.0"
+  ],
+  "94ab5828385b0ed06473dc37dd3f8c08": [
+   "nexus-core.lib.quality-stream",
+   "1.0.1"
   ]
  },
  "byPrompt": {},
- "updatedAt": 1794390161497
+ "updatedAt": 1795107972888
 }

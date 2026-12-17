@@ -5,16 +5,16 @@ id: cg.diag.run
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717927
+exported_at: 1793856771721
 source: clear-glass/registry-components.js:cg.diag.run
 occurrences: 1
 firstSeenAt: 1789250730163
-lastSeenAt: 1790936717927
-fingerprint: c53f24ac00bbe73dc63174b2
+lastSeenAt: 1793856771721
+fingerprint: 07dd6e7dc7e3e651abd2ad97
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.diag.run
   namespace: cg
   name: diag.run
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

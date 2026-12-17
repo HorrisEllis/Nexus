@@ -5,16 +5,16 @@ id: cg.autofill.readPage
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717987
+exported_at: 1793856771793
 source: clear-glass/registry-components.js:cg.autofill.readPage
 occurrences: 1
 firstSeenAt: 1790936559950
-lastSeenAt: 1790936717987
-fingerprint: e8ef7149298ba2c727f9b5e2
+lastSeenAt: 1793856771793
+fingerprint: bbe9aa40afdbcc44777a883f
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.autofill.readPage
   namespace: cg
   name: autofill.readPage
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: autofill:readPage

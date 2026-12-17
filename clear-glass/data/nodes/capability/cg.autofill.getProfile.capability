@@ -5,16 +5,16 @@ id: cg.autofill.getProfile
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717980
+exported_at: 1793856771784
 source: clear-glass/registry-components.js:cg.autofill.getProfile
 occurrences: 1
 firstSeenAt: 1790684786698
-lastSeenAt: 1790936717980
-fingerprint: 5f13d531b15a266cc5149dca
+lastSeenAt: 1793856771784
+fingerprint: aef3d0b19961c1ddfa5790e9
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.autofill.getProfile
   namespace: cg
   name: autofill.getProfile
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: autofill:profile:get

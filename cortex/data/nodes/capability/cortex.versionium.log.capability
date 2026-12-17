@@ -5,16 +5,16 @@ id: cortex.versionium.log
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787086
+exported_at: 1793856772108
 source: cortex/registry-components.js:cortex.versionium.log
 occurrences: 1
 firstSeenAt: 1790684787086
-lastSeenAt: 1790684787086
-fingerprint: 74dd2068488c3f182c101a2c
+lastSeenAt: 1793856772108
+fingerprint: 8c4029103854b4d21387b564
 payload:
   intent: []
   grammar:
@@ -24,7 +24,7 @@ payload:
   id: cortex.versionium.log
   namespace: cortex
   name: versionium.log
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: GET
     path: /api/versionium/log

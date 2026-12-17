@@ -57,7 +57,19 @@ const SCRIPT_RELOAD_INTERVAL_MS = 60_000; // reload script from disk every 60s
 // that keeps reloading cannot be signed in to. The userscript waits until the tab leaves the sign-in page (did-finish-load on
 // the next page injects it); Guardian still sees the sign-in from the tab's URL (provider-attention.js pageOf).
 const SIGNIN_PAGE_RE = /\/(login|log-in|signin|sign-in|sign_in|auth|authenticate|oauth|sso|u\/login)(\/|$|\?|#)/i;
-function isSigninPage(url) { try { const u = new URL(String(url || '')); return SIGNIN_PAGE_RE.test(u.pathname); } catch (_) { return false; } }
+// EE5 (2026-11-15) — James: "can you migrrate it to the element engine with a way to enable and disable it?" The question is the Element
+// Engine's now (src/element-engine/signin.js): its default paths are SIGNIN_PAGE_RE's words, and switched off (all, or for this provider)
+// no page is a sign-in page, so the userscript is injected everywhere. SIGNIN_PAGE_RE stays for reference (§0.3).
+function isSigninPage(url, providerId = null) {
+  try { return require('../element-engine/signin.js').isSigninUrl(providerId, url); }
+  catch (_) { try { const u = new URL(String(url || '')); return SIGNIN_PAGE_RE.test(u.pathname); } catch (__) { return false; } }
+}
+/** the provider's sign-in elements, checked on the page (EE5): the selector that shows, or null (none set, or detection off) */
+async function signinElementShown(win, providerId) {
+  let js = null; try { js = require('../element-engine/signin.js').elementsScript(providerId); } catch (_) { js = null; }
+  if (!js) return null;
+  try { return await win.webContents.executeJavaScript(js, true); } catch (_) { return null; }
+}
 
 class ProviderHost {
   constructor({ guardianDir, sse, postEvent, history } = {}) {
@@ -244,8 +256,10 @@ class ProviderHost {
   async _inject(providerId, win, agentId = null) {
     // §SI1 — not on a sign-in page (see SIGNIN_PAGE_RE above): the person signs in on a page left alone
     let here = ''; try { here = win.webContents.getURL(); } catch (_) {}
-    if (isSigninPage(here)) {
-      if (this._signinSkipLogged !== here) { this._signinSkipLogged = here; _log(`[ProviderHost] ${providerId} — on its sign-in page (${here.split('?')[0]}): the userscript waits until it is left`); }
+    // EE5 — the Element Engine decides (its paths, then its elements on the page); off for this provider, nothing is a sign-in page
+    const _byEl = isSigninPage(here, providerId) ? null : await signinElementShown(win, providerId);
+    if (isSigninPage(here, providerId) || _byEl) {
+      if (this._signinSkipLogged !== here) { this._signinSkipLogged = here; _log(`[ProviderHost] ${providerId} — on its sign-in page (${here.split('?')[0]}${_byEl ? `, shows ${_byEl}` : ''}): the userscript waits until it is left (Element Engine › Sign-in detection can switch this off)`); }
       return false;
     }
     await this._stampAgent(win, agentId);
@@ -637,7 +651,7 @@ class ProviderHost {
       const isProviderPage = def.hosts.some(h => url.includes(h));
       // 0.60.515 — not on its sign-in page: _inject skips that page before it caches the script, so the check below read "not loaded" as
       // "changed" and logged and re-injected every minute for as long as the tab sat signed out (seen 2026-11-13, chatgpt, each minute).
-      if (isProviderPage && !isSigninPage(url)) {
+      if (isProviderPage && !isSigninPage(url, providerId)) {
         // Only re-inject if script on disk has changed
         const filePath = this._scriptPath(providerId);
         try {

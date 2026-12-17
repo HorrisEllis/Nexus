@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.events
 type: capability
 id: diagnostic.get.events
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787109
-source: diagnostic/interaction-contract.json:diagnostic.get.events
+exported_at: 1793856772284
+source: diagnostic/registry-components.js:diagnostic.get.events
 occurrences: 1
 firstSeenAt: 1790684787109
-lastSeenAt: 1790684787109
-fingerprint: a1e01b0a7a891b83dd807d32
+lastSeenAt: 1793856772284
+fingerprint: cf9f679266d19c432dd62b0a
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.events
   namespace: diagnostic
-  name: /events
-  version: 1.0.0
+  name: get.events
+  version: 0.2.0
   route:
     method: GET
     path: /events
   description: SSE stream of all diagnostic events
+  params: []
+  permissions:
+    - system

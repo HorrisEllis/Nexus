@@ -5,16 +5,16 @@ id: architect.blueprint.scan
 context: architect command — declared · served unknown (no dispatch extractor)
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - command
   - declared
-exported_at: 1790684786607
+exported_at: 1794983248178
 source: architect/registry-components.js
 occurrences: 1
-firstSeenAt: 1789250730063
-lastSeenAt: 1790684786607
+firstSeenAt: 1794983248178
+lastSeenAt: 1794983248178
 fingerprint: 3855785f1f90630f93a667c3
 payload:
   method: POST

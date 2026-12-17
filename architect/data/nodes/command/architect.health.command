@@ -5,16 +5,16 @@ id: architect.health
 context: architect command — declared · served unknown (no dispatch extractor)
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - command
   - declared
-exported_at: 1790684786603
+exported_at: 1794983248167
 source: architect/registry-components.js
 occurrences: 1
-firstSeenAt: 1789250730051
-lastSeenAt: 1790684786603
+firstSeenAt: 1794983248167
+lastSeenAt: 1794983248167
 fingerprint: 1527498fdc78f951f901cf9c
 payload:
   method: GET

@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.audit.contracts
 type: capability
 id: diagnostic.get.audit.contracts
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787101
-source: diagnostic/interaction-contract.json:diagnostic.get.audit.contracts
+exported_at: 1793856772256
+source: diagnostic/registry-components.js:diagnostic.get.audit.contracts
 occurrences: 1
 firstSeenAt: 1790684787101
-lastSeenAt: 1790684787101
-fingerprint: 745b03c88cd71d68ccf35b7e
+lastSeenAt: 1793856772256
+fingerprint: 2e02e77c49b748668e3ac816
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.audit.contracts
   namespace: diagnostic
-  name: /audit/contracts
-  version: 1.0.0
+  name: get.audit.contracts
+  version: 0.2.0
   route:
     method: GET
     path: /audit/contracts
   description: Contract-verifier audit
+  params: []
+  permissions:
+    - system

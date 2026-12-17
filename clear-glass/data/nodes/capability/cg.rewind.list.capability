@@ -5,16 +5,16 @@ id: cg.rewind.list
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717965
+exported_at: 1793856771766
 source: clear-glass/registry-components.js:cg.rewind.list
 occurrences: 1
 firstSeenAt: 1789250730172
-lastSeenAt: 1790936717965
-fingerprint: a907a8d547a195d0f3e4b338
+lastSeenAt: 1793856771766
+fingerprint: b06d6eb69ecca27885dfc63e
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.rewind.list
   namespace: cg
   name: rewind.list
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: rewind:list

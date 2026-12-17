@@ -2,30 +2,33 @@ envelope: 1
 uuid: nexus-export-capability-diagnostic.get.status
 type: capability
 id: diagnostic.get.status
-context: diagnostic/interaction-contract.json — declared capability
+context: diagnostic/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - capability
-exported_at: 1790684787095
-source: diagnostic/interaction-contract.json:diagnostic.get.status
+exported_at: 1793856772249
+source: diagnostic/registry-components.js:diagnostic.get.status
 occurrences: 1
 firstSeenAt: 1790684787095
-lastSeenAt: 1790684787095
-fingerprint: b7a2f01311af7af269e08a4c
+lastSeenAt: 1793856772249
+fingerprint: 3939a22123969a19a1772863
 payload:
   intent: []
   grammar: []
   tags:
     - diagnostic
-    - interaction-contract
+    - contract
   id: diagnostic.get.status
   namespace: diagnostic
-  name: /status
-  version: 1.0.0
+  name: get.status
+  version: 0.2.0
   route:
     method: GET
     path: /status
   description: Full system health snapshot
+  params: []
+  permissions:
+    - system

@@ -329,7 +329,11 @@ function createAttentionHandler({ providerHost, assign, getProvider = null, acco
     if (_openedPopup(win)) return true;
     try { return !!(win && typeof win.isVisible === 'function' && win.isVisible() && typeof win.isFocused === 'function' && win.isFocused()); } catch (_) { return false; }
   };
-  const _onSignin = (url) => SIGNIN_RE.test(String(url || '')) || /accounts\.google\.com|login\.microsoftonline\.com|login\.live\.com|auth\.openai\.com|auth0\.openai\.com|appleid\.apple\.com|challenges\.cloudflare\.com/.test(String(url || ''));
+  // EE5 (2026-11-15) — James: "can you migrrate it to the element engine with a way to enable and disable it?" The provider's own sign-in
+  // pages are the Element Engine's (src/element-engine/signin.js; its defaults are SIGNIN_RE's words); switched off, none is one.
+  const _SG = () => { try { return require('../element-engine/signin.js'); } catch (_) { return null; } };
+  const _detecting = (providerId) => { const g = _SG(); return g ? g.on(providerId) : true; };
+  const _onSignin = (url, providerId = null) => !_detecting(providerId) ? false : (_SG() ? _SG().isSigninUrl(providerId, url) : SIGNIN_RE.test(String(url || ''))) || /accounts\.google\.com|login\.microsoftonline\.com|login\.live\.com|auth\.openai\.com|auth0\.openai\.com|appleid\.apple\.com|challenges\.cloudflare\.com/.test(String(url || ''));
   const _def = (id) => { try { return getProvider ? getProvider(id) : null; } catch (_) { return null; } };
   // 0.60.467 — James, 2026-11-09: "clearglass is having a login loop with chatgpt, like when i click log in with google, it loops back to the login
   // page. over and over, when i use the guardian agents menu in clearglass to open chatgpt." Continue with Google goes chatgpt.com/auth/login_with →
@@ -368,15 +372,15 @@ function createAttentionHandler({ providerHost, assign, getProvider = null, acco
           await new Promise(r => setTimeout(r, 2500));
           if (win.isDestroyed()) break;
           // 0.60.204 — not while a sign-in popup it opened is still up: the page between steps is not the end of the sign-in
-          if (rec.reason === 'signin' && !_onSignin(win.webContents.getURL()) && !_openedPopup(win)) { log(`[attention] ${providerId} — left the sign-in page (${win.webContents.getURL()}); hiding the tab, the userscript connects`); win.hide(); break; }
+          if (rec.reason === 'signin' && !_onSignin(win.webContents.getURL(), providerId) && !_openedPopup(win)) { log(`[attention] ${providerId} — left the sign-in page (${win.webContents.getURL()}); hiding the tab, the userscript connects`); win.hide(); break; }
           continue;
         }
         if (!act || act.action === 'hide') { win.hide(); break; }
         const def = _def(providerId);
-        if (act.action === 'reload') { try { await (def && def.url && _onSignin(win.webContents.getURL()) ? win.loadURL(def.url) : win.webContents.reload()); } catch (_) {} await new Promise(r => setTimeout(r, 1500)); continue; }
+        if (act.action === 'reload') { try { await (def && def.url && _onSignin(win.webContents.getURL(), providerId) ? win.loadURL(def.url) : win.webContents.reload()); } catch (_) {} await new Promise(r => setTimeout(r, 1500)); continue; }
         if (act.action === 'signed-in' || act.action === 'skip-signin') {
           _needsSignin.delete(providerId);   // 0.60.321: his answer; the next sign-in page is judged afresh
-          try { if (def && def.url && _onSignin(win.webContents.getURL())) await win.loadURL(def.url); } catch (_) {}
+          try { if (def && def.url && _onSignin(win.webContents.getURL(), providerId)) await win.loadURL(def.url); } catch (_) {}
           log(`[attention] ${providerId} — ${act.action === 'skip-signin' ? 'used signed out' : 'the person says they signed in'}; the tab reloads its chat and hides`);
           setTimeout(() => { try { if (!win.isDestroyed()) win.hide(); } catch (_) {} }, 1500);
           break;
@@ -420,6 +424,8 @@ function createAttentionHandler({ providerHost, assign, getProvider = null, acco
   }
 
   async function attend(providerId, rec = {}) {
+    // EE5 — his "All of it": with sign-in detection off for this provider, a sign-in report opens nothing, shows no panel, sends nothing back
+    if (rec.reason === 'signin' && !_detecting(providerId)) { log(`[attention] ${providerId} — a sign-in was reported; sign-in detection is off for it (Element Engine): left alone`); return { ok: true, skipped: true, why: `sign-in detection is off for ${providerId} (Element Engine › Sign-in detection)` }; }
     let w = _windowFor(providerId, rec.agentId);
     if (!w) {
       try { await providerHost.start(providerId, { show: true }); } catch (e) { return { ok: false, error: `could not open ${providerId}: ${e.message}` }; }
@@ -441,7 +447,7 @@ function createAttentionHandler({ providerHost, assign, getProvider = null, acco
       // If the tab is already off any sign-in page there is nothing to go back to: leave it alone. And never reload the same
       // provider tab more than once per minute.
       const nowUrl = (() => { try { return win.webContents.getURL(); } catch (_) { return ''; } })();
-      if (nowUrl && !_onSignin(nowUrl)) {
+      if (nowUrl && !_onSignin(nowUrl, providerId)) {
         return { ok: true, window: which, resolved: 'signed-out', reloaded: false };
       }
       const last = _lastBack.get(providerId) || 0;
@@ -452,7 +458,7 @@ function createAttentionHandler({ providerHost, assign, getProvider = null, acco
         _lastBack.set(providerId, Date.now());
         try { await win.loadURL(def.url); } catch (_) {}
         await new Promise(r => setTimeout(r, signedOutWaitMs));
-        if (!win.isDestroyed() && !_onSignin(win.webContents.getURL())) {
+        if (!win.isDestroyed() && !_onSignin(win.webContents.getURL(), providerId)) {
           log(`[attention] ${providerId} — on a sign-in page, but ${def.name || providerId} works signed out: back to ${def.url}, no sign-in asked`);
           return { ok: true, window: which, resolved: 'signed-out' };
         }

@@ -383,7 +383,7 @@ function _repoActivity() {
   return RAct;
 }
 import * as WB from '../lib/idea-workbench.js';
-import { runImportPipeline } from '../repo/import-pipeline.js';
+import { runImportPipeline, runImportPipelineOffThread } from '../repo/import-pipeline.js';
 import { makeBusForwarder } from '../repo/pipeline-events.js';
 
 // §PROJECTS 2026-07-19 — "a place to store projects, easily." A flat
@@ -1096,7 +1096,10 @@ function _heapNote(what) {
     console.log(`[idearium/heap] ${what}: ${Math.round(used / 1048576)} MB in use of ${Math.round(limit / 1048576)} MB`);
   } catch (_) {}
 }
-async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null, provider = null, note = '', replan = false, anyway = false, rebuild = false, startedBy = null }) {
+async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null, provider = null, note = '', replan = false, anyway = false, rebuild = false, startedBy = null, gates = null }) {
+  // 0.60.589 gates open (his "set gates to open instead of pass, so we can have the whole pipeline debugged at once"): a gate that would stop the
+  // build records why and lets it go on, so one run shows every failure; the build is never read as met for it (COS marks the run debugged)
+  const _gatesOpen = gates === 'open';
   _heapNote(`build ${phase}: asked`);
   const PH = await import('../repo/phases.js');
   const view = PH.managerView({ repo, repoDir: dir, runs: [] });
@@ -1253,7 +1256,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     let state = null, why = null;
     try {
       const os = getIdeaOS();
-      const pipeline = dir ? runImportPipeline(getRepoLayer().get(target.uuid), dir, { onEvent: makeBusForwarder((type, payload) => os.emit(type, payload)) }) : null;
+      const pipeline = dir ? await runImportPipelineOffThread(getRepoLayer().get(target.uuid), dir, { onEvent:   /* 0.60.604: off the main thread before a build (SW1) */ makeBusForwarder((type, payload) => os.emit(type, payload)) }) : null;
       state = pipeline ? pipeline.state : null; why = pipeline ? (pipeline.error || null) : 'could not resolve the repo directory';
       if (pipeline && pipeline.state !== 'FAULT') os.emit('idearium.repo.chunk.done', { repoUuid: target.uuid, name: target.name, state, fileCount: (target.files || []).length, chunkCount: null });
     } catch (e) { why = e.message; }
@@ -1539,7 +1542,11 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     if (rg && rg.base === 'ollama' && rg.model) {
       try {
         const om = await _ollamaModels();
-        const fit = _require('../../lib/resource-monitor.js').fitsModel({ model: rg.model, bytes: om.sizes ? om.sizes[rg.model] : null, loaded: om.loaded || [] });
+        // 0.60.586 — James, 2026-11-18: "Seriously? I'm so sick of this not working." NM1: DeepSeek wrote the test (planning asked RAID: resident),
+        // then every coding step skipped it here by the strict rule ("needs ~10.0GB; 7.7GB available") and the ladder ran out. The coding step
+        // now decides by RAID's rule too (its last answer, kept by the planning step above), never a stricter one of its own (OL4a).
+        const _rule = (() => { try { return JSON.parse(fs.readFileSync(path.join(IDEARIUM_DATA_DIR, 'raid-fit-rule.json'), 'utf8')).rule || 'strict'; } catch (_) { return 'strict'; } })();
+        const fit = _require('../../lib/resource-monitor.js').fitsModel({ model: rg.model, bytes: om.sizes ? om.sizes[rg.model] : null, loaded: om.loaded || [], rule: _rule });
         if (!fit.fits) {
           const row = { uuid: `${session}-skipped`, ...base, state: 'skipped', memorySkip: true, snapshot: commitId, ...(ck || {}), provider: rg.provider,
             rung: ri + 1, rungs: rungs.length, attempt: tryNo, error: `not enough memory to load it now — ${fit.why}`, needBytes: fit.needBytes, availableBytes: fit.availableBytes, promptChars: msg.length, ts: Date.now() };
@@ -1854,6 +1861,8 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
           const seen = got.existing ? `${testPath} was already on disk — used as the frozen test, not written again (verify-first runs it against each file)` : got.already ? 'the phase is already satisfied: the test passes against the code already present — kept as a regression test' : got.v.verdict === 'not-run' ? got.v.why : `seen failing: ${got.v.why}`;
           tfRow('shaped', { provider: planner, testFirst: { path: testPath, added: sh.added, proposal: prop && prop.ok ? prop.inject.uuid : null },
             note: `${testPath} written first · ${seen} · ${sh.added.length ? `it calls ${sh.added.map(a => `${a.file} ${a.name}`).join(', ')}, which the plan lacked — added` : 'the plan already exports what it calls'} · its run is the first condition${prop && prop.ok ? '' : ` · not proposed: ${((prop && prop.errors) || []).join('; ')}`}` });
+        } else if (policy.testFirst === 'require' && !alreadyDone && _gatesOpen) {
+          tfRow('gate-open', { provider: planner, note: `gate open — test_first require would have stopped here: no usable test was written first (${lastWhy || 'no answer'}); the build goes on to the coders` });
         } else if (policy.testFirst === 'require' && !alreadyDone) {
           const why = `not built: no usable test was written first (${lastWhy || 'no answer'}) — routing.test_first is require; prefer builds without it`;
           tfRow('refused', { provider: planner, error: why });
@@ -1993,7 +2002,23 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       const dp = paramsOf(rung);
       const rung0 = ER.createRung({
         root: _require('../../lib/nexus-self/systems.js').ROOT, maxTries: 3,
-        ask: async (message, { tryNo }) => {
+        ask: async (message, { tryNo, gap } = {}) => {
+          // 0.60.608 — a skeleton gap goes to the model bare: the brief alone, no persona, no tools (his "smallest amount of context per gate").
+          // NM1a 2026-11-19: through the project agent each gap prompt was ~9,960 characters of persona and JavaScript context, and DeepSeek
+          // answered in JavaScript (for (let … of …), ===, semicolons) three times; asked bare it filled the same gap first try. The Ollama
+          // system's job route (nexus://ollama-bridge/api/jobs), owned by the Emerge rung; the rung's own model.
+          if (gap && dp.backend === 'ollama') {
+            const q = await _nexusClient.post('ollama', '/api/jobs', { prompt: message, model: dp.model || undefined, intent: 'build', repoUuid: target.uuid, meta: { source: 'idearium.emerge-rung', gap, phase }, options: { temperature: 0.1 } }, { timeout: 30000 });
+            const id = q && (q.jobId || (q.data && q.data.jobId)); if (!id) throw new Error(`the Ollama system did not take the gap: ${JSON.stringify(q).slice(0, 200)}`);
+            for (const until = Date.now() + 15 * 60000; Date.now() < until;) {
+              await new Promise(r => setTimeout(r, 3000));
+              const g = await _nexusClient.get('ollama', `/api/jobs/${encodeURIComponent(id)}`, { timeout: 10000 }).catch(() => null);
+              const j = g && (g.job || (g.data && g.data.job)); if (!j) continue;
+              if (j.status === 'complete') return String(j.result || '');
+              if (j.status === 'failed' || j.status === 'cancelled') throw new Error(`the Ollama job ${j.status}: ${j.error || ''}`);
+            }
+            throw new Error('the Ollama job did not finish in 15 minutes');
+          }
           const rd = await _agentDir(target.uuid);
           const r = await WR.wrap(() => RA.dispatch({ repo: target, repoDir: rd, message, ...dp, layer: getRepoLayer(), session: `${runId}-ew-${ck.chunk}-t${tryNo}`, maxToolErrors: policy.maxToolErrors || 0, phase: `${map}::${phase}`, noContext: true }),
             { kind: 'emerge-brick', provider: dp.provider || dp.model || dp.agent || dp.backend || null, key: `${target.uuid}\n${message}`, mode: 'cache', fresh: tryNo > 1 });
@@ -2292,6 +2317,11 @@ async function _watchRuns() {
   const RW = _require('../../lib/run-watch.js');
   const st = RW.stalled(loadTable('idearium_phase_runs'), { stallMs: mins * 60 * 1000 });
   for (const s of st) {
+    // 0.60.586 — James, 2026-11-18: "This needs to work." His nexus/core was paused from the Code tab at 13:48; every NM1 build until 17:06 sat
+    // in test-first with 0 calls (the agent waits for ▶) and was closed here as stalled, four times, the pause never said. A paused repo's run is
+    // not stalled: it is said once, as paused, with who paused it and when, and left to go on when he plays it.
+    try { const RS = _require('../../lib/repo-run-state.js'); const ps = (s.targetRepo && RS.isPaused(s.targetRepo)) ? RS.get(s.targetRepo) : (RS.isPaused(s.repoUuid) ? RS.get(s.repoUuid) : null);
+      if (ps) { if (!loadTable('idearium_phase_runs').some(x => x && x.uuid === `${s.runId}-paused`)) appendRow('idearium_phase_runs', { uuid: `${s.runId}-paused`, runId: s.runId, repoUuid: s.repoUuid, targetRepo: s.targetRepo, map: s.map, phase: s.phase, state: s.state, statusNote: `waits for ▶ — the repo was paused ${ps.by ? 'by ' + ps.by : ''} at ${new Date(ps.since || Date.now()).toLocaleTimeString()}${ps.reason ? ' (' + ps.reason + ')' : ''}`, ts: Date.now() }); continue; } } catch (_) {}
     const why = `no new step for ${Math.round(s.idleMs / 60000)} min after "${s.state}" — the watchdog closed it`;
     appendRow('idearium_phase_runs', { uuid: `${s.runId}-stalled`, runId: s.runId, repoUuid: s.repoUuid, targetRepo: s.targetRepo, map: s.map, phase: s.phase, state: 'stalled', stalledAfter: s.state, error: why, ts: Date.now() });
     getIdeaOS().emit('idearium.repo.phase.run', { runId: s.runId, repoUuid: s.repoUuid, phase: s.phase, state: 'stalled' });
@@ -2548,7 +2578,7 @@ async function _commitRepoSnapshotFor(uuid, body = {}) {
     repo, repoDir: dir, message: body.message || null, causedBy: body.causedBy || null, provenance: body.provenance || null,
     fileLayer: _fileLayers(uuid).fileLayer, snapshotMode: _snapshotMode(),
     commit: async (payload) => {
-      const r = await _versionium('POST', '/api/versionium/commit', payload);
+      const r = await _versionium('POST', '/api/versionium/commit', payload, 120000); /* 0.60.603: a whole-repo snapshot under memory pressure outlasted the client's 8 s default (NM1a run 2813375c) */
       if (!r.ok) return { error: r.error };
       if (r.data?.error) return { error: r.data.error };
       return r.data?.commit || { error: 'versionium returned no commit' };
@@ -2803,7 +2833,9 @@ async function _ensureIndexed(repoUuid, { waitMs = parseInt(process.env.IDEARIUM
     const p = typeof NS.syncing === 'function' ? NS.syncing(repoUuid) : null;
     if (p) { const t = Date.now(); await Promise.race([p, new Promise(r => setTimeout(r, waitMs))]); out.waited = Date.now() - t; }
   } catch (_) { /* no nexus-self — nothing to wait for */ }
-  if (_indexing.has(repoUuid)) { const t = Date.now(); await _indexing.get(repoUuid); out.waited += Date.now() - t; }
+  // 0.60.586 — James, 2026-11-18: "This needs to work." NM1's test writer waited here with no limit (0 model calls, Idearium idle, 6+ min):
+  // an index already being built is waited for as long as a sync is (waitMs), then the agent is sent what the repo has, said
+  if (_indexing.has(repoUuid)) { const t = Date.now(); await Promise.race([_indexing.get(repoUuid).catch(() => {}), new Promise(r => setTimeout(r, waitMs))]); out.waited += Date.now() - t; if (_indexing.has(repoUuid)) console.warn(`[api] SB35 ${repoUuid}: its index is still being built after ${Math.round(waitMs / 1000)} s — the agent is sent what the repo has`); }
   const r = L.get(repoUuid) || repo;
   let selfDir = null;
   try { selfDir = path.join(_require('../../lib/nexus-self/store.js').storeRoot(), 'repos', repoUuid); } catch (_) { selfDir = null; }
@@ -2812,6 +2844,7 @@ async function _ensureIndexed(repoUuid, { waitMs = parseInt(process.env.IDEARIUM
   if (found) return { ...out, dir: found, indexed: true };
   const src = candidates.find(_hasSources) || _repoDiskDir(repoUuid);
   if (!src) return { ...out, error: 'no directory holds this repo\'s files' };
+  if (_indexing.has(repoUuid)) return { ...out, dir: src, indexed: false, error: 'its index is still being built: the agent reads the files as they are' };   // 0.60.586: never a second import
   const run = (async () => {
     await new Promise(res => setImmediate(res));
     const pipeline = runImportPipeline(r, src);
@@ -2819,8 +2852,15 @@ async function _ensureIndexed(repoUuid, { waitMs = parseInt(process.env.IDEARIUM
     return pipeline;
   })();
   _indexing.set(repoUuid, run);
+  // 0.60.586: the import is waited for as long as a sync is (waitMs), never longer: past that the agent reads the files as they are and the
+  // import finishes in the background (NM1's test writer sat idle behind it, 0 model calls, CPU 0)
+  const TIMED_OUT = Symbol('timed out');
+  const first = await Promise.race([run.catch((e) => { throw e; }), new Promise((r) => setTimeout(() => r(TIMED_OUT), waitMs))]).catch((e) => ({ __err: e }));
+  if (first === TIMED_OUT) { console.warn(`[api] SB35 ${r.name || repoUuid}: its index is still being built after ${Math.round(waitMs / 1000)} s — the agent reads the files as they are; the import goes on in the background`);
+    run.then(() => {}, () => {}).finally(() => _indexing.delete(repoUuid)); return { ...out, dir: src, indexed: false, error: 'its index is still being built: the agent reads the files as they are' }; }
   try {
-    const pipeline = await run;
+    if (first && first.__err) throw first.__err;
+    const pipeline = first;
     console.log(`[api] SB35 ${r.name || repoUuid}: had no index when its agent was asked — pipeline ran in ${src} → ${pipeline && pipeline.state}`);
     return { ...out, dir: src, indexed: _hasIndex(src), built: true, pipeline: pipeline && pipeline.state };
   } catch (e) {
@@ -3439,7 +3479,7 @@ function _baselineSnapshot(repoUuid, reason) {
         takeSnapshot: ({ message }) => commitRepoSnapshot({
           repo: getRepoLayer().get(repoUuid) || repo, repoDir: dir, message, fileLayer, snapshotMode: _snapshotMode(),
           commit: async (payload) => {
-            const c = await _versionium('POST', '/api/versionium/commit', payload);
+            const c = await _versionium('POST', '/api/versionium/commit', payload, 120000); /* 0.60.603: a whole-repo snapshot under memory pressure outlasted the client's 8 s default (NM1a run 2813375c) */
             if (!c.ok) return { error: c.error };
             return c.data?.commit || { error: c.data?.error || 'versionium returned no commit' };
           },
@@ -8047,7 +8087,7 @@ async function handle(req, res, route, query, body) {
       const r = await handleCode({ method: req.method, op: params.op, layer: getRepoLayer(), repo, uuid: params.uuid, dir, query, body: body || {},
         emit: (type, payload) => { try { os.emit(type, payload); } catch (_) { /* the write already happened */ } }, tool: (body && body._tool) || query._tool || null,
         // §0.39.279 (staging S1) — a staged change is a versionium commit on repo-<uuid>@staging
-        record: async (payload) => { const r = await _versionium('POST', '/api/versionium/commit', payload); if (!r.ok) return { error: r.error }; return (r.data && r.data.commit) || { error: (r.data && r.data.error) || 'versionium returned no commit' }; } });
+        record: async (payload) => { const r = await _versionium('POST', '/api/versionium/commit', payload, 120000); /* 0.60.603: a whole-repo snapshot under memory pressure outlasted the client's 8 s default (NM1a run 2813375c) */ if (!r.ok) return { error: r.error }; return (r.data && r.data.commit) || { error: (r.data && r.data.error) || 'versionium returned no commit' }; } });
       if (r.status >= 400) return err(res, r.status, r.body.error, Object.fromEntries(Object.entries(r.body).filter(([k]) => k !== 'error')));
       if (req.method === 'POST') _deviationAfter(params.uuid, 'files');   // §0.39.280 BS3 — a code write may be a major change
       return ok(res, r.body);
@@ -9981,6 +10021,9 @@ async function handle(req, res, route, query, body) {
       }
       const said = { runId: f.runId, phase, state: f.state, landed: !!f.landed, ended: !!f.ended, verdict: f.verdict, why: f.why || null, calls: f.cost ? f.cost.calls : null, wallMs: f.wallMs };
       if (f.landed) return ok(res, said);
+      // 0.60.586: a build waiting on a paused repo says so, with who paused it and when (his nexus/core sat paused 3 h behind "still building")
+      let _paused = null; try { const RS = _require('../../lib/repo-run-state.js'); const id = (f.targetRepo || params.uuid); if (RS.isPaused(id)) _paused = RS.get(id); else if (RS.isPaused(params.uuid)) _paused = RS.get(params.uuid); } catch (_) {}
+      if (!f.ended && _paused) return err(res, 409, `${phase} waits for ▶: the repo was paused${_paused.by ? ' by ' + _paused.by : ''} at ${new Date(_paused.since || Date.now()).toLocaleTimeString()}${_paused.reason ? ' (' + _paused.reason + ')' : ''}; play it to go on`, { ...said, paused: true });
       return err(res, 409, f.ended ? `the build of ${phase} ended without landing: ${f.why || f.state}` : `still building ${phase} (${f.state}); ask again`, said);
     }
     case 'repo.phases.closes': {
@@ -10393,7 +10436,7 @@ async function handle(req, res, route, query, body) {
         if (hits.length !== 1) return err(res, hits.length ? 409 : 404, hits.length ? `${phase} is in ${hits.length} phasemaps — name one: ${hits.map(h => h.map).join(', ')}` : `no phase ${phase} in this repo`);
         map = hits[0].map;
       }
-      const r = await _phaseBuild(repo, dir, { startedBy: _starter(req, body), map, phase, backend: body.backend || null, agent: body.agent || null, provider: body.provider || null, note: body.note || '', replan: body.replan === true, anyway: body.anyway === true, rebuild: body.rebuild === true });
+      const r = await _phaseBuild(repo, dir, { startedBy: _starter(req, body), map, phase, backend: body.backend || null, agent: body.agent || null, provider: body.provider || null, note: body.note || '', gates: body.gates === 'open' ? 'open' : null, replan: body.replan === true, anyway: body.anyway === true, rebuild: body.rebuild === true });
       if (!r.ok) return err(res, r.status, r.error, r.extra);
       return ok(res, r.data);
     }
@@ -10470,7 +10513,7 @@ async function handle(req, res, route, query, body) {
           repo: getRepoLayer().get(params.uuid) || repo, repoDir: dir, fileLayer, snapshotMode: _snapshotMode(),
           message: `pre-restore snapshot (before restoring ${params.commitId})`, causedBy: params.commitId,
           commit: async (payload) => {
-            const r = await _versionium('POST', '/api/versionium/commit', payload);
+            const r = await _versionium('POST', '/api/versionium/commit', payload, 120000); /* 0.60.603: a whole-repo snapshot under memory pressure outlasted the client's 8 s default (NM1a run 2813375c) */
             if (!r.ok) return { error: r.error };
             return r.data?.commit || { error: r.data?.error || 'versionium returned no commit' };
           },

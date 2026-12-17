@@ -5,16 +5,16 @@ id: cortex.snapshot.rollback
 context: cortex/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: cortex
 tags:
   - cortex
   - capability
-exported_at: 1790684787085
+exported_at: 1793856772106
 source: cortex/registry-components.js:cortex.snapshot.rollback
 occurrences: 1
 firstSeenAt: 1790684787085
-lastSeenAt: 1790684787085
-fingerprint: 033840915ed8095ded6af16f
+lastSeenAt: 1793856772106
+fingerprint: 65f862d3677eb0413c0dcbfa
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cortex.snapshot.rollback
   namespace: cortex
   name: snapshot.rollback
-  version: 3.5.0
+  version: 3.6.0
   route:
     method: POST
     path: /api/snapshots/rollback

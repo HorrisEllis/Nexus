@@ -5,16 +5,16 @@ id: cg.cookie.save
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717914
+exported_at: 1793856771710
 source: clear-glass/registry-components.js:cg.cookie.save
 occurrences: 1
 firstSeenAt: 1789250730159
-lastSeenAt: 1790936717914
-fingerprint: 99b7263a4836ebd23b3311c0
+lastSeenAt: 1793856771710
+fingerprint: a0eb35391edd998cda738d8c
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.cookie.save
   namespace: cg
   name: cookie.save
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

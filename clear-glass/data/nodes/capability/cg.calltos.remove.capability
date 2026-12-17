@@ -5,16 +5,16 @@ id: cg.calltos.remove
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717940
+exported_at: 1793856771736
 source: clear-glass/registry-components.js:cg.calltos.remove
 occurrences: 1
 firstSeenAt: 1789250730166
-lastSeenAt: 1790936717940
-fingerprint: 445f7643ae2c3a4c8df64351
+lastSeenAt: 1793856771736
+fingerprint: 4d99c5b079484c51ae5ef818
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.calltos.remove
   namespace: cg
   name: calltos.remove
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: calltos:remove

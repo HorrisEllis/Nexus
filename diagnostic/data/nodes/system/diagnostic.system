@@ -2,35 +2,50 @@ envelope: 1
 uuid: nexus-export-system-diagnostic
 type: system
 id: diagnostic
-context: diagnostic — the system record, regenerated from diagnostic/interaction-contract.json
+context: diagnostic — the system record, regenerated from diagnostic/registry-components.js
 intent: null
 summary: null
-system: null
+system: diagnostic
 tags:
   - diagnostic
   - system
-exported_at: 1790684787133
+exported_at: 1793856772312
 source: nexus.lib.system-nodes
 occurrences: 1
 firstSeenAt: 1790684787133
-lastSeenAt: 1790684787133
-fingerprint: b5bcb710d05c15bc13341df3
+lastSeenAt: 1793856772312
+fingerprint: 4f86a9d10404b663ac9ef1d7
 payload:
   id: diagnostic
   kernel: diagnostic
   port: 7825
   entry: diagnostic/nexus-diagnostic.js
-  spec: null
-  label: diagnostic
-  purpose: >-
-    System auditing, health/friction/tension monitoring, gap tracking, and self-heal triggering
-    across all sovereign systems
+  spec: diagnostic/spec/diagnostic.spec
+  label: null
+  purpose: null
   hasCapabilities: true
-  capabilities: 30
-  commands: 30
+  capabilities: 36
+  commands: 36
   declaredNotServed: []
   servedNotDeclared: 0
   sources:
-    declared: diagnostic/interaction-contract.json
+    declared: diagnostic/registry-components.js
     served: null
     errors: []
+  depends_on:
+    - system: lib
+      kind: kernel
+      edges: 19
+    - system: intelligence
+      kind: system
+      edges: 5
+    - system: cortex
+      kind: system
+      edges: 4
+    - system: loom
+      kind: system
+      edges: 1
+  consumed_by:
+    - system: orchestrator
+      kind: system
+      edges: 1

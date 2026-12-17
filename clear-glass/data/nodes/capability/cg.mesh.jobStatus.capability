@@ -5,16 +5,16 @@ id: cg.mesh.jobStatus
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718010
+exported_at: 1793856771832
 source: clear-glass/registry-components.js:cg.mesh.jobStatus
 occurrences: 1
 firstSeenAt: 1790684786731
-lastSeenAt: 1790936718010
-fingerprint: ee2c01d406874777fe6f40a7
+lastSeenAt: 1793856771832
+fingerprint: fbd79e2a8483bec1b6f186e2
 payload:
   intent: []
   grammar:
@@ -27,7 +27,7 @@ payload:
   id: cg.mesh.jobStatus
   namespace: cg
   name: mesh.jobStatus
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: GET
     path: /agent-mesh/job?jobId={jobId}

@@ -5,16 +5,16 @@ id: cg.downloads.updateListener
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717944
+exported_at: 1793856771741
 source: clear-glass/registry-components.js:cg.downloads.updateListener
 occurrences: 1
 firstSeenAt: 1789250730167
-lastSeenAt: 1790936717944
-fingerprint: b9fcf1de3de13d5c3bba4d96
+lastSeenAt: 1793856771741
+fingerprint: e524bf713fc170cfc786b1e7
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.downloads.updateListener
   namespace: cg
   name: downloads.updateListener
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: downloads:updateListener

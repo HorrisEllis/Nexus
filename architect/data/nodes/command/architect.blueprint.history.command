@@ -5,16 +5,16 @@ id: architect.blueprint.history
 context: architect command — declared · served unknown (no dispatch extractor)
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - command
   - declared
-exported_at: 1790684786596
+exported_at: 1794983248148
 source: architect/registry-components.js
 occurrences: 1
-firstSeenAt: 1789250730068
-lastSeenAt: 1790684786596
+firstSeenAt: 1794983248148
+lastSeenAt: 1794983248148
 fingerprint: 0d86e51f7f969be2d6a9c986
 payload:
   method: GET

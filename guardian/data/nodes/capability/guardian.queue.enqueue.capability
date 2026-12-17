@@ -5,16 +5,16 @@ id: guardian.queue.enqueue
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456589
+exported_at: 1793856770105
 source: guardian/registry-components.js:guardian.queue.enqueue
 occurrences: 1
 firstSeenAt: 1789250730141
-lastSeenAt: 1790698456589
-fingerprint: 140478e068bdd97319035eef
+lastSeenAt: 1793856770105
+fingerprint: 5cfa3b128ed2e22e9a468558
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.queue.enqueue
   namespace: guardian
   name: queue.enqueue
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: POST
     path: /queue/enqueue

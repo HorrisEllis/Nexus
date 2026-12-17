@@ -5,16 +5,16 @@ id: cg.context.switch
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717910
+exported_at: 1793856771706
 source: clear-glass/registry-components.js:cg.context.switch
 occurrences: 1
 firstSeenAt: 1789250730159
-lastSeenAt: 1790936717910
-fingerprint: 728bc57982bbc6b1ca346979
+lastSeenAt: 1793856771706
+fingerprint: 4090619ee3ac9117c97b0ab1
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.context.switch
   namespace: cg
   name: context.switch
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: POST
     path: /cmd

@@ -5,16 +5,16 @@ id: cg.screenQa.answer
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936717992
+exported_at: 1793856771803
 source: clear-glass/registry-components.js:cg.screenQa.answer
 occurrences: 1
 firstSeenAt: 1790684786704
-lastSeenAt: 1790936717992
-fingerprint: b1fd5f6f0f2d9a1ed6ecba3c
+lastSeenAt: 1793856771803
+fingerprint: 417037a0662b5849207c1ca8
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: cg.screenQa.answer
   namespace: cg
   name: screenQa.answer
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: screen-qa:answer

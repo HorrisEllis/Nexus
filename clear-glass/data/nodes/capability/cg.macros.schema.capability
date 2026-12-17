@@ -5,16 +5,16 @@ id: cg.macros.schema
 context: clear-glass/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: clear-glass
 tags:
   - clear-glass
   - capability
-exported_at: 1790936718008
+exported_at: 1793856771830
 source: clear-glass/registry-components.js:cg.macros.schema
 occurrences: 1
 firstSeenAt: 1790684786730
-lastSeenAt: 1790936718008
-fingerprint: 016eed41690b9acd49777768
+lastSeenAt: 1793856771830
+fingerprint: 5bf6123b4b28385fd8ab62d3
 payload:
   intent: []
   grammar:
@@ -26,7 +26,7 @@ payload:
   id: cg.macros.schema
   namespace: cg
   name: macros.schema
-  version: 3.23.0
+  version: 3.24.0
   route:
     method: IPC
     path: macros:schema

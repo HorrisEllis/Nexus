@@ -5,15 +5,15 @@ id: architect.hook.update
 context: architect/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: architect
 tags:
   - architect
   - capability
-exported_at: 1790684786572
+exported_at: 1794983247397
 source: architect/registry-components.js:architect.hook.update
 occurrences: 1
-firstSeenAt: 1789250730057
-lastSeenAt: 1790684786572
+firstSeenAt: 1794983247397
+lastSeenAt: 1794983247397
 fingerprint: 020f46297ffbcb84bc3410f5
 payload:
   intent: []

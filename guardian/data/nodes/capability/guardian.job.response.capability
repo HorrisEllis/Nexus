@@ -5,16 +5,16 @@ id: guardian.job.response
 context: guardian/registry-components.js — declared capability
 intent: null
 summary: null
-system: null
+system: guardian
 tags:
   - guardian
   - capability
-exported_at: 1790698456582
+exported_at: 1793856770090
 source: guardian/registry-components.js:guardian.job.response
 occurrences: 1
 firstSeenAt: 1789250730140
-lastSeenAt: 1790698456582
-fingerprint: 62b8d9d6e3cb8dfaa31ff216
+lastSeenAt: 1793856770090
+fingerprint: e19c017676f7bf1811cf3c06
 payload:
   intent: []
   grammar:
@@ -25,7 +25,7 @@ payload:
   id: guardian.job.response
   namespace: guardian
   name: job.response
-  version: 3.19.0
+  version: 3.21.0
   route:
     method: GET
     path: /response/:jobId
