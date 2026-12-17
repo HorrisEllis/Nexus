@@ -17,10 +17,11 @@ fn _varint(out, n) {
   var o = out
   var x = n
   while x >= 128 {
-    o = push(o, (x & 127) | 128)
+    o[len(o)] = (x & 127) | 128
     x = x >> 7
   }
-  return push(o, x)
+  o[len(o)] = x                  // grown in place (2026-12-16: the whole list was made again for every letter)
+  return o
 }
 
 fn points(s) {

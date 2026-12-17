@@ -944,8 +944,7 @@ if (require.main === module) {
     if (!process.argv.includes('--no-ui')) {
       const uiPort = Number(process.env.COS_UI_PORT) || 7797, mgr = `http://127.0.0.1:${srv.address().port}`;
       const answers = () => new Promise((res) => { const q = http.get({ host: '127.0.0.1', port: uiPort, path: '/', timeout: 3000 }, (r) => { r.resume(); res(true); }); q.on('error', () => res(false)); q.on('timeout', () => { q.destroy(); res(false); }); });
-      answers().then((up) => {
-        if (up) return console.log(`[cos] cockpit already floating on http://127.0.0.1:${uiPort}/ (its own process): adopted`);
+      const start = () => {
         const serve = path.join(root, 'cos', 'ui', 'serve.js'), cp = require('child_process');
         try {
           const c = process.platform === 'win32'
@@ -953,7 +952,15 @@ if (require.main === module) {
             : cp.spawn(process.execPath, [serve, '--port', String(uiPort), '--manager', mgr], { detached: true, stdio: 'ignore', cwd: root });
           c.unref(); console.log(`[cos] cockpit floating on http://127.0.0.1:${uiPort}/ (its own process, outside COS's tree)`);
         } catch (e) { console.log(`[cos] the cockpit did not start on :${uiPort} (${e.message}) — the manager runs on without it; node cos/ui/serve.js --port <n> starts it by hand`); }
-      });
+      };
+      answers().then((up) => { if (up) console.log(`[cos] cockpit already floating on http://127.0.0.1:${uiPort}/ (its own process): adopted`); else start(); });
+      // MG33b (2026-12-16): started once and never looked at again, a page that ended left COS's window blank. Two looks in a row with nothing listening
+      // (a refused connection, not a slow answer) and it is started again.
+      let gone = 0;
+      const look = setInterval(() => { const s = require('net').connect({ host: '127.0.0.1', port: uiPort });
+        s.on('connect', () => { gone = 0; s.destroy(); });
+        s.on('error', (e) => { if (e.code === 'ECONNREFUSED' && ++gone >= 2) { gone = 0; console.log(`[cos] the cockpit on :${uiPort} was gone: started again`); start(); } });
+      }, Number(process.env.COS_UI_LOOK_MS) || 5000); if (look.unref) look.unref();
     }
     if (process.argv.includes('--boot')) {
       // 2026-11-05 DP1 — James: "cos also needs to install the dependancies." A pulled Nexus with a newer package-lock.json (or no node_modules)

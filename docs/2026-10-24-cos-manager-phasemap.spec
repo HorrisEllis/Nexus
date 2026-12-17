@@ -1178,3 +1178,18 @@ phases_addendum_2026_11_14_cbw:
 # default start page (clear-glass/src/options/store.js) was the Orchestrator's :9000; it is nexus://raid now, and an install still on :9000
 # moves once (options schema v3; a start page he chose is kept). The census of what else still points at :9000 (copilot/bridge.js's
 # capabilities prompt, the tray's Home UI and BrainOS items, the registration in main/index.js) is MG38's, still open.
+
+# ── ADDENDUM 2026-12-16 — MG33b: COS's page is started again when it is gone ──
+# James, 2026-12-16, with a blank COS window: "cos isn't orkign" · "Okay. I need this fixed right now." Measured: the page (cos/ui/serve.js, :7797)
+# had ended while the manager (:7799) ran on. The manager started it once, at its own start, and never looked again, so nothing brought it back,
+# and COS's window, which leaves the page only when both ports are free, stayed blank. Now the manager looks every COS_UI_LOOK_MS (default 5 s): two
+# looks in a row with nothing listening on the page's port, and it is started again, and said. A page that is only slow is not started twice: a
+# refused connection counts, a slow answer does not. This holds until COS's ui sits on cos.eg (CA14 (4)), where there is no second program to lose.
+# Proof: the manager run on spare ports, its page ended by hand, the page back by itself.
+# Built and measured 2026-12-16. Testing it found why COS froze: the manager stood still inside execFileSync of versionium.exe, "took 30.2 s, blocking
+# COS" (its own ledger, 21:11), each time a pipeline was recorded, and at the 30 s limit the record was lost. One 43 KB record took 65 s. Causes, from
+# the bottom: Emerge found a letter by counting from the start of a text that held one letter not ASCII (Emerge RT1, fixed there); Nexus's copy of
+# Emerge was behind (box.eg, ledger.eg, ledger_eg.eg, ledger_v2.eg brought over: each letter made a whole list again). versionium.exe rebuilt:
+# 65,146 ms -> 317 ms, the ledger written by the old one still verifies, 136 entries and on. lib/versionium-record.js no longer holds the program
+# that asks: one record at a time, in order, beside it. OPEN: the rest of Nexus's copy of Emerge is still behind; git and spawnSync waits (160 in
+# cos/data/service/COS.out) hold COS the same way, shorter.

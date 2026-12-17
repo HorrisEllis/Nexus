@@ -7,7 +7,7 @@
 // A kind whose body is text (text_kinds: program, test, …) keeps its body verbatim, dedented; its closing } stands on its own line.
 // One line also works: box ui : scene id "a.ui" uuid "…" { size = [480, 320]; title = "x" }
 // Nothing is guessed (his law): a bare word as a value (`no`, `yes`, `on`) is refused, not read as a boolean the way YAML does; a box with
-// no id or no uuid is refused; an id used twice in one file is refused. Every refusal names its line.
+// no id or no uuid is refused (an entry of a table and an ask need no uuid: their place is it, 2026-12-16); an id used twice in one file is refused. Every refusal names its line.
 //   parse(text, text_kinds) → { ok, boxes, why }
 //   find(boxes, id)         → the box with that id (depth first), or null
 //   write(boxes)            → the text again, in one canonical form (parse(write(b)) gives b back)
@@ -88,7 +88,7 @@ fn header_words(s) {
     } else if c == "\"" {
       var j = i + 1
       while j < n and slice(s, j, j + 1) != "\"" { j = j + 1 }
-      out = push(out, { t: "str", v: slice(s, i + 1, j) })
+      out[len(out)] = { t: "str", v: slice(s, i + 1, j) }
       i = j + 1
     } else if c == "[" {
       var j = i + 1
@@ -96,18 +96,18 @@ fn header_words(s) {
       var names = []
       for part in split(slice(s, i + 1, j), ",") {
         let p = trim(part)
-        if len(p) > 0 { names = push(names, p) }
+        if len(p) > 0 { names[len(names)] = p }
       }
-      out = push(out, { t: "list", v: names })
+      out[len(out)] = { t: "list", v: names }
       i = j + 1
     } else if c == ":" or c == "\{" {
-      out = push(out, { t: c, v: c })
+      out[len(out)] = { t: c, v: c }
       i = i + 1
     } else {
       var j = i
       while j < n and is_name_char(slice(s, j, j + 1)) { j = j + 1 }
       if j == i { return { ok: false, why: "unexpected \"" + c + "\" in the box's header" } }
-      out = push(out, { t: "name", v: slice(s, i, j) })
+      out[len(out)] = { t: "name", v: slice(s, i, j) }
       i = j
     }
   }
@@ -115,6 +115,9 @@ fn header_words(s) {
 }
 
 /** `field <name> : <kind> id "…" uuid "…" adapts […] {` (or `box …`, as written before 2026-12-05) → the field, without its body */
+/** what is nested is known by its place: a table's entry and an ask need an id and no uuid (James Brooks, 2026-12-16: "they probably dont need uuids
+ *  in the actual file") */
+fn by_place(kind) = kind == "entry" or kind == "ask"
 fn header(line_text, line) {
   let h = header_words(slice(line_text, word_len(trim(line_text)), len(line_text)))
   if not h.ok { return fail(line, h.why) }
@@ -145,7 +148,7 @@ fn header(line_text, line) {
   }
   if not open { return fail(line, "the box's header ends with \{ (its boundary)") }
   if b.id == null or len(b.id) == 0 { return fail(line, "box " + b.name + " has no id") }
-  if b.uuid == null or len(b.uuid) == 0 { return fail(line, "box " + b.name + " has no uuid") }
+  if (b.uuid == null or len(b.uuid) == 0) and not by_place(b.kind) { return fail(line, "box " + b.name + " has no uuid") }
   return { ok: true, box: b }
 }
 
@@ -162,21 +165,27 @@ fn value_at(s, i0) {
   if i >= n { return { ok: false, why: "is missing" } }
   let c = slice(s, i, i + 1)
   if c == "\"" {
-    var out = ""
+    // taken in whole runs between its escapes, never a letter at a time: a string of any length costs what its length is (2026-12-16: a world file
+    // of 780 KB took 24 s to read, each letter added to all the letters before it)
+    var parts = []
     var j = i + 1
+    var from = j
     while j < n and slice(s, j, j + 1) != "\"" {
-      var ch = slice(s, j, j + 1)
-      if ch == "\\" {
+      if slice(s, j, j + 1) == "\\" {
+        if j > from { parts[len(parts)] = slice(s, from, j) }
         j = j + 1
+        var ch = ""
         let e = slice(s, j, j + 1)
         if e == "n" { ch = "\n" } else if e == "t" { ch = "\t" } else if e == "\"" or e == "\\" { ch = e }
         else { return { ok: false, why: "has an unknown escape \\" + e } }
+        parts[len(parts)] = ch
+        from = j + 1
       }
-      out = out + ch
       j = j + 1
     }
+    if j > from { parts[len(parts)] = slice(s, from, min(j, n)) }
     if j >= n { return { ok: false, why: "has a string that never closes" } }
-    return { ok: true, v: out, i: j + 1 }
+    return { ok: true, v: join(parts, ""), i: j + 1 }
   }
   if c == "[" {
     var xs = []
@@ -186,7 +195,7 @@ fn value_at(s, i0) {
     while j < n {
       let r = value_at(s, j)
       if not r.ok { return r }
-      xs = push(xs, r.v)
+      xs[len(xs)] = r.v
       j = r.i
       while j < n and is_space(slice(s, j, j + 1)) { j = j + 1 }
       let d = slice(s, j, j + 1)
@@ -233,7 +242,7 @@ fn show(v) {
   if t == "string" { return quote(v) }
   if t == "list" {
     var parts = []
-    for x in v { parts = push(parts, show(x)) }
+    for x in v { parts[len(parts)] = show(x) }
     return "[" + join(parts, ", ") + "]"
   }
   if t == "map" { raise("box: a map is not a value; make it a box") }
@@ -273,7 +282,7 @@ fn dedent(lines) {
   }
   var out = []
   for l in lines {
-    if len(trim(l)) == 0 { out = push(out, "") } else { out = push(out, slice(l, least, len(l))) }
+    if len(trim(l)) == 0 { out[len(out)] = "" } else { out[len(out)] = slice(l, least, len(l)) }
   }
   return join(out, "\n")
 }
@@ -293,7 +302,7 @@ fn body(lines, i, b, text_kinds, top) {
     } else if opens(t) {
       let r = one_box(lines, k, text_kinds)
       if not r.ok { return r }
-      boxes = push(boxes, r.box)
+      boxes[len(boxes)] = r.box
       k = r.i
     } else if top {
       return fail(k + 1, "at the top of a file there are only fields (field <name> : <kind> …)")
@@ -341,7 +350,7 @@ fn one_box(lines, k, text_kinds) {
     while j < len(lines) and depth > 0 {
       let br = braces(lines[j])
       depth = depth + br.opens - br.closes
-      if depth > 0 { raw = push(raw, lines[j]) } else if trim(lines[j]) != "\}" {
+      if depth > 0 { raw[len(raw)] = lines[j] } else if trim(lines[j]) != "\}" {
         return fail(j + 1, "a " + b.kind + " box closes with a \} on its own line")
       }
       j = j + 1
@@ -393,18 +402,18 @@ fn write_box(b, pad) {
   var out = [head + " \{"]
   if b.text != null {
     for l in split(b.text, "\n") {
-      if len(l) == 0 { out = push(out, "") } else { out = push(out, pad + "  " + l) }
+      if len(l) == 0 { out[len(out)] = "" } else { out[len(out)] = pad + "  " + l }
     }
   } else {
-    for name in b.order { out = push(out, pad + "  " + name + " = " + show(b.fields[name])) }
-    for c in b.boxes { out = push(out, write_box(c, pad + "  ")) }
+    for name in b.order { out[len(out)] = pad + "  " + name + " = " + show(b.fields[name]) }
+    for c in b.boxes { out[len(out)] = write_box(c, pad + "  ") }
   }
-  out = push(out, pad + "\}")
+  out[len(out)] = pad + "\}"
   return join(out, "\n")
 }
 
 fn write(boxes) {
   var out = []
-  for b in boxes { out = push(out, write_box(b, "")) }
+  for b in boxes { out[len(out)] = write_box(b, "") }
   return join(out, "\n\n") + "\n"
 }

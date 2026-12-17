@@ -49,7 +49,7 @@ fn ecf_string(s, what) {
   let b = bytes(s)
   let n = len(b)
   let digits = "0123456789abcdef"
-  var out = [34]
+  var out = [34]                 // grown in place: each letter once (2026-12-16: the list was made again for every letter)
   var i = 0
   while i < n {
     let c = b[i]
@@ -58,27 +58,38 @@ fn ecf_string(s, what) {
     } else if c >= 0xE0 {
       let cp = ((c & 15) << 12) | ((b[i + 1] & 63) << 6) | (b[i + 2] & 63)
       if index_of(SUBSET_EXTRA, cp) < 0 { _outside(what, cp) }
-      out = push(push(push(out, c), b[i + 1]), b[i + 2])
+      out[len(out)] = c
+      out[len(out)] = b[i + 1]
+      out[len(out)] = b[i + 2]
       i += 3
     } else if c >= 0xC0 {
       let cp = ((c & 31) << 6) | (b[i + 1] & 63)
       if cp >= 0x300 { _outside(what, cp) }
-      out = push(push(out, c), b[i + 1])
+      out[len(out)] = c
+        out[len(out)] = b[i + 1]
       i += 2
     } else {
-      if c == 34 { out = push(push(out, 92), 34) }
-      else if c == 92 { out = push(push(out, 92), 92) }
-      else if c == 8 { out = push(push(out, 92), 98) }
-      else if c == 12 { out = push(push(out, 92), 102) }
-      else if c == 10 { out = push(push(out, 92), 110) }
-      else if c == 13 { out = push(push(out, 92), 114) }
-      else if c == 9 { out = push(push(out, 92), 116) }
-      else if c < 32 { out = push(out, bytes("\\u00{slice(digits, c >> 4, (c >> 4) + 1)}{slice(digits, c & 15, (c & 15) + 1)}")) }
-      else { out = push(out, c) }
+      if c == 34 { out[len(out)] = 92
+        out[len(out)] = 34 }
+      else if c == 92 { out[len(out)] = 92
+        out[len(out)] = 92 }
+      else if c == 8 { out[len(out)] = 92
+        out[len(out)] = 98 }
+      else if c == 12 { out[len(out)] = 92
+        out[len(out)] = 102 }
+      else if c == 10 { out[len(out)] = 92
+        out[len(out)] = 110 }
+      else if c == 13 { out[len(out)] = 92
+        out[len(out)] = 114 }
+      else if c == 9 { out[len(out)] = 92
+        out[len(out)] = 116 }
+      else if c < 32 { out[len(out)] = bytes("\\u00{slice(digits, c >> 4, (c >> 4) + 1)}{slice(digits, c & 15, (c & 15) + 1)}") }
+      else { out[len(out)] = c }
       i += 1
     }
   }
-  return utf8(bytes(push(out, 34)))
+  out[len(out)] = 34
+  return utf8(bytes(out))
 }
 
 fn ecf_number(n, what) {
@@ -103,14 +114,14 @@ fn _ecf(v, what) {
     var parts = []
     var i = 0
     for x in v {
-      parts = push(parts, _ecf(x, "{what}[{i}]"))
+      parts[len(parts)] = _ecf(x, "{what}[{i}]")
       i += 1
     }
     return "[" + join(parts, ",") + "]"
   }
   if t == "map" {
     var parts = []
-    for k in sort(keys(v)) { parts = push(parts, ecf_string(k, "{what} key") + ":" + _ecf(v[k], "{what}.{k}")) }
+    for k in sort(keys(v)) { parts[len(parts)] = ecf_string(k, "{what} key") + ":" + _ecf(v[k], "{what}.{k}") }
     return "\{" + join(parts, ",") + "\}"
   }
   _refuse("{what} is a {t}, not data")

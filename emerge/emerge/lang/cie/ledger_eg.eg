@@ -13,6 +13,7 @@
 //   entries(path)           → [{ v, seq, kind, body, prev, hash }]   [] when there is no file
 //   head(path)              → { seq, hash }   (0 and 64 zeros when empty)
 //   append(path, h, kind, body) → the new head   one entry after a head already held, the file not parsed again
+//   append_all(path, h, items) → the new head   items [{ kind, body }] in one write of the file
 //   verify(path)            → { ok, seq, why }   every entry's hash and its chain, read back from the file
 use "./ledger.eg" as L
 use "../../../kinds/core/box.eg" as bx
@@ -37,11 +38,11 @@ fn _box_of(name, kind, id, m) {
   var inner = []
   for k in sort(keys(m)) {
     let v = m[k]
-    if type_of(v) == "map" { inner = push(inner, _box_of(k, "map", id + "." + k, v)) }
+    if type_of(v) == "map" { inner[len(inner)] = _box_of(k, "map", id + "." + k, v) }
     else {
       if type_of(v) == "list" { for x in v { if type_of(x) == "map" { raise("ledger: " + id + "." + k + " holds a map in a list; it cannot be a field") } } }
       fields[k] = v
-      order = push(order, k)
+      order[len(order)] = k
     }
   }
   return { name: name, kind: kind, id: id, uuid: _uuid(hex_of(sha256(bytes(id)))), adapts: [], text: null, boxes: inner, fields: fields, order: order }
@@ -66,7 +67,12 @@ fn hex_of(b) {
 
 fn entries(path) {
   if path == null or not path_exists(path) { return [] }
-  let p = bx.parse(read_file(path), [])
+  return entries_in(read_file(path), path)
+}
+
+/** the entries in a ledger's text, already read (2026-12-16: a core's database is one file, its ledger and its tables) */
+fn entries_in(text, path) {
+  let p = bx.parse(text, [])
   if not p.ok { raise("ledger " + path + " does not read: " + p.why) }
   var out = []
   for b in p.boxes {
@@ -75,7 +81,7 @@ fn entries(path) {
     for c in b.boxes { if c.name == "body" { body = _map_of(c) } }
     var k = b.kind
     if has(f, "kind") { k = f.kind }
-    out = push(out, { v: 2, seq: f.seq, kind: k, body: body, prev: f.prev, hash: f.hash })
+    out[len(out)] = { v: 2, seq: f.seq, kind: k, body: body, prev: f.prev, hash: f.hash }
   }
   return out
 }
@@ -85,7 +91,7 @@ fn chunks(path) {
   if path == null or not path_exists(path) { return [] }
   var out = []
   for c in split("\n" + read_file(path), "\nfield ") {
-    if trim(c) != "" { out = push(out, "field " + c) }
+    if trim(c) != "" { out[len(out)] = "field " + c }
   }
   return out
 }
@@ -114,7 +120,8 @@ fn _plain(k) {
   return true
 }
 
-fn append(path, h, kind, body) {
+/** one entry as text, chained to the head given → { seq, hash, text } */
+fn _entry_text(path, h, kind, body) {
   let e = L.entry(h.seq + 1, kind, body, h.hash)
   let id = _name(path) + "." + str(e.seq)
   // 2026-12-09: a service writes kinds in words ("up, in a console"); the header took them as they were and the ledger no longer read
@@ -126,11 +133,32 @@ fn append(path, h, kind, body) {
   let text = bx.write([{ name: "e" + str(e.seq), kind: hk, id: id, uuid: _uuid(e.hash), adapts: [], text: null,
                          boxes: [_box_of("body", "body", id + ".body", body)],
                          fields: fs, order: order }])
+  return { seq: e.seq, hash: e.hash, text: text }
+}
+
+fn append(path, h, kind, body) = append_all(path, h, [{ kind: kind, body: body }])
+
+/** many entries [{ kind, body }] after a head already held, in one write of the file → the new head (2026-12-16: a core writes all an ask did at once) */
+fn append_all(path, h, items) {
+  let w = text_of(path, h, items)
   var was = ""
   if path_exists(path) { was = read_file(path) }
-  write_file(path, was + text)
-  return { seq: e.seq, hash: e.hash }
+  write_file(path, was + w.text)
+  return { seq: w.seq, hash: w.hash }
 }
+
+/** the entries as text, chained after a head → { seq, hash, text } */
+fn text_of(path, h, items) {
+  var at = h
+  var texts = []
+  for it in items {
+    let e = _entry_text(path, at, it.kind, it.body)
+    texts[len(texts)] = e.text
+    at = { seq: e.seq, hash: e.hash }
+  }
+  return { seq: at.seq, hash: at.hash, text: join(texts, "") }
+}
+
 
 fn verify(path) {
   var prev = ZERO
