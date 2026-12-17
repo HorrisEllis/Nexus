@@ -32,15 +32,15 @@ test "each module's word carries its hooks: cortex's way in is the commands that
   expect len(w.hooks) == 10, str(w.hooks)
   expect w.hooks contains "failure.list"
   expect len(R.word(a.r, "cos").hooks) == 50
-  // raid's way in holds its modules' and its hat's: copilot, idearium, intelligence
-  expect len(R.word(a.r, "raid").hooks) == 8
+  // raid's way in holds its modules': idearium, intelligence (copilot's four went with it into inference, 2026-12-16)
+  expect len(R.word(a.r, "raid").hooks) == 6
 }
 
 test "what each module exists in relation to is in the field: its data, the systems it uses, its units map, the cores its units call" {
   let a = all_in()
   var kinds = {}
   for x in R.relations_of(a.r, "cortex") { kinds[x.kind] = get(kinds, x.kind, 0) + 1 }
-  expect get(kinds, "uses", 0) == 2, str(kinds)
+  expect get(kinds, "uses", 0) == 3, str(kinds)   // raid, emerge, and inference, a system since 2026-12-16
   expect get(kinds, "data", 0) == 1
   expect get(kinds, "units", 0) == 1
   var calls = []
@@ -50,8 +50,8 @@ test "what each module exists in relation to is in the field: its data, the syst
 
 test "a module with no hooks yet joins, and an ask to it is refused from its word" {
   let a = all_in()
-  expect R.word(a.r, "versionium").hooks == []
-  let n = R.ask(a.r, null, "a test", "versionium", "record", null)
+  expect R.word(a.r, "emerge").hooks == []   // versionium has hooks of its own now
+  let n = R.ask(a.r, null, "a test", "emerge", "record", null)
   expect not n.ok
   expect find_text(n.text, "the module not opened") >= 0
 }

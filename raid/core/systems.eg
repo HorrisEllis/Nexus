@@ -6,13 +6,18 @@
 // pipeline."
 // Later the same day: "guardian isn't either. like i want raid to be able to call whats needed from any system through the core so we don't need
 // to have them running online burning through ram."
+// 2026-12-16, his list: "raid <- system core / clearglass -< system core / clearglass lite <- module, cli only? / inference <- system core? / guardian
+// <- module core / intelligence <- module core, raid / idearium <-- module core, raid / pipeline <- module core, raid / automation engine <- module
+// engine, raid / emerge <- system core / emrgentgraphics/egx <- system core / emergence <- system core / pillar <- system core". Taken where he put a
+// question mark: inference a system, with copilot in it (his, the same day: "inference as one whole system, copilot becomes a core?"). guardian is in
+// raid until he says whose it is. emergentgraphics and emergence are systems in folders of their own outside Nexus, so they have no row here yet.
 // Not named by him that day, and kept as systems until he says otherwise: cos, cortex, clear-glass, diagnostic, emerge, versionium.
 
 field raid : system id "nexus.system.raid" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090001" {
   dir = "raid"
-  modules = ["raid/pipeline", "raid/pipeline/idearium", "inference/copilot", "intelligence"]
+  modules = ["raid/pipeline", "raid/automation", "raid/pipeline/idearium", "intelligence", "guardian"]
   hats = ["copilot"]
-  why = "copilot is a hat for raid and the chat; idearium a module of the pipeline, the pipeline of raid; intelligence a module of raid"
+  why = "copilot is a hat for raid and the chat; idearium, the pipeline, the automation engine, intelligence and guardian each a module of raid"
 }
 field cos : system id "nexus.system.cos" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090002" {
   dir = "cos"
@@ -22,20 +27,30 @@ field cortex : system id "nexus.system.cortex" uuid "9a1f6d2e-0b3c-4e5f-8a71-202
 }
 field clear-glass : system id "nexus.system.clear-glass" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090004" {
   dir = "clear-glass"
+  modules = ["clear-glass/lite"]
 }
 field diagnostic : system id "nexus.system.diagnostic" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090005" {
   dir = "diagnostic"
 }
 field emerge : system id "nexus.system.emerge" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090006" {
   dir = "emerge/emerge"
-  modules = ["emerge/kinds", "em", "pillar"]
+  modules = ["emerge/kinds", "em"]
   // his, 2026-12-16: "emerge needs to list: em / pillar SDK / emerge SDK / emergence SDK / emergentgraphics SDK"
   lists = ["em", "pillar SDK", "emerge SDK", "emergence SDK", "emergentgraphics SDK"]
 }
 field versionium : system id "nexus.system.versionium" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090008" {
   dir = "versionium"
 }
+field inference : system id "nexus.system.inference" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612160001" {
+  dir = "inference"
+  modules = ["inference/copilot"]
+  why = "one whole system; copilot a core in it"
+}
+field pillar : system id "nexus.system.pillar" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612160002" {
+  dir = "pillar"
+  why = "the SDK, a system of its own"
+}
 field retired : retired id "nexus.systems.retired" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090009" {
-  systems = ["architect", "loom", "ollama", "guardian"]
-  why = "Architect and loom, needs to be retired. ollama isn't a system anymore (models through the inference door, :3749). guardian isn't either"
+  systems = ["architect", "loom", "ollama"]
+  why = "Architect and loom, needs to be retired. ollama isn't a system anymore (models through the inference door, :3749)."
 }

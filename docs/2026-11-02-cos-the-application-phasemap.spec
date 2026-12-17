@@ -822,3 +822,21 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # CA15 (a) what ran, measured 2026-12-16 21:00: COS.exe the window (Electron, 4 processes) · COS.exe the service · cos-core.exe (grew 654 MB in 25 min)
 #   · node.exe: autopilot, cos manager, cortex, copilot, idearium, cos's page · cloudflared.exe (the tunnel). Kept in git and called when needed:
 #   the 18 built programs of cos, emerge, inference, raid, versionium, clear-glass.
+# His, 2026-12-16 (night): "no front door.exe everything connects through the core. only exe should be the cos.exe."  and his list of cores: "raid <-
+#   system core / clearglass -< system core / clearglass lite <- module, cli only? / inference <- system core? / guardian <- module core /
+#   intelligence <- module core, raid / idearium <-- module core, raid / pipeline <- module core, raid / automation engine <- module engine, raid /
+#   emerge <- system core / emrgentgraphics/egx <- system core / emergence <- system core / pillar <- system core".
+# CA16 (a) the list is written where Nexus keeps it, raid/core/systems.eg: idearium a module of raid (it was the pipeline's, his 2026-12-09), the
+#       automation engine a module of raid, inference a system with copilot in it, clear glass lite a module of clear glass, guardian a module again
+#       (which system's he has not said). cos, cortex, diagnostic and versionium are not on this list: left as they are, his to say.
+#      (b) door.exe is gone from inference's declaration (inference/drawbridge/drawbridge.eg): COS no longer builds it, starts it or waits for it.
+#          Measured before: the inference-door process crash-looped until its circuit opened, on every start of COS.
+#      (c) one program. A core inside another builds none of its own (Emerge core.spec.eg DP1): cos.eg holds raid, raid holds each system, and only
+#          COS.exe is built. Until each system is moved in, the programs in CA15 (a) still run; each goes when its system is a core in raid.
+#      (d) a part needs no id, uuid, namespace, version or use line (DP1a, DP1b), and any folder on any layer folds into one file and opens (DP1c).
+#   CA16 BUILT 2026-12-16 (a) and (b): raid/core/systems.eg holds his list, 9 systems in Nexus (raid, cos, cortex, clear-glass, diagnostic, emerge,
+#       versionium, inference, pillar); the core files were made again from it (raid/core/make_cores.eg), raid/core/tests/cores.eg 5/5 (two of its
+#       numbers were behind before this: versionium has hooks now, raid's count). inference declares five models and copilot, and no door; asked
+#       through its drawbridge with RAID's approval. OPEN: copilot's four commands (opp.*) were counted in raid's core file and are in no core file
+#       until inference's own core gives its hooks; they still work where they are. What each system still has to be moved into: (c), one at a time,
+#       docs/2026-12-16-raid-one-core.spec.eg.
