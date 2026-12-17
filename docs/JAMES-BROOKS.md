@@ -236,6 +236,71 @@ evidence did.
 
 Check it: open `docs/origin/nexus-2026-02-15.html` in a browser and press RUN CYCLE; compare each row of the table with the file it names.
 
+## 5f. Neurodaptive: a small model trained by his framework (2026-12-16)
+
+His words, verbatim, in the order he said them: "can we make our own llmama.exe. and use a base model to train" · "wait the compiler
+debugs. autocorrect. using my framework. the lenses. build it into raid. and train it in emerge." · "imsaying we train it using my
+framework, have it use the lnses for gaps. have it completely tranined for me and nexus" · "you mean like the confidence score and
+adversarial system. like look at copilot. trained in epistemic humilityt" · "coding slms need to find problems and fix problems. my
+framework does both" · "also the adaptive brain mental model spec" · "uses the same core from today. but uses cortex memory systems. a
+copy for what ever is needed. a version of the intelligence system. a small version of raid. and a hat. nested systems with a mini id to
+call them when need," · "also the graphs, agent memories. mental models. lessons. pattern engine and memory" · "no i meant just the base
+model we train. have it trained to utilie it from the start" · "Neurodaptive?" · asked whether to record it: "Yes, record it"
+
+Later the same day, verbatim: "we train it to reach for the neurodaptive. as the rest of its brain. my framework for its reasoning and
+thinking. my quotes to train it to understand me. emerge to code. my framework for everything. lenses for gaps, ambiguity. mental model,
+pattern engine. raid, programmable brain using .frameworks. confidence scoring, relfection engine, gaps when it doesnt know, adversarial ,
+and crystalization meory , pattern memory. using the core. constraints are often a obsticle." · "train it to systems think. i want to teach
+it things, uses the expansive brain to store lessons also. and nested systesm that arent expanded when needed." · "add that to
+neurodaptive." · "then it can have a mental model for differnet things nested waiting for when its needed" · the model's name: "how about
+just Em." · "then we treat context window as working memory." ·
+"it uses the peipline for all of its thinking then wed have a entire expliti way to map its mind and modify it. metacognition. the
+reflection engine could expand to what ifs, wna i wonder hows, sees gaps where there" · ".framework file of my mutidisciplary
+framework. signal to noise filter for garbage. that me and him can work on. i want to teach it." · "this makes us able to back a lot
+of it up." · "signal to noise and raid is a reasoning engine. making choices. yes i want to make it curious. if it doesn't know it finds
+out, asks, expiraments, cos for mental simulations. we understand each other." · "it tries to break its own models. em wants evidence to
+support claims. wants context. wants to understand"
+
+**The name.** Neurodaptive, his, 2026-12-16. A web search that day for the exact word found no product, company or paper using it (one
+search, not a trademark clearance). "Neuroadaptive", spelled with an o, is an established term in brain-computer interfaces and
+pharmacology; his spelling differs.
+
+**What is his: the combination.** A small base model, trained in Emerge on his own core, where:
+1. **the curriculum is his Innovation Toolkit.** Each lesson takes a problem through his steps to an answer that held under hostile
+   verification (Section 10), in two halves: find (Section 3 the gaps, Section 17 failure modes, his lenses read on each gap) and fix
+   (Section 6 rebuild, Section 10 the attack on the fix);
+2. **the training signal is epistemic humility.** A claim's stated confidence is set against whether it survived the adversarial attack:
+   confident and wrong costs most, unsourced stated as sure costs, "not known" where it was not known is rewarded. His leverage equation
+   (Tension × Weight × f(Slope) − tolerance) weighs the lessons;
+3. **it is trained from its first lesson to use Nexus's own memory,** each part called by a mini id when a step needs it: the graphs,
+   agent memories, mental models (his "gates as working memory"), lessons, the pattern engine and memory. It answers from what they return,
+   not from its weights alone;
+4. **the lab feeds it.** Every compiled output goes back in as a lesson, what-ifs run as branches in compartments, and a hypothesis is
+   registered before each experiment, with reflection after it;
+5. **the rest of its brain is nested and waits.** A mental model for each thing stays folded until a step calls it by id; what he teaches is
+   kept there as a lesson, outside the weights; and RAID runs his `.framework` files as the way it thinks, so the thinking can be changed
+   without training.
+
+**What is not his, said plainly.** Training a model to call tools and retrieve rather than memorise is published prior work (for example
+Toolformer, and retrieval-trained models such as RETRO). His claim is the combination above, not tool-calling models in general.
+
+**What already stands under it, built before today:**
+- Copilot measures confidence from evidence, counter-evidence and his framework's attack questions, capped by the judge's measured
+  accuracy (`inference/copilot/working/plan.eg` close_judged; `raid/pipeline/calibrate.eg`, 0.60.808).
+- Emerge's compiler codes in a loop that learns which words may follow which, with no model required
+  (`Emerge/emerge/lang/core/coding.eg`).
+- His leverage equation is in Emerge (`intelligence/equations.eg`).
+
+Status, said plainly (his, the same day: "its built" · "the brain is made"): **the brain is built** as a core on Emerge's default core,
+`inference/brain/` (brain.exe; its parts judge, know, reach, speak, think and wonder), with a measuring run in `build/brain-real.eg` (which
+section of his Toolkit it opens for a plain question, and whether it says "not known"). It is not yet committed. **The trained base model is
+not built and not measured**; its training ledger (OL10) is not yet written. On his machine (a 4 GB GTX 1650) a model of about 3B can be
+adapted, slowly.
+
+Check it: `inference/spec/adaptive-brain-mental-model.spec` (the brain and its parts, AB1–AB31, and the hostile verification H1–H27),
+committed with this entry; `git log -- docs/JAMES-BROOKS.md` gives the date. The engine, training and lab parts (ENG1–ENG9, LAB1–LAB9)
+are in `docs/2026-11-08-pipeline-canvas-phasemap.spec`, ADDENDUM 2026-12-16 (l)–(n).
+
 ## 6. The numbers, as of 2026-10-31
 
 | What | Number | How to check |
