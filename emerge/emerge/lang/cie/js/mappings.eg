@@ -35,6 +35,9 @@ fn ns() = {
   "Number.isFinite": "js.finite($0)",
   "Number.isInteger": "js.is_int($0)",
   "Date.now": "now_ms()",
+  // crypto.randomUUID(): a uuid of its own, made as the core makes one (core/make.eg new_uuid: sha256 of the time, v4 shape), and random()
+  // so two in one millisecond differ (2026-12-17, his: "continue convertin"; core.spec.eg)
+  "crypto.randomUUID": "(fn(h) = slice(h, 0, 8) + \"-\" + slice(h, 8, 12) + \"-4\" + slice(h, 13, 16) + \"-8\" + slice(h, 17, 20) + \"-\" + slice(h, 20, 32))(hex(sha256(bytes(str(now_ms()) + str(random())))))",
   "performance.now": "now_ms()",
   "path.dirname": "path.dirname($0)",
   "path.basename": "path.basename($0)",

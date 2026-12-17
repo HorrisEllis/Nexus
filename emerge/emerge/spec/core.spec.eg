@@ -618,3 +618,8 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 //   emerge <f.js> -o <f.exe>  built, when nothing was refused; else the refusals are said and nothing is built (no silent drop)
 // The helpers converted files reach are carried by the compiler (kinds/core/emerge.eg): <cie>/js/js.eg, <emerge>/path.eg, truth.eg,
 // logic.eg, globals.eg, types.eg, as <emerge>/math.eg already is. Proof: copilot's 46 files, each converted by the compiler.
+// ADDENDUM 2026-12-17 — refused pieces closed by kind, the biggest first (James Brooks: "continue convertin"). crypto.randomUUID() is
+// mapped (js/mappings.eg) to a uuid made as the core makes one (core/make.eg new_uuid: sha256 of the time, v4 shape), random() added so two
+// in one millisecond differ. Proven: two in one program, both v4, different.
+// new Promise(run) is converted to promise(run), written once at the file's top: Emerge is synchronous (await is stripped), so the executor
+// runs on the spot; what it resolves with is the value, what it rejects with is raised. Proven: resolve(41 + 1) gives 42; reject("no") raises.

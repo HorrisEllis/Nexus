@@ -12,6 +12,7 @@ use "./mappings.eg" as MAP
 var _refused = []
 var _uses = false
 var _uses_math = false   // a converted file that uses Emerge's own math.eg (Math.sin etc.) — real Emerge, no js shim (2026-12-14, his)
+var _uses_promise = false   // a converted file that makes a Promise gets promise() written at its top (2026-12-17, his: "continue convertin")
 var _uses_path = false   // a converted file that uses Emerge path.eg (path.dirname etc.), his, no js (2026-12-14)
 var _types = {}   // const <x> = <literal> -> x's Emerge type, so x.includes/x.concat/x+y go native not shim (2026-12-14, his FC3 refactor)
 var _uses_truth = false   // a converted file that uses Emerge's own truth test (truth.t) for its conditions — his rule, no js (2026-12-14)
@@ -672,6 +673,13 @@ fn ex(e, ind) {
     if e.f.k == "name" and e.f.v == "Date" and len(e.args) == 0 { return { s: "now_ms()", k: "num" } }   // new Date() -> the time now (his FC2 mapping, 2026-12-14)
     // every converted class (here or imported) is a factory fn, so new X(a) -> X(a). Only JS built-ins with no Emerge value stay gaps
     // (Promise needs async; Date/RegExp/Buffer/... have no Emerge home yet). 2026-12-13, his: convert, gap only what truly can't.
+    // new Promise(run): Emerge is synchronous (await is stripped, parse.eg), so the executor runs on the spot: what it resolves with is the
+    // value, what it rejects with is raised. promise() is written once at the file's top, JavaScript's own name (2026-12-17, his: "continue
+    // convertin"; core.spec.eg). A file that names its own promise keeps the gap.
+    if e.f.k == "name" and e.f.v == "Promise" and len(e.args) == 1 and not has(_declared, "promise") {
+      _uses_promise = true
+      return { s: "promise(" + ex(e.args[0], ind).s + ")", k: "any" }
+    }
     if e.f.k == "name" and (NEW_GAP contains e.f.v) { return _refuse(e.line, "new " + e.f.v + "(…)") }
     if e.f.k == "name" and e.f.v == "Array" and len(e.args) == 1 { return { s: _js("array_n(" + ex(e.args[0], ind).s + ")"), k: "list" } }
     if e.f.k == "name" and e.f.v == "Array" and len(e.args) == 0 { return { s: "[]", k: "list" } }
@@ -1005,6 +1013,7 @@ fn program(body, tail) {
   _uses = false
   _uses_math = false
   _uses_path = false
+  _uses_promise = false
   _types = {}
   _uses_truth = false
   _uses_logic = false
@@ -1025,6 +1034,7 @@ fn program(body, tail) {
   // the module `use` lines (from imports/requires) go at the top, before the body (2026-12-13, his: convert js/node modules to Emerge use)
   var head = ""
   for u in _uses_mods { head = head + u + "\n" }
+  if _uses_promise { head = head + "fn promise(run) \{\n  var box = \{ v: null \}\n  run(fn(v) \{ box.v = v \}, fn(e) \{ raise(str(e)) \})\n  return box.v\n\}\n" }
   if head != "" { head = head + "\n" }
   for n in tail { text = text + "// " + n.text + "\n" }
   return { text: head + text, refused: _refused, uses_js: _uses, uses_math: _uses_math, uses_path: _uses_path, uses_truth: _uses_truth, uses_logic: _uses_logic, uses_globals: _uses_globals, uses_types: _uses_types, uses_mods: _uses_mods }

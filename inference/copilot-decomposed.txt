@@ -1,18 +1,15 @@
 // copilot converted 2026-12-17 by Emerge's compiler (emerge.exe <f.js> -o <f.eg>); refused pieces, closed by kind
-inference/copilot/lifeline.js -> inference/lifeline/lifeline.eg: 8 refused
-  line 32: new Promise(…)
-  line 57: new Promise(…)
-  line 76: new Promise(…)
-  line 168: new Promise(…)
-  line 414: crypto.randomUUID (no Emerge mapping chosen yet)
+inference/copilot/lifeline.js -> inference/lifeline/lifeline.eg: 6 refused
+  line 32: require("child_process") inline (a Node module / no Emerge module)
+  line 33: require("os") inline (a Node module / no Emerge module)
+  line 35: .pop(…) inside an expression (as a statement it is re-encoded)
+  line 66: an assignment inside an expression
+  line 78: an assignment inside an expression
   line 448: new RegExp(…)
-  line 458: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 709: crypto.randomUUID (no Emerge mapping chosen yet)
 inference/copilot/lib/lifeline-contracts.js -> inference/lifeline/lifeline-contracts.eg: 0 refused
 inference/copilot/lib/reword.js -> inference/lifeline/reword.eg: 1 refused
   line 45: new SV.NoveltyStore(…)
-inference/copilot/tool-runtime.js -> inference/tool-runtime/tool-runtime.eg: 7 refused
-  line 65: new Promise(…)
+inference/copilot/tool-runtime.js -> inference/tool-runtime/tool-runtime.eg: 6 refused
   line 110: .shift(…) inside an expression (as a statement it is re-encoded)
   line 244: an assignment inside an expression
   line 249: an assignment inside an expression
@@ -38,65 +35,50 @@ inference/copilot/lib/autonomy-router.js -> inference/intents/autonomy-router.eg
 inference/copilot/lib/self-model.js -> inference/self-model/self-model.eg: 4 refused
   line 23: require(…) with a dynamic path
   line 297: an assignment inside an expression
-  line 407: new Promise(…)
+  line 426: an assignment inside an expression
   line 456: an assignment inside an expression
 inference/copilot/lib/nexus-awareness.js -> inference/self-model/nexus-awareness.eg: 0 refused
-inference/copilot/lib/copilot-context.js -> inference/self-model/copilot-context.eg: 5 refused
+inference/copilot/lib/copilot-context.js -> inference/self-model/copilot-context.eg: 3 refused
   line 60: split by a regular expression
   line 389: new RegExp(…)
-  line 452: new Promise(…)
-  line 452: new Promise(…)
   line 478: split by a regular expression
 inference/copilot/lib/descriptor-projector.js -> inference/self-model/descriptor-projector.eg: 1 refused
   line 58: .pop(…) inside an expression (as a statement it is re-encoded)
 inference/copilot/system-status.js -> inference/self-model/system-status.eg: 1 refused
-  line 28: new Promise(…)
+  line 30: an assignment inside an expression
 inference/copilot/capability-extend.js -> inference/self-model/capability-extend.eg: 1 refused
-  line 21: new Promise(…)
-inference/copilot/lib/person-model/index.js -> inference/brain/person-model/person-model.eg: 8 refused
+  line 25: an assignment inside an expression
+inference/copilot/lib/person-model/index.js -> inference/brain/person-model/person-model.eg: 4 refused
   line 81: an assignment to this
   line 112: crypto.createHash (no Emerge mapping chosen yet)
-  line 120: crypto.randomUUID (no Emerge mapping chosen yet)
   line 175: new Date(…)
   line 175: new Date(…)
-  line 251: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 303: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 392: crypto.randomUUID (no Emerge mapping chosen yet)
 inference/copilot/lib/person-model/lattice.js -> inference/brain/person-model/lattice.eg: 1 refused
   line 142: .shift(…) inside an expression (as a statement it is re-encoded)
-inference/copilot/lib/user-model.js -> inference/brain/person-model/user-model.eg: 5 refused
+inference/copilot/lib/user-model.js -> inference/brain/person-model/user-model.eg: 2 refused
   line 50: require("crypto") inline (a Node module / no Emerge module)
-  line 139: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 238: crypto.randomUUID (no Emerge mapping chosen yet)
   line 332: split by a regular expression
-  line 384: crypto.randomUUID (no Emerge mapping chosen yet)
 inference/copilot/routes/person-model.js -> inference/brain/person-model/routes.eg: 0 refused
 inference/copilot/intuition.js -> inference/intuition/intuition.eg: 4 refused
-  line 32: new Promise(…)
+  line 34: an assignment inside an expression
   line 78: delete
   line 230: .pop(…) inside an expression (as a statement it is re-encoded)
   line 1: new Date(…)
-inference/copilot/adversarial.js -> inference/intuition/adversarial.eg: 4 refused
-  line 59: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 62: new Promise(…)
-  line 181: crypto.randomUUID (no Emerge mapping chosen yet)
+inference/copilot/adversarial.js -> inference/intuition/adversarial.eg: 1 refused
   line 184: try … finally
-inference/copilot/analysis.js -> inference/intuition/analysis.eg: 4 refused
-  line 35: new Promise(…)
-  line 43: new Promise(…)
+inference/copilot/analysis.js -> inference/intuition/analysis.eg: 3 refused
+  line 37: an assignment inside an expression
+  line 48: an assignment inside an expression
   line 144: split by a regular expression
-  line 193: new Promise(…)
-inference/copilot/axiom-manager.js -> inference/intuition/axiom-manager.eg: 1 refused
-  line 127: crypto.randomUUID (no Emerge mapping chosen yet)
+inference/copilot/axiom-manager.js -> inference/intuition/axiom-manager.eg: 0 refused
 inference/copilot/adaptive-fulfillment.js -> inference/intuition/adaptive-fulfillment.eg: 1 refused
   line 38: require(…) with a dynamic path
 inference/copilot/diagnostics.js -> inference/diagnostics/diagnostics.eg: 0 refused
 inference/copilot/diagnostic-sweep.js -> inference/diagnostics/diagnostic-sweep.eg: 1 refused
-  line 20: new Promise(…)
-inference/copilot/recursive-diagnose.js -> inference/diagnostics/recursive-diagnose.eg: 6 refused
-  line 34: new Promise(…)
+  line 24: an assignment inside an expression
+inference/copilot/recursive-diagnose.js -> inference/diagnostics/recursive-diagnose.eg: 5 refused
+  line 36: an assignment inside an expression
   line 0: a spread
-  line 141: crypto.randomUUID (no Emerge mapping chosen yet)
   line 1: new Date(…)
   line 183: fs.statSync (Emerge has no primitive for it)
   line 183: fs.statSync (Emerge has no primitive for it)
@@ -104,27 +86,22 @@ inference/copilot/repair-on-prompt.js -> inference/diagnostics/repair-on-prompt.
 inference/copilot/movement-map.js -> inference/diagnostics/movement-map.eg: 0 refused
 inference/copilot/optimizer.js -> inference/diagnostics/optimizer.eg: 0 refused
 inference/copilot/lib/expectation-watcher.js -> inference/diagnostics/expectation-watcher.eg: 0 refused
-inference/copilot/module-builder.js -> inference/module-builder/module-builder.eg: 10 refused
-  line 89: crypto.randomUUID (no Emerge mapping chosen yet)
+inference/copilot/module-builder.js -> inference/module-builder/module-builder.eg: 5 refused
   line 188: split by a regular expression
   line 259: an assignment to this
   line 266: an assignment to this
   line 292: fs.statSync (Emerge has no primitive for it)
-  line 317: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 434: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 490: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 589: crypto.randomUUID (no Emerge mapping chosen yet)
   line 665: require("crypto") inline (a Node module / no Emerge module)
 inference/copilot/assist-loop.js -> inference/module-builder/assist-loop.eg: 0 refused
 inference/copilot/lib/activity-recall.js -> inference/activity-recall/activity-recall.eg: 1 refused
   line 0: a spread
 inference/copilot/lib/nexus-ask.js -> inference/activity-recall/nexus-ask.eg: 0 refused
 inference/copilot/routes/opportunity.js -> inference/activity-recall/opportunity.eg: 0 refused
-inference/copilot/chat/server.js -> inference/chat/server.eg: 48 refused
-  line 26: new Promise(…)
-  line 37: new Promise(…)
-  line 50: new Promise(…)
-  line 69: new Promise(…)
+inference/copilot/chat/server.js -> inference/chat/server.eg: 44 refused
+  line 27: require("child_process") inline (a Node module / no Emerge module)
+  line 30: .pop(…) inside an expression (as a statement it is re-encoded)
+  line 38: an assignment inside an expression
+  line 50: an assignment inside an expression
   line 80: require("async_hooks") for _d80_0 (no Emerge module for it)
   line 83: a replacement made by a function
   line 86: require("child_process") inline (a Node module / no Emerge module)
@@ -136,9 +113,6 @@ inference/copilot/chat/server.js -> inference/chat/server.eg: 48 refused
   line 1: new Date(…)
   line 1: new Date(…)
   line 192: require(join([ROOT, "lib", "nexus-client.js"], "/")) for NX (a dynamic module path)
-  line 194: new Promise(…)
-  line 237: new Promise(…)
-  line 245: new Promise(…)
   line 253: require(…) with a dynamic path
   line 278: split by a regular expression
   line 278: new RegExp(…)
@@ -159,7 +133,6 @@ inference/copilot/chat/server.js -> inference/chat/server.eg: 48 refused
   line 403: delete
   line 415: could not parse this (line 415: expected (, found "await")
   line 419: could not parse this (line 419: expected (, found "await")
-  line 422: new Promise(…)
   line 425: could not parse this (line 425: expected (, found "await")
   line 427: delete
   line 433: could not parse this (line 433: expected (, found "await")
@@ -170,53 +143,35 @@ inference/copilot/chat/server.js -> inference/chat/server.eg: 48 refused
   line 464: fs.statSync (Emerge has no primitive for it)
   line 464: fs.statSync (Emerge has no primitive for it)
 inference/copilot/cli.js -> inference/chat/cli.eg: 10 refused
-  line 79: new Promise(…)
+  line 89: .push(…) inside an expression (as a statement it is re-encoded)
   line 130: .pop(…) inside an expression (as a statement it is re-encoded)
   line 159: a spread argument (...)
   line 159: a spread argument (...)
-  line 203: new Promise(…)
+  line 211: require("http") inline (a Node module / no Emerge module)
+  line 218: an assignment inside an expression
   line 328: split by a regular expression
-  line 335: new Promise(…)
+  line 341: an assignment inside an expression
   line 373: require("fs") inline (a Node module / no Emerge module)
-  line 407: new Promise(…)
   line 496: .shift(…) inside an expression (as a statement it is re-encoded)
-inference/copilot/server.js -> inference/copilot/server/server.eg: 38 refused
-  line 104: new Promise(…)
+inference/copilot/server.js -> inference/copilot/server/server.eg: 20 refused
+  line 107: an assignment inside an expression
   line 127: new RegExp(…)
   line 127: new RegExp(…)
   line 223: .shift(…) inside an expression (as a statement it is re-encoded)
   line 246: .pop(…) inside an expression (as a statement it is re-encoded)
   line 270: .pop(…) inside an expression (as a statement it is re-encoded)
   line 299: .pop(…) inside an expression (as a statement it is re-encoded)
-  line 318: new Promise(…)
+  line 330: an assignment inside an expression
   line 484: split by a regular expression
   line 602: a switch case that runs on into the next
   line 662: .push(…) inside an expression (as a statement it is re-encoded)
-  line 719: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 814: new Promise(…)
-  line 860: new Promise(…)
-  line 900: new Promise(…)
-  line 1246: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 1247: crypto.randomUUID (no Emerge mapping chosen yet)
+  line 815: an assignment inside an expression
   line 1: new Date(…)
   line 1: new Date(…)
-  line 1372: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 1523: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 1591: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 1617: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 1728: crypto.randomUUID (no Emerge mapping chosen yet)
   line 2033: split by a regular expression
-  line 2250: crypto.randomUUID (no Emerge mapping chosen yet)
   line 2408: an assignment inside an expression
   line 2424: an assignment inside an expression
-  line 2431: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 2494: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 2514: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 2515: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 2665: new Promise(…)
-  line 2723: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 2737: crypto.randomUUID (no Emerge mapping chosen yet)
-  line 2808: crypto.randomUUID (no Emerge mapping chosen yet)
+  line 2669: an assignment inside an expression
   line 3027: Infinity
   line 3051: Infinity
 inference/copilot/config.js -> inference/copilot/server/config.eg: 0 refused
