@@ -1,0 +1,47 @@
+// tests/@NAME@.eg  the piece Idearium built, opened from its zip with no window: its whole example typed in with its own keys, and what it shows read back
+use "../emergence.eg" as E
+use "../run.eg" as R
+use "../egx/core/bmp.eg" as bmp
+use "../egx/core/text.eg" as tx
+use "../zips-src/@NAME@/@NAME@.eg" as app
+fn check(name, ok) {
+  if not ok { raise("FAILED {name}") }
+  print("  {name}")
+}
+fn fresh(d) {
+  if path_exists(d) { remove_path(d) }
+  make_dir(d)
+  return d
+}
+tx.use_font("fonts/DMMono-Medium.ttf")
+let z = fresh("build/test-zips-@NAME@")
+write_bytes(z + "/@NAME@.zip", read_bytes("dist/zips/@NAME@.zip"))
+let home = fresh("build/test-home-@NAME@")
+var cv = E.load_in(".", [app.expand()], [], "windows", z, home)
+var t = 0
+fn ev(what, x, y, key) {
+  t = t + 33
+  R.event(cv, { what: what, x: x, y: y, key: key, t: t, from: "script" })
+  R.frame(cv, 900, 620, t)
+  return null
+}
+R.frame(cv, 900, 620, 0)
+check("it opens, nothing refused: " + join(cv.refused, "; "), len(cv.refused) == 0)
+let names = @TYPED@
+let ins = @INS@
+fn item(id) = filter(app.drawn_now().items, fn(i) = i.id == id)[0]
+for i in 0..len(names) {
+  let b = item("value_" + names[i])
+  ev("down", b.x + 8, b.y + 8, 0)
+  ev("up", b.x + 8, b.y + 8, 0)
+  for c in bytes(str(ins[i])) { ev("key", 0, 0, c) }
+  ev("key", 0, 0, 13)
+}
+ev("key", 0, 0, 27)
+let says = num(item("value_@LAST@").text)
+check("typed in, @LAST@ shows {says}", abs(says - (@OUT@)) < 0.00501)
+write_bytes("build/@NAME@.bmp", bmp.encode())
+cv = E.load_in(".", [app.expand()], [], "windows", z, home)
+R.forget()
+R.frame(cv, 900, 620, t + 33)
+check("closed and opened again, it is still there", abs(num(item("value_@LAST@").text) - (@OUT@)) < 0.00501)

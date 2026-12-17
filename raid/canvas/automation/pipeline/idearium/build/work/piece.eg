@@ -1,0 +1,20 @@
+// piece(a, dir, forms)  the app packed as one zip and proven: opened in Emergence with no window, the whole example typed into it by its own keys, and what it
+// shows read back; its picture is kept. Emergence is found from the app's folder (zips-src/<name>)
+fn _cmd(root, words) = proc_run("cmd.exe", ["/d", "/c", "cd", "/d", replace(root, "/", "\\"), "&&"] + words + ["2>&1"])
+fn piece(a, dir, forms) {
+  let at = find_text(dir, "/zips-src/")
+  if at < 0 { return { ok: false, came: "", why: "the app's folder is not in Emergence's zips-src", off: true } }
+  let root = slice(dir, 0, at)
+  let zip = "dist/zips/" + a.name + ".zip"
+  let p = _cmd(root, ["build\\emergence-cli.exe", "pack", "zips-src/" + a.name, zip])
+  if p.code != 0 or not path_exists(root + "/" + zip) { return { ok: false, came: "", why: "it was not packed: " + slice(p.out, 0, 400), off: true } }
+  var s = utf8(read_bytes(forms + "/check.form"))
+  let names = map(a.typed, fn(t) = t.name)
+  for r in [["@NAME@", a.name], ["@TYPED@", json(names)], ["@INS@", json(a.whole.ins)], ["@LAST@", a.worked[len(a.worked) - 1].name], ["@OUT@", json(a.whole.out)]] { s = replace(s, r[0], r[1]) }
+  write_bytes(root + "/tests/" + a.name + ".eg", bytes(s))
+  let b = _cmd(root, ["core\\emerge\\lang\\native\\bin\\emerge.exe", "tests/" + a.name + ".eg", "-o", "build/t-" + a.name + ".exe", "--target", "windows", "--no-changes"])
+  if b.code != 0 { return { ok: false, came: "", why: "its check did not build: " + slice(b.out, 0, 600), off: true } }
+  let t = _cmd(root, ["build\\t-" + a.name + ".exe"])
+  if t.code != 0 { return { ok: false, came: "", why: "opened, it is not right: " + slice(t.out, 0, 600), off: true } }
+  return { ok: true, came: trim(t.out), why: "", off: false }
+}

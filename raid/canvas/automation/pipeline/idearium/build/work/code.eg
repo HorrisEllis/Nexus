@@ -1,0 +1,18 @@
+// code(reply)  { js, why }: the one function in a reply; why when there is none, or it reaches past itself
+fn code(reply) {
+  var t = reply
+  let a = find_text(t, "```")
+  if a >= 0 {
+    t = slice(t, a + 3, len(t))
+    let nl = find_text(t, "\n")
+    if nl >= 0 { t = slice(t, nl + 1, len(t)) }
+    let b = find_text(t, "```")
+    if b >= 0 { t = slice(t, 0, b) }
+  }
+  t = trim(t)
+  if find_text(t, "function answer") < 0 { return { js: "", why: "there was no function named answer" } }
+  for w in ["document", "window", "fetch", "eval", "import", "require", "XMLHttp", "localStorage", "globalThis", "Function", "</", "<script", "console", "process", "cookie", "location", "innerHTML"] {
+    if find_text(t, w) >= 0 { return { js: "", why: "it uses " + w + ", which a rule may not: only its inputs and arithmetic" } }
+  }
+  return { js: t, why: "" }
+}

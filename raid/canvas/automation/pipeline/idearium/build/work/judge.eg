@@ -1,0 +1,32 @@
+// judge(w, js, dir, root, shown)  { ok, why, eg, held }: the function made Emerge (from_js), built, and run on every example, those the model saw and the one it did not
+use "../../../../../../../emerge/emerge/lang/cie/from_js.eg" as FJ
+fn judge(w, js, dir, root, shown) {
+  let e = FJ.translate(js, "the 3b's answer for " + w.name, "js/js.eg")
+  if not e.ok { return { ok: false, eg: "", held: [], why: "It could not be read: " + join(map(get(e, "refused", []), fn(x) = str(x)), "; ") + " " + str(get(e, "why", "")) + ". Write it plainer." } }
+  if e.text contains "as js\n" or e.text contains "<emerge>/" { return { ok: false, eg: "", held: [], why: "It leans on JavaScript's own ways. In each if, compare numbers with <, <=, >, >= or ===, never a bare value and never a value that may be missing. Give every let a number at once." } }
+  var t = e.text + "\nvar it = null\n"
+  var n = 0
+  for x in w.holds {
+    t = t + "try \{\n  it = answer(" + join(map(x.ins, fn(v) = json(v)), ", ") + ")\n  if type_of(it) == \"num\" and abs(it - (" + json(x.out) + ")) < 0.00501 \{ print(\"ok\") \} else \{ print(\"no \" + str(it)) \}\n\} else bad \{ print(\"no an error: \" + bad.message) \}\n"
+    n = n + 1
+  }
+  let f = dir + "/" + w.name + "-try"
+  write_bytes(f + ".eg", bytes(t))
+  let b = proc_run("cmd.exe", ["/d", "/c", replace(root + "/emerge/emerge/lang/native/bin/emerge.exe", "/", "\\"), f + ".eg", "-o", f + ".exe", "--target", "windows", "--no-changes", "2>&1"])
+  if b.code != 0 { return { ok: false, eg: "", held: [], why: "It did not build: " + slice(b.out, 0, 300) } }
+  let lines = split(replace(proc_run(f + ".exe", []).out, "\r", ""), "\n")
+  var why = ""
+  var held = []
+  var i = 0
+  for x in w.holds {
+    var line = "no nothing"
+    if i < len(lines) { line = trim(lines[i]) }
+    let call = "answer(" + join(map(x.ins, fn(v) = json(v)), ", ") + ")"
+    if line == "ok" { held[len(held)] = call }
+    else if i < shown { if why == "" { why = call + " gave " + slice(line, 3, len(line)) + " but must give " + json(x.out) } }
+    else if why == "" { why = "It is right for these examples and wrong for another input, so a part of the rule is missing. Read what it works out again, every part" }
+    i = i + 1
+  }
+  for x in [".eg", ".exe", ".exe.lineage"] { if path_exists(f + x) { remove_path(f + x) } }
+  return { ok: why == "", why: why, eg: e.text, held: held }
+}

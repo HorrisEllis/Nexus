@@ -1,4 +1,4 @@
-// raid.eg -- raid, a core (runtime): what it is, what is in it, and its components.
+// raid.eg -- raid, a core (system): what it is, what is in it, and its components.
 // James Brooks, 2026-12-16: "just make the emerge core the default" · "remember nothing hardcoded": every number a core works by is said here, in
 // its own file, and changing it here changes every core made after. cause: each event names what caused it · measure: sigma and delta of every number
 // · regression: the name in an ask that says what is being proven · window: how many of its last values a number learns from · snapshot: entries in
@@ -10,7 +10,8 @@
 use "<core>/core.eg" as core
 core.begin({
   name: "raid",
-  kind: "runtime",
+  title: "RAID",
+  kind: "system",
   uuid: "02405ae7-4501-493e-8135-637f1b207fe3",
   cause: true,
   measure: true,
@@ -23,7 +24,8 @@ core.begin({
   axioms: [],
   tables: {},
   api: false,
-  apart: ["automation","compartment.eg","core","data","experiments","pipeline","reasoning","sites"],
+  holds: ["../inference", "../clear-glass", "../emerge", "../intelligence", "../cortex", "../versionium", "../diagnostic"],
+  apart: ["automation", "compartment.eg", "core", "data", "experiments", "pipeline", "reasoning", "sites"],
   slots: [
     { id: "idea", holds: "what it is to be, in his words" },
     { id: "spec", holds: "what must hold of it, and how that is proven" },

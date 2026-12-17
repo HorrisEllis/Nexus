@@ -1524,3 +1524,7 @@ spec:
 # - MV2 server.js asks it and goes on (execFile, never ...Sync); what is decided from the answer is unchanged (code-moved.eg, RAID's yes).
 # - MV3 one check of a kind at a time: a slow disk makes the next check later, never two at once. No answer is said on the ledger, once.
 # - Open: "cpu watch" and "instance snapshot" are named in the same freezes; whether they wait on the disk themselves is not yet measured.
+# - MV4 (2026-12-16) what a core keeps is not its code: a folder named *.database is not looked in. Found: each time the brain wrote what it learned, COS read it as
+#   code moved in inference and restarted the model that was being used. The brain keeps what it knows in inference/brain/known.database, apart from its code.
+#   <name>.database.eg is the same kept thing folded, and is not code either. And a model COS holds (its name begins model-) runs an engine and none of Nexus's
+#   code, so code that moved in inference never restarts it.

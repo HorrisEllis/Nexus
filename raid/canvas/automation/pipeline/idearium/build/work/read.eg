@@ -1,0 +1,49 @@
+// read(file)  the app as it is to be built: { ok, why, name, title, does, typed: [{ name, label, start }], worked: [{ name, label, does, needs, holds: [{ ins, out }] }] }
+// The file is one field: each field in it of kind typed is a number a person types, each of kind worked is a number worked out from those before it.
+use "../../../../../../../emerge/kinds/core/box.eg" as bx
+use "./named.eg" as N
+fn _hold(text) {
+  let at = find_text(text, "->")
+  if at < 0 { return null }
+  var ins = []
+  for v in split(slice(text, 0, at), ",") { ins[len(ins)] = num(trim(v)) }
+  return { ins: ins, out: num(trim(slice(text, at + 2, len(text)))) }
+}
+fn read(file) {
+  var a = { ok: false, why: "", name: "", title: "", does: "", typed: [], worked: [], whole: null }
+  if not path_exists(file) {
+    a.why = "there is no file " + file
+    return a
+  }
+  let p = bx.parse(read_file(file), [])
+  if not p.ok or len(p.boxes) == 0 {
+    a.why = "the app file does not read"
+    return a
+  }
+  let b = p.boxes[0]
+  a.name = N.named(replace(b.name, "_", "-"), "-")
+  a.title = get(b.fields, "title", b.name)
+  a.does = get(b.fields, "does", "")
+  a.whole = _hold(get(b.fields, "holds", ""))
+  var there = []
+  for c in b.boxes {
+    let id = N.named(c.name, "_")
+    if c.kind == "typed" { a.typed[len(a.typed)] = { name: id, label: get(c.fields, "label", id), start: get(c.fields, "start", 0) } }
+    if c.kind == "worked" {
+      var w = { name: id, label: get(c.fields, "label", id), does: get(c.fields, "does", ""), needs: map(get(c.fields, "needs", []), fn(n) = N.named(n, "_")), holds: [] }
+      for n in w.needs { if not (there contains n) and a.why == "" { a.why = id + " needs " + n + ", which nothing before it gives" } }
+      for h in get(c.fields, "holds", []) {
+        let e = _hold(h)
+        if e == null { a.why = id + ": an example is written 1, 2 -> 3" } else if len(e.ins) != len(w.needs) { a.why = id + ": an example has " + str(len(e.ins)) + " numbers for " + str(len(w.needs)) + " needs" } else { w.holds[len(w.holds)] = e }
+      }
+      if len(w.holds) < 2 and a.why == "" { a.why = id + " needs two examples at least" }
+      a.worked[len(a.worked)] = w
+    }
+    there[len(there)] = id
+  }
+  if a.why == "" and (len(a.typed) == 0 or len(a.worked) == 0) { a.why = "an app has something typed and something worked out" }
+  if a.why == "" and a.whole == null { a.why = "the app needs one whole example: what is typed -> the last value" }
+  if a.why == "" and len(a.whole.ins) != len(a.typed) { a.why = "the whole example has a number for each thing typed" }
+  a.ok = a.why == ""
+  return a
+}

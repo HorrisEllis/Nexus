@@ -100,3 +100,9 @@ raid/raid.database.eg
 raid/.pulse/
 raid/tasks/runs/
 /raid/**/*.database.eg
+# 2026-12-16: a core's built program, its folded database and what it learns are made here, never in git
+*.database.eg
+cos/cos.exe
+cos/cos.exe.made_of
+cos/.pulse/
+cos/came/

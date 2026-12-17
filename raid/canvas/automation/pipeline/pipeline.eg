@@ -15,6 +15,7 @@ use "./idearium/idearium.eg" as idearium
 
 core.begin({
   name: "pipeline",
+  title: "Pipeline",
   kind: "module",
   uuid: "dec10c25-9db6-49ce-8931-67d77d3adf38",
   cause: true,

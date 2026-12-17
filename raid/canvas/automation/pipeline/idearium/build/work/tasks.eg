@@ -1,0 +1,14 @@
+// tasks(a)  every piece of the app as a task for the map, the bottom first: [{ id, does, needs, gives }]
+fn tasks(a) {
+  var l = []
+  var made = []
+  let typed = map(a.typed, fn(t) = t.name)
+  for w in a.worked {
+    l[len(l)] = { id: "rule." + w.name, does: w.does, needs: map(filter(w.needs, fn(n) = not (typed contains n)), fn(n) = "rule " + n), gives: ["rule " + w.name] }
+    made[len(made)] = "rule " + w.name
+  }
+  l[len(l)] = { id: "values", does: "every value worked out in its order, from what is typed", needs: made, gives: ["values"] }
+  l[len(l)] = { id: "face", does: "what is seen: a line for each value, an EGX scene", needs: ["values"], gives: ["face"] }
+  l[len(l)] = { id: "piece", does: "packed as one zip, opened, typed into and checked", needs: ["face"], gives: [a.name] }
+  return l
+}

@@ -1,0 +1,10 @@
+// questions(root)  his questions for a gap, word for word, in order: what is impossible, the smallest piece (decompose.framework.eg), then the what-if lens
+use "../../../../../../../emerge/kinds/core/box.eg" as bx
+fn questions(root) {
+  var l = []
+  let p = bx.parse(read_file(root + "/raid/pipeline/frameworks/decompose.framework.eg"), [])
+  for want in ["impossible", "smallest"] { for q in p.boxes[0].boxes { if get(q.fields, "id", "") == want { l[len(l)] = q.fields.ask } } }
+  let w = bx.parse(read_file(root + "/raid/pipeline/lenses/what-if.lens"), [])
+  if w.ok and len(w.boxes) > 0 { l[len(l)] = w.boxes[0].fields.asks }
+  return l
+}

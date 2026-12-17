@@ -1,0 +1,8 @@
+// @NAME@.zip  @DOES@ Built by Idearium from app.eg, bottom to top: rules (the 3b's), values, the face.
+field @NAME@-bundle : bundle id "emergence.bundle.@NAME@" uuid "@UUID@" {
+  version = "0.1.0"
+  brings = []
+  code = ["@NAME@.eg"]
+  uses = ["values.eg", @RULES@, "scenes/face.eg"]
+  needs = []
+}

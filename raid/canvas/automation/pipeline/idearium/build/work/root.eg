@@ -1,0 +1,9 @@
+// root()  Nexus's folder, found by walking up from where the program is, so the same core works alone or inside another
+fn root() {
+  var l = split(replace(program_path(), "\\", "/"), "/")
+  while len(l) > 1 {
+    l = slice(l, 0, len(l) - 1)
+    if path_exists(join(l, "/") + "/raid/pipeline/frameworks") { return join(l, "/") }
+  }
+  return "."
+}

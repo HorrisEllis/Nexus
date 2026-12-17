@@ -1,0 +1,13 @@
+// named(text, joint)  a name as small letters and numbers, its words joined
+fn named(name, joint) {
+  var out = ""
+  var open = false
+  for c in split(lower(name), "") {
+    if find_text("abcdefghijklmnopqrstuvwxyz0123456789", c) >= 0 and c != "" {
+      if open and out != "" { out = out + joint }
+      out = out + c
+      open = false
+    } else { open = true }
+  }
+  return slice(out, 0, 48)
+}

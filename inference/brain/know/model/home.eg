@@ -1,5 +1,15 @@
-// home() — the folder of the brain: where its program is, so what it knows is kept with it wherever it was asked from
+// home()  the folder of the brain: its own (inference/brain/known.database, apart from its code), found by walking up from where the program is, so every core that holds it learns into the one
+// brain; a brain alone, away from Nexus, keeps what it knows beside its program
 fn home() {
   let parts = split(replace(program_path(), "\\", "/"), "/")
+  var l = parts
+  while len(l) > 1 {
+    l = slice(l, 0, len(l) - 1)
+    let d = join(l, "/") + "/inference/brain"
+    if path_exists(d + "/know/know.eg") {
+      if not path_exists(d + "/known.database") { make_dir(d + "/known.database") }
+      return d + "/known.database"
+    }
+  }
   return join(slice(parts, 0, len(parts) - 1), "/")
 }

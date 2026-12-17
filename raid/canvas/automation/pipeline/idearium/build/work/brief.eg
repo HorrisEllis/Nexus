@@ -1,0 +1,25 @@
+// brief(w, shown, knows, ways, best, said)  what the 3b is asked for one worked value: one JavaScript function. knows: the brain's lessons; ways: what solving its gaps
+// gave; best: the best try so far, which is mended; said: what was wrong with the last that could not be run
+/** what it works out, in its parts: a line each, by its full stops and semicolons */
+fn _parts(does) {
+  var t = ""
+  var n = 0
+  for p in split(replace(does, "; ", ". "), ". ") {
+    if trim(p) != "" {
+      n = n + 1
+      t = t + str(n) + ". " + trim(p) + "\n"
+    }
+  }
+  return t
+}
+fn brief(w, shown, knows, ways, best, said) {
+  var t = "Write one plain JavaScript function:\nfunction answer(" + join(w.needs, ", ") + ") \{ ... \}\n\nIt works out: " + w.label + ". Its parts:\n" + _parts(w.does) + "Every input is a number and it returns a number.\n\nExamples:\n"
+  for e in shown { t = t + "answer(" + join(map(e.ins, fn(v) = json(v)), ", ") + ") returns " + json(e.out) + "\n" }
+  if knows != "" { t = t + "\nLearned before:\n" + slice(knows, 0, 900) + "\n" }
+  if ways != "" { t = t + "\nWork it this way:\n" + slice(ways, 0, 900) + "\n" }
+  t = t + "\nWrite one or two lines of code for each part, in order, with the part's own words in a comment above them. Do exactly what the words say.\nUse const, let, if / else, for, return, + - * / and Math.min, Math.max, Math.floor, Math.ceil. Give every let a number at once. Nothing from outside the function. Do not round. " +
+    "Write the general rule, never the examples' own values: it is tested with other numbers.\nReply with only the function in one ```js block."
+  if best != null { t = t + "\n\nThis is the best so far, right on " + json(best.held) + ":\n" + best.js + "\nWhat is still wrong: " + best.why + ".\nMend only the part that makes it wrong, and keep what is right." }
+  if said != "" { t = t + "\n\nThe last try could not be used: " + slice(said, 0, 600) }
+  return t
+}

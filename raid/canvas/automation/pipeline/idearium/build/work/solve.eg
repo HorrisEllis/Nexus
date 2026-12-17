@@ -1,0 +1,18 @@
+// solve(w, why, o)  { ok, came, why }: a gap worked by his framework, a question at a time, each answer given to the next; then what was found is put as steps,
+// which are the new way the task is tried
+use "./questions.eg" as Qs
+use "./ask.eg" as Q
+fn solve(w, why, o) {
+  var eg = ""
+  for e in slice(w.holds, 0, max(2, len(w.holds) - 1)) { eg = eg + join(w.needs, ", ") + " = " + join(map(e.ins, fn(v) = json(v)), ", ") + " gives " + json(e.out) + "\n" }
+  let task = "The task: work out \"" + w.label + "\" from the numbers " + join(w.needs, " and ") + ".\nWhat it must do: " + w.does + "\nThese are right:\n" + eg + "\nA try at it was wrong:\n" + slice(why, 0, 1200)
+  var found = ""
+  for q in Qs.questions(o.root) {
+    let r = Q.ask(o.door, task + "\n\nFound so far:\n" + found + "\n\nQuestion about what went wrong in this try: " + q + "\nAnswer in one or two plain sentences with numbers from the examples. No code.", 0.3)
+    if r == null { return { ok: false, came: "", why: "the model is not answering on " + str(o.door), off: true } }
+    found = found + "- " + slice(replace(trim(r), "\n", " "), 0, 300) + "\n"
+  }
+  let way = Q.ask(o.door, task + "\n\nFound:\n" + found + "\n\nNow write the steps that work it out right, numbered, in order, one short line each, every part of what it must do in its own step. Then work the wrong example through the steps, and put the steps right until it comes to what it must. No code.", 0.2)
+  if way == null { return { ok: false, came: "", why: "the model is not answering on " + str(o.door), off: true } }
+  return { ok: true, came: slice(trim(way), 0, 900), why: "", off: false }
+}

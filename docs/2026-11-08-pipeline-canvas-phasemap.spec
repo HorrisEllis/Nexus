@@ -4127,3 +4127,23 @@ phases_addendum_2026_12_05_one_door:
 #        core itself into its database (Emerge core.eg _tell_all: cores, components, primitives, functions, hooks, constraints, lineage) when
 #        the core runs; not yet run for inference. Fragments still standing, named: cos/manager/server.js looks in two places for a system's cli
 #        (cli/cli.eg, then cli.eg) until every system's cli is nested; inference's CF phases are written here, not in inference/spec/.
+
+# ADDENDUM 2026-12-16 — PL17, Idearium builds from the bottom to the UI. James Brooks, 2026-12-16: "How about if it can build from bottom to the ui" · "It
+# shouldn't have any reason for not being able to." · "Everything should be mapped. Tasks. If there is a gap, they need to solve it. A constrain. Innovate.
+# Problem, solutions" · "The slms use my framework for each task" · "Use the brain." · "Core"
+# Nothing new beside what is here: the map is Flow, the doing is Run, the small model is reached through its door, its JavaScript becomes Emerge by from_js, the
+# questions are his (frameworks/decompose.framework.eg) and his lenses, the lessons are the brain's, what comes out is an Emergence zip.
+#   A  Idearium's component Build (pipeline/idearium/build). app: what is to be built, one field file: what is typed, and what is worked out from it, each with
+#      its words and examples that are right. Every piece is put on the map (Flow.put) as a task, kind "make": one a worked value, then the values joined in
+#      order, then the face (an EGX scene), then the piece (the zip), which is opened with no window and checked. Lower layers first, because they are needed.
+#   B  A worked value is one small function by the 3b. It is shown every example but the last; Emerge runs it on all. A failure is tried again with what was wrong.
+#   C  A task that fails is a gap, and the gap is a task: Build puts "solve <task>" on the map and has the failed one need it. In it the 3b is asked his questions
+#      one at a time (what makes this impossible? the smallest piece? what if?) and what it answers is a new way the failed task is tried with. Three ways, then it
+#      is held for a person with what is wrong, never passed.
+#   D  Before building, the brain is asked what it knows of it (Reach.open) and that is given with each task. What solved a gap is taught to it (Know.teach).
+#   OPEN: writing the app file itself from a sentence; pieces that hold lists or keep records.
+#   MEASURED 2026-12-16 (qwen2.5-coder 3b): a job quote, 5 rules, to a working Emergence piece in 41 s, every rule right the first time. One rule of five parts in
+#      one piece: never (4 to 5 of 7 examples, three ways). The same rule said as three smaller values: each right the first time. The 3b asked to split it itself:
+#      0 of 5. So E: a task still wrong after three ways is held, and what is asked for is the split, in words; the 3b codes the pieces.
+#   F  Each rule is asked by its parts, a line of code under each part's own words: best 5 of 7 against 4, 3.0 on average against 1.9 (8 tries each).
+#   G  The best try is kept by Idearium's Gate and mended; every second try begins again without it, so a mistake it repeats is got away from.

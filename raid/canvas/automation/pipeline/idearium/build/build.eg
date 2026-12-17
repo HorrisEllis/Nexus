@@ -1,0 +1,87 @@
+// -- in it (written from this folder)
+use "./work/work.eg" as work
+// -- end
+// build.eg  an app from the bottom layer to its UI, a task at a time (PL17). Build puts the tasks on the map and does the one Run holds out; a task that fails
+// is a gap, and the gap is a task before it. What the brain knows goes in with each, and what closed a gap is taught to it. James Brooks, 2026-12-16: "How about
+// if it can build from bottom to the ui"  "Everything should be mapped. Tasks. If there is a gap, they need to solve it."  "The slms use my framework for each
+// task"  "Use the brain."
+component Build {
+  id = "idearium.build"
+  namespace = "idearium"
+  version = "1.0.0"
+  state { file: "", door: 0, tasks: {}, knows: {}, asking: [], ways: {}, best: {}, gaps: {}, stopped: "", made: 0, solved: 0, refused: "" }
+  constraint the_app_reads hard { state.refused == "" }
+  in app(x: { file: string, door: num }) {
+    let a = work.read(x.file)
+    state.refused = a.why
+    if a.ok {
+      // the last app built leaves the map, so a task of the same name is not taken for done
+      for id in keys(state.tasks) { emit out take_out { id: id } }
+      state.file = x.file
+      state.door = x.door
+      state.tasks = {}
+      state.ways = {}
+      state.best = {}
+      state.gaps = {}
+      state.stopped = ""
+      state.made = 0
+      state.solved = 0
+      state.knows = {}
+      state.asking = []
+      for t in work.tasks(a) {
+        state.tasks[t.id] = t
+        emit out put { id: t.id, does: t.does, kind: "make", needs: t.needs, gives: t.gives }
+        // the brain is asked for each rule by itself; it answers in the same order
+        if t.id starts_with "rule." {
+          state.asking[len(state.asking)] = t.id
+          emit out open { question: t.does, room: 600 }
+        }
+      }
+      emit out want { name: a.name }
+    }
+  }
+  in reached(x: { open: string, text: string }) {
+    if len(state.asking) > 0 {
+      state.knows[state.asking[0]] = x.text
+      state.asking = slice(state.asking, 1, len(state.asking))
+    }
+  }
+  in tried(x: { id: string, is: string, came: string }) {
+    if x.is == "held" and has(state.tasks, x.id) {
+      let t = state.tasks[x.id]
+      let r = work.doit(state.file, x.id, { door: state.door, knows: get(state.knows, x.id, ""), ways: get(state.ways, get(t, "for", x.id), ""), best: get(state.best, x.id, null), why: get(t, "why", "") })
+      if r.ok {
+        state.made += 1
+        state.stopped = ""
+        if has(t, "for") { state.ways[t["for"]] = r.came }
+        else if has(state.gaps, x.id) {
+          state.solved += 1
+          emit out teach { under: "", kind: "lesson", name: t.does, says: state.ways[x.id], source: state.file, by: "idearium.build", rests: "" }
+        }
+        emit out go { id: x.id, words: r.came }
+      } else {
+        let n = get(state.gaps, x.id, 0) + 1
+        state.stopped = x.id + ": " + r.why
+        if get(r, "best", null) != null { state.best[x.id] = r.best }
+        if not r.off and n > 3 { state.stopped = "Too much in one piece: say " + x.id + " as two smaller values in the app file. " + state.stopped }
+        if not r.off and n <= 3 {
+          // the gap is a task, and the one that failed needs what it gives
+          state.gaps[x.id] = n
+          let s = "solve." + x.id + "." + str(n)
+          let way = "way " + str(n) + " " + x.id
+          state.tasks[s] = { id: s, does: "what stopped " + x.id + ", and another way", "for": x.id, why: r.why }
+          emit out put { id: s, does: "what stopped " + x.id + ", and another way", kind: "make", needs: [], gives: [way] }
+          emit out put { id: x.id, does: t.does, kind: "make", needs: t.needs + [way], gives: t.gives }
+          emit out again { id: x.id }
+        }
+      }
+    }
+  }
+  out open: { question: string, room: num }
+  out put: { id: string, does: string, kind: string, needs: list, gives: list }
+  out take_out: { id: string }
+  out want: { name: string }
+  out go: { id: string, words: string }
+  out again: { id: string }
+  out teach: { under: string, kind: string, name: string, says: string, source: string, by: string, rests: string }
+}

@@ -1,0 +1,35 @@
+// rule(a, w, o)  { ok, came, why, best }: one worked value written by the 3b, four tries. The best try so far is kept by Idearium's own gate (one that loses
+// nothing it held and holds more) and is what the next try mends, one wrong example at a time. o: { door, dir, knows, ways, root, best }
+use "./brief.eg" as B
+use "./ask.eg" as Q
+use "./code.eg" as C
+use "./judge.eg" as J
+use "../../gate/best/best.eg" as G
+fn rule(a, w, o) {
+  var shown = len(w.holds)
+  if shown > 2 { shown = shown - 1 }
+  var best = o.best
+  var said = ""
+  for n in 0..4 {
+    // the best is mended first; then it is begun again without it, so a mistake it keeps repeating is got away from
+    var mended = null
+    if n % 2 == 0 { mended = best }
+    let reply = Q.ask(o.door, B.brief(w, slice(w.holds, 0, shown), o.knows, o.ways, mended, said), 0.1 + 0.2 * n)
+    if reply == null { return { ok: false, came: "", why: "the model is not answering on " + str(o.door), off: true, best: best } }
+    let c = C.code(reply)
+    if c.why != "" { said = c.why } else {
+      let j = J.judge(w, c.js, o.dir, o.root, shown)
+      if j.ok {
+        if not path_exists(o.dir + "/rules") { make_dir(o.dir + "/rules") }
+        write_bytes(o.dir + "/rules/" + w.name + ".eg", bytes("// " + w.name + "  " + w.does + "  Written by the 3b, held to " + str(len(w.holds)) + " examples (app.eg)\n" + j.eg + "\n"))
+        return { ok: true, came: "right on all " + str(len(w.holds)) + " examples, try " + str(n + 1), why: "", off: false, best: null }
+      }
+      let now = { js: c.js, held: j.held, score: len(j.held), why: j.why }
+      if best == null { best = now } else if G.keep(best, now) { best = now }
+      said = ""
+      if j.held == [] { said = j.why }
+    }
+  }
+  if best == null { return { ok: false, came: "", why: said, off: false, best: null } }
+  return { ok: false, came: "", why: "right on " + str(best.score) + " of " + str(len(w.holds)) + ". " + best.why + ". The function was:\n" + best.js, off: false, best: best }
+}

@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./doit.eg" as _doit
+fn doit(file, id, o) = _doit.doit(file, id, o)
+use "./read.eg" as _read
+fn read(file) = _read.read(file)
+use "./tasks.eg" as _tasks
+fn tasks(a) = _tasks.tasks(a)
+// -- end

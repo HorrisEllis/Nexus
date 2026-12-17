@@ -1,0 +1,31 @@
+// ask(door, text, warm)  what the small model on the port door replies, or null when nothing answers there
+use "../../../../../../../inference/route/route.eg" as R
+fn _text(body) {
+  let at = find_text(body, "\"content\":\"")
+  if at < 0 { return null }
+  let s = split(slice(body, at + 11, len(body)), "")
+  var out = []
+  var i = 0
+  let n = len(s)
+  while i < n and s[i] != "\"" {
+    var c = s[i]
+    if c == "\\" and i + 1 < n {
+      i = i + 1
+      c = s[i]
+      if c == "n" { c = "\n" } else if c == "t" { c = "\t" } else if c == "r" { c = "" } else if c == "u" {
+        let code = join(slice(s, i + 1, i + 5), "")
+        i = i + 4
+        c = " "
+        if code == "003c" { c = "<" } else if code == "003e" { c = ">" } else if code == "0026" { c = "&" } else if code == "0027" { c = "'" }
+      }
+    }
+    out[len(out)] = c
+    i = i + 1
+  }
+  return join(out, "")
+}
+fn ask(port, text, warm) {
+  let r = R.call(port, "POST", "/v1/chat/completions", { messages: [{ role: "user", content: text }], temperature: warm, max_tokens: 600 })
+  if r.status != 200 { return null }
+  return _text(r.body)
+}

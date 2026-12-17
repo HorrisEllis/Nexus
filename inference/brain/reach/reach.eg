@@ -15,14 +15,14 @@ component Reach {
     state.open = join(r.ids, " ")
     state.missing = join(r.missing, " ")
     state.opened += len(r.ids)
-    emit out reached { open: state.open }
+    emit out reached { open: state.open, text: r.text }
   }
   in shut(x: { reason: string }) {
     view.keep("", "", [], "")
     state.open = ""
     state.known = false
     state.part = 0
-    emit out reached { open: "" }
+    emit out reached { open: "", text: "" }
   }
-  out reached: { open: string }
+  out reached: { open: string, text: string }
 }

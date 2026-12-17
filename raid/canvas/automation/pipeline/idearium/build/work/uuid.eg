@@ -1,0 +1,5 @@
+// uuid(t)  a uuid from what it names: the same name, the same uuid, nothing random
+fn uuid(t) {
+  let h = hex(sha256(t))
+  return slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-5" + slice(h, 13, 16) + "-a" + slice(h, 17, 20) + "-" + slice(h, 20, 32)
+}

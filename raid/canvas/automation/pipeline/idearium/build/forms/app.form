@@ -1,0 +1,103 @@
+// @NAME@.eg  @DOES@ Press a value and type; Enter keeps it and goes to the next; the title carries it. What is worked out follows as you type.
+use "../../egx/host/sceneview.eg" as sv
+use "../../board.eg" as B
+use "../../emergence.eg" as E
+use "./values.eg" as V
+let ME = "@NAME@"
+let STARTS = @STARTS@
+let WORKED = @WORKED@
+let DEFAULT = { x: 80, y: 90, picked: 1714506 }
+var picked = ""
+var typing = ""
+var hand = null
+var drawn = null
+fn look(cv, key) = E.look(cv, ME, key, get(DEFAULT, key, null))
+fn _looks(cv) {
+  var m = {}
+  let head = ME + ".face|"
+  for k in keys(cv.looks) { if k starts_with head { m[slice(k, len(head), len(k))] = cv.looks[k] } }
+  return m
+}
+fn _num(t) {
+  var n = null
+  try { n = num(t) } else e { n = null }
+  return n
+}
+/** what is typed now, the one being typed included */
+fn typed(cv) {
+  var v = {}
+  for k in keys(STARTS) { v[k] = E.look(cv, ME, "v." + k, STARTS[k]) }
+  if picked != "" and typing != "" { if _num(typing) != null { v[picked] = _num(typing) } }
+  return v
+}
+fn now_(cv) = V.values(typed(cv))
+fn still(cv, m) = str([typed(cv), picked, typing, _looks(cv), look(cv, "x"), look(cv, "y")])
+fn draw(cv, m) {
+  let scene = sv.load(cv.contract.home + "/" + ME + "/scenes/face.eg")
+  if not scene.ok {
+    E.refuse(cv, ME, scene.why)
+    return null
+  }
+  var v = now_(cv)
+  for k in keys(v) { if v[k] == null { v[k] = "?" } }
+  var looks = _looks(cv)
+  if picked != "" {
+    if typing != "" { v[picked] = typing + "_" }
+    looks["value_" + picked + ".fill"] = look(cv, "picked")
+  }
+  drawn = sv.show(scene, { x: look(cv, "x"), y: look(cv, "y") }, v, {}, looks, ME + ".face")
+  B.say(cv, ME, "edit:" + ME, filter(drawn.edits, fn(e) = not (e.key starts_with "value_" and e.key ends_with ".text")))
+  return null
+}
+fn _keep(cv) {
+  if picked != "" and typing != "" { if _num(typing) != null { E.set_look(cv, ME, "v." + picked, _num(typing)) } }
+  typing = ""
+  return null
+}
+fn _next() {
+  let l = keys(STARTS)
+  for i in 0..len(l) { if l[i] == picked and i + 1 < len(l) { return l[i + 1] } }
+  return ""
+}
+fn input(cv, ev) {
+  if ev.what == "key" and picked != "" {
+    if ev.key == 27 {
+      typing = ""
+      picked = ""
+    }
+    else if ev.key == 13 or ev.key == 9 {
+      _keep(cv)
+      picked = _next()
+    }
+    else if ev.key == 8 { typing = slice(typing, 0, max(0, len(typing) - 1)) }
+    else if (ev.key >= 48 and ev.key <= 57) or ev.key == 46 or ev.key == 45 { typing = typing + utf8(bytes([ev.key])) }
+    return null
+  }
+  if ev.what == "down" and drawn != null {
+    let b = drawn.box
+    if ev.x < b.x or ev.y < b.y or ev.x > b.x + b.w or ev.y > b.y + b.h {
+      _keep(cv)
+      picked = ""
+      return ev
+    }
+    _keep(cv)
+    picked = ""
+    let act = sv.hit(drawn, ev.x, ev.y)
+    if act != null { picked = slice(act, 5, len(act)) } else { hand = { x: ev.x, y: ev.y, from_x: look(cv, "x"), from_y: look(cv, "y") } }
+    return null
+  }
+  if hand != null and ev.what == "move" {
+    E.try_look(cv, ME, "x", floor(hand.from_x + ev.x - hand.x))
+    E.try_look(cv, ME, "y", max(50, floor(hand.from_y + ev.y - hand.y)))
+    return null
+  }
+  if hand != null and ev.what == "up" {
+    hand = null
+    E.set_look(cv, ME, "x", look(cv, "x"))
+    E.set_look(cv, ME, "y", look(cv, "y"))
+    return null
+  }
+  return ev
+}
+fn drawn_now() = drawn
+fn expand() = { name: ME, layer: @LAYER@, answers: { draw: draw, input: input, still: still } }
