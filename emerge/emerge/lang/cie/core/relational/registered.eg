@@ -1,0 +1,20 @@
+// registered(graph, mine, constraints) → a core's rows for what is in it: { components, hooks, constraints }. mine: the names of the components that
+// are this core's; constraints: fn(component's name) → what must hold in it.
+fn registered(graph, mine, constraints) {
+  var rows = { components: [], hooks: [], constraints: [] }
+  for c in graph.components {
+    if has(mine, c.name) {
+      var takes = []
+      var gives = []
+      for h in graph.hooks {
+        if h.component_id == c.id {
+          if h.direction == "in" { takes[len(takes)] = h.name } else { gives[len(gives)] = h.name }
+          rows.hooks = push(rows.hooks, { id: c.name + "." + h.name, component: c.name, way: h.direction, uuid: h.uuid, shape: json(h.shape), here: true })
+        }
+      }
+      rows.components = push(rows.components, { id: c.name, uuid: c.uuid, says_version: c.version, takes: takes, gives: gives, here: true })
+      for k in constraints(c.name) { rows.constraints = push(rows.constraints, { id: c.name + "." + k.name, component: c.name, hard: k.hard, cost: k.cost, here: true }) }
+    }
+  }
+  return rows
+}

@@ -109,15 +109,13 @@ function buildFile(mainPath, outDir, opts = {}) {
   if (opts.standalone) {
     const base = path.join(out, '_emerge');
     fs.mkdirSync(path.join(base, 'lang'), { recursive: true });
-    fs.mkdirSync(path.join(base, 'core'), { recursive: true });
     fs.cpSync(path.join(__dirname, 'build', 'current'), path.join(base, 'lang', 'build', 'current'), { recursive: true });
-    for (const f of ['runtime.js', 'errors.js', 'components.js', 'build-loader.js', 'ledger.js']) {
+    for (const f of ['runtime.js', 'errors.js', 'components.js', 'build-loader.js', 'ledger.js', 'constraint.js']) {
       fs.copyFileSync(path.join(__dirname, f), path.join(base, 'lang', f));
       files.push(path.join(base, 'lang', f));
     }
-    fs.copyFileSync(path.join(__dirname, '..', 'core', 'constraint.js'), path.join(base, 'core', 'constraint.js'));
     fs.writeFileSync(path.join(base, 'package.json'), JSON.stringify({ name: 'emerge-runtime', version: VERSION, private: true }, null, 2) + '\n');
-    files.push(path.join(base, 'core', 'constraint.js'), path.join(base, 'package.json'));
+    files.push(path.join(base, 'package.json'));
     runtimeAbs = path.join(base, 'lang', 'runtime.js');
   }
   const warnings = [];

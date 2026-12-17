@@ -1,0 +1,158 @@
+// to_codes(b) · from_codes(p): bytes written in fewer bits: the byte that comes often is short, the rare one long. Its own measure of itself, so
+// nothing is assumed of what is in it. The form: how many bytes, the length of each byte's code (256 bytes), then the bits.
+let LONGEST = 20
+fn _number(n) {
+  var l = []
+  var x = n
+  while x >= 128 {
+    l[len(l)] = x % 128 + 128
+    x = floor(x / 128)
+  }
+  l[len(l)] = x
+  return bytes(l)
+}
+fn _list(n, v) {
+  var l = []
+  for i in 0..n { l[len(l)] = v }
+  return l
+}
+/** how long each byte's code is, from how often it comes: the two rarest joined, again and again */
+fn _lengths(often) {
+  var weight = []
+  var up = []
+  var open = []
+  for i in 0..256 {
+    weight[len(weight)] = often[i]
+    up[len(up)] = -1
+    if often[i] > 0 { open[len(open)] = i }
+  }
+  if len(open) == 1 {
+    var one = _list(256, 0)
+    one[open[0]] = 1
+    return one
+  }
+  while len(open) > 1 {
+    var a = 0
+    var b = 1
+    if weight[open[1]] < weight[open[0]] {
+      a = 1
+      b = 0
+    }
+    for i in 2..len(open) {
+      if weight[open[i]] < weight[open[a]] {
+        b = a
+        a = i
+      } else if weight[open[i]] < weight[open[b]] { b = i }
+    }
+    let at = len(weight)
+    weight[at] = weight[open[a]] + weight[open[b]]
+    up[at] = -1
+    up[open[a]] = at
+    up[open[b]] = at
+    var rest = []
+    for i in 0..len(open) { if i != a and i != b { rest[len(rest)] = open[i] } }
+    rest[len(rest)] = at
+    open = rest
+  }
+  var l = _list(256, 0)
+  for i in 0..256 {
+    var at = i
+    while up[at] >= 0 {
+      l[i] = l[i] + 1
+      at = up[at]
+    }
+  }
+  return l
+}
+/** the codes in order of length, then of the byte: both ends make the same ones from the lengths alone */
+fn _order(l) {
+  var o = []
+  for n in 1..LONGEST + 1 { for i in 0..256 { if l[i] == n { o[len(o)] = i } } }
+  return o
+}
+fn to_codes(b) {
+  let n = byte_len(b)
+  if n == 0 { return _number(0) }
+  var often = _list(256, 0)
+  for i in 0..n { often[b[i]] = often[b[i]] + 1 }
+  var l = _lengths(often)
+  while max(l) > LONGEST {
+    for i in 0..256 { if often[i] > 0 { often[i] = floor(often[i] / 2) + 1 } }
+    l = _lengths(often)
+  }
+  var code = _list(256, 0)
+  var c = 0
+  var was = 0
+  for s in _order(l) {
+    while was < l[s] {
+      c = c * 2
+      was = was + 1
+    }
+    code[s] = c
+    c = c + 1
+  }
+  var out = []
+  var acc = 0
+  var held = 0
+  for i in 0..n {
+    let s = b[i]
+    acc = acc * (1 << l[s]) + code[s]
+    held = held + l[s]
+    while held >= 8 {
+      held = held - 8
+      let f = 1 << held
+      let x = floor(acc / f)
+      out[len(out)] = x
+      acc = acc - x * f
+    }
+  }
+  if held > 0 { out[len(out)] = acc * (1 << (8 - held)) }
+  return bytes([_number(n), bytes(l), bytes(out)])
+}
+fn from_codes(p) {
+  var n = 0
+  var f = 1
+  var at = 0
+  while p[at] >= 128 {
+    n = n + (p[at] - 128) * f
+    f = f * 128
+    at = at + 1
+  }
+  n = n + p[at] * f
+  at = at + 1
+  if n == 0 { return bytes([]) }
+  var l = []
+  for i in 0..256 { l[len(l)] = p[at + i] }
+  at = at + 256
+  let o = _order(l)
+  var many = _list(LONGEST + 2, 0)
+  for s in o { many[l[s]] = many[l[s]] + 1 }
+  var out = []
+  var bit = 128
+  while len(out) < n {
+    var code = 0
+    var first = 0
+    var from = 0
+    var size = 0
+    var found = false
+    while not found {
+      size = size + 1
+      var x = 0
+      if p[at] & bit != 0 { x = 1 }
+      if bit == 1 {
+        bit = 128
+        at = at + 1
+      } else { bit = bit >> 1 }
+      code = code * 2 + x
+      first = first * 2
+      if code - first < many[size] {
+        out[len(out)] = o[from + code - first]
+        found = true
+      } else {
+        first = first + many[size]
+        from = from + many[size]
+      }
+    }
+  }
+  return bytes(out)
+}

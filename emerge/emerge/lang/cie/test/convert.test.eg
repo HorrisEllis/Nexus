@@ -10,9 +10,10 @@ fn fresh(n) {
   if path_exists(d) { remove_path(d) }
   make_dir(d)
   make_dir(d + "/lib")
-  write_file(d + "/main.eg", "print(\"café ✓\")\n")
-  write_file(d + "/lib/a.eg", "fn a() = 1\n")
-  write_file(d + "/notes.txt", "left as it is\n")
+  // old files, as they were before 2026-12-13: UTF-8 on disk (write_file writes CRF-CIE-EG now, crf-by-default.spec.eg), so written as bytes
+  write_bytes(d + "/main.eg", bytes("print(\"café ✓\")\n"))
+  write_bytes(d + "/lib/a.eg", bytes("fn a() = 1\n"))
+  write_bytes(d + "/notes.txt", bytes("left as it is\n"))
   return d
 }
 
@@ -27,7 +28,7 @@ test "a folder of UTF-8 Emerge text is converted to CRF-CIE-EG, each file naming
   var named = false
   for x in m.relations { if x.kind == "cause" and find_text(x.value, "convert main.eg from utf-8") >= 0 { named = true } }
   expect named == true
-  expect read_file(d + "/notes.txt") == "left as it is\n"
+  expect read_bytes(d + "/notes.txt") == bytes("left as it is\n")
   remove_path(d)
 }
 

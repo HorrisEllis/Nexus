@@ -18,6 +18,8 @@ field raid : system id "nexus.system.raid" uuid "9a1f6d2e-0b3c-4e5f-8a71-2026120
   modules = ["raid/pipeline", "raid/automation", "raid/pipeline/idearium", "intelligence", "guardian"]
   hats = ["copilot"]
   why = "copilot is a hat for raid and the chat; idearium, the pipeline, the automation engine, intelligence and guardian each a module of raid"
+  // his, 2026-12-17: "idearium should be a module of raid. it belongs in both. idearium is vital." One folder (raid/pipeline/idearium), a
+  // module of raid and of the pipeline both; listed among raid's modules above, never copied.
 }
 field cos : system id "nexus.system.cos" uuid "9a1f6d2e-0b3c-4e5f-8a71-202612090002" {
   dir = "cos"

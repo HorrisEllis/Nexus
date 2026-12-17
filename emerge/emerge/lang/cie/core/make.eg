@@ -1,0 +1,251 @@
+// lang/cie/core/make.eg — a core made, and built into its own program. Built to lang/native/bin/core.exe. After that the core needs nothing from here:
+// its program opens it, runs it and folds it. A new core is made from another: the default one (emerge/core/default/) or any. Change that
+// one and every core made after is changed; nothing of it is written here.
+//   core new <from> <dir> <name> <kind>   everything <from> is, but its data: with a name, a kind and a uuid of its own
+//   core adopt <from> <dir> <name> <kind> the same, laid on a folder that has things in it: nothing there is changed, what is no part yet is apart
+//   core build <emerge.exe> <dir>         <dir>/<name>.exe, when a file changed: the compiler joins what is in its folders by itself
+//   core live <emerge.exe> <dir>          built and kept running: what is put in its folder is built into it, and it goes on from what it held
+//   core encoder <dir>                    its crf-cie-eg/ written again from the encoder this Emerge builds with
+//   core contract <dir>  core expand <dir>   any folder in it, on any layer, folded into one file and opened again
+use "./tree/tree.eg" as tree
+use "./world/world.eg" as world
+use "../../native/carried.eg" as carried
+fn refuse(why) { raise("core: " + why) }
+fn folders(path) {
+  let parts = split(path, "/")
+  var d = parts[0]
+  for i in 1..len(parts) {
+    if d != "" and not path_exists(d) { make_dir(d) }
+    d = d + "/" + parts[i]
+  }
+}
+fn plain(p) = replace(p, "\\", "/")
+/** the encoder in the core that runs: every module the compiler carries, in crf-cie-eg/, and the file that names them all. It binds all that is in the
+ *  core, so a core inside another has none: its files that are the same as these are taken out, one that was changed there is left and named.
+ *  James Brooks, 2026-12-16: "only the core needs the encore. the encoder is the binds it all together. my replacement to utf-8" */
+fn place_of(k) = "crf-cie-eg/" + replace(slice(k, 1, len(k)), ">/", "/")
+/** the pieces as they were when they were written here: one that still is so follows Emerge; one changed by hand is kept */
+fn written(dir) {
+  var m = {}
+  let file = dir + "/crf-cie-eg/crf-cie-eg.eg"
+  if not path_exists(file) { return m }
+  for l in split(read_file(file), "\n") {
+    let at = find_text(l, " // ")
+    if l starts_with "use \"" and at > 0 {
+      let r = slice(l, 5, at)
+      m[slice(r, 0, find_text(r, "\""))] = slice(l, at + 4, len(l))
+    }
+  }
+  return m
+}
+fn sum(text) = hex(sha256(bytes(text)))
+fn encoder(dir, again) {
+  var names = []
+  let was = written(dir)
+  for k in sort(keys(carried.PIECES)) {
+    if carried.KINDS[k] == "module" {
+      let to = dir + "/" + place_of(k)
+      folders(to)
+      var ours = again or not path_exists(to)
+      if not ours { ours = sum(read_file(to)) == get(was, k, "") }
+      if ours { if not path_exists(to) or get(was, k, "") != sum(carried.PIECES[k]) { write_file(to, carried.PIECES[k]) } }
+      else if sum(read_file(to)) != sum(carried.PIECES[k]) { print("its own: " + to) }
+      names[len(names)] = k
+    }
+  }
+  var t = "// crf-cie-eg.eg -- this core's encoder and every file it needs (Emerge " + carried.VERSION + "). The compiler builds the core, and all that is in it,\n"
+  t = t + "// with these: change one here and only this core changes; one that is not changed follows Emerge (beside each, the hash it was written with).\n"
+  for n in names { t = t + "use \"" + n + "\" as " + replace(replace(replace(replace(slice(n, 1, len(n) - 3), ">/", "_"), "/", "_"), ".", "_"), "-", "_") + " // " + sum(carried.PIECES[n]) + "\n" }
+  let file = dir + "/crf-cie-eg/crf-cie-eg.eg"
+  var had = ""
+  if path_exists(file) { had = read_file(file) }
+  if had != t { write_file(file, t) }
+  return len(names)
+}
+fn no_encoder(dir) {
+  if not path_exists(dir + "/crf-cie-eg") { return null }
+  let was = written(dir)
+  for k in keys(carried.PIECES) {
+    let at = dir + "/" + place_of(k)
+    if path_exists(at) { if sum(read_file(at)) == get(was, k, sum(carried.PIECES[k])) { remove_path(at) } else { print("its own, and not used in here: " + at) } }
+  }
+  if path_exists(dir + "/crf-cie-eg/crf-cie-eg.eg") { remove_path(dir + "/crf-cie-eg/crf-cie-eg.eg") }
+  hollow(dir + "/crf-cie-eg")
+}
+fn hollow(dir) {
+  for n in list_dir(dir) { if is_dir(dir + "/" + n) { hollow(dir + "/" + n) } }
+  if len(list_dir(dir)) == 0 { remove_path(dir) }
+}
+fn new_uuid(seed) {
+  let h = hex(sha256(bytes(seed + str(now_ms()))))
+  return slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-4" + slice(h, 13, 16) + "-8" + slice(h, 17, 20) + "-" + slice(h, 20, 32)
+}
+fn copy(from, to, but) {
+  for n in list_dir(from) {
+    let p = from + "/" + n
+    if is_dir(p) and n ends_with ".database" { }
+    else if is_dir(p) {
+      make_dir(to + "/" + n)
+      copy(p, to + "/" + n, but)
+    } else if n != but and find_text(n, ".exe") < 0 and find_text(n, ".database.") < 0 and not (n ends_with ".world.eg") { write_bytes(to + "/" + n, read_bytes(p)) }
+  }
+}
+/** what is there that a core laid on it would take for its own, and is neither a core nor one of its slots (DP4) */
+fn left_apart(dir, says) {
+  var l = []
+  for n in sort(list_dir(dir)) {
+    let p = dir + "/" + n
+    if is_dir(p) {
+      if not (n starts_with ".") and tree.core_file(p) == null and find_text(says, "\{ id: \"" + n + "\"") < 0 { l[len(l)] = n }
+    }
+    else if n ends_with ".eg" { l[len(l)] = n }
+  }
+  return l
+}
+fn adopt(from, dir, name, kind) {
+  if not is_dir(dir) { refuse(dir + " is not a folder: new makes one") }
+  if tree.core_file(dir) != null { refuse(dir + " is a core already: " + tree.core_file(dir)) }
+  var file = name + ".eg"
+  if path_exists(dir + "/" + file) { file = name + ".core.eg" }   // its name is taken by a file others read: that stays as it is
+  if path_exists(dir + "/" + file) { refuse(dir + "/" + file + " is there, and is no core: move it first") }
+  let cores = tree.find(from)
+  if len(cores) == 0 { refuse("no core to make it from in " + from) }
+  laid(cores[0], from, dir, name, file, kind, left_apart(dir, cores[0].text))
+}
+fn make(from, dir, name, kind) {
+  if path_exists(dir) { if len(list_dir(dir)) > 0 { refuse(dir + " is not empty: adopt lays a core on what is there") } }
+  let cores = tree.find(from)
+  if len(cores) == 0 { refuse("no core to make it from in " + from) }
+  let c = cores[0]
+  folders(dir + "/x")
+  if not path_exists(dir) { make_dir(dir) }
+  laid(c, from, dir, name, name + ".eg", kind, [])
+}
+fn laid(c, from, dir, name, file, kind, but) {
+  copy(from, dir, slice(c.file, len(c.dir) + 1, len(c.file)))
+  var t = c.text
+  if len(but) > 0 { t = replace(t, "\n  slots: [", "\n  apart: " + json(but) + ",\n  slots: [") }
+  t = replace(t, "\n  name: \"" + c.name + "\"", "\n  name: \"" + name + "\"")
+  t = replace(t, "\n  kind: \"" + c.kind + "\"", "\n  kind: \"" + kind + "\"")
+  t = replace(t, "\n  uuid: \"" + c.uuid + "\"", "\n  uuid: \"" + new_uuid(dir + name) + "\"")
+  let at = find_text(t, "\n")
+  // plain, so any editor, any person and any model can change it (DP1)
+  write_bytes(dir + "/" + file, bytes("// " + file + " -- " + name + ", a core (" + kind + "): what it is, what is in it, and its components." + slice(t, at, len(t))))
+  if len(but) > 0 { return print("made " + dir + "/" + file + ", with " + str(len(but)) + " apart") }
+  for x in tree.find(dir) {
+    if x.dir != dir { write_file(x.file, replace(x.text, "\n  uuid: \"" + x.uuid + "\"", "\n  uuid: \"" + new_uuid(x.dir) + "\"")) }
+  }
+  print("made " + dir + "/" + file)
+}
+/** a file dropped in loose, a component or functions, is given the folder of its name, as everything in a core has */
+fn placed(dir) {
+  let own = tree.core_file(dir)
+  let but = tree.apart(dir)
+  for n in list_dir(dir) {
+    if n != own and not (but contains n) and not is_dir(dir + "/" + n) and tree.is_code(dir + "/" + n) {
+      let to = dir + "/" + slice(n, 0, len(n) - 3)
+      if not path_exists(to) {
+        make_dir(to)
+        move_path(dir + "/" + n, to + "/" + n)
+        print("placed " + to + "/" + n)
+      }
+    }
+  }
+}
+/** a core kept running: built again when a file of it changes, and it goes on from what it held. One that does not build leaves the program there was */
+fn live(emerge, dir) {
+  var going = true
+  while going {
+    var why = ""
+    var exe = ""
+    try { exe = built(emerge, dir).exe } else e {
+      why = replace(e.message, "\"", "'")
+      eprint(why)
+      let c = tree.find(dir)
+      if len(c) > 0 { exe = slice(c[0].file, 0, len(c[0].file) - 3) + ".exe" }
+      if exe == "" or not path_exists(exe) { refuse("nothing to run: " + why) }
+    }
+    var words = ["live"]
+    if why != "" { words = ["live", why] }
+    print("running " + exe)
+    going = proc_wait(proc_start(exe, words)) == tree.changed_code()
+  }
+}
+/** the core's program, in the core: built when a file of it or the compiler changed → { exe, name } */
+fn built(emerge, dir) {
+  let cores = tree.find(dir)
+  if len(cores) == 0 { refuse("no core in " + dir) }
+  if cores[0].dir != dir { refuse(dir + " is not itself a core") }
+  var seen = {}
+  for c in cores {
+    if has(seen, c.uuid) { refuse("two cores with one uuid: " + seen[c.uuid] + " and " + c.dir + ". A copied folder is another core: give it a uuid of its own") }
+    seen[c.uuid] = c.dir
+    if c.dir starts_with dir + "/" { no_encoder(c.dir) }
+  }
+  encoder(dir, false)
+  for c in cores { placed(c.dir) }
+  var all = []
+  for c in cores { all[len(all)] = tree.lineage(c.dir).whole }
+  let exe = slice(cores[0].file, 0, len(cores[0].file) - 3) + ".exe"
+  let now = join(all, " ") + " " + hex(sha256(read_bytes(emerge)))
+  var same = false
+  if path_exists(exe) and path_exists(exe + ".made_of") { same = read_file(exe + ".made_of") == now }
+  if not same {
+    if path_exists(exe) { if said(exe, ["is"], dir).code == 0 { refuse(cores[0].name + " is running and was changed: stop it first") } }
+    let made = said(emerge, [cores[0].file, "-o", exe, "--target", "windows", "--no-changes"], ".")
+    if made.code != 0 { refuse(cores[0].name + " did not build: " + trim(made.answer)) }
+    if path_exists(exe + ".lineage") { remove_path(exe + ".lineage") }
+    write_file(exe + ".made_of", now)
+  }
+  return { exe: exe, name: cores[0].name }
+}
+/** one thing said to its program → { code, answer } */
+fn said(exe, words, dir) {
+  let file = dir + "/" + str(now_ms()) + ".answer"
+  let code = proc_wait(proc_start_io(exe, words, dir, file))
+  var answer = ""
+  if path_exists(file) {
+    answer = read_file(file)
+    remove_path(file)
+  }
+  return { code: code, answer: answer }
+}
+fn expand(dir) {
+  let r = world.expand(dir)
+  if not r.ok { refuse(r.why) }
+  return r.files
+}
+fn contract(dir) {
+  let r = world.contract(dir)
+  if not r.ok { refuse(r.why) }
+  print("contracted to " + r.file + ": " + str(r.files) + " files, " + str(r.bytes) + " bytes held in " + str(r.packed))
+}
+fn main() {
+  let a = args()
+  if len(a) < 2 { refuse("new | adopt <from> <dir> <name> <kind> | build <emerge.exe> <dir> | live <emerge.exe> <dir> | encoder <dir> | contract <dir> | expand <dir>") }
+  let word = a[0]
+  if word == "new" and len(a) == 5 { return make(plain(a[1]), plain(a[2]), a[3], a[4]) }
+  if word == "adopt" and len(a) == 5 { return adopt(plain(a[1]), plain(a[2]), a[3], a[4]) }
+  if word == "build" and len(a) == 3 {
+    let dir = plain(a[2])
+    let e = world.expand(dir)
+    if not e.ok { refuse(e.why) }
+    let b = built(plain(a[1]), dir)
+    let r = world.fold(e.opened)
+    if not r.ok { refuse(r.why) }
+    return print("built " + b.exe)
+  }
+  if word == "live" and len(a) == 3 {
+    let dir = plain(a[2])
+    expand(dir)
+    return live(plain(a[1]), dir)
+  }
+  if word == "encoder" { return print("the encoder: " + str(encoder(plain(a[1]), true)) + " files") }
+  if word == "expand" { return print("expanded: " + str(expand(plain(a[1]))) + " files") }
+  if word == "contract" { return contract(plain(a[1])) }
+  refuse("not one of: new, adopt, build, live, encoder, contract, expand")
+}
+try { main() } else e {
+  eprint(e.message)
+  exit(1)
+}

@@ -1,0 +1,73 @@
+// pack(b) → the bytes made smaller: what was already said is pointed back to, however far back (a module's encoder that is the same as the system's is
+// held once), and what is left is written in fewer bits (codes.eg). unpack gives back the same bytes.
+// Two streams: the bytes as they are, and the numbers: how many as they are, how many to repeat (0 ends), how far back. Seven bits a byte.
+use "./codes.eg" as _codes
+let LOOKS = 24
+fn _put(l, n) {
+  var x = n
+  while x >= 128 {
+    l[len(l)] = x % 128 + 128
+    x = floor(x / 128)
+  }
+  l[len(l)] = x
+}
+fn _size(b) {
+  var l = []
+  _put(l, byte_len(b))
+  return bytes(l)
+}
+fn pack(b) {
+  let n = byte_len(b)
+  var seen = []
+  for i in 0..65536 { seen[len(seen)] = -1 }
+  var before = []
+  var kept = []
+  var nums = []
+  var since = 0
+  var i = 0
+  while i + 4 <= n {
+    let k = (b[i] * 2654 + b[i + 1] * 40503 + b[i + 2] * 9973 + b[i + 3] * 31) % 65536
+    var at = seen[k]
+    before[len(before)] = at
+    seen[k] = i
+    var best = 0
+    var from = 0
+    if i >= since {
+      var looks = 0
+      while at >= 0 and looks < LOOKS {
+        if b[at] == b[i] and (i + best >= n or b[at + best] == b[i + best]) {
+          var m = 0
+          while i + m < n and b[at + m] == b[i + m] { m = m + 1 }
+          if m > best {
+            best = m
+            from = at
+          }
+        }
+        at = before[at]
+        looks = looks + 1
+      }
+      if best >= 6 or (best == 5 and i - from < 16384) {
+        _put(nums, i - since)
+        kept[len(kept)] = slice(b, since, i)
+        _put(nums, best)
+        _put(nums, i - from)
+        since = i + best
+      }
+    }
+    i = i + 1
+    // the inside of a long repeat teaches nothing new: passed over whole
+    if since - i > 256 {
+      while i < since - 64 {
+        before[len(before)] = -1
+        i = i + 1
+      }
+    }
+  }
+  if since < n {
+    _put(nums, n - since)
+    kept[len(kept)] = slice(b, since, n)
+  } else { _put(nums, 0) }
+  _put(nums, 0)
+  let a = _codes.to_codes(bytes(kept))
+  return bytes([_size(a), a, _codes.to_codes(bytes(nums))])
+}

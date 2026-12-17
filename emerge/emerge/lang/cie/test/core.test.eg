@@ -1,0 +1,151 @@
+// lang/cie/test/core.test.eg — the default core's primitives (emerge/spec/core.spec.eg; lang/cie/core/). James Brooks, 2026-12-16.
+// Run from the repository's folder: emerge.exe emerge/lang/cie/test/core.test.eg -o <exe> --test --target windows, then the exe.
+use "../core/database/database.eg" as database
+use "../core/crossing/crossing.eg" as crossing
+use "../core/world/world.eg" as world
+use "../core/tree/tree.eg" as tree
+let DIR = "emerge/data/tests"
+if not path_exists(DIR) { make_dir(DIR) }
+fn fresh(name) {
+  let d = DIR + "/" + name + ".database"
+  if path_exists(d) { for n in list_dir(d) { remove_path(d + "/" + n) } }
+  if path_exists(d + ".eg") { remove_path(d + ".eg") }
+  return d + ".eg"
+}
+let SAYS = { name: "t", uuid: "7b021a62-4b27-4b9e-8175-e3386bd45001", cause: true, measure: true, window: 5, snapshot: 0, keep: 0, bands: [], tables: {} }
+fn event(i, goal, gaps) = { id: "t." + str(i), root: "t." + str(i), compartment: "C", signal: "go", changes: { n: i, deep: { x: i * 2 } }, violations: [{ constraint: "soft one", cost: 1 }], goal: goal, gaps: gaps }
+
+test "the tables read back from the ledger are the tables that were held" {
+  var db = database.read(fresh("core-fold"), SAYS)
+  db = database.tell(db, "components", [{ id: "C", here: true }])
+  for i in 2..12 { db = database.write(db, "transition", event(i, "g", 0)) }
+  db = database.flush(db)
+  let r = database.read(db.path, SAYS)
+  expect r.ok and r.seq == 11 and r.hash == db.hash, json(r)
+  for k in keys(db.tables) { expect json(database.safe(r.tables[k])) == json(database.safe(db.tables[k])), k }
+  expect len(keys(r.tables.events)) == 10 and r.tables.states.C.holds.n == 11
+}
+test "only the change is written while it runs, and settled it is a file for each table, a line for each entry" {
+  let p = fresh("core-lines")
+  var db = database.read(p, SAYS)
+  db = database.flush(database.write(db, "transition", event(1, "g", 0)))
+  let d = DIR + "/core-lines.database/"
+  let first = read_file(d + "ledger.now.eg")
+  expect not path_exists(p) and not path_exists(d + "events.eg")
+  db = database.flush(database.write(db, "transition", event(2, "g", 0)))
+  expect read_file(d + "ledger.now.eg") starts_with first
+  db = database.settle(db)
+  expect path_exists(p) and not path_exists(d + "ledger.now.eg")
+  expect len(split(trim(read_file(d + "events.eg")), "\n")) == 3, "what it holds, then two entries"
+  expect not path_exists(d + "refusals.eg"), "a table with nothing in it is no file"
+  expect database.read(p, SAYS).hash == db.hash
+}
+test "past its size the ledger begins again from a snapshot, the chain goes on and nothing is lost" {
+  var says = clone(SAYS)
+  says.snapshot = 8
+  let p = fresh("core-snap")
+  var db = database.read(p, says)
+  for i in 1..10 { db = database.write(db, "transition", event(i, "g", 0)) }
+  db = database.flush(db)
+  let r = database.read(p, says)
+  expect r.ok and r.in_file == 1 and r.seq == 10 and len(keys(r.tables.events)) == 9 and r.tables.states.C.holds.n == 9, json(r)
+  expect path_exists(DIR + "/core-snap.database/ledger.9.eg")
+}
+test "an entry changed after it was written is found" {
+  let p = fresh("core-tamper")
+  var db = database.read(p, SAYS)
+  db = database.settle(database.flush(database.write(db, "transition", event(1, "g", 0))))
+  let l = DIR + "/core-tamper.database/ledger.eg"
+  write_file(l, replace(read_file(l), "n = 1", "n = 9"))
+  let r = database.read(p, SAYS)
+  expect not r.ok and find_text(r.why, "changed after") >= 0
+}
+test "a file whose hash changed is its next version, and names the one before" {
+  var db = database.read(fresh("core-version"), SAYS)
+  db = database.tell(db, "lineage", [{ id: "a.eg", hash: "one", here: true }])
+  db = database.tell(db, "lineage", [{ id: "a.eg", hash: "one", here: true }])
+  expect db.seq == 1, "nothing changed, nothing written"
+  db = database.tell(db, "lineage", [{ id: "a.eg", hash: "two", here: true }])
+  let f = db.tables.lineage["a.eg"]
+  expect f.version == 2 and f.was == "one" and f.hash == "two"
+}
+test "what was proven for a goal is not undone" {
+  var db = database.read(fresh("core-gate"), SAYS)
+  db = database.write(db, "transition", event(1, "fast", 1))
+  expect crossing.gated(db, "fast", 1) == null
+  expect crossing.gated(db, "fast", 3).id == "regression"
+  expect crossing.gated(db, "another", 3) == null
+}
+test "what was tried is weighed by what was declared: better, worse, or it cannot be told" {
+  let db = { says: { bands: [{ of: "C", field: "n", expected: 10, band: 2 }] } }
+  let is = fn(n) = { error: "", refused: 0, gaps: 0, cost: 0, at: { C: crossing.standing(db, "C", { n: n }) } }
+  expect crossing.standing(db, "D", { n: 1 }) == null, "no band, nothing to stand by"
+  let near = crossing.weighed(is(20), is(11))
+  expect len(near.better) == 1 and len(near.worse) == 0, json(near)
+  expect len(crossing.weighed(is(11), is(20)).worse) == 1
+  // both outside: how far decides
+  expect len(crossing.weighed(is(20), is(15)).better) == 1
+  let same = crossing.weighed(is(11), is(11))
+  expect len(same.better) == 0 and len(same.worse) == 0
+  var no = is(10)
+  no.refused = 1
+  expect crossing.weighed(is(20), no).worse == ["refused 1"], "nearer, and refused, is worse"
+  expect crossing.nearer(is(11), is(15)) and not crossing.nearer(is(15), is(11)) and not crossing.nearer(is(11), is(11))
+}
+test "bytes packed and unpacked are the same bytes" {
+  var l = []
+  for i in 0..5000 { l[len(l)] = (i * 7 + floor(i / 13)) % 251 }
+  for b in [bytes(""), bytes("a"), bytes("abcabcabcabcabcabcabcabc"), bytes(l), read_bytes("emerge/lang/cie/world.eg")] {
+    expect hex(world.unpack(world.from_letters(world.to_letters(world.pack(b))))) == hex(b)
+  }
+}
+test "a fingerprint is what a core says it is, not what else is in its file" {
+  let a = "x\ncore.begin(\{\n  name: \"a\"\n\})\n"
+  expect tree.fingerprint(a) == tree.fingerprint("other" + a + "more")
+  expect tree.fingerprint(a) != tree.fingerprint(replace(a, "\"a\"", "\"b\""))
+}
+test "the folder is a field: what is put in it, changed or taken out is seen, and only by its own number" {
+  let d = DIR + "/core-watch"
+  if path_exists(d) { remove_path(d) }
+  make_dir(d + "/part")
+  write_bytes(d + "/part/a.eg", bytes("fn a() = 1\n"))
+  expect modified_ms(d + "/part/a.eg") > 0 and modified_ms(d + "/none") == 0
+  let was = tree.seen(d, [], null)
+  expect len(tree.since(d, [], was).came) == 0
+  sleep_ms(30)
+  write_bytes(d + "/part/b.eg", bytes("fn b() = 2\n"))
+  write_bytes(d + "/part/a.eg", bytes("fn a() = 3\n"))
+  make_dir(d + "/x.database")
+  write_bytes(d + "/x.database/ledger.eg", bytes("not watched\n"))
+  let r = tree.since(d, [], was)
+  expect r.came == ["part/b.eg"] and r.changed == ["part/a.eg"] and r.left == [], json(r)
+  remove_path(d + "/part/b.eg")
+  expect tree.since(d, [], r.seen).left == ["part/b.eg"]
+}
+// slots (SL1, core.spec.eg 2026-12-16): the gaps a core leaves for what is put into it
+test "a slot is open while nothing is in it, and filled by what is put there, however deep" {
+  let d = DIR + "/core-slots"
+  for p in [d + "/spec/deep/a.spec", d + "/spec/b.spec", d + "/spec/deep", d + "/spec", d + "/idea", d] { if path_exists(p) { remove_path(p) } }
+  let says = [{ id: "idea", holds: "the idea" }, { id: "spec", holds: "the spec" }]
+  make_dir(d)
+  let none = tree.slots(d, says)
+  expect len(none) == 2 and none[0].open and none[1].open and none[0].holds == "the idea", json(none)
+  make_dir(d + "/idea")
+  make_dir(d + "/spec")
+  make_dir(d + "/spec/deep")
+  expect tree.slots(d, says)[1].open, "a folder with no file in it is still a gap"
+  write_bytes(d + "/spec/b.spec", bytes("b"))
+  write_bytes(d + "/spec/deep/a.spec", bytes("a"))
+  let r = tree.slots(d, says)
+  expect r[0].open and not r[1].open and r[1].files == ["spec/b.spec", "spec/deep/a.spec"], json(r)
+  expect tree.slots(d, []) == [], "a core that says no slots has none"
+}
+test "what a slot holds is kept in the database, and only what changed is written" {
+  var db = database.read(fresh("core-slot-table"), SAYS)
+  db = database.tell(db, "slots", [{ id: "idea", holds: "the idea", open: true, files: [], here: true }])
+  let one = db.seq
+  db = database.tell(db, "slots", [{ id: "idea", holds: "the idea", open: true, files: [], here: true }])
+  expect db.seq == one, "nothing changed, nothing written"
+  db = database.tell(db, "slots", [{ id: "idea", holds: "the idea", open: false, files: ["idea/a.idea"], here: true }])
+  expect db.seq > one and not db.tables.slots.idea.open and db.tables.slots.idea.files == ["idea/a.idea"], json(db.tables.slots)
+}

@@ -42,6 +42,9 @@ else if cmd == "web_rename" { send inference.Inference.web_rename { home: q.home
 else if cmd == "web_events" { send inference.Inference.web_events { home: q.home, since: get(q, "since", 0) } }
 else if cmd == "web_jobs" { send inference.Inference.web_jobs { home: q.home } }
 else if cmd == "web_job" { send inference.Inference.web_job { home: q.home, job: q.job, response: get(q, "response", false) } }
+else if cmd == "ask" { send inference.Inference.ask { home: q.home, ask: q } }
+else if cmd == "job" { send inference.Inference.job { home: q.home, id: q.id } }
+else if cmd == "cancel" { send inference.Inference.cancel { home: q.home, id: q.id, by: get(q, "by", "?") } }
 else { print(json({ ok: false, hook: cmd, value: null, why: "no in hook " + cmd + "; ask registry for the hooks" })) }
 
 if last != null { print(json(last)) }

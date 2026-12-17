@@ -1,0 +1,23 @@
+// flush(db) → db: only the change is written: the entries waiting, put at the end of <name>.database/ledger.now.eg. Nothing else is
+// touched and no table is made. Past the entries the core says (snapshot) the database is settled (settle.eg).
+// James Brooks, 2026-12-16: "only whats needed should be runnning." · "only counting the change"
+use "../../ledger_eg.eg" as LE
+use "./held.eg" as _held
+use "./safe.eg" as _safe
+use "./settle.eg" as _settle
+use "./shown.eg" as _shown
+fn flush(given) {
+  var db = given
+  if len(db.pending) == 0 { return db }
+  var items = []
+  for p in db.pending { items[len(items)] = { kind: p.kind, body: _safe.safe(p.body) } }
+  let w = LE.text_of(db.path, { seq: db.seq - len(items), hash: db.hash }, items)
+  if not path_exists(_shown.dir_of(db.path)) { make_dir(_shown.dir_of(db.path)) }
+  _held.put_after(_settle.now_of(db.path), w.text, get(db.says, "held_ms", 2000))
+  db.hash = w.hash
+  db.in_file = db.in_file + len(items)
+  db.pending = []
+  let most = get(db.says, "snapshot", 0)
+  if most > 0 and db.in_file >= most { return _settle.settle(db) }
+  return db
+}

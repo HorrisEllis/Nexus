@@ -1,0 +1,161 @@
+// lang/cie/js/test/eravos.test.eg — what Eravos Canvas's JavaScript needed to be read at all (2026-12-14, his: "convert eravos canvas to eg so
+// we can use it in emergence"): switch, computed keys, the comma; each turned into Emerge that is run here and gives what the JavaScript gave.
+use "../../from_js.eg" as FJ
+
+fn tr(src) = FJ.translate(src, "t.js", "js.eg")
+
+test "switch: cases sharing a body, a default, breaks dropped" {
+  let r = tr("function f(m) \{\n  let o = 0;\n  switch (m) \{\n    case 0: o = 10; break;\n    case 1:\n    case 2: o = 20; break;\n    default: o = 30;\n  \}\n  return o;\n\}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "_sw") >= 0 and find_text(r.text, " or ") >= 0 and find_text(r.text, "else \{") >= 0, r.text
+  expect find_text(r.text, "break") < 0, r.text
+}
+
+test "switch: a case that returns needs no break" {
+  let r = tr("function f(m) \{\n  switch (m) \{\n    case 'a': return 1;\n    case 'b': return 2;\n  \}\n  return 0;\n\}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+}
+
+test "switch: running on into the next case is refused by name" {
+  let r = tr("function f(m) \{\n  let o = 0;\n  switch (m) \{\n    case 0: o = 1;\n    case 1: o = 2; break;\n  \}\n  return o;\n\}\n")
+  expect find_text(str(r.refused), "runs on into the next") >= 0, repr(r.refused)
+}
+
+test "a computed key is worked out when the map is made" {
+  let r = tr("function f(k, v) \{\n  return \{ a: 1, [k]: v \};\n\}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "js.kv(k, v)") >= 0, r.text
+}
+
+test "the comma: a statement each, or the last as the value" {
+  let r = tr("function f(a) \{\n  a.x = 1, a.y = 2;\n  return (g(a), a.x);\n\}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "js.last([") >= 0, r.text
+}
+
+test "a file that starts with #! is read" {
+  let r = tr("#!/usr/bin/env node\nfunction f() \{ return 1; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+}
+
+test "a function passed inside ( ) is written first and named: Emerge ends no statement inside parentheses" {
+  let r = tr("register('x', function (view) \{\n  const a = view.a;\n  const b = a + 1;\n  return b;\n\});\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "let _f") >= 0 and find_text(r.text, "(js.host(\"register\"))(\"x\", _f") >= 0, r.text
+}
+
+test "a function that is a statement's whole value stays where it is (it may call itself)" {
+  let r = tr("function f() \{\n  const g = function (n) \{ return n < 1 ? 0 : g(n - 1); \};\n  return g(3);\n\}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "let _f") < 0, r.text
+}
+
+test "window is the one global map: hung by one, found by another" {
+  let r = tr("window.Parts = window.Parts || \{\};\nwindow.Parts.svf = 3;\nfunction get() \{ return window.Parts.svf; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "js.global_set(\"Parts\"") >= 0 and find_text(r.text, "js.globals()") >= 0, r.text
+}
+
+test "Math through Emerge's own: functions and constants" {
+  let r = tr("function f(x) \{ return Math.sin(x) * Math.PI + Math.pow(x, 2) + Math.log(x); \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "js.sin(x)") >= 0 and find_text(r.text, "3.141592653589793") >= 0 and find_text(r.text, "js.ln(x)") >= 0, r.text
+  expect find_text(r.text, "use \"js.eg\" as js") >= 0, r.text
+}
+
+test "a key written twice keeps the last, as JavaScript does" {
+  let r = tr("function f() \{ return \{ a: 1, b: 2, a: 3 \}; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "a: 1") < 0 and find_text(r.text, "a: 3") >= 0, r.text
+}
+
+test "Emerge's own words used as names are renamed" {
+  let r = tr("function f() \{ const state = 1, gap = 2; return state + gap; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "state_") >= 0 and find_text(r.text, "gap_") >= 0, r.text
+}
+
+test "a.length = n cuts the list, held where it was" {
+  let r = tr("function f(log) \{ log.length = 0; return log; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "log = slice(log, 0, 0)") >= 0, r.text
+}
+
+test "an Emerge word as a key is set by its name" {
+  let r = tr("function f(s) \{ s.kind = s.kind || 'suite'; return s; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "s[\"kind\"] = ") >= 0, r.text
+}
+
+test "[a, b] = [b, a % b] swaps through one held list" {
+  let r = tr("function gcd(a, b) \{ while (b) \{ [a, b] = [b, a % b]; \} return a; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "a = _t") >= 0, r.text
+  expect find_text(r.text, "var b = b_in") >= 0, r.text
+}
+
+test "Object.assign with three, as a statement, on a param" {
+  let r = tr("function f(st, a) \{ Object.assign(st, a, \{ z: 1 \}); st.push = 2; return st; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "var st = st_in") >= 0, r.text
+  expect find_text(r.text, "st = js.assign(js.assign(st, a), ") >= 0, r.text
+}
+
+test "a param pushed to is moved into a var" {
+  let r = tr("function f(xs) \{ xs.push(1); return xs; \}\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "var xs = xs_in") >= 0, r.text
+}
+
+test "...rest packs the arguments from its place" {
+  let r = tr("function track(srcs, ...nodes) \{ return srcs + nodes.length; \}\nconst a = [1, 2];\nconsole.log(track(1, 2, 3), track(0, ...a), track(5));\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "track(1, [2, 3])") >= 0, r.text
+  expect find_text(r.text, "track(0, a)") >= 0, r.text
+  expect find_text(r.text, "track(5, [])") >= 0, r.text
+}
+
+test "for (x of xs) with x declared before keeps the last" {
+  let r = tr("let sec = null;\nfor (sec of [1, 2, 3]) \{ if (sec == 2) break; \}\nconsole.log(sec);\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "sec = _f") >= 0, r.text
+}
+
+test "do … while runs once before its test" {
+  let r = tr("let i = 10;\ndo \{ i = i + 1; \} while (i < 5);\nconsole.log(i);\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "while true") >= 0, r.text
+}
+
+test "callbacks that take the index, reduce, Array.from" {
+  let r = tr("const xs = [3, 4];\nconst a = xs.map((v, i) => v * i);\nconst b = xs.reduce((s, v) => s + v, 0);\nconst c = Array.from(\{ length: 3 \}, (_, i) => i * 2);\nconst d = xs.findIndex(v => v > 3);\nxs.forEach((v, i) => \{ console.log(v, i); \});\nconsole.log(a, b, c, d, Number.isFinite(b));\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "js.map_i(xs, ") >= 0, r.text
+  expect find_text(r.text, "reduce(xs, fn(s, v)") >= 0, r.text
+  expect find_text(r.text, "js.map_i(js.from_(") >= 0, r.text
+  expect find_text(r.text, "range(len(") >= 0, r.text
+}
+
+test "a name declared nowhere is the global object's" {
+  let r = tr("window.MusicParts = \{ PF: 2 \};\nconst own = 1;\nfunction f(x) \{ return MusicParts.PF + own + x; \}\nsetTimeout(() => f(1), 10);\nconsole.log(f(1));\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "js.host(\"MusicParts\").PF") >= 0, r.text
+  expect find_text(r.text, "(js.host(\"setTimeout\"))(") >= 0, r.text
+  expect find_text(r.text, "js.host(\"own\")") < 0, r.text
+}
+
+test "JavaScript's own functions as values and calls; new of a browser class" {
+  let r = tr("const xs = [0, 1, '', 2].filter(Boolean);\nconst n = parseInt('42px', 10) + (isFinite(3) ? 1 : 0);\nconst a = Array(3);\nconst node = new AudioWorkletNode(1, 'x');\nif (typeof module !== 'undefined') \{ console.log(1); \}\nconsole.log(xs, n, a.length);\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "filter(") >= 0 and find_text(r.text, "fn(v_) = js.t(v_)") >= 0, r.text
+  expect find_text(r.text, "js.parse_int(\"42px\")") >= 0, r.text
+  expect find_text(r.text, "(js.host(\"AudioWorkletNode\"))(1, \"x\")") >= 0, r.text
+  expect find_text(r.text, "js.typeof_host(\"module\")") >= 0, r.text
+}
+
+test "(m[k] = m[k] || []).push(x); a loop that changes its item" {
+  let r = tr("const g = \{\};\nfor (const x of [1, 2, 3]) \{ (g[x % 2] = g[x % 2] || []).push(x); \}\nconst ns = [\{ v: 1 \}, \{ v: 2 \}];\nfor (const n of ns) \{ n.v = n.v * 10; \}\nconsole.log(g[1].length, ns[1].v);\n")
+  expect r.ok, str(r.why) + str(r.refused)
+  expect find_text(r.text, "= push(g[") >= 0, r.text
+  expect find_text(r.text, "var n = n_in") >= 0, r.text
+}

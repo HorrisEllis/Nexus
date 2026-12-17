@@ -1,0 +1,13 @@
+// put_after(path, text, ms): text at the end of a file that another program may be holding: tried until it is written, or until ms have passed, and then the
+// error is raised as it was (emerge/spec/emerge.spec, addendum 2026-12-16 (j)). Found when a moment's hold on its ledger ended a running core.
+let AGAIN_MS = 5
+fn put_after(path, text, ms) {
+  let until = now_ms() + ms
+  while true {
+    var why = ""
+    try { append_file(path, text) } else e { why = e.message }
+    if why == "" { return null }
+    if now_ms() >= until { raise(why) }
+    sleep_ms(AGAIN_MS)
+  }
+}

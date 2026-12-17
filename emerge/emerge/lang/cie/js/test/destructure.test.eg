@@ -6,7 +6,7 @@ use "../js.eg" as JS
 test "a map pattern is one temporary, then one declaration per name" {
   let r = FJ.translate("const \{ a, b: c, d = 1 \} = x;\n", "t.js", "js.eg")
   expect r.ok
-  expect find_text(r.text, "_d1_0 = x") >= 0
+  expect find_text(r.text, "_d1_0 = js.host(\"x\")") >= 0
   expect find_text(r.text, "a = _d1_0.a") >= 0
   expect find_text(r.text, "c = _d1_0.b") >= 0
   expect find_text(r.text, "d = js.nn(_d1_0.d, fn() = 1)") >= 0
@@ -52,7 +52,7 @@ test "a plain parameter beside a pattern keeps its place" {
 test "for … of with a list pattern: each item one temporary, unpacked first" {
   let r = FJ.translate("for (const [k, v] of xs) \{ f(k, v); \}\n", "t.js", "js.eg")
   expect r.ok, str(r.why) + str(r.refused)
-  expect find_text(r.text, "for _f1 in xs") >= 0, r.text
+  expect find_text(r.text, "for _f1 in js.host(\"xs\")") >= 0, r.text
   expect find_text(r.text, "k = _f1[0]") >= 0, r.text
   expect find_text(r.text, "v = _f1[1]") >= 0, r.text
 }

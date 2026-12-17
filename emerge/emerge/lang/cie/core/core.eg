@@ -1,0 +1,779 @@
+// lang/cie/core/core.eg — the core over the world: what makes a kernel, an engine, a runtime or a module one thing, built the same.
+// James Brooks, 2026-12-16: "just make the emerge core the default ... every core and component is this way. then thewyre all reusable and you can
+// change them" · "each causes mapped to effects on every layer using the crwf" · "i want the cores when integrated to connect as nested modules. so it
+// all contractgs into one world file when its not running." · "all the data is managed in tables." · "remember nothing hardcoded"
+// Spec: emerge/spec/core.spec.eg. A core's own file says what it is and every number it works by, holds its components, and is ready:
+//   use "<core>/core.eg" as core
+//   core.begin({ name, kind, uuid, cause, measure, way, regression, window, snapshot, keep, bands, axioms, tables, pulse, api, slots })
+//   core.ready(components())
+// Run alone it is the system; used by another it is a module of it, and its ready waits for that system's: every core in the folder has its own
+// database, and they are read as one. Its program, run from its folder:
+//   (nothing)                       it runs: opens its own world file, beats its fingerprint, finds the other running cores, joins what fits, carries
+//                                   what crosses; stopped, it is its one world file again
+//   <Component.takes> [<ask.eg>]    asked; a core that is running is asked by one packet, one that is not is opened for it, and left as it was
+//   whatif <C.takes> [<ask.eg>] ... each tried in the world as it is and put back; the best is then asked for real, if nothing is worse and something better
+//   tables                          its database written whole, every table made from its ledger, as it is when the core rests
+//   live                            as run, kept by lang/native/bin/core.exe live: a .eg file put in its folder, taken out or changed, and it is built again
+//   state · is · stop               what it holds now · whether it runs · it writes what it holds, says it leaves, and ends
+// events() · trace(id) an event back to what began it · effects(id) all it caused, from every core in the program.
+use "../world.eg" as W
+use "../../../../kinds/core/box.eg" as bx
+use "./tree/tree.eg" as tree
+use "./database/database.eg" as database
+use "./crossing/crossing.eg" as crossing
+use "./crossing/through.eg" as through
+use "./relational/relational.eg" as relational
+use "./pulse/pulse.eg" as pulse
+use "./world/world.eg" as folded
+var _said = []
+var _dbs = {}
+var _owner = {}
+var _kinds = {}
+var _top = null
+var _root = null
+var _crossings = 0
+var _net = null
+var _dirs = {}
+
+/** the folder of the core whose part asks, running alone or in another (DP5): where what it keeps goes */
+fn home() {
+  let c = W.running()
+  if c != null { if has(_owner, c) { return _dirs[_owner[c]] } }
+  return _home()
+}
+fn begin(says) { _said = push(_said, says) }
+
+// ── what the world asks the core at each event (world.eg core_is) ──
+/** the core whose event this is, by its id (<core>.<n>), or null: a cause from outside, or from a core that runs elsewhere */
+fn _core_of(id) {
+  let parts = split(str(id), ".")
+  let name = join(slice(parts, 0, len(parts) - 1), ".")
+  if has(_dbs, name) { return name }
+  return null
+}
+fn _stamp(kind, body, cause, over) {
+  if not has(_kinds, kind) { return body }
+  return _stamp_in(get(_owner, str(get(body, "compartment", "")), _top), kind, body, cause, over)
+}
+fn _stamp_in(me, kind, body, cause, over) {
+  let db = _dbs[me]
+  if not get(db.says, "cause", false) { return body }
+  var b = clone(body)
+  b.id = me + "." + str(db.seq + 1)
+  b.root = b.id
+  if _root != null { b.root = _root }
+  var by = null
+  if cause != null {
+    b.cause = cause
+    by = _core_of(cause)
+    if by != null { b.root = get(get(_dbs[by].tables.events, cause, {}), "root", b.root) }
+  }
+  // where a chain begins says the build it ran in (builds, versions): everything it causes is traced to the files as they were
+  if cause == null and has(db.tables.builds, me) { b.build = db.tables.builds[me].version }
+  if over != null { b.crossed = over }
+  b = _went_through(b, kind)
+  if has(b, "measure") {
+    if has(b.measure, "goal") {
+      b.goal = b.measure.goal
+      b.gaps = b.measure.gaps
+    }
+  }
+  _dbs[me] = database.write(db, kind, b)
+  if by != null and by != me { _dbs[by] = database.write(_dbs[by], "effect", _effect(b.id, cause, over, kind == "rejected")) }
+  return b
+}
+/** the functions this event crossed into, each with its own place in the chain: caused by the event, or by the function that called it (DP3) */
+fn _went_through(body, kind) {
+  if not (["transition", "rejected", "gap", "aborted"] contains kind) { return body }
+  let all = through.taken()
+  if len(all) == 0 { return body }
+  var b = body
+  var sums = {}
+  var l = []
+  for w in all {
+    let by = w.by ?? get(b, "compartment", "")
+    var cause = b.id
+    if w.by != null { cause = b.id + "/" + w.by }
+    l[len(l)] = { id: w.id, by: by, over: by + " -> " + w.id, at: b.id + "/" + w.id, cause: cause, times: w.times, refused: w.refused, why: w.why }
+    for n in w.layers {
+      var s = get(sums, n, { id: n, times: 0, refused: 0 })
+      s.times = s.times + w.times
+      s.refused = s.refused + w.refused
+      sums[n] = s
+    }
+  }
+  b.through = l
+  b.through_layers = map(keys(sums), fn(k) = sums[k])
+  return b
+}
+fn _effect(id, cause, over, refused) {
+  var e = { id: id, cause: cause }
+  if over != null { e.crossed = over }
+  if refused { e.refused = true }
+  return e
+}
+fn _cross(comp, payload, next, changes) {
+  let db = _dbs[get(_owner, comp, _top)]
+  if not get(db.says, "measure", false) { return { refused: null, measure: null } }
+  var m = crossing.measured(db, comp, next, changes)
+  let key = get(db.says, "regression", null)
+  if key != null {
+    if has(payload, key) {
+      m.goal = str(payload[key])
+      m.gaps = m.delta ?? 0
+      return { refused: crossing.gated(db, m.goal, m.gaps), measure: m }
+    }
+  }
+  return { refused: null, measure: m }
+}
+fn _copy(v) {
+  if type_of(v) != "map" { return v }
+  var m = {}
+  for k in keys(v) { m[k] = _copy(v[k]) }
+  return m
+}
+/** a what-if: what it may change is kept apart, and put back */
+fn _mark() {
+  var all = {}
+  for k in keys(_dbs) { all[k] = { seq: _dbs[k].seq, pending: slice(_dbs[k].pending, 0, len(_dbs[k].pending)), tables: _copy(_dbs[k].tables), learned: _copy(_dbs[k].learned) } }
+  return all
+}
+fn _back(m) {
+  for k in keys(m) {
+    var db = _dbs[k]
+    for x in keys(m[k]) { db[x] = m[k][x] }
+    _dbs[k] = db
+  }
+}
+
+// ── the answer: what happened since a place in each core's chain, and what is held ──
+fn _places() {
+  var m = {}
+  for k in keys(_dbs) { m[k] = _dbs[k].seq }
+  return m
+}
+fn _answer(before, said) {
+  var why = said
+  var happened = []
+  for s in _said {
+    let t = _dbs[s.name].tables.events
+    for id in keys(t) {
+      let e = t[id]
+      if e.seq > before[s.name] {
+        happened[len(happened)] = id + " " + e.is + " " + str(get(e, "component", "") ?? "") + " <- " + str(get(e, "cause", "itself"))
+        if e.is == "rejected" { why = _dbs[s.name].tables.refusals[id].why }
+        if e.is == "gap" {
+          let g = _dbs[s.name].tables.gaps[id]
+          why = str(get(g, "why", "a gap: " + str(get(g, "missing", ""))))
+        }
+      }
+    }
+  }
+  var held = {}
+  for c in keys(_owner) { held[c] = W.state_of(c) }
+  var r = { ok: why == "", why: why, core: _top, events: happened, held: held }
+  // the gaps it leaves for what is to be put into it, said only by a core that has them
+  var left = []
+  let t = _dbs[_top].tables.slots
+  for k in sort(keys(t)) { if get(t[k], "here", true) and t[k].open { left[len(left)] = k } }
+  if len(keys(t)) > 0 { r.open_slots = left }
+  return r
+}
+fn _print(m) { print(database.said("answer", "answer", "core.answer", m)) }
+fn _fail(why) {
+  _print({ ok: false, why: why })
+  exit(1)
+}
+fn _flush() { for k in keys(_dbs) { _dbs[k] = database.flush(_dbs[k]) } }
+fn _settle() { for k in keys(_dbs) { _dbs[k] = database.settle(database.flush(_dbs[k])) } }
+
+/** a component's name without its core's */
+fn _bare(name) {
+  let ps = split(name, ".")
+  return ps[len(ps) - 1]
+}
+/** the component a name asks for: itself, or the one it can only mean; several are said, none is chosen (DP5) */
+fn _meant(name) {
+  if has(_owner, name) { return name }
+  var l = []
+  for c in keys(_owner) { if c ends_with "." + name or _owner[c] + "." + c == name { l[len(l)] = c } }
+  if len(l) > 1 { raise(name + " is in more than one core: " + join(sort(l), ", ")) }
+  if len(l) == 1 { return l[0] }
+  return name
+}
+
+fn _open(graph, at) {
+  for s in _said {
+    _dirs[s.name] = at[s.uuid].dir
+    let db = database.read(at[s.uuid].dir + "/" + s.name + ".database.eg", s)
+    if not db.ok { _fail(db.why) }
+    _dbs[s.name] = db
+    for k in keys(db.rules) { if k != "effect" and k != "ran" { _kinds[k] = true } }
+  }
+  for c in graph.components {
+    _owner[c.name] = _top
+    if has(_dbs, c.namespace) { _owner[c.name] = c.namespace }
+  }
+  through.keeping(get(_said[len(_said) - 1], "cause", false))
+  W.core_is({ stamp: fn(k, b, c, o) = _stamp(k, b, c, o), cross: fn(c, s, p, n, ch) = _cross(c, p, n, ch), crossed: fn(c, ch, p, m) = null,
+    gives: fn(c, h, p, by) = _gives(c, h, p, by), mark: fn() = _mark(), back: fn(m) = _back(m) })
+  for c in graph.components {
+    let held = _dbs[_owner[c.name]].tables.states
+    // held from when it ran alone, under its own name only (DP5)
+    var was = c.name
+    if not has(held, was) { was = _bare(was) }
+    if has(held, was) {
+      let why = W.resume(c.name, held[was].holds)
+      if why != null { W.open_gap(c.name + " begins again, what it held breaks " + why, 0.8, "contradiction", 0, "core") }
+    }
+  }
+  for j in relational.joins(graph) { W.connect(j.giver, j.taker, 0) }
+}
+
+/** the files whose hash is not the one held: each its next version. A first start has none: only a change is a version.
+ * James Brooks, 2026-12-16: "what about versioning from detecting file changes, file hash linked to warp 2" */
+fn _changed(db, line) {
+  var l = []
+  for t in [{ held: db.tables.lineage, files: line.files }, { held: db.tables.encoder, files: line.encoder }] {
+    for f in t.files {
+      if has(t.held, f.id) {
+        let was = t.held[f.id]
+        if was.hash != f.hash { l[len(l)] = { id: f.id + "@" + str(was.version + 1), file: f.id, version: was.version + 1, hash: f.hash, was: was.hash } }
+      }
+    }
+  }
+  return l
+}
+
+// ── the folder a core is in, a field: what is put in it, taken out or changed is an event (tree/watch.eg) ──
+let FOLDER = "the folder"
+/** what a file did, once: what was seen while it ran is not said again when it opens */
+fn _noticed(me, kind, file, hash) {
+  let t = _dbs[me].tables.events
+  for id in keys(t) { if get(t[id], "hash", null) == hash and ["came", "left", "changed"] contains t[id].is and (kind != "left" or t[id].file == file) { return null } }
+  _stamp_in(me, kind, { compartment: "", signal: FOLDER, file: file, hash: hash }, FOLDER, null)
+}
+/** while it was not running: by the hashes it holds. A first start has none to go by */
+fn _came_and_went(me, files) {
+  let held = _dbs[me].tables.lineage
+  if len(keys(held)) == 0 { return null }
+  var now = {}
+  for f in files {
+    now[f.id] = true
+    if not has(held, f.id) { _noticed(me, "came", f.id, f.hash) }
+    else if held[f.id].hash != f.hash { _noticed(me, "changed", f.id, f.hash) }
+  }
+  for f in keys(held) { if not has(now, f) and get(held[f], "here", true) { _noticed(me, "left", f, held[f].hash) } }
+}
+fn _others(me) {
+  var l = []
+  for s in _said {
+    let dir = _net.at[s.uuid].dir
+    if s.name != me { l[len(l)] = dir }
+    else { for n in tree.apart(dir) { l[len(l)] = dir + "/" + n } }
+  }
+  return l
+}
+fn _watch() {
+  for s in _said { _net.seen[s.name] = tree.seen(_net.at[s.uuid].dir, _others(s.name), null) }
+}
+/** one look at its folders → whether what it is built from changed */
+fn _looked() {
+  var built = false
+  for s in _said {
+    let dir = _net.at[s.uuid].dir
+    let r = tree.since(dir, _others(s.name), _net.seen[s.name])
+    _net.seen[s.name] = r.seen
+    for f in r.left {
+      _stamp_in(s.name, "left", { compartment: "", signal: FOLDER, file: f, hash: get(get(_dbs[s.name].tables.lineage, f, {}), "hash", "") }, FOLDER, null)
+      built = built or f ends_with ".eg"
+    }
+    for k in [["came", r.came], ["changed", r.changed]] {
+      for f in k[1] {
+        let h = tree.hash_of(dir + "/" + f)
+        // touched and the same is no change
+        if k[0] == "came" or get(get(_dbs[s.name].tables.lineage, f, {}), "hash", "") != h {
+          _stamp_in(s.name, k[0], { compartment: "", signal: FOLDER, file: f, hash: h }, FOLDER, null)
+          built = built or f ends_with ".eg"
+        }
+      }
+    }
+  }
+  return built
+}
+
+/** what is in each core now, told to its tables; only what is new, changed or gone is written */
+/** the core a core is in: the one whose folder is nearest above its own; "" for the first */
+fn _under(at, uuid) {
+  var name = ""
+  var long = 0
+  for k in keys(at) {
+    let d = at[k].dir
+    if k != uuid and at[uuid].dir starts_with d + "/" and len(d) > long {
+      name = at[k].name
+      long = len(d)
+    }
+  }
+  if name == "" { for k in keys(at) { if tree.held(at[k].dir) contains at[uuid].dir { name = at[k].name } } }
+  return name
+}
+fn _tell_all(g, at) {
+  for s in _said {
+    var mine = {}
+    for c in g.components { if _owner[c.name] == s.name { mine[c.name] = true } }
+    let dir = at[s.uuid].dir
+    let in_it = relational.registered(g, mine, fn(c) = W.constraints_of(c))
+    let units = tree.primitives(dir, s.uuid)
+    let files = tree.components(dir)
+    var parts = []
+    for c in in_it.components {
+      var x = c
+      let f = get(files, _bare(c.id), { file: "", made_of: [] })
+      x.file = f.file
+      x.made_of = f.made_of
+      parts[len(parts)] = x
+    }
+    let reg = relational.registries(g, mine, fn(c) = W.state_of(c), W.axioms(), s, _dbs[s.name].rules)
+    let line = tree.lineage(dir)
+    var cores = [{ id: s.name, title: get(s, "title", s.name), dir: at[s.uuid].dir, is: "this", under: _under(at, s.uuid), kind: s.kind, uuid: s.uuid, fingerprint: tree.fingerprint(at[s.uuid].text), here: true }]
+    for o in _said {
+      if o.name != s.name and (s.name == _top or o.name == _top) {
+        var is = "in it"
+        if o.name == _top { is = "holds it" }
+        cores = push(cores, { id: o.name, title: get(o, "title", o.name), dir: at[o.uuid].dir, is: is, under: _under(at, o.uuid), kind: o.kind, uuid: o.uuid, fingerprint: tree.fingerprint(at[o.uuid].text), here: true })
+      }
+    }
+    _came_and_went(s.name, line.files)
+    var db = _dbs[s.name]
+    db = database.tell(db, "cores", cores)
+    db = database.tell(db, "peers", [])
+    db = database.tell(db, "components", parts)
+    for k in keys(reg) { db = database.tell(db, k, reg[k]) }
+    db = database.tell(db, "hooks", in_it.hooks)
+    db = database.tell(db, "constraints", in_it.constraints)
+    db = database.tell(db, "primitives", units.primitives)
+    db = database.tell(db, "functions", units.functions)
+    db = database.tell(db, "slots", tree.slots(dir, get(s, "slots", [])))
+    db = database.tell(db, "apart", map(tree.apart(dir), fn(n) = { id: n, here: true }))
+    let changed = _changed(db, line)
+    let after = s.name + "." + str(db.seq)
+    db = database.tell(db, "encoder", database.placed(line.encoder, s))
+    db = database.tell(db, "lineage", line.files)
+    db = database.tell(db, "builds", [{ id: s.name, hash: line.whole, files: len(line.files) + len(line.encoder), here: true }])
+    for c in changed {
+      var v = c
+      v.build = db.tables.builds[s.name].version
+      v.after = after
+      db = database.note(db, "versions", v)
+    }
+    _dbs[s.name] = db
+  }
+}
+
+/** the core measured by its own instrument: how long an ask took, its sigma and delta against what its asks have taken before */
+fn _ran(comp, hook, changes) {
+  let me = get(_owner, comp, null)
+  if me == null { return null }
+  let db = _dbs[me]
+  if not get(db.says, "measure", false) { return null }
+  _dbs[me] = database.write(db, "ran", { id: me + "." + str(db.seq + 1), compartment: me, command: comp + "." + hook, changes: changes, measure: crossing.measured(db, me, changes, changes) })
+}
+/** one ask carried out → the answer */
+fn _ask(comp, hook, payload, cause) {
+  let before = _places()
+  let from = now_ms()
+  through.taken()
+  W.because(cause, null)
+  var why = ""
+  var to = comp
+  try {
+    to = _meant(comp)
+    W.send_in(to, hook, payload)
+  } else e { why = e.message }
+  W.because(null, null)
+  _ran(to, hook, { ask_ms: now_ms() - from })
+  return _answer(before, why)
+}
+
+// ── what if: an answer tried in the world as it is, weighed, put back; the better one kept (crossing/weighed.eg; emerge.spec 2026-12-16 (i)) ──
+/** how every component with a band stands now */
+fn _stand() {
+  var at = {}
+  for c in keys(_owner) {
+    let s = crossing.standing(_dbs[_owner[c]], c, W.state_of(c))
+    if s != null { at[c] = s }
+  }
+  return at
+}
+/** one ask carried out and put back, whole → { error, refused, gaps, cost, at } */
+fn _try(a) {
+  let before = _places()
+  through.taken()
+  let snap = W.whatif_begin()
+  var t = { error: "", refused: 0, gaps: 0, cost: 0, at: {} }
+  W.because(a.cause, null)
+  try { W.send_in(_meant(a.comp), a.hook, a.payload) } else e { t.error = e.message }
+  for k in keys(_dbs) {
+    let es = _dbs[k].tables.events
+    for id in keys(es) {
+      if es[id].seq > before[k] {
+        if es[id].is == "rejected" { t.refused = t.refused + 1 }
+        if es[id].is == "gap" { t.gaps = t.gaps + 1 }
+      }
+    }
+    let fs = _dbs[k].tables.friction
+    for id in keys(fs) { if fs[id].seq > before[k] { t.cost = t.cost + fs[id].cost } }
+  }
+  t.at = _stand()
+  W.whatif_abort(snap)
+  W.because(null, null)
+  return t
+}
+fn _whatif(asks, cause) {
+  let before = _places()
+  let was = { error: "", refused: 0, gaps: 0, cost: 0, at: _stand() }
+  var tries = []
+  var best = null
+  for a in asks {
+    let t = _try(a)
+    let w = crossing.weighed(was, t)
+    let e = _stamp("whatif", { compartment: a.comp, signal: a.hook, payload: a.payload, tried: t, better: w.better, worse: w.worse }, cause, null)
+    tries[len(tries)] = { asked: a.comp + "." + a.hook, better: w.better, worse: w.worse }
+    if len(w.worse) == 0 and len(w.better) > 0 {
+      var first = best == null
+      if not first { first = crossing.nearer(t, best.tried) }
+      if first { best = { n: len(tries), ask: a, tried: t, event: get(e, "id", cause) } }
+    }
+  }
+  if best == null {
+    var why = "none is better than leaving it as it is"
+    if len(keys(was.at)) == 0 { why = "nothing declared says which is better: the core has no bands" }
+    _stamp("promotion_refused", { compartment: "", why: why }, cause, null)
+    return _with(_answer(before, ""), 0, why, tries)
+  }
+  let why = join(tries[best.n - 1].better, ", ")
+  let p = _stamp("promote", { compartment: best.ask.comp, signal: best.ask.hook, why: why }, best.event, null)
+  let r = _ask(best.ask.comp, best.ask.hook, best.ask.payload, get(p, "id", cause))
+  // what came is looked at, not taken on trust: it is as it was when it was tried, or that is said
+  if r.ok and json(_stand()) != json(best.tried.at) { _gap("kept, and it did not come out as it did when it was tried", get(p, "id", cause), null) }
+  return _with(_answer(before, r.why), best.n, why, tries)
+}
+/** the answer with what was tried: kept is the place of the one kept, from 1; 0, none */
+fn _with(answer, kept, why, tries) {
+  var r = answer
+  r.kept = kept
+  r.kept_why = why
+  r.tried = {}
+  for i in 0..len(tries) { r.tried["try_" + str(i + 1)] = tries[i] }
+  return r
+}
+/** the words after whatif: each Component.takes, with the .eg file after it when there is one */
+fn _asked_if(a) {
+  var asks = []
+  var i = 0
+  while i < len(a) {
+    var one = [a[i]]
+    if i + 1 < len(a) { if a[i + 1] ends_with ".eg" { one[1] = a[i + 1] } }
+    asks[len(asks)] = _asked(one)
+    i = i + len(one)
+  }
+  if len(asks) == 0 { _fail("whatif needs something to try: whatif Component.takes <ask.eg> ...") }
+  return { asks: asks, cause: "asked from outside" }
+}
+fn _asked(a) {
+  let at = split(a[0], ".")
+  if len(at) < 2 { _fail("ask a component by what it takes: Component.takes") }
+  var m = { comp: join(slice(at, 0, len(at) - 1), "."), hook: at[len(at) - 1], payload: {}, cause: "asked from outside" }
+  if len(a) > 1 {
+    let p = bx.parse(read_file(a[1]), [])
+    if not p.ok { _fail("the ask does not read: " + p.why) }
+    let f = database.unboxed(p.boxes[0])
+    for k in keys(f) { if k == "cause" { m.cause = f[k] } else { m.payload[k] = f[k] } }
+  }
+  return m
+}
+
+// ── running: its beat, the cores it meets, and what crosses to them and back (pulse/) ──
+/** what an out hook gives to the cores that are joined to it and run elsewhere → how many */
+fn _gives(comp, hook, payload, cause) {
+  if _net == null { return 0 }
+  var n = 0
+  for f in keys(_net.peers) {
+    let p = _net.peers[f]
+    for r in p.joined {
+      if r.way == "out" and r.gives == comp + "." + hook {
+        n = n + 1
+        var root = null
+        let by = _core_of(cause)
+        if by != null { root = get(get(_dbs[by].tables.events, cause, {}), "root", null) }
+        let m = { from: _net.fingerprint, cause: cause, root: root, gives: r.gives, comp: r.comp, hook: r.hook, payload: payload, crossings: _crossings + 1 }
+        if _crossings >= _net.pulse.reach { _gap("not carried to " + p.name + ": it had crossed between cores " + str(_crossings) + " times", cause, r.id) }
+        else if not pulse.say(_net.place, f, "cross", m) { _gap("did not go to " + p.name + ": it is not there", cause, r.id) }
+        else { _net.waits[str(cause) + " " + r.id] = { until: now_ms() + _net.pulse.every_ms * _net.pulse.misses, cause: cause, over: r.id, name: p.name } }
+      }
+    }
+  }
+  return n
+}
+fn _gap(why, cause, over) { _stamp("gap", { compartment: "", message: why }, cause, over) }
+fn _hello(kind, to) = pulse.say(_net.place, to, kind, { from: _net.fingerprint, name: _top, uuid: _net.uuid, offers: _net.offers })
+fn _met(m) {
+  let known = has(_net.peers, m.from)
+  let joined = pulse.between(_net.offers, m.offers, _top, m.name)
+  _net.peers[m.from] = { name: m.name, joined: joined }
+  if known { return null }
+  _dbs[_top] = database.note(_dbs[_top], "peers", { id: m.from, name: m.name, uuid: m.uuid, joined: map(joined, fn(r) = r.id), here: true })
+  return null
+}
+fn _left(f) {
+  _dbs[_top] = database.note(_dbs[_top], "peers", { id: f, here: false })
+  var rest = {}
+  for k in keys(_net.peers) { if k != f { rest[k] = _net.peers[k] } }
+  _net.peers = rest
+}
+/** what another core gave: carried out here, caused by its event, and what it did told back */
+fn _crossed(m) {
+  if not has(_net.peers, m.from) { return null }
+  let p = _net.peers[m.from]
+  var over = null
+  for r in p.joined { if r.way == "in" and r.comp == m.comp and r.hook == m.hook and r.gives == p.name + ":" + m.gives { over = r.id } }
+  if over == null { return null }
+  let before = _places()
+  var why = ""
+  _root = m.root
+  _crossings = m.crossings
+  W.because(m.cause, over)
+  try { W.send_in(m.comp, m.hook, m.payload) } else e { why = e.message }
+  W.because(null, null)
+  _root = null
+  _crossings = 0
+  var did = []
+  var refused = false
+  for k in keys(_dbs) {
+    let t = _dbs[k].tables.events
+    for id in keys(t) {
+      if t[id].seq > before[k] and get(t[id], "cause", null) == m.cause {
+        did[len(did)] = id
+        if t[id].is == "rejected" {
+          refused = true
+          why = _dbs[k].tables.refusals[id].why
+        }
+      }
+    }
+  }
+  return pulse.say(_net.place, m.from, "crossed", { from: _net.fingerprint, cause: m.cause, gives: m.gives, comp: m.comp, hook: m.hook, effects: did, refused: refused, why: why })
+}
+fn _came_back(m) {
+  if not has(_net.peers, m.from) { return null }
+  let p = _net.peers[m.from]
+  var over = null
+  for r in p.joined { if r.way == "out" and r.comp == m.comp and r.hook == m.hook and r.gives == m.gives { over = r.id } }
+  let w = str(m.cause) + " " + str(over)
+  if over == null or not has(_net.waits, w) { return null }
+  var rest = {}
+  for k in keys(_net.waits) { if k != w { rest[k] = _net.waits[k] } }
+  _net.waits = rest
+  let by = _core_of(m.cause) ?? _top
+  for id in m.effects { _dbs[by] = database.write(_dbs[by], "effect", _effect(id, m.cause, over, m.refused)) }
+  if len(m.effects) == 0 { _gap(p.name + " did nothing with it: " + m.why, m.cause, over) }
+  return null
+}
+fn _hear(m) {
+  if m.is == "hello" or m.is == "hello_back" {
+    _met(m)
+    if m.is == "hello" { _hello("hello_back", m.from) }
+  }
+  if m.is == "cross" { _crossed(m) }
+  if m.is == "crossed" { _came_back(m) }
+  if m.is == "tables" { _settle() }
+  if m.is == "ask" or m.is == "whatif" or m.is == "state" or m.is == "tables" or m.is == "is" or m.is == "stop" {
+    var a = null
+    if m.is == "ask" { a = _ask(m.comp, m.hook, m.payload, m.cause) }
+    else if m.is == "whatif" { a = _whatif(m.asks, m.cause) }
+    else { a = _answer(_places(), "") }
+    if m.is == "stop" { _net.going = false }
+    pulse.say(_net.place, m.back, "answer", a)
+  }
+  return null
+}
+/** one beat: its fingerprint is there, and nothing else is said. Whoever else is there and not met is met; whoever is there no more has left */
+fn _beat() {
+  pulse.beat(_net.place, _net.fingerprint)
+  var there = {}
+  for f in pulse.others(_net.place, _net.fingerprint, _net.pulse) {
+    there[f] = true
+    if not has(_net.peers, f) { _hello("hello", f) }
+  }
+  for f in keys(_net.peers) { if not has(there, f) { _left(f) } }
+  for w in keys(_net.waits) {
+    let x = _net.waits[w]
+    if now_ms() > x.until {
+      var rest = {}
+      for k in keys(_net.waits) { if k != w { rest[k] = _net.waits[k] } }
+      _net.waits = rest
+      _gap("no answer from " + x.name, x.cause, x.over)
+    }
+  }
+}
+/** the components that take a turn on every beat: those offering an in hook named turn (core.spec 2026-12-17) */
+fn _turns() {
+  let g = W.components_graph()
+  var names = {}
+  for c in g.components { names[c.id] = c.name }
+  var out = []
+  for h in g.hooks { if h.name == "turn" and h.direction == "in" and has(names, h.component_id) { out = push(out, names[h.component_id]) } }
+  return out
+}
+fn _stay() {
+  var next = 0
+  let turns = _turns()
+  _watch()
+  let mark = region_begin()
+  while _net.going {
+    if now_ms() >= next {
+      _beat()
+      for c in turns { _ask(c, "turn", { at: now_ms() }, null) }
+      if _looked() and _net.live {
+        _net.going = false
+        _net.changed = true
+      }
+      _flush()
+      // what the last beat made and nothing holds is given back, so a core that runs for months holds what it held at first
+      region_end(mark, null)
+      next = now_ms() + _net.pulse.every_ms
+    }
+    let all = pulse.heard(_net.place, _net.fingerprint)
+    for m in all { _hear(m) }
+    if len(all) > 0 { _flush() }
+    if len(all) == 0 { sleep_ms(_net.pulse.look_ms) }
+  }
+  for f in keys(_net.peers) { _left(f) }
+}
+
+/** where this core lives: the folder its program is in, wherever it was called from; a program built somewhere else is run from its core's folder */
+fn _home() {
+  let parts = split(program_path(), "/")
+  let dir = join(slice(parts, 0, len(parts) - 1), "/")
+  if folded.contracted(dir) != null or tree.core_file(dir) != null { return dir }
+  return "."
+}
+fn ready(graph) {
+  if not W.main_begun() { return null }
+  let a = args()
+  var word = "run"
+  if len(a) > 0 { word = a[0] }
+  // live: run by make.eg live, which builds it again when its files change; what it could not build is told to it
+  let live = word == "live"
+  var unbuilt = ""
+  if live {
+    word = "run"
+    if len(a) > 1 { unbuilt = a[1] }
+  }
+  let top = _said[len(_said) - 1]
+  _top = top.name
+  let home = _home()
+  let was_folded = folded.contracted(home) != null
+  if was_folded and (word == "is" or word == "stop") { _fail(_top + " is not running") }
+  // what is folded in it, on any layer, is opened, and folded again when it rests (DP1c)
+  var opened = []
+  if word != "is" and word != "stop" {
+    let e = folded.expand(home)
+    if not e.ok { _fail(e.why) }
+    opened = e.opened
+  }
+  var at = {}
+  for c in tree.find(home) {
+    if has(at, c.uuid) { _fail("two cores with one uuid: " + at[c.uuid].dir + " and " + c.dir + ". A copied folder is another core: give it a uuid of its own") }
+    at[c.uuid] = c
+  }
+  for s in _said { if not has(at, s.uuid) { _fail(s.name + " is in the program but not in this folder") } }
+  let p = get(top, "pulse", null)
+  let f = tree.fingerprint(at[top.uuid].text)
+  var ask = null
+  var kind = "ask"
+  if word == "whatif" {
+    kind = word
+    ask = _asked_if(slice(a, 1, len(a)))
+  }
+  else if not (["run", "state", "is", "stop", "tables"] contains word) { ask = _asked(a) }
+  // one that runs already is asked, and answers: two programs never hold one database
+  if p != null {
+    let place = pulse.place(home, p)
+    var r = null
+    if ask != null { r = pulse.reach(place, f, p, kind, ask) }
+    else if word == "run" { r = pulse.reach(place, f, p, "is", {}) }
+    else { r = pulse.reach(place, f, p, word, {}) }
+    if r.busy { _fail(_top + " is running and did not answer in time") }
+    if r.running {
+      if word == "run" { _fail(_top + " is running already") }
+      if word == "stop" { while path_exists(place + "/" + f) { sleep_ms(1) } }
+      _print(r.answer)
+      if not r.answer.ok { exit(1) }
+      return null
+    }
+    if word == "is" or word == "stop" { _fail(_top + " is not running") }
+    pulse.claim(place, f)
+    _net = { place: place, fingerprint: f, uuid: top.uuid, pulse: p, offers: pulse.offers(graph), peers: {}, waits: {}, going: true, at: at, seen: {}, live: live, changed: false }
+  }
+  _open(graph, at)
+  _tell_all(W.components_graph(), at)
+  var r = { ok: true }
+  if unbuilt != "" { _gap("not built: " + unbuilt, FOLDER, null) }
+  if word == "run" and p != null { _stay() }
+  else {
+    if kind == "whatif" { r = _whatif(ask.asks, ask.cause) }
+    else if ask != null { r = _ask(ask.comp, ask.hook, ask.payload, ask.cause) } else { r = _answer(_places(), "") }
+    _flush()
+  }
+  if _net != null {
+    if _net.changed {
+      _flush()
+      pulse.leave(_net.place, _net.fingerprint)
+      exit(tree.changed_code())
+    }
+  }
+  if was_folded or word == "run" or word == "tables" { _settle() }
+  // one with anything apart is not all in its folder's parts, so it rests as it is (DP4)
+  if was_folded or (word == "run" and len(tree.apart(home)) + len(tree.held(home)) == 0) {
+    let c = folded.contract(home)
+    if not c.ok { _fail(c.why) }
+  }
+  else {
+    let c = folded.fold(opened)
+    if not c.ok { _fail(c.why) }
+  }
+  if p != null { pulse.leave(_net.place, _net.fingerprint) }
+  if word != "run" { _print(r) }
+  if not r.ok { exit(1) }
+  return null
+}
+
+fn events() {
+  var all = []
+  for k in keys(_dbs) { for id in keys(_dbs[k].tables.events) { all[len(all)] = _dbs[k].tables.events[id] } }
+  return all
+}
+fn _row(table, id) {
+  for k in keys(_dbs) { if has(_dbs[k].tables[table], id) { return _dbs[k].tables[table][id] } }
+  return null
+}
+fn trace(id) {
+  var chain = []
+  var e = _row("events", id)
+  while e != null {
+    chain[len(chain)] = e.id
+    e = _row("events", str(get(e, "cause", "")))
+  }
+  return chain
+}
+fn effects(id) {
+  var all = []
+  let r = _row("effects", id)
+  if r != null {
+    for x in r.effects {
+      all[len(all)] = x
+      for y in effects(x) { all[len(all)] = y }
+    }
+  }
+  return all
+}

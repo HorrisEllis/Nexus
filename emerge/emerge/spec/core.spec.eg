@@ -1,0 +1,606 @@
+// emerge/spec/core.spec.eg — the core: a world, built as a bundle of its primitives, and their primitives, one by one from the bottom up.
+// James Brooks, 2026-12-16: "make a spec for it. replace the old genesis with the new information. the core is built, as a bundle of its primitives,
+// and their primitives, one by one from the bottom up. yes update the emerge core" · "each systemis its core which would be a world file in emerge" ·
+// "each causes mapped to effects on every layer using the crwf" · "the core is the foundation, the smallest amound of code that can't change, without
+// changing the whole sytem. the system adapts from the core" · "components become dumb, and bundles of its primitives" · "i want to be able to drag a
+// folder with the module to anew system and have it do the same" · "the database has a table for events. component registry, relationships between the
+// entire module, and the larger system (if connected)" · "just the fingerprint in the packet".
+// The file tree, his, the same day: "just make the emerge core the default. or just build a default generic core. including all the rest of the
+// files crf-cie-eg creates. file tree. systemname.world.eg is the nested compressed compartment/world for when its not running. <systemname.>.eg,
+// the database is nested for when its needed, <systemname>.database.eg /modulename modulename.eg, is a bundle of all of its nested primitives ...
+// every core and component is this way. then thewyre all reusable and you can change them." · "include all the files the encoder needs i said. that
+// way each core is built the same. it can be a kernal engine or a runtime. or a module."
+//   <name>/                    a core: a kernel, an engine, a runtime or a module. The same shape for all: a bundle of its components
+//     <name>.eg                what it is, every number it goes by, and the bundle of what is in it
+//     <name>.exe               the core, running. No port: it is asked by its own name, and meets other cores by files
+//     <name>.database.eg       which tables it has. <name>.database/<table>.eg, a table each, a line for each entry; ledger.eg, what they are made from
+//     <name>.world.eg          all of it, nested and compressed, for when it is not running
+//     crf-cie-eg/              the encoder and every file it needs. Only the core that runs has one: it binds all that is in it
+//     <component>/             <component>.eg, a bundle of its primitives
+//       <primitive>/           <primitive>.eg, a bundle of its functions, and <function>.eg, one each
+//     <module>/                a core in it, the same shape, with its own database and no encoder
+// Later the same day, his: "core is a bundle of its components, then each component is a bundles primitives, then each primitives its functions." ·
+// "only the core needs the encore. the encoder is the binds it all together. my replacement to utf-8" · "i don't want ports. the core is the
+// executable." · "remember nothing hardcoded" · "only whats needed should be runnning. relational fields generate as interactions happen" · "each
+// database is broken down by each table, then each table is a bundle of each entry/line." · "what about versioning from detecting file changes, file
+// hash linked to warp 2" · "each component has its dependancies nested inside, then each of those also, all the way down to the bottom. ... that way
+// each peice is incharge of itself and aware"
+// The default one, with its slots empty: emerge/core/default/ (core/ until 2026-12-16). Another: lang/native/bin/core.exe new.
+// Replaces the spec of the same name written earlier that day, which designed a core beside Emerge's own (kept: emerge/_archive/superseded-2026-12-16/).
+// This one is Emerge's own world (lang/cie/world.eg) with CRF-CIE-EG in it. Each part is made of the parts named in made_of and nothing else of
+// the core's; level 0 is made of none. The part names that are not his words or already Emerge's are the coder's, his to rename.
+// Nothing declared, nothing assumed (his 2026-12-15, "it all needs to be fields. nothing static"): a program with no core file runs, and writes
+// its ledger, exactly as before.
+field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
+  field identity : identity id "spec.core.identity" uuid "82a26e46-9790-4605-8e7f-916a5be89ca5" {
+    name = "core"
+    kind = "spec"
+    file = "emerge/spec/core.spec.eg"
+  }
+  field context : context id "spec.core.context" uuid "ae1daf22-7009-4f3a-8fbc-fbbf566fb713" {
+    sources = ["lang/cie/world.eg", "lang/cie/crf.eg", "emerge/spec/crwf.spec", "emerge/spec/crf-cie-eg.spec s14", "kinds/spec/genesis.template.eg"]
+    history = "the pieces were built apart: the world in 2026-11, the crossing in 2026-12; the world was judged by the field but not caused, measured or remembered"
+    relationships = ["genesis asks every new system for this shape", "Nexus, the Studio and EGX receive it after Emerge"]
+  }
+  field intent : intent id "spec.core.intent" uuid "05fa6d40-ff77-4184-8477-329d3e53eeff" {
+    functions = ["join", "cause", "measure", "remember", "nest"]
+    capabilities = ["a system and a module are the same world file", "every cause is followed to every effect, at every level", "a module is a folder that can be moved"]
+    purpose = "the core holds the complexity, so what is built from it stays simple"
+  }
+  field contract : contract id "spec.core.contract" uuid "477cde0d-d970-44e7-8021-b944731e9c27" {
+    holds = ["a part is made only of parts below it", "a core file names nothing outside its folder", "each core writes its own database and no other", "every event names the event that caused it", "a program with no core file is unchanged", "nothing is measured, gated or kept unless the core file declares it"]
+  }
+  field end_state : end_state id "spec.core.end_state" uuid "08183088-8513-496e-86e7-57db52391e1e" {
+    field one_shape : expectation id "spec.core.end_state.one_shape" uuid "7f90512f-e26e-4118-884d-d401b32b6079" {
+      is = "a system, a module and a module in a module are one world file"
+      needs = ["core"]
+    }
+    field moved : expectation id "spec.core.end_state.moved" uuid "7a270435-936d-4559-8858-ae8c34baeeb7" {
+      is = "a module folder put in another system does the same there, with its data and history, no file edited"
+      needs = ["core"]
+    }
+    field traced : expectation id "spec.core.end_state.traced" uuid "782490ae-6b0b-4033-8e11-7e15c86fa944" {
+      is = "any event is followed back to what began it and on to all it caused, across cores"
+      needs = ["events"]
+    }
+    field finds_others : expectation id "spec.core.end_state.finds_others" uuid "3800b336-795f-4cb8-8cbf-f4b1f2cf8c6c" {
+      is = "running cores find each other by fingerprint"
+      needs = ["pulse"]
+    }
+    field improves : expectation id "spec.core.end_state.improves" uuid "d6e71c07-9f55-4f9d-8483-af7b5e2eb0fd" {
+      is = "a core tries a change on itself and keeps it only if nothing is worse"
+      needs = ["branch"]
+    }
+    field portable : expectation id "spec.core.end_state.portable" uuid "585710d6-4c2e-4df6-8f7c-bd669c87dc68" {
+      is = "a core is copied or closed into one file and is still itself"
+      needs = ["copy", "closed"]
+    }
+  }
+  field parts : parts id "spec.core.parts" uuid "c346e796-b155-4efb-8384-a1f9134d370d" {
+    field identity : part id "spec.core.parts.identity" uuid "dbe4479a-24c3-4275-81c1-22130d93f8c4" {
+      does = "a uuid that stays and a hash that changes: what a thing is, and which version of it"
+      made_of = []
+      file = "lang/cie/units.eg, crf.eg uuid_of"
+      today = "BUILT before today"
+      takes = []
+      gives = ["identity"]
+      fails = "a thing with no uuid"
+      level = 0
+      proof = "the same thing, the same uuid"
+    }
+    field field : part id "spec.core.parts.field" uuid "aff1ed88-db58-4a00-8dab-32e392c0596b" {
+      does = "named values and the fields inside them: the one form everything is written in"
+      made_of = ["identity"]
+      file = "kinds/core/box.eg"
+      today = "BUILT before today"
+      takes = ["identity"]
+      gives = ["field"]
+      fails = "a value with no name"
+      level = 1
+      proof = "written and read back equal"
+    }
+    field cause : part id "spec.core.parts.cause" uuid "0a0ca4bf-0c7f-4023-892e-916a87181d81" {
+      does = "the link from what happened to what it caused. Only a beginning has none, and says so"
+      made_of = ["identity"]
+      file = "field/warp.eg, field/causal.eg"
+      today = "BUILT before today"
+      takes = ["identity"]
+      gives = ["cause"]
+      fails = "something with no cause"
+      level = 1
+      proof = "a cause that closes a circle is refused"
+    }
+    field constraint : part id "spec.core.parts.constraint" uuid "adfc8aaf-98e1-4268-803d-8441de5ee2ee" {
+      does = "what must hold over a field: holds, does not, or cannot be told (a gap)"
+      made_of = ["field"]
+      file = "field/field.eg judge"
+      today = "BUILT before today"
+      takes = ["field"]
+      gives = ["constraint"]
+      fails = "an unknown called a pass"
+      level = 2
+      proof = "one refused, one held, one a gap"
+    }
+    field relation : part id "spec.core.parts.relation" uuid "13a2b7d9-9a26-4bcf-8f78-f93fd09831b7" {
+      does = "two fields joined, by what, and why"
+      made_of = ["field", "cause"]
+      file = "field/field.eg relate"
+      today = "BUILT before today"
+      takes = ["field", "cause"]
+      gives = ["relation"]
+      fails = "a relation to nothing"
+      level = 2
+      proof = "joined, parted, and the history says both"
+    }
+    field ledger : part id "spec.core.parts.ledger" uuid "32746aff-28c1-47aa-807e-330429b54024" {
+      does = "every entry chained to the last by its hash"
+      made_of = ["field", "cause", "identity"]
+      file = "lang/cie/ledger.eg, ledger_eg.eg"
+      today = "BUILT before today"
+      takes = ["field", "cause", "identity"]
+      gives = ["ledger"]
+      fails = "a broken chain read as whole"
+      level = 2
+      proof = "one byte changed is found"
+    }
+    field fingerprint : part id "spec.core.parts.fingerprint" uuid "c8d5c7ab-d1ef-4e6b-813b-e2541511e774" {
+      does = "64 characters from the core file alone: what it is, never what it holds"
+      made_of = ["identity", "field"]
+      file = "lang/cie/core/tree/fingerprint.eg"
+      today = "BUILT 2026-12-16: core.test.eg"
+      takes = ["identity", "field"]
+      gives = ["fingerprint"]
+      fails = "a fingerprint that says more"
+      level = 2
+      proof = "data grows and it stays; the core file changes and it does not"
+    }
+    field tree : part id "spec.core.parts.tree" uuid "c47d9c8b-915f-4551-8625-12421650d364" {
+      does = "the file tree: a folder with a file that bundles what is in the folder. Functions make a primitive, primitives a component, components a core, cores a larger core"
+      made_of = ["identity", "field"]
+      file = "lang/cie/core/tree"
+      today = "BUILT 2026-12-16: written by the core from the folder"
+      takes = ["identity", "field"]
+      gives = ["tree"]
+      fails = "a file no bundle holds"
+      level = 2
+      proof = "a function file added is in its primitive with nothing written by hand"
+    }
+    field effects : part id "spec.core.parts.effects" uuid "0233c151-3224-4bf5-8ba3-2b2c530b39ef" {
+      does = "a cause to every effect, and any effect back to its root"
+      made_of = ["ledger", "cause"]
+      file = "lang/cie/effects.eg"
+      today = "BUILT before today"
+      takes = ["ledger", "cause"]
+      gives = ["effects"]
+      fails = "an effect nobody can trace"
+      level = 3
+      proof = "both ways, the same chain"
+    }
+    field sigma_delta : part id "spec.core.parts.sigma_delta" uuid "193f7e2d-f6ac-49ff-87cb-591fcd3a06f6" {
+      does = "sigma, how far from its own baseline; delta, the gap from what was declared"
+      made_of = ["field", "constraint"]
+      file = "lang/cie/sigma_delta.eg"
+      today = "BUILT before today"
+      takes = ["field", "constraint"]
+      gives = ["sigma_delta"]
+      fails = "a number made up"
+      level = 3
+      proof = "too little behind it is said, never 0"
+    }
+    field component : part id "spec.core.parts.component" uuid "edd0b5ef-bc65-4c2c-8dcc-4d16606bfe41" {
+      does = "a bundle of primitives with a boundary: what it takes, what it gives, its state. Dumb: it knows no other"
+      made_of = ["constraint", "field"]
+      file = "lang/cie/world.eg declare"
+      today = "BUILT before today"
+      takes = ["constraint", "field"]
+      gives = ["component"]
+      fails = "a component naming another"
+      level = 3
+      proof = "one reached only by what it takes"
+    }
+    field store : part id "spec.core.parts.store" uuid "f86cf19b-fe97-4f1d-8433-3340a5b3dad7" {
+      does = "the database: a ledger, and tables made from it by rules that are data (database/tables.eg; a core says more of its own). While it runs only the change is written; at rest, or asked, each table is a file and each entry a line"
+      made_of = ["ledger", "field", "constraint"]
+      file = "lang/cie/core/database"
+      today = "BUILT 2026-12-16: core.test.eg: read back equal, only the change written, snapshot, tampering found"
+      takes = ["ledger", "field", "constraint"]
+      gives = ["store"]
+      fails = "a row written round the ledger"
+      level = 3
+      proof = "the tables folded again are the tables held; a bad row is a named gap"
+    }
+    field regression : part id "spec.core.parts.regression" uuid "c27197d4-2ce4-4e17-89c6-6856d43827c8" {
+      does = "what was proven is not undone"
+      made_of = ["sigma_delta", "ledger"]
+      file = "lang/core/regression.eg"
+      today = "BUILT before today"
+      takes = ["sigma_delta", "ledger"]
+      gives = ["regression"]
+      fails = "a step back kept"
+      level = 4
+      proof = "a worse one refused by name"
+    }
+    field registry : part id "spec.core.parts.registry" uuid "009d30a8-94ca-4649-8a5a-2c63eb38e1d3" {
+      does = "the tables of what is in the core: components, hooks, wires, types, commands, cli, routes (when it says api), axioms, taxonomy, primitives, functions. Written again only where something changed"
+      made_of = ["store", "component"]
+      file = "lang/cie/core/relational/registries.eg, registered.eg"
+      today = "BUILT 2026-12-16: components and primitives with their functions; opened twice, nothing written"
+      takes = ["store", "component"]
+      gives = ["registry"]
+      fails = "a component not in it"
+      level = 4
+      proof = "opened twice, nothing written twice"
+    }
+    field crossing : part id "spec.core.parts.crossing" uuid "5c24314a-198f-4b80-88f8-1b8478297f2a" {
+      does = "CRF-CIE-EG: one change judged, caused, measured and written, as one"
+      made_of = ["constraint", "relation", "cause", "ledger", "sigma_delta", "regression"]
+      file = "lang/cie/crf.eg"
+      today = "BUILT before today"
+      takes = ["constraint", "relation", "cause", "ledger", "sigma_delta", "regression"]
+      gives = ["crossing"]
+      fails = "a change that went round it"
+      level = 5
+      proof = "refused, admitted and a gap, each with its cause and its measure"
+    }
+    field relationships : part id "spec.core.parts.relationships" uuid "50cb0533-9c77-4470-8c5a-66bd0cf6fea9" {
+      does = "what gives joined to what takes by name and shape, inside a module and with the larger system. Its row is made the first time something crosses it"
+      made_of = ["registry", "relation"]
+      file = "lang/cie/core/relational"
+      today = "BUILT 2026-12-16: joined by name and shape; a row from the first crossing. Open: a join cannot yet be switched off by hand"
+      takes = ["registry", "relation"]
+      gives = ["relationships"]
+      fails = "a relationship kept as joined to what is gone"
+      level = 5
+      proof = "nothing joined by hand"
+    }
+    field world : part id "spec.core.parts.world" uuid "f2dd24cc-7b71-4c00-89b2-ed75a75f81b2" {
+      does = "the compartment: components, their relations and events, alive. A module that joins joins the world that is there"
+      made_of = ["component", "relation", "crossing"]
+      file = "lang/cie/world.eg"
+      today = "BUILT 2026-12-16: one beginning, the same in both engines"
+      takes = ["component", "relation", "crossing"]
+      gives = ["world"]
+      fails = "two beginnings in one history"
+      level = 6
+      proof = "a module used by a system: one beginning, one chain, the same in both engines"
+    }
+    field events : part id "spec.core.parts.events" uuid "df222d26-6e08-4df5-8d87-bf79b551670e" {
+      does = "every access is an event with the event that caused it, through every component and every core"
+      made_of = ["world", "effects", "sigma_delta"]
+      file = "lang/cie/world.eg, core/core.eg"
+      today = "BUILT 2026-12-16: a press followed through a module and back, across two databases; a refusal names its cause"
+      takes = ["world", "effects", "sigma_delta"]
+      gives = ["events"]
+      fails = "an event that cannot say why"
+      level = 7
+      proof = "one press followed to its last effect and back"
+    }
+    field encoder : part id "spec.core.parts.encoder" uuid "57edf989-bc5f-4a8a-8aa5-d986f96de2a8" {
+      does = "every file CRF-CIE-EG needs, in the core that runs and in none of the cores inside it; the compiler takes the core's own before the one it carries"
+      made_of = ["tree", "crossing", "world"]
+      file = "lang/native/emerge.eg; crf-cie-eg/ in each core"
+      today = "BUILT 2026-12-16: a file changed in one core changes that core; one not changed follows Emerge"
+      takes = ["tree", "crossing", "world"]
+      gives = ["encoder"]
+      fails = "a module with an encoder of its own"
+      level = 7
+      proof = "one line changed in one core's copy changes that core and no other"
+    }
+    field memory : part id "spec.core.parts.memory" uuid "763aee82-7432-4795-8e69-4162d044057c" {
+      does = "the world reopened as it was left: state, baselines, proven records, the chain carried on"
+      made_of = ["store", "events"]
+      file = "lang/cie/core/core.eg"
+      today = "BUILT 2026-12-16: closed and run again, 5 then 12"
+      takes = ["store", "events"]
+      gives = ["memory"]
+      fails = "a core that forgets"
+      level = 8
+      proof = "closed, opened, used: it goes on"
+    }
+    field nest : part id "spec.core.parts.nest" uuid "77b42c69-db9e-47d5-8d6d-b8069465552a" {
+      does = "a core in a core, the same shape at every level. Each event and row is kept in the core it belongs to; the larger one reads them as one"
+      made_of = ["memory", "registry", "relationships", "fingerprint"]
+      file = "lang/cie/core/core.eg, world/"
+      today = "BUILT 2026-12-16: dragged from one system to another, 12 then 22"
+      takes = ["memory", "registry", "relationships", "fingerprint"]
+      gives = ["nest"]
+      fails = "a core inside itself; two cores with one uuid"
+      level = 9
+      proof = "a folder dragged to another system goes on from where it was"
+    }
+    field core : part id "spec.core.parts.core" uuid "8d2353ec-a40c-4180-8de1-5e1494e3bb13" {
+      does = "one folder: its core file, its components, its data, the cores in it. Its program is made from the folder, so nothing is told where anything is"
+      made_of = ["nest", "events", "regression", "encoder"]
+      file = "lang/cie/core/core.eg, make.eg"
+      today = "BUILT 2026-12-16: alone, nested, moved, no file edited"
+      takes = ["nest", "events", "regression", "encoder"]
+      gives = ["core"]
+      fails = "a path in a core file that leaves its folder"
+      level = 10
+      proof = "alone, nested and moved: no file edited"
+    }
+    field pulse : part id "spec.core.parts.pulse" uuid "18b56877-add8-4245-834e-b31cd81f9760" {
+      does = "running cores find each other: a folder they meet in, each by its fingerprint; a packet is a file of EG, sent as it happens"
+      made_of = ["core"]
+      file = "lang/cie/core/pulse"
+      today = "BUILT 2026-12-16: two programs met, a signal crossed and came back, each kept its own side; one stopped, the other went on. No port. A fingerprint says what a core is, not that it is trusted: its constraints decide"
+      takes = ["core"]
+      gives = ["pulse"]
+      fails = "a packet that says more"
+      level = 11
+      proof = "two running programs join with nothing told"
+    }
+    field branch : part id "spec.core.parts.branch" uuid "731fc28f-d422-4555-85bc-9982becc7213" {
+      does = "what if, if then: an answer tried in the world as it is and put back, kept only if nothing is worse and something is better"
+      made_of = ["core"]
+      file = "lang/cie/core/core.eg _whatif, crossing/weighed.eg"
+      today = "BUILT 2026-12-16: several tried, the best by the core's own bands asked for real, the rest put back; at rest and running. Open: a file a handler writes while tried stays"
+      takes = ["core"]
+      gives = ["branch"]
+      fails = "a worse one kept"
+      level = 11
+      proof = "the one dropped left no trace"
+    }
+    field copy : part id "spec.core.parts.copy" uuid "5731c03a-add3-4560-87ea-715b81689f4e" {
+      does = "a folder copied is another core: its own uuid, and the one it came from named"
+      made_of = ["core"]
+      file = "none yet"
+      today = "PART: two cores with one uuid are refused and named; the copy is not yet given its own"
+      takes = ["core"]
+      gives = ["copy"]
+      fails = "two answering to one uuid"
+      level = 11
+      proof = "both run, each with its own data"
+    }
+    field closed : part id "spec.core.parts.closed" uuid "fbdc2a90-cd81-43eb-89dd-4713c54818d2" {
+      does = "<name>.world.eg: the folder and all in it as one compressed file, opened the same"
+      made_of = ["core"]
+      file = "lang/cie/core/world"
+      today = "BUILT 2026-12-16: folded when it stops, opened by itself when asked; about a second each way (30 and 24 before)"
+      takes = ["core"]
+      gives = ["closed"]
+      fails = "one changed byte"
+      level = 11
+      proof = "the same fingerprint after"
+    }
+    field versions : part id "spec.core.parts.versions" uuid "7adc9c2d-b09c-4487-8a2b-ca9053cff0ed" {
+      does = "a file whose hash changed is its next version: the hash before it, the build it made and the last event before it. Each beginning says its build, so any effect is followed back to the files as they were"
+      made_of = ["store", "effects", "tree"]
+      file = "lang/cie/core/core.eg _changed, database/tables.eg versions"
+      today = "BUILT 2026-12-16: core.test.eg; a component edited in a running system, version 2, build 2. Open: the text of the version before is kept by git or a world file, not by the table"
+      takes = ["store", "effects", "tree"]
+      gives = ["versions"]
+      fails = "a change with no version"
+      level = 4
+      proof = "nothing changed, nothing written; one changed, one row"
+    }
+    field shared : part id "spec.core.parts.shared" uuid "08fad4f9-9237-45e0-8183-0841f3ed56a3" {
+      does = "each piece holds what it needs inside it, all the way down; a piece two of them need is kept once, by its hash, and pointed to"
+      made_of = ["tree", "versions"]
+      file = "none yet"
+      today = "MAPPED, not built"
+      takes = ["tree", "versions"]
+      gives = ["shared"]
+      fails = "a copy for each that uses it"
+      level = 5
+      proof = "a piece used twice is held once"
+    }
+  }
+  field lenses : lenses id "spec.core.lenses" uuid "6b6d6d9b-1064-4c35-8d36-1ce52878a0bb" {
+    field first-principles : reading id "spec.core.lenses.first-principles" uuid "3f7f3b11-2c83-4a08-83dc-23e463c9cadd" {
+      reading = "a running core needs its state and the change. Everything else can be made when asked"
+      did = "tables made at rest or when asked; the running core holds no copy of its file"
+      measured = "1,000 asks end at 220 MB; 786 MB before"
+    }
+    field inverse-thinking : reading id "spec.core.lenses.inverse-thinking" uuid "04036654-8f69-42f1-81db-1233949b66e6" {
+      reading = "build it so there is nothing to clean up"
+      did = "an entry is put at the end of a file; nothing is rewritten"
+      measured = "a full write of 0.7 to 1.3 MB each flush before; now the entry alone"
+    }
+    field negative-space : reading id "spec.core.lenses.negative-space" uuid "89a8cb48-502b-444b-81d8-c235f3c436c3" {
+      reading = "what was missing: who holds the core when it is moved, what changed in it, how two meet"
+      did = "lineage, versions, pulse"
+      measured = "a module dragged out became a core and met the other"
+    }
+    field shadow-space : reading id "spec.core.lenses.shadow-space" uuid "daeb4b98-9839-4597-8446-7fcdc1f941e3" {
+      reading = "one slow thing in the runtime slowed everything above it"
+      did = "counting letters for each slice of plain text (rt.eg), and joining text a letter at a time (box.eg), both mended for every program"
+      measured = "fold 30 s to 0.9 s; open 24 s to 1 s"
+    }
+    field interstitial-space : reading id "spec.core.lenses.interstitial-space" uuid "4f4f05be-57f2-490a-8e4a-1fd1a33cb9a0" {
+      reading = "the life of it is in the relations, and most of them are never used"
+      did = "a relationship has a row from its first crossing"
+      measured = "none written for what was never crossed"
+    }
+    field fractal-analysis : reading id "spec.core.lenses.fractal-analysis" uuid "0be7d5f4-8b28-4400-8615-b92ab6f6f431" {
+      reading = "core, component, primitive, function: one shape, at every size"
+      did = "one reader and one bundler for all of them"
+      measured = "one code path"
+    }
+    field tension : reading id "spec.core.lenses.tension" uuid "e10b9456-1d50-4721-8f64-785836229371" {
+      reading = "his: small, against everything in every core"
+      did = "one encoder, in the core that runs; none in those inside it"
+      measured = "a core inside carries no encoder"
+    }
+    field counterfactuals : reading id "spec.core.lenses.counterfactuals" uuid "292a2fea-7086-46d6-893b-c34ddcacca5a" {
+      reading = "if the program ended now, what is lost"
+      did = "a beat with something in it is written at once"
+      measured = "at most the beat it was in"
+    }
+    field if-then : reading id "spec.core.lenses.if-then" uuid "cfe0c096-1603-425a-89c0-2a2dee1ed5bb" {
+      reading = "if memory is given back, nothing may still point into it"
+      did = "the number buffer of the runtime did; mended (rt.eg region_end)"
+      measured = "ended at about 400 asks before; 1,000 and stopped by itself now"
+    }
+    field what-if : reading id "spec.core.lenses.what-if" uuid "31ea1c2c-e31f-4ae7-89e1-7fbd62b7eb82" {
+      reading = "what if a table were only data"
+      did = "tables are declared rules; a core says more of its own"
+      measured = "no table is named in the code that makes them"
+    }
+    field contrast-thinking : reading id "spec.core.lenses.contrast-thinking" uuid "b04d4da0-7e15-4c4e-8b67-7a48fb27e08b" {
+      reading = "each measured against the one before, on this machine"
+      did = "the numbers here"
+      measured = "asked while not running: 355 ms before, about 190 after"
+    }
+  }
+  field axioms : axioms id "spec.core.axioms" uuid "d58a72b1-7fe2-4128-82fc-8dd9ba509aee" {
+    named = ["§5.9 sovereignty", "§3.5 the smallest unit first", "§0.3 nothing lost", "§16.8 the names are his"]
+  }
+}
+// ADDENDUM 2026-12-16 — bundle joins functions, never programs; a keyword name takes autocorrect's fix (James Brooks)
+// His words: "a core is a bundle of its components, each component a bundle of its primitives, pritimves a bundle of its funcations." ·
+// "integrate a the dht or a mesh to catch the ambiguity. or a grapsh or field" · "sure. the brain is what holds this. he needs to use it always."
+// Found making inference a core (Nexus docs/2026-11-08-pipeline-canvas-phasemap.spec, CF0): bundle joined test folders and an _archive into
+// the core, and named one component "test", a keyword, so the core did not compile.
+// - A primitive is a bundle of functions. A file whose top level runs something (a statement that is not use, let, fn or field: a call, a
+//   loop, an if) is a program, a test or a script, not a primitive. tree/bundle.eg joins only primitives; each program it passes is printed as
+//   a gap ("left out: <file>: a program, not a bundle of functions"), so nothing is left out in silence. No folder name is listed anywhere.
+// - A component whose name is one of Emerge's keywords (native/front.eg KEYWORDS, the one place they are defined) is joined as <name>_, the
+//   fix autocorrect already makes for a reserved name (lang/core/autocorrect.eg).
+// Proof: inference bundles and builds; the default core, raid/tasks and the brain bundle as before (no file changed by the new rule).
+// Built the same day (tree/bundle.eg, core.exe rebuilt): a file is not joined when it runs something (control, a call, an assignment at its
+// top level), holds test blocks, or gives no function; a folder whose own file runs something (a cli) stays nested and reaches in, not held.
+// Each is printed "left out: <file>: <why>". The keyword case stays OPEN: bundle.eg travels in every core's crf-cie-eg/, and front.eg's KEYWORDS
+// does not, so reading them would carry the compiler's front into every core; it did not arise once tests were left out.
+// Proof: the default core and inference/brain bundle the same as before; raid/tasks now leaves its test out (as its tasks.eg already was);
+// inference bundles into a core that compiles (16 components), its models 4/4, settings 5/5, server 3/3 tests pass.
+// SUPERSEDED the same day (kept, §0.3): the two notes above. James Brooks: "the database is meant to map the relationships. not a bundler" ·
+// "AXIOM: DO NOT FRAGMENT MY SYSTEM" (Nexus docs/AXIOMS-v3.1.md §5.19). The rule was put in bundle, a second copy of what the core already
+// maps: core.eg _tell_all writes each core's cores, components (made_of), primitives, functions, hooks, constraints and lineage into its own
+// database. tree/bundle.eg and core.exe were restored as they were; nothing of the rule remains. What a part is belongs in those tables.
+// ADDENDUM 2026-12-16 (WF1, the world of connected cores). James Brooks, from Nexus: "so when you have it shut down, it would just all close down into
+// one fucking EG file" · "Yes. So yes, every system's core connects to RAID's core, and every module of every system's connects to its system's core.
+// I want to say like all the way up to like, I want there to be like a world.eg file for all of it." Found: world/contract.eg folds a core and the
+// cores in its folder; Nexus's cores connect across folders beside each other (raid/, cortex/, cos/ ...), so a fold by folder holds one core alone.
+// WF1: lang/cie/core/world/connected.eg, beside the folder fold, made of its pieces (pack, letters, open.held): close_of(root, dirs, name, uuid) folds
+// the folders of every connected core, each by its path from the root, into <root>/<name>.world.eg, read back before it is called done; open_of(file,
+// root) puts every file back where it was, refusing a file outside the root or a folder it would write over that holds anything; contract_of(root,
+// dirs, name, uuid) closes, then takes away only what the world was read back to hold. Which cores connect to which is not Emerge's to decide: the
+// caller gives the folders (in Nexus, RAID's field: COS ← RAID ← each system ← its modules). A folder inside another given folder is held once. A
+// program (.exe) and a world file already there are left out: a program is built from the folder, a world is the folder before. The names are the
+// coder's, his to rename. Proof: lang/cie/test/connected.test.eg on a made-up tree of four cores in folders beside each other.
+// ADDENDUM 2026-12-16 (SL1, the default core is a template with slots). James Brooks: "like update the emerge/core / make it emerge/core/default/core.eg
+// <-- the default template and resable slotted core that leaves gaps where your idea and spec slot into the core."  "each recursive layer of
+// bundles, nested one deeper in a isolated folder, each bundle its own folder, all mapped and managed by the cope automatically using crf-"
+// "core is a root."  "the core is what connects all the components so they can be dumb. the database is all of it."  "no fucking bundler. the
+// database is the map."
+// - The default core moves from core/ to emerge/core/default/ (moved, not copied: axiom 5.19, his "DO NOT FRAGMENT MY SYSTEM").
+// - A core says its slots, as it says its bands and tables: slots: [{ id, holds }]. A slot is a folder of that name in the core's folder. While
+//   nothing is in it, it is open: a gap. Something put in it fills it. The core looks for itself each time it opens, and writes what it finds to
+//   its database, in a table of its own (slots: id, holds, open, files). Nothing else has to be told, and no file is written to say it.
+// - The default core has three: idea, spec, ui. Which slots a core has, and their names, are that core's to say; none is named in Emerge.
+// - The answer to state names the slots still open (open_slots), only for a core that says it has any.
+// - A core put in a core's folder is nested, and is the same shape with slots of its own, as deep as it goes (tree/find.eg, as before).
+// OPEN: the in-it part that tree/bundle.eg writes into a core's file is still how the compiler reaches a nested part; his "no fucking bundler"
+//   asks for the core to open its parts from the map in its database instead. That changes the compiler, and is the next step, not this one.
+// Proof: tree.slots on made-up folders (none, empty, filled, nested); a core made from the default one shows three open slots; an idea put in
+//   its folder closes that one and no other; a core with no slots answers as before; core.test.eg as before.
+// SL1 BUILT 2026-12-16: lang/cie/core/tree/slots.eg, the slots table, open_slots in the answer, emerge/core/default/. The compiler rebuilt by itself
+//   three times, the same each time. core 12/12, connected 4/4, contract 6/6. Tried for real: raid holding cortex holding memory, all made from
+//   the default core; an idea put in raid/idea/ closed that one slot; a component in cortex asked through raid's program alone, its count kept in
+//   cortex's own database. FOUND, OPEN: (1) an .eg file of data put loose in a core's folder is given a folder and taken for code, and the build
+//   stops (one more reason for his "no fucking bundler"); (2) raid's cores table says memory is "in it", not that it is in cortex.
+
+// ADDENDUM 2026-12-16 (DP1, the core does the work, the parts are dumb). James Brooks: "no the cores!!"  "like this way nothing nested needs a id or
+// uuid. it can be dumb but the core can expand or contract any bundle on any layer. no bundler needed."  "that way the 3bs can code it."
+// Closes SL1's two OPEN notes (the in-it part written into files; loose data taken for code).
+// Found: a component was refused without id, namespace and version; tree/bundle.eg wrote `use` lines into every folder's file, so a part was two files
+//   to change; only a folder with a core in it could be folded.
+// DP1a  a part says only what it is. In a core's folder, a component or compartment that gives no id, namespace or version has them from its place:
+//   namespace, the name of the nearest core above it; id, that name and the folders down to it (cortex.count), with its own name at the end when the
+//   folder does not say it already; version 0.0.0, "none said" (the core's lineage already counts each file's versions by its hash). One that says its
+//   own keeps it. Its uuid comes from these as before, so it is the same each build and the same when its core is put inside another.
+//   Outside a core's folder nothing changes: a component still has to say who it is.
+// DP1b  no bundler. When emerge.exe builds a core, it looks in the folder itself and joins what is there as it reads (lang/native/parts.eg); no file is
+//   written or changed to say what is in a folder. tree/bundle.eg, core.exe's `bundle` word and the two marks in the default core go. Marks left in an
+//   older core are read past, so it needs no change. A folder of functions needs no file of its own name. Not joined: a box or field file (data), a
+//   test, a database, a world. A folder whose name is a keyword is joined as <name>_ (autocorrect's own fix), read from front.eg, the one place.
+// DP1c  any folder on any layer folds into <its name>.world.eg and opens again, the same bytes: a core, a component, a primitive. A core opens what is
+//   folded in it when it runs or is built, and folds the same ones back when it rests. What is inside a folded one is opened with it.
+// Proof: test/parts.test.eg; a real core on disk with parts that say nothing but what they do, three layers deep, asked, folded at each layer, built
+//   and asked again; a 3B model given one short page writes a part that builds and answers.
+// DP2  which cores there are. James Brooks, 2026-12-16, his list, as he wrote it: "each sysgtems cores. raid <- system core / clearglass -< system
+// core / inference <- system core? / guardian <- module core / intelligence <- module core, raid / idearium <-- module core, raid / pipeline <- module
+// core, raid / automation engine <- module engine, raid / emerge <- system core / emrgentgraphics <- system core / emergence <- system core / pillar
+// <- system core / all a sdk"
+//   system cores: raid, clearglass, inference (his "?": taken as a system, from his "inference as one whole system, copilot becomes a core"), emerge,
+//     emergentgraphics, emergence, pillar. module cores in raid: intelligence, idearium, pipeline, automation engine (kind: engine).
+//   OPEN, his to say: guardian is a module core and he did not say of which system. Each is an SDK: what it offers is its hooks, asked by name.
+//   The kind is said in each core's own core.begin; nothing in Emerge names any of these. Built one at a time after DP1 (Nexus's own spec, CA14/CA15).
+// DP1 BUILT 2026-12-16: lang/native/parts.eg (joins and places), tree/find.eg is_code, world/close.eg and contract.eg (any folder; expand says what it
+//   opened, fold puts it back), core/part.md (one page: how to write a part). tree/bundle.eg became parts.eg; core.exe has no `bundle` word. A new
+//   core's file is written plain, so any editor and any model can change it. Every part is checked as the main file is, its errors with their line.
+//   The compiler rebuilt by itself three times, the same each time. parts.test.eg 5/5.
+//   For real: raid holding cortex holding count holding sums, the parts saying nothing of themselves; built in 3.3 s, asked; sums, cortex and hello
+//   folded each to its own file; asked while folded (opened, answered, folded back the same); built while folded; the whole folded to one file.
+//   A 3B (qwen2.5-coder 3b, on this PC) was given core/part.md and one sentence for each of five parts, its answer built and asked, up to three tries
+//   with the error told back. Steady (temperature 0): 4 of 5, then 5 of 5 (three rounds) once the errors said what to write. With chance (0.7):
+//   8 of 15 before (2 of the 7 misses were the test's own reading of the answer), 13 of 15, then 14 of 15. What it got wrong is now told: ! (write
+//   not), a type where state needs a value, a name that is not defined.
+//   FOUND, OPEN: two parts with one name in two folders are still one name to the world; a fold of a folder that holds a folded one opens the inner
+//   one and holds it open.
+//   Tried on cores made before it: the brain builds as it was. A part is refused only for a name that is not there; the checker's other words are for
+//   the main file, since parts built before it looked at them may do those things. FOUND, OPEN: em (Nexus) has not built with any compiler here: it
+//   reads a part of a file, read_bytes(path, from, n), and Emerge's read_bytes takes the path alone.
+// ADDENDUM 2026-12-16 (DP3, every layer and part is CRWF). James Brooks: "each layer a and part is able to be crwf. are the cores done?"  "okay keep
+// working on the rest of the core. are you using the slotted?" Found: cores and components carried all four; a primitive and a function had a hash and a
+// version and nothing of what they did. A function's types were written and held to by nothing: fn f(a: string) given 5 answered 5. A handler that
+// raised left an event with no component.
+// DP3  the core joins the parts (DP1b), so the join is where a part is crossed, and the part stays dumb. lang/cie/core/crossing/through.eg:
+//   C  a function is held to the types it says; what breaks one, or what it raises, is its refusal, with why. A whole number, a float and a num are
+//      one here, as they mix in code; a type with ? may be null; one that says none takes anything.
+//   R  who crossed into it: the component, or the function it was called from, is a relationship as any other is (count and refusals).
+//   W  each crossing is in the event it was part of, so it is in the same chained ledger: the causes table links the event, or the function before it, to
+//      it. What one event crossed twice from the same place is one link with its count.
+//   F  its shape: what each function takes and gives, read from it; a primitive's, what its functions are. How often each ran, was refused, and last.
+//   A primitive, on every layer, is what its functions did: each crossing is counted to every primitive it is in.
+// Only what is reached through the core is seen: a file that names another itself (use "./x.eg") goes past it. A core that says cause: false, or a
+// program with no core, runs its parts with nothing between.
+// Proof: test/through.test.eg; a real core with a function in a primitive in a primitive, asked, refused, and read back from its database.
+//   Found building it: a function file could not reach a function beside it, or a primitive in its own folder, but by naming the file (use "./x.eg"),
+//   which is a part knowing its place, and goes past the core. So a function says the name alone: add(1, 2) for one beside it, far.twice(x) for one in
+//   a folder in its folder; the core joins it, and the crossing is kept as any other. A builtin's name stays the builtin's. Two that call each other
+//   are a cycle, said as before.
+// DP3 BUILT 2026-12-16: crossing/through.eg, tree/shape.eg, parts.eg _crosses and _reaches, core.eg _went_through, the tables functions, primitives,
+//   relationships and causes. through.test.eg 5/5, parts.test.eg 6/6, every other test as before. 200,000 crossings: 98 ms with nothing kept, 401 ms kept
+//   (2 millionths of a second each). For real: raid > cortex > Count > sums > far, asked with 4, 5 and 40: 8, 18, refused "too big"; its database says
+//   each function ran 3 times, small refused once and why, and causes link the ask to add, add to far.twice, and the refusal to small. An aborted
+//   event now says whose handler it was. The default core's encoder has both files; a core made before it is built as it was.
+//   OPEN: sigma and delta are of a component's numbers; how long one function takes is not measured (the clock counts in whole milliseconds).
+// ADDENDUM 2026-12-16 (DP4, a core laid on a system that is there already). James Brooks: "okay i want each core from each system to hook into raids
+// core."  "okay keep working on the rest of the core. are you using the slotted?" Found: a core could only be made in an empty folder, and every
+// folder in a core's folder is joined as its part, every loose file put in a folder of its own. raid/, cortex/ and the others are full of code that
+// runs today and is no part of a core yet; a core made there would move it and build it in.
+// DP4  apart: ["reasoning", ...] in core.begin: what is in its folder and is not its part yet. It is not joined, not moved, not read, not watched, and
+//   no core is looked for in it. It is not hidden: the table apart holds each, so what is left to bring in is a question the core can answer. A name is
+//   taken out of the list when it has become components. A core with anything apart does not fold: one file would not be all of it.
+//   core adopt <from> <dir> <name> <kind>: the slotted core laid on a folder that has things in it. Nothing there is changed: what is there and is no
+//   core and no slot is written in apart. It is refused where <name>.eg is taken, or a core is there.
+// Proof: test/apart.test.eg; raid/ itself.
+// ADDENDUM 2026-12-16 (DP5, one name in two cores). James Brooks: "nothing nested needs a id or uuid. it can be dumb". Found making RAID's core: tasks
+// and automation each have a component Run, each right in its own core, and the world they came to share refused the second: "declared twice".
+// DP5  a part is named for where it is, not for who else there is. When two cores in one system have a component of one name, the compiler gives each its
+//   core's name before it (tasks.Run, automation.Run); in its own file it is Run still: its wires, its state, its functions. A name only one has stays as
+//   it is. Asked for by a name that is one, it answers, with or without its core's name; by a name that is several, it says which there are. What a
+//   core held when it ran alone it still holds when it is joined.
+// Proof: parts.test.eg; RAID's core asked for tasks.Run.start and automation.Run, and for Run.
+//   With it: core.home() is the folder of the core whose part asks. A part took the program's folder for its own, so tasks, in RAID, wrote its runs in
+//   raid/runs, not tasks/runs. And the table cores says which core each is in (under).
+// DP4 AND DP5 BUILT 2026-12-16: apart.test.eg 3/3, parts.test.eg 7/7, every other test as before. For real, on a copy of raid/: adopt left 7 things
+//   apart and made the core; it opens with tasks, canvas, automation, pipeline and idearium in it in 0.9 s; asked for Run it says automation.Run,
+//   tasks.Run; asked for tasks.Run.start, Ideas.folder and idearium.Ideas.idea each answers and each core keeps its own ledger; tasks and canvas still
+//   build and run alone.
+// ADDENDUM 2026-12-16 (DP6, a core holds one that stands elsewhere). James Brooks: "Yes. So yes, every system's core connects to RAID's core, and every
+// module of every system's connects to its system's core."  "okay i want each core from each system to hook into raids core."  "only exe should be the cos.exe"
+// Found: a core held only what is in its own folder. cos/ and raid/ stand beside each other and hundreds of running files name those folders, so
+// neither can move into the other yet.
+// DP6  holds: ["../raid"] in core.begin: a core that stands elsewhere and is in this one all the same: joined when it is built, run in its program, each with
+//   its own database in its own folder, and in the table cores under this one. Moved into the folder later, its name leaves the list and nothing else
+//   changes. It keeps its encoder, for it is built alone too. A core that holds one elsewhere does not fold yet: one folder is not all of it.
+// Proof: apart.test.eg; Nexus cos/cos.eg holding raid/raid.eg.
+// DP6 BUILT 2026-12-16: apart.test.eg 4/4, every other test as before; cos.eg holding raid.eg beside it, on a copy: asked through cos for tasks.Run.start, each core its own ledger, cores says raid is under cos.
+// ADDENDUM 2026-12-16 (RB1, part of a file). Found joining Nexus's em under Emerge's core: em reads a model's header, kilobytes of a file of gigabytes, and
+// read_bytes read the whole of it. RB1  read_bytes(path, from, count): count bytes from the place from, fewer where the file ends; read_bytes(path) is as
+// it was. Proof: emerge/lang/native/tests/parts_of_files.test.eg on Windows; em builds and its tests pass.
+//   RB1 BUILT 2026-12-16: 3/3, the compiler the same from itself, em builds. And DP4: where <name>.eg is taken by a file others read, adopt makes <name>.core.eg.
+// DP7 2026-12-16  the table cores is enough to show a system from: each core with its title (title: in core.begin, its name when it says none), its folder, its kind and the core it is under. James Brooks: "all of cos ui need to use the system cores as sources of truth." "use cos' core database for data".

@@ -4147,3 +4147,48 @@ phases_addendum_2026_12_05_one_door:
 #      0 of 5. So E: a task still wrong after three ways is held, and what is asked for is the split, in words; the 3b codes the pieces.
 #   F  Each rule is asked by its parts, a line of code under each part's own words: best 5 of 7 against 4, 3.0 on average against 1.9 (8 tries each).
 #   G  The best try is kept by Idearium's Gate and mended; every second try begins again without it, so a mistake it repeats is got away from.
+#   CF12 (written 2026-12-17) Idearium's "who answers", its model list and its Models page from inference, as options, not hardwired.
+#        His, 2026-12-17: "can you fix idearium. any where it says ollama bridge needs to be pointed to inference" · "not repo agent. or
+#        connection to ollama bridge. in the repo settings. this should all be settings. as little hardwired as possible" · "clearglass is
+#        missing. clearglass lite especially." · "just need all of this settings. options."
+#        Found: Idearium reaches every model over HTTP to 'ollama' (lib/nexus-client.js → 127.0.0.1:3749, the door he deleted: "it uses the core
+#        now or nothing"), 4 calls in raid/pipeline/idearium/api/index.js (models, check, jobs, the bare ask); "who answers" is hardwired in
+#        inference/agent-system/agent-providers.js all() = copilot, ollama, guardian's agents (Guardian retired, raid/core/systems.eg), and
+#        'ollama' is named in app.js (12), settings.html (2), agent-providers.js (10), lib/repo-agent.js (24). Inference already holds both
+#        lists: local models (hook models) and each Clear Glass Lite login as a model web:<account> (hook web_models; inference/web/web.eg).
+#        The one list: every model inference has, local and web, read from inference's drawbridge (inference/cli/cli.eg), shown as the options;
+#        what is chosen is kept in the repo's settings; "ollama" said nowhere. Blocks, named: (a) no ask reaches a model with no door until CF1
+#        (ask, job, cancel hooks on the core); (b) cli/cli.eg runs only in the interpreter ("send to an instance's hook is not in the native
+#        subset yet"), and web_models needs sockets, native only ("net_open: sockets are native only"): the web logins cannot be listed until
+#        cli is native (Emerge's native subset gains send). Order: CF1 and native send, then CF12. depends_on: [CF1]
+#   CF12 corrected the same day (his: "wouldn't it just use raid?" · "also like this should all be i nthe configuatoin settings"): Idearium does
+#        not reach inference itself. It is a module of the pipeline, the pipeline of RAID (his, 2026-12-09); RAID is the hub that routes each
+#        request ("raid is the reasoning, routing, decision making system ... the translator for each request"), so Idearium asks RAID and RAID
+#        asks inference's core through its drawbridge. The options (every model inference has, local and Clear Glass Lite) and what is chosen
+#        are configuration: shown in the configuration settings, not in a list written into Idearium.
+#   His, 2026-12-17: "idearium should be a module of raid. it belongs in both. idearium is vital." Idearium is a module of RAID and of the
+#        pipeline both: one folder, raid/pipeline/idearium, already among raid's modules in raid/core/systems.eg (his words added there). So
+#        Idearium's asks go through RAID, its own system. Nothing moved, nothing copied (AXIOMS §5.19).
+#   CF1 built 2026-12-17 (his: "use my framework to reduce tokens, and the lenses for gaps" · "Sync and continue" · "yes but it cant ever get
+#        coupled" · "its an sdk"). (1) Emerge's release received into Nexus's Emerge SDK by copy (Emerge 3d8dc73..68c6603, emerge/ only: 192
+#        added, 48 changed, 33 removed, 16 renamed; the compiler byte-identical), nothing in Nexus names Emerge's folder; inference's crf-cie-eg/
+#        written again by core encoder; inference.eg builds with Nexus's own compiler. (2) The hooks ask, job, cancel touch only job files
+#        (inference.database/jobs), so cli/cli.eg serves them even in the interpreter: no native send needed for CF1. jobs/jobs.eg (the store)
+#        gains new_job and finished from the archived door; the drawbridge gains ask, job, cancel (using only the store). (3) The job engine (pick,
+#        fail, reroute, reload, advance, pruned; the door's, its HTTP replies dropped: the caller reads the job hook) is a second primitive in
+#        jobs/, run by the core; it cannot live in jobs.eg (training/ledger.eg uses jobs, the engine uses training). Its file's name is his.
+#   CF12 built 2026-12-17 (his, with the Models page showing "ollama bridge not reached … 127.0.0.1:3749": "get it done"). Idearium's four
+#        calls to the deleted bridge (_askOllamaBare's job and its poll, the planner's unload, the installed models) go through one function,
+#        _models(hook, q): COS's hook route POST /api/cos/systems/<models.system>/hook/<hook>, which RAID approves; models.system is Idearium's
+#        setting, inference unless changed. The Models page's reach line says inference. unload is asked and answers plainly that inference has
+#        no such hook. Open: who answers (agent-providers.js 'ollama'), Clear Glass Lite in the options, the job engine's turn (CF1 step 3).
+#        His, the same day, on the engine: "yes it can align with idearium, and raid. .tasks. cross system executable" · "in raid".
+#   CF1 (3)-(4) built 2026-12-17 (his: "we dont have ollama dude. we have the model server. its not fixed" · "just get it connectred" ·
+#        "settings for all of this rememebr" · "no in idearium"). The job engine is inference/tasks/tasks.eg (its own folder: a folder's files
+#        are one component, so it cannot sit in jobs/ and use jobs.eg); its Tasks component takes the core's turn on every beat. Proven: a
+#        queued ask was resumed, its engine woken through COS, and answered by llama3.2-abliterate:3b. inference.eg keeps jobs, models and
+#        tasks in it (off apart). Copilot's lifeline asks through inference's ask and job hooks (COS's hook route), not :3749. COS's
+#        supervisor starts a core file (.eg) by building it into its own folder; the drawbridge declares inference's core (inference.cos).
+#        Idearium's setting models.system names the model server (Idearium › settings). A stray copy (build/test-raid-tasks, the same uuid as
+#        raid/tasks) moved out of Nexus to D:/Emergence/_retired/2026-12-17. Open: the core's folder walk sees clear-glass twice
+#        ("./clear-glass" and "clear-glass") when run from Nexus's root; RAID's .tasks (his: "should be a raid thing").

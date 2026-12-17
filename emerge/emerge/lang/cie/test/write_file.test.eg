@@ -1,0 +1,54 @@
+// lang/cie/test/write_file.test.eg — write_file writes CRF-CIE-EG by default (emerge/emerge/spec/crf-by-default.spec.eg). Run natively, from the
+// repository's folder: emerge.exe emerge/emerge/lang/cie/test/write_file.test.eg -o <exe> --test --target windows, then the exe.
+// James Brooks, 2026-12-13: "yes right now before anything. it was meant to be that way from the start. no utf-8."
+use "../form_crf.eg" as C
+use "../form_utf8.eg" as U8
+
+let SAMPLE = "Seal — Initiate · café 漢 🜂 \"quoted\" \{braces\}\n\ttab"
+let PATH = "write_file.test.out"
+
+test "write_file writes CRF-CIE-EG: the same bytes form_crf.encode gives, no relations" {
+  write_file(PATH, SAMPLE)
+  let b = read_bytes(PATH)
+  expect C.is_form(b) == true
+  expect b == C.encode(U8.decode(bytes(SAMPLE)).points, [])
+}
+
+test "read_file gives back the text write_file wrote" {
+  write_file(PATH, SAMPLE)
+  expect read_file(PATH) == SAMPLE
+}
+
+test "the empty text and plain ASCII round-trip" {
+  write_file(PATH, "")
+  expect read_file(PATH) == ""
+  write_file(PATH, "abc\n")
+  expect read_file(PATH) == "abc\n"
+  expect len(read_bytes(PATH)) == 3 + 1 + 1 + 4 + 32
+}
+
+test "an old UTF-8 file still reads" {
+  write_bytes(PATH, bytes(SAMPLE))
+  expect read_file(PATH) == SAMPLE
+}
+
+test "write_bytes is unchanged: bytes are bytes" {
+  write_bytes(PATH, bytes("raw"))
+  expect read_bytes(PATH) == bytes("raw")
+}
+
+test "text added to a CRF-CIE-EG file is in it, as if written at once; a plain file grows as it did" {
+  let p = "write_file.append.out"
+  write_file(p, "one é\n")
+  append_file(p, "two →\n")
+  append_file(p, "")
+  expect read_file(p) == "one é\ntwo →\n"
+  let whole = read_bytes(p)
+  write_file(p, "one é\ntwo →\n")
+  expect hex(whole) == hex(read_bytes(p))
+  remove_path(p)
+  append_file(p, "plain ")
+  append_file(p, "text")
+  expect hex(read_bytes(p)) == hex(bytes("plain text"))
+  remove_path(p)
+}

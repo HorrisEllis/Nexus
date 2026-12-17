@@ -1,0 +1,20 @@
+// pulse.eg — running cores: where they meet, the beat, the packets between them, what is to be joined. The bundle of its functions, one file each.
+// -- in it (written from this folder)
+use "./meet.eg" as _meet
+fn place(dir, pulse) = _meet.place(dir, pulse)
+fn beat(place, f) = _meet.beat(place, f)
+fn claim(place, f) = _meet.claim(place, f)
+fn alive(place, f, pulse) = _meet.alive(place, f, pulse)
+fn others(place, f, pulse) = _meet.others(place, f, pulse)
+fn leave(place, f) = _meet.leave(place, f)
+use "./offers.eg" as _offers
+fn offers(graph) = _offers.offers(graph)
+fn between(mine, theirs, me, them) = _offers.between(mine, theirs, me, them)
+use "./packet.eg" as _packet
+fn put(dir, name, kind, m) = _packet.put(dir, name, kind, m)
+fn open(file) = _packet.open(file)
+fn say(place, to, kind, m) = _packet.say(place, to, kind, m)
+fn heard(place, f) = _packet.heard(place, f)
+use "./reach.eg" as _reach
+fn reach(place, f, pulse, kind, m) = _reach.reach(place, f, pulse, kind, m)
+// -- end

@@ -1,0 +1,41 @@
+// open(file, dir) → { ok, files, why }: a world file opened into a folder, every byte as it was. A folder with anything else in it is refused, and so
+// is a world that names a file outside the folder. held(file) → { ok, names, sizes, whole, why }: what it holds, in memory.
+use "../../../../../kinds/core/box.eg" as bx
+use "./unpack.eg" as _unpack
+use "./letters.eg" as _letters
+fn held(file) {
+  let r = bx.parse(read_file(file), [])
+  if not r.ok { return { ok: false, why: r.why } }
+  let f = r.boxes[0].fields
+  for n in f.files {
+    if find_text(n, ":") >= 0 or find_text(n, "\\") >= 0 or n starts_with "/" { return { ok: false, why: "a file outside the folder: " + n } }
+    for part in split(n, "/") { if part == ".." { return { ok: false, why: "a file outside the folder: " + n } } }
+  }
+  var ps = []
+  while has(f, "p" + str(len(ps))) { ps[len(ps)] = f["p" + str(len(ps))] }
+  let whole = _unpack.unpack(_letters.from_letters(join(ps, "")))
+  if hex(sha256(whole)) != f.sha256 { return { ok: false, why: file + " was changed after it was closed" } }
+  return { ok: true, names: f.files, sizes: f.sizes, whole: whole, why: "" }
+}
+fn open(file, dir) {
+  if path_exists(dir) { for n in list_dir(dir) { if dir + "/" + n != file and not (n ends_with ".exe") { return { ok: false, why: dir + " is not empty" } } } }
+  let h = held(file)
+  if not h.ok { return h }
+  if not path_exists(dir) { make_dir(dir) }
+  var made = {}
+  var at = 0
+  for j in 0..len(h.names) {
+    let parts = split(h.names[j], "/")
+    var d = dir
+    for k in 0..len(parts) - 1 {
+      d = d + "/" + parts[k]
+      if not has(made, d) {
+        if not path_exists(d) { make_dir(d) }
+        made[d] = true
+      }
+    }
+    write_bytes(dir + "/" + h.names[j], slice(h.whole, at, at + h.sizes[j]))
+    at = at + h.sizes[j]
+  }
+  return { ok: true, files: len(h.names), why: "" }
+}

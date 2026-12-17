@@ -1,0 +1,45 @@
+// inference/spec/2026-12-17-copilot-into-inference-phasemap.spec — copilot decomposed: each of its features one component of inference.
+// James Brooks, 2026-12-17, after copilot died on every ask for weeks (its heap capped at 320 MB, 313 MB used at boot; raised to 1024 MB through
+// COS's caps route the same day): "it does that everytime i ask it something" · "has for weeks. it was moved. i want it decomposed and migrated
+// a somponents for inference, features". Earlier: "copilot should migrate into inference without a port" · "copilot.eg module" · "it should
+// integrate automatically" · "a core is a bundle of its components, each component a bundle of its primitives, pritimves a bundle of its
+// funcations." · "no js at all" · "never name a primitive" (AXIOMS §16.8) · "DO NOT FRAGMENT MY SYSTEM" (§5.19).
+//
+// What is there (measured 2026-12-17): inference/copilot is a core (copilot.eg) with working/ (chat, cli, plan, prompt, request, tool) and 46
+// JavaScript files, 13,793 lines, serving 37 routes on :3750 (server.js 3,062 lines). No file has its Emerge conversion yet (0 .js.eg).
+//
+// The rule for every phase:
+//   - the component is a folder of inference named as the copilot file it comes from (his names; no new name): inference/<feature>/<feature>.eg,
+//     its primitives the files beside it (a folder's files are one component: emerge/lang/native/emerge.eg parts.whole);
+//   - converted from its JavaScript by emerge/emerge/lang/cie/from_js.eg, then made to pass its own test; a primitive the converter cannot
+//     carry is said, and closed in Emerge (§17.13), never kept as JavaScript;
+//   - reached only through inference's drawbridge hooks (its in hooks; COS's hook route; RAID approves), never a port;
+//   - the JavaScript file is removed only when the component passes and every caller asks the hook (moves and removals by the refactor tool);
+//   - one phase at a time, each logged; inference.eg keeps it in the core (off apart).
+//
+// Phases, the ask path first (what breaks his asks today), then what copilot knows, then what it watches:
+//   CD1  lifeline            lifeline.js, lib/lifeline-contracts.js, lib/reword.js — asking a model; already asks inference's ask/job hooks
+//        depends_on: [CF1]   (2026-12-17); becomes the ask itself, no second path to a model
+//   CD2  tool-runtime        tool-runtime.js, lib/workset.js, lib/capabilities.js, registry-components.js — the tool loop
+//        depends_on: [CD1]
+//   CD3  intents             intents.js, lib/intent-learning.js, lib/grammar-router.js, lib/autonomy-router.js — what is asked for
+//        depends_on: [CD1]
+//   CD4  self-model          lib/self-model.js, lib/nexus-awareness.js, lib/copilot-context.js, lib/descriptor-projector.js, system-status.js,
+//        depends_on: [CD3]   capability-extend.js — what copilot knows of itself and of Nexus
+//   CD5  person-model        lib/person-model/index.js, lib/person-model/lattice.js, lib/user-model.js, routes/person-model.js — what it
+//        depends_on: [CD3]   knows of him (the brain holds it: inference/brain)
+//   CD6  intuition           intuition.js, adversarial.js, analysis.js, axiom-manager.js, adaptive-fulfillment.js — judging an answer
+//        depends_on: [CD1]
+//   CD7  diagnostics         diagnostics.js, diagnostic-sweep.js, recursive-diagnose.js, repair-on-prompt.js, movement-map.js, optimizer.js,
+//        depends_on: [CD2]   lib/expectation-watcher.js — what it watches and repairs
+//   CD8  module-builder      module-builder.js, assist-loop.js — building
+//        depends_on: [CD2]
+//   CD9  activity-recall     lib/activity-recall.js, lib/nexus-ask.js, routes/opportunity.js — what it has done, asked in plain words
+//        depends_on: [CD3]
+//   CD10 chat                chat/server.js, cli.js — talking to it; joins working/chat.eg and working/cli.eg (already Emerge)
+//        depends_on: [CD1, CD3]
+//   CD11 server              server.js, config.js, lib/inject-config.js, schemas/index.js, event-taxonomy.js, stream-digest.js — what is
+//        depends_on: [CD1, CD2, CD3, CD4, CD5, CD6, CD7, CD8, CD9, CD10]   left of the :3750 server after CD1–CD10: its routes become hooks,
+//                            its settings inference's, and the process copilot ends (his: "without a port")
+//
+// Open, to ask him and not to guess: whether CD5 joins inference/brain (the brain "holds" what is known of him) or stands as its own component.

@@ -1,0 +1,71 @@
+// find(dir) → every core in a folder, itself first, then the cores in it: [{ name, kind, uuid, dir, file, text }]. A core is the .eg file that
+// begins one (core.begin); its folder may have any name, so a folder moved or renamed is still found.
+/** a file's text, "" when it cannot be read (one whose proof is broken): it is no core's, and the compiler says what is wrong with it */
+fn text_of(p) {
+  try { return read_file(p) } else e { return "" }
+}
+fn said_in(text, word) {
+  let at = find_text(text, "\n  " + word + ": \"")
+  if at < 0 { return null }
+  let rest = slice(text, at + len(word) + 6, len(text))
+  return slice(rest, 0, find_text(rest, "\""))
+}
+/** is this file code a folder holds: not data (a box or field file), a test, a database or a world */
+fn is_code(p) {
+  if not (p ends_with ".eg") { return false }
+  for e in [".test.eg", ".database.eg", ".world.eg"] { if p ends_with e { return false } }
+  for l in split(text_of(p), "\n") {
+    let t = trim(l)
+    if len(t) > 0 and not (t starts_with "//") { return not (t starts_with "box ") and not (t starts_with "field " and find_text(t, " : ") > 0) }
+  }
+  return true
+}
+/** the file in a folder that begins a core, or null */
+fn core_file(dir) {
+  for n in sort(list_dir(dir)) {
+    if n ends_with ".eg" and not (n ends_with ".database.eg") and not (n ends_with ".world.eg") and not is_dir(dir + "/" + n) {
+      if find_text(text_of(dir + "/" + n), "\ncore.begin(\{") >= 0 { return n }
+    }
+  }
+  return null
+}
+/** what is in a core's folder and is not its part yet, as its file says (apart: [...], core.spec.eg DP4); [] for a folder that is no core */
+fn apart(dir) = _listed(dir, "apart")
+/** the folders of the cores it holds that stand elsewhere (holds: ["../raid"], DP6), each whole */
+fn holds(dir) = _listed(dir, "holds")
+fn held(dir) = map(holds(dir), fn(p) = plain(dir + "/" + p))
+/** a path without . and .. where there is something to go back from */
+fn plain(p) {
+  var l = []
+  for x in split(p, "/") {
+    if x == ".." and len(l) > 0 and l[max(len(l) - 1, 0)] != ".." { l = slice(l, 0, len(l) - 1) }
+    else if x != "." { l[len(l)] = x }
+  }
+  return join(l, "/")
+}
+fn _listed(dir, word) {
+  let f = core_file(dir)
+  if f == null { return [] }
+  let t = text_of(dir + "/" + f)
+  let at = find_text(t, "\n  " + word + ": [")
+  if at < 0 { return [] }
+  let rest = slice(t, at + len(word) + 6, len(t))
+  let words = split(slice(rest, 0, find_text(rest, "]")), "\"")
+  var l = []
+  for i in 0..len(words) { if i % 2 == 1 { l[len(l)] = words[i] } }
+  return l
+}
+fn find(dir) {
+  var all = []
+  let but = apart(dir)
+  let f = core_file(dir)
+  if f != null {
+    let t = read_file(dir + "/" + f)
+    all[len(all)] = { name: said_in(t, "name"), kind: said_in(t, "kind"), uuid: said_in(t, "uuid"), dir: dir, file: dir + "/" + f, text: t }
+  }
+  for n in sort(list_dir(dir)) {
+    if n != "crf-cie-eg" and not (n ends_with ".database") and not (n starts_with ".") and not (but contains n) and is_dir(dir + "/" + n) { for c in find(dir + "/" + n) { all[len(all)] = c } }
+  }
+  for h in held(dir) { for c in find(h) { all[len(all)] = c } }
+  return all
+}

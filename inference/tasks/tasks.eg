@@ -1,0 +1,315 @@
+// inference/tasks/tasks.eg — the jobs answered: each one moved a step at a time (queued → waking → running → complete or failed), a model picked
+// by the hat's intent, rerouted or reloaded when it stalls. Moved from inference's door (archived _archive/retired-2026-12-16/inference/door.eg),
+// its HTTP dropped: an ask arrives as a job file from the drawbridge's ask hook, and the caller reads the job hook (CF1).
+// James Brooks, 2026-12-16: "inference should now be a core" · "it uses the core now or nothing" · 2026-12-17, naming this file: "tasks".
+use "../drawbridge/drawbridge.eg" as I
+use "../settings/settings.eg" as S
+use "../engine/engine.eg" as E
+use "../training/ledger.eg" as T
+use "../web/web.eg" as W
+use "../web-call/web-call.eg" as WC
+use "../../raid/sites/sites.eg" as SITES
+use "../jobs/jobs.eg" as J
+
+let KEEP_DONE = 50
+let WAKE_MS = 180000
+// James, 2026-12-06: "need a timeout for building in copilot when not moving for for 60 seconds, it unloads and reloads the model and
+// James, 2026-12-06: "need a timeout for building in copilot when not moving for for 60 seconds, it unloads and reloads the model and
+// reinjects the gates content." A running ask whose engine has not moved (E.progress unchanged) for STALL_MS is closed, its engine put to
+// sleep through COS and woken again, and the same messages (the gate's content with them) asked again; after RELOADS such reloads it is
+// routed on (reroute). An engine that does not report progress is measured from the ask.
+let STALL_MS = 60000
+let RELOADS = 2
+
+fn names_of(models) = map(models, fn(m) = m.name)
+
+/** { model, hat, why }: model null with why when no model can be chosen */
+fn pick(s, names, asked, intent) {
+  if asked != null and names contains asked { return { model: asked, hat: null, why: null } }
+  var hat = "copilot"
+  if intent != null and has(s.intents, intent) { hat = intent }
+  let first = get(s.intents[hat], "first", "")
+  if names contains first { return { model: first, hat: hat, why: null } }
+  var said = "the hat " + hat + " has no first model on this PC (inference › Intent routing)"
+  if asked != null { said = "no model " + str(asked) + " in inference's store, and " + said }
+  return { model: null, hat: hat, why: said }
+}
+
+
+fn fail(j, why) {
+  var x = j
+  x.status = "failed"
+  x.error = why
+  x.done = now_ms()
+  J.keep(x)
+  eprint("inference: " + x.id + " failed: " + why)
+  return x
+}
+
+
+/** a model hit its wall: the intent's `then` says what next (inference › Intent routing, his to change). "another model" routes the job to a
+ *  model not yet tried, one already up first (no wake to wait on), else the next in the store; "ask me", or none left, fails it as before.
+ *  James, 2026-12-06: "okay, needs to load another model no reason to get stuck like that" · "should be a router not a ladder" */
+fn reroute(st, j, why) {
+  if get(j, "web", false) { return fail(j, why) }
+  let s = S.merge(st.defaults, S.overrides(I.FILE))
+  var hat = "copilot"
+  if j.hat != null and has(s.intents, j.hat) { hat = j.hat }
+  let then = str(get(s.intents[hat], "then", "ask me"))
+  if then != "another model" { return fail(j, why) }
+  var x = j
+  let tried = get(x, "tried", []) + [x.model]
+  var next = ""
+  for n in st.names { if next == "" and has(s.models, n) and not (tried contains n) and E.up(s.models[n].port) { next = n } }
+  // none up: the smallest not yet tried, the fastest to wake (his, 2026-11-20: "the smaller we can get llms in ollama coding the better")
+  if next == "" {
+    var least = -1
+    for m in st.models {
+      if has(s.models, m.name) and not (tried contains m.name) and (least < 0 or m.bytes < least) {
+        least = m.bytes
+        next = m.name
+      }
+    }
+  }
+  if next == "" { return fail(x, why + "; routed through " + join(tried, ", ") + " and no other model is left") }
+  print("inference: " + x.id + " " + why + "; routed to " + next + " (the " + hat + " intent's then: another model)")
+  x.tried = tried
+  x.passed_over = get(x, "passed_over", []) + [x.model + ": " + why]
+  x.asked = next
+  x.model = null
+  x.status = "queued"
+  x.woke = 0
+  J.keep(x)
+  return x
+}
+
+/** a running ask that has not moved: closed, its engine put to sleep through COS, and woken again after a short wait (reloading → waking,
+ *  which asks the same messages again); past RELOADS, routed on */
+fn reload(st, j, why) {
+  var x = j
+  if get(x, "web", false) {
+    if x.h >= 0 { net_close(x.h) }
+    x.h = -1
+    return fail(x, why + " (a web login is not reloaded: Clear Glass Lite holds every login)")
+  }
+  if x.h >= 0 { net_close(x.h) }
+  x.h = -1
+  x.raw = ""
+  x.reloads = get(x, "reloads", 0) + 1
+  if x.reloads > RELOADS { return reroute(st, x, why + "; reloaded " + str(RELOADS) + " times") }
+  let z = E.sleep(st.cos, x.process)
+  print("inference: " + x.id + " " + why + "; " + x.process + " unloaded through COS (" + str(z.ok) + "), reload " + str(x.reloads) + " of " + str(RELOADS))
+  x.passed_over = get(x, "passed_over", []) + [x.model + ": " + why + " (reloaded)"]
+  x.status = "reloading"
+  x.after = now_ms() + 4000
+  J.keep(x)
+  return x
+}
+
+/** a job moved one step on: queued → waking → running → complete or failed (running → reloading → waking when it stops moving) */
+fn advance(st, j) {
+  let now = now_ms()
+  var x = j
+  if x.status == "queued" and W.is_web(x.asked) {
+    // a web login (CGE5): no pick, no card to clear; Lite woken through COS when it is not up
+    let s = S.merge(st.defaults, S.overrides(I.FILE))
+    // PL11: no site on, nothing is woken; each ask is held to its site just before it is sent
+    if not SITES.any_on(SITES.read(SITES.FILE)) { return fail(x, "every web login is off: " + SITES.how("<site>")) }
+    x.model = x.asked
+    x.web = true
+    x.port = W.port(s)
+    x.process = W.PROCESS
+    x.status = "waking"
+    J.keep(x)
+    if not E.up(x.port) {
+      let w = E.wake(st.cos, x.process)
+      if not w.ok { return fail(x, "Clear Glass Lite is not running and could not be woken: " + w.why) }
+      x.woke = now
+      print("inference: " + x.id + " woke " + x.process + " through COS")
+    }
+    x.checked = 0
+  }
+  if x.status == "queued" {
+    let s = S.merge(st.defaults, S.overrides(I.FILE))
+    let p = pick(s, st.names, x.asked, x.hat)
+    if p.model == null { return fail(x, p.why) }
+    x.model = p.model
+    if p.hat != null { x.hat = p.hat }
+    x.port = s.models[p.model].port
+    x.process = I.process_of(p.model)
+    x.status = "waking"
+    J.keep(x)
+    if not E.up(x.port) {
+      // one model on the card at a time (PG4, 2026-12-06): the others that are up are put to sleep through COS before this one wakes
+      for n in st.names {
+        if n != x.model and has(s.models, n) and E.up(s.models[n].port) {
+          let z = E.sleep(st.cos, I.process_of(n))
+          print("inference: " + x.id + " put " + I.process_of(n) + " to sleep through COS (" + str(z.ok) + ")")
+        }
+      }
+      let w = E.wake(st.cos, x.process)
+      if not w.ok { return reroute(st, x, "the engine for " + x.model + " is asleep and could not be woken: " + w.why) }
+      x.woke = now
+      print("inference: " + x.id + " woke " + x.process + " through COS")
+    }
+    x.checked = 0
+  }
+  if x.status == "reloading" {
+    if now < x.after { return x }
+    let w = E.wake(st.cos, x.process)
+    if not w.ok { return reroute(st, x, "the engine for " + x.model + " could not be woken again: " + w.why) }
+    x.woke = now
+    x.checked = 0
+    x.status = "waking"
+    J.keep(x)
+    print("inference: " + x.id + " woke " + x.process + " again through COS; the same messages are asked again")
+    return x
+  }
+  if x.status == "waking" {
+    if now - x.checked < 2000 { return x }
+    x.checked = now
+    if not E.up(x.port) {
+      if x.woke > 0 and now - x.woke > WAKE_MS { return reroute(st, x, "the engine " + x.process + " did not answer on :" + str(x.port) + " within 3 minutes of COS waking it") }
+      return x
+    }
+    var h = null
+    if get(x, "web", false) {
+      let v = SITES.verdict(SITES.read(SITES.FILE), x.model, WC.provider_of(x.port, x.model))
+      if not v.go { return fail(x, v.why) }
+      x.accept = v.accept
+      h = WC.ask(x.port, x.model, x.messages, x.id)
+    }
+    else { h = E.ask(x.port, x.model, x.messages, x.max_tokens, x.temperature, get(x, "grammar", null)) }
+    if h == null { return reroute(st, x, "the engine " + x.process + " refused the connection on :" + str(x.port)) }
+    x.h = h
+    x.raw = ""
+    x.status = "running"
+    x.moved = now
+    if get(x, "web", false) { x.decoded = WC.progress(x.port, x.model) } else { x.decoded = E.progress(x.port) }
+    J.keep(x)
+    return x
+  }
+  if x.status == "running" {
+    let got = net_poll(x.h)
+    if got == null {
+      if now - x.checked >= 5000 {
+        x.checked = now
+        var n = -1
+        if get(x, "web", false) { n = WC.progress(x.port, x.model) } else { n = E.progress(x.port) }
+        if n >= 0 and n != x.decoded {
+          x.decoded = n
+          x.moved = now
+        }
+        if now - x.moved > STALL_MS { return reload(st, x, "the engine " + x.process + " did not move for " + str(STALL_MS / 1000) + " s") }
+      }
+      return x
+    }
+    if got != "" {
+      x.raw = x.raw + got
+      x.moved = now
+      return x
+    }
+    net_close(x.h)
+    x.h = -1
+    var t = null
+    if get(x, "web", false) { t = W.text_of(x.raw) } else { t = E.text_of(x.raw) }
+    x.raw = ""
+    if not t.ok { return fail(x, t.why) }
+    x.result = t.text
+    x.status = "complete"
+    x.done = now_ms()
+    J.keep(x)
+    print("inference: " + x.id + " answered by " + x.model + " (" + str(len(x.result)) + " chars, " + str(x.done - x.created) + " ms)")
+    return x
+  }
+  return x
+}
+
+
+/** the newest KEEP_DONE finished jobs are held; an older one leaves memory and disk only once the training ledger has it (OL10a) */
+fn pruned(jobs) = T.room(jobs, KEEP_DONE, now_ms())
+
+/** a job from its file: what it was asked with, and where it stood (a finished one as it ended; an unfinished one from the start) */
+fn from_disk(r) {
+  var j = J.new_job(r.id, r.owner, r.shape, r.messages, get(r, "asked", r.model), r.hat, r.max_tokens, get(r, "temperature", null))
+  j.created = r.created
+  j.grammar = get(r, "grammar", null)
+  if J.finished(r) {
+    j.status = r.status
+    j.result = r.result
+    j.error = r.error
+    j.model = r.model
+    j.done = r.done
+  }
+  return j
+}
+
+/** the state the jobs are answered from: the models, the settings, what is on disk (unfinished ones resume, said). cos: COS's port */
+fn start(cos) {
+  let b0 = I.base(".")
+  var st = { cos: cos, next: 1, jobs: [], models: b0.models, names: names_of(b0.models), defaults: b0.defaults, looked: 0 }
+  for r in J.load() {
+    if not J.finished(r) { print("inference: " + r.id + " resumed (it was " + r.status + ")") }
+    st.jobs = push(st.jobs, from_disk(r))
+  }
+  return st
+}
+
+/** one turn: every 500 ms the jobs written by the ask hook are taken in and a cancel written by the cancel hook is kept (its engine closed);
+ *  then the first unfinished job moves one step (one job at a time on the card, in the order asked), and the finished are pruned */
+fn turn(st0) {
+  var st = st0
+  let now = now_ms()
+  if now - st.looked >= 500 {
+    st.looked = now
+    var held = {}
+    for j in st.jobs { held[j.id] = true }
+    var kept = []
+    for r in J.load() {
+      if not has(held, r.id) { st.jobs = push(st.jobs, from_disk(r)) }
+      else if J.finished(r) { kept = push(kept, r) }
+    }
+    var out = []
+    for j in st.jobs {
+      var x = j
+      for r in kept {
+        if r.id == x.id and not J.finished(x) {
+          if x.h >= 0 { net_close(x.h) }
+          x = from_disk(r)
+        }
+      }
+      out = push(out, x)
+    }
+    st.jobs = out
+  }
+  var out2 = []
+  var first = true
+  for j in st.jobs {
+    if first and not J.finished(j) {
+      out2 = push(out2, advance(st, j))
+      first = false
+    } else { out2 = push(out2, j) }
+  }
+  st.jobs = pruned(out2)
+  return st
+}
+
+// 2026-12-17 — the jobs answered by inference's core: on every beat the core gives this its turn (Emerge core.spec 2026-12-17), and the first
+// unfinished job moves a step. James Brooks: "it uses the core now or nothing" · "we dont have ollama dude. we have the model server. its not fixed".
+var _held = null
+/** one turn of the held state, started the first time (COS on :7799) */
+fn step() {
+  if _held == null { _held = start(7799) }
+  _held = turn(_held)
+}
+component Tasks {
+  id = "inference.tasks"
+  namespace = "inference"
+  version = "1.0.0"
+  // what the jobs stand at is the engine's own (_held), never the component's state: the state is written to the ledger on each change
+  state { turns: 0 }
+  in turn(x: { at: num }) {
+    step()
+    state.turns += 1
+  }
+}

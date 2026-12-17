@@ -1,0 +1,72 @@
+// emerge/emerge/spec/crf-by-default.spec.eg — every file Emerge writes is CRF-CIE-EG, by default, baked into the language (compiled by Emerge's
+// spec compiler before the change, his rule). Answers the open question in crf-cie-eg.spec ADDENDUM 0.60.813 ("write_file still writes UTF-8
+// by default, until his open question ... is answered").
+// James Brooks, 2026-12-13: "crf-cie-eg the glue that holds the components, that replaced utf-8 is what is supposed to be baked in the language
+// automatically" · (asked: write CRF-CIE-EG by default, UTF-8 only at the edge?) "yes right now before anything. it was meant to be that way
+// from the start. no utf-8. the compiler converts the old emerge files right?" · "the sdk will keep them seperate and then we can version and
+// update them rright?" · 2026-12-09: "utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards compatability".
+field crf_by_default : spec id "spec.emerge.crf_by_default" uuid "8f6b52d3-79c6-462a-a1a5-872fb4eae494" {
+  field identity : identity id "spec.emerge.crf_by_default.identity" uuid "0b3982b8-ac37-4dac-b1a3-c6665a888bd5" {
+    name = "crf_by_default"
+    kind = "program"
+    file = "emerge/lang/native/rt.eg"
+  }
+  field context : context id "spec.emerge.crf_by_default.context" uuid "f129780e-e942-4907-b8b3-420713063cf9" {
+    sources = []
+    history = "read_file reads CRF-CIE-EG since 0.60.813 (rt.eg rt_crf_text), UTF-8 still read for old files; write_file wrote UTF-8; lang/cie/form_crf.eg is the layout (C0 C1, version 1, relations, code points, SHA-256 proof); lang/cie/convert.eg converts a folder of old text."
+    relationships = ["rt.eg: write_file, the one place every native program writes text", "form_crf.eg: the layout written must equal its encode(points, [])", "read_file: reads what write_file writes", "readers outside Emerge (Nexus's JavaScript): reach Emerge's files only through the edge"]
+    his = ["it was meant to be that way from the start. no utf-8.", "the compiler converts the old emerge files right?"]
+  }
+  field intent : intent id "spec.emerge.crf_by_default.intent" uuid "4ffc43db-2c75-4666-9c17-eddf66a98cfa" {
+    functions = ["write_file"]
+    capabilities = ["write_file writes CRF-CIE-EG with no flag and no choice", "the bytes equal form_crf.encode of the same text", "read_file gives back the same text", "old UTF-8 files still read"]
+    purpose = "CRF-CIE-EG is Emerge's text on disk, automatically: the glue between components, never UTF-8"
+  }
+  field contract : contract id "spec.emerge.crf_by_default.contract" uuid "773bf689-8df4-4c0d-88d4-432efac59ce3" {
+    holds = ["write_file's bytes are form_crf.encode(points of the text, no relations)", "read_file(write_file(t)) == t for every text", "write_bytes is unchanged: bytes are bytes", "the compiler is still a fixed point", "nothing outside Emerge changes until it takes the new release (the SDK pins it: Emergence pins 0.60.909, Nexus's emerge/ is synced by lock)"]
+  }
+  field end_state : end_state id "spec.emerge.crf_by_default.end_state" uuid "a4be890d-21d7-43dd-a608-cab0c042c6cf" {
+    field written : expectation id "spec.emerge.crf_by_default.end_state.written" uuid "11daf09f-bbbf-46cd-85c5-9de41f344116" {
+      needs = ["crf file"]
+    }
+    field read_back : expectation id "spec.emerge.crf_by_default.end_state.read_back" uuid "9f5a5d37-8da8-4605-a058-e00adc63aad5" {
+      needs = ["text"]
+    }
+  }
+  field parts : parts id "spec.emerge.crf_by_default.parts" uuid "5adb42a2-2021-46a7-b3f8-c5fcdffba613" {
+    // handed in by the program that writes: the path and its text
+    handed = ["path", "string"]
+    field points : part id "spec.emerge.crf_by_default.parts.points" uuid "63ac3133-e8c0-4a67-a25f-3cd8d9c2f142" {
+      takes = ["string"]
+      gives = ["code points"]
+      fails = "a string whose bytes are not one code point after another"
+      level = 0
+    }
+    field encode : part id "spec.emerge.crf_by_default.parts.encode" uuid "cb6c3e06-d80c-4dbf-9a18-859ee406cbd8" {
+      takes = ["code points"]
+      gives = ["crf bytes"]
+      fails = "bytes that differ from form_crf.encode(points, [])"
+      level = 1
+    }
+    field write : part id "spec.emerge.crf_by_default.parts.write" uuid "c867c357-00de-42ff-bf6e-5f5c05881a82" {
+      takes = ["path", "crf bytes"]
+      gives = ["crf file"]
+      fails = "a file that cannot be written"
+      level = 2
+    }
+    field read : part id "spec.emerge.crf_by_default.parts.read" uuid "d046db4a-676f-4aed-8f72-9f8177c7694f" {
+      takes = ["crf file"]
+      gives = ["text"]
+      fails = "a text read back that is not the text written"
+      level = 3
+      reuse = "rt.eg rt_crf_text (0.60.813)"
+    }
+  }
+  field open : section id "spec.emerge.crf_by_default.open" uuid "14444750-7bba-4b37-888e-15532567eb1d" {
+    // what this does not do yet, named (the coder's; each his to order)
+    items = ["append_file: a CRF-CIE-EG file is one whole with its proof at the end, so a line cannot be added without rewriting it; the ledgers append, so append_file stays as it is until he chooses (rewrite whole, or a ledger form of its own)", "a file's relations (cause, by): written empty; a program that knows its cause uses the encoder (lang/cie/encoder.eg)", "print and the terminal: the edge, outside Emerge", "a string in memory is still UTF-8 bytes inside the runtime (crf-cie-eg.spec, the next step)", "the JavaScript interpreter: retired (CIE11), not changed", "Nexus's JavaScript that reads files Emerge programs write (Idearium's .idea files, others): they need one CRF-CIE-EG reader before Nexus takes this release"]
+  }
+  field axioms : axioms id "spec.emerge.crf_by_default.axioms" uuid "5b124531-e384-4b13-8495-70f926849302" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded"]
+  }
+}

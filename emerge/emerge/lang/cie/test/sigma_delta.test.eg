@@ -22,7 +22,7 @@ let CS = [{ id: "restart-band", field: "process.restart_min_ms", min: 1000, max:
           { id: "mode-known", field: "mode", one_of: ["console", "service"] }]
 let SEED = { mode: "console", load: 50, process: { restart_min_ms: 3000 } }
 
-test "off unless asked: an unmeasured field crosses as before, no measure in its result or its ledger" {
+test "not declared, not measured: a field crosses as before, no measure in its result or its ledger" {
   let led = fresh("off")
   let g = C.constraint_field("svc", led, SEED, CS)
   let r = C.cross(g, { id: "t1", set: { load: 55 }, cause: "a busier hour" })

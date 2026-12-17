@@ -1,0 +1,52 @@
+// safe(v) · unsafe(v): any value as the fields of an .eg file can hold it, and back. A field holds no map in a list and no name with a space, so
+// those are written by position: { _list: n, i0, i1 … } and { _keys: [...], i0, i1 … }.
+let LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+let REST = "0123456789_.-"
+fn _is_plain(k) {
+  if len(k) == 0 { return false }
+  if find_text(LETTERS, slice(k, 0, 1)) < 0 { return false }
+  for i in 1..len(k) { if find_text(LETTERS, slice(k, i, i + 1)) < 0 and find_text(REST, slice(k, i, i + 1)) < 0 { return false } }
+  return true
+}
+fn safe(v) {
+  let t = type_of(v)
+  if t == "map" {
+    let ks = sort(keys(v))
+    var plain = true
+    for k in ks { if not _is_plain(k) { plain = false } }
+    var m = {}
+    if plain {
+      for k in ks { m[k] = safe(v[k]) }
+      return m
+    }
+    m["_keys"] = ks
+    for i in 0..len(ks) { m["i" + str(i)] = safe(v[ks[i]]) }
+    return m
+  }
+  if t == "list" {
+    var deep = false
+    for x in v { if type_of(x) == "map" or type_of(x) == "list" { deep = true } }
+    if not deep { return v }
+    var m = {}
+    m["_list"] = len(v)
+    for i in 0..len(v) { m["i" + str(i)] = safe(v[i]) }
+    return m
+  }
+  return v
+}
+fn unsafe(v) {
+  if type_of(v) != "map" { return v }
+  if has(v, "_list") {
+    var l = []
+    for i in 0..v["_list"] { l[len(l)] = unsafe(v["i" + str(i)]) }
+    return l
+  }
+  var m = {}
+  if has(v, "_keys") {
+    let ks = v["_keys"]
+    for i in 0..len(ks) { m[ks[i]] = unsafe(v["i" + str(i)]) }
+    return m
+  }
+  for k in keys(v) { m[k] = unsafe(v[k]) }
+  return m
+}

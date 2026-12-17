@@ -276,7 +276,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     const pr = { pid, adopted: true, on() {}, kill(sig) {
       const done = () => { const t = setTimeout(() => { if (!_alive(pr.pid)) onExit(name, pr, null, sig || 'SIGTERM'); }, 1500); if (t.unref) t.unref(); };
       if (!pr.pid) { done(); return true; }
-      if (process.platform === 'win32') require('child_process').execFile('taskkill', ['/PID', String(pr.pid), '/T', '/F'], { windowsHide: true, timeout: 15000 }, done);
+      if (process.platform === 'win32') require('child_process').execFile('taskkill', ['/PID', String(pr.pid), '/T', '/F'], { windowsHide: true, timeout: 15000 }, (e, _o, er) => { if (e && _alive(pr.pid)) write('stop-refused', name, `Windows would not let this COS stop pid ${pr.pid}: ${String(er || e.message).trim().slice(0, 160)}. It was started by another account (the COS service); stop it as administrator`, { by: 'rule:supervisor', pid: pr.pid }); done(); });
       else { try { process.kill(pr.pid, sig || 'SIGTERM'); } catch (_) {} done(); }
       return true; } };
     const watch = setInterval(() => { const s = S.get(name); if (!s || s.proc !== pr) return clearInterval(watch); if (pr.pid && !_alive(pr.pid)) { clearInterval(watch); onExit(name, pr, null, null); } }, 2000);
@@ -316,6 +316,9 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       s.proc = _adopted(n, r.pid); s.pid = r.pid; s.state = ok ? 'up' : 'degraded'; if (!ok) _waitUp(s, s.proc, d); s.startedAt = r.startedAt || Date.now(); s.by = by; s.lastActivity = Date.now();   // 2026-11-25: with no last use, an adopted on-demand system was never idled out (DeepSeek held its memory for hours)
       for (const kind of ['out', 'err']) { const f = path.join(LOGS, `${n}.${kind}.log`); let end = 0; try { end = fs.statSync(f).size; } catch (_) {} _tail(s, n, kind, f, end); }
       write('adopted', n, `adopted pid ${r.pid}, left running by manager ${node.payload.manager} (${require('./when.js').local(node.at)}): not started again`, { by, pid: r.pid }); got.push(n); reportRaid('adopt', n, by, { pid: r.pid, why: `left running by the previous manager ${node.payload.manager}` });
+      // MV5 (2026-12-16): a restart or stop this COS's earlier manager had begun is finished, not forgotten. Found: the agent files moved, COS asked
+      // Idearium to restart, restarted itself first, then took the old process back as up, so Idearium kept the old paths ("tools: internal error")
+      if (r.state === 'restarting') restart(n, { by: 'rule:restart-unfinished' }); else if (r.state === 'stopping') stop(n, { by: 'rule:stop-unfinished' });
     }
     _saveState(); return got;
   }
@@ -354,6 +357,18 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       cmd = realElectron(cmd);
     } else if (d.cwd && !path.isAbsolute(cmd) && /[\\/]/.test(cmd)) cmd = path.join(cwd, cmd);
     let args = [...(d.args || [])]; let env = null, via = null;
+    // 2026-12-17 — a core file as the command (his: "the service starts each system from its core file" · "it uses the core now or nothing"
+    // · "only exe should be the cos.exe"): built by Nexus's Emerge compiler into the core's own folder (a core runs from its folder) when its
+    // build is missing or older than the core file, then run. A build that fails is said, and the start fails with it.
+    if (/\.eg$/i.test(cmd)) {
+      const src = path.isAbsolute(cmd) ? cmd : path.resolve(root, cmd), exe = src.replace(/\.eg$/i, '.exe');
+      let stale = true; try { stale = fs.statSync(exe).mtimeMs < fs.statSync(src).mtimeMs; } catch (_) {}
+      if (stale) {
+        const r = require('child_process').spawnSync(path.join(root, 'emerge', 'emerge', 'lang', 'native', 'bin', 'emerge.exe'), [path.relative(root, src).split(path.sep).join('/'), '-o', path.relative(root, exe).split(path.sep).join('/'), '--target', 'windows', '--no-changes'], { cwd: root, encoding: 'utf8', windowsHide: true, timeout: 600000 });
+        log(`[${d.name}] built ${path.relative(root, exe)} from its core file: ${r.status === 0 ? 'ok' : 'failed ' + String(r.stderr || r.stdout || r.error || '').slice(0, 300)}`);
+      }
+      cmd = exe;
+    }
     // PG4 (2026-11-30) — James: "Dynamic everything." {{threads}} in a declaration is decided now, from the real cores and the models already
     // running (cos/manager/allocate.eg); a GPU-loaded model (-ngl 99) only samples on the CPU
     if (args.some((a) => a === '{{threads}}')) {

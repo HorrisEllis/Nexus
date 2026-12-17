@@ -1,0 +1,64 @@
+// shape.eg  shape(text)  what the functions of a file take and give, read from them: [{ name, takes: [{ name, type }], gives }]; a type not said is "".
+// said(s)  it in one line: add(a: num, b: num): num. One whose name begins with _ is its file's own.
+/** the place of the bracket that closes the one at i */
+fn _closes(t, i) {
+  var deep = 0
+  for j in i..len(t) {
+    let c = slice(t, j, j + 1)
+    if c == "(" or c == "[" or c == "\{" { deep = deep + 1 }
+    if c == ")" or c == "]" or c == "\}" {
+      deep = deep - 1
+      if deep == 0 { return j }
+    }
+  }
+  return len(t)
+}
+/** what is between the brackets, cut where a comma stands in none */
+fn _parts(t) {
+  var l = []
+  var deep = 0
+  var from = 0
+  for j in 0..len(t) {
+    let c = slice(t, j, j + 1)
+    if c == "(" or c == "[" or c == "\{" { deep = deep + 1 }
+    if c == ")" or c == "]" or c == "\}" { deep = deep - 1 }
+    if c == "," and deep == 0 {
+      l[len(l)] = slice(t, from, j)
+      from = j + 1
+    }
+  }
+  if trim(slice(t, from, len(t))) != "" { l[len(l)] = slice(t, from, len(t)) }
+  return l
+}
+fn _type(t) {
+  let at = find_text(t, ":")
+  if at < 0 { return "" }
+  return trim(slice(t, at + 1, len(t)))
+}
+fn shape(text) {
+  var all = []
+  for l in split(text, "\n") {
+    if l starts_with "fn " and not (l starts_with "fn _") {
+      let a = find_text(l, "(")
+      let b = _closes(l, a)
+      var takes = []
+      for p in _parts(slice(l, a + 1, b)) {
+        let one = split(p, "=")[0]
+        takes[len(takes)] = { name: trim(split(one, ":")[0]), type: _type(one) }
+      }
+      var gives = trim(slice(l, b + 1, len(l)))
+      if gives starts_with ":" { gives = trim(split(split(slice(gives, 1, len(gives)), "=")[0], "\{")[0]) } else { gives = "" }
+      all[len(all)] = { name: trim(slice(l, 3, a)), takes: takes, gives: gives }
+    }
+  }
+  return all
+}
+fn _one(p) {
+  if p.type == "" { return p.name }
+  return p.name + ": " + p.type
+}
+fn said(s) {
+  var t = s.name + "(" + join(map(s.takes, fn(p) = _one(p)), ", ") + ")"
+  if s.gives != "" { t = t + ": " + s.gives }
+  return t
+}

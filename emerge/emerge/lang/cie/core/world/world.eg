@@ -1,0 +1,23 @@
+// world.eg — a core as one compressed file for when it is not running, and back. The bundle of its functions, one file each.
+// -- in it (written from this folder)
+use "./close.eg" as _close
+fn close(dir) = _close.close(dir)
+use "./codes.eg" as _codes
+fn to_codes(b) = _codes.to_codes(b)
+fn from_codes(p) = _codes.from_codes(p)
+use "./contract.eg" as _contract
+fn contracted(dir) = _contract.contracted(dir)
+fn expand(dir) = _contract.expand(dir)
+fn contract(dir) = _contract.contract(dir)
+fn fold(opened) = _contract.fold(opened)
+use "./letters.eg" as _letters
+fn to_letters(b) = _letters.to_letters(b)
+fn from_letters(s) = _letters.from_letters(s)
+use "./open.eg" as _open
+fn held(file) = _open.held(file)
+fn open(file, dir) = _open.open(file, dir)
+use "./pack.eg" as _pack
+fn pack(b) = _pack.pack(b)
+use "./unpack.eg" as _unpack
+fn unpack(p) = _unpack.unpack(p)
+// -- end

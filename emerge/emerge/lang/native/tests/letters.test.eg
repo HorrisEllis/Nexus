@@ -1,0 +1,62 @@
+// lang/native/tests/letters.test.eg  a letter of a text found from the one found before it (RT1, emerge/spec/emerge.spec 2026-12-16; rt.eg rt_cp_off)
+// emerge.exe emerge/lang/native/tests/letters.test.eg -o <exe> --test --target windows, then the exe.
+fn many(piece, k) {
+  var l = []
+  for i in 0..k { l[len(l)] = piece }
+  return join(l, "")
+}
+fn letters(piece, k) {
+  var l = []
+  for i in 0..k { for c in piece { l[len(l)] = c } }
+  return l
+}
+let PIECE = "a—b·c é 日本 😀z"
+test "every letter is the right one: forward, backward, and out of order" {
+  let s = many(PIECE, 40)
+  let l = letters(PIECE, 40)
+  let n = len(s)
+  expect n == len(l) and n > 500, str(n)
+  for i in 0..n { expect slice(s, i, i + 1) == l[i], "forward " + str(i) }
+  for k in 0..n { expect slice(s, n - 1 - k, n - k) == l[n - 1 - k], "backward " + str(k) }
+  for k in 0..n * 3 {
+    let i = (k * 197 + 31) % n
+    expect slice(s, i, i + 1) == l[i], "out of order " + str(i)
+  }
+}
+test "every length from every place" {
+  let s = many(PIECE, 9)
+  let l = letters(PIECE, 9)
+  for a in 0..len(s) + 1 {
+    for b in a..len(s) + 1 { expect slice(s, a, b) == join(slice(l, a, b), ""), str(a) + " to " + str(b) }
+  }
+}
+test "two long texts read turn by turn do not mix" {
+  let s = many(PIECE, 20)
+  let t = many("日" + PIECE, 20)
+  let ls = letters(PIECE, 20)
+  let lt = letters("日" + PIECE, 20)
+  for i in 0..len(s) { expect slice(s, i, i + 1) == ls[i] and slice(t, i, i + 1) == lt[i], str(i) }
+}
+test "a text made where another was is read for what it is" {
+  let a = letters(PIECE, 12)
+  let b = letters("·" + PIECE, 12)
+  let mark = region_begin()
+  for k in 0..60 {
+    var piece = PIECE
+    var l = a
+    if k % 2 == 1 {
+      piece = "·" + PIECE
+      l = b
+    }
+    let s = many(piece, 12)
+    for i in [100, 3, 90, 140, 139] { expect slice(s, i, i + 1) == l[i], str(k) + " " + str(i) }
+    region_end(mark, null)
+  }
+}
+test "a long text with a dash is read in about the time of one without" {
+  let s = "—" + many("abcdefghij", 20000)
+  let t = now_ms()
+  var n = 0
+  for i in 0..len(s) { if slice(s, i, i + 1) == "j" { n = n + 1 } }
+  expect n == 20000 and now_ms() - t < 2000, str(now_ms() - t) + " ms"
+}

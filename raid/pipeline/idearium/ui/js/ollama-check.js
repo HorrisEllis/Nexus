@@ -25,7 +25,7 @@ function _ocPaint(el) {
   const d = OCHK.data;
   if (!d) { el.innerHTML = `<div class="ds-mono">${OCHK.error ? `<span class="oc-bad">the check could not run: ${escapeHtml(OCHK.error)}</span>` : 'checking…'}</div>`; return; }
   const answered = d.models.filter(m => OCHK.asked[m] && OCHK.asked[m].ok).length, askedN = d.models.filter(m => OCHK.asked[m] && !OCHK.asked[m].busy).length;
-  const bridge = d.bridge.ok ? `<span class="oc-ok">reached</span> — ${d.models.length} model${d.models.length === 1 ? '' : 's'} installed${d.bridge.active ? `, the bridge's default ${escapeHtml(d.bridge.active)}` : ''}`
+  const bridge = d.bridge.ok ? `<span class="oc-ok">reached</span> — ${d.models.length} model${d.models.length === 1 ? '' : 's'} installed${d.bridge.active ? `, the default ${escapeHtml(d.bridge.active)}` : ''}`
     : `<span class="oc-bad">not reached</span> — ${escapeHtml(d.bridge.error || 'no answer')}`;
   const copilot = d.copilot && d.copilot.ok ? '<span class="oc-ok">routing</span>' : `<span class="oc-bad">not routing</span> — ${escapeHtml((d.copilot && d.copilot.error) || 'no answer')}`;
   const modelRow = (m) => {
@@ -44,7 +44,7 @@ function _ocPaint(el) {
       <td>${who}${c.ok && c.answers.why ? `<div class="oc-dim">${escapeHtml(c.answers.why)}</div>` : ''}</td><td>${oll}</td>
       <td>${c.problems.length ? c.problems.map(p => `<div class="oc-warn">${escapeHtml(p)}</div>`).join('') : '<span class="oc-ok">wired</span>'}</td></tr>`;
   };
-  el.innerHTML = `<div class="ds"><div class="ds-label">reach</div><div class="ds-mono">ollama bridge   ${bridge}\ncopilot's door  ${copilot}</div>
+  el.innerHTML = `<div class="ds"><div class="ds-label">reach</div><div class="ds-mono">inference       ${bridge}\ncopilot         ${copilot}</div>
       <div class="action-row"><button class="action-btn" onclick="renderOllamaCheck()" ${OCHK.loading ? 'disabled' : ''}>${OCHK.loading ? 'checking…' : '↻ check again'}</button>
         <button class="action-btn primary" onclick="ollamaAskAll()" ${OCHK.running || !d.models.length ? 'disabled' : ''}>${OCHK.running ? 'asking…' : 'ask every model'}</button>
         ${askedN ? `<span class="oc-dim">${answered} of ${askedN} asked answered</span>` : ''}</div></div>

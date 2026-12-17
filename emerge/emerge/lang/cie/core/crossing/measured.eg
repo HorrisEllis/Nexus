@@ -1,0 +1,11 @@
+// measured(db, comp, next, changes) → the change's sigma and delta: against what the core declared (its bands) and what the component learned. Every
+// number is measured; the way its gap runs is its band's, or the core's own (way) when its band says none.
+use "../../sigma_delta.eg" as SD
+fn measured(db, comp, next, changes) {
+  var bands = []
+  for b in get(db.says, "bands", []) { if b.of == comp { bands[len(bands)] = b } }
+  var m = SD.start(comp, bands, [])
+  m.series = get(db.learned, comp, {})
+  if has(db.says, "way") { for p in keys(SD.leaves(changes, "")) { if not has(m.ways, p) { m.ways[p] = db.says.way } } }
+  return SD.brief(SD.measure(m, next, changes))
+}

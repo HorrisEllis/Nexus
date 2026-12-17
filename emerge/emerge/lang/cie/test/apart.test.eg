@@ -1,0 +1,46 @@
+// lang/cie/test/apart.test.eg  a core laid on a folder that has things in it: what is not its part yet is left alone (core.spec.eg DP4).
+// Run from the repository's folder: emerge.exe emerge/lang/cie/test/apart.test.eg -o <exe> --test --target windows, then the exe.
+use "../core/tree/tree.eg" as tree
+use "../core/world/world.eg" as world
+use "../../native/parts.eg" as parts
+let R = "build/t-apart"
+fn put(p, t) {
+  let ps = split(R + "/" + p, "/")
+  for i in 1..len(ps) { let d = join(slice(ps, 0, i), "/")
+    if not path_exists(d) { make_dir(d) } }
+  write_file(R + "/" + p, t)
+}
+fn core(name, more) = "use \"<core>/core.eg\" as core\ncore.begin(\{\n  name: \"{name}\",\n  kind: \"module\",\n  uuid: \"u-{name}\",\n{more}  pulse: \{\}\n\})\ncore.ready(components())\n"
+put("top.eg", core("top", "  apart: [\"old\", \"loose.eg\"],\n"))
+put("loose.eg", "fn loose() = 1\n")
+put("old/legacy.eg", "fn legacy() = 1\n")
+put("old/hid/hid.eg", core("hid", ""))
+put("Count/Count.eg", "component Count \{\n  state \{ n: 0 \}\n\}\n")
+put("mod/mod.eg", core("mod", ""))
+test "what it says is apart is read from its file, and a folder that is no core has none" {
+  expect tree.apart(R) == ["old", "loose.eg"] and tree.apart(R + "/mod") == [] and tree.apart(R + "/old") == []
+}
+test "what is apart is not joined, not a part, not in its lineage, and no core is found in it" {
+  let t = parts.whole(R, R + "/top.eg", read_file(R + "/top.eg"))
+  expect find_text(t, "/old/") < 0 and find_text(t, "loose") < 60 or find_text(t, "use \"./loose") < 0, t
+  expect find_text(t, "use \"./mod/mod.eg\" as mod") > 0 and find_text(t, "use \"./Count/Count.eg\"") > 0, t
+  expect map(tree.find(R), fn(c) = c.name) == ["top", "beside", "mod", "over", "beside"]
+  expect tree.primitives(R, "u").functions == [], str(tree.primitives(R, "u"))
+  expect map(tree.lineage(R).files, fn(f) = f.id) == ["Count/Count.eg", "top.eg"], str(tree.lineage(R).files)
+}
+test "a core with anything apart does not fold, and says what is left" {
+  let r = world.contract(R)
+  expect not r.ok and find_text(r.why, "old, loose.eg") > 0 and path_exists(R + "/old/legacy.eg"), str(r)
+}
+put("beside/beside.eg", core("beside", ""))
+put("beside/Count/Count.eg", "component Count \{\n  state \{ n: 0 \}\n\}\n")
+put("over/over.eg", core("over", "  holds: [\"../beside\"],\n"))
+test "a core holds one that stands elsewhere: found, joined and its parts known, and it does not fold" {
+  let o = R + "/over"
+  parts.forget()
+  expect tree.held(o) == [R + "/beside"] and map(tree.find(o), fn(c) = c.name) == ["over", "beside"], str(tree.held(o))
+  expect find_text(parts.whole(o, o + "/over.eg", read_file(o + "/over.eg")), "use \"../beside/beside.eg\" as beside") > 0
+  expect parts.ours(o, R + "/beside/Count/Count.eg") and not parts.ours(o, R + "/mod/mod.eg")
+  expect find_text(parts.whole(o, R + "/beside/beside.eg", read_file(R + "/beside/beside.eg")), "use \"./Count/Count.eg\"") > 0
+  expect not world.contract(o).ok
+}

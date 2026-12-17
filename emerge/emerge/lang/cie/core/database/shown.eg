@@ -1,0 +1,56 @@
+// shown(db) → writes the tables: the database is a bundle of its tables, a table a bundle of its entries, an entry one line.
+//   <name>.database.eg          which tables there are: what each holds, the module whose data it is, how many entries, its hash
+//   <name>.database/<table>.eg  one table, an entry a line; only a table that changed is written, and one with nothing in it is no file
+//   <name>.database/ledger.eg   what they are made from, and all that is read back (read.eg): a table changed by hand is put right
+// James Brooks, 2026-12-16: "each database is broken down by each table, then each table is a bundle of each entry/line."
+use "../../../../../kinds/core/box.eg" as bx
+use "./safe.eg" as _safe
+use "./boxed.eg" as _boxed
+use "./tables.eg" as _tables
+use "./baselines.eg" as _baselines
+fn dir_of(path) = slice(path, 0, len(path) - 3)
+/** an entry's fields on its line: what is inside a field is said by its whole name, changes.total */
+fn _said(m, under) {
+  var l = []
+  for k in keys(m) {
+    if type_of(m[k]) == "map" { for x in _said(m[k], under + k + ".") { l[len(l)] = x } }
+    else { l[len(l)] = under + k + " = " + bx.show(m[k]) }
+  }
+  return l
+}
+/** an entry is known by its place (its table and its id); only what can be carried away from it, a core, says a uuid */
+fn _line(table, id, uuid, row) {
+  var own = ""
+  if uuid != null { own = " uuid " + bx.quote(uuid) }
+  var m = {}
+  for k in keys(row) { if k != "uuid" { m[k] = row[k] } }
+  return "field " + table + " : entry id " + bx.quote(id) + own + " \{ " + join(_said(_safe.safe(m), ""), "; ") + " \}"
+}
+fn _own(about, row) {
+  if get(about, "carried", false) { return get(row, "uuid", null) }
+  return null
+}
+fn shown(db) {
+  let about = _tables.tables(db.says)
+  let dir = dir_of(db.path)
+  if not path_exists(dir) { make_dir(dir) }
+  var was = {}
+  if path_exists(db.path) {
+    let p = bx.parse(read_file(db.path), [])
+    if p.ok { for b in p.boxes { was[b.name] = get(b.fields, "hash", "") } }
+  }
+  var lines = []
+  for k in keys(about) {
+    var t = get(db.tables, k, {})
+    if get(about[k], "made", "") == "learned" { t = _baselines.baselines(db.learned) }
+    var rows = []
+    for id in keys(t) { rows[len(rows)] = _line(k, str(id), _own(about[k], t[id]), t[id]) }
+    let file = dir + "/" + k + ".eg"
+    let text = "// " + k + " -- " + get(about[k], "holds", "") + "\n" + join(rows, "\n") + "\n"
+    let h = hex(sha256(bytes(text)))
+    if len(rows) == 0 { if path_exists(file) { remove_path(file) } }
+    else if get(was, k, "") != h or not path_exists(file) { write_file(file, text) }
+    lines[len(lines)] = "field " + k + " : table id " + bx.quote(db.says.name + "." + k) + " uuid " + bx.quote(_boxed.uuid_of(db.says.uuid + "#" + k)) + " \{ of = " + bx.quote(get(about[k], "of", db.says.name)) + "; holds = " + bx.quote(get(about[k], "holds", "")) + "; entries = " + str(len(rows)) + "; hash = " + bx.quote(h) + " \}"
+  }
+  write_file(db.path, "// " + db.says.name + ".database.eg -- its tables, each in " + db.says.name + ".database/, made from ledger.eg there\n" + join(lines, "\n") + "\n")
+}

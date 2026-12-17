@@ -1,0 +1,35 @@
+// lineage(dir) → { encoder, files, whole }: every .eg file of a core's own (not its database, its world, or the cores in it), each with its hash;
+// the encoder's apart (only the core that runs has one: it binds all that is in it); whole: one hash of them all. The table keeps the hash before, the ledger every one.
+use "./find.eg" as _find
+/** a file's hash as it is now: of its text, or of its bytes when it is no text that reads; "" when it is not there */
+fn hash_of(p) {
+  if not path_exists(p) { return "" }
+  if p ends_with ".eg" { try { return hex(sha256(bytes(read_file(p)))) } else e { return hex(sha256(read_bytes(p))) } }
+  return hex(sha256(read_bytes(p)))
+}
+fn _in(dir, under, encoder, but) {
+  var all = []
+  for n in filter(sort(list_dir(dir)), fn(x) = not (but contains x)) {
+    let p = dir + "/" + n
+    if is_dir(p) {
+      var go = encoder
+      if n ends_with ".database" { go = false }
+      else if not encoder and n != "crf-cie-eg" { go = _find.core_file(p) == null }
+      if go { for x in _in(p, under + n + "/", encoder, []) { all[len(all)] = x } }
+    }
+    else if n ends_with ".eg" and find_text(n, ".database.") < 0 and not (n ends_with ".world.eg") {
+      var row = { id: under + n, hash: hash_of(p), here: true }
+      all[len(all)] = row
+    }
+  }
+  return all
+}
+fn lineage(dir) {
+  var r = { encoder: [], files: _in(dir, "", false, _find.apart(dir)), whole: "" }
+  if path_exists(dir + "/crf-cie-eg") { r.encoder = _in(dir + "/crf-cie-eg", "", true, []) }
+  var all = []
+  for x in r.files { all[len(all)] = x.id + x.hash }
+  for x in r.encoder { all[len(all)] = x.id + x.hash }
+  r.whole = hex(sha256(bytes(join(all, "\n"))))
+  return r
+}

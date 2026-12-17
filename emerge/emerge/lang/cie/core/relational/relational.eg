@@ -1,0 +1,9 @@
+// relational.eg — what is in a core and what is joined to what, found and never written by hand, and its registries. The bundle of its functions, one file each.
+// -- in it (written from this folder)
+use "./joins.eg" as _joins
+fn joins(graph) = _joins.joins(graph)
+use "./registered.eg" as _registered
+fn registered(graph, mine, constraints) = _registered.registered(graph, mine, constraints)
+use "./registries.eg" as _registries
+fn registries(graph, mine, has_of, axioms, says, rules) = _registries.registries(graph, mine, has_of, axioms, says, rules)
+// -- end

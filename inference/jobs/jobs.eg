@@ -37,3 +37,10 @@ fn drop_file(id) {
   let p = DIR + "/" + id + ".eg"
   if path_exists(p) { remove_path(p) }
 }
+
+// CF1, 2026-12-17 — a job made and read, from the archived door (_archive/retired-2026-12-16/inference/door.eg), its socket fields dropped: the
+// caller reads the job hook, nobody waits on a connection. James Brooks: "inference should now be a core" · "it uses the core now or nothing".
+fn new_job(id, owner, shape, messages, asked, intent, max_tokens, temperature) = { id: id, status: "queued", owner: owner, hat: intent,
+  asked: asked, model: null, shape: shape, messages: messages, max_tokens: max_tokens, temperature: temperature, result: "", error: null,
+  created: now_ms(), done: null, h: -1, raw: "", port: 0, process: "", woke: 0, checked: 0 }
+fn finished(j) = j.status == "complete" or j.status == "failed"

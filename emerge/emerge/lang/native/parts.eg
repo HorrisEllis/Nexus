@@ -1,0 +1,258 @@
+// lang/native/parts.eg -- what is in a core's folder, joined as the compiler reads it. Nothing is written: the folder says what is in it.
+//   whole(root, file, text)  a file's text with what is in its folder joined to it, when the file stands for the folder; else the text as it is
+//   placed(root, file, ast)  a component that does not say who it is has it from its place
+// James Brooks, 2026-12-16: "nothing nested needs a id or uuid. it can be dumb but the core can expand or contract any bundle on any layer. no bundler
+// needed."  "that way the 3bs can code it." (emerge/spec/core.spec.eg DP1). A core uses each component, primitive and core in it; a primitive gives on
+// each of its functions.
+use "../cie/core/tree/find.eg" as _find
+use "../cie/core/tree/components.eg" as _components
+use "../cie/core/tree/shape.eg" as _shape
+use "./front.eg" as front
+use "./json.eg" as json_
+use "./check_env_text.eg" as check_env_text
+let BUILTIN = json_.parse(check_env_text.TEXT).arity
+let OPEN = "// -- in it (written from this folder)"
+let CLOSE = "// -- end"
+fn _last(p) {
+  let ps = split(p, "/")
+  return ps[len(ps) - 1]
+}
+fn _up(p) {
+  let ps = split(p, "/")
+  return join(slice(ps, 0, len(ps) - 1), "/")
+}
+fn _alias(n) {
+  let a = replace(replace(replace(n, "-", "_"), ".", "_"), " ", "_")
+  if has(front.KEYWORDS, a) { return a + "_" }
+  return a
+}
+fn _signature(line) {
+  let a = find_text(line, "(")
+  let rest = slice(line, a + 1, len(line))
+  var ps = []
+  for x in split(slice(rest, 0, find_text(rest, ")")), ",") {
+    let one = replace(split(split(x, ":")[0], "=")[0], " ", "")
+    if one != "" { ps[len(ps)] = one }
+  }
+  return { name: slice(line, 3, a), params: join(ps, ", ") }
+}
+/** a function's place in its core: the folders down to it, then its own file; null outside a core */
+fn _place(dir, file) {
+  var at = dir
+  var down = [slice(file, 0, len(file) - 3)]
+  while at != "" {
+    if _find.core_file(at) != null { return join(down, ".") }
+    down = [_last(at)] + down
+    at = _up(at)
+  }
+  return null
+}
+/** as _gives_on, each call crossing through the core (crossing/through.eg, DP3): held to its types, kept with who called it */
+fn _crosses(text, as_name, id) {
+  var lines = []
+  for s in _shape.shape(text) {
+    let call = as_name + "." + s.name + "(" + join(map(s.takes, fn(p) = p.name), ", ") + ")"
+    let says = join(map(s.takes, fn(p) = "\{ name: " + json(p.name) + ", type: " + json(p.type) + " \}"), ", ")
+    lines[len(lines)] = "fn " + s.name + "(" + join(map(s.takes, fn(p) = p.name), ", ") + ") = _through.went(" + json(id) + ", [" + says + "], " + json(s.gives) + ", [" + join(map(s.takes, fn(p) = p.name), ", ") + "], fn() = " + call + ")"
+  }
+  return lines
+}
+/** what a function's file names that is beside it, or in a folder in its folder, joined to it: { <name>( } and { <folder>. } as the words of its code say */
+fn _reaches(dir, file, text) {
+  let words = front.lex(text, file)
+  var calls = {}
+  var opens = {}
+  var own = {}
+  for i in 0..len(words) - 1 {
+    let w = words[i]
+    if w.t == "IDENT" {
+      var after = ""
+      if i > 0 { after = words[i - 1].v }
+      if words[i + 1].t == "OP" and words[i + 1].v == "(" and after != "." and after != "fn" { calls[w.v] = true }
+      if words[i + 1].t == "OP" and words[i + 1].v == "." and after != "." { opens[w.v] = true }
+      if after == "fn" or after == "as" or after == "let" or after == "var" { own[w.v] = true }
+    }
+  }
+  var lines = []
+  var crossed = false
+  for n in sort(list_dir(dir)) {
+    let p = dir + "/" + n
+    if _folder(dir, n) {
+      let a = _alias(slice(file_of(p), 0, len(file_of(p)) - 3))
+      if has(opens, a) and not has(own, a) { if _text(p) != "" { lines[len(lines)] = "use \"./" + n + "/" + file_of(p) + "\" as " + a } }
+    }
+    else if n != file and n != file_of(dir) and not is_dir(p) and _find.is_code(p) {
+      let a = "_" + _alias(slice(n, 0, len(n) - 3))
+      let id = _place(dir, n)
+      let there = _crosses(_find.text_of(p), a, id)
+      let names = map(_shape.shape(_find.text_of(p)), fn(s) = s.name)
+      var any = false
+      for i in 0..len(names) {
+        if has(calls, names[i]) and not has(own, names[i]) and not has(BUILTIN, names[i]) {
+          if not any { lines[len(lines)] = "use \"./" + n + "\" as " + a }
+          any = true
+          crossed = true
+          lines[len(lines)] = there[i]
+        }
+      }
+    }
+  }
+  if crossed { lines = ["use \"<core>/crossing/through.eg\" as _through"] + lines }
+  if len(lines) == 0 { return text }
+  return text + "\n" + join(lines, "\n") + "\n"
+}
+/** a file of functions in a primitive: no core, no component, and not the folder's own */
+fn _is_function(root, file) {
+  let dir = _up(file)
+  return ours(root, file) and _find.core_file(dir) == null and _components.component_file(dir) == null and _find.is_code(file)
+}
+fn _gives_on(text, as_name) {
+  var lines = []
+  for l in split(text, "\n") {
+    if l starts_with "fn " and not (l starts_with "fn _") {
+      let s = _signature(l)
+      lines[len(lines)] = "fn " + s.name + "(" + s.params + ") = " + as_name + "." + s.name + "(" + s.params + ")"
+    }
+  }
+  return lines
+}
+/** the text without a part an older Emerge wrote in it, its lines still where they were */
+fn _bare(text) {
+  let a = find_text(text, OPEN)
+  if a < 0 { return text }
+  let b = find_text(text, CLOSE)
+  if b < a { return text }
+  var blank = ""
+  for l in slice(split(slice(text, a, b), "\n"), 1) { blank = blank + "\n" }
+  return slice(text, 0, a) + blank + slice(text, b + len(CLOSE))
+}
+/** the file that stands for a folder: the one that begins a core, else the one of the folder's name */
+fn file_of(dir) {
+  let own = _find.core_file(dir)
+  if own != null { return own }
+  return _last(dir) + ".eg"
+}
+fn _folder(dir, n) = n != "crf-cie-eg" and not (n ends_with ".database") and not (n starts_with ".") and is_dir(dir + "/" + n)
+fn _joined(dir, text) {
+  let holds = _find.core_file(dir) != null or _components.component_file(dir) != null
+  let own = file_of(dir)
+  let but = _find.apart(dir)
+  var lines = []
+  var crossed = false
+  for n in filter(sort(list_dir(dir)), fn(x) = not (but contains x)) {
+    let p = dir + "/" + n
+    if _folder(dir, n) {
+      let file = p + "/" + file_of(p)
+      let inner = _text(p)
+      if inner != "" {
+        let name = _alias(slice(_last(file), 0, len(_last(file)) - 3))
+        if holds or _components.component_file(p) != null { lines[len(lines)] = "use \"./" + n + "/" + _last(file) + "\" as " + name }
+        else {
+          lines[len(lines)] = "use \"./" + n + "/" + _last(file) + "\" as _" + name
+          for g in _gives_on(inner, "_" + name) { lines[len(lines)] = g }
+        }
+      }
+    }
+    else if not holds and n != own and not is_dir(p) and _find.is_code(p) {
+      let name = "_" + _alias(slice(n, 0, len(n) - 3))
+      lines[len(lines)] = "use \"./" + n + "\" as " + name
+      let id = _place(dir, n)
+      var gave = _gives_on(_find.text_of(p), name)
+      if id != null and len(gave) > 0 {
+        gave = _crosses(_find.text_of(p), name, id)
+        crossed = true
+      }
+      for g in gave { lines[len(lines)] = g }
+    }
+  }
+  if crossed { lines = ["use \"<core>/crossing/through.eg\" as _through"] + lines }
+  for p in _find.holds(dir) {
+    let h = _find.plain(dir + "/" + p)
+    let f = _find.core_file(h)
+    if f == null { raise(dir + " holds " + h + ", and there is no core there") }
+    lines[len(lines)] = "use \"" + p + "/" + f + "\" as " + _alias(slice(f, 0, len(f) - 3))
+  }
+  // after what is written, so every line of it is still the line it is in the file
+  if len(lines) == 0 { return text }
+  return text + "\n" + join(lines, "\n") + "\n"
+}
+/** what stands for a folder, whole; "" when nothing in it is code */
+fn _text(dir) {
+  let file = dir + "/" + file_of(dir)
+  var text = ""
+  if path_exists(file) and _find.is_code(file) { text = _bare(_find.text_of(file)) }
+  return _joined(dir, text)
+}
+/** is this file in a core's folder, and not its encoder's */
+var _places = {}
+/** the folders whose files are this system's: the first core's, and those of the cores it holds elsewhere (DP6) */
+fn _roots(root) {
+  if not has(_places, root) {
+    var l = [root]
+    for c in _find.find(root) { for h in _find.held(c.dir) { l[len(l)] = h } }
+    _places[root] = l
+  }
+  return _places[root]
+}
+fn ours(root, file) {
+  if root == null { return false }
+  if find_text(file, "/crf-cie-eg/") >= 0 { return false }
+  for r in _roots(root) { if file starts_with r + "/" { return true } }
+  return false
+}
+fn stands_for(root, file) = ours(root, file) and _last(file) == file_of(_up(file))
+fn whole(root, file, text) {
+  if not stands_for(root, file) {
+    if path_exists(file) and _is_function(root, file) { return _reaches(_up(file), _last(file), text) }
+    return text
+  }
+  return _joined(_up(file), _bare(text))
+}
+var _several = {}
+/** the component names that more than one core of this system has (DP5): { name: true } */
+fn several(root) {
+  if has(_several, root) { return _several[root] }
+  var once = {}
+  var m = {}
+  for c in _find.find(root) {
+    for n in keys(_components.components(c.dir)) {
+      if has(once, n) { m[n] = true }
+      once[n] = true
+    }
+  }
+  _several[root] = m
+  return m
+}
+fn forget() {
+  _several = {}
+  _places = {}
+}
+fn placed(root, file, ast) {
+  if not ours(root, file) { return ast }
+  var core = _up(file)
+  var down = []
+  while core != root and _find.core_file(core) == null {
+    down = [_last(core)] + down
+    core = _up(core)
+  }
+  let space = _find.said_in(_find.text_of(core + "/" + _find.core_file(core)), "name")
+  let two = several(root)
+  var named = {}
+  for c in ast.items {
+    if c.type == "Compartment" {
+      if has(two, c.name) and not c.isTemplate { named[c.name] = space + "." + c.name }
+      if c.id == null and not c.isTemplate {
+        var at = [space] + down
+        if len(down) == 0 or lower(down[len(down) - 1]) != lower(c.name) { at[len(at)] = lower(c.name) }
+        c.id = join(at, ".")
+        c.idTok = { line: c.line, col: c.col }   // where it is, never the node itself: a tree that holds itself has no end
+      }
+      if c.isComponent {
+        if c.namespace == null { c.namespace = space }
+        if c.version == null { c.version = "0.0.0" }
+      }
+    }
+  }
+  ast.named = named
+  return ast
+}

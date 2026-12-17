@@ -47,6 +47,7 @@ var _comps = []
 var _globals = []
 var _ctx = [{ kind: "top", queue: [], draining: false }]
 var _spent = 0
+var _fell = null   // the handler that raised, until its aborted entry is written
 var _unrouted = []
 var _last_ckpt = 0
 var _gap_entries = 0
@@ -56,18 +57,76 @@ var _in_ckpt = false
 // and still runs interpreted. Entries and hashes are unchanged.
 var _sink = null
 
+
+// ── a core over the world (emerge/spec/core.spec.eg; his 2026-12-16: "each causes mapped to effects on every layer using the crwf") ──
+// With no core, nothing here changes an entry: the ledger is byte for byte what it was. A core (lang/cie/core/core.eg) gives its own functions:
+//   stamp(kind, body, cause, over)               → the body as written: its id, the event that caused it and the relationship it crossed (over)
+//   gives(comp, hook, payload, cause)            → how many took what an out hook gave, outside this program
+//   cross(comp, signal, payload, next, changes)  → { refused: null | { id, why }, measure: null | map } before the change is kept
+//   crossed(comp, changes, payload, measure)     the change was kept
+//   mark() · back(m)                             a what-if opened and put back
+// _cause is the event being answered; every signal carries the id of the entry that caused it.
+var _core = null
+var _cause = null
+var _over = null
+var _main_here = false
+fn core_is(hooks) { _core = hooks }
+/** the component whose handler runs now, or null */
+fn running() {
+  let x = _ctx[len(_ctx) - 1]
+  if not has(x, "comp") { return null }
+  return x.comp.name
+}
+/** the cause of what comes next from outside: an ask, a person, another core's event and the relationship it crossed */
+fn because(cause, over) {
+  _cause = cause
+  _over = over
+}
+/** what must hold in a component: [{ name, hard, cost }] */
+fn constraints_of(name) = map(_comp(name).constraints, fn(k) = { name: k.name, hard: k.hard == true, cost: get(k, "cost", 0) })
+/** the program that was run has begun (its modules ran before it) */
+fn main_begins() { _main_here = true }
+fn main_begun() = _main_here
+fn _caused(q, e) {
+  if _core == null { return q }
+  var s = q
+  s.cause = get(e.body, "id", null)
+  s.over = null
+  return s
+}
+/** a compartment's state given back as it was left; null, or the hard constraint that refuses it (its first state is then kept) */
+fn resume(name, kept) {
+  var c = _comp(name)
+  var next = clone(c.state)
+  for k in keys(kept) { if has(next, k) { next[k] = kept[k] } }
+  let v = FD.propose(FD.field(c.state, _field_constraints(c)), { id: "resume", set: next, cause: "resume" }).verdict
+  if len(v.refused) > 0 { return v.refused[0].why }
+  c.state = next
+  return null
+}
+
 fn _refuse(what) { raise("world: {what}") }
 /** a string as JSON writes it (a signal end in a wire entry), through the ledger's ECF: the same minimal escapes */
 fn json_str(s) = L.ecf(s)
 
 // ── the ledger (4.2, 4.6) ────────────────────────────────────────────────────
-fn _append(kind, body) {
+/** inside a what-if: what is written there is put back, so it never leaves memory */
+fn _in_whatif() {
+  for c in _ctx { if c.kind == "whatif" { return true } }
+  return false
+}
+fn _append(kind, given) {
+  var body = given
+  if _core != null {
+    let stamp = _core.stamp
+    body = stamp(kind, given, _cause, _over)
+  }
   var prev = ZERO
   if len(_entries) > 0 { prev = _entries[len(_entries) - 1].hash }
   let core = { seq: len(_entries) + 1, kind: kind, body: body, prev: prev }
   let entry = { seq: core.seq, kind: kind, body: body, prev: prev, hash: L.hash_entry(core) }
   _entries = push(_entries, entry)
-  if _sink != null { _sink(entry) }
+  if _sink != null and not _in_whatif() { _sink(entry) }
   if kind == "gap" { _gap_entries += 1 }
   if kind == "checkpoint" { _last_ckpt = entry.seq }
   else if not _in_ckpt and len(_entries) - _last_ckpt >= CHECKPOINT_EVERY { _checkpoint() }
@@ -166,8 +225,11 @@ fn open_gap(message, pressure, gtype, line, file) {
   }
   let g = freeze({ id: uid("gap"), message: message, pressure: pressure, type: t, line: line, file: file })
   _gaps = push(_gaps, g)
-  _append("gap", { gap: g.id, message: message, pressure: pressure, type: t, line: line })
+  let e = _append("gap", { gap: g.id, message: message, pressure: pressure, type: t, line: line })
+  let was = _cause
+  if _core != null { _cause = get(e.body, "id", null) }
   signal("gap.opened", g)
+  _cause = was
   return g
 }
 fn gaps() = _gaps
@@ -184,6 +246,8 @@ fn declare_axiom(name, line, check) {
   _append("axiom", { name: name })
   _check_one(_axioms[len(_axioms) - 1])
 }
+/** the axioms declared, by name */
+fn axioms() = map(_axioms, fn(a) = a.name)
 fn check_axioms() {
   for a in _axioms { _check_one(a) }
 }
@@ -219,12 +283,22 @@ fn test_summary() {
 
 // ── whatif (CIE15): fork the world, run the branch, put every part back, record one entry (lang/runtime.js snapshot / restore) ──
 fn _snapshot() {
+  var held = null
+  if _core != null {
+    let mark = _core.mark
+    held = mark()
+  }
   var states = []
   for c in _comps { states = push(states, c.state) }
   return { comps: _comps, states: states, globals: len(_globals), entries: len(_entries), last_ckpt: _last_ckpt, gaps: len(_gaps), rng: _rng,
-    spent: _spent, unrouted: len(_unrouted), axioms: len(_axioms), ctx: len(_ctx), wires: _registry }
+    spent: _spent, unrouted: len(_unrouted), axioms: len(_axioms), ctx: len(_ctx), wires: _registry, kept: held, cause: _cause }
 }
 fn _restore(s) {
+  if _core != null {
+    let back = _core.back
+    back(s.kept)
+  }
+  _cause = s.cause
   _comps = s.comps
   var i = 0
   for c in _comps {
@@ -269,6 +343,8 @@ fn promote_value(value, proof, line, file) {
 }
 
 fn start(seed, version, raw_contract) {
+  // a module that joins a world joins the one that is there: one beginning (as lang/runtime.js; until 2026-12-16 each module began its own)
+  if len(_entries) > 0 { return null }
   _rng = int(seed) & M32
   var body = { seed: seed, version: version, chain_id: _chain_id(seed, version), text: { encoding: "utf-8", normalization: "nfc" } }
   if raw_contract != null {
@@ -465,6 +541,11 @@ fn _ty_ok(v, name) {
   if name == "float" { return t == "num" }
   return t == name
 }
+// a plain number is num; int is the native whole number (found 2026-12-16, DP1: the refusal said what was wrong, not what to write)
+fn _hint(want, v) {
+  if want == "int" and type_of(v) == "num" { return " (a plain number is num: say num in the hook)" }
+  return ""
+}
 fn _check_shape(payload, shape, what) {
   if shape == null { return null }
   var names = {}
@@ -476,7 +557,7 @@ fn _check_shape(payload, shape, what) {
     if v == null {
       if not f.nullable and f.type != "any" { raise("{what} field {f.name} must be {f.type}, got null") }
     } else if not _ty_ok(v, f.type) {
-      raise("{what} field {f.name} must be {f.type}, got {type_of(v)} {repr(v)}")
+      raise("{what} field {f.name} must be {f.type}, got {type_of(v)} {repr(v)}{_hint(f.type, v)}")
     }
   }
 }
@@ -679,7 +760,12 @@ fn signal(name, payload) {
   _enqueue({ kind: "signal", name: name, payload: clone(p) })
 }
 
-fn _enqueue(sig) {
+fn _enqueue(given) {
+  var sig = given
+  if _core != null and not has(sig, "cause") {
+    sig.cause = _cause
+    sig.over = _over
+  }
   var cx = _ctx[len(_ctx) - 1]
   if cx.kind == "handler" { cx.buffer = push(cx.buffer, sig)
     return null }
@@ -701,6 +787,8 @@ fn _names(sigs) {
 fn _drain(at) {
   var cx = at
   cx.draining = true
+  let was = _cause
+  let was_over = _over
   var deliveries = 0
   try {
     while len(cx.queue) > 0 {
@@ -712,16 +800,39 @@ fn _drain(at) {
       }
       let sig = cx.queue[0]
       cx.queue = slice(cx.queue, 1)
+      if _core != null {
+        _cause = get(sig, "cause", null)
+        _over = get(sig, "over", null)
+      }
       _deliver(cx, sig)
     }
   } else e {
     let remaining = _names(cx.queue)
     cx.queue = []
     cx.draining = false
-    _append("aborted", { remaining: remaining, error: e.message })
+    _cause = was
+    _over = was_over
+    var ab = { remaining: remaining, error: e.message }
+    if _core != null and _fell != null {
+      ab.compartment = _fell.compartment
+      ab.signal = _fell.signal
+    }
+    _fell = null
+    _append("aborted", ab)
     raise(e.message)
   }
+  _cause = was
+  _over = was_over
   cx.draining = false
+}
+
+/** what a wire carries on is caused by what caused what came in */
+fn _carry(to, sig, join_of) {
+  if not has(sig, "cause") { return to }
+  var t = to
+  t.cause = sig.cause
+  t.over = _end_text(join_of.from) + " -> " + _end_text(join_of.to)
+  return t
 }
 
 fn _deliver(at, sig) {
@@ -737,9 +848,13 @@ fn _deliver(at, sig) {
     var n = 0
     for w in _wire_list() {
       if not has(w.from, "signal") and w.from.comp == sig.comp and w.from.hook == sig.hook {
-        cx.queue = push(cx.queue, _wire_target(w.to, sig.payload))
+        cx.queue = push(cx.queue, _carry(_wire_target(w.to, sig.payload), sig, w))
         n += 1
       }
+    }
+    if _core != null and not _in_whatif() {
+      let gives = _core.gives
+      n += gives(sig.comp, sig.hook, sig.payload, _cause)
     }
     if n == 0 {
       _unrouted = push(_unrouted, _label(sig))
@@ -759,7 +874,7 @@ fn _deliver(at, sig) {
   for w in _wire_list() {
     if has(w.from, "signal") and _matches(w.from.signal, sig.name) {
       claimed = true
-      cx.queue = push(cx.queue, _wire_target(w.to, sig.payload))
+      cx.queue = push(cx.queue, _carry(_wire_target(w.to, sig.payload), sig, w))
     }
   }
   for h in _globals {
@@ -801,6 +916,7 @@ fn _run_handler(at, comp, sig, run) {
   let hx = { kind: "handler", buffer: [], comp: c }
   _ctx = push(_ctx, hx)
   try { run(working, sig.payload) } else e { _ctx = slice(_ctx, 0, len(_ctx) - 1)
+    _fell = { compartment: c.name, signal: _label(sig) }   // whose handler it was, for the aborted entry (DP3)
     raise(e.message) }
   _ctx = slice(_ctx, 0, len(_ctx) - 1)
   // the transition the handler proposes, judged by the relational field over the compartment's constraints, in the order declared; the
@@ -815,25 +931,43 @@ fn _run_handler(at, comp, sig, run) {
     let k = { name: first.id }
     let g = freeze({ id: uid("gap"), message: "{c.name}.{k.name} cannot be evaluated: state.{missing} is null", pressure: 0.8, type: "evidential", line: null, file: null })
     _gaps = push(_gaps, g)
-    _append("gap", { compartment: c.name, signal: _label(sig), constraint: k.name, missing: missing, gap: g.id, discarded: _names(hx.buffer) })
-    cx.queue = push(cx.queue, { kind: "signal", name: "gap.opened", payload: g })
+    let ge = _append("gap", { compartment: c.name, signal: _label(sig), constraint: k.name, missing: missing, gap: g.id, discarded: _names(hx.buffer) })
+    cx.queue = push(cx.queue, _caused({ kind: "signal", name: "gap.opened", payload: g }, ge))
     return null
   }
   if first != null {
     let k = _constraint_named(c, first.id)
     var bnd = false
     if has(k, "boundary") { bnd = k.boundary }
-    _append("rejected", { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd, reason: "{k.name} does not hold", discarded: _names(hx.buffer) })
-    cx.queue = push(cx.queue, { kind: "signal", name: "rejected", payload: { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd } })
+    let re = _append("rejected", { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd, reason: "{k.name} does not hold", discarded: _names(hx.buffer) })
+    cx.queue = push(cx.queue, _caused({ kind: "signal", name: "rejected", payload: { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd } }, re))
     return null
   }
   let violations = map(judged.soft, fn(v) = { constraint: v.id, cost: v.cost })
   if c.component { _check_typed(c, working) }
+  // the core's own crossing: sigma and delta, and what was proven not undone
+  var measured = null
+  if _core != null {
+    let cross = _core.cross
+    let x = cross(c.name, _label(sig), sig.payload, working, changes)
+    measured = x.measure
+    if x.refused != null {
+      let xe = _append("rejected", { compartment: c.name, signal: _label(sig), constraint: x.refused.id, boundary: false, reason: x.refused.why, discarded: _names(hx.buffer) })
+      cx.queue = push(cx.queue, _caused({ kind: "signal", name: "rejected", payload: { compartment: c.name, signal: _label(sig), constraint: x.refused.id, boundary: false } }, xe))
+      return null
+    }
+  }
   let cost = judged.cost
   _spent += cost
   c.state = working
-  _append("transition", { compartment: c.name, signal: _label(sig), changes: changes, violations: violations, spent: _spent })
-  for s in hx.buffer { cx.queue = push(cx.queue, s) }
+  var tb = { compartment: c.name, signal: _label(sig), changes: changes, violations: violations, spent: _spent }
+  if measured != null { tb.measure = measured }
+  let te = _append("transition", tb)
+  if _core != null {
+    let crossed = _core.crossed
+    crossed(c.name, changes, sig.payload, measured)
+  }
+  for s in hx.buffer { cx.queue = push(cx.queue, _caused(s, te)) }
 }
 
 /** the clean-shutdown checkpoint (4.6). The "[emerge] N unrouted signal(s)" notice is the CLI's (eg.js prints it to stderr), not the world's. */

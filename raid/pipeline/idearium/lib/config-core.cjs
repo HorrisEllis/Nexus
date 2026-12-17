@@ -125,6 +125,12 @@ const SCHEMA = {
     cors_origin:        { default: 'trusted', copilot_writable: false, type: 'string' },
   },
 
+  // 2026-12-17 — James Brooks: "we dont have ollama dude. we have the model server" · "settings for all of this rememebr" · "no in idearium".
+  // Who serves Idearium's models: the system asked (its drawbridge, through COS's hook route, RAID approving).
+  models: {
+    system:  { default: 'inference', copilot_writable: false, type: 'string' },
+  },
+
   // §0.58.0 IA0 — who may act on Idearium (idearium/lib/access.cjs, docs/2026-10-10-idearium-access-phasemap.spec).
   // James: "what about a app password style login in idearium from clearglass panel". mode: open (nobody signs in) ·
   // origin (websites and other devices sign in) · password (everyone signs in). Never copilot-writable.

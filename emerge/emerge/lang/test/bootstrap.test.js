@@ -13,9 +13,8 @@ const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'emerge-bootstrap-test-'));
 const COPY = path.join(ROOT, 'emerge');
 
 // the language and what it reads: lang/ (without build/next|previous), core/constraint.js, schemas/, package.json
-fs.mkdirSync(path.join(COPY, 'core'), { recursive: true });
+fs.mkdirSync(COPY, { recursive: true });
 fs.copyFileSync(path.join(EMERGE, 'package.json'), path.join(COPY, 'package.json'));
-fs.copyFileSync(path.join(EMERGE, 'core', 'constraint.js'), path.join(COPY, 'core', 'constraint.js'));
 fs.cpSync(path.join(EMERGE, 'schemas'), path.join(COPY, 'schemas'), { recursive: true });
 // the interpreter's observe(), ledger_why() and observe_gaps() load observe/ (until CIE7's port replaces them at CIE11): a program that observes itself
 // must run in the copy too (found 2026-11-07, when examples/observe.eg became the first example to call observe())

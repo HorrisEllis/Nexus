@@ -6,14 +6,14 @@
 //         · Compartment handle · EModule.
 // The world: compartments, top-level handlers, the signal queue, the hash-chained ledger, gaps, the seed, spent.
 // Every operator, builtin and world operation lives here, so the interpreter and the compiled JS cannot disagree.
-// Constraint evaluation is emerge/core/constraint.js's — the same three answers: ok, broken (with id), or a gap.
+// Constraint evaluation is lang/constraint.js's — the same three answers: ok, broken (with id), or a gap.
 
 const fs = require('fs');
 const crypto = require('crypto');
 const { EmergeError } = require('./errors');
 /** exit(n): ends the run with status n. Thrown, so it unwinds through every frame; no try catches it (errValue rethrows it). */
 class ExitRequest { constructor(code) { this.code = code; this.egExit = true; } }
-const { defineConstraint, evaluate } = require('../core/constraint');
+const { defineConstraint, evaluate } = require('./constraint');
 const { graphRecords } = require('./components');
 const build = require('./build-loader');
 const L = require('./ledger');
@@ -1208,8 +1208,26 @@ function createRuntime(opts = {}) {
   });
   def('args', 0, () => argv.slice());
   def('raise', 1, msg => err(show(msg)));
+  // 2026-12-17 — a file in Emerge's own form (CRF-CIE-EG: c0 c1, version 1, then the text as numbered points, then its sha256 proof) is
+  // read as its text, the same rule the native runtime keeps (native/rt.eg rt_crf_text). The interpreter read it as UTF-8, so a job the
+  // native core wrote looked missing to every drawbridge run here (James Brooks: "this has bee nhappeninig for a long time").
+  const crfText = (u, p) => {
+    if (u.length < 35) err(`${p}: CRF-CIE-EG text: too short to hold its version and its proof`);
+    if (u[2] !== 1) err(`${p}: CRF-CIE-EG text: a form version this runtime does not carry (it reads version 1)`);
+    const end = u.length - 32;
+    if (!crypto.createHash('sha256').update(u.subarray(0, end)).digest().equals(u.subarray(end))) err(`${p}: CRF-CIE-EG text: its proof does not match its bytes`);
+    let i = 3;
+    const varint = () => { let v = 0, shift = 0; for (;;) { if (i >= end) err(`${p}: CRF-CIE-EG text: a number cut short`); const c = u[i++]; v += (c & 127) * 2 ** shift; if (c < 128) return v; shift += 7; if (shift > 35) err(`${p}: CRF-CIE-EG text: a number too long`); } };
+    const skip = () => { const n = varint(); for (let k = 0; k < n; k++) varint(); };
+    const rc = varint(); for (let r = 0; r < rc; r++) { skip(); skip(); }
+    const tn = varint(); let out = '';
+    for (let k = 0; k < tn; k++) out += String.fromCodePoint(varint());
+    if (i !== end) err(`${p}: CRF-CIE-EG text: bytes left over after the text`);
+    return out;
+  };
   def('read_file', 1, p => {
-    try { return fs.readFileSync(needStr(p, 'read_file'), 'utf8'); } catch (e) { err(`read_file: ${e.code || e.message} ${p}`); }
+    let u; try { u = fs.readFileSync(needStr(p, 'read_file')); } catch (e) { err(`read_file: ${e.code || e.message} ${p}`); }
+    return u.length >= 2 && u[0] === 0xC0 && u[1] === 0xC1 ? crfText(u, p) : u.toString('utf8');
   });
   def('write_file', 2, (p, text) => {
     noLens('write_file');
@@ -1228,6 +1246,33 @@ function createRuntime(opts = {}) {
   def('path_exists', 1, p => fs.existsSync(needStr(p, 'path_exists')));
   // CIE13 slice a (2026-11-13): the clock, the same natively (native/rt.eg rt_b_now_ms, rt_b_sleep_ms). Whole milliseconds.
   def('now_ms', 0, () => Date.now());
+  // 2026-12-16: where the program that runs is, / between its folders; natively the .exe (native/rt.eg rt_b_program_path), here the .eg
+  // 2026-12-16: when a file or a folder was last changed, whole milliseconds as now_ms; 0 where nothing is (native/rt.eg rt_b_modified_ms)
+  def('modified_ms', 1, (p) => { try { return Math.floor(fs.statSync(p).mtimeMs); } catch { return 0; } });
+  def('program_path', 0, () => require('path').resolve(process.argv[1] || '.').replace(/\\/g, '/'));
+  // 2026-12-15 — the interpreter had no append, so any program reaching lang/cie/ledger_file.eg stopped here ("append_bytes" is not defined):
+  // COS's settings for the model server (inference/cli/cli.eg, run by this interpreter) could not be read. The same two the native runtime has
+  // had since 0.60.698 (rt.eg rt_b_append_file, rt_b_append_bytes): the file grows by the new record only, never rewritten.
+  def('append_file', 2, (p, text) => {
+    noLens('append_file');
+    needStr(p, 'append_file'); needStr(text, 'append_file');
+    try { fs.appendFileSync(p, text); } catch (e) { err(`append_file: ${e.code || e.message} ${p}`); }
+    append('write', { path: p, bytes: Buffer.byteLength(text), appended: true });
+    return null;
+  });
+  def('append_bytes', 2, (p, b) => {
+    noLens('append_bytes');
+    needStr(p, 'append_bytes');
+    const u = needBytes(b, 'append_bytes');
+    try { fs.appendFileSync(p, u); } catch (e) { err(`append_bytes: ${e.code || e.message} ${p}`); }
+    append('write', { path: p, bytes: u.length, appended: true, sha256: crypto.createHash('sha256').update(u).digest('hex') });
+    return null;
+  });
+  // The native runtime's sockets (rt_win.eg net_*, 127.0.0.1 only). The interpreter has none: a program that only names them (inference's
+  // route.eg, reached by inference/cli/cli.eg for every hook) now runs, and a call to one says plainly that it needs the native build.
+  for (const [n, k] of [['net_open', 1], ['net_send', 2], ['net_recv', 1], ['net_poll', 1], ['net_close', 1], ['net_listen', 1], ['net_accept', 1], ['net_read', 1]]) {
+    def(n, k, () => err(`${n}: sockets are native only (emerge.exe); this program was run by the interpreter`));
+  }
   def('sleep_ms', 1, n => { if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) err('sleep_ms needs a whole num of milliseconds, 0 or more'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, n); return null; });
   // 2026-12-02 regions (his "Regions per gate"): natively a gate pass's memory is freed at region_end except what it hands on; here JavaScript
   // reclaims memory itself, so a region is a mark and region_end gives back what it was handed: the same program, the same results
@@ -1326,29 +1371,6 @@ function createRuntime(opts = {}) {
     append('write', { path: p, bytes: u.length, sha256: crypto.createHash('sha256').update(u).digest('hex') });
     return null;
   });
-  // 2026-12-15 — the interpreter had no append, so any program reaching lang/cie/ledger_file.eg stopped here ("append_bytes" is not defined):
-  // COS's settings for the model server (inference/cli/cli.eg, run by this interpreter) could not be read. The same two the native runtime has
-  // had since 0.60.698 (rt.eg rt_b_append_file, rt_b_append_bytes): the file grows by the new record only, never rewritten.
-  def('append_file', 2, (p, text) => {
-    noLens('append_file');
-    needStr(p, 'append_file'); needStr(text, 'append_file');
-    try { fs.appendFileSync(p, text); } catch (e) { err(`append_file: ${e.code || e.message} ${p}`); }
-    append('write', { path: p, bytes: Buffer.byteLength(text), appended: true });
-    return null;
-  });
-  def('append_bytes', 2, (p, b) => {
-    noLens('append_bytes');
-    needStr(p, 'append_bytes');
-    const u = needBytes(b, 'append_bytes');
-    try { fs.appendFileSync(p, u); } catch (e) { err(`append_bytes: ${e.code || e.message} ${p}`); }
-    append('write', { path: p, bytes: u.length, appended: true, sha256: crypto.createHash('sha256').update(u).digest('hex') });
-    return null;
-  });
-  // The native runtime's sockets (rt_win.eg net_*, 127.0.0.1 only). The interpreter has none: a program that only names them (inference's
-  // route.eg, reached by inference/cli/cli.eg for every hook) now runs, and a call to one says plainly that it needs the native build.
-  for (const [n, k] of [['net_open', 1], ['net_send', 2], ['net_recv', 1], ['net_poll', 1], ['net_close', 1], ['net_listen', 1], ['net_accept', 1], ['net_read', 1]]) {
-    def(n, k, () => err(`${n}: sockets are native only (emerge.exe); this program was run by the interpreter`));
-  }
   def('chmod_exec', 1, p => {
     noLens('chmod_exec');
     try { fs.chmodSync(needStr(p, 'chmod_exec'), 0o755); } catch (e) { err(`chmod_exec: ${e.code || e.message} ${p}`); }

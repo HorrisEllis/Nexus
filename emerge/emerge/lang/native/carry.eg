@@ -142,7 +142,8 @@ fn main() {
     print(json(w))
     return 1
   }
-  write_bytes(a[2], w.text)
+  // CRF-CIE-EG, as every text Emerge writes (crf-by-default.spec.eg, his 2026-12-13: "no utf-8")
+  write_file(a[2], utf8(w.text))
   print(json({ ok: true, pieces: len(ps.pieces), bytes: len(w.text) }))
   return 0
 }

@@ -5,7 +5,7 @@ Emerge axioms before anything runs. One runtime gives them meaning. There are tw
 (`eg run`) and a compiler to CommonJS (`eg build`). Both call the same runtime, and the tests require byte-identical
 stdout, stderr, exit code and ledger from the two.
 
-Contract: [`emerge-lang.spec`](emerge-lang.spec). Zero dependencies beyond node ≥ 18 and `emerge/core/constraint.js`.
+Contract: [`emerge-lang.spec`](emerge-lang.spec). Zero dependencies beyond node ≥ 18 and `emerge/lang/constraint.js`.
 
 ```
 node lang/eg.js run   examples/counter.eg            # interpret

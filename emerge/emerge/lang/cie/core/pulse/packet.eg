@@ -1,0 +1,45 @@
+// A packet is a micro .eg file put in the folder of the core it is for: one field, its kind what it is. It appears whole or not at all (written beside,
+// then moved), is read once, and is gone.
+//   put(dir, name, kind, m) · open(file) → the map, or null when it cannot be read yet · say(place, to, kind, m) → false when there is nobody
+//   heard(place, f) → [{ is, ... }] in the order they came
+use "../../../../../kinds/core/box.eg" as bx
+use "../database/boxed.eg" as _boxed
+var _n = 0
+fn put(dir, name, kind, m) {
+  let part = dir + "/" + name + ".part"
+  try {
+    write_file(part, _boxed.said(kind, kind, "packet." + kind, m))
+    move_path(part, dir + "/" + name + ".eg")
+  } else e { return false }
+  return true
+}
+fn open(file) {
+  var text = null
+  try { text = read_file(file) } else e { return null }
+  let p = bx.parse(text, [])
+  if not p.ok or len(p.boxes) != 1 { return { is: "", why: p.why } }
+  var m = _boxed.unboxed(p.boxes[0])
+  m.is = p.boxes[0].kind
+  return m
+}
+fn say(place, to, kind, m) {
+  if not path_exists(place + "/" + to) { return false }
+  _n = _n + 1
+  let t = str(now_ms()) + "-" + slice(str(1000000 + _n), 1, 7)
+  return put(place + "/" + to, t + "-" + slice(hex(sha256(bytes(t + json(m)))), 0, 8), kind, m)
+}
+fn heard(place, f) {
+  let d = place + "/" + f
+  var l = []
+  if not path_exists(d) { return l }
+  for n in sort(list_dir(d)) {
+    if n ends_with ".eg" and n != "beat.eg" {
+      let m = open(d + "/" + n)
+      if m != null {
+        remove_path(d + "/" + n)
+        l[len(l)] = m
+      }
+    }
+  }
+  return l
+}

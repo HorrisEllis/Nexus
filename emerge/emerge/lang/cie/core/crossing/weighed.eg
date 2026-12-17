@@ -1,0 +1,39 @@
+// What a try is weighed by, so one can be chosen (emerge/spec/emerge.spec, addendum 2026-12-16 (i)). Only what the core declared is weighed.
+// James Brooks, 2026-12-16: "nothing yet compares the result and keeps the better one. finish that"
+//   standing(db, comp, is) → { delta, sigma } of a component as it is, against its bands; null when it has none
+//   weighed(was, now)         → { worse, better }: each a list of what, in words. was, now: { error, refused, gaps, cost, at: { component: standing } }
+//   nearer(a, b)              → whether a is left nearer to what was declared than b: the least delta, then the least sigma
+use "../../sigma_delta.eg" as SD
+fn standing(db, comp, is) {
+  var bands = []
+  for b in get(db.says, "bands", []) { if b.of == comp { bands[len(bands)] = b } }
+  let d = SD.measure(SD.start(comp, bands, []), is, {}).declared
+  if d == null { return null }
+  return { delta: d.delta, sigma: d.sigma }
+}
+fn weighed(was, now) {
+  var worse = []
+  var better = []
+  if now.error != "" { worse[len(worse)] = now.error }
+  for k in ["refused", "gaps", "cost"] { if now[k] > was[k] { worse[len(worse)] = k + " " + str(now[k]) } }
+  for c in keys(now.at) {
+    let a = was.at[c]
+    let b = now.at[c]
+    // delta says how many are outside; only where that is the same does sigma, how far, decide
+    var k = "delta"
+    if a.delta == b.delta { k = "sigma" }
+    let said = c + " " + k + " " + str(a[k]) + " to " + str(b[k])
+    if b[k] > a[k] { worse[len(worse)] = said }
+    if b[k] < a[k] { better[len(better)] = said }
+  }
+  return { worse: worse, better: better }
+}
+fn _sum(t, k) {
+  var n = 0
+  for c in keys(t.at) { n = n + t.at[c][k] }
+  return n
+}
+fn nearer(a, b) {
+  if _sum(a, "delta") != _sum(b, "delta") { return _sum(a, "delta") < _sum(b, "delta") }
+  return _sum(a, "sigma") < _sum(b, "sigma")
+}

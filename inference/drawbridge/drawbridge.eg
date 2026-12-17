@@ -11,6 +11,7 @@ use "../chats/ledger.eg" as CL
 use "../web/web.eg" as W
 use "../web-call/web-call.eg" as WC
 use "../hats/hats.eg" as HT
+use "../jobs/jobs.eg" as J
 
 let FILE = "inference/inference.database/settings.json"
 let OWN = "inference/inference.database"
@@ -87,6 +88,9 @@ fn declare(b: map, s: map): list {
       ps = push(ps, { name: process_of(m.name), model: m.name, cmd: b.engine, args: V.args_for(m.file, ms), healthUrl: "http://127.0.0.1:" + str(ms.port) + "/health", onDemand: true, optional: true, critical: false, phase: 5 })
     }
   }
+  // 2026-12-17 — inference's own core, started by COS from its core file (cos/manager/supervisor.js builds it in this folder): its job engine
+  // (tasks) answers each ask on the core's beat. James Brooks: "it uses the core now or nothing" · "just get it connectred"
+  ps = push(ps, { name: "inference", cmd: "inference/inference.eg", args: [], cwd: ".", optional: true })
   // his, 2026-12-04: "copilot, ollama need to migrate into inference": each member keeps its own declaration (its compartment.json); its
   // process is carried here, under its own name, so COS starts it from inference/ and no caller breaks
   for f in MEMBERS {
@@ -219,5 +223,46 @@ component Inference {
     emit out answer { hook: "hats", ok: r.ok, value: r, why: r.why }
   }
 
+  // CF1, 2026-12-17 — ask, job, cancel: a job written to inference's database and read back; the core's job engine answers it. Only files: no
+  // door, no port (his: "it uses the core now or nothing"). ask: { model, messages, intent, owner, max_tokens, temperature }
+  in ask(q: { home: string, ask: map }) {
+    let a = q.ask
+    var msgs = get(a, "messages", null)
+    if msgs == null { msgs = [{ role: "user", content: str(get(a, "prompt", "")) }] }
+    let id = "job-" + str(now_ms()) + "-" + str(len(J.load()))
+    J.keep(J.new_job(id, get(a, "owner", "?"), get(a, "shape", "chat"), msgs, get(a, "model", null), get(a, "intent", null),
+      get(a, "max_tokens", null), get(a, "temperature", null)))
+    emit out answer { hook: "ask", ok: true, value: { id: id, status: "queued" }, why: null }
+  }
+  in job(q: { home: string, id: string }) {
+    var found = null
+    for j in J.load() { if j.id == q.id { found = j } }
+    if found == null { emit out answer { hook: "job", ok: false, value: null, why: "no job " + q.id } }
+    else { emit out answer { hook: "job", ok: true, value: shown(found), why: null } }
+  }
+  in cancel(q: { home: string, id: string, by: string }) {
+    var found = null
+    for j in J.load() { if j.id == q.id { found = j } }
+    if found == null { emit out answer { hook: "cancel", ok: false, value: null, why: "no job " + q.id } }
+    else if J.finished(found) { emit out answer { hook: "cancel", ok: false, value: shown(found), why: "the job is already " + found.status } }
+    else {
+      var x = found
+      x.status = "failed"
+      x.error = "cancelled by " + q.by
+      x.done = now_ms()
+      J.keep(x)
+      emit out answer { hook: "cancel", ok: true, value: shown(x), why: null }
+    }
+  }
+
   out answer: { hook: string, ok: bool, value: any, why: any }
 }
+
+/** what may be done with its answer (PL11): a local model's is used as it is; a web login's as its site says, review when that was not kept */
+fn accept_of(j) {
+  if not W.is_web(j.model) { return "auto" }
+  return get(j, "accept", "review")
+}
+/** a job as callers read it */
+fn shown(j) = { uuid: j.id, id: j.id, status: j.status, owner: j.owner, hat: j.hat, model: j.model, result: j.result, error: j.error,
+  queuedAt: j.created, completedAt: j.done, accept: accept_of(j) }

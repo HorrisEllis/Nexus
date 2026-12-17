@@ -1,0 +1,8 @@
+// fingerprint(text) → 64 characters from what a core says it is (its core.begin) and nothing else: its data can grow and it stays the same.
+// James Brooks, 2026-12-16: "just the fingerprint in the packet."
+fn fingerprint(text) {
+  let at = find_text(text, "\ncore.begin(\{")
+  if at < 0 { return null }
+  let rest = slice(text, at, len(text))
+  return hex(sha256(bytes(slice(rest, 0, find_text(rest, "\n\})")))))
+}

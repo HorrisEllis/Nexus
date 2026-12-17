@@ -62,6 +62,9 @@ var rt_loc = 0          // the statement running now: [file string][line], writt
 var rt_handler = 0      // innermost try: [handler address][saved rbp][previous handler] on the stack
 var rt_nargs = 0        // how many arguments the value being called got (builtins as values read it)
 var rt_err = 2          // the error value a handler receives: { message, line, file }
+var rt_at_s = 0         // the text a letter was last found in, which letter, and its byte (rt_cp_off); forgotten when a region ends
+var rt_at_c = 0
+var rt_at_o = 0
 
 // ── memory ───────────────────────────────────────────────────────────────────
 fn rt_init() {
@@ -641,6 +644,7 @@ fn rt_b_pixel_set(b, iv, cv) {
 
 fn rt_b_region_begin() { return (rt_hp << 3) | 3 }
 fn rt_b_region_end(mv, kept) {
+  rt_at_s = 0                                // texts move and their memory is used again
   if (mv & 7) != 3 { rt_fail("region_end needs the mark region_begin gave") }
   let mark = mv >> 3
   if mark < 0 or mark > rt_hp { rt_fail("region_end: that mark is not this program's (or its region already ended)") }
@@ -665,6 +669,10 @@ fn rt_b_region_end(mv, kept) {
   rt_seen_clear()
   rt_seen = 0
   rt_seen_top = 0
+  // what the runtime itself holds from the pass goes with it (2026-12-16: the buffer a number with a point is written in was made inside a pass, given
+  // back, and written into again when it was another value: a core that ran ended after some 400 asks)
+  if rt_digits >= mark { rt_digits = 0 }
+  if rt_is_ptr(rt_err) and rt_err >= mark { rt_err = NULL }
   // 3. the runtime's own rule kept true: memory above the allocator is zero (it never zeroes a new allocation, because a bump allocator only
   // ever handed out fresh pages, which the OS gives zeroed; a map's empty index is that zero). Found 2026-12-02: without this, the third
   // back-to-back pass built a map on the last pass's bytes and its index was garbage.
@@ -887,16 +895,36 @@ fn rt_str_cmp(a, b) {
 // byte offset of code point i (0 <= i <= code points)
 fn rt_cp_off(s, i) {
   let n = mem_get(s + 8)
+  if mem_get(s + 16) == n {                  // every letter one byte: the place is the number (2026-12-16: it was counted from the start for every slice,
+    if i > n { return n }                    // so reading a long text cost its length times itself, in every program)
+    return i
+  }
+  if i < 0 or i >= mem_get(s + 16) { return n }
+  // the place found last is gone on from, forward or back, so reading a text letter by letter costs its length and not its length times itself
   var off = 0
   var c = 0
-  while off < n {
-    if (mem_get8(s + 24 + off) & 192) != 128 {
-      if c == i { return off }
-      c = c + 1
+  if s == rt_at_s {
+    if i >= rt_at_c or rt_at_c - i < i {
+      off = rt_at_o
+      c = rt_at_c
     }
-    off = off + 1
   }
-  return n
+  while c < i {
+    off = off + 1
+    while off < n and (mem_get8(s + 24 + off) & 192) == 128 { off = off + 1 }
+    c = c + 1
+  }
+  while c > i {
+    off = off - 1
+    while (mem_get8(s + 24 + off) & 192) == 128 { off = off - 1 }
+    c = c - 1
+  }
+  if n > 64 {                                // a short text is counted as fast as it is remembered, and would put the long one out
+    rt_at_s = s
+    rt_at_c = i
+    rt_at_o = off
+  }
+  return off
 }
 fn rt_str_slice(s, a, b) {
   let o1 = rt_cp_off(s, a)
@@ -2592,16 +2620,16 @@ fn rt_crf_skip_points(p, at, end) {
   }
   return 0
 }
-fn rt_crf_text(p, n) {
-  if n < 35 { return rt_fail2("CRF-CIE-EG text: ", "too short to hold its version and its proof") }
-  if mem_get8(p + 2) != 1 { return rt_fail2("CRF-CIE-EG text: ", "a form version this runtime does not carry (it reads version 1)") }
+fn rt_crf_text(p, n, path) {
+  if n < 35 { return rt_fail2(rt_concat(rt_tostr(path), ": CRF-CIE-EG text: "), "too short to hold its version and its proof") }
+  if mem_get8(p + 2) != 1 { return rt_fail2(rt_concat(rt_tostr(path), ": CRF-CIE-EG text: "), "a form version this runtime does not carry (it reads version 1)") }
   let end = n - 32
   let body = rt_bytes_new(end)
   mem_copy(body + 16, p, end)
   let h = rt_b_sha256(body)
   var j = 0
   while j < 32 {
-    if mem_get8(h + 16 + j) != mem_get8(p + end + j) { return rt_fail2("CRF-CIE-EG text: ", "its proof does not match its bytes") }
+    if mem_get8(h + 16 + j) != mem_get8(p + end + j) { return rt_fail2(rt_concat(rt_tostr(path), ": CRF-CIE-EG text: "), "its proof does not match its bytes") }
     j = j + 1
   }
   let at = rt_alloc(8)
@@ -2620,17 +2648,43 @@ fn rt_crf_text(p, n) {
     rt_sb_point(sb, rt_crf_varint(p, at, end))
     k = k + 1
   }
-  if mem_get(at) != end { return rt_fail2("CRF-CIE-EG text: ", "bytes left over after the text") }
+  if mem_get(at) != end { return rt_fail2(rt_concat(rt_tostr(path), ": CRF-CIE-EG text: "), "bytes left over after the text") }
   return rt_sb_done(sb)
 }
 fn rt_b_read_file(path) {
   let sb = rt_read_all(path)
   let p = mem_get(sb)
   let n = mem_get(sb + 8)
-  if n >= 2 and mem_get8(p) == 192 and mem_get8(p + 1) == 193 { return rt_crf_text(p, n) }
+  if n >= 2 and mem_get8(p) == 192 and mem_get8(p + 1) == 193 { return rt_crf_text(p, n, path) }
   return rt_str_from(p, n)
 }
-fn rt_b_read_bytes(path) {
+/** count bytes of a file from a place in it, fewer where it ends; the rest is never read (core.spec.eg RB1) */
+fn rt_read_part(path, from, count) {
+  if from < 0 or count < 0 { rt_fail2("read_bytes: from and count are never less than 0: ", rt_tostr(path)) }
+  let fd = sys6(2, rt_cpath(path), 0, 0, 0, 0)
+  if fd < 0 { rt_fail2("cannot read ", rt_tostr(path)) }
+  if sys6(8, fd, from, 0, 0, 0) < 0 { rt_fail2("cannot read from there in ", rt_tostr(path)) }
+  let sb = rt_sb_new()
+  while mem_get(sb + 8) < count {
+    var want = count - mem_get(sb + 8)
+    if want > 1048576 { want = 1048576 }
+    rt_sb_room(sb, want)
+    let r = sys6(0, fd, mem_get(sb) + mem_get(sb + 8), want, 0, 0)
+    if r < 0 { rt_fail2("cannot read ", rt_tostr(path)) }
+    if r == 0 { break }
+    mem_set(sb + 8, mem_get(sb + 8) + r)
+  }
+  sys6(3, fd, 0, 0, 0, 0)
+  let n = mem_get(sb + 8)
+  let b = rt_bytes_new(n)
+  mem_copy(b + 16, mem_get(sb), n)
+  return b
+}
+fn rt_b_read_bytes(path, from, count) {
+  if from != NULL {
+    if count == NULL { rt_fail2("read_bytes from a place needs how many: ", rt_tostr(path)) }
+    return rt_read_part(path, rt_index_num(from), rt_index_num(count))
+  }
   let sb = rt_read_all(path)
   let n = mem_get(sb + 8)
   let r = rt_bytes_new(n)
@@ -2645,9 +2699,66 @@ fn rt_write_path(path, p, n) {
   sys6(3, fd, 0, 0, 0, 0)
   return NULL
 }
+// 2026-12-13 (emerge/emerge/spec/crf-by-default.spec.eg): write_file writes CRF-CIE-EG, always: the same bytes as lang/cie/form_crf.eg
+// encode(points, []) (C0 C1, version 1, no relations, the code points, the SHA-256 of every byte before). James Brooks, 2026-12-13: "yes right
+// now before anything. it was meant to be that way from the start. no utf-8." read_file reads it back; old UTF-8 files are still read.
+fn rt_crf_put_varint(sb, n) {
+  var v = n
+  while v >= 128 {
+    rt_sb_byte(sb, 128 | (v & 127))
+    v = v >> 7
+  }
+  rt_sb_byte(sb, v)
+  return 0
+}
+fn rt_crf_encode(s) {
+  let p = s + 24
+  let n = mem_get(s + 8)
+  var count = 0
+  var i = 0
+  while i < n {
+    if (mem_get8(p + i) & 192) != 128 { count = count + 1 }
+    i = i + 1
+  }
+  let sb = rt_sb_new()
+  rt_sb_byte(sb, 192)
+  rt_sb_byte(sb, 193)
+  rt_sb_byte(sb, 1)
+  rt_sb_byte(sb, 0)
+  rt_crf_put_varint(sb, count)
+  i = 0
+  while i < n {
+    let c = mem_get8(p + i)
+    var cp = c
+    var more = 0
+    if c >= 240 {
+      cp = c & 7
+      more = 3
+    } else if c >= 224 {
+      cp = c & 15
+      more = 2
+    } else if c >= 192 {
+      cp = c & 31
+      more = 1
+    }
+    i = i + 1
+    while more > 0 {
+      cp = (cp << 6) | (mem_get8(p + i) & 63)
+      i = i + 1
+      more = more - 1
+    }
+    rt_crf_put_varint(sb, cp)
+  }
+  let m = mem_get(sb + 8)
+  let body = rt_bytes_new(m)
+  mem_copy(body + 16, mem_get(sb), m)
+  let h = rt_b_sha256(body)
+  rt_sb_add(sb, h + 16, 32)
+  return sb
+}
 fn rt_b_write_file(path, text) {
-  let s = rt_tostr(text)
-  return rt_write_path(path, s + 24, mem_get(s + 8))
+  let sb = rt_crf_encode(rt_tostr(text))
+  return rt_write_path(path, mem_get(sb), mem_get(sb + 8))
 }
 fn rt_b_write_bytes(path, b) {
   if rt_kind(b) != K_BYTES { rt_fail2("write_bytes needs bytes, got ", rt_type_name(b)) }
@@ -2662,8 +2773,58 @@ fn rt_append_path(path, p, n) {
   sys6(3, fd, 0, 0, 0, 0)
   return NULL
 }
+/** is the file there, and CRF-CIE-EG (C0 C1)? Two bytes read, so a ledger still grows by its new entry alone */
+fn rt_crf_file(path) {
+  let fd = sys6(2, rt_cpath(path), 0, 0, 0, 0)
+  if fd < 0 { return 0 }
+  let b = rt_alloc(8)
+  let r = sys6(0, fd, b, 2, 0, 0)
+  sys6(3, fd, 0, 0, 0, 0)
+  if r < 2 { return 0 }
+  if mem_get8(b) == 192 and mem_get8(b + 1) == 193 { return 1 }
+  return 0
+}
+/** 2026-12-16: text added to a CRF-CIE-EG file is in it: its relations kept, one proof of the whole. Until now it was put after the proof, and the
+ *  file could not be read again (crf-cie-eg.spec's open box). What was there is proven first: a file changed by hand is refused, not proven anew. */
+fn rt_crf_append(path, s) {
+  let old = rt_read_all(path)
+  let p = mem_get(old)
+  let n = mem_get(old + 8)
+  rt_crf_text(p, n, path)
+  let end = n - 32
+  let at = rt_alloc(8)
+  mem_set(at, 3)
+  let rc = rt_crf_varint(p, at, end)
+  var r = 0
+  while r < rc {
+    rt_crf_skip_points(p, at, end)
+    rt_crf_skip_points(p, at, end)
+    r = r + 1
+  }
+  let rel = mem_get(at)
+  let tn = rt_crf_varint(p, at, end)
+  let points = mem_get(at)
+  let more = rt_crf_encode(s)
+  let q = mem_get(more)
+  let qend = mem_get(more + 8) - 32
+  mem_set(at, 4)
+  let qn = rt_crf_varint(q, at, qend)
+  let qpoints = mem_get(at)
+  let sb = rt_sb_new()
+  rt_sb_add(sb, p, rel)
+  rt_crf_put_varint(sb, tn + qn)
+  rt_sb_add(sb, p + points, end - points)
+  rt_sb_add(sb, q + qpoints, qend - qpoints)
+  let m = mem_get(sb + 8)
+  let body = rt_bytes_new(m)
+  mem_copy(body + 16, mem_get(sb), m)
+  let h = rt_b_sha256(body)
+  rt_sb_add(sb, h + 16, 32)
+  return rt_write_path(path, mem_get(sb), mem_get(sb + 8))
+}
 fn rt_b_append_file(path, text) {
   let s = rt_tostr(text)
+  if rt_crf_file(path) == 1 { return rt_crf_append(path, s) }
   return rt_append_path(path, s + 24, mem_get(s + 8))
 }
 fn rt_b_append_bytes(path, b) {
@@ -2687,6 +2848,14 @@ fn rt_b_sleep_ms(v) {
   mem_set(b + 24, (n % 1000) * 1000000)
   sys6(35, b + 16, 0, 0, 0, 0)
   return NULL
+}
+/** program_path(): where the program that runs is, the whole path, / between its folders (2026-12-16: a core looks for what it is made of where it
+ *  lives, not where it was called from). Linux: the link /proc/self/exe; Windows: GetModuleFileNameA */
+fn rt_b_program_path() {
+  let b = rt_alloc(4104)
+  let n = sys6(89, rt_cpath("/proc/self/exe"), b, 4096, 0, 0)
+  if n <= 0 { rt_fail("the system does not say where this program is") }
+  return rt_str_from(b, n)
 }
 fn rt_b_path_exists(path) {
   if sys6(21, rt_cpath(path), 0, 0, 0, 0) == 0 { return TRUE }
@@ -2965,6 +3134,13 @@ fn rt_is_dir_c(p) {
   if sys6(4, p, b + 16, 0, 0, 0) != 0 { return 0 }
   if (mem_get(b + 16 + 24) & 61440) == 16384 { return 1 }
   return 0
+}
+/** modified_ms(path): when a file or a folder was last changed, whole milliseconds as now_ms; 0 where nothing is. A folder's changes when something is
+ *  put in it, taken out or renamed. James Brooks, 2026-12-16: "what if we use the data modified folder metadata as a event" */
+fn rt_b_modified_ms(path) {
+  let b = rt_bytes_new(160)
+  if sys6(4, rt_cpath(path), b + 16, 0, 0, 0) != 0 { return rt_mknum(0) }
+  return rt_mknum(mem_get(b + 16 + 88) * 1000 + mem_get(b + 16 + 96) / 1000000)
 }
 fn rt_b_is_dir(path) {
   if rt_is_dir_c(rt_cpath(path)) == 1 { return TRUE }

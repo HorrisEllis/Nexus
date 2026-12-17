@@ -1,0 +1,197 @@
+// emerge/spec/core.spec.eg — the core: the one shape every system and every module has. Nothing else is in this file.
+// James Brooks, 2026-12-16: "i am only talking about the core. not the pipeline. nothing else. the fucking core that each system will have, and
+// each module" · "the data stays soverien with uuids for each core so if they move it keeps its data. like i want to be able to drag a folder
+// with the module to anew system and have it do the same." · "just the fingerprint in the packet." · "they can share databases, but i dont want
+// that to be throwing away performance" · "bascially the core holds the complexity. everything builds from the core, the core is the foundation,
+// the smallest amound of code that can't change, without changing the whole sytem. the system adapts from the core" · "im needing recursive
+// modularity." · "each component understands when its been acceessed." · "yes imagine all of that automatic in the crf-cie-eg."
+// Corrected the same day, his: "they integrate. the database has a table for events. component registry, relationships between the entire module,
+// and the larger system (if connected). i already said all of this today. look back" · earlier: "each module connects to its core file using its
+// adaptive and nested database. identicle to the system core, but will connect to the main system when connected." · "components become dumb, and
+// bundles of its primitives to define the shape of the field. crwf each component. each component understands when its been acceessed. events for
+// each capability. behavior, etc. for warp and the relational field." · "tracks the lineage, context, historty effetcs using the relational
+// fields" · "runtime behavior, benchmark, self-optimizing, self-diagnosing possibly, self-improving, tracks change, regression gate, friction
+// detection for integration, branching with the what ifs, if thens for a certain devaition." · "using a heartbeat and pulse to emit a packet"
+// Expands K1-K10 (emerge.spec ADDENDUM 2026-12-16); where they differ, this is newer. MAPPED, not built; tried on throwaway programs where said.
+field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
+  field identity : identity id "spec.core.identity" uuid "82a26e46-9790-4605-8e7f-916a5be89ca5" {
+    name = "core"
+    kind = "spec"
+    file = "emerge/spec/core.spec.eg"
+  }
+  field context : context id "spec.core.context" uuid "ae1daf22-7009-4f3a-8fbc-fbbf566fb713" {
+    sources = []
+    history = "2026-12-09 each system builds from the core; 2026-12-13 each core holds CRF-CIE-EG and the nested files it needs; everything starts from the core, built the same way recursively"
+    relationships = ["Emerge: kinds/core, lang/cie (crf.eg, ledger_eg.eg, effects.eg, sigma_delta.eg), lang/core/regression.eg, kinds/pulse.eg", "the first users come after it, each by its own spec"]
+  }
+  field intent : intent id "spec.core.intent" uuid "05fa6d40-ff77-4184-8477-329d3e53eeff" {
+    functions = ["be", "hold", "nest", "move", "integrate", "tell", "measure", "branch"]
+    capabilities = ["a module is a folder, and the folder is all of it", "a system and a module are the same shape", "it runs alone, and nests when connected"]
+    purpose = "the core holds the complexity, so what is built from it stays simple, sovereign and portable"
+  }
+  field contract : contract id "spec.core.contract" uuid "477cde0d-d970-44e7-8021-b944731e9c27" {
+    holds = ["one folder holds all of a core: foundation, data, history, program, and the cores nested in it", "nothing in a core names a place outside its folder", "its id goes with it; its place is only known by whoever holds it now", "every core has its own database, the same tables in each: registry, relationships, events, history, and its own data", "connected, the databases integrate: the larger system reads them as one, and each row still lives in the core it belongs to, so nothing is copied and nothing is lost when it leaves", "components are dumb: a bundle of primitives, each component a constraint, relational and WARP field; the core holds the rest", "a packet carries the fingerprint and nothing else", "all of this is done by CRF-CIE-EG, never by hand in each module"]
+  }
+  field end_state : end_state id "spec.core.end_state" uuid "08183088-8513-496e-86e7-57db52391e1e" {
+    field dragged : expectation id "spec.core.end_state.dragged" uuid "43e00f2d-0c46-4a91-80f0-4e9146ad989d" {
+      is = "a module folder dragged into another system does the same there, with its data and its history, and no file is edited"
+      needs = ["portable_folder", "joined_core"]
+    }
+    field same_at_every_level : expectation id "spec.core.end_state.same_at_every_level" uuid "6efc31b6-cab8-415c-8c7b-92b2fc02f0c8" {
+      is = "a system, a module and a module in a module are one shape"
+      needs = ["nested_core"]
+    }
+    field integrated : expectation id "spec.core.end_state.integrated" uuid "67672eae-f066-430b-8a46-1fe5d1796d68" {
+      is = "connected, one question is answered across the module and the larger system; disconnected, each still answers for itself"
+      needs = ["one_database"]
+    }
+    field explains_itself : expectation id "spec.core.end_state.explains_itself" uuid "4dd3618a-1d3d-4e0d-8e0a-3a5b4ae80226" {
+      is = "a core says what used it, what changed, from what cause, with what effect"
+      needs = ["known_use", "measured_core", "branched"]
+    }
+    field not_slower : expectation id "spec.core.end_state.not_slower" uuid "a4e8be21-6c00-4437-851c-5df9798d5281" {
+      is = "a lookup is answered from memory, not by reading a file"
+      needs = ["owned_data"]
+    }
+  }
+  field parts : parts id "spec.core.parts" uuid "c346e796-b155-4efb-8384-a1f9134d370d" {
+    field foundation : part id "spec.core.parts.foundation" uuid "b211db75-237d-42b4-82ad-a7c31df19158" {
+      does = "the smallest part that cannot change without it being another core: its uuid, what it takes, what it gives, its constraints, its primitives. Its fingerprint is made from this only, so it stays the same however much the data grows"
+      today = "PART: the genesis template asks for a core and its primitives; a core with its own fingerprint is not built. Tried: the fingerprint held while the data grew"
+      takes = []
+      gives = ["foundation"]
+      fails = "a foundation changed with no cause"
+      level = 0
+      proof = "add data: same fingerprint; change what it takes: another one"
+    }
+    field folder : part id "spec.core.parts.folder" uuid "f35a2617-e528-4f22-8485-f64625df8c04" {
+      does = "a core is one folder: its core file, its data, its history, its program. Every path inside is from the folder itself. It is handed its folder and knows no other"
+      today = "GAP: cores today name files by their place in the repository. Tried: a folder moved to another system kept its total and an unbroken history of both"
+      takes = ["foundation"]
+      gives = ["portable_folder"]
+      fails = "a path that leaves the folder"
+      level = 1
+      proof = "drag it, use it, the answer goes on from where it was"
+    }
+    field database : part id "spec.core.parts.database" uuid "c4a0ca30-4037-48a6-83d1-8e096e1d9c7a" {
+      does = "adaptive and nested: every core has one, inside its folder, the same shape in the system, a module and a module in a module. Its tables: registry, relationships, events, history, and what the module itself keeps. A new table or column is declared by the core, no code changed. It is read once into memory and indexed by uuid; a change is added to the file"
+      today = "PART: Studio database.eg makes tables from a spec, outside a core. Measured 2026-12-16: 400 rows took 106 ms to read from the file and 0.0003 ms each from memory; one write 6.4 ms, as the whole file is written again each time: to be a true append, grouped"
+      takes = ["portable_folder"]
+      gives = ["owned_data"]
+      fails = "a row with no cause; a row written by another core"
+      level = 2
+      proof = "open it twice, use nothing: nothing is written"
+    }
+    field registry : part id "spec.core.parts.registry" uuid "009d30a8-94ca-4649-8a5a-2c63eb38e1d3" {
+      does = "the table of its components, read from the core: each one dumb, a bundle of primitives that shapes its field, with its uuid, what it takes and gives, its constraints, its capabilities and behaviour"
+      today = "PART: units.eg gives every component, function and primitive a uuid and what it connects to; in a core database: tried"
+      takes = ["foundation", "owned_data"]
+      gives = ["known_components"]
+      fails = "a component not in the table; a part that is not a primitive or a bundle of them"
+      level = 3
+      proof = "a component added to the core is in the table at the next open"
+    }
+    field events : part id "spec.core.parts.events" uuid "df222d26-6e08-4df5-8d87-bf79b551670e" {
+      does = "the table of events: a component accessed emits one by itself, for each capability: which component, the cause, the system it was in, the effect. The cause is the id of the event before it, so WARP and the relational field read one chain, across cores too"
+      today = "PART: crf.eg writes a crossing with its cause. Tried 2026-12-16: one press in a system went through the module and back, each event in the core it happened in, each naming the one that caused it"
+      takes = ["known_components", "lineage"]
+      gives = ["known_use"]
+      fails = "an access that left nothing; an event with no cause"
+      level = 3
+      proof = "from any event, back to the press and forward to every effect"
+    }
+    field relationships : part id "spec.core.parts.relationships" uuid "50cb0533-9c77-4470-8c5a-66bd0cf6fea9" {
+      does = "the table of relationships: between every part of the module, and between the module and the larger system when it is connected. Found from what each gives and takes, and judged by the constraints. Each side writes its own end. When it leaves they are kept and marked left, never deleted"
+      today = "PART: field.eg relates nodes in memory, units.eg knows what connects. Tried: found with nothing written by hand; dragged away, the old ones said left and the new ones joined"
+      takes = ["known_components", "nested_core"]
+      gives = ["related"]
+      fails = "a relationship naming something that is not there as joined"
+      level = 4
+      proof = "drag it out: inside ones still joined, outside ones left"
+    }
+    field history : part id "spec.core.parts.history" uuid "79521324-969f-4847-8715-22d2911e5a71" {
+      does = "its ledger: every change with its cause, chained, and the effects found from it. It goes with the folder"
+      today = "BUILT: ledger_eg.eg, effects.eg; in a core folder: tried"
+      takes = ["portable_folder"]
+      gives = ["lineage"]
+      fails = "a broken chain"
+      level = 2
+      proof = "after a move the chain checks, and names both systems"
+    }
+    field nest : part id "spec.core.parts.nest" uuid "77b42c69-db9e-47d5-8d6d-b8069465552a" {
+      does = "recursive: a core holds cores. Alone, a core is the top; put inside another, it belongs to that one and keeps its own id, data and history. The same at every level"
+      today = "GAP: run 2026-12-16, cores found in deeper folders all join the root, none joins the core above it"
+      takes = ["foundation", "portable_folder"]
+      gives = ["nested_core"]
+      fails = "a core inside itself"
+      level = 3
+      proof = "take one out: both still run"
+    }
+    field fingerprint : part id "spec.core.parts.fingerprint" uuid "c8d5c7ab-d1ef-4e6b-813b-e2541511e774" {
+      does = "the heartbeat: the packet a core sends on each pulse is its fingerprint, 64 characters, nothing else"
+      today = "PART: kinds/pulse.eg sends a name and numbers. Tried: the fingerprint alone was enough"
+      takes = ["foundation"]
+      gives = ["packet"]
+      fails = "a packet that is not a fingerprint"
+      level = 3
+      proof = "nothing about a core can be learned from its packet"
+    }
+    field join : part id "spec.core.parts.join" uuid "a2711724-ed0f-4049-8f93-50137d5c4c46" {
+      does = "the core that hears a fingerprint looks for it inside its own folder, reads that foundation, checks it, and opens its database into its own. One it does not hold is not joined"
+      today = "GAP: built for systems by name and hook only. Tried: found five folders down with no place given"
+      takes = ["packet", "nested_core"]
+      gives = ["joined_core"]
+      fails = "a fingerprint it does not hold; a connection a constraint refuses"
+      level = 5
+      proof = "no line anywhere says which is joined to which"
+    }
+    field copy : part id "spec.core.parts.copy" uuid "5731c03a-add3-4560-87ea-715b81689f4e" {
+      does = "two folders with one uuid are a copy, not a move. The copy gets its own uuid and names the one it came from; its history before that is shared, after that its own. Two that never meet cannot know, and are told apart when they do"
+      today = "GAP. Tried: the second was seen and nothing was run"
+      takes = ["joined_core"]
+      gives = ["told_apart"]
+      fails = "two cores answering to one uuid"
+      level = 6
+      proof = "both run, each with its own data"
+    }
+    field integrate : part id "spec.core.parts.integrate" uuid "cb035560-91b0-4bd9-8ac6-a175eb1cd2eb" {
+      does = "connected, the databases are one: the larger system holds the indexes of every core in it in memory and asks them as one database, by uuid. Nothing is copied into it. Two cores may share a table: one writes it, the others read by fingerprint and fetch again only when it changed"
+      today = "GAP as a part. Tried with two cores: one chain of events read across both, then each alone, every chain of hashes whole. Sharing a table, and the speed with many cores: not tried"
+      takes = ["joined_core", "related", "known_use"]
+      gives = ["one_database"]
+      fails = "the same row in two places; a read that waits on a file"
+      level = 5
+      proof = "a lookup across fifty cores costs what it does in one"
+    }
+    field measure : part id "spec.core.parts.measure" uuid "a50992f0-36f2-468e-84f5-6a9174b09325" {
+      does = "sigma and delta over its own tables, knowing nothing of what is measured: runtime behaviour, benchmarks, change, drift, friction where it meets another core. A regression is refused. It names its own fault from the event where the number turned"
+      today = "PART: sigma_delta.eg, relationship.eg, regression.eg exist and are not joined to a core"
+      takes = ["one_database"]
+      gives = ["measured_core"]
+      fails = "a number with too little behind it"
+      level = 6
+      proof = "the same measure on three unlike cores, unchanged"
+    }
+    field branch : part id "spec.core.parts.branch" uuid "731fc28f-d422-4555-85bc-9982becc7213" {
+      does = "what if, and if then: past a certain deviation the core tries an answer in a copy of its own tables, measured against itself, and keeps it only if nothing is worse. So it optimises and improves itself; its foundation changes only by his yes"
+      today = "GAP: nothing in Emerge branches a core"
+      takes = ["measured_core"]
+      gives = ["branched"]
+      fails = "a branch that touched the real tables; a change kept that made something worse"
+      level = 7
+      proof = "the branch dropped leaves the core byte for byte as it was"
+    }
+    field closed : part id "spec.core.parts.closed" uuid "fbdc2a90-cd81-43eb-89dd-4713c54818d2" {
+      does = "the folder closed into one compressed file, and opened again the same"
+      today = "GAP: nothing of his that compresses in general. Last: nothing waits on it"
+      takes = ["told_apart", "measured_core"]
+      gives = ["one_file"]
+      fails = "one changed byte"
+      level = 8
+      proof = "open it elsewhere: same fingerprint, same answers"
+    }
+  }
+  field axioms : axioms id "spec.core.axioms" uuid "d58a72b1-7fe2-4128-82fc-8dd9ba509aee" {
+    named = ["§5.9 sovereignty", "§3.5 the smallest unit first", "§0.3 nothing lost", "§16.8 the names are his"]
+  }
+}

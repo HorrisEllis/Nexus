@@ -150,6 +150,9 @@ fn uses_world(n) {
   return false
 }
 
+/** what the world knows a compartment of this file by: its own name, or with its core's before it when another core has one of that name (DP5) */
+var NAMED = {}
+fn known_as(name) = get(NAMED, name, name)
 var comps = {}
 var FILE = "<input>"
 var KINDS = {}
@@ -237,7 +240,7 @@ fn rw(n) {
       if has(n, "expr") { raise("{n.line}:{n.col}: send to an instance's hook is not in the native subset yet") }
       var p = mk("Null", n, {})
       if n.payload != null { p = rw(n.payload) }
-      return stmt(n, wcall(n, "send_in", [str_(n, n.comp), str_(n, n.hook), p]))
+      return stmt(n, wcall(n, "send_in", [str_(n, known_as(n.comp)), str_(n, n.hook), p]))
     }
     if t == "Wire" { return stmt(n, wcall(n, "connect", [end_(n, n.from), end_(n, n.to), mk("Num", n, { value: n.line })])) }
     if t == "Spawn" { return wcall(n, "spawn_of", [str_(n, n.template), list_(n, rw(n.args))]) }
@@ -258,10 +261,10 @@ fn rw(n) {
       return stmt(n, wcall(n, "signal", [rw(n.name), p]))
     }
     if t == "Member" and n.obj.type == "Ident" and has(comps, n.obj.name) and n.name == "state" {
-      return wcall(n, "state_of", [str_(n, n.obj.name)])
+      return wcall(n, "state_of", [str_(n, known_as(n.obj.name))])
     }
     if t == "Member" and n.obj.type == "Ident" and has(comps, n.obj.name) and has(MEMBERS, n.name) {
-      return wcall(n, "member_of", [str_(n, n.obj.name), str_(n, n.name)])
+      return wcall(n, "member_of", [str_(n, known_as(n.obj.name)), str_(n, n.name)])
     }
     if t == "Call" and n.callee.type == "Member" and n.callee.obj.type == "Ident" and has(comps, n.callee.obj.name) {
       return call(n, ident(n, "__" + n.callee.obj.name + "_" + n.callee.name), rw(n.args))
@@ -292,7 +295,7 @@ fn end_(at, e) {
   if has(e, "signal") { return map_(at, [ent("signal", str_(at, e.signal))]) }
   if has(e, "expr") { return wcall(at, "end_of", [rw(e.expr), str_(at, e.hook)]) }
   if not has(comps, e.comp) { return wcall(at, "end_of", [ident(at, e.comp), str_(at, e.hook)]) }
-  return map_(at, [ent("comp", str_(at, e.comp)), ent("hook", str_(at, e.hook))])
+  return map_(at, [ent("comp", str_(at, known_as(e.comp))), ent("hook", str_(at, e.hook))])
 }
 /** a shape { fields: [{ name, type: { name, nullable } }] } as data: [{ name, type, nullable }], or null */
 fn shape_(at, sh) {
@@ -341,7 +344,7 @@ fn lower_comp(c) {
   if c.isTemplate { return lower_template(c) }
   var items = []
   for f in c.fns {
-    let body = push_all([let_(f, "let", "state", wcall(f, "state_of", [str_(f, c.name)]))], rw(f.body.body))
+    let body = push_all([let_(f, "let", "state", wcall(f, "state_of", [str_(f, known_as(c.name))]))], rw(f.body.body))
     items[len(items)] = mk("FnDecl", f, { name: "__" + c.name + "_" + f.name, params: f.params, ret: f.ret, body: block(f, body) })
   }
   var handlers = []
@@ -377,7 +380,7 @@ fn lower_comp(c) {
   }
   var fields = []
   for f in c.state { fields[len(fields)] = ent(f.name, rw(f.expr)) }
-  var spec_entries = [ent("name", str_(c, c.name)), ent("id", opt_str(c, c.id)), ent("intent", opt_str(c, c.intent)), ent("state", map_(c, fields)),
+  var spec_entries = [ent("name", str_(c, known_as(c.name))), ent("id", opt_str(c, c.id)), ent("intent", opt_str(c, c.intent)), ent("state", map_(c, fields)),
     ent("constraints", list_(c, cons)), ent("handlers", list_(c, handlers))]
   if c.isComponent {
     spec_entries = push_all(spec_entries, [ent("component", mk("Bool", c, { value: true })), ent("namespace", opt_str(c, c.namespace)),
@@ -447,7 +450,17 @@ fn lower_on(o) {
   return stmt(o, wcall(o, "listen", [str_(o, o.signal), lam(o, [param(o, p)], rw(o.body.body))]))
 }
 
-fn lower(ast, version, test_mode) {
+// the program that is run, read before its modules are lowered (they run first): its contract is the world's, and it alone closes the world
+var MAIN_RAW = null
+var MAIN_WORLD = false
+var IS_MAIN = false
+fn main_is(ast, test_mode) {
+  MAIN_WORLD = test_mode or uses_world(ast.items)
+  for it in ast.items { if it.type == "Contract" { MAIN_RAW = it.raw } }
+}
+
+fn lower(ast, version, test_mode, is_main) {
+  IS_MAIN = is_main
   OWN_SORT_BY = false
   for it in ast.items { if it.type == "FnDecl" and it.name == "sort_by" { OWN_SORT_BY = true } }
   let rx = uses_matches(ast.items)
@@ -477,6 +490,7 @@ fn lower(ast, version, test_mode) {
 }
 fn lower_world(ast, version, test_mode) {
   comps = {}
+  NAMED = get(ast, "named", {})
   KINDS = {}
   MODULES = {}
   HAS_TEMPLATES = false
@@ -514,8 +528,9 @@ fn lower_world(ast, version, test_mode) {
     }
   }
   var raw = mk("Null", at, {})
-  if contract != null { raw = lit(at, contract.raw) }
+  if contract != null { raw = lit(at, contract.raw) } else if MAIN_RAW != null { raw = lit(at, MAIN_RAW) }
   var items = [mk("Use", at, { path: WORLD_PATH, alias: W }), stmt(at, wcall(at, "start", [mk("Num", at, { value: 0 }), str_(at, version), raw]))]
+  if IS_MAIN { items[len(items)] = stmt(at, wcall(at, "main_begins", [])) }
   var tests = []
   var has_axioms = false
   for it in ast.items { if it.type == "Axiom" { has_axioms = true } }
@@ -542,7 +557,7 @@ fn lower_world(ast, version, test_mode) {
     if has_axioms and it.type != "FnDecl" and it.type != "Use" { items[len(items)] = stmt(it, wcall(it, "check_axioms", [])) }
     k += 1
   }
-  items[len(items)] = stmt(at, wcall(at, "finish", []))
+  if IS_MAIN or not MAIN_WORLD { items[len(items)] = stmt(at, wcall(at, "finish", [])) }
   if test_mode {
     // each test from the same world, as a whatif, its try in the program so a failure names its own line (lang/runtime.js runTests)
     var ti = 0

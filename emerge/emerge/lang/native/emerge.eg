@@ -7,6 +7,7 @@ use "./front.eg" as front
 use "./codegen.eg" as cg
 use "./carried.eg" as carried
 use "./platforms.eg" as platforms
+use "./parts.eg" as parts
 use "./lower.eg" as lower
 use "./defaults.eg" as defaults
 use "./lineage.eg" as lineage
@@ -35,6 +36,12 @@ var RECORD_CHANGES = true
 var KNOWN_DEFAULTS = {}
 var MODULE_DEFAULTS = {}
 var MAIN_PATH = ""
+// the folder of the core being built, or null when the main file begins no core
+var CORE_ROOT = null
+fn in_core(path) {
+  if CORE_ROOT == "." { return "./" + path }
+  return path
+}
 
 fn last_slash(p) {
   var i = len(p) - 1
@@ -99,18 +106,29 @@ fn shown_name(path) {
 
 var CHECK_ENV = null
 // the main program's errors, as eg check reports them (file:line:col: error: message), and a refusal to build
-fn check_main(ast, path) {
+/** a core's part is refused only for a name that is not there, which could not be built anyway: what else the checker says of a main file, parts that
+ *  were built before it looked at them may do (found 2026-12-16 on em and the brain) */
+fn check_part(ast, path) {
+  let bad = filter(errors_of(ast), fn(d) = d.message ends_with "is not defined")
+  for d in bad { eprint("{shown_name(path)}:{d.line}:{d.col}: error: {d.message}") }
+  if len(bad) > 0 { exit(1) }
+}
+fn errors_of(ast) {
   if CHECK_ENV == null {
     CHECK_ENV = json.parse(check_env_text.TEXT)
     // 2026-12-02: the builtins only the native code generator answers (the surface door, input, localhost sockets) are names the main
     // program may call too; their arity is the code generator's own (cg.BUILTINS), so the two cannot disagree
     for k in keys(cg.BUILTINS) {
       if not has(CHECK_ENV.arity, k) { CHECK_ENV.arity[k] = [cg.BUILTINS[k][1], cg.BUILTINS[k][2]] }
+      else if type_of(CHECK_ENV.arity[k]) == "list" and CHECK_ENV.arity[k][1] < cg.BUILTINS[k][2] { CHECK_ENV.arity[k] = [CHECK_ENV.arity[k][0], cg.BUILTINS[k][2]] }
     }
   }
-  let r = checker.check(ast, CHECK_ENV)
-  if len(r.errors) == 0 { return null }
-  for d in r.errors { eprint("{shown_name(path)}:{d.line}:{d.col}: error: {d.message}") }
+  return checker.check(ast, CHECK_ENV).errors
+}
+fn check_main(ast, path) {
+  let bad = errors_of(ast)
+  if len(bad) == 0 { return null }
+  for d in bad { eprint("{shown_name(path)}:{d.line}:{d.col}: error: {d.message}") }
   exit(1)
 }
 
@@ -127,10 +145,25 @@ fn load_as(path, raw, text, want_id) {
   if path ends_with ".node" { raise("native: a node file (use \"{basename(path)}\") is not in the native subset yet") }
   visiting[path] = true
   var src = text
+  // a core builds with its own encoder (his 2026-12-16: "include all the files the encoder needs i said. that way each core is built the same"):
+  // <cie>/crf.eg is the core's own crf-cie-eg/cie/crf.eg where it has one, else the piece this compiler carries
+  if src == null and not raw and path starts_with "<" and find_text(path, ">/") > 0 {
+    let own = dirname(MAIN_PATH) + "/crf-cie-eg/" + replace(slice(path, 1), ">/", "/")
+    if path_exists(own) { src = read_file(own) }
+  }
   if src == null and has(EMBEDDED, path) { src = EMBEDDED[path] }
+  // a core's parts are joined as it is read, and one that does not say who it is has it from its place (DP1; parts.eg)
+  if src == null and parts.stands_for(CORE_ROOT, in_core(path)) and not path_exists(path) { src = "" }
   if src == null { src = read_file(path) }
-  var ast = front.parse(src, shown_name(path))
-  if path == MAIN_PATH and not raw { check_main(ast, path) }
+  let as_is = src
+  src = parts.whole(CORE_ROOT, in_core(path), src)
+  var ast = parts.placed(CORE_ROOT, in_core(path), front.parse(src, shown_name(path)))
+  if path == MAIN_PATH and not raw {
+    check_main(ast, path)
+    lower.main_is(ast, TEST_MODE)
+  }
+  // a part is checked as the main file is, so what is wrong in it is said with its line (DP1)
+  else if parts.ours(CORE_ROOT, in_core(path)) { check_part(ast, path) }
   var cause = null
   if len(loading) > 0 { cause = loading[len(loading) - 1] }
   // 2026-12-09: the modules this one uses are read first, so a call into one of them finds its optional parameters (native/defaults.eg)
@@ -149,7 +182,7 @@ fn load_as(path, raw, text, want_id) {
   // optional parameters (native/defaults.eg): every module but the runtime, the prelude first, so programs find the prelude's entries
   if not raw { ast = defaults.desugar(ast, KNOWN_DEFAULTS, used) }
   // the world itself (<cie>/…) is never lowered: it is what the lowering calls
-  if not raw and want_id == null and not (path starts_with "<") { ast = lower.lower(ast, VERSION, TEST_MODE and path == MAIN_PATH) }
+  if not raw and want_id == null and not (path starts_with "<") { ast = lower.lower(ast, VERSION, TEST_MODE and path == MAIN_PATH, path == MAIN_PATH) }
   // what the lowering added to use
   loading = push(loading, path)
   for it in ast.items {
@@ -160,7 +193,7 @@ fn load_as(path, raw, text, want_id) {
   if not raw { id = "m" + str(len(modules)) }
   if want_id != null { id = want_id }
   // AD15b (his, 2026-12-06: "Like it's a lineage of its build."): each module's source hash, for the build's lineage (lineage.eg)
-  modules[len(modules)] = { id: id, raw: raw, path: path, uses: uses, ast: ast, hash: hex(sha256(src)), cause: cause }
+  modules[len(modules)] = { id: id, raw: raw, path: path, uses: uses, ast: ast, hash: hex(sha256(as_is)), cause: cause }
   ids[path] = id
   visiting[path] = false
   return id
@@ -308,6 +341,7 @@ fn main() {
   load("<runtime>/rt.eg", true, rt_src)
   load_as("<prelude>", false, carried.PIECES["<prelude>"], "prelude")
   MAIN_PATH = normalize(main_path)
+  if path_exists(MAIN_PATH) and find_text(read_file(MAIN_PATH), "\ncore.begin(\{") >= 0 { CORE_ROOT = dirname(MAIN_PATH) }
   let m = load(MAIN_PATH, false, null)
   let program = cg.compile_bundle({ modules: modules, main: m })
   // AD15b, enforced: the build's lineage is written before the program; if it cannot be, the build fails and no program is written

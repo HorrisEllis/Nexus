@@ -2161,3 +2161,18 @@ spec:
 # needs to stay agnostic". Where this spec says event gate, read: each event proposed to the relational field (field/field.eg) over its
 # compartment's state and constraints, the field's verdict the outcome; the component registry's wires, relations in a relational field;
 # the encoder's crossings, WARP 2 links from their cause. One judge, agnostic of what it judges: emerge.spec ADDENDUM 2026-12-13 (0.60.909).
+
+# ── ADDENDUM 2026-12-13 — write_file writes CRF-CIE-EG by default; no UTF-8 (his; answers the open question of 0.60.813) ──
+# James Brooks, 2026-12-13: "crf-cie-eg the glue that holds the components, that replaced utf-8 is what is supposed to be baked in the language
+# automatically" · "yes right now before anything. it was meant to be that way from the start. no utf-8. the compiler converts the old emerge
+# files right?" Specced first, compiled by the spec compiler: emerge/spec/crf-by-default.spec.eg (order points → encode → write → read).
+# Done: rt.eg rt_b_write_file encodes every text as form_crf.encode(points, []) (C0 C1, version 1, no relations, the code points, the proof);
+# carry.eg writes carried.eg with it, so the compiler is built from its own sources in CRF-CIE-EG. Old UTF-8 files still read; write_bytes
+# unchanged; convert.eg and the encoder write their forms through write_bytes, as before. .gitattributes: *.eg -text (git never touches the bytes).
+# Proven: lang/cie/test/write_file.test.eg 5/5 (the bytes equal form_crf.encode; read back equal; ASCII and empty; old UTF-8 still reads;
+# write_bytes unchanged). The compiler a fixed point built from CRF-CIE-EG carried sources: windows 4764ec5c (c3 = c4 = c5), linux 9b3b7b42.
+# Every cie and field test as before (convert.test's fixture now writes its old files as UTF-8 bytes on purpose: 3/3 on both compilers; self.test
+# 2/3, its one failure pre-existing). Not changed, named in the spec's open box: append_file (the ledgers append; a CRF-CIE-EG file is one
+# whole with its proof), a written file's relations (empty; the encoder names a cause), print (the terminal is the edge), strings in memory
+# (still UTF-8 bytes inside the runtime), and Nexus's JavaScript that reads files Emerge programs write: it needs one CRF-CIE-EG reader before
+# Nexus takes this compiler. Nothing outside Emerge changes until it takes this release: Emergence pins bac387a4, Nexus's emerge/ is locked.

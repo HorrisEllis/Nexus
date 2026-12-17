@@ -1,0 +1,55 @@
+// registries(graph, mine, has_of, says, rules) → what a core is, one registry a table: { wires, types, commands, cli, routes, axioms, taxonomy }.
+// mine: the names of this core's components · has_of(name) → a component's state · rules: the tables' rules by the kind of event they read.
+// James Brooks, 2026-12-16: "make sure the cores have a uuid, all of the hooks and wires, types for each. command registry. axioms index. event
+// taxonomy. cli commands, api routes if applicable."
+fn _fields(shape) {
+  var l = []
+  if shape != null { for k in keys(shape) { l[len(l)] = k + ": " + shape[k] } }
+  return l
+}
+fn registries(graph, mine, has_of, axioms, says, rules) {
+  var r = { wires: [], types: [], commands: [], cli: [], routes: [], axioms: [], taxonomy: [] }
+  let exe = says.name + ".exe"
+  for w in [["", "it runs, until it is stopped"], [" state", "what it holds now"], [" tables", "its database written whole, every table"], [" whatif <Component.takes> <ask.eg> ...", "tries each, puts each back, and asks the best for real when nothing is worse"], [" is", "whether it runs"], [" stop", "it ends, and is its one world file again"]] {
+    r.cli[len(r.cli)] = { id: exe + w[0], does: w[1], here: true }
+  }
+  var name = {}
+  var hook = {}
+  for c in graph.components { name[c.id] = c.name }
+  for h in graph.hooks { hook[h.id] = h }
+  for h in graph.hooks {
+    let c = name[h.component_id]
+    if has(mine, c) {
+      let id = c + "." + h.name
+      if h.shape != null { for k in keys(h.shape) { r.types[len(r.types)] = { id: id + "." + k, of: "hook", type: h.shape[k], here: true } } }
+      if h.direction == "in" {
+        var may = []
+        for o in graph.hooks { if o.component_id == h.component_id and o.direction == "out" { may[len(may)] = o.name } }
+        r.commands[len(r.commands)] = { id: id, uuid: h.uuid, takes: _fields(h.shape), may_give: may, here: true }
+        r.cli[len(r.cli)] = { id: exe + " " + id + " <ask.eg>", does: "asks " + id, takes: _fields(h.shape), here: true }
+        if get(says, "api", false) { r.routes[len(r.routes)] = { id: "POST /" + says.name + "/" + c + "/" + h.name, command: id, takes: _fields(h.shape), here: true } }
+      }
+    }
+  }
+  for c in keys(mine) {
+    let s = has_of(c)
+    for k in keys(s) { r.types[len(r.types)] = { id: c + "." + k, of: "state", type: type_of(s[k]), here: true } }
+  }
+  for w in graph.wires {
+    if has(hook, w.from_hook_id) and has(hook, w.to_hook_id) {
+      let a = hook[w.from_hook_id]
+      let b = hook[w.to_hook_id]
+      let x = name[a.component_id]
+      let y = name[b.component_id]
+      if has(mine, x) or has(mine, y) { r.wires[len(r.wires)] = { id: x + "." + a.name + " -> " + y + "." + b.name, uuid: w.uuid, from: a.uuid, to: b.uuid, type: _fields(a.shape), here: true } }
+    }
+  }
+  for a in axioms { r.axioms[len(r.axioms)] = { id: a, here: true } }
+  for a in get(says, "axioms", []) { r.axioms[len(r.axioms)] = { id: a, here: true } }
+  for k in keys(rules) {
+    var into = []
+    for x in rules[k] { if not (into contains x.table) { into[len(into)] = x.table } }
+    r.taxonomy[len(r.taxonomy)] = { id: k, written_to: into, here: true }
+  }
+  return r
+}

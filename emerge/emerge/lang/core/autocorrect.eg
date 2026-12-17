@@ -294,3 +294,43 @@ test "a single expression gets its return" {
   expect with_return("  tension * weight * f_slope(slope, threshold)").body == "  return tension * weight * f_slope(slope, threshold)"
   expect autocorrect("a != b").body == "a != b"
 }
+
+// 2026-12-16 — James, of the Studio: "also needs autocorrect." The rules above are for code a model wrote; a hand's slips are in the letters of a word.
+// slip(a, b) -> bool — a typed for b: two letters the wrong way round (3 letters or more), one letter wrong (5 or more, not the last one: row_a and
+// row_b are two names), one left out (6 or more), or one said twice (4 or more). Digits are never a slip. A plural or a longer name is not one.
+fn slip(a: any, b: any): any {
+  let n = len(a)
+  let m = len(b)
+  var i = 0
+  while i < n and i < m and slice(a, i, i + 1) == slice(b, i, i + 1) { i += 1 }
+  if n == m {
+    if i == n or "0123456789" contains slice(a, i, i + 1) { return false }
+    if n >= 3 and i + 1 < n and slice(a, i, i + 1) == slice(b, i + 1, i + 2) and slice(a, i + 1, i + 2) == slice(b, i, i + 1) and slice(a, i + 2, n) == slice(b, i + 2, m) { return true }
+    return n >= 5 and i < n - 1 and slice(a, i + 1, n) == slice(b, i + 1, m)
+  }
+  if n + 1 == m { return m >= 6 and slice(a, i, n) == slice(b, i + 1, m) }
+  if n == m + 1 { return m >= 4 and i > 0 and slice(a, i, i + 1) == slice(a, i - 1, i) and slice(a, i + 1, n) == slice(b, i, m) }
+  return false
+}
+
+// near(w: string, words: list) -> string — the one word of words that w is a slip of; "" when w is one of them, when none is, or when more than one is
+fn near(w: any, words: any): any {
+  var found = ""
+  for b in words {
+    if b == w { return "" }
+    if b != found and slip(w, b) {
+      if found != "" { return "" }
+      found = b
+    }
+  }
+  return found
+}
+
+test "a hand's slip is put right, and a name that only looks like a word is left" {
+  let ws = ["return", "state", "for", "component", "print", "path"]
+  expect near("retrun", ws) == "return" and near("retun", ws) == "return" and near("returrn", ws) == "return" and near("conponent", ws) == "component"
+  expect near("pritn", ws) == "print" and near("fro", ws) == "for" and near("pathh", ws) == "path"
+  for w in ["states", "form", "paths", "stat", "return", "printer", "x", "prints"] { expect near(w, ws) == "", w }
+  expect near("row_a", ["row_b"]) == "" and near("total1", ["total2"]) == ""
+  expect near("cast", ["acst", "csat"]) == "", "two it could be: neither"
+}

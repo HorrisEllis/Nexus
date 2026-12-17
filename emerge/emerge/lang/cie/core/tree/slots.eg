@@ -1,0 +1,21 @@
+// slots(dir, says)  the gaps a core leaves in itself for what is put into it: says is its slots, [{ id, holds }], each a folder of that name in the
+// core's folder. [{ id, holds, open, files, here }]: open while nothing is in it; files, everything in it by its path in the core's folder.
+// James Brooks, 2026-12-16: "the default template and resable slotted core that leaves gaps where your idea and spec slot into the core."
+fn _in_slot(dir, at) {
+  var l = []
+  for n in sort(list_dir(dir)) {
+    let p = dir + "/" + n
+    if is_dir(p) { for x in _in_slot(p, at + n + "/") { l[len(l)] = x } }
+    else { l[len(l)] = at + n }
+  }
+  return l
+}
+fn slots(dir, says) {
+  var all = []
+  for s in says {
+    var files = []
+    if path_exists(dir + "/" + s.id) { files = _in_slot(dir + "/" + s.id, s.id + "/") }
+    all[len(all)] = { id: s.id, holds: get(s, "holds", ""), open: len(files) == 0, files: files, here: true }
+  }
+  return all
+}

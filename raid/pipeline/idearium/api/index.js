@@ -20,8 +20,12 @@ import { createRequire } from 'module';
 import { spawnSync, spawn as spawnProc } from 'child_process';
 // §WIRED — real, distinct config, not inline constants. See
 // idearium/config.js's own header. Matches the established pattern.
-import config from '../config.js';
 import { getConfig as getIdeariumConfig, setConfig as setIdeariumConfig, getValue as getIdeariumValue, describe as describeIdeariumConfig, resetConfig as resetIdeariumConfig } from '../lib/config.js';
+// 2026-12-17 — James Brooks deleted idearium/config.js ("i deleted it." · "can you just point it?"): its four values are read here from the one
+// config they always came from (lib/config.js, api.*), the environment still first at boot.
+const config = { get PORT() { return parseInt(process.env.IDEARIUM_PORT || String(getIdeariumConfig().api.port), 10); }, get BINDING() { return process.env.IDEARIUM_BIND || getIdeariumConfig().api.binding; },
+  get CHUNK_EVENTS_LIMIT() { return parseInt(process.env.IDEARIUM_CHUNK_EVENTS_LIMIT || String(getIdeariumConfig().api.chunk_events_limit), 10); },
+  get CORS() { return { 'Access-Control-Allow-Origin': getIdeariumConfig().api.cors_origin, 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization' }; } };
 const _require = createRequire(import.meta.url);
 // 0.60.207 DL2 — James: "make each system responsible for it's own data". Idearium's files in the root data/ come home (lib/data-home.js).
 // ESM: the imports above this line ran first; Idearium's own refs still name data/idearium (DL3 rewires them before any of it moves).
@@ -181,7 +185,8 @@ function warpStatus() {
 getSpecEngine(); getAgentSuite(); getCopilotAdapter();
 setTimeout(() => { getWarpChunkDispatch().catch(() => {}); }, 100);  // pre-warm; failure already recorded by warpStatus()
 import { RepoLayer } from '../repo/index.js';
-import { compileIdeariumSpec } from '../compiler-bridge.js';
+// 2026-12-17 — compiler-bridge.js deleted by James Brooks ("i deleted it."): asked for only when a spec is built, and said plainly when it is gone
+const compileIdeariumSpec = async (...a) => { try { return (await import('../compiler-bridge.js')).compileIdeariumSpec(...a); } catch (e) { throw new Error(`idearium/compiler-bridge.js is gone (deleted 2026-12-17): ${e.message}`); } };
 import { extractModulesViaGuardian } from '../spec-engine/guardian-extract.js';
 import { fileURLToPath as _fileURLToPath, pathToFileURL as _pathToFileURL } from 'url';
 
@@ -282,7 +287,8 @@ function _storedFor(chunk, { prompt = null } = {}) {
     return prompt ? CS.byPrompt(prompt) : CS.byContract(_chunkContract(chunk));
   } catch (e) { console.warn('[idearium/api] component store read failed, dispatching:', e.message); return null; }
 }
-import { COMPONENTS as IDEARIUM_COMPONENTS } from '../registry-components.js';
+// 2026-12-17 — registry-components.js deleted by James Brooks ("i deleted it."): Idearium starts without it; its component list is empty, said where it is read
+let IDEARIUM_COMPONENTS = []; import('../registry-components.js').then((m) => { IDEARIUM_COMPONENTS = m.COMPONENTS; }).catch(() => { console.log('[idearium] registry-components.js is gone (deleted 2026-12-17): its component list is empty'); });
 import path from 'path';
 import fs from 'fs';
 import { loadTable, appendRow as _appendRowRaw, deleteRow, syncTable } from '../lib/db.js';
@@ -1104,13 +1110,21 @@ function _heapNote(what) {
 // call on the tape and keeps the model loaded). The Emerge rung's gaps (0.60.608) and, when the writer is an Ollama model, the test written
 // first (0.60.619: run phrun-mwpaeqr9-1c0w stalled 10 min in test-first through the project agent's large prompt). James, 2026-11-20:
 // "Chunk dude. Signal to noise. ... Everything chunked, decomposed".
+// 2026-12-17 CF12 — James Brooks: "any where it says ollama bridge needs to be pointed to inference" · "this should all be settings. as little
+// hardwired as possible" · "wouldn't it just use raid?". Models are asked through the drawbridge of the system named in Idearium's settings
+// (models.system, inference unless changed), by COS's hook route, where RAID approves every call. No door, no port: the deleted bridge is gone.
+async function _models(hook, q = {}, timeout = 60000) {
+  const sys = String(_cfg('models.system', 'inference'));
+  const r = await _nexusClient.post('cos', `/api/cos/systems/${encodeURIComponent(sys)}/hook/${hook}`, { ...q, by: 'idearium' }, { timeout });
+  if (!r || r.ok === false) throw new Error(`${sys}.${hook}: ${(r && (r.why || r.error)) || 'no answer'}`);
+  return r.value;
+}
 async function _askOllamaBare({ prompt, model = null, repoUuid = null, meta = {}, waitMs = 15 * 60000 }) {
-  const q = await _nexusClient.post('ollama', '/api/jobs', { prompt, model: model || undefined, intent: 'build', repoUuid, meta, options: { temperature: 0.1 } }, { timeout: 30000 });
-  const id = q && (q.jobId || (q.data && q.data.jobId)); if (!id) throw new Error(`the Ollama system did not take the job: ${JSON.stringify(q).slice(0, 200)}`);
+  const q = await _models('ask', { ask: { prompt, model: model || null, intent: 'build', owner: `idearium:${repoUuid || ''}`, temperature: 0.1 } });
+  const id = q && q.id; if (!id) throw new Error(`inference did not take the job: ${JSON.stringify(q).slice(0, 200)}`);
   for (const until = Date.now() + waitMs; Date.now() < until;) {
     await new Promise(r => setTimeout(r, 3000));
-    const g = await _nexusClient.get('ollama', `/api/jobs/${encodeURIComponent(id)}`, { timeout: 10000 }).catch(() => null);
-    const j = g && (g.job || (g.data && g.data.job)); if (!j) continue;
+    const j = await _models('job', { id }).catch(() => null); if (!j) continue;
     if (j.status === 'complete') return String(j.result || '');
     if (j.status === 'failed' || j.status === 'cancelled') throw new Error(`the Ollama job ${j.status}: ${j.error || ''}`);
   }
@@ -1961,7 +1975,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     // (an Ollama model) has planned and written the test; its memory is freed before the coders load, unless the first coder is the same model.
     const _unload = async (model, why) => {
       let ok = false, err = null;
-      try { const r = await _nexusClient.post('ollama', '/api/models/unload', { model }, { timeout: 15000 }); ok = !!(r && r.ok); err = r && r.why; } catch (e) { err = e.message; }
+      try { await _models('unload', { model }); ok = true; } catch (e) { err = e.message; }
       appendRow('idearium_phase_runs', { uuid: `${runId}-unload-${String(model).replace(/[^\w.-]/g, '_')}-${Date.now()}`, ...base, state: 'unloaded', snapshot: commitId, model, ok, error: ok ? null : `unload of ${model} not confirmed: ${err}`, note: why, ts: Date.now() });
     };
     const _firstCoder = rungs[0] && rungs[0].base === 'ollama' ? (rungs[0].model || PRt.modelOf(rungs[0].provider)) : null;
@@ -3461,7 +3475,10 @@ async function readBody(req) {
 // for 20 s from 21:54:45): its own thread was busy, so the 4 s timer fired before the reply could be read, and the build ran with no local
 // coder (no plan, no test writer). A timeout is asked once more, longer, before Ollama is called unreachable; a refusal is not.
 const OLLAMA_MODELS_RETRY_MS = 15000;
-async function _ollamaModelsOnce(timeout) { return _nexusClient.get('ollama', '/api/models', { timeout }); }
+async function _ollamaModelsOnce(timeout) {
+  const v = await _models('models', {}, timeout + 60000), ms = (v && v.models) || [];
+  return { ok: true, models: ms.map((m) => m.name || m), sizes: Object.fromEntries(ms.filter((m) => m.name).map((m) => [m.name, m.bytes || null])), active: null };
+}
 async function _ollamaModels() {
   try {
     let d;
@@ -3469,7 +3486,7 @@ async function _ollamaModels() {
     catch (e) { if (!/timed out/i.test(String(e && e.message))) throw e; d = await _ollamaModelsOnce(OLLAMA_MODELS_RETRY_MS); }
     if (!d || d.ok === false || !Array.isArray(d.models)) return { ok: false, error: (d && d.error) || 'Ollama did not answer (the bridge reached it and got nothing)', models: [], active: d && d.active || null };
     return { ok: true, models: d.models, active: d.active || null, sizes: d.sizes || null, loaded: d.loaded || [] };
-  } catch (e) { return { ok: false, error: `ollama bridge unreachable: ${e.message}`, models: [], active: null }; }
+  } catch (e) { return { ok: false, error: `inference not reached through COS: ${e.message}`, models: [], active: null }; }
 }
 
 // §0.39.286 RG2 — the routing.* config as a lib/pipeline-routing policy (defaults when the config cannot be read)

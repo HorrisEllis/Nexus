@@ -1,0 +1,30 @@
+// read(path, says) → the core's database from its file: every hash and link of the ledger checked, every entry folded into the tables. No file yet:
+// empty tables, and nothing is written until there is something to keep. { ok: false, why } when the ledger was changed or broken.
+use "../../ledger.eg" as L
+use "../../ledger_eg.eg" as LE
+use "./safe.eg" as _safe
+use "./fold.eg" as _fold
+use "./tables.eg" as _tables
+use "./settle.eg" as _settle
+fn read(path, says) {
+  var db = { ok: true, path: path, says: says, rules: _tables.rules(says), seq: 0, hash: LE.ZERO, in_file: 0, pending: [], tables: {}, learned: {} }
+  for k in keys(_tables.tables(says)) { db.tables[k] = {} }
+  var ledger = ""
+  if path_exists(_settle.ledger_of(path)) { ledger = read_file(_settle.ledger_of(path)) }
+  let now = _settle.now_of(path)
+  if path_exists(now) { ledger = ledger + read_file(now) }
+  if ledger == "" { return db }
+  for e in LE.entries_in(ledger, path) {
+    if db.in_file == 0 and e.kind == "snapshot" {
+      db.seq = e.seq - 1
+      db.hash = e.prev
+    }
+    if e.seq != db.seq + 1 or e.prev != db.hash { return { ok: false, why: path + ": entry " + str(e.seq) + " does not follow the one before it" } }
+    if L.entry(e.seq, e.kind, e.body, e.prev).hash != e.hash { return { ok: false, why: path + ": entry " + str(e.seq) + " was changed after it was written" } }
+    db.seq = e.seq
+    db.hash = e.hash
+    db.in_file = db.in_file + 1
+    db = _fold.fold(db, e.kind, _safe.unsafe(e.body))
+  }
+  return db
+}

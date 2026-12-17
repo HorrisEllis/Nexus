@@ -1,0 +1,90 @@
+// lang/native/tests/parts.test.eg -- a core's folder joined as it is read, and a part that says only what it does (core.spec.eg DP1).
+// Run from the repository's folder: emerge.exe emerge/lang/native/tests/parts.test.eg -o <exe> --test --target windows, then the exe.
+use "../parts.eg" as parts
+use "../front.eg" as front
+use "../../cie/core/world/world.eg" as world
+let R = "emerge/data/tests/parts"
+fn clear(d) {
+  if not path_exists(d) { return null }
+  for n in list_dir(d) { if is_dir(d + "/" + n) { clear(d + "/" + n) } else { remove_path(d + "/" + n) } }
+  remove_path(d)
+}
+fn put(p, text) {
+  var d = R
+  let ps = split(p, "/")
+  for x in slice(ps, 0, len(ps) - 1) {
+    d = d + "/" + x
+    if not path_exists(d) { make_dir(d) }
+  }
+  write_bytes(R + "/" + p, bytes(text))
+}
+for d in ["emerge/data", "emerge/data/tests"] { if not path_exists(d) { make_dir(d) } }
+clear(R)
+make_dir(R)
+let CORE = "use \"<core>/core.eg\" as core\ncore.begin(\{\n  name: \"NAME\",\n  kind: \"runtime\",\n  uuid: \"u-NAME\"\n\})\n"
+put("raid.eg", replace(CORE, "NAME", "raid"))
+put("cortex/cortex.eg", replace(CORE, "NAME", "cortex"))
+put("cortex/Count/Count.eg", "component Count \{ state \{ n: 0 \} \}\n")
+put("cortex/Count/sums/add.eg", "fn add(a, b: int) = a + b\nfn _own() = 1\n")
+put("cortex/Count/sums/far/away.eg", "fn away(x) = x\n")
+put("cortex/Count/sums/both.eg", "// far.away and len( in words\nfn both(a) = add(far.away(a), len([a]))\n")
+put("cortex/Count/use/one.eg", "fn one() = 1\n")
+put("notes/said.eg", "box a : b id \"c\" \{\n\}\n")
+put("notes/said.test.eg", "test \"t\" \{ expect true \}\n")
+fn read(p) = parts.whole(R, R + "/" + p, read_file(R + "/" + p))
+test "a core uses what is in its folder, and data and tests are not code" {
+  let t = read("raid.eg")
+  expect find_text(t, "use \"./cortex/cortex.eg\" as cortex") > 0 and find_text(t, "notes") < 0, t
+  expect t starts_with read_file(R + "/raid.eg"), "its own lines stay the lines they are"
+  expect path_exists(R + "/cortex/Count/sums/sums.eg") == false, "nothing is written"
+}
+test "a component holds its primitives, a primitive gives on its functions, and a keyword is no name" {
+  let t = read("cortex/Count/Count.eg")
+  expect find_text(t, "use \"./sums/sums.eg\" as sums") > 0 and find_text(t, "use \"./use/use.eg\" as use_") > 0, t
+  let s = parts.whole(R, R + "/cortex/Count/sums/sums.eg", "")
+  expect find_text(s, "fn add(a, b) = _through.went(\"Count.sums.add\", [\{ name: \"a\", type: \"\" \}, \{ name: \"b\", type: \"int\" \}], \"\", [a, b], fn() = _add.add(a, b))") > 0 and find_text(s, "fn away(x) = _far.away(x)") > 0 and find_text(s, "_own") < 0, s
+}
+test "a function reaches what is beside it and in its folder by name alone, and a builtin stays one" {
+  let t = read("cortex/Count/sums/both.eg")
+  expect find_text(t, "use \"./far/far.eg\" as far") > 0 and find_text(t, "fn add(a, b) = _through.went(") > 0 and find_text(t, "fn len") < 0, t
+  expect read("cortex/Count/sums/add.eg") == read_file(R + "/cortex/Count/sums/add.eg"), "one that names nothing is as it is"
+}
+test "a part that does not say who it is has it from its place, one that does keeps it" {
+  let at = R + "/cortex/Count/Count.eg"
+  let c = parts.placed(R, at, front.parse(read_file(at), "Count.eg")).items[0]
+  expect len(json(c)) > 0, "a tree with an end"
+  expect c.id == "cortex.Count" and c.namespace == "cortex" and c.version == "0.0.0", json(c.id)
+  let said = parts.placed(R, at, front.parse("component Count \{\n  id = \"mine\"\n  namespace = \"x\"\n  version = \"2.0.0\"\n\}\n", "Count.eg")).items[0]
+  expect said.id == "mine" and said.namespace == "x" and said.version == "2.0.0"
+  let out = parts.placed(null, at, front.parse(read_file(at), "Count.eg")).items[0]
+  expect out.id == null, "outside a core nothing is given"
+}
+test "a name two cores have is said with its core in both, and a name one has is as it was" {
+  make_dir(R + "/second")
+  write_file(R + "/second/second.eg", "\ncore.begin(\{\n  name: \"second\",\n  kind: \"module\",\n  uuid: \"u2\",\n\})\n")
+  make_dir(R + "/second/Count")
+  write_file(R + "/second/Count/Count.eg", "component Count \{\n  state \{ n: 0 \}\n\}\n")
+  parts.forget()
+  let t = parts.placed(R, R + "/second/Count/Count.eg", front.parse(read_file(R + "/second/Count/Count.eg"), "Count.eg"))
+  expect t.named == { Count: "second.Count" } and t.items[0].name == "Count", str(t.named)
+  remove_path(R + "/second")
+  parts.forget()
+  expect parts.several(R) == {}
+}
+test "a part an older Emerge wrote in is read past, its lines where they were" {
+  let t = parts.whole(R, R + "/notes/notes.eg", "let a = 1\n// -- in it (written from this folder)\nuse \"./gone.eg\" as gone\n// -- end\nlet b = 2\n")
+  expect find_text(t, "gone") < 0 and split(t, "\n")[4] == "let b = 2", t
+}
+test "any layer folds and opens again, the same bytes, and what was folded in it is known" {
+  let deep = R + "/cortex/Count/sums"
+  let was = read_bytes(deep + "/add.eg")
+  for d in [deep, R + "/cortex/Count"] {
+    let r = world.contract(d)
+    expect r.ok and world.contracted(d) != null, r.why
+  }
+  let e = world.expand(R)
+  expect e.ok and e.opened == [R + "/cortex/Count"], json(e.opened)
+  expect read_bytes(deep + "/add.eg") == was
+  expect world.contract(deep).ok and world.expand(R).opened == [deep]
+  expect world.fold([deep]).ok and world.contracted(deep) != null
+}

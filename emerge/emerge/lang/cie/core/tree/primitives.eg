@@ -1,0 +1,40 @@
+// primitives(dir, core) → { primitives, functions }: what is in a core's folder that is not a core, a component or the encoder. A primitive is a folder;
+// what is in it is its functions, one file each, or smaller primitives. Each has a uuid from the core's and its place, kept when it is edited, and a
+// hash from what it says.
+use "./find.eg" as _find
+use "./components.eg" as _components
+use "./shape.eg" as _shape
+use "../database/boxed.eg" as _boxed
+fn _under(dir, at, core, but) {
+  var r = { primitives: [], functions: [] }
+  for n in sort(list_dir(dir)) {
+    let p = dir + "/" + n
+    if n != "crf-cie-eg" and not (n ends_with ".database") and not (n starts_with ".") and not (but contains n) and is_dir(p) {
+      if _find.core_file(p) == null {
+        let id = at + n
+        let inner = _under(p, id + ".", core, [])
+        if _components.component_file(p) == null {
+          var made_of = []
+          var shape = []
+          var whole = ""
+          for f in sort(list_dir(p)) {
+            if f != n + ".eg" and not is_dir(p + "/" + f) and _find.is_code(p + "/" + f) {
+              let t = read_file(p + "/" + f)
+              let name = slice(f, 0, len(f) - 3)
+              whole = whole + t
+              made_of[len(made_of)] = name
+              for s in _shape.shape(t) { shape[len(shape)] = _shape.said(s) }
+              r.functions[len(r.functions)] = { id: id + "." + name, primitive: id, file: replace(id, ".", "/") + "/" + f, uuid: _boxed.uuid_of(core + "#" + id + "." + name), shape: map(_shape.shape(t), fn(s) = _shape.said(s)), hash: hex(sha256(bytes(t))), here: true }
+            }
+          }
+          for q in inner.primitives { made_of[len(made_of)] = q.id }
+          r.primitives[len(r.primitives)] = { id: id, made_of: made_of, shape: shape, uuid: _boxed.uuid_of(core + "#" + id), hash: hex(sha256(bytes(whole))), here: true }
+        }
+        for q in inner.primitives { r.primitives[len(r.primitives)] = q }
+        for q in inner.functions { r.functions[len(r.functions)] = q }
+      }
+    }
+  }
+  return r
+}
+fn primitives(dir, core) = _under(dir, "", core, _find.apart(dir))

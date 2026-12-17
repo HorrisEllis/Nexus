@@ -25,6 +25,14 @@ const http   = require('http');
 const crypto = require('crypto');
 
 const OL_URL  = process.env.OLLAMA_URL    || 'http://127.0.0.1:3749';
+// 2026-12-17 — James Brooks: "we dont have ollama dude. we have the model server" · "just get it connectred" · "no couplinh". The door on
+// :3749 is deleted. Copilot is inference's own member, so it asks inference's drawbridge (inference/cli/cli.eg: its ask and job hooks)
+// directly, never through COS or a port; run without waiting on it, so nothing that asks is ever held.
+const _path = require("path");
+const _hook = (name, q, ms) => new Promise((done) => require('child_process').execFile(process.execPath,
+  [_path.join(__dirname, '..', '..', 'emerge', 'emerge', 'lang', 'eg.js'), 'run', 'inference/cli/cli.eg', name, JSON.stringify({ home: require('os').homedir().replace(/\\/g, '/'), ...q })],
+  { cwd: _path.join(__dirname, '..', '..'), encoding: 'utf8', timeout: ms || 60000, maxBuffer: 16 * 1024 * 1024, windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } },
+  (e, out) => { try { done(JSON.parse(String(out || '').trim().split('\n').pop())); } catch (_) { done({ ok: false, why: (e && e.message) || 'inference/cli/cli.eg did not answer' }); } }));
 const GD_URL  = process.env.GUARDIAN_URL  || 'http://127.0.0.1:7820';
 const CX_URL  = process.env.CORTEX_URL    || 'http://127.0.0.1:3748';
 
@@ -141,36 +149,15 @@ async function _tryOllama(prompt, opts = {}) {
     // before, from the download manager. A composed prompt (idearium's repo agent) carries its own memory block.
     if (opts.memory === true) {
       try {
-        const mem = await require('../../lib/agent-memory.js').recall({ agentId: opts.memoryAgent || opts.agentId || 'copilot', query: prompt });
+        const mem = await require('../agent-system/agent-memory.js').recall({ agentId: opts.memoryAgent || opts.agentId || 'copilot', query: prompt });
         if (mem.text) prompt = `${mem.text}\n\n${prompt}`;
       } catch (_) { /* memory is context, never a reason not to answer */ }
     }
     // Submit job
-    const job = await _post(`${OL_URL}/api/jobs`, {
-      prompt,
-      // §0.39.269 — the bridge records the finished exchange to the download manager under this agent.
-      agentId:       opts.memoryAgent || opts.agentId || 'copilot',
-      compartmentId: opts.compartmentId || undefined,
-      repoUuid:      opts.repoUuid || undefined,
-      // §BUGFIX 2026-07-04: was hardcoded to 'mistral:7b' — ollama-bridge's
-      // own FALLBACK_MODEL, not its DEFAULT_MODEL (qwen2.5-coder:7b, the
-      // one the CLI's own onboarding tells users to `ollama pull`). If a
-      // user only pulled the documented default, every co-pilot job ever
-      // submitted requested a model that was never installed and failed
-      // silently — _tryOllama() catches everything and returns null, so
-      // this always looked like "falling through to Guardian," never like
-      // an error. Omitting model here lets ollama-bridge apply its own
-      // real default/fallback chain instead of a copy of one string here
-      // permanently frozen out of sync with the other.
-      ...(opts.model ? { model: opts.model } : {}),
-      intent:      opts.intent || 'ask',
-      componentId: 'copilot.lifeline',
-      hookId:      'copilot.lifeline.ollama',
-      requestId:   opts.requestId,
-      sessionId:   opts.sessionId,
-      maxTokens:   opts.maxTokens || 1024,
-      timeoutMs:   opts.timeoutMs || 30000,
-    });
+    const asked = await _hook('ask', { ask: {
+      owner: `copilot:${opts.memoryAgent || opts.agentId || 'copilot'}`, max_tokens: opts.maxTokens || 1024, ...(opts.model ? { model: opts.model } : {}), prompt } });
+    const job = asked && asked.ok && asked.value ? { jobId: asked.value.id } : null;
+
 
     if (!job?.jobId) return null;
 
@@ -179,7 +166,8 @@ async function _tryOllama(prompt, opts = {}) {
     const pollMax = Math.max(OLLAMA_POLL_MAX, Math.ceil((opts.timeoutMs || 0) / 1000) + 10);
     for (let i = 0; i < pollMax; i++) {
       await new Promise(r => setTimeout(r, 1000));
-      const status = await _get(`${OL_URL}/api/jobs/${job.jobId}`);
+      const _j = await _hook('job', { id: job.jobId }).catch(() => null);
+      const status = _j && _j.ok ? { job: _j.value } : null;
       if (status?.job?.status === 'complete') {
         const text       = status.job.result || '';
         const confidence = _estimateConfidence(text, prompt);
@@ -455,8 +443,8 @@ function _persist(opts, result) {
 // the normal cascade rather than dead-ending — they asked for a specific
 // agent, but they should still get an answer.
 // §0.59.1 — James: "deepseek is absent." Was hard-coded without deepseek or perplexity; the browser agents now come from
-// lib/agent-providers.js (the guardian userscripts — one source), then the local ones
-const KNOWN_AGENTS = [...(() => { try { return require('../../lib/agent-providers.js').guardianProviders(); } catch (_) { return ['chatgpt', 'claude', 'deepseek', 'gemini', 'perplexity']; } })(), 'mistral', 'ollama'];
+// inference/agent-system/agent-providers.js (the guardian userscripts — one source), then the local ones
+const KNOWN_AGENTS = [...(() => { try { return require('../agent-system/agent-providers.js').guardianProviders(); } catch (_) { return ['chatgpt', 'claude', 'deepseek', 'gemini', 'perplexity']; } })(), 'mistral', 'ollama'];
 const EXPLICIT_AGENT_RE = new RegExp(
   `\\b(?:talk to|use|switch to|route (?:this|it)? ?to|ask)\\s+(${KNOWN_AGENTS.join('|')})\\b`, 'i'
 );
@@ -728,7 +716,7 @@ async function route(prompt, opts = {}) {
     });
   } catch (_) { /* event pipeline unreachable — the real route proceeds regardless, §1.2 non-blocking */ }
 
-  // §0.39.269 — copilot's own conversation is one agent with one memory (lib/agent-memory.js, over the download
+  // §0.39.269 — copilot's own conversation is one agent with one memory (inference/agent-system/agent-memory.js, over the download
   // manager): recalled before Ollama answers (_tryOllama, memory:true) and recorded under 'copilot' afterwards.
   // Its own field, not agentId: an agentId makes _tryGuardian skip the "is that tab connected?" check (a repo-tab rule).
   const result = await _routeInner(prompt, { ...opts, requestId, memoryAgent: opts.memoryAgent || opts.agentId || 'copilot', memory: opts.memory !== false });

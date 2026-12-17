@@ -438,9 +438,11 @@ function createServer(sup, opts = {}) {
           // 2026-12-16, his: "cli.eg hooks into the core as a nested component" (CF10): <sys>/cli/cli.eg first, <sys>/cli.eg until a system moves
           const sys = db[1], rel = require('fs').existsSync(path.join(root, sys, 'cli', 'cli.eg')) ? `${sys}/cli/cli.eg` : `${sys}/cli.eg`, cli = path.join(root, rel);
           if (!require('fs').existsSync(cli)) return send(res, 404, { ok: false, error: `${sys} has no drawbridge (${rel})` });
-          const run = (cmd, q) => { const r = require('child_process').spawnSync(process.execPath, [path.join(root, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', rel, cmd, ...(q ? [JSON.stringify(q)] : [])], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
-            try { return JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (_) { return { ok: false, error: `${rel} did not answer`, said: String(r.stderr || r.stdout || '').slice(0, 400) }; } };
-          const reg = run('registry'); if (reg.ok === false) return send(res, 502, reg);
+          // 2026-12-17 — James Brooks: "is copilot coupled to cos. it crashes cos when i asked". This ran the drawbridge with spawnSync: COS's whole
+          // process stopped for every hook call (seconds each), so copilot asking every second froze COS. Now COS never waits on a drawbridge.
+          const run = (cmd, q) => new Promise((done) => require('child_process').execFile(process.execPath, [path.join(root, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', rel, cmd, ...(q ? [JSON.stringify(q)] : [])], { cwd: root, encoding: 'utf8', timeout: 60000, maxBuffer: 64 * 1024 * 1024, windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }, (e, out, err) => {
+            try { done(JSON.parse(String(out || '').trim().split('\n').pop())); } catch (_) { done({ ok: false, error: `${rel} did not answer`, said: String(err || out || (e && e.message) || '').slice(0, 400) }); } }));
+          const reg = await run('registry'); if (reg.ok === false) return send(res, 502, reg);
           if (db[2] === 'hooks') return send(res, 200, reg);
           const offered = ((reg.value && reg.value.hooks) || []).some((h) => h.name === db[3] && h.direction === 'in');
           if (!offered) return send(res, 404, { ok: false, error: `${sys} offers no in hook ${db[3]}`, hooks: (reg.value && reg.value.hooks) || [] });
@@ -452,7 +454,7 @@ function createServer(sup, opts = {}) {
             let v = null; try { v = await require('../../lib/raid-port.js').approveTool(sys, `${sys}.${db[3]}`, { action: db[3], intent: { action: db[3], target: sys }, causedBy: by, proof }); } catch (e) { v = { approved: null, reason: `RAID unreachable: ${e.message}` }; }
             if (v && v.approved === false) return send(res, 403, { ok: false, refused: true, error: `RAID did not approve ${sys}.${db[3]} for ${by}: ${v.reason || 'no reason'}` });
             if (!v || v.approved == null) { if (/^(agent|rule):/.test(by)) return send(res, 503, { ok: false, error: `RAID could not be asked about ${sys}.${db[3]} for ${by}: ${(v && v.reason) || 'no answer'}` }); sup.note('raid-unasked', `${sys}.${db[3]} for ${by} went on without RAID: ${(v && v.reason) || 'no answer'}`, { by }); } }
-          return send(res, 200, run(db[3], q));
+          return send(res, 200, await run(db[3], q));
         } }
       { const lm = /^\/api\/cos\/systems\/([^/]+)\/location$/.exec(p);
         if (lm && m === 'GET') { const name = decodeURIComponent(lm[1]); const d = sup.declarations().find(x => x.name === name || x.system === name);

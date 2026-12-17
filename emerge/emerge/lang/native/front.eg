@@ -9,6 +9,10 @@
 // components, kinds, emit, …) are refused by name at the line they start.
 
 // ── lexer ────────────────────────────────────────────────────────────────────
+// a character other languages use, and what Emerge says for it: the error names the fix (core.spec.eg DP1: a 3B wrote ! three times, told only it was
+// unexpected)
+let SAID_HERE = { "!": ": write the word not, as in: not a", "&": ": write the word and", ";": ": one statement on each line, with nothing at its end",
+  "'": ": text goes in double quotes" }
 let KEYWORDS = { use: 1, as: 1, fn: 1, compartment: 1, component: 1, template: 1, spawn: 1, despawn: 1, wire: 1, send: 1,
   state: 1, constraint: 1, invariant: 1, on: 1, axiom: 1, test: 1, let: 1, var: 1, if: 1, else: 1, while: 1, for: 1, in: 1,
   break: 1, skip: 1, return: 1, emit: 1, with: 1, record: 1, gap: 1, promote: 1, try: 1, expect: 1, whatif: 1, true: 1,
@@ -354,7 +358,7 @@ fn lex_range(start, end, line0, col0) {
       col += len(ops_bytes[found])
       skip
     }
-    syntax_error("unexpected character \"{text(i, i + 1)}\"", line, col)
+    syntax_error("unexpected character \"{text(i, i + 1)}\"{get(SAID_HERE, text(i, i + 1), "")}", line, col)
   }
   if len(toks) > 0 and toks[len(toks) - 1].t != "NL" { toks[len(toks)] = tok("NL", "\n", line, col) }
   toks[len(toks)] = tok("EOF", null, line, col)
@@ -575,6 +579,18 @@ fn parse_kind() {
   want_op("\}", "to close the kind")
   return k
 }
+// state says the value each thing starts with; a type there is what a 3B writes first (core.spec.eg DP1), so it is told the value to write
+fn _or(t) {
+  if t.t == "OP" and t.v == "|" { return ": write the word or" }
+  return ""
+}
+let EMPTY = { num: "0", int: "0", float: "0", string: "\"\"", bool: "false", list: "[]", map: "\{\}" }
+fn _starts_with_a_value(name, ex, t) {
+  if ex.type == "Ident" and has(EMPTY, ex.name) { perr("{name}: {ex.name} is a type; state says the value it starts with: write {name}: {EMPTY[ex.name]}", t) }
+  if ex.type == "List" {
+    for x in ex.items { if x.type == "Ident" and has(EMPTY, x.name) { perr("{name}: [{x.name}] is a type; state says the value it starts with: write {name}: []", t) } }
+  }
+}
 fn parse_compartment(is_comp) {
   let t = next()
   let is_template = t.v == "template"
@@ -614,7 +630,10 @@ fn parse_compartment(is_comp) {
         let f = want_ident("a state field name")
         want_op(":", "after the field name")
         skip_nl()
-        fields[len(fields)] = { name: f.v, expr: parse_expr(), line: f.line, col: f.col }
+        let at_ = peek(0)
+        let starts = parse_expr()
+        _starts_with_a_value(f.v, starts, at_)
+        fields[len(fields)] = { name: f.v, expr: starts, line: f.line, col: f.col }
         skip_nl()
         if is_op(",") {
           next()
@@ -1377,5 +1396,5 @@ fn parse_primary() {
       return node("Map", t, { entries: entries })
     }
   }
-  perr("expected an expression, found {describe(t)}", t)
+  perr("expected an expression, found {describe(t)}{_or(t)}", t)
 }

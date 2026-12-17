@@ -1,0 +1,91 @@
+// tables(says) → every table of a core's database, declared: what it holds, the module of CRF-CIE-EG whose data it is, and the rules that make its
+// rows from the ledger. fold.eg reads the rules and knows no table by name; a core says tables of its own in its core.begin (tables: { ... }).
+// James Brooks, 2026-12-16: "a table for each module of the encoders data" · "the ledger, warp 2 each causes and effects of each relational fields
+// interactions. lineage. everything that crf-cie-eg and the core does. all the data is managed in tables." · "remember nothing hardcoded"
+//   carried  its rows are cores, that go from place to place: each says its uuid
+//   told     its rows are said by the core when it opens: what is in it now           growing   it grows with every event: the last `keep` go on
+//   rules    { from: kinds of entry, when: a path that must be there, each: a list or map to go through, known: only a row that is there already,
+//              id, row: { field: path }, add: { field: path or number }, push: { field: path }, least: { field: path }, lay: { field: path } }
+//   a path   "a.b" in the entry's body · "@kind" "@seq" of the entry · "each" "each.key" "each.b" of what is gone through · "=x" the word x · a
+//            list of paths: joined by a dot · a number: itself. A path to nothing leaves the field out.
+let EVENTS = ["came", "left", "changed", "transition", "rejected", "gap", "unrouted", "aborted", "whatif", "promote", "promotion_refused"]
+fn _base() = {
+  cores: { of: "core/core", told: true, carried: true, holds: "this core, and the cores in it or that hold it" },
+  wires: { of: "core/relational", told: true, holds: "each wire: its uuid, the hooks it joins and the types that cross it" },
+  types: { of: "cie/check", told: true, holds: "the type of every field of every hook, and of every state" },
+  commands: { of: "cie/contract", told: true, holds: "each thing that can be asked, what it takes, how often it was and how long it took", rules: [
+    { from: ["ran"], known: true, id: "command", add: { asked: 1 }, row: { last_ms: "changes.ask_ms" } }] },
+  cli: { of: "core/core", told: true, holds: "what its program is told, word by word" },
+  routes: { of: "core/core", told: true, holds: "the address of each command for a door that serves it, when the core says api" },
+  axioms: { of: "cie/world", told: true, holds: "each law that holds over the whole of it" },
+  taxonomy: { of: "cie/observe", told: true, holds: "each kind of event there is, the tables it is written to, and how many came", rules: [
+    { from: push(push(EVENTS, "effect"), "ran"), known: true, id: "@kind", add: { came: 1 } }] },
+  peers: { of: "core/pulse", told: true, carried: true, holds: "each running core it has met, by its fingerprint" },
+  components: { of: "cie/world", told: true, holds: "each component: its uuid, what it takes and gives" },
+  hooks: { of: "cie/contract", told: true, holds: "each way in and out of a component, and the shape that crosses it" },
+  primitives: { of: "core/tree", told: true, holds: "each primitive: what it bundles, its shape, and how often what is in it ran and was refused", rules: [
+    { from: EVENTS, each: "through_layers", known: true, id: "each.id", add: { ran: "each.times", refused: "each.refused" }, row: { last: "id" } }] },
+  functions: { of: "cie/primitives", told: true, holds: "each function, one file each: its uuid, its version, its shape, how often it ran and was refused, and why last", rules: [
+    { from: EVENTS, each: "through", known: true, id: "each.id", add: { ran: "each.times", refused: "each.refused" }, row: { last: "id", refused_why: "each.why" } }] },
+  slots: { of: "core/tree", told: true, holds: "each gap the core leaves for what is put into it: open, or the files that fill it" },
+  apart: { of: "core/tree", told: true, holds: "what is in its folder and is not its part yet: left to bring in" },
+  encoder: { of: "cie/encoder", told: true, holds: "each file of this core's own CRF-CIE-EG: its version, what it uses, the tables its data is in" },
+  lineage: { of: "cie/change", told: true, holds: "each file of the core's own: its hash, the one before it, how many versions" },
+  versions: { of: "cie/change", holds: "each change of a file: its hash and the one before it, the build it made, and the last event before it" },
+  builds: { of: "cie/build", told: true, holds: "what the core is built from, as one hash, and the one before it" },
+  constraints: { of: "field/field", told: true, holds: "what must hold, how often it refused and what it cost", rules: [
+    { from: ["rejected"], known: true, id: ["compartment", "constraint"], add: { refused: 1 } },
+    { from: ["transition"], each: "violations", known: true, id: ["compartment", "each.constraint"], add: { gave_way: 1, cost_so_far: "each.cost" } }] },
+  relationships: { of: "field/relationship", holds: "each relationship from the first time something crossed it: how often, how often refused, the last", rules: [
+    { from: push(EVENTS, "effect"), when: "crossed", id: "crossed", add: { crossed: 1 }, row: { last: "id" } },
+    { from: ["rejected"], when: "crossed", id: "crossed", add: { refused: 1 } },
+    { from: ["effect"], when: "refused", id: "crossed", add: { refused: 1 } },
+    { from: EVENTS, each: "through", id: "each.over", add: { crossed: "each.times", refused: "each.refused" }, row: { last: "id" } }] },
+  events: { of: "cie/ledger", growing: true, holds: "every access: which component, by what, what changed", rules: [
+    { from: EVENTS, id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", by: "signal", cause: "cause", root: "root", build: "build", file: "file", hash: "hash", changes: "changes" } }] },
+  causes: { of: "field/warp", growing: true, holds: "WARP 2: each cause linked to its effect, and the relationship it crossed", rules: [
+    { from: push(EVENTS, "effect"), when: "cause", id: "id", row: { seq: "@seq", cause: "cause", effect: "id", crossed: "crossed" } },
+    { from: EVENTS, each: "through", id: "each.at", row: { seq: "@seq", cause: "each.cause", effect: "each.at", crossed: "each.over", times: "each.times", why: "each.why" } }] },
+  effects: { of: "cie/effects", growing: true, holds: "each cause with everything it caused directly, in this core or another", rules: [
+    { from: push(EVENTS, "effect"), when: "cause", id: "cause", row: { seq: "@seq" }, push: { effects: "id" } }] },
+  processes: { of: "field/process", growing: true, holds: "each ask from its beginning to its end: every event it caused, in order", rules: [
+    { from: EVENTS, id: "root", row: { seq: "@seq" }, push: { events: "id", through: ["compartment", "signal"] } }] },
+  states: { of: "core/database", holds: "each component as it was left", rules: [
+    { from: ["transition"], id: "compartment", lay: { holds: "changes" } }] },
+  deviations: { of: "cie/sigma_delta", growing: true, holds: "sigma and delta of each number at each event", rules: [
+    { from: ["transition", "ran"], each: "measure.learned", id: ["id", "each.key"], row: { seq: "@seq", event: "id", number: ["compartment", "each.key"], sigma: "each.sigma", delta: "each.delta", measured: "each.measured" } },
+    { from: ["transition"], when: "measure.sigma", id: ["id", "=declared"], row: { seq: "@seq", event: "id", number: "=declared", sigma: "measure.sigma", delta: "measure.delta" } }] },
+  baselines: { of: "field/wave", made: "learned", holds: "what each number has learned of itself: its middle, crest, trough and swing" },
+  drift: { of: "field/synth", holds: "where what was learned has left what was declared", rules: [
+    { from: ["transition"], each: "measure.drift", id: ["compartment", "each"], row: { event: "id" }, add: { times: 1 } }] },
+  friction: { of: "cie/crf", growing: true, holds: "each soft constraint that gave way, and its cost", rules: [
+    { from: ["transition"], each: "violations", id: ["id", "each.constraint"], row: { seq: "@seq", event: "id", constraint: "each.constraint", cost: "each.cost" } }] },
+  proven: { of: "cie/regression", holds: "the best proven for each goal, which is not undone", rules: [
+    { from: ["transition"], when: "goal", id: "goal", row: { event: "id" }, least: { gaps: "gaps" } }] },
+  refusals: { of: "field/causal", growing: true, holds: "each change refused, by what and why", rules: [
+    { from: ["rejected"], id: "id", row: { seq: "@seq", component: "compartment", constraint: "constraint", why: "reason", cause: "cause" } }] },
+  gaps: { of: "cie/observe", growing: true, holds: "each thing that could not be told, or had nowhere to go", rules: [
+    { from: ["gap", "unrouted", "aborted"], id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", of: "signal", missing: "missing", why: "message", error: "error" } }] },
+  whatifs: { of: "cie/world", growing: true, holds: "each what-if: what was tried, what it measured, and whether it was kept and why", rules: [
+    { from: ["whatif", "promote", "promotion_refused"], id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", of: "signal", cause: "cause",
+      refused: "tried.refused", gaps: "tried.gaps", cost: "tried.cost", at: "tried.at", better: "better", worse: "worse", why: "why" } }] }
+}
+fn tables(says) {
+  var t = _base()
+  let own = get(says, "tables", {})
+  for k in keys(own) { t[k] = own[k] }
+  return t
+}
+/** the rules by the kind of entry they read, each with its table's name: what fold goes through */
+fn rules(says) {
+  let t = tables(says)
+  var by = {}
+  for k in keys(t) {
+    for r in get(t[k], "rules", []) {
+      var mine = r
+      mine.table = k
+      for kind in r.from { by[kind] = push(get(by, kind, []), mine) }
+    }
+  }
+  return by
+}

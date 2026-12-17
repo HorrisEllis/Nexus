@@ -1,0 +1,10 @@
+use "./regression.eg" as reg
+let proven = [{ target: "idearium/index.js", gaps: 14 }, { target: "idearium/index.js", gaps: 2 }]
+let g1 = reg.gate(proven, { target: "idearium/index.js", gaps: 5 })
+print("worse (5 vs 2): ok=" + str(g1.ok) + " sigma=" + str(g1.sigma) + " -- " + g1.why)
+let g2 = reg.gate(proven, { target: "idearium/index.js", gaps: 0 })
+print("better (0 vs 2): ok=" + str(g2.ok) + " sigma=" + str(g2.sigma))
+let g3 = reg.gate(proven, { target: "idearium/index.js", gaps: 2 })
+print("equal (2 vs 2): ok=" + str(g3.ok) + " sigma=" + str(g3.sigma))
+let g4 = reg.gate(proven, { target: "new/file.js", gaps: 9 })
+print("first for new target: ok=" + str(g4.ok) + " -- " + g4.why)

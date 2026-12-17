@@ -1,0 +1,70 @@
+// lang/cie/test/connected.test.eg  WF1: cores connected across folders beside each other fold into one world file and open back, every byte.
+// James Brooks, 2026-12-16: "I want there to be like a world.eg file for all of it." Spec: emerge/spec/core.spec.eg ADDENDUM 2026-12-16 (WF1).
+// Run from the repository's folder: emerge.exe emerge/lang/cie/test/connected.test.eg -o <exe> --test, then the exe.
+use "../core/world/connected.eg" as W
+
+fn tree(root) {
+  make_dir("emerge/data")
+  make_dir("emerge/data/tests")
+  make_dir(root)
+  for d in ["cos", "raid", "raid/pipeline", "cortex", "cortex/brain", "other"] { make_dir(root + "/" + d) }
+  write_file(root + "/cos/cos.eg", "// cos\n")
+  write_file(root + "/raid/raid.eg", "// raid\n")
+  write_file(root + "/raid/pipeline/pipeline.eg", "// a module of raid\n")
+  write_file(root + "/cortex/cortex.eg", "// cortex\n")
+  write_file(root + "/cortex/brain/brain.eg", "// a module of cortex\n")
+  write_bytes(root + "/cortex/brain/bytes.bin", bytes([0, 1, 2, 255, 10, 13]))
+  write_file(root + "/cortex/cortex.exe", "a program, built from the folder")
+  write_file(root + "/other/other.eg", "// not connected\n")
+}
+fn fresh() = "emerge/data/tests/connected-" + str(now_ms())
+let DIRS = ["cos", "raid", "raid/pipeline", "cortex", "cortex/brain"]
+
+test "the connected cores fold into one world file; a module inside its system's folder is held once; a program is left out" {
+  let root = fresh()
+  tree(root)
+  let r = W.close_of(root, DIRS, "all", "00000000-0000-4000-8000-000000000001")
+  expect r.ok, r.why
+  expect r.files == 6, str(r.names)
+  expect not (r.names contains "cortex/cortex.exe")
+  expect path_exists(root + "/all.world.eg")
+  expect path_exists(root + "/cos/cos.eg"), "closing leaves the folders as they are"
+}
+
+test "contracted: only the world file stays of them, what was not connected is untouched; opened: every byte back where it was" {
+  let root = fresh()
+  tree(root)
+  let before = read_bytes(root + "/cortex/brain/bytes.bin")
+  let r = W.contract_of(root, DIRS, "all", "00000000-0000-4000-8000-000000000001")
+  expect r.ok, r.why
+  expect not path_exists(root + "/raid"), "raid folded away"
+  expect not path_exists(root + "/cos")
+  expect path_exists(root + "/cortex/cortex.exe"), "the program stays: it is not the world's"
+  expect path_exists(root + "/other/other.eg"), "what is not connected stays"
+  let o = W.open_of(root + "/all.world.eg", root)
+  expect o.ok, o.why
+  expect o.files == 6
+  expect read_file(root + "/raid/pipeline/pipeline.eg") == "// a module of raid\n"
+  expect read_bytes(root + "/cortex/brain/bytes.bin") == before
+}
+
+test "a world is never opened over a folder that holds files, nor one changed after it was closed" {
+  let root = fresh()
+  tree(root)
+  let r = W.close_of(root, DIRS, "all", "00000000-0000-4000-8000-000000000001")
+  expect r.ok, r.why
+  let o = W.open_of(root + "/all.world.eg", root)
+  expect not o.ok and find_text(o.why, "holds files") >= 0, str(o)
+  let t = read_file(root + "/all.world.eg")
+  write_file(root + "/all.world.eg", replace(t, "p0 = \"", "p0 = \"x"))
+  let w = W.open_of(root + "/all.world.eg", root + "/elsewhere")
+  expect not w.ok and find_text(w.why, "changed after it was closed") >= 0, str(w)
+}
+
+test "a folder that is not there is refused, nothing written" {
+  let root = fresh()
+  tree(root)
+  let r = W.close_of(root, ["cos", "nowhere"], "all", "00000000-0000-4000-8000-000000000001")
+  expect not r.ok and find_text(r.why, "nowhere") >= 0, str(r)
+  expect not path_exists(root + "/all.world.eg")
+}

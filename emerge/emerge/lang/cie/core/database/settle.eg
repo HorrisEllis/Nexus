@@ -1,0 +1,46 @@
+// settle(db) → db: the database whole, for when the core rests or its tables are asked for: the ledger with all that came since, and the tables made
+// from it. Past the entries the core says (snapshot), the ledger so far is kept beside it, ledger.<n>.eg, and a new one begins with a snapshot that
+// carries the chain on; of a table that grows with every event the last `keep` rows are held and shown, every one before is in the ledger.
+// ledger_of(path) · now_of(path) → its ledger, and the file the changes since are in
+use "../../ledger_eg.eg" as LE
+use "./safe.eg" as _safe
+use "./shown.eg" as _shown
+use "./tables.eg" as _tables
+fn ledger_of(path) = _shown.dir_of(path) + "/ledger.eg"
+fn now_of(path) = _shown.dir_of(path) + "/ledger.now.eg"
+fn _last(t, most) {
+  let ks = keys(t)
+  if len(ks) <= most { return t }
+  var seqs = []
+  for k in ks { seqs[len(seqs)] = t[k].seq }
+  let from = sort(seqs)[len(seqs) - most]
+  var m = {}
+  for k in ks { if t[k].seq >= from { m[k] = t[k] } }
+  return m
+}
+fn settle(given) {
+  var db = given
+  let now = now_of(db.path)
+  let file = ledger_of(db.path)
+  if not path_exists(now) and path_exists(db.path) { return db }
+  var ledger = ""
+  if path_exists(file) { ledger = read_file(file) }
+  if path_exists(now) { ledger = ledger + read_file(now) }
+  if ledger == "" { return db }
+  let about = _tables.tables(db.says)
+  let keep = get(db.says, "keep", 0)
+  if keep > 0 { for k in keys(about) { if get(about[k], "growing", false) { db.tables[k] = _last(db.tables[k], keep) } } }
+  let most = get(db.says, "snapshot", 0)
+  if most > 0 and db.in_file >= most {
+    write_file(_shown.dir_of(db.path) + "/ledger." + str(db.seq) + ".eg", ledger)
+    let s = LE.text_of(db.path, { seq: db.seq, hash: db.hash }, [{ kind: "snapshot", body: _safe.safe({ tables: db.tables, learned: db.learned }) }])
+    ledger = s.text
+    db.hash = s.hash
+    db.seq = db.seq + 1
+    db.in_file = 1
+  }
+  write_file(file, ledger)
+  _shown.shown(db)
+  if path_exists(now) { remove_path(now) }
+  return db
+}

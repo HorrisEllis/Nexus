@@ -1,0 +1,24 @@
+// offers(graph) → what a core takes and gives, as it tells another: [{ comp, hook, way, shape }]
+// between(mine, theirs, me, them) → what is to be joined between two running cores, both ways, by name and shape, as relational/joins.eg does inside
+// one: [{ id, gives, takes, giver, taker, way, comp, hook }]. way "out": ours gives, and comp and hook are theirs; "in": theirs gives to ours.
+fn offers(graph) {
+  var name = {}
+  for c in graph.components { name[c.id] = c.name }
+  var l = []
+  for h in graph.hooks { l[len(l)] = { comp: name[h.component_id], hook: h.name, way: h.direction, shape: json(h.shape) } }
+  return l
+}
+fn between(mine, theirs, me, them) {
+  var l = []
+  for a in mine {
+    for b in theirs {
+      if a.hook == b.hook and a.shape == b.shape and a.way != b.way {
+        let x = a.comp + "." + a.hook
+        let y = them + ":" + b.comp + "." + b.hook
+        if a.way == "out" { l[len(l)] = { id: x + " -> " + y, gives: x, takes: y, giver: me, taker: them, way: "out", comp: b.comp, hook: b.hook } }
+        else { l[len(l)] = { id: y + " -> " + x, gives: y, takes: x, giver: them, taker: me, way: "in", comp: a.comp, hook: a.hook } }
+      }
+    }
+  }
+  return l
+}
