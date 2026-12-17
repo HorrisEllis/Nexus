@@ -43,6 +43,33 @@ function _tokenOverlap(a, b) {
 }
 
 /**
+ * _matcher(rows, textOf, weightOf) → (content, limit) => [{ row, matchScore, rankScore }], best first (RC9, 2026-12-16). What every row says is cut
+ * into words once, here; rows of the same words are one group; a content is weighed only against the groups it shares a word with. The same numbers
+ * and order as weighing every row with _tokenOverlap. Make one for a question, and ask it for each thing the question looks at.
+ */
+function _matcher(rows, textOf, weightOf) {
+  const groups = new Map(), byToken = new Map();
+  rows.forEach((row, at) => {
+    const tokens = [...new Set(_tokenize(textOf(row)))]; if (!tokens.length) return;
+    const key = tokens.slice().sort().join(' ');
+    let g = groups.get(key);
+    if (!g) { g = { size: tokens.length, members: [] }; groups.set(key, g); for (const t of tokens) { if (!byToken.has(t)) byToken.set(t, []); byToken.get(t).push(g); } }
+    g.members.push({ row, at, weight: weightOf(row) });
+  });
+  for (const g of groups.values()) g.members.sort((a, b) => b.weight - a.weight || a.at - b.at);
+  return (content, limit) => {
+    const said = new Set(_tokenize(content)), shared = new Map();
+    for (const t of said) for (const g of byToken.get(t) || []) shared.set(g, (shared.get(g) || 0) + 1);
+    const best = [];
+    for (const [g, n] of shared) {
+      const matchScore = n / Math.max(said.size, g.size);
+      for (const m of g.members.slice(0, limit)) best.push({ row: m.row, at: m.at, matchScore, rankScore: matchScore * (0.5 + 0.5 * m.weight) });
+    }
+    return best.sort((a, b) => b.rankScore - a.rankScore || a.at - b.at).slice(0, limit);
+  };
+}
+
+/**
  * recordFix(signature, fix, opts) — explicit write. A signature that
  * already exists gets its successCount incremented (or failureCount, if
  * opts.outcome === 'failed' — the same fix tried again and not working
@@ -75,23 +102,15 @@ function recordFix(signature, fix, opts = {}) {
  * failureCount). Honest empty: no recorded fixes yet returns [], not a
  * fabricated suggestion.
  */
-function lookupFix(errorText, limit = 5) {
-  const rows = jaaDB.query('fix_map', {}).filter(r => !r._evicted);
-  if (!rows.length) return [];
-
-  const queryTokens = _tokenize(errorText);
-  const scored = rows.map(row => {
-    const overlap = _tokenOverlap(queryTokens, _tokenize(row.signature));
-    const total = row.successCount + row.failureCount;
-    const confidence = total > 0 ? row.successCount / total : 0.5; // unproven fix: neutral prior
-    return { ...row, matchScore: overlap, confidence, rankScore: overlap * (0.5 + 0.5 * confidence) };
-  }).filter(r => r.matchScore > 0);
-
-  scored.sort((a, b) => b.rankScore - a.rankScore);
-  return scored.slice(0, limit).map(r => ({
-    signature: r.signature, fix: r.fix, matchScore: r.matchScore,
-    confidence: r.confidence, successCount: r.successCount, failureCount: r.failureCount,
+const _confidence = (row) => { const total = row.successCount + row.failureCount; return total > 0 ? row.successCount / total : 0.5; };   // unproven fix: neutral prior
+/** the recorded fixes as they are now, ready to be asked of many texts: (errorText, limit) → as lookupFix */
+function fixMatcher() {
+  const match = _matcher(jaaDB.query('fix_map', {}).filter(r => !r._evicted), (r) => r.signature, _confidence);
+  return (errorText, limit = 5) => match(errorText, limit).map(({ row: r, matchScore }) => ({
+    signature: r.signature, fix: r.fix, matchScore,
+    confidence: _confidence(r), successCount: r.successCount, failureCount: r.failureCount,
   }));
 }
+function lookupFix(errorText, limit = 5) { return fixMatcher()(errorText, limit); }
 
-module.exports = { recordFix, lookupFix, _tokenize, _tokenOverlap, MODULE_ID };
+module.exports = { recordFix, lookupFix, fixMatcher, _matcher, _tokenize, _tokenOverlap, MODULE_ID };

@@ -25,27 +25,19 @@
  */
 
 const { jaaDB } = require('./jaa-db.js');
-const { _tokenize, _tokenOverlap } = require('./fix-map.js');
+const { _matcher } = require('./fix-map.js');
 
-function lookupBEPMatch(content, limit = 1) {
-  const rows = jaaDB.query('bep_patterns', {}).filter(r => !r._evicted);
-  if (!rows.length) return [];
-
-  const contentTokens = _tokenize(content);
-  const scored = rows.map(row => {
-    const overlap = _tokenOverlap(contentTokens, _tokenize(row.sequence));
-    // occurrenceCount is unbounded in principle; compress it into a 0..1
-    // confidence-like factor rather than letting a pattern seen 50 times
-    // dominate a fresh recall() call disproportionately.
-    const strength = Math.min(1, (row.occurrenceCount || 1) / 10);
-    return { ...row, matchScore: overlap, strength, rankScore: overlap * (0.5 + 0.5 * strength) };
-  }).filter(r => r.matchScore > 0);
-
-  scored.sort((a, b) => b.rankScore - a.rankScore);
-  return scored.slice(0, limit).map(r => ({
-    sequence: r.sequence, matchScore: r.matchScore, strength: r.strength,
+// occurrenceCount is unbounded in principle; compress it into a 0..1 confidence-like factor rather than letting a pattern seen 50 times
+// dominate a fresh recall() call disproportionately.
+const _strength = (row) => Math.min(1, (row.occurrenceCount || 1) / 10);
+/** the patterns as they are now, ready to be asked of many texts: (content, limit) → as lookupBEPMatch (RC9: read and cut into words once) */
+function bepMatcher() {
+  const match = _matcher(jaaDB.query('bep_patterns', {}).filter(r => !r._evicted), (r) => r.sequence, _strength);
+  return (content, limit = 1) => match(content, limit).map(({ row: r, matchScore }) => ({
+    sequence: r.sequence, matchScore, strength: _strength(r),
     occurrenceCount: r.occurrenceCount, selfSimilarity: r.selfSimilarity,
   }));
 }
+function lookupBEPMatch(content, limit = 1) { return bepMatcher()(content, limit); }
 
-module.exports = { lookupBEPMatch };
+module.exports = { lookupBEPMatch, bepMatcher };

@@ -196,6 +196,9 @@ class CortexPushRecall {
 
     // ── Step 3: score across selected lanes only (real math, not a stub) ─
     const now = Date.now();
+    // RC9 (2026-12-16): read once for the question, not once for every row: that held RAID still for minutes
+    const fixesFor = lanes.includes('failure') && fixMap ? fixMap.fixMatcher() : null;
+    const patternsFor = lanes.includes('bep') && bepLookup ? bepLookup.bepMatcher() : null;
     const scored = candidates.map(row => {
       const rowTokens = this._tokenize(row.content);
       let score = 0;
@@ -218,8 +221,8 @@ class CortexPushRecall {
       // confidence. Honest degrade: no fix-map available, or no matching
       // signature recorded yet, contributes 0 — same as any other lane
       // finding nothing, not an error and not a fabricated match.
-      if (lanes.includes('failure') && fixMap) {
-        const fixes = fixMap.lookupFix(row.content, 1);
+      if (fixesFor) {
+        const fixes = fixesFor(row.content, 1);
         if (fixes.length) {
           breakdown.failure = fixes[0].matchScore * (0.5 + 0.5 * fixes[0].confidence) * LANE_WEIGHTS.failure;
           score += breakdown.failure;
@@ -229,8 +232,8 @@ class CortexPushRecall {
       // against recorded bep_patterns sequences (event-type chains, not
       // prose — see bep-lookup.js's own honest-scope note on why this is
       // a real but coarse signal, not semantic matching).
-      if (lanes.includes('bep') && bepLookup) {
-        const matches = bepLookup.lookupBEPMatch(row.content, 1);
+      if (patternsFor) {
+        const matches = patternsFor(row.content, 1);
         if (matches.length) {
           breakdown.bep = matches[0].matchScore * (0.5 + 0.5 * matches[0].strength) * LANE_WEIGHTS.bep;
           score += breakdown.bep;

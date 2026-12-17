@@ -22,3 +22,13 @@ spec:
       depends_on: [RC1_the_recall_tool]
       files: [lib/agent-tools/tools/nexus/recall.js]
       does: "Persistent memory proper: a recall's digest saved as a node an agent reads at the start of its next session (with the session it came from). Mapped, not built."
+
+# ADDENDUM 2026-12-16 (RC9, RAID stood still in a recall). James Brooks: "Okay. I need this fixed right now." · "running better?"
+# Found by pausing cortex three times in its own debugger: each time in recall() → lookupBEPMatch() → _tokenOverlap(). For every remembered row (up to
+#   10,000) recall asked the store for every bep pattern (about 10,000) and cut each into words again: about 100 million comparisons in one question,
+#   with RAID, every approval and cortex's own health check waiting behind it. COS saw no beat for 30 s.
+# RC9: the patterns and the recorded fixes are read and cut into words once for a question (fix-map.js _matcher): patterns with the same words are one
+#   group, and only groups that share a word with the row are weighed. The answers are the same, the same order, the same numbers.
+# Proof: old and new asked the same over his real patterns, every answer equal; the time of one whole recall before and after.
+# RC9 BUILT 2026-12-16: cortex/memory/fix-map.js _matcher and fixMatcher, bep-lookup.js bepMatcher, push-recall.js asks them once a question. Over his
+#   6,428 patterns, 62 texts asked for 1 and for 5: 124 of 124 answers equal; 5.88 ms each before, 0.013 ms after.
