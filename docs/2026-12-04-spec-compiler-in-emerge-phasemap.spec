@@ -885,3 +885,18 @@ spec:
       found: "the second spec showed what the first could not: an event whose words say a new one is there makes it (meaning.eg _new_one); the first words under Purpose are the purpose though
         they hold a rule (written.eg); a field typed Tier.id is a Tier's; a choice no event changes is asked when the thing is made"
       open: "a running core took about 173 MB with next to nothing in it, and it answers with everything it holds each time; the face shows all of a kind, with no search"
+    SE17_the_second_shape_a_spec_in_blocks:
+      status: "IN PROGRESS 2026-12-17"
+      # James Brooks, 2026-12-17: "any type of file. any framework." · "use my leverage formula" (Leverage = Tension x Weight x f(Slope)) · "so lets do it" · "look at the other systems like
+      #   raid, or inference for the database. core controls it all. as easy as possible. free from ai."
+      why: "of 575 project specs read, 2 gave things to keep; 317 are written in blocks (identity, ports, params, modes, assembles, packs, behaviour, rules, acceptance), nearly all the same few"
+      build: "blocks.eg reads those blocks into what written.eg gives, so everything after it is the same: a tool is one thing kept (its settings, saved by name), each setting a field with its
+        range or its choices kept as a rule and one event that sets it; behaviour, rules and acceptance are rules; assembles are the parts it stands on; packs are presets named"
+      gaps: "a block that says TO WRITE is a gap, and so is a setting with no range, choices or kind; it is read as words until the gap is answered, and the rest goes on"
+      face: "a setting is changed on the setting itself: the value is pressed, not a button beside it (his: edit the thing itself)"
+      not: "what a behaviour sounds or looks like is told in words: it is kept as a rule and counted as not yet written, never claimed"
+      measured: "2026-12-17, the 317 block specs read in 11 s, no model: 157 have settings (545 in all), 15 of them with no gap; 87 more say what is still to write; 72 have neither; one
+        failed on an empty piece, fixed after. Before: 2 of 575. Swarm Oscillator, his Eravos spec: 53 files, 24 settings starting where the spec says (def), 0 gaps, built, 8 of 8 by its own buttons."
+      kind: "slotted.eg says what it made is: a tool (settings a person works) or a system (Emerge core.spec.eg 2026-12-17 (c): what a core is is a kind)"
+      open: "what a tool does is in words, kept as rules and counted, not written: Swarm Oscillator has every setting and no sound; its parts (osc-va, filter-svf, lfo ...) are named and not yet
+        joined, though Emerge's audio/ holds three of them; a gap's answer is not yet written into the spec; lines that run over two lines of a block are read one by one"

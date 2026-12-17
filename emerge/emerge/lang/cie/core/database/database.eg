@@ -7,6 +7,8 @@ fn uuid_of(id) = _boxed.uuid_of(id)
 fn boxed(name, kind, id, m) = _boxed.boxed(name, kind, id, m)
 fn unboxed(b) = _boxed.unboxed(b)
 fn said(name, kind, id, m) = _boxed.said(name, kind, id, m)
+use "./kinds.eg" as _kinds
+fn kinds(says, cores) = _kinds.kinds(says, cores)
 use "./flush.eg" as _flush
 fn flush(given) = _flush.flush(given)
 use "./fold.eg" as _fold

@@ -11,7 +11,7 @@
 //   spec/<name>.spec.eg           the spec in fields: the spec slot
 // The core's own file is laid first, by the core's maker (core.exe new).
 // James Brooks, 2026-12-17: "Do both" · "i mean for all systems."
-//   files(w, answers) → { files: [{ path, text }], gaps: [{ id, ask, choices }], settled: [meaning.eg's], notes: [says], shape }
+//   files(w, answers) → { files: [{ path, text }], gaps: [{ id, ask, choices }], settled: [meaning.eg's], notes: [says], shape, kind }
 use "./written.eg" as W
 use "./meaning.eg" as M
 
@@ -46,6 +46,9 @@ fn _new(r: map, verbs: list, from: map): string {
 }
 
 fn _kept(r: map, f: map): string {
+  if has(f, "low") {
+    return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is from " + str(f.low) + " to " + str(f.high) + "\nfn " + f.name + "(all) \{\n  for id in keys(all) \{\n    if all[id]." + f.name + " < " + _n(f.low) + " or all[id]." + f.name + " > " + _n(f.high) + " \{ return false \}\n  \}\n  return true\n\}\n"
+  }
   return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is one it allows: " + join(f.allowed, ", ") + "\nfn " + f.name + "(all) \{\n  for id in keys(all) \{\n    if not (" + json(f.allowed) + " contains all[id]." + f.name + ") \{ return false \}\n  \}\n  return true\n\}\n"
 }
 
@@ -72,11 +75,14 @@ fn _points(w: map, f: map): string {
   for r in w.records { if W._low(r.name) == replace(slice(name, 0, len(name) - 3), "_", "") { return r.name } }
   return ""
 }
+fn _event(w: map, name: string): map = filter(w.events, fn(e) = e.name == name)[0]
 fn _take(w: map, f: map, choices: list): map {
   var c = choices
   if len(c) == 0 { c = f.allowed }
   if M.kind(f) == "bool" { c = ["yes", "no"] }
-  return { name: f.name, kind: M.kind(f), choices: c, of: _points(w, f) }
+  var says = ""
+  if has(f, "low") { says = str(f.low) + " to " + str(f.high) + " " + get(f, "unit", "") }
+  return { name: f.name, kind: M.kind(f), choices: c, of: _points(w, f), says: trim(says) }
 }
 fn _face_of(w: map, r: map, ways: list): map {
   var main = ""
@@ -85,10 +91,18 @@ fn _face_of(w: map, r: map, ways: list): map {
     fields: map(r.fields, fn(f) = { name: f.name, kind: M.kind(f), allowed: f.allowed, time: find_text(f.type, "timestamp") >= 0, of: _points(w, f) }) }
 }
 
+/** a number in code: one below nothing is in brackets */
+fn _n(v: num): string {
+  if v < 0 { return "(0 - " + str(0 - v) + ")" }
+  return str(v)
+}
+
 fn files(w: map, answers: map): map {
   var out = []
-  var gaps = []
+  var gaps = get(w, "gaps", [])
   var notes = []
+  if get(w, "told", 0) > 0 { notes[len(notes)] = str(w.told) + " things it does are told in words: kept as rules, not written yet" }
+  if len(get(w, "parts", [])) > 0 { notes[len(notes)] = "it stands on: " + join(w.parts, ", ") }
   var ms = []
   var faces = []
   for e in w.events {
@@ -106,9 +120,11 @@ fn files(w: map, answers: map): map {
     var outs = []
     var cons = ["  constraint it_is_there hard \{ state.refused != \"it_is_there\" \}", "  constraint it_is_new hard \{ state.refused != \"it_is_new\" \}"]
     for f in r.fields {
-      if len(f.allowed) > 0 {
+      if len(f.allowed) > 0 or has(f, "low") {
         out[len(out)] = { path: low + "/kept/" + f.name + ".eg", text: _kept(r, f) }
-        cons[len(cons)] = "  constraint " + f.name + "_is_one_it_allows hard \{ kept." + f.name + "(state.all) \}"
+        var held = "_is_one_it_allows"
+        if has(f, "low") { held = "_is_in_its_range" }
+        cons[len(cons)] = "  constraint " + f.name + held + " hard \{ kept." + f.name + "(state.all) \}"
       }
     }
     let given = _asked(r, mine, makers)
@@ -152,14 +168,14 @@ fn files(w: map, answers: map): map {
         }
         out[len(out)] = { path: low + "/happens/" + fnm + ".eg", text: "// " + fnm + "(all, x)  " + m.event + " " + says + "\n// it changes " + s.field + " and nothing else (" + s.by + ")\nfn " + fnm + "(all, x) \{\n  var now = all\n" + body + "  return now\n\}\n" }
         var takes_ = []
-        if s.how == "case" { takes_ = [{ name: s.name, kind: "string", choices: keys(s.cases), of: "" }] }
+        if s.how == "case" { takes_ = [{ name: s.name, kind: "string", choices: keys(s.cases), of: "", says: "" }] }
         else if s.how == "given" { takes_ = [_take(w, f, [])] }
         else if s.name != s.field {
           var carried_ = []
           for c in m.carries { if len(c.values) > 0 { carried_ = c.values } }
-          takes_ = [{ name: s.name, kind: "string", choices: carried_, of: "" }]
+          takes_ = [{ name: s.name, kind: "string", choices: carried_, of: "", says: "" }]
         }
-        ways[len(ways)] = { name: fnm, label: W._low(_spoken(m.verb)), makes: false, told: false, takes: takes_ }
+        ways[len(ways)] = { name: fnm, label: W._low(_spoken(m.verb)), makes: false, told: false, on_itself: has(_event(w, m.event), "sets"), takes: takes_ }
         var tell = ""
         for o in m.also {
           let q = w.records[W._at(w.records, o)]
@@ -196,12 +212,15 @@ fn files(w: map, answers: map): map {
     faces[len(faces)] = _face_of(w, r, ways)
     out[len(out)] = { path: low + "/" + low + ".eg", text: "// " + low + ".eg  what is kept of each " + r.name + ", what it allows, and what can happen to it\ncomponent " + _comp(r.name) + " \{\n  state \{ all: \{\}, refused: \"\" \}\n" + join(cons, "\n") + "\n" + join(hooks, "\n") + "\n" + join(outs, "\n") + "\n\}\n" }
   }
+  // what it is is a kind (core/database/kinds.eg): settings a person works are a tool; what keeps things and lets them happen is a system
+  var kind = "system"
+  if len(filter(w.events, fn(e) = has(e, "sets"))) > 0 { kind = "tool" }
   let name = W.named(w.name)
   let shape = { title: _spoken(name), about: w.purpose, records: faces }
   out[len(out)] = { path: "idea/idea.eg", text: "// idea.eg  what it is to be, in his words: the spec's own purpose\nfield " + name + " : idea id \"idea." + name + "\" uuid \"" + W._uuid("idea." + name) + "\" \{\n  words = " + W._q(w.purpose) + "\n\}\n" }
   out[len(out)] = { path: "spec/" + name + ".spec.eg", text: W.fields(w) }
   out[len(out)] = { path: "ui/shape.eg", text: "// shape.eg  what its face needs to know of it, made from its spec: the things kept, their fields, what can happen to each\nfn shape() = " + _lit(shape) + "\n" }
-  return { files: out, gaps: gaps, settled: ms, notes: notes, shape: shape }
+  return { files: out, gaps: gaps, settled: ms, notes: notes, shape: shape, kind: kind }
 }
 
 /** the files put in a folder, each folder made that is not there */

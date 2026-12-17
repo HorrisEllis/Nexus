@@ -82,13 +82,15 @@ fn kind(f: map): string {
 }
 
 fn first(f: map, verbs: list): any {
+  if has(f, "starts") { return json(f.starts) }
   if len(f.allowed) > 0 {
     // a value that says the thing has not happened yet (unclassified, before classified) is what it starts as
     for v in f.allowed { for b in verbs { if W._sw(v, "un") and same(slice(v, 2, len(v)), b) { return "\"" + v + "\"" } } }
-    return "\"" + f.allowed[0] + "\""
+    return json(f.allowed[0])
   }
   if _list_type(f) { return "[]" }
   if _bool_type(f) { return "false" }
+  if has(f, "low") { return str(f.low) }
   if W._ew(f.type, "?") and _num_type(f) { return "0" }
   if W._ew(f.type, "?") { return "\"\"" }
   return null
@@ -143,6 +145,10 @@ fn of(w: map, e: map, answers: map): map {
   }
   if MAKES contains verb or _new_one(r, _tokens(e.says)) {
     out.makes = true
+    return out
+  }
+  if has(e, "sets") {
+    out.sets = [{ field: e.sets, how: "given", name: e.sets, cases: {}, by: "the spec" }]
     return out
   }
   let says = _tokens(e.says)

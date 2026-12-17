@@ -58,6 +58,6 @@ test "the same folders for every record" {
   expect map(r.files, fn(f) = f.path) contains "loop/loop.eg"
   expect map(r.files, fn(f) = f.path) contains "loop/happens/discharged.eg"
   expect map(r.files, fn(f) = f.path) contains "loop/kept/status.eg"
-  expect len(r.gaps) == 0 and len(r.notes) == 0
+  expect len(r.gaps) == 0 and len(r.notes) == 0 and r.kind == "system"
   expect SL.files(W.read(LOOP), {}).files == r.files
 }

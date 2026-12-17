@@ -348,6 +348,7 @@ fn _tell_all(g, at) {
     _came_and_went(s.name, line.files)
     var db = _dbs[s.name]
     db = database.tell(db, "cores", cores)
+    db = database.tell(db, "kinds", database.kinds(s, cores))
     db = database.tell(db, "peers", [])
     db = database.tell(db, "components", parts)
     for k in keys(reg) { db = database.tell(db, k, reg[k]) }
@@ -627,8 +628,19 @@ fn _turns() {
   for h in g.hooks { if h.name == "turn" and h.direction == "in" and has(names, h.component_id) { out = push(out, names[h.component_id]) } }
   return out
 }
+/** how much its databases hold: it grows with every entry */
+fn _grown() {
+  var n = 0
+  for k in keys(_dbs) { n = n + _dbs[k].seq }
+  return n
+}
 fn _stay() {
   var next = 0
+  // its tables are written when nothing has come for a while, so they can be read while it runs (core.spec 2026-12-17 (c))
+  let quiet_ms = get(_net.pulse, "settle_ms", 2000)
+  var last = _grown()
+  var since = now_ms()
+  var settled = 0 - 1
   let turns = _turns()
   _watch()
   let mark = region_begin()
@@ -641,6 +653,15 @@ fn _stay() {
         _net.changed = true
       }
       _flush()
+      if _grown() != last {
+        last = _grown()
+        since = now_ms()
+      }
+      else if last != settled and now_ms() - since >= quiet_ms {
+        _settle()
+        last = _grown()
+        settled = last
+      }
       // what the last beat made and nothing holds is given back, so a core that runs for months holds what it held at first
       region_end(mark, null)
       next = now_ms() + _net.pulse.every_ms

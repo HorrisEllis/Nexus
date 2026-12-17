@@ -222,6 +222,10 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     as = "<core>/database/shown.eg"
     from = "emerge/lang/cie/core/database/shown.eg"
   }
+  field core.database.kinds : module id "core.emerge.core.database.kinds" uuid "49ac36ff-8ee2-4ca8-b3c2-05b2fc889504" {
+    as = "<core>/database/kinds.eg"
+    from = "emerge/lang/cie/core/database/kinds.eg"
+  }
   field core.database.settle : module id "core.emerge.core.database.settle" uuid "417dcf4e-55e1-4420-8418-06a7299e5c1c" {
     as = "<core>/database/settle.eg"
     from = "emerge/lang/cie/core/database/settle.eg"

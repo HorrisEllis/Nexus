@@ -149,3 +149,10 @@ test "what a slot holds is kept in the database, and only what changed is writte
   db = database.tell(db, "slots", [{ id: "idea", holds: "the idea", open: false, files: ["idea/a.idea"], here: true }])
   expect db.seq > one and not db.tables.slots.idea.open and db.tables.slots.idea.files == ["idea/a.idea"], json(db.tables.slots)
 }
+test "what a core is is a kind: each there is, the cores that are it, its own said beside them, and one nobody says seen as not known" {
+  let rows = database.kinds({ kinds: { garden: "what grows" } }, [{ id: "a", kind: "system" }, { id: "b", kind: "system" }, { id: "c", kind: "garden" }, { id: "d", kind: "thing" }])
+  var by = {}
+  for r in rows { by[r.id] = r }
+  expect by.system.cores == ["a", "b"] and by.garden.cores == ["c"] and by.garden.is == "what grows"
+  expect by.thing.known == false and by.tool.known and by.tool.cores == []
+}

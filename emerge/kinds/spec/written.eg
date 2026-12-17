@@ -8,6 +8,7 @@
 //   about(w, r)      → what a rule names: { records, events, fields }
 //   units(w)         → every unit, layer by layer: [{ name, layer, level, takes, gives, does, fails, rules, body }]
 //   fields(w)        → the spec as a spec file's text, its parts the units
+use "./blocks.eg" as B
 let LAYERS = ["core", "records", "rules", "events", "flow", "face"]
 let SAYS_RULE = [" never ", " only ", " must ", " always ", " cannot ", " no ", " not "]
 let LETTERS = "abcdefghijklmnopqrstuvwxyz"
@@ -128,6 +129,7 @@ fn _rule_line(t: string): bool {
 }
 
 fn read(text: string): map {
+  if B.is(text) { return B.read(text) }
   var w = { name: "", purpose: "", records: [], events: [], rules: [], flow: [], unplaced: [] }
   let lines = split(replace(text, "\r", ""), "\n")
   var n = 0
@@ -283,7 +285,8 @@ fn units(w: map): list {
     var takes = rules
     var made = []
     if r != null {
-      for f in r.fields {
+      // an event that says the one field it sets is about that one
+      for f in filter(r.fields, fn(x) = not has(e, "sets") or x.name == get(e, "sets", "")) {
         let g = e.name + " > " + f.name
         made[len(made)] = g
         var mine = rules

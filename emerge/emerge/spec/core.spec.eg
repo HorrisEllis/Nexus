@@ -634,3 +634,12 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 // turn counted, the ask timed), about 1.4 MB of ledger every ten minutes, 200 MB a day, all saying that nothing happened. So: after a turn the core
 // looks whether any of its ledgers grew; only then is the ask itself recorded. Every other ask is recorded as before, and so is a turn that changed
 // something. A component must not count its own idle turns either (inference's Tasks did: it now counts the turns that moved a job).
+
+// ADDENDUM 2026-12-17 (c)  the database is there to be read while its core runs, and what a core is is a kind. James Brooks, 2026-12-17: "fix the database in the core."
+//   "core types. which are kinds."  "the core can be anything."  "core controls it all. as easy as possible. free from ai."
+// Found: a running core wrote only its ledger of changes (ledger.now.eg); its tables were made when it stopped or was asked for them, so a database opened while its
+//   core ran held one file, or tables as old as its last rest. And a core said its kind as any word, which nothing knew: system, kernel, module and runtime were in use.
+// (c1) When nothing has come for settle_ms (said in pulse; 2000 when it is not), a running core settles once: its tables are written, only those that changed. Nothing
+//   more is written until something comes, so a core at rest still writes nothing (b).
+// (c2) A table, kinds: each kind a core can be, what that is, and the cores here that are it (core/database/kinds.eg). A core says a kind of its own in core.begin,
+//   kinds: { name: "what it is" }. One that is neither is in the table with known = false: seen, never refused.

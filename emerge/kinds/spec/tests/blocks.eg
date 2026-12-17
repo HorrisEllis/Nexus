@@ -1,0 +1,35 @@
+// emerge/kinds/spec/tests/blocks.eg  the second shape: a spec in blocks (SE17)
+use "../blocks.eg" as B
+use "../written.eg" as W
+use "../slotted.eg" as SL
+let HORN = "# spec_id: x\nidentity:\n  id: eravos.air-horn ; label: Air Horn ; domain: music\n  purpose: a horn you can fire; from a pad.\nports:\n  in:  note_in\nparams: type [air horn, stab] · pitch 150..900 Hz · blastLen 80–800 ms · tilt -6..6 dB (its slope) · bend ±0.5 · top 2k..20k Hz · mystery\nbehaviour:\n  - blasts repeat on the\n    transport\nassembles (components):\n  clipper · ducker\nacceptance (air-horn.test.js):\n  - pitch is within 5 c\n"
+
+test "a setting is read by how it is written" {
+  expect B.setting("pitch 150..900 Hz").low == 150 and B.setting("pitch 150..900 Hz").high == 900
+  expect B.setting("tilt -6..6 dB").low == 0 - 6 and B.setting("bend ±0.5").low == 0 - 0.5
+  expect B.setting("top 2k..20k Hz").high == 20000 and B.setting("drive 0–30 dB").high == 30
+  expect B.setting("chord [single, fifth]").allowed == ["single", "fifth"]
+  expect B.setting("shrinkAnimation bool").name == "shrink_animation" and B.setting("type [a, b]").name == "type"
+  expect not B.setting("seed").known
+  let v = B.setting("SWARM   voices 1..32 def 9")
+  expect v.name == "voices" and v.group == "SWARM" and v.starts == 9 and v.high == 32
+  expect B.setting("sync [off, 1/4, bar] def off").starts == "off"
+  expect B.setting("one control per gap above, named in the component") == null
+}
+test "its blocks are one thing kept, its settings, and an event for each" {
+  let w = W.read(HORN)
+  expect w.name == "Air Horn" and w.purpose == "a horn you can fire; from a pad."
+  expect map(w.records[0].fields, fn(f) = f.name) == ["id", "name", "type", "pitch", "blast_len", "tilt", "bend", "top", "mystery"]
+  expect len(w.events) == 8 and w.parts == ["clipper", "ducker"]
+  expect map(w.rules, fn(r) = r.says) == ["blasts repeat on the transport", "pitch is within 5 c"]
+}
+test "what it does not say is a gap, and one it says is to write is too" {
+  expect map(W.read(HORN).gaps, fn(g) = g.id) == ["AirHorn.mystery is"]
+  expect map(W.read("identity:\n  id: a.b ; label: B\nparams: TO WRITE in the depth audit\n").gaps, fn(g) = g.id) == ["B params"]
+}
+test "its range is a rule of it" {
+  let r = SL.files(W.read(HORN), {})
+  expect map(r.files, fn(f) = f.path) contains "airhorn/kept/pitch.eg" and map(r.files, fn(f) = f.path) contains "airhorn/happens/set_pitch.eg"
+  expect r.kind == "tool"
+  expect r.notes[0] == "1 things it does are told in words: kept as rules, not written yet"
+}

@@ -11,6 +11,7 @@
 let EVENTS = ["came", "left", "changed", "transition", "rejected", "gap", "unrouted", "aborted", "whatif", "promote", "promotion_refused"]
 fn _base() = {
   cores: { of: "core/core", told: true, carried: true, holds: "this core, and the cores in it or that hold it" },
+  kinds: { of: "core/database", told: true, holds: "each kind a core can be, what that is, and the cores here that are it" },
   wires: { of: "core/relational", told: true, holds: "each wire: its uuid, the hooks it joins and the types that cross it" },
   types: { of: "cie/check", told: true, holds: "the type of every field of every hook, and of every state" },
   commands: { of: "cie/contract", told: true, holds: "each thing that can be asked, what it takes, how often it was and how long it took", rules: [
