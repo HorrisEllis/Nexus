@@ -11,7 +11,7 @@
 // "start a conversation with <name>" keeps it until "talk to nexus". Names are his (data/chat/names.json: alexander → chatgpt to begin).
 // Every turn is kept (data/chat/turns.jsonl) and the recent ones go with the next question.
 //   node cos/ui/chat-preview/server.js [--port 47160]
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.resolve(__dirname, '..', '..', '..'), PORT = Number((process.argv.indexOf('--port') > -1 && process.argv[process.argv.indexOf('--port') + 1]) || 47160);
 // AC18 0.60.861 — NEXUS_CHAT_DATA: a test gives its own folder, so it never writes his chat's state, names or turns
 const D = process.env.NEXUS_CHAT_DATA || path.join(ROOT, 'data', 'chat'), TURNS = path.join(D, 'turns.jsonl'), NAMES = path.join(D, 'names.json'), STATE = path.join(D, 'state.json'), PERS = path.join(D, 'personalities.json');
@@ -47,6 +47,28 @@ const call = (method, p, body) => ask(3748, method, p, body, 30000, 'RAID');
 const CG_PORT = () => Number(process.env.CLEARGL_IPC_PORT || 7702);
 const glass = (method, p, body, ms = 8000) => ask(CG_PORT(), method, p, body, ms, 'Clear Glass');
 const DOOR = () => Number(process.env.INFERENCE_PORT || 3749);
+// 2026-12-17 — the 3b through the drawbridge, no port (his: "wire it into copilot.anonymousservers.info"; the :3749 door is retired, inference
+// is a core now). ask/job hooks on inference/cli/cli.eg, run by Emerge, exactly as the model server answers them. home = his user folder, so
+// the model store under C:/Users/<him> is found; nothing hardcoded.
+const EG_CORE = path.join(ROOT, 'emerge', 'emerge', 'lang', 'eg.js');
+const coreRun = (hook, q, ms = 40000) => new Promise((resolve) => {
+  const c = require('child_process').spawn(process.execPath, [EG_CORE, 'run', 'inference/cli/cli.eg', hook, JSON.stringify(q)], { cwd: ROOT });
+  let out = ''; c.stdout.on('data', (d) => { out += d; });
+  const t = setTimeout(() => { try { c.kill(); } catch (_) {} }, ms);
+  c.on('close', () => { clearTimeout(t); try { resolve(JSON.parse(out.trim().split('\n').pop())); } catch (_) { resolve(null); } });
+  c.on('error', () => { clearTimeout(t); resolve(null); });
+});
+async function coreAsk(model, prompt) {
+  const home = os.homedir().replace(/\\/g, '/');
+  const a = await coreRun('ask', { home, ask: { prompt, model, owner: 'copilot.chat', max_tokens: 800, intent: 'ask' } });
+  const id = a && a.ok && a.value && a.value.id;
+  if (!id) return { ok: false, why: (a && a.why) || 'the model server did not take the job' };
+  for (let i = 0; i < 240; i++) { await new Promise((r) => setTimeout(r, 1500));
+    const g = await coreRun('job', { home, id }); const x = g && g.ok && g.value;
+    if (x && x.status === 'complete') return { ok: true, text: String(x.result || '').trim(), model: x.model };
+    if (x && /error|failed|cancel/i.test(String(x.status))) return { ok: false, why: x.error || x.status }; }
+  return { ok: false, why: `job ${id} still running (the model server keeps it; it is not lost)` };
+}
 const webText = (method, p, ms = 30000) => new Promise((ok) => { const q = http.request({ host: '127.0.0.1', port: DOOR(), path: p, method, timeout: ms }, (r) => { let t = ''; r.on('data', (c) => t += c); r.on('end', () => ok({ status: r.statusCode, text: t })); });
   q.on('error', (e) => ok({ status: 0, text: `the model server is not answering: ${e.message}` })); q.on('timeout', () => { q.destroy(); ok({ status: 0, text: 'the model server took too long' }); }); q.end(); });
 const PROVIDERS = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['gemini', 'Gemini'], ['perplexity', 'Perplexity']];
@@ -198,6 +220,13 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
   // compartments for an working memory". The request opens its compartment; the tools whose compartments match his words are handed to the
   // model (so any tool can be reached and the prompt still fits), with the request's working memory; they run without asking him; every call
   // and the answer are kept in the compartment. No text back: the paths below answer as before.
+  // 2026-12-17 (his: "wire it into copilot.anonymousservers.info") — Local model is a clean, direct line to the 3b: straight to the drawbridge,
+  // no RAID in the middle, no port. Nexus mode keeps RAID's routing below. This is the mode served at copilot.anonymousservers.info.
+  if (agent === 'local') {
+    const r = await coreAsk(chosen, prompt);
+    if (r.ok && r.text) return { text: r.text, by: `Local · ${shortModel(r.model || chosen)}` };
+    return { text: 'the model server did not answer: ' + (r.why || 'no answer'), by: 'Local' };
+  }
   if (agent === 'nexus' || agent === 'local') {
     const rid = inputId || ('chat-' + Date.now());
     // 0.60.779 — James, 2026-12-07: "we can do one question at a time. then we can build the smallest minimal outcome. then we can expand it
@@ -239,14 +268,10 @@ RAID read this as a request to act (keywords: ${(fd.keywords || []).join(', ') |
         if (x && x.status === 'failed') { last = { ok: false, error: 'RAID: ' + x.why }; break; } } }
     else last = { ok: false, error: 'RAID did not take it: ' + ((a && a.error) || 'no answer') };
   }
-  if (plan.some(([b]) => b === 'ollama')) {   // also when RAID could not answer: the direct way is the fallback
-    const j = await ask(3749, 'POST', '/api/jobs', { prompt, model: chosen, sessionId: 'cos-chat', componentId: 'copilot.chat', intent: 'ask', maxTokens: 800, timeoutMs: 240000 }, 15000, 'the model server');
-    const id = j && j.jobId;
-    if (id) { for (let i = 0; i < 200; i++) { await new Promise((r) => setTimeout(r, 1500));
-        const g = await ask(3749, 'GET', '/api/jobs/' + encodeURIComponent(id), null, 8000, 'the model server'), x = g && g.job;
-        if (x && x.status === 'complete' && String(x.result || '').trim()) return { text: String(x.result).trim(), by: `Nexus · ${shortModel(chosen)}` };
-        if (x && /failed|error|cancel/i.test(String(x.status))) { last = { ok: false, error: 'the model server: ' + (x.error || x.status) }; break; } } }
-    else last = { ok: false, error: 'the model server did not take it: ' + ((j && j.error) || 'no answer') };
+  if (plan.some(([b]) => b === 'ollama')) {   // also when RAID could not answer: the direct way is the fallback — the drawbridge, no port (2026-12-17)
+    const r = await coreAsk(chosen, prompt);
+    if (r.ok && r.text) return { text: r.text, by: `Nexus · ${shortModel(r.model || chosen)}` };
+    last = { ok: false, error: 'the model server: ' + (r.why || 'no answer') };
   }
   for (const [backend, who, tools] of plan) {
     // Co-pilot by name, never a port (lib/nexus-client.js finds it and wakes it through COS when it sleeps); tools: every registered agent tool
