@@ -45,3 +45,21 @@
 // DECIDED 2026-12-17 (asked whether CD5, what copilot knows of him, joins inference/brain or stands as its own component), James Brooks:
 // "In the brain". CD5's person-model, user-model and their routes become components of inference/brain, not a folder of their own; the brain
 // holds what is known of him (his earlier: "the brain is what holds this. he needs to use it always.").
+//
+// ADDENDUM 2026-12-17 — decomposed as he said, all of it at once (James Brooks: "or you decompose it like i said..." · "copilot. decompose
+// it"; his rule: "a core is a bundle of its components, each component a bundle of its primitives, pritimves a bundle of its funcations").
+// Each phase's folder is the component; each copilot file in it is one primitive, its own name kept (index.js takes its folder's name);
+// its functions are the file's. Every file converted by emerge/emerge/lang/cie/from_js.eg; what the converter refused is marked REFUSED in
+// the file and listed in inference/copilot-decomposed.txt, each closed in its phase. The JavaScript stays and runs until its primitive passes.
+// The new folders are apart in inference.eg until their phase passes (a folder in the core is built into it).
+//   inference/lifeline/        lifeline, lifeline-contracts, reword
+//   inference/tool-runtime/    tool-runtime, workset, capabilities, registry-components
+//   inference/intents/         intents, intent-learning, grammar-router, autonomy-router
+//   inference/self-model/      self-model, nexus-awareness, copilot-context, descriptor-projector, system-status, capability-extend
+//   inference/brain/person-model/  person-model (person-model/index.js), lattice, user-model, routes (routes/person-model.js)
+//   inference/intuition/       intuition, adversarial, analysis, axiom-manager, adaptive-fulfillment
+//   inference/diagnostics/     diagnostics, diagnostic-sweep, recursive-diagnose, repair-on-prompt, movement-map, optimizer, expectation-watcher
+//   inference/module-builder/  module-builder, assist-loop
+//   inference/activity-recall/ activity-recall, nexus-ask, opportunity
+//   inference/chat/            server (chat/server.js), cli
+//   inference/copilot/server/  server, config, inject-config, schemas (schemas/index.js), event-taxonomy, stream-digest (apart in copilot.eg)

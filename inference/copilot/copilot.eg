@@ -24,7 +24,7 @@ core.begin({
   axioms: [],
   tables: {},
   api: false,
-  apart: ["chat","compartment.eg","compartments","data","lib","output","phases","routes","schemas","working"],
+  apart: ["chat","compartment.eg","compartments","data","lib","output","phases","routes","schemas","server","working"],
   slots: [
     { id: "idea", holds: "what it is to be, in his words" },
     { id: "spec", holds: "what must hold of it, and how that is proven" },

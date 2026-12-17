@@ -25,7 +25,7 @@ core.begin({
   tables: {},
   api: false,
   holds: ["../guardian"],
-  apart: ["answer", "beat", "chats", "cli", "compartment.eg", "data", "drawbridge", "engine", "frameworks", "hats", "ollama", "phases", "route", "server", "settings", "test", "training", "web", "web-call"],
+  apart: ["activity-recall", "answer", "beat", "chat", "chats", "cli", "compartment.eg", "data", "diagnostics", "drawbridge", "engine", "frameworks", "hats", "intents", "intuition", "lifeline", "module-builder", "ollama", "phases", "route", "self-model", "server", "settings", "test", "tool-runtime", "training", "web", "web-call"],
   slots: [
     { id: "idea", holds: "what it is to be, in his words" },
     { id: "spec", holds: "what must hold of it, and how that is proven" },

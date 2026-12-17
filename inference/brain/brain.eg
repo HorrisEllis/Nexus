@@ -33,6 +33,7 @@ core.begin({
   axioms: [],
   tables: {},
   api: false,
+  apart: ["person-model"],
   pulse: { meet: ".pulse", up: 16, every_ms: 1000, look_ms: 5, misses: 3, reach: 16 }
 })
 
