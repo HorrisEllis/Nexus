@@ -146,7 +146,7 @@ fn core_of(s, cores, rows, calls) {
   for d in [s.dir, s.dir + "/ui", s.dir + "/public"] { for x in _files(d, fn(n) = _ends(n, ".egx") or _ends(n, ".html")) { ui = push(ui, x) } }
   var uses = []
   for dep in s.depends { if has(cores, dep) { uses = push(uses, cores[dep]) } }
-  var f = { name: s.name, dir: s.dir, compartment: s.compartment, data: s.data, config: config, ui: ui, uses: uses, units: s.dir + "/" + s.name + ".units.eg", calls: calls }
+  var f = { name: s.name, dir: s.dir, compartment: s.compartment, data: s.data, config: config, ui: ui, uses: uses, units: units_of(s, cores[s.name]), calls: calls }
   return _box(s.name, "compartment", "core." + s.name, f, ["name", "dir", "compartment", "data", "config", "ui", "uses", "units", "calls"], [way])
 }
 
@@ -214,7 +214,7 @@ fn _eg_files(dir, out) {
     let p = dir + "/" + n
     if is_dir(p) {
       if not (NOT_CODE contains n) and slice(n, 0, 1) != "." { o = _eg_files(p, o) }
-    } else if _ends(n, ".eg") and not _ends(n, ".test.eg") and not _ends(n, ".units.eg") and n != "compartment.eg" { o = push(o, p) }
+    } else if _ends(n, ".eg") and not _ends(n, ".test.eg") and not _ends(n, ".units.eg") and not _ends(n, ".field.eg") and n != "compartment.eg" { o = push(o, p) }
   }
   return o
 }
@@ -239,10 +239,21 @@ fn units_for(s, cores, prims) {
   return { units: units, refused: refused }
 }
 
+/** where a system's field form is written: its <name>.eg, or, when that is the core that runs, its core/ folder (CA17) */
+fn form_of(s) {
+  let own = s.dir + "/" + s.name
+  if path_exists(own + ".eg") { if find_text(read_file(own + ".eg"), "\ncore.begin(\{") >= 0 and is_dir(s.dir + "/core") { return s.dir + "/core/" + s.name + ".field.eg" } }
+  return own + ".eg"
+}
+fn units_of(s, form) {
+  if form ends_with ".field.eg" { return s.dir + "/core/" + s.name + ".units.eg" }
+  return s.dir + "/" + s.name + ".units.eg"
+}
+
 fn main() {
   let ss = systems()
   var cores = {}
-  for s in ss { cores[s.name] = s.dir + "/" + s.name + ".eg" }
+  for s in ss { cores[s.name] = form_of(s) }
   let rows = commands("raid/pipeline/idearium/cli/route-commands.js")
   var by_part = {}
   for s in ss {
@@ -269,7 +280,7 @@ fn main() {
           if has(by_part, p) and by_part[p] != s.name { into[cores[by_part[p]]] = true }
         }
       }
-      write_file(s.dir + "/" + s.name + ".units.eg", "// " + s.dir + "/" + s.name + ".units.eg " + MARK + s.name + ", its units: every component and function in its .eg files, each with\n// a uuid by groups (its core, itself, what it connects to). Made by raid/core/make_cores.eg (lang/cie/units.eg); run it again to remake this.\n\n" + U.write(us.units))
+      write_file(units_of(s, path), "// " + units_of(s, path) + " " + MARK + s.name + ", its units: every component and function in its .eg files, each with\n// a uuid by groups (its core, itself, what it connects to). Made by raid/core/make_cores.eg (lang/cie/units.eg); run it again to remake this.\n\n" + U.write(us.units))
       let b = core_of(s, cores, rows, sort(keys(into)))
       let head = "// " + path + " " + MARK + s.name + ": the system as a module of the core, hooked into RAID's field (raid/core/field.eg).\n// Made by raid/core/make_cores.eg from " + str(s.compartment) + " and the command rows that reach it; run it again to remake this.\n\n"
       write_file(path, head + bx.write([b]))

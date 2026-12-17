@@ -1,0 +1,57 @@
+// raid/core/tests/raid.test.eg  RAID's own core (docs/2026-11-02-cos-the-application-phasemap.spec CA17), asked through its program on a copy of its folder.
+// James Brooks, 2026-12-16: "okay i want each core from each system to hook into raids core."
+//   It builds the copy itself, in build/, and takes it away after: raid/ keeps no program of its own (his, 2026-12-16: "what is the program for?" "does it need that?").
+//   From the repository's folder: emerge.exe raid/core/tests/raid.test.eg -o <exe> --test --target windows, then the exe.
+let WORK = "build/test-raid-core"
+let BIN = "../Projects/1-Active/Emerge/emerge/lang/native/bin"
+fn clear(d) {
+  if not path_exists(d) { return null }
+  for n in list_dir(d) { if is_dir(d + "/" + n) { clear(d + "/" + n) } else { remove_path(d + "/" + n) } }
+  remove_path(d)
+}
+fn copy(from, to) {
+  if not path_exists(to) { make_dir(to) }
+  for n in list_dir(from) {
+    let p = from + "/" + n
+    if is_dir(p) { if not (n ends_with ".database") and not (["runs", ".pulse", "test"] contains n) { copy(p, to + "/" + n) } }
+    else if not (n ends_with ".database.eg") and find_text(n, ".exe") < 0 { write_bytes(to + "/" + n, read_bytes(p)) }
+  }
+}
+if not path_exists("build") { make_dir("build") }
+clear(WORK)
+make_dir(WORK)
+write_bytes(WORK + "/raid.eg", read_bytes("raid/raid.eg"))
+for d in ["crf-cie-eg", "canvas", "tasks"] { copy("raid/" + d, WORK + "/" + d) }
+let built = proc_run(replace(BIN + "/core.exe", "/", "\\"), ["build", BIN + "/emerge.exe", WORK])
+fn ask(what, lines) {
+  write_file(WORK + "/ask.eg", "field ask : ask id \"raid.ask\" uuid \"0d9b7a52-3c1e-4f68-9a20-71c5e8d4b606\" \{\n" + join(lines, "\n") + "\n\}\n")
+  return proc_run(replace(WORK + "/raid.exe", "/", "\\"), [what, WORK + "/ask.eg"])
+}
+fn table(dir, name, t) = read_file(WORK + "/" + dir + name + ".database/" + t + ".eg")
+let START = ["  does = \"the test\"", "  provider = \"em\"", "  cause = \"the test\""]
+test "it builds from its files" { expect built.code == 0, built.out }
+test "a run started through RAID is kept in the tasks core's own folder, its event naming its cause" {
+  let r = ask("tasks.Run.start", START)
+  expect r.code == 0 and r.out contains "tasks.Run <- the test", r.out
+  expect len(list_dir(WORK + "/tasks/runs")) == 1 and not path_exists(WORK + "/runs")
+}
+test "a name two cores have is not guessed: it says which there are" {
+  let r = ask("Run.start", START)
+  expect r.code != 0 and r.out contains "automation.Run, tasks.Run", r.out
+}
+test "the deepest core answers through RAID" {
+  let r = ask("idearium.Ideas.folder", ["  path = \"kept\""])
+  expect r.code == 0 and r.out contains "transition Ideas", r.out
+}
+test "RAID's database says which core each is in; each core has its own" {
+  let r = proc_run(replace(WORK + "/raid.exe", "/", "\\"), ["tables"])
+  expect r.code == 0, r.out
+  let c = table("", "raid", "cores")
+  for u in ["under = \"pipeline\"", "under = \"automation\"", "under = \"canvas\"", "under = \"raid\""] { expect c contains u, u + " not in " + c }
+  expect table("tasks/", "tasks", "events") contains "the test"
+  expect table("tasks/", "tasks", "functions") contains "ran = "
+}
+test "the copy is taken away" {
+  clear(WORK)
+  expect not path_exists(WORK)
+}

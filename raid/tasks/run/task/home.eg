@@ -1,5 +1,3 @@
-// home() → the folder of the core: where its program is (the core's own way, lang/cie/core/core.eg _home), so a run is kept with the core wherever it was asked from
-fn home() {
-  let parts = split(replace(program_path(), "\\", "/"), "/")
-  return join(slice(parts, 0, len(parts) - 1), "/")
-}
+// home()  the folder of the tasks core, wherever it runs: alone, or in RAID's (emerge core.spec.eg DP5). A run is kept with the core it is of.
+use "<core>/core.eg" as core
+fn home() = core.home()

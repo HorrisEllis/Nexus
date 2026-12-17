@@ -93,3 +93,10 @@ data/refactor/
 /build/
 # a private key is never added again (it is in the history since the first import: to be replaced)
 _archive/**/*private*.pem
+# 2026-12-16: RAID's core: its built program, its database, its packets and its runs are made here, never in git (CA17)
+raid/raid.exe
+raid/raid.exe.made_of
+raid/raid.database.eg
+raid/.pulse/
+raid/tasks/runs/
+/raid/**/*.database.eg

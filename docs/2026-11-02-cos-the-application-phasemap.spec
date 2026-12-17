@@ -840,3 +840,16 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #       through its drawbridge with RAID's approval. OPEN: copilot's four commands (opp.*) were counted in raid's core file and are in no core file
 #       until inference's own core gives its hooks; they still work where they are. What each system still has to be moved into: (c), one at a time,
 #       docs/2026-12-16-raid-one-core.spec.eg.
+
+# CA17  RAID's own core (2026-12-16). His: "okay i want each core from each system to hook into raids core." · "okay keep working on the rest of the core. are you
+#   using the slotted?" Found: raid/raid.eg was the written field form (make_cores.eg), not a core that runs; canvas and tasks had cores and nothing above them.
+#   (a) raid/raid.eg is RAID's core, from Emerge's slotted default (core.exe adopt; Emerge core.spec.eg DP4). Nothing that runs today is changed: what is in
+#       raid/ and is not a part of it yet (automation, core, experiments, pipeline, reasoning, sites, compartment.eg) is in its list apart, and a name leaves the list when it has
+#       become components. The table apart is what is left to do.
+#   (b) raid/pipeline/canvas moves to raid/canvas, so the workflow's cores stand in RAID's folder: raid > canvas > automation > pipeline > idearium; raid > tasks.
+#   (c) the field form and the units map go to raid/core/raid.field.eg and raid/core/raid.units.eg; make_cores.eg writes them there for a system whose <name>.eg is a core.
+#   (d) a run is kept in raid/tasks/runs whether tasks runs alone or in RAID (core.home()).
+#   Proof: raid/core/tests/raid.test.eg on a copy of the folder; raid/core/tests/cores.eg as before; tasks.test.eg as before.
+#   CA17 BUILT 2026-12-16: raid/raid.eg from the slotted default, with tasks, canvas, automation, pipeline and idearium in it and 8 names apart;
+#       raid.test.eg 6/6, cores.eg 5/5, tasks.test.eg 12/12. raid/ keeps no program (his: "what is the program for?" · "does it need that?"): the test
+#       builds one in build/ and takes it away. Nothing that runs asks this core yet: cos.eg above it is the next join.
