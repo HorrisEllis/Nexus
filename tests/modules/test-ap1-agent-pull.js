@@ -6,7 +6,7 @@ const path = require('path');
 let passed = 0, failed = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; } }
 const ROOT = path.join(__dirname, '../..');
-const pull = require(path.join(ROOT, 'lib/agent-pull'));
+const pull = require(path.join(ROOT, 'inference/agent-system/agent-pull'));
 const idx = require(path.join(ROOT, 'lib/tool-index'));
 
 (async () => {
@@ -50,7 +50,7 @@ const idx = require(path.join(ROOT, 'lib/tool-index'));
   });
   await test('T-008', 'register seeds a tool with file/dir/provides', () => {
     idx._resetForTest();
-    idx.register({ id: 'get_seam', file: 'lib/agent-pull.js', dir: 'lib', provides: 'seam contracts' });
+    idx.register({ id: 'get_seam', file: 'inference/agent-system/agent-pull.js', dir: 'lib', provides: 'seam contracts' });
     assert.strictEqual(idx.get('get_seam').provides, 'seam contracts');
   });
   console.log(`\n${passed} passed, ${failed} failed`); process.exit(failed ? 1 : 0);

@@ -1,0 +1,218 @@
+// draft(dir, name, door)  { ok, why, came, tries }: the spec from his words (idea/). The local model says what is typed; then it writes the whole working-out five
+// times apart, as code, a step on each line. What at least three give alike, on four sets of numbers, is taken as what he means: its steps are the spec's worked
+// values and its numbers their examples. Kept only when Build's reader reads it
+use "../../../../../../../emerge/kinds/core/box.eg" as bx
+use "../../build/work/ask.eg" as Q
+use "../../build/work/code.eg" as C
+use "../../build/work/named.eg" as N
+use "../../build/work/questions.eg" as Qs
+use "../../build/work/read.eg" as Rd
+use "../../build/work/root.eg" as Ro
+use "../../build/work/uuid.eg" as U
+use "./runs.eg" as Ru
+use "./steps.eg" as St
+let TYPED = "List only the numbers that person types in, never what is worked out from them. One line each, exactly in this form: TYPED name | label | a usual number\nFor another app, about painting a wall, it was:\nTYPED wall_width | Width of the wall, metres | 4\nTYPED coats | Coats of paint | 2\n\nNames are small letters joined by _. At most 6 lines. Write only the lines."
+fn words_of(dir) {
+  for n in list_dir(dir + "/idea") {
+    if n ends_with ".eg" {
+      let p = bx.parse(read_file(dir + "/idea/" + n), [])
+      if p.ok and len(p.boxes) > 0 { return get(p.boxes[0].fields, "words", "") }
+    }
+  }
+  return ""
+}
+fn _num(t) {
+  var keep = ""
+  for c in split(trim(t), "") { if c != "" and find_text("0123456789.-", c) >= 0 { keep = keep + c } }
+  try { return num(keep) } else e { return null }
+}
+/** a label as it is shown: a capital first, no comma left at its end */
+fn _tidy(t) {
+  var s = trim(t)
+  while len(s) > 0 and (s ends_with "," or s ends_with ".") { s = trim(slice(s, 0, len(s) - 1)) }
+  return upper(slice(s, 0, 1)) + slice(s, 1, len(s))
+}
+/** the lines said: [{ name, label, start }] */
+fn typed_in(reply) {
+  var l = []
+  var there = []
+  for x in split(replace(replace(reply, "\r", ""), "`", ""), "\n") {
+    let at = find_text(x, "TYPED")
+    if at >= 0 {
+      let ps = map(split(slice(x, at + 5, len(x)), "|"), fn(p) = trim(p))
+      if len(ps) >= 3 {
+        let n = N.named(ps[0], "_")
+        let s = _num(ps[2])
+        if n != "" and s != null and not (there contains n) {
+          l[len(l)] = { name: n, label: _tidy(ps[1]), start: s }
+          there[len(there)] = n
+        }
+      }
+    }
+  }
+  return l
+}
+/** what must never be typed, by his constraint question, asked three times apart: what two say alike is a limit, and the usual number is always inside it */
+fn limits(typed, words, root, door) {
+  let ask = "An app: \"" + words + "\"\nA person types: " + join(map(typed, fn(v) = v.name + " (" + v.label + ", like " + json(v.start) + ")"), ", ") + ".\n\n" + Qs.questions(root, 1)[0] + "\nSay the lowest and the highest number each may be, only where another number would make no sense. One line each, exactly: LIMIT name | least | 1   or   LIMIT name | most | 100\nWrite only the lines."
+  var said = {}
+  for n in 0..3 {
+    let reply = Q.ask(door, ask, 0.1 + 0.2 * n)
+    if reply != null {
+      var once = {}
+      for x in split(replace(replace(reply, "\r", ""), "`", ""), "\n") {
+        let at = find_text(x, "LIMIT")
+        if at >= 0 {
+          let ps = map(split(slice(x, at + 5, len(x)), "|"), fn(p) = trim(p))
+          if len(ps) >= 3 {
+            let v = _num(ps[2])
+            let k = N.named(ps[0], "_") + " " + lower(ps[1]) + " " + json(v)
+            if v != null and not has(once, k) {
+              once[k] = true
+              said[k] = get(said, k, 0) + 1
+            }
+          }
+        }
+      }
+    }
+  }
+  var l = []
+  for v in typed {
+    var o = { name: v.name, label: v.label, start: v.start }
+    for k in keys(said) {
+      let ps = split(k, " ")
+      if said[k] >= 2 and ps[0] == v.name {
+        if ps[1] == "least" and num(ps[2]) <= v.start { o.least = num(ps[2]) }
+        if ps[1] == "most" and num(ps[2]) >= v.start { o.most = num(ps[2]) }
+      }
+    }
+    l[len(l)] = o
+  }
+  return l
+}
+fn _inside(v, n) = min(get(v, "most", n), max(get(v, "least", n), n))
+/** four sets of what is typed: the usual numbers, and three apart from them */
+fn sets(typed) {
+  return [
+    map(typed, fn(v) = v.start),
+    map(typed, fn(v) = _inside(v, v.start * 3 + 1)),
+    map(typed, fn(v) = _inside(v, max(1, floor(v.start / 2)))),
+    map(typed, fn(v) = _inside(v, v.start + 7))
+  ]
+}
+/** the working-out, written five times apart: { off, one, n, of, says }, one of those that at least three agree with, the one in the most steps */
+fn agreed(typed, words, ins, dir, root, door) {
+  let names = map(typed, fn(v) = v.name)
+  let ask = "Someone wants: \"" + words + "\"\n\nThey type: " + join(map(typed, fn(v) = v.name + " (" + v.label + ", like " + json(v.start) + ")"), ", ") + ".\n\nWrite one JavaScript function that works out the number they want:\nfunction answer(" + join(names, ", ") + ") \{ ... \}\n\nOne small step on each line, as: const step_name = ...;\nAbove each line a comment: // Label: how it is worked out, in plain words\nOnly const lines, then return the last one. Use + - * / and Math.min, Math.max. Where a step depends on a number, use ? and :. No if, no let, do not round. Step names are small letters joined by _.\nReply with only the function in one ```js block."
+  var said = {}
+  var best = {}
+  var most = null
+  var off = false
+  for n in 0..5 {
+    if not off {
+      let reply = Q.ask(door, ask, 0.1 + 0.15 * n)
+      if reply == null { off = true }
+      else {
+        let c = C.code(reply)
+        if c.why == "" {
+          let s = St.steps(c.js, names)
+          let l = Ru.runs({ name: "whole" }, c.js, ins, dir, root)
+          if s != null and l != null {
+            if len(filter(l, fn(x) = num(x) > 0)) > 0 {
+              let k = join(l, " ")
+              said[k] = get(said, k, 0) + 1
+              if not has(best, k) { best[k] = s } else if len(s) > len(best[k]) { best[k] = s }
+              if most == null { most = k } else if said[k] > said[most] { most = k }
+            }
+          }
+        }
+      }
+    }
+  }
+  if off or most == null { return { off: off, one: null, n: 0 } }
+  if said[most] < 3 { return { off: false, one: null, n: said[most] } }
+  return { off: false, one: best[most], n: said[most], says: map(split(most, " "), fn(x) = num(x)) }
+}
+fn _field(name, kind, at, fields, inner) {
+  var t = "  field " + name + " : " + kind + " id \"" + at + "." + name + "\" uuid \"" + U.uuid(at + "." + name) + "\" \{\n"
+  for k, v in fields { t = t + "    " + k + " = " + json(v) + "\n" }
+  return t + inner + "  \}\n"
+}
+fn _said_of(v) {
+  var m = { label: v.label, start: v.start }
+  for k in ["least", "most"] { if has(v, k) { m[k] = v[k] } }
+  return m
+}
+fn text(name, words, r, whole) {
+  let at = "app." + name
+  var t = "// " + name + ".spec.eg  what must hold of it, and how that is proven: drafted by the local model from idea/. Each example is what several answers apart gave\n"
+  t = t + "// alike (agreed). Change any line: what is built is built from this\nfield " + name + " : app id \"" + at + "\" uuid \"" + U.uuid(at) + "\" \{\n"
+  t = t + "  title = " + json(upper(slice(name, 0, 1)) + replace(slice(name, 1, len(name)), "-", " ")) + "\n  does = " + json(words) + "\n  holds = " + json(whole) + "\n"
+  for v in r.typed { t = t + _field(v.name, "typed", at, _said_of(v), "") }
+  for w in r.worked { t = t + _field(w.name, "worked", at, { label: w.label, does: w.does, needs: w.needs, holds: w.holds, agreed: w.agreed }, "") }
+  return t + "\}\n"
+}
+/** the steps as worked values, each with the numbers it gives for the same four sets; { worked, why } */
+fn worked_of(one, typed, ins, dir, root, n) {
+  var all = []
+  for s in ins {
+    var m = {}
+    for i in 0..len(s) { m[typed[i].name] = s[i] }
+    all[len(all)] = m
+  }
+  var l = []
+  for s in one {
+    let given = map(all, fn(m) = map(s.needs, fn(x) = m[x]))
+    let says = Ru.runs({ name: s.name }, "function answer(" + join(s.uses, ", ") + ") \{\n  return " + s.code + ";\n\}", given, dir, root)
+    if says == null { return { worked: [], why: "the step " + s.name + " (" + s.code + ") does not work out by itself" } }
+    var holds = []
+    for j in 0..len(all) {
+      all[j][s.name] = num(says[j])
+      let h = join(map(given[j], fn(v) = json(v)), ", ") + " -> " + says[j]
+      if not (holds contains h) { holds[len(holds)] = h }
+    }
+    l[len(l)] = { name: s.name, label: _tidy(s.label), does: s.does, needs: s.needs, holds: holds, agreed: str(n) + " of 5" }
+  }
+  return { worked: l, why: "" }
+}
+fn draft(dir, name, door) {
+  let root = Ro.root()
+  let words = words_of(dir)
+  let file = dir + "/spec/" + name + ".spec.eg"
+  var why = ""
+  var found = ""
+  for n in 0..3 {
+    // a draft that did not hold is a gap: it is read through his questions and a lens, another each time, and what they find goes into the next
+    if why != "" {
+      for q in Qs.questions(root, n) {
+        let r = Q.ask(door, "Someone wants: \"" + words + "\"\nA try at saying how it is worked out failed: " + why + "\n\n" + q + "\nAnswer in one plain sentence about this app. No code.", 0.3)
+        if r != null { found = found + " " + slice(replace(trim(r), "\n", " "), 0, 240) }
+      }
+    }
+    let off = { ok: false, why: "the model is not answering on " + str(door), came: "", tries: n + 1 }
+    let reply = Q.ask(door, "Someone wants a small app that works a number out. In their words: \"" + words + "\"\n\n" + TYPED, 0.1 + 0.2 * n)
+    if reply == null { return off }
+    var typed = typed_in(reply)
+    if len(typed) == 0 { why = "it named nothing that is typed" }
+    else {
+      typed = limits(typed, words, root, door)
+      let ins = sets(typed)
+      let a = agreed(typed, trim(words + found), ins, dir, root, door)
+      if a.off { return off }
+      if a.one == null { why = "of five ways it was worked out, only " + str(a.n) + " came to the same numbers: say the words plainer" }
+      else {
+        let w = worked_of(a.one, typed, ins, dir, root, a.n)
+        why = w.why
+        if why == "" {
+          if not path_exists(dir + "/spec") { make_dir(dir + "/spec") }
+          write_bytes(file, bytes(text(name, words, { typed: typed, worked: w.worked }, join(map(ins[1], fn(v) = json(v)), ", ") + " -> " + json(a.says[1]))))
+          let read = Rd.read(file)
+          if read.ok { return { ok: true, why: "", came: str(len(typed)) + " typed and " + str(len(w.worked)) + " worked out, " + str(a.n) + " of 5 alike, draft " + str(n + 1), tries: n + 1 } }
+          why = read.why
+          remove_path(file)
+        }
+      }
+    }
+  }
+  return { ok: false, why: "no draft held: " + why, came: "", tries: 3 }
+}

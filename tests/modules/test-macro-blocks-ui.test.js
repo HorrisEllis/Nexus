@@ -12,7 +12,7 @@ require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert'), http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..', '..'), R = path.join(ROOT, 'clear-glass', 'renderer');
 if (!process.env.GLASS_CHROMIUM) { const c = '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'; if (fs.existsSync(c) && !fs.existsSync(path.join(ROOT, 'node_modules/electron'))) process.env.GLASS_CHROMIUM = c; }
-const GE = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/gate-eval.js'));
+const GE = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/gate-eval.js'));
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 4).join('\n    ')}`); failed++; } }
 const MACRO = { name: 'gig-gated', urlPattern: null, params: [], steps: [

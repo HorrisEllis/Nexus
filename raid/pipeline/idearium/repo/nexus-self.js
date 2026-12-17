@@ -406,7 +406,7 @@ function _readJson(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } c
 
 /** phasesFor(system) — loom's roadmap phases for this system (loom/scanners/phasemap-map.js). */
 export function phasesFor(system, all = null) {
-  const pm = all ? null : require('../../../../loom/scanners/phasemap-map.js');
+  const pm = all ? null : require('../phasemap/phasemap-map.cjs');
   if (!all) all = pm.loadAll();
   const mine = all.phases.filter(p => (p.systems || []).some(tag => systems.systemForLoomTag(tag) === system));
   const by = (st) => mine.filter(p => p.status === st).length;
@@ -773,7 +773,7 @@ export function nexusAtlas(rl) {
   const L = und[und.length - 1] || null, P = und[und.length - 2] || null;
   const perAtlas = {};
   // 2026-12-16 — his "this is meant to show the atlas": every phase map was read and parsed once per system (15 times a request); read once
-  let allPhases = null; try { allPhases = require('../../../../loom/scanners/phasemap-map.js').loadAll(); } catch (_) {}
+  let allPhases = null; try { allPhases = require('../phasemap/phasemap-map.cjs').loadAll(); } catch (_) {}
   const list = systems.SYSTEMS.map(s => {
     const r = repos.find(x => x.nexusSelf.system === s.name) || null;
     const atlas = r ? _readJson(path.join(rl._sourceDir(r.uuid), 'atlas.json')) : null;

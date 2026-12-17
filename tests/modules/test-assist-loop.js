@@ -11,7 +11,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const { createAssistLoop } = require(path.join(ROOT, 'inference/copilot/assist-loop'));
+const { createAssistLoop } = require(path.join(ROOT, 'inference/module-builder/assist-loop'));
 const { classifyRelevance } = require(path.join(ROOT, 'lib/stream-digest'));
 
 function repeatedErrors() {

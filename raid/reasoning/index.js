@@ -298,10 +298,11 @@ async function _pollHealth() {
   try { await _pollHealthOnce(); } finally { _polledAt = Date.now(); }
 }
 async function _pollHealthOnce() {
-  const OL_URL = process.env.OLLAMA_URL   || 'http://127.0.0.1:3749';
   const GD_URL = process.env.GUARDIAN_URL || 'http://127.0.0.1:7820';
 
-  const ol = await _httpGetJson(`${OL_URL}/health`);
+  // 2026-12-17: the local models are inference's, which has no port: COS, which runs it, says whether it is up (:3749 is deleted)
+  const sys = ((await _httpGetJson('http://127.0.0.1:7799/api/cos/systems')) || {}).systems || [];
+  const ol = { ok: sys.some(s => s.name === 'inference' && s.state === 'up') };
   _health.ollama.online = !!ol?.ok;
   _health.ollama.consecutiveFails = ol?.ok ? 0 : (_health.ollama.consecutiveFails + 1);
 
@@ -872,7 +873,7 @@ function decideForContract(contract = {}, health = _health, weights = _weights) 
   const best = ranked[0];
   let tokenBudget = null;
   try {
-    const { AGENT_CONSTRAINTS } = require('../../lib/agent-router');
+    const { AGENT_CONSTRAINTS } = require('../../inference/agent-system/agent-router');
     tokenBudget = AGENT_CONSTRAINTS[best.name] || null; // real gap: not every agent has a real entry (e.g. ollama) — null is honest, not fabricated
   } catch (_) { /* agent-router unreachable — routing still returns, budget just null (§1.2) */ }
 

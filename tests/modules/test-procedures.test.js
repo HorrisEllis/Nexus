@@ -117,7 +117,7 @@ const UPDATE_LIKE = { id: 'up', name: 'Update', steps: [cmd('update'), { confirm
   });
 
   await test('PD-09', 'copilot gets the same stop: through nexus.command a run waits at the yes, and --yes is refused to it', async () => {
-    const T = require(path.join(ROOT, 'lib/agent-tools/tools/nexus/command.js'));
+    const T = require(path.join(ROOT, 'inference/agent-tools/tools/nexus/command.js'));
     const r = await quiet(() => T.command.execute({ command: 'procedure run', args: ['look'] }, { agent: 'copilot' }));
     assert.ok(r.result && r.result.run && r.result.run.waiting && r.result.finished === false, JSON.stringify(r).slice(0, 400));
     const y = await T.command.execute({ command: 'procedure run', args: ['look'], flags: { yes: true } }, { agent: 'copilot' });

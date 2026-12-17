@@ -79,7 +79,7 @@ async function main() {
   });
 
   await test('PQ-04', 'an answer from an earlier conversation is found there, not asked again', async () => {
-    const AM = require(path.join(ROOT, 'lib/agent-memory.js'));
+    const AM = require(path.join(ROOT, 'inference/agent-system/agent-memory.js'));
     const agentId = 'repo-pq-memory';
     const r0 = await quiet(() => AM.record({ agentId, provider: 'ollama', prompt: 'what should backoff do once it is changed',
       response: 'James said: backoff must wait 2 seconds between attempts and give up after 5.', kind: 'chat' }));

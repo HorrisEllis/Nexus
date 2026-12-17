@@ -105,9 +105,9 @@ function fakeHost({ after = 2, fail = false } = {}) {
     assert.deepStrictEqual([seen, r.origin, svc.policy().rules.length], ['https://jobs.acme.io/role/42', 'jobs.acme.io', 1]);
     const src = require('fs').readFileSync(CG('src/ipc/bridge.js'), 'utf8');
     assert.ok(/if \(this\.driver\) this\.driver\.netStep = this\.netStep;/.test(src) && /p\.name === 'snowflake' && p\.state === 'active'/.test(src), 'the bridge hands its service in, gated on the plugin');
-    const BA = require(path.join(ROOT, 'lib/agent-tools/tools/browser/browser-action.js'));
+    const BA = require(path.join(ROOT, 'inference/agent-tools/tools/browser/browser-action.js'));
     assert.ok(BA.parameters.properties.action.enum.includes('network'));
-    assert.match(require('fs').readFileSync(path.join(ROOT, 'lib/agent-tools/tools/browser/browser-action.js'), 'utf8'), /network: 'net',/);
+    assert.match(require('fs').readFileSync(path.join(ROOT, 'inference/agent-tools/tools/browser/browser-action.js'), 'utf8'), /network: 'net',/);
     const S = require(path.join(ROOT, 'lib/automation/steps.js'));
     const b = (S.CATALOGUE || S.catalogue || []).find(s => s.type === 'browser');
     const netDo = b.fields.find(f => f.key === 'netDo');

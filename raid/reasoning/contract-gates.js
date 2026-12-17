@@ -560,7 +560,7 @@ async function compare(p, gateId, { root = DEFAULT_ROOT, diff = null } = {}) {
 // its output is recorded as evidence, its gate is checked, and the next round sees what became READY. Order is whatever
 // the dependencies allow. A brick with no executor for its kind of work is left READY and said — never faked.
 function _defaultExecutors() {
-  return { tool: async (name, args) => require(path.join(DEFAULT_ROOT, 'lib/agent-tools/index.js')).executeTool(name, args || {}) };
+  return { tool: async (name, args) => require(path.join(DEFAULT_ROOT, 'inference/agent-tools/index.js')).executeTool(name, args || {}) };
 }
 // §GT1 — what each classified outcome writes: fault-taxonomy friction (the next route reads it) and, for a capability
 // failure only, the door's learned order (a verdict: it never moves a breaker). Both best-effort, both injectable.

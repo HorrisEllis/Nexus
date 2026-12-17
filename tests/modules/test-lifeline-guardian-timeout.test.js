@@ -49,8 +49,8 @@ async function main() {
     await new Promise(r => slowServer.listen(0, '127.0.0.1', r));
     const slowPort = slowServer.address().port;
     process.env.GUARDIAN_URL = `http://127.0.0.1:${slowPort}`;
-    delete require.cache[require.resolve(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'))];
-    const ll = require(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'));
+    delete require.cache[require.resolve(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'))];
+    const ll = require(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'));
 
     // opts.timeoutMs (200ms) is real and long enough; a hardcoded-ignoring
     // implementation using a tiny built-in constant would still work by
@@ -68,8 +68,8 @@ async function main() {
     await new Promise(r => slowServer.listen(0, '127.0.0.1', r));
     const slowPort = slowServer.address().port;
     process.env.GUARDIAN_URL = `http://127.0.0.1:${slowPort}`;
-    delete require.cache[require.resolve(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'))];
-    const ll = require(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'));
+    delete require.cache[require.resolve(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'))];
+    const ll = require(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'));
 
     const r = await ll.dispatchToNcpAgent('a real test prompt', { provider: 'chatgpt', timeoutMs: 30 });
     // _tryGuardian's own catch returns null on any exception (a timeout included) —
@@ -85,7 +85,7 @@ async function main() {
     // Sanity: GUARDIAN_TIMEOUT_MS itself (45000) is far too long to
     // actually wait out in a test — checked structurally instead (below),
     // this just proves the call doesn't throw when timeoutMs is omitted.
-    const SRC = fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'), 'utf8');
+    const SRC = fs.readFileSync(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'), 'utf8');
     assert.ok(/opts\.timeoutMs \|\| GUARDIAN_TIMEOUT_MS/.test(SRC), 'the real fallback to the existing default must still be there');
   });
 
@@ -110,8 +110,8 @@ async function main() {
     const srv = http.createServer((req, res) => { let b = ''; req.on('data', d => b += d); req.on('end', () => { try { if (b) seen.push(JSON.parse(b)); } catch (_) {} res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ text: 'ok', jobId: 'j6' })); }); });
     await new Promise(r => srv.listen(0, '127.0.0.1', r));
     process.env.GUARDIAN_URL = `http://127.0.0.1:${srv.address().port}`;
-    delete require.cache[require.resolve(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'))];
-    const ll = require(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'));
+    delete require.cache[require.resolve(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'))];
+    const ll = require(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'));
     await ll.dispatchToNcpAgent('p', { provider: 'claude', timeoutMs: 300000 });
     await ll.dispatchToNcpAgent('p', { provider: 'claude', timeoutMs: 2000 });
     await ll.dispatchToNcpAgent('p', { provider: 'claude' });
@@ -122,7 +122,7 @@ async function main() {
 
   console.log(`\n${passed} passed, ${failed} failed`);
   process.env.GUARDIAN_URL = undefined;
-  delete require.cache[require.resolve(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'))];
+  delete require.cache[require.resolve(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'))];
   process.exitCode = failed ? 1 : 0;
   process.exit(process.exitCode);
 }

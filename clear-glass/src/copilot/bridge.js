@@ -188,7 +188,7 @@ class CoPilotBridge {
     // copilotNexusAsk: false turns it off.
     if (this.settings.get().copilotNexusAsk !== false) {
       let said = null;
-      try { said = await (this._nexusAsk || require('../../../inference/copilot/lib/nexus-ask.js')).answer(message, { by: 'copilot' }); }
+      try { said = await (this._nexusAsk || require('../../../inference/activity-recall/nexus-ask.js')).answer(message, { by: 'copilot' }); }
       catch (e) { console.warn(`[CoPilot] nexus-ask unavailable: ${e.message}`); }
       if (said) {
         this.postEvent('copilot.nexus.command', { line: said.command, ok: said.ok, refused: said.refused });
@@ -661,7 +661,7 @@ class CoPilotBridge {
       'Anything the Clear Glass window can do: {"action":"channels","query":"window"} lists it, {"action":"invoke","channel":"…","args":{…}} runs it.',
       'Any NEXUS agent tool: ```tool {"name":"<tool>","arguments":{...}}``` — e.g. nexus.opportunity.tool (jobs, gigs, Fiverr/Upwork),',
       'nexus.context.tool (search every memory), clearglass.learned.tool (what you have learned about sites).',
-      require('../../../lib/agent-tools/tool-guide.js').INSIDE_NEXUS,   // 0.59.15 — the same ways in for every backend the pane switches to
+      require('../../../inference/agent-tools/tool-guide.js').INSIDE_NEXUS,   // 0.59.15 — the same ways in for every backend the pane switches to
     ].join('\n');
     return `## Clear Glass Browser Context
 Agent ID: ${agentId}
@@ -966,6 +966,8 @@ ${toolsPrompt}${domSection}`;
       if (!res.ok) throw new Error(`[Guardian] ${payload.path} HTTP ${res.status}`);
       return JSON.parse(res.body);
     }
+    // 2026-12-17: copilot is retired; its answer is inference's own (inference/tool-runtime), no port
+    if (target === 'copilot' && type === 'copilot.prompt') return (await require('../../../inference/tool-runtime/tool-runtime.js').ask('/api/prompt', payload, timeout)).json;
     const dest = this._directTargetFor(target, type);
     if (!dest) throw new Error(`[CoPilot] no known direct route for ${target}:${type}`);
 
@@ -983,6 +985,7 @@ ${toolsPrompt}${domSection}`;
 
   // ── NEXUS copilot stream connection ───────────────────────────────────
   _connectStream() {
+    return;   // 2026-12-17: the stream was copilot's, which is retired; what is left below is its record
     const copilotPort = this.settings.get().copilotPort || 3750;
     const connect = () => {
       try {
@@ -1035,6 +1038,7 @@ ${toolsPrompt}${domSection}`;
   }
 
   _ingestToNexus(event) {
+    return;   // 2026-12-17: it went to copilot's stream, which is retired
     const copilotPort = this.settings.get().copilotPort || 3750;
     try {
       const body = JSON.stringify(event);

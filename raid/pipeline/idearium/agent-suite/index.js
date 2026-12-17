@@ -316,9 +316,9 @@ export async function generateWithOllama(system, prompt, { model = _OLLAMA_FALLB
 // real provider goes to guardian's /command with THAT exact provider, not
 // a substituted one. An unrecognized agent is now a real, loud error —
 // never a silent redirect to whichever provider happened to be hardcoded.
-// §0.39.267 — was a hardcoded REAL_GUARDIAN_PROVIDERS list. The list is lib/agent-providers.js now (guardian's
+// §0.39.267 — was a hardcoded REAL_GUARDIAN_PROVIDERS list. The list is inference/agent-system/agent-providers.js now (guardian's
 // userscripts on disk + copilot + ollama), the same one repo-agent, WARP's cascade and the UI read.
-const _providers = () => _require('../../../../lib/agent-providers.js');
+const _providers = () => _require('../../../../inference/agent-system/agent-providers.js');
 
 const BUILDER_SYSTEM = 'You are a precise technical spec writer for the NEXUS sovereign AI orchestration system. Write only the requested section content — no preamble.';
 
@@ -345,7 +345,7 @@ export function wearHat(hat, prompt) {
  */
 export async function buildChunkWithAgent(chunkPrompt, { preferAgent = 'ollama', hat = null, model = null,
   agentId = null, compartmentId = null, repoUuid = null, memory = '', fileName = null, syntax = null } = {}) {
-  // §0.39.269 — memory (lib/agent-memory.js recall, computed by the caller: this agent's earlier work from the download
+  // §0.39.269 — memory (inference/agent-system/agent-memory.js recall, computed by the caller: this agent's earlier work from the download
   // manager + the files already built in its compartment) sits between the hat and the chunk prompt, on every backend.
   // It is NOT part of the prompt WARP caches on — the caller passes it beside the prompt, not in it.
   const withMemory = memory && String(memory).trim() ? `${String(memory).trim()}\n\n${chunkPrompt}` : chunkPrompt;
@@ -366,7 +366,7 @@ export async function buildChunkWithAgent(chunkPrompt, { preferAgent = 'ollama',
     if (g.ok && g.text) {
       // Direct to Ollama (not the bridge), so the exchange is recorded here — the download manager, under the agent.
       try {
-        _require('../../../../lib/agent-memory.js').record({ agentId: agentId || 'idearium', provider: 'ollama', model: g.model || m,
+        _require('../../../../inference/agent-system/agent-memory.js').record({ agentId: agentId || 'idearium', provider: 'ollama', model: g.model || m,
           prompt: chunkPrompt, response: g.text, compartmentId, repoUuid, path: fileName, kind: 'chunk', source: 'idearium.agent-suite' }).catch(() => {});
       } catch (_) {}
       return { ok: true, text: g.text, agent: 'ollama', model: g.model || m, hat: hatName, via };

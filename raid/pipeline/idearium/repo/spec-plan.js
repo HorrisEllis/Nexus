@@ -103,7 +103,7 @@ const _ids = (s) => String(s || '').replace(/[[\]]/g, '').split(',').map(x => x.
 const _short = (id) => String(id).split('_')[0];
 
 export function validatePlan(text, name = 'phasemap') {
-  const loom = require('../../../../loom/scanners/phasemap-map.js');
+  const loom = require('../phasemap/phasemap-map.cjs');
   const lines = String(text || '').split('\n');
   const parsed = loom.parsePhasemapText(text, name);
   const problems = [];

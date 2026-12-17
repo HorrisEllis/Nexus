@@ -29,7 +29,7 @@ function fakeRes() { const r = { code: 0, body: null, writeHead(c) { r.code = c;
   });
 
   await test('CM3-02', "copilot has them too: nexus.command resolves each by the words a person types", async () => {
-    const C = require(path.join(ROOT, 'lib/agent-tools/tools/nexus/command.js'));
+    const C = require(path.join(ROOT, 'inference/agent-tools/tools/nexus/command.js'));
     for (const [words, key] of [['repo phasemap', 'repo.phasemap'], ['repo phase', 'repo.phase'], ['ollama tape', 'ollama.tape'], ['store', 'store'], ['idearium repo versions', 'repo.versions']]) assert.strictEqual(C._keyOf(words), key);
     const listed = (await C.command.execute({ action: 'list' })).commands.map(c => c.command);
     for (const c of ['repo phasemap', 'repo phase', 'repo versions', 'store', 'ollama tape']) assert.ok(listed.includes(c), `copilot's list lacks ${c}`);

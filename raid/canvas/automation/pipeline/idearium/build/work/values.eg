@@ -1,12 +1,12 @@
-// values(a, dir)  values.eg of the app: every worked value in its order, each by its own rule; one that cannot be worked out is null, and so is what needs it
+// values(a, dir)  worked/rules/values.eg, beside the rules: every worked value in its order, each by its own rule; one that cannot be worked out is null, and so is what needs it
 fn values(a, dir) {
   var t = "// values.eg  every value worked out in its order, from what is typed\n"
-  for w in a.worked { t = t + "use \"./rules/" + w.name + ".eg\" as r_" + w.name + "\n" }
+  for w in a.worked { t = t + "use \"./" + w.name + ".eg\" as r_" + w.name + "\n" }
   t = t + "fn values(typed) \{\n  var v = clone(typed)\n"
   for w in a.worked {
     let ins = join(map(w.needs, fn(n) = "v[\"" + n + "\"]"), ", ")
-    t = t + "  v[\"" + w.name + "\"] = null\n  try \{ v[\"" + w.name + "\"] = r_" + w.name + ".answer(" + ins + ") \} else e \{ v[\"" + w.name + "\"] = null \}\n"
+    t = t + "  v[\"" + w.name + "\"] = null\n  try \{ v[\"" + w.name + "\"] = r_" + w.name + "." + w.name + "(" + ins + ") \} else e \{ v[\"" + w.name + "\"] = null \}\n"
   }
-  write_bytes(dir + "/values.eg", bytes(t + "  return v\n\}\n"))
+  write_bytes(dir + "/worked/rules/values.eg", bytes(t + "  return v\n\}\n"))
   return { ok: true, came: str(len(a.worked)) + " values joined", why: "", off: false }
 }

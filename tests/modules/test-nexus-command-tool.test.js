@@ -35,7 +35,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
     const o = await quiet(() => R(q.method, q.url, body)); r.statusCode = o.status || 200; r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o.json || {})); }); });
     sv.listen(0, '127.0.0.1', () => res(sv)); });
   process.env.IDEARIUM_PORT = String(srv.address().port); process.env.IDEARIUM_HOST = '127.0.0.1';
-  const AT = await quiet(() => require(path.join(ROOT, 'lib/agent-tools/index.js')));
+  const AT = await quiet(() => require(path.join(ROOT, 'inference/agent-tools/index.js')));
   const run = (args, opts) => quiet(() => AT.executeTool('nexus.command.tool', args, opts));
   const asCopilot = { agent: 'copilot' };
   const asRepoAgent = { agent: 'repo_toolorchard', context: { repoUuid } };
@@ -90,7 +90,7 @@ const quiet = async (fn) => { const l = console.log, w = console.warn; console.l
   });
 
   await test('NC-06', 'a big answer is trimmed for a small model, and says how to narrow it', () => {
-    const T = require(path.join(ROOT, 'lib/agent-tools/tools/nexus/command.js'));
+    const T = require(path.join(ROOT, 'inference/agent-tools/tools/nexus/command.js'));
     const big = T._trim({ rows: Array.from({ length: 400 }, (_, i) => ({ i, title: 'x'.repeat(60) })) });
     assert.ok(big.rows.length === 26 && /375 more — narrow it/.test(big.rows[25]));
   });

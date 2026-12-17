@@ -31,7 +31,7 @@
  *  - copilot failing never causes the ORIGINAL prompt to be resent; it only means the wake goes unanswered (event emitted).
  */
 const http = require('http');
-const { parseWake } = require('../../lib/agent-chat');
+const { parseWake } = require('../../inference/agent-system/agent-chat');
 
 const START_RE = /^\s*(?:hey|hi|ok|okay)[,\s]+nexus[,:\s]+\S/i;
 
@@ -58,7 +58,9 @@ function frameReply(ask, text) {
   return `[NEXUS] answer to your "hey nexus, ${q.length > 240 ? q.slice(0, 237) + '...' : q}"\n\n${String(text || '').trim()}`;
 }
 
-function createCopilotAsk({ url = process.env.COPILOT_URL || 'http://127.0.0.1:3750', timeoutMs = parseInt(process.env.GUARDIAN_WAKE_COPILOT_TIMEOUT_MS || '600000', 10) } = {}) {
+function createCopilotAsk({ url = process.env.COPILOT_URL || null, timeoutMs = parseInt(process.env.GUARDIAN_WAKE_COPILOT_TIMEOUT_MS || '600000', 10) } = {}) {
+  // 2026-12-17: asked of inference itself unless a url is given
+  if (!url) return async (request, { sessionId } = {}) => { const r = await require('../../inference/tool-runtime/tool-runtime.js').ask('/api/prompt/tools', { prompt: request, sessionId }, timeoutMs); return { ok: !!r.json.text, text: r.json.text || '', error: r.json.error, raw: r.json }; };
   return (request, { sessionId } = {}) => new Promise((resolve) => {
     const u = new URL('/api/prompt/tools', url);
     const body = JSON.stringify({ prompt: request, channel: 'wake', sessionId });

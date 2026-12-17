@@ -200,7 +200,7 @@ function fixtureRepo() {
     assert.strictEqual(bad.ok, false);
     const lastBad = Ledger.records({ provider: 'claude-code' }).pop();
     assert.deepStrictEqual([lastBad.outcome, lastBad.jobType], ['failed', 'chat']); assert.match(lastBad.reason, /error_max_turns/);
-    const P = require(path.join(ROOT, 'lib/agent-providers.js'));
+    const P = require(path.join(ROOT, 'inference/agent-system/agent-providers.js'));
     assert.ok(P.headless().includes('claude-code') && !P.all().includes('claude-code'), 'kept out of all(): its callers would route it to a guardian tab');
     assert.ok(Store.load().providers['claude-code'], 'an economy entry of its own');
   });

@@ -1130,3 +1130,31 @@ stays the ratchet; the wall is the proof.
 # 0.60.856 (his, 2026-12-10: "versionium.eg is the core file" · "deleting is is what needs to happend" · "node need to go so does json"):
 # versionium/compartment.json, compartment.eg and interaction-contract.json deleted; versionium.eg the only core file; COS declares no
 # Versionium, so its Node server is not started again; record() through the core only. Next smallest: the old commits into the ledger.
+
+# ── ADDENDUM 2026-12-16 — the agent files are inference's, shared by every system (AG1) ──
+# James, 2026-12-16, verbatim: "move the agent features from lib and move them to inference." · "maybe agnostic agent features and tools in
+# inference ." · "can we decompose copilot into features for inference?"
+# AG1a  lib/agent-system/ → inference/agent-system/, lib/agent-tools/ → inference/agent-tools/ (the same depth, so a path counted up to the
+#       repository still lands there), and the twenty lib/agent-*.js he gathered into agent-system → inference/agent-system/.
+# AG1b  Moved by Idearium's refactor (raid/pipeline/idearium/refactor): planned to a file, applied, undone whole if a test fails.
+# AG1c  Agnostic: no system owns them. What lib/ was to each system's wall, these two folders now are: every wall that allows lib/ allows them.
+# AG1d  Proven by loading every agent file and tool before and after: the same files load, giving the same names and the same list of tools.
+# Not in this step: agent-forge, repo-agent*, tool-*.js and the other files in lib/; copilot's own features (its map comes next).
+
+# ── ADDENDUM 2026-12-16 — copilot as features of inference (CF1): the map ──
+# James, 2026-12-16, verbatim: "can we decompose copilot into features for inference?"
+# Copilot is 12,265 lines: one server (3,062) and 43 files around it. Nine features hold all of them; the shell goes last.
+#   chat      the conversation, its sessions and streams   server.js's prompt, stream, sessions, channel · chat/ · joins inference/chats, answer
+#   self      what it knows of itself and Nexus            self-model, nexus-awareness, capabilities, copilot-context, system-status, activity-recall
+#   person    what it knows of the person                  user-model, person-model/, routes/person-model, ui/person-model
+#   think     what an ask means and how to answer it       intents, grammar-router, autonomy-router, intent-learning, nexus-ask, intuition,
+#                                                          analysis, adversarial · joins inference/brain
+#   tools     using a tool and making a new one            tool-runtime, workset, capability-extend, module-builder · uses inference/agent-tools
+#   mend      finding what is wrong and repairing it       diagnostics, diagnostic-sweep, recursive-diagnose, assist-loop, repair-on-prompt,
+#                                                          adaptive-fulfillment, movement-map, optimizer
+#   rules     what is put before a model                   axiom-manager, inject-config
+#   lifeline  asking another agent for help                lifeline, lifeline-contracts · uses inference/agent-system
+#   words     one thing said many ways                     reword, descriptor-projector
+#   shell     goes when nothing is left in it              server.js (:3750), cli, config, registry-components, event-taxonomy
+# How: one feature at a time, with Idearium's refactor, each proven to load the same before and after. The chat door (:3750) keeps answering
+# until every feature has left, so nothing that talks to copilot breaks on the way.

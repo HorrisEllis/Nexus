@@ -40,8 +40,8 @@ async function run() {
       });
     }, async (port) => {
       process.env.GUARDIAN_PORT = String(port);
-      delete require.cache[require.resolve('../../lib/agent-tools/tools/guardian/dispatch.js')];
-      const tool = require('../../lib/agent-tools/tools/guardian/dispatch.js');
+      delete require.cache[require.resolve('../../inference/agent-tools/tools/guardian/dispatch.js')];
+      const tool = require('../../inference/agent-tools/tools/guardian/dispatch.js');
       const result = await tool.execute({ provider: 'claude', prompt: 'hello' });
       assert.strictEqual(result.ok, true);
       assert.strictEqual(result.jobId, 'test-job-1');
@@ -50,15 +50,15 @@ async function run() {
 
   await test('CT-002', 'guardian_dispatch fails honestly with a specific reason, never throws, when guardian is unreachable', async () => {
     process.env.GUARDIAN_PORT = '1'; // reserved, always refused
-    delete require.cache[require.resolve('../../lib/agent-tools/tools/guardian/dispatch.js')];
-    const tool = require('../../lib/agent-tools/tools/guardian/dispatch.js');
+    delete require.cache[require.resolve('../../inference/agent-tools/tools/guardian/dispatch.js')];
+    const tool = require('../../inference/agent-tools/tools/guardian/dispatch.js');
     const result = await tool.execute({ provider: 'claude', prompt: 'hello' });
     assert.ok(result.error, 'expected a real error message, not a thrown exception or silent success');
   });
 
   await test('CT-003', 'guardian_dispatch requires provider and prompt, fails honestly without them', async () => {
-    delete require.cache[require.resolve('../../lib/agent-tools/tools/guardian/dispatch.js')];
-    const tool = require('../../lib/agent-tools/tools/guardian/dispatch.js');
+    delete require.cache[require.resolve('../../inference/agent-tools/tools/guardian/dispatch.js')];
+    const tool = require('../../inference/agent-tools/tools/guardian/dispatch.js');
     const r1 = await tool.execute({ prompt: 'hi' });
     assert.ok(r1.error);
     const r2 = await tool.execute({ provider: 'claude' });
@@ -72,8 +72,8 @@ async function run() {
       res.end(JSON.stringify({ ok: true, providers: { claude: 'connected', chatgpt: 'null', gemini: 'connected' } }));
     }, async (port) => {
       process.env.GUARDIAN_PORT = String(port);
-      delete require.cache[require.resolve('../../lib/agent-tools/tools/ncp/status.js')];
-      const tool = require('../../lib/agent-tools/tools/ncp/status.js');
+      delete require.cache[require.resolve('../../inference/agent-tools/tools/ncp/status.js')];
+      const tool = require('../../inference/agent-tools/tools/ncp/status.js');
       const result = await tool.execute({});
       assert.strictEqual(result.providers.claude, 'connected');
       assert.strictEqual(result.providers.chatgpt, 'null');
@@ -86,8 +86,8 @@ async function run() {
       res.end(JSON.stringify({ ok: true, providers: { claude: 'connected', gemini: 'null' } }));
     }, async (port) => {
       process.env.GUARDIAN_PORT = String(port);
-      delete require.cache[require.resolve('../../lib/agent-tools/tools/ncp/status.js')];
-      const tool = require('../../lib/agent-tools/tools/ncp/status.js');
+      delete require.cache[require.resolve('../../inference/agent-tools/tools/ncp/status.js')];
+      const tool = require('../../inference/agent-tools/tools/ncp/status.js');
       const result = await tool.execute({ provider: 'gemini' });
       assert.strictEqual(result.connected, false);
       assert.strictEqual(result.status, 'null');
@@ -100,8 +100,8 @@ async function run() {
       res.end(JSON.stringify({ ok: true, providers: { claude: 'connected' } }));
     }, async (port) => {
       process.env.GUARDIAN_PORT = String(port);
-      delete require.cache[require.resolve('../../lib/agent-tools/tools/ncp/status.js')];
-      const tool = require('../../lib/agent-tools/tools/ncp/status.js');
+      delete require.cache[require.resolve('../../inference/agent-tools/tools/ncp/status.js')];
+      const tool = require('../../inference/agent-tools/tools/ncp/status.js');
       const result = await tool.execute({ provider: 'nonexistent-provider' });
       assert.ok(result.error);
     });
@@ -122,8 +122,8 @@ async function run() {
       });
     }, async (port) => {
       process.env.WIRE_PORT = String(port);
-      delete require.cache[require.resolve('../../lib/agent-tools/tools/agent-mesh/route.js')];
-      const tool = require('../../lib/agent-tools/tools/agent-mesh/route.js');
+      delete require.cache[require.resolve('../../inference/agent-tools/tools/agent-mesh/route.js')];
+      const tool = require('../../inference/agent-tools/tools/agent-mesh/route.js');
       const result = await tool.execute({ prompt: 'say hello', preferAgent: 'gemini' });
       assert.strictEqual(result.ok, true);
       assert.strictEqual(result.agentKey, 'gemini');
@@ -132,15 +132,15 @@ async function run() {
 
   await test('CT-008', 'agent_mesh_route fails honestly when clear-glass is unreachable', async () => {
     process.env.WIRE_PORT = '1';
-    delete require.cache[require.resolve('../../lib/agent-tools/tools/agent-mesh/route.js')];
-    const tool = require('../../lib/agent-tools/tools/agent-mesh/route.js');
+    delete require.cache[require.resolve('../../inference/agent-tools/tools/agent-mesh/route.js')];
+    const tool = require('../../inference/agent-tools/tools/agent-mesh/route.js');
     const result = await tool.execute({ prompt: 'hi' });
     assert.ok(result.error);
   });
 
   await test('CT-009', 'all three tools are registered in the real tool index', async () => {
-    delete require.cache[require.resolve('../../lib/agent-tools/index.js')];
-    const agentTools = require('../../lib/agent-tools/index.js');
+    delete require.cache[require.resolve('../../inference/agent-tools/index.js')];
+    const agentTools = require('../../inference/agent-tools/index.js');
     for (const name of ['guardian_dispatch', 'ncp_status', 'agent_mesh_route']) {
       assert.ok(agentTools.TOOLS.has(name), `${name} should be registered`);
     }

@@ -1,4 +1,4 @@
-// face(a, dir, forms)  what is seen: scenes/face.eg, a line for each value, and the app's own code (forms/*.form with its names put in). Every colour and word of
+// face(a, dir, forms)  what is seen, in the core's ui slot: ui/face.eg, a line for each value, and the app's own code (forms/*.form with its names put in). Every colour and word of
 // the scene is an element's own, so Emergence's edit mode changes it on the element
 use "./uuid.eg" as U
 fn _el(a, id, kind, f) {
@@ -8,7 +8,7 @@ fn _el(a, id, kind, f) {
 }
 fn face(a, dir, forms) {
   let h = 64 + 30 * (len(a.typed) + len(a.worked)) + 24
-  var t = "// scenes/face.eg  " + a.title + ": a line for each value\nfield face : scene id \"" + a.name + ".scene.face\" uuid \"" + U.uuid(a.name + ".face") + "\" \{\n  egx = 1\n  w = 420\n  h = " + str(h) +
+  var t = "// ui/face.eg  " + a.title + ": a line for each value\nfield face : scene id \"" + a.name + ".scene.face\" uuid \"" + U.uuid(a.name + ".face") + "\" \{\n  egx = 1\n  w = 420\n  h = " + str(h) +
     "\n  background = [0, 0, 0, 0]\n  field all : rect id \"all\" uuid \"" + U.uuid(a.name + ".face.all") + "\" \{\n    radius = 0\n    fill = [0, 0, 0, 0]\n"
   t = t + _el(a, "title", "text", { x: 4, y: 8, w: 400, h: 24, text: a.title, color: [238, 242, 250], size: 2 })
   var y = 52
@@ -26,13 +26,13 @@ fn face(a, dir, forms) {
     t = t + _el(a, "value_" + w.name, "text", { x: 280, y: y + 6, w: 130, h: 14, text: "\{" + w.name + "\}", color: c, size: 1 })
     y = y + 30
   }
-  if not path_exists(dir + "/scenes") { make_dir(dir + "/scenes") }
-  write_bytes(dir + "/scenes/face.eg", bytes(t + "  \}\n\}\n"))
+  if not path_exists(dir + "/ui") { make_dir(dir + "/ui") }
+  write_bytes(dir + "/ui/face.eg", bytes(t + "  \}\n\}\n"))
   var starts = []
   for v in a.typed { starts[len(starts)] = "\"" + v.name + "\": " + json(v.start) }
   let put = [["@NAME@", a.name], ["@TITLE@", a.title], ["@DOES@", a.does], ["@STARTS@", "\{ " + join(starts, ", ") + " \}"], ["@WORKED@", json(map(a.worked, fn(w) = w.name))], ["@UUID@", U.uuid(a.name)],
-    ["@LAYER@", "62"], ["@RULES@", join(map(a.worked, fn(w) = "\"rules/" + w.name + ".eg\""), ", ")]]
-  for f in [["app.form", a.name + ".eg"], ["manifest.form", "manifest.eg"]] {
+    ["@LAYER@", "62"], ["@RULES@", join(map(a.worked, fn(w) = "\"worked/rules/" + w.name + ".eg\""), ", ")]]
+  for f in [["app.form", "ui/" + a.name + ".eg"], ["manifest.form", "manifest.eg"]] {
     var s = utf8(read_bytes(forms + "/" + f[0]))
     for p in put { s = replace(s, p[0], p[1]) }
     write_bytes(dir + "/" + f[1], bytes(s))

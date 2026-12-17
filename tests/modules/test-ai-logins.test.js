@@ -195,7 +195,7 @@ async function run() {
     assert.strictEqual(r.shown, 'what is 2+2?'); assert.strictEqual(keys.length, 0, 'no keys sent');
     await assert.rejects(() => d._insertText('acct-1', { selector: '#prompt-textarea', text: 'x' }), /must not type/, 'insertText stays paced');
     assert.match(fs.readFileSync(path.join(ROOT, 'clear-glass/src/driver/index.js'), 'utf8'), /case 'paste':\s+return this\._paste\(agentId, args\);/);
-    assert.deepStrictEqual(require(path.join(ROOT, 'lib/agent-tools/tools/browser/browser-action.js')).driverCall('paste', { selector: 's', text: 't' }), { action: 'paste', selector: 's', text: 't' });
+    assert.deepStrictEqual(require(path.join(ROOT, 'inference/agent-tools/tools/browser/browser-action.js')).driverCall('paste', { selector: 's', text: 't' }), { action: 'paste', selector: 's', text: 't' });
     const b = Object.create(Bridge.prototype); const asked = [];
     b.macroTool = { execute: async (a) => { asked.push(a); return { ok: true, macro: { name: a.name, params: ['prompt'] } }; } };
     const w = await b.runMacroAsPerson({ name: 'ask chatgpt', agentId: 'acct-1', onOpen: true });
@@ -224,7 +224,7 @@ async function run() {
   const chatDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ail-chat-'));
   process.env.INFERENCE_PORT = String(door.address().port);
   process.env.NEXUS_CHAT_DATA = chatDir;
-  const chat = require(path.join(ROOT, 'inference/copilot/chat/server.js'));
+  const chat = require(path.join(ROOT, 'inference/chat/server.js'));
   const srv = http.createServer(chat.handle); await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const C = (method, p, body) => new Promise((ok, no) => { const b = body ? JSON.stringify(body) : null;
     const q = http.request({ host: '127.0.0.1', port: srv.address().port, path: p, method, headers: b ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) } : {} },
@@ -253,7 +253,7 @@ async function run() {
   });
 
   await t('AIL-07', 'the chat page: SIGNED IN in the menu under the chat bar, ⚙ › Logins, each act posting to /logins (rendered in jsdom)', async () => {
-    const html = fs.readFileSync(path.join(ROOT, 'inference/copilot/chat/index.html'), 'utf8');
+    const html = fs.readFileSync(path.join(ROOT, 'inference/chat/index.html'), 'utf8');
     const posts = [];
     const LOG = { ok: true, logins: [{ provider: 'chatgpt', name: 'ChatGPT', askable: true, accounts: [{ id: 'acc-1', label: 'work', signedIn: true }] },
       { provider: 'gemini', name: 'Gemini', askable: true, accounts: [] }, { provider: 'claude', name: 'Claude', askable: false, accounts: [] }] };

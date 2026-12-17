@@ -212,7 +212,7 @@ async function main() {
 
   // ── TL-0xx tool calls ────────────────────────────────────────────────────
   await test('TL-001', 'a tool call read from a RENDERED page (label line + JSON, no fence) is a call', () => {
-    const T = require('../../inference/copilot/tool-runtime.js');
+    const T = require('../../inference/tool-runtime/tool-runtime.js');
     const r = T._findToolCalls('Let us look first.\n\ntool\n{"name":"file_tree","arguments":{}}', ['file_tree', 'read_file']);
     assert.deepStrictEqual(r.calls.map(c => c.name), ['file_tree']);
     assert.strictEqual(r.text, 'Let us look first.');
@@ -221,7 +221,7 @@ async function main() {
   });
 
   await test('TL-002', 'the loop runs the tool and sends its result back (the live "tool did nothing" case)', async () => {
-    const T = require('../../inference/copilot/tool-runtime.js');
+    const T = require('../../inference/tool-runtime/tool-runtime.js');
     const repo = fs.mkdtempSync(path.join(TMP, 'tree-'));
     fs.mkdirSync(path.join(repo, 'src')); fs.writeFileSync(path.join(repo, 'src/a.js'), '1');
     let n = 0; const sent = [];

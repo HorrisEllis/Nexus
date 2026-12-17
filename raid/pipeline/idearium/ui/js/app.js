@@ -1246,7 +1246,7 @@ function renderSpecEngineBuilder(spec) {
 // list buildChunkWithAgent() actually checks against). Not a guess: an
 // agent offered here that agent-suite doesn't recognize would be a UI
 // promising a destination that doesn't exist.
-// §0.39.267 — filled from GET /api/agent-providers (lib/agent-providers.js: copilot, ollama, and every guardian agent on
+// §0.39.267 — filled from GET /api/agent-providers (inference/agent-system/agent-providers.js: copilot, ollama, and every guardian agent on
 // disk). This literal is only what shows before that answers.
 let AGENT_OPTIONS = ['copilot', 'ollama', 'claude', 'chatgpt', 'gemini', 'perplexity', 'deepseek'];
 let _AGENT_OPTIONS_LOADED = false;

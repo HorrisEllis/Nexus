@@ -80,7 +80,7 @@ ${fs.readFileSync(ROOT + '/idearium/ui/js/app.js', 'utf8').match(/function escap
     check('search finds the memory skip', (await pg.locator('.rt-lrow .rt-ltitle').allTextContents()).some(t => /not enough memory/.test(t)));
     await pg.fill('.rt-q', ''); await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
     const before = await pg.locator('.rt-lrow').count();
-    RAct.end(live, { ok: true, text: 'x'.repeat(300), injects: { injects: [{ path: 'lib/agent-tools/index.js' }] } });
+    RAct.end(live, { ok: true, text: 'x'.repeat(300), injects: { injects: [{ path: 'inference/agent-tools/index.js' }] } });
     const row = AL.list(U, { limit: 1 }).rows[0];
     await pg.evaluate((p) => rtLogIn(p), { repoUuid: U, row });
     check('a row written now arrives live at the top', await pg.locator('.rt-lrow').count() === before + 1 && /done in/.test((await pg.locator('.rt-lrow .rt-ltitle').allTextContents())[0]));

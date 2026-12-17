@@ -74,7 +74,7 @@ async function main() {
   console.log('\n[2] checkPayload() against REAL, live-produced data');
 
   await test('NS-005', 'tool schema against a real tool export (read-file.js)', async () => {
-    const realTool = require(path.join(ROOT, 'lib/agent-tools/tools/query/read-file.js'));
+    const realTool = require(path.join(ROOT, 'inference/agent-tools/tools/query/read-file.js'));
     const r = schemas.checkPayload('tool', realTool);
     assert.ok(r.ok, `real read-file.js tool failed its own schema: ${JSON.stringify(r)}`);
   });
@@ -130,7 +130,7 @@ async function main() {
   });
 
   await test('NS-011', 'macro schema against a real macro.js create-action record', async () => {
-    const macroTool = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro.js'));
+    const macroTool = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro.js'));
     const result = await macroTool.execute({
       action: 'create', name: 'node_schemas_test_macro',
       steps: [{ action: 'dom_query', data: { selector: '#test' } }],

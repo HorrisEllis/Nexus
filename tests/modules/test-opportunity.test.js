@@ -207,7 +207,7 @@ async function run() {
 
   await t('OP-602', 'prepare before approval is refused; an agent cannot approve (tool + lib); James can', async () => {
     assert.match((await O.prepare(jobId)).error, /approval first/);
-    const tool = require('../../lib/agent-tools/tools/opportunity/opportunity.js');
+    const tool = require('../../inference/agent-tools/tools/opportunity/opportunity.js');
     const r = await tool.execute({ action: 'approve', id: jobId });
     assert.strictEqual(r.userOnly, true);
     assert.strictEqual(O.approve(jobId, { by: 'agent' }).ok, false);
@@ -330,7 +330,7 @@ async function run() {
 
   // ── HTTP: copilot's route table ───────────────────────────────────────────────────────────────────────
   await t('OP-701', 'copilot /api/opportunity: status, list, approve is by:user, unknown id is 404, agent tool cannot reach approve', async () => {
-    const routes = require('../../inference/copilot/routes/opportunity.js');
+    const routes = require('../../inference/activity-recall/opportunity.js');
     const srv = http.createServer(async (req, res) => {
       const url = new URL(req.url, 'http://x');
       const json = (r, code, body) => { r.writeHead(code, { 'Content-Type': 'application/json' }); r.end(JSON.stringify(body)); };
@@ -402,12 +402,12 @@ async function run() {
     assert.ok(wp, `wordpress website counted: ${JSON.stringify(sl.services.map(x => x.service))}`);
     assert.strictEqual(wp.n, 3); assert.strictEqual(wp.priced, 2);
     assert.deepStrictEqual([wp.prices[0].lowest, wp.prices[0].middle, wp.prices[0].highest], [150, 275, 400]);
-    const tool = require('../../lib/agent-tools/tools/opportunity/opportunity.js');
+    const tool = require('../../inference/agent-tools/tools/opportunity/opportunity.js');
     assert.ok((await tool.execute({ action: 'sells', least: 3 })).services.some(x => x.service === 'wordpress website'));
     const cgTools = require('../../clear-glass/src/copilot/tools.js').BY_NAME;
     assert.ok(cgTools['opportunity.boards'] && cgTools['opportunity.sells'], 'Copilot has both tools by name');
     const src = (f) => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
-    assert.match(src('inference/copilot/routes/opportunity.js'), /'\/api\/opportunity\/boards'[\s\S]*'\/api\/opportunity\/sells'[\s\S]*'\/api\/opportunity\/:id'/, 'both routes, before /:id');
+    assert.match(src('inference/activity-recall/opportunity.js'), /'\/api\/opportunity\/boards'[\s\S]*'\/api\/opportunity\/sells'[\s\S]*'\/api\/opportunity\/:id'/, 'both routes, before /:id');
     assert.match(src('clear-glass/src/ipc/bridge.js'), /\(status\|list\|contacts\|boards\|sells\)/, 'the Applications proxy allows both');
     assert.match(src('raid/pipeline/idearium/cli/route-commands.js'), /key: 'opp\.boards'[\s\S]*key: 'opp\.sells'/);
     assert.match(src('clear-glass/renderer/settings/sections/applications.js'), /title: 'Job boards'[\s\S]*title: 'What sells'/);
@@ -495,7 +495,7 @@ async function run() {
     assert.strictEqual(JSON.stringify(toasts), JSON.stringify(['Submitted.', 'Answered: now RESPONDED.', '1 follow-up due, each drafted']));
     assert.strictEqual(reran, 3);
     // the route the screen reaches is the one that refuses an agent's submit (OP-604) and records the answer (markResponse)
-    const routes = fs.readFileSync(path.join(__dirname, '../../inference/copilot/routes/opportunity.js'), 'utf8');
+    const routes = fs.readFileSync(path.join(__dirname, '../../inference/activity-recall/opportunity.js'), 'utf8');
     assert.match(routes, /'\/api\/opportunity\/:id\/submit',\s*\(O, \{ p \}\) => O\.submit\(p\.id, \{ by: 'user' \}\)/);
     assert.match(routes, /'\/api\/opportunity\/:id\/mark',\s*\(O, \{ p, body \}\) => O\.markResponse/);
   });

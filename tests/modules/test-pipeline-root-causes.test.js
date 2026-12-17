@@ -210,11 +210,11 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `rc-${n}-`));
     for (const [f, rx] of [['raid/pipeline/idearium/ui/js/plan-panel.js', /startedBy: 'person:ui', \.\.\.b/], ['raid/pipeline/idearium/ui/js/repo-tasks.js', /startedBy: 'person:ui:retry'/], ['raid/pipeline/idearium/ui/js/living-spec.js', /startedBy: 'person:ui'/], ['raid/pipeline/idearium/ui/js/workshop.js', /startedBy: 'person:ui:workshop'/], ['raid/pipeline/idearium/cli/index.js', /startedBy: 'person:cli', path: specPath/], ['raid/pipeline/idearium/repo/build-plan.js', /startedBy: starter/]])
       assert.ok(rx.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), `${f} declares its door`);
     // the real agent tool and the real listener, with only the HTTP call stubbed
-    const C = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/code.js'));
+    const C = require(path.join(ROOT, 'inference/agent-tools/tools/idearium/code.js'));
     const real = C._call; const posts = [];
     C._call = async (method, p, body) => (method === 'GET' && p === '/api/repos' ? { repos: [{ uuid: 'r-1', name: 'nexus' }] } : (posts.push({ p, body }), { ok: true, runId: `run-${posts.length}` }));
     try {
-      const { command } = require(path.join(ROOT, 'lib/agent-tools/tools/nexus/command.js'));
+      const { command } = require(path.join(ROOT, 'inference/agent-tools/tools/nexus/command.js'));
       await command.execute({ action: 'run', command: 'repo phase', repo: 'nexus', args: ['A1_x', 'build'] }, { agent: 'copilot' });
       assert.deepStrictEqual([posts[0].p, posts[0].body.startedBy], ['/api/repos/r-1/phases/build', 'agent:copilot'], 'the row said person:cli; the tool knows it is an agent');
       const L = require(path.join(ROOT, 'lib/listener-commands.js'));

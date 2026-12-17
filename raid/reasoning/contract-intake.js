@@ -541,7 +541,7 @@ function submitContract(contract, opts = {}) {
  * not something to silently accept twice).
  *
  * §AM1 2026-09-02 — this is also now the real intent-contract GATE
- * (lib/agent-intent-contract.js). A contract naming a real forAgent AND
+ * (inference/agent-system/agent-intent-contract.js). A contract naming a real forAgent AND
  * a real intent gets checked here, before HANDSHAKE_VERIFIED, not just
  * routed to hopefully — the exact "agent aware and specific for each
  * intent" enforcement point RAID's own real handshake already existed
@@ -558,7 +558,7 @@ function acknowledge(queueId, { system } = {}) {
   }
   if (row.forAgent && row.intention) {
     try {
-      const { checkAgentIntentContract } = require('../../lib/agent-intent-contract.js');
+      const { checkAgentIntentContract } = require('../../inference/agent-system/agent-intent-contract.js');
       const check = checkAgentIntentContract(row.forAgent, row.intention, { hat: row.hat || null });
       if (!check.ok) {
         jaaDB.update(TABLE, queueId, { status: STATUS.BLOCKED, updatedAt: Date.now(), blockReason: `intent contract refused: ${check.reason}` });
@@ -745,7 +745,7 @@ function _dependencyPermanentlyFailed(row, allRows) {
  * immediate child.
  *
  * executor(workingMemory, constraintFrame) — the real dispatch call
- * (e.g. lib/agent-router.js's routeAgent() result, actually sent to the
+ * (e.g. inference/agent-system/agent-router.js's routeAgent() result, actually sent to the
  * chosen provider) a caller supplies. Not built here — this module owns
  * the queue and the compartment lifecycle, not agent dispatch itself,
  * same separation of concerns agent-router/lifeline already keep.
@@ -1255,7 +1255,7 @@ function synthesizeContract(req = {}) {
 // (retry/fallbackAgent/halt) takes over exactly as designed.
 async function _realAgentExecutor(queueRow) {
   // 2026-11-29 (CS12, Cortex first; his: "The drawbridge is how each system interacts"): RAID no longer loads Co-pilot's code
-  // (require('../../inference/copilot/lifeline.js').dispatchToNcpAgent). The same dispatch is asked of Co-pilot at its drawbridge, POST /api/prompt
+  // (require('../../inference/lifeline/lifeline.js').dispatchToNcpAgent). The same dispatch is asked of Co-pilot at its drawbridge, POST /api/prompt
   // { backend: 'guardian' }, through lib/nexus-client (a system and a path, never a file; COS wakes Co-pilot if it sleeps). Co-pilot down is
   // a said refusal ({ ok: false, error }), which the retry/fallback below already handles. §5.9, §5.10, §8.6.
   const dispatchToNcpAgent = async (prompt, o = {}) => {
@@ -1522,7 +1522,7 @@ function gateBefore({ source = 'raid', intention = 'build', forAgent = null, hat
   const base = forAgent ? String(forAgent).split(':')[0] : null;
   if (hat || base) {
     try {
-      const A = require('../../lib/agent-intent-contract.js');
+      const A = require('../../inference/agent-system/agent-intent-contract.js');
       const known = !base || !A.VALID_BASE_AGENTS || A.VALID_BASE_AGENTS.has(base);
       if (hat || known) {
         const ck = A.checkAgentIntentContract(base, intention, { hat });

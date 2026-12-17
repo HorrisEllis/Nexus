@@ -96,7 +96,7 @@ test('ST-06', 'a long page is cut and says so; the outline is indented lines', (
 test('ST-07', 'wired: driver, action lists, tool cards', () => {
   const drv = fs.readFileSync(path.join(ROOT, 'clear-glass/src/driver/index.js'), 'utf8');
   assert.ok(/case 'readTree':\s+return this\._readTree/.test(drv) && /case 'resolve':\s+return this\._resolve/.test(drv));
-  for (const f of ['lib/agent-tools/tools/clear-glass/browser.js', 'clear-glass/src/copilot/bridge.js']) assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes("'readPage', 'readTree', 'resolve',"), f);
+  for (const f of ['inference/agent-tools/tools/clear-glass/browser.js', 'clear-glass/src/copilot/bridge.js']) assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes("'readPage', 'readTree', 'resolve',"), f);
   const tools = require(path.join(ROOT, 'clear-glass/src/copilot/tools.js'));
   const list = JSON.stringify(tools);
   assert.ok(/readTree/.test(list) || fs.readFileSync(path.join(ROOT, 'clear-glass/src/copilot/tools.js'), 'utf8').includes("name: 'readTree'"));

@@ -136,7 +136,7 @@ const GIG = { title: 'I will build a node.js scraper', tags: ['scraping'], descr
     assert.deepStrictEqual(im.req({ args: ['undo'], flags: {} }).path, '/cli/autofill/import/undo');
     const f = path.join(TMP, 'x.autofill'); fs.writeFileSync(f, file);
     assert.deepStrictEqual([im.req({ args: [f], flags: {} }).path, im.req({ args: [f], flags: {} }).body.text], ['/cli/autofill/import', file]);
-    const tool = require('../../lib/agent-tools/tools/autofill/autofill-manage.js');
+    const tool = require('../../inference/agent-tools/tools/autofill/autofill-manage.js');
     for (const a of ['export', 'import', 'importUndo']) assert.ok(tool.REAL_ACTIONS[a], a);
     assert.ok(read('clear-glass/src/copilot/tools.js').includes("name: 'autofill.export'") && read('clear-glass/src/copilot/bridge.js').includes("action === 'autofill.import'"));
     const reg = read('clear-glass/registry-components.js');

@@ -135,7 +135,7 @@ const A11Y = `<!doctype html><html><head><style>html.a11y-mode a{color:yellow;ba
     assert.deepStrictEqual(steps.map(s => [s.data.shows, s.data.option, s.gate.visible, s.gate.retries, /translate\('\{\{(\w+)\}\}'/.exec(s.gate.xpath)[1], /not\(ancestor-or-self::a\)/.test(s.gate.xpath)]),
       [['SELECT A CATEGORY', '{{category}}', true, 2, 'category', true], ['SELECT A SUBCATEGORY', '{{subcategory}}', true, 2, 'subcategory', true]]);
     assert.strictEqual(doc.fingerprint, N.macroFingerprint(doc.payload));
-    const GE = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/gate-eval.js'));
+    const GE = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/gate-eval.js'));
     for (const s of steps) assert.ok(GE.validateGate(s.gate).ok);
     assert.match(fs.readFileSync(CG('src/ipc/bridge.js'), 'utf8'), /this\._gigNodeMacro\(agentId, 'Fiverr gig - choose category', \{ category: gig\.category, subcategory: gig\.subcategory \|\| '' \}\)/);
   });

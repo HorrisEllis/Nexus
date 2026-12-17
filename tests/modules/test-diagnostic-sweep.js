@@ -15,7 +15,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const { sweep } = require(path.join(ROOT, 'inference/copilot/diagnostic-sweep'));
+const { sweep } = require(path.join(ROOT, 'inference/diagnostics/diagnostic-sweep'));
 
 (async () => {
   await test('T-001', 'sweep returns findings + filed count + healthy flag', async () => {

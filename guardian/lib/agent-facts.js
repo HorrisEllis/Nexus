@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const NE = require('../../lib/node-export.js');
-const H = require('../../lib/agent-facts-hash.js');   // the one canonical form + hash, shared with Clear Glass's cache
+const H = require('../../inference/agent-system/agent-facts-hash.js');   // the one canonical form + hash, shared with Clear Glass's cache
 
 const MODULE_ID = 'guardian.lib.agent-facts';
 const VERSION = '1.0.0';

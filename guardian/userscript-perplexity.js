@@ -856,7 +856,7 @@ async function _onJobComplete(jobId, text, responseEl, ms, prompt, retryCount, m
 // for a browser-typed reply. Guardian's userscripts are standalone
 // Tampermonkey-style scripts with no require() at all (confirmed directly
 // — checked for any require() call anywhere in this file, found none), so
-// this is a deliberate, minimal duplicate of lib/agent-tool-call.js's real
+// this is a deliberate, minimal duplicate of inference/agent-system/agent-tool-call.js's real
 // regex — same syntax, same shape, kept here because the browser has no
 // other way to run it. If that file's real syntax ever changes, this must
 // change with it (not a shared module, same real tradeoff this codebase

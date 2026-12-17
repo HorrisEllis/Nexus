@@ -28,7 +28,7 @@ const serve = (routes) => new Promise(r => { const s = http.createServer((req, r
   const cg = await serve({ '/cli/downloads/ledgers': () => ({ ledgers: [{ provider: 'chatgpt', agentId: 'copilot', turns: 14, url: 'https://chatgpt.com/c/x' }] }) });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rc-')); fs.writeFileSync(path.join(tmp, 'x.log'), 'line one\nERROR the thing broke\nline three\n');
   Object.assign(process.env, { IDEARIUM_PORT: String(ide.address().port), GUARDIAN_PORT: String(gua.address().port), CLEARGL_IPC_PORT: String(cg.address().port) });
-  const R = require(path.join(ROOT, 'lib/agent-tools/tools/nexus/recall.js'));
+  const R = require(path.join(ROOT, 'inference/agent-tools/tools/nexus/recall.js'));
   const logRel = path.relative(ROOT, path.join(tmp, 'x.log'));
 
   await test('RC-01', 'every source through its owner, one compact text', async () => {
@@ -73,9 +73,9 @@ const serve = (routes) => new Promise(r => { const s = http.createServer((req, r
 
   await test('RC-04', 'wired: registry, catalog, guide, hat, row, route, loom', async () => {
     const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-    assert.ok(read('lib/agent-tools/index.js').includes("registerTool(require('./tools/nexus/recall.js'))"));
-    assert.strictEqual(require(path.join(ROOT, 'lib/agent-tools/tool-catalog.js')).groupOf ? require(path.join(ROOT, 'lib/agent-tools/tool-catalog.js')).groupOf('nexus.recall.tool').id : 'memory', 'memory');
-    assert.ok(read('lib/agent-tools/tool-guide.js').includes("'nexus.recall.tool'"));
+    assert.ok(read('inference/agent-tools/index.js').includes("registerTool(require('./tools/nexus/recall.js'))"));
+    assert.strictEqual(require(path.join(ROOT, 'inference/agent-tools/tool-catalog.js')).groupOf ? require(path.join(ROOT, 'inference/agent-tools/tool-catalog.js')).groupOf('nexus.recall.tool').id : 'memory', 'memory');
+    assert.ok(read('inference/agent-tools/tool-guide.js').includes("'nexus.recall.tool'"));
     assert.ok(/'0\.60\.261': \['nexus\.recall\.tool'\]/.test(read('lib/hat-seed.js')));
     const C = await import(require('url').pathToFileURL(path.join(ROOT, 'raid/pipeline/idearium/cli/route-commands.js')).href);
     assert.ok(C.SPEC.find(r => r.key === 'recall'));

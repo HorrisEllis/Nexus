@@ -52,7 +52,7 @@ const conn = require(path.join(__dirname, '../..', 'lib/connections'));
   });
 
   await test('T-006', 'a denied action (RAID gate) blocks the call even inside an allowed scope', async () => {
-    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'inference/self-model/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     conn._resetForTest();

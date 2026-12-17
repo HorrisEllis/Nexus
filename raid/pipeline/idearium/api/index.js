@@ -535,12 +535,12 @@ function _buildIdentity(specUuid) {
     } catch (_) {}
   }
   if (!hat) { try { hat = _require('../../../../lib/hat-forge.js').bySeedKey('the_builder') || null; if (hat) hatSource = 'builder'; } catch (_) {} }
-  const normalize = (a) => { try { return _require('../../../../lib/agent-providers.js').normalize(a); } catch (_) { return a; } };
+  const normalize = (a) => { try { return _require('../../../../inference/agent-system/agent-providers.js').normalize(a); } catch (_) { return a; } };
   let agentId = null;
-  try { agentId = _require('../../../../lib/agent-memory.js').agentIdFor({ repoUuid: repo ? repo.uuid : null, specUuid }); } catch (_) { agentId = repo ? `repo-${repo.uuid}` : (specUuid ? `spec-${specUuid}` : null); }
+  try { agentId = _require('../../../../inference/agent-system/agent-memory.js').agentIdFor({ repoUuid: repo ? repo.uuid : null, specUuid }); } catch (_) { agentId = repo ? `repo-${repo.uuid}` : (specUuid ? `spec-${specUuid}` : null); }
   return {
     repoUuid: repo ? repo.uuid : null,
-    agentId,                                              // §0.39.269 — who remembers this build (lib/agent-memory.js)
+    agentId,                                              // §0.39.269 — who remembers this build (inference/agent-system/agent-memory.js)
     compartmentId: repo ? (repo.compartmentId || null) : null,
     // §0.39.309 — the persona a build wears is the repo's 'persona' block as he edited it (Settings → Agents), {persona}
     // filled with the hat's generated persona (atlas facts + what it learned) — off = no persona. His 0.39.258 rule.
@@ -1400,7 +1400,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     // §HP3 0.52.0 — a rung whose Ollama model is not installed (or every Ollama rung, Ollama unreachable) is left off
     // before the climb, said on the run's route; never tried, never counted as that model's failure
     // §HP18 0.55.2 — and a browser agent with no tab open in guardian is tried after the ones that have one
-    const _tabs = rungs.some(x => x.base !== 'ollama') ? await _require('../../../../lib/agent-providers.js').guardianTabs() : null;
+    const _tabs = rungs.some(x => x.base !== 'ollama') ? await _require('../../../../inference/agent-system/agent-providers.js').guardianTabs() : null;
     if (_tabs) { const t = PRt.byTabs(rungs, _tabs, (r) => r.base); if (t.moved.length) { rungs = t.order; ladderFrom = `${ladderFrom} — moved later: ${t.moved.map(m => `${m.provider} (${m.why})`).join('; ')}`; } }
     if (rungs.some(x => x.base === 'ollama')) {
       const om = await _ollamaModels();
@@ -1436,7 +1436,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     }
   }
   // §0.39.361 AR1 — James: "needs to learn from this: routing and adapting". The ladder is ordered by what every phase
-  // build so far says about each agent (lib/agent-record.js — a projection of idearium_phase_runs and the injects):
+  // build so far says about each agent (inference/agent-system/agent-record.js — a projection of idearium_phase_runs and the injects):
   // what lands, what is proven, what the person undid, and the request size each one keeps failing at. Nothing
   // learned yet → the ladder exactly as configured. routing.ladder_learn: false turns it off.
   // §0.39.361 SB51 — one request per file when the build starts on a small local model (routing.chunk_phases)
@@ -1449,7 +1449,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     const pre = PRt.planMode(policy, { rungs, backend: paramsOfBackend(backend, rungs) });
     if (rungs.length || (pre.plan && pre.planner)) {
       const RR = _require('../../../../lib/run-ready.js');
-      const gr = await _require('../../../../lib/agent-providers.js').guardianReady();
+      const gr = await _require('../../../../inference/agent-system/agent-providers.js').guardianReady();
       let memoryLevel = null; try { memoryLevel = _require('../../../../lib/resource-monitor.js').shared('idearium').level(); } catch (_) {}
       const rr = RR.apply(rungs, gr, { planner: pre.plan ? pre.planner : null, memoryLevel });
       ready = { checked: gr != null, line: RR.line(rr), dropped: rr.dropped, moved: rr.moved, planner: rr.planner, notes: rr.notes };
@@ -1507,7 +1507,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
   let route = null;
   if (rungs.length > 1 && policy.ladderLearn !== false) {
     try {
-      const AR = _require('../../../../lib/agent-record.js');
+      const AR = _require('../../../../inference/agent-system/agent-record.js');
       const RIx = _require('../../../../lib/repo-inject.js');
       const undone = RIx.list(null, { limit: 5000 }).filter(n => n.status === 'reverted' || n.status === 'rejected');
       const o = AR.orderLadder(rungs, AR.record(loadTable('idearium_phase_runs'), { injects: undone }), { promptChars: chunking.chunk ? 2400 : message.length, minRecords: policy.learnMinRecords >= 1 ? Math.min(policy.learnMinRecords, 3) : 2 });
@@ -2076,7 +2076,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
     const EXT = _require('../../../../lib/expectation-tests.js');
     const _overlaysFor = (f, code) => { const o = {}; for (const x of (plan && plan.order) || []) if (x !== f) { const c = codeOf(x); if (c) o[x] = c; } o[f] = code; return o; };
     // §RA1 — what every agent has done on each kind of file, read once per build from the run log (one record, nothing stored)
-    const ARx = _require('../../../../lib/agent-record.js');
+    const ARx = _require('../../../../inference/agent-system/agent-record.js');
     let agentRec = null;
     try { const undone = _require('../../../../lib/repo-inject.js').list(null, { limit: 5000 }).filter(n => n.status === 'reverted' || n.status === 'rejected'); agentRec = ARx.record(loadTable('idearium_phase_runs'), { injects: undone }); } catch (_) { agentRec = null; }
     const _carry = new Map();   // file → { why }: what its last check said, kept across the contract's retries of that brick
@@ -2205,7 +2205,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       const ctxNote = ctx ? `\n\n${ctx.text}` : '';
       const msg = (gate.parent ? `${cb.message}\n\nDO ONLY THIS STEP NOW: ${(gate.actions || [])[0] || ''}\nKeep everything the file already has.` : cb.message) + ctxNote + _require('../../../../lib/test-first.js').note(plan);   // §0.60.141 TF2 — the test written first
       // §RA1 — James: "let the right agent for the job, be in charge." The kind of job is the file this brick builds; its
-      // ladder is ordered by how each agent has done on that kind (lib/agent-record.js, from the run log), else by size, else
+      // ladder is ordered by how each agent has done on that kind (inference/agent-system/agent-record.js, from the run log), else by size, else
       // as configured. A person's pick (an agent or provider given for this build) is never reordered.
       const kind = ARx.kindOf({ file: f });
       const ck = { chunk: gate.parent ? `${i + 1}.${gate.id.split('.').pop()}` : i + 1, chunks: plan.order.length, file: f, planned: true, brick: gate.id, kind };
@@ -3297,6 +3297,7 @@ function _workshopSpecFiles(repo) {
   } catch (_) { return []; }
 }
 function _postJson(url, payload, timeoutMs) {
+  if (String(url).startsWith('http://inference/')) return _require('../../../../inference/tool-runtime/tool-runtime.js').ask(String(url).slice('http://inference'.length), payload, timeoutMs);   // CR2, 2026-12-17: no copilot, inference itself
   return new Promise((resolve) => {
     let u; try { u = new URL(url); } catch (e) { return resolve({ status: 0, json: { error: `bad url: ${e.message}` } }); }
     const data = JSON.stringify(payload);
@@ -4841,7 +4842,7 @@ async function handle(req, res, route, query, body) {
     // §0.39.361 AR1 — James: "needs to learn from this: routing and adapting". Each agent's phase-build record: landed,
     // proven, undone by the person, failed and why, its size limit — the same projection that orders the ladder.
     case 'routing.agents': {
-      const AR = _require('../../../../lib/agent-record.js');
+      const AR = _require('../../../../inference/agent-system/agent-record.js');
       const undone = _require('../../../../lib/repo-inject.js').list(null, { limit: 5000 }).filter(n => n.status === 'reverted' || n.status === 'rejected');
       const faults = _require('../../../../lib/phase-faults.js').list({ limit: 2000 });
       return ok(res, { learn: _routingPolicy().ladderLearn !== false, ...AR.record(loadTable('idearium_phase_runs'), { injects: undone, faults }) });
@@ -6455,7 +6456,7 @@ async function handle(req, res, route, query, body) {
     // Idearium shows and sets it, so the one Settings page has it (no command line, no second screen).
     // 0.60.28 PF1 — what a phase build reads before its first agent call: each browser agent ready or not, and why
     case 'providers.ready': {
-      const providers = await _require('../../../../lib/agent-providers.js').guardianReady();
+      const providers = await _require('../../../../inference/agent-system/agent-providers.js').guardianReady();
       if (!providers) return err(res, 502, 'Guardian did not answer — readiness is read from it (is it running?)');
       return ok(res, { providers });
     }
@@ -6721,7 +6722,7 @@ async function handle(req, res, route, query, body) {
       if (!proc) return err(res, 404, `no procedure ${params.id} — procedure list shows them`);
       if (action === 'procedure.show') return ok(res, { procedure: proc });
       const yes = !!(body && body.yes === true);
-      const T = _require('../../../../lib/agent-tools/tools/nexus/command.js');
+      const T = _require('../../../../inference/agent-tools/tools/nexus/command.js');
       // a step's tool is nexus.command (the one door); after his yes it runs as the person, else with an agent's limits
       const runTool = (tool, args) => tool !== 'nexus.command' ? { ok: false, error: `a library procedure's steps are nexus.command (got ${tool})` }
         : yes ? T.runAsPerson(args || {}, 'person') : T.command.execute(args || {}, { agent: 'procedure' });
@@ -7759,7 +7760,7 @@ async function handle(req, res, route, query, body) {
     case 'settings.page-agents': case 'settings.page-agents.set': {
       const PA = await import('../lib/page-agents.js');
       if (action === 'settings.page-agents') return ok(res, { pages: PA.PAGES, agents: PA.get() });
-      let providers = null; try { providers = (_require('../../../../lib/agent-providers.js').all() || []).map(p => p.id || p.name || p); } catch (_) {}
+      let providers = null; try { providers = (_require('../../../../inference/agent-system/agent-providers.js').all() || []).map(p => p.id || p.name || p); } catch (_) {}
       const r = PA.set((body && body.agents) || {}, { by: (body && body.by) || 'person', providers });
       if (r.error) return err(res, 400, r.error);
       return ok(res, { pages: PA.PAGES, agents: r });
@@ -8540,13 +8541,13 @@ async function handle(req, res, route, query, body) {
           const _blocks = _require('../../../../lib/repo-prompt-blocks.js').getBlocks(params.uuid);
           let _mem = { text: '' };
           // 0.39.279 — recalled only when the 'memory' block is on, exactly as the dispatch does (off by default)
-          if (_blocks.some(b => b.id === 'memory' && b.enabled)) { try { _mem = await _require('../../../../lib/agent-memory.js').recall({ agentId: RA.agentIdFor(params.uuid), query: message }); } catch (_) { /* preview without memory */ } }
+          if (_blocks.some(b => b.id === 'memory' && b.enabled)) { try { _mem = await _require('../../../../inference/agent-system/agent-memory.js').recall({ agentId: RA.agentIdFor(params.uuid), query: message }); } catch (_) { /* preview without memory */ } }
           const mem = await RA.atlasFor({ repo, repoDir, message, blocks: _blocks, backend });
           const _pre = RA.prereqsFor({ repo, repoDir, message });   // §SB38 — the checklist the dispatch sends (not recorded: a preview is not a run)
           let text = RA.fillListedTools(RA.compose({ hat, message, context, repoUuid: params.uuid, backend, memory: _mem.text, atlas: mem.atlas, directory: mem.directory, prereqs: _pre && _pre.text }), params.uuid);
           let toolsFilled = false;
           if (/\{tools\}|\{tool_guide\}/.test(text)) {
-            try { const TR = _require('../../../../inference/copilot/tool-runtime.js'); text = TR.fillToolPlaceholders(text, RA.scopeFor(params.uuid, hat)); toolsFilled = true; } catch (_) { toolsFilled = false; }
+            try { const TR = _require('../../../../inference/tool-runtime/tool-runtime.js'); text = TR.fillToolPlaceholders(text, RA.scopeFor(params.uuid, hat)); toolsFilled = true; } catch (_) { toolsFilled = false; }
           }
           return ok(res, { repoUuid: params.uuid, provider, backend, text, chars: text.length, toolsFilled, context: context.kind || 'none', memory: { chars: (_mem.text || '').length }, atlas: mem.info });
         }
@@ -8588,7 +8589,7 @@ async function handle(req, res, route, query, body) {
               const cur = RA.getProvider(params.uuid), def = RA.defaultProvider();
               const gp = RA.guardianProviders();
               target = RA.isGuardianProvider(cur) ? cur : RA.isGuardianProvider(def) ? def : (gp.includes('chatgpt') ? 'chatgpt' : gp[0]);
-              if (!target) return err(res, 409, 'no guardian agents found — guardian lists its agents from the userscripts in guardian/ (lib/agent-providers.js); none answered');
+              if (!target) return err(res, 409, 'no guardian agents found — guardian lists its agents from the userscripts in guardian/ (inference/agent-system/agent-providers.js); none answered');
             }
             const r = RA.setProvider(params.uuid, target); if (!r.ok) return done(r); out.provider = r.provider;
           }
@@ -10037,7 +10038,7 @@ async function handle(req, res, route, query, body) {
       if (specText == null) { try { const fsx = _require('fs'), px = _require('path'); const abs = px.resolve(dir, specPath); if (abs.startsWith(px.resolve(dir) + px.sep)) specText = fsx.readFileSync(abs, 'utf8'); } catch (_) {} }
       if (specText == null) return err(res, 404, `no spec ${specPath} in this repo`);
       const D = _require('../../../../lib/spec-document.js');
-      const P = _require('../../../../loom/scanners/phasemap-map.js');
+      const P = _require('../phasemap/phasemap-map.cjs');
       let pending = []; try { pending = _require('../../../../lib/repo-inject.js').list(params.uuid, { status: 'proposed' }); } catch (_) {}
       // §RS11 0.51.0 — the workshop session that saved this spec (the newest), so a phase can open the workshop at its block
       let workshop = null;
@@ -10475,7 +10476,7 @@ async function handle(req, res, route, query, body) {
       let takenKeys = [];
       try {
         const PH = await import('../repo/phases.js');
-        const loom = _require('../../../../loom/scanners/phasemap-map.js');
+        const loom = _require('../phasemap/phasemap-map.cjs');
         for (const m of PH.mapsFor({ repo, repoDir: _repoDiskDir(repo.uuid) }).maps) takenKeys.push(...loom.parsePhasemapText(m.text, m.path).map(x => String(x.id).split('_')[0]));
       } catch (_) { /* no maps yet */ }
       const plan = RX.expansion({ read, components: comps, feature, ask, takenKeys });
@@ -11294,7 +11295,7 @@ async function handle(req, res, route, query, body) {
               const below = (c) => !!(chunk.file && c.file && (LAYER[c.file.layer] ?? 9) < (LAYER[chunk.file.layer] ?? 2));
               const siblings = (manifest.chunks || []).filter(c => c.uuid !== chunk.uuid && c.status === 'complete' && c.realPath && typeof c.content === 'string' && c.content.trim() && !below(c))
                 .map(c => ({ path: c.realPath, content: c.content }));
-              const m = await _require('../../../../lib/agent-memory.js').recall({ agentId: who.agentId, siblings, query });
+              const m = await _require('../../../../inference/agent-system/agent-memory.js').recall({ agentId: who.agentId, siblings, query });
               data.memory = m.text; sources.memory = m.sources;
             } catch (e) { failed.push(`build-memory: ${e.message}`); }
           }
@@ -11448,9 +11449,9 @@ async function handle(req, res, route, query, body) {
     }
 
     case 'agent.providers': {
-      // §0.39.267 — who can wear a hat (lib/agent-providers.js): the UI's per-chunk select reads this, not its own list.
+      // §0.39.267 — who can wear a hat (inference/agent-system/agent-providers.js): the UI's per-chunk select reads this, not its own list.
       try {
-        const P = _require('../../../../lib/agent-providers.js');
+        const P = _require('../../../../inference/agent-system/agent-providers.js');
         return ok(res, { providers: P.all(), backends: Object.fromEntries(P.all().map(n => [n, P.backendOf(n)])), aliases: P.ALIASES });
       } catch (e) { return err(res, 500, e.message); }
     }
@@ -12067,6 +12068,8 @@ export function startAPI() {
   });
 
   server.listen(PORT, BINDING, async () => {
+    // 2026-12-17: the applications' follow-ups were started by copilot, which is retired; the page that shows them starts them
+    setTimeout(() => { try { _require('../../../../inference/activity-recall/opportunity.js').startScheduler(); } catch (e) { console.warn('[API] applications scheduler not started: ' + e.message); } }, 6000);
     // ESM: use createRequire for CJS modules
     const _require = createRequire(import.meta.url);
     // §0.60.131 P33b — James: "each system, reads, writes, and manages its nodes." This system's node registry: its listener over its own

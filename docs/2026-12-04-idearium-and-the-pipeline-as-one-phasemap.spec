@@ -520,3 +520,13 @@ spec:
 #   three layers can be joined while Idearium is left as it is until he gives his keep and remove list (2026-12-16 hold, still kept).
 # Read as, his to correct: "me move inference" = we move inference into RAID as a module. The module of the three layers is called "workflow" in
 #   the spec as a stand-in; the name is his (§16.8).
+
+# ── ADDENDUM 2026-12-17 — IP5, its missing half: the callers moved (built) ──
+# Found: loom/ was archived on 2026-12-16 with its callers still asking for it. Idearium's plan, phases and charter pages said "internal error"
+#   (Cannot find module loom/scanners/phasemap-map.js), and a repo agent's stub_finder, mock_data_finder, loom_scan and capability tools all failed.
+# IP5a  the phases' reader (phasemap-map) is Idearium's: raid/pipeline/idearium/phasemap/phasemap-map.cjs, its history in Idearium's own store.
+# IP5b  the scanners of code (stubs, mocks, closed doors, dangling requires, sources, specs, capabilities, event names) are Diagnostic's:
+#       diagnostic/scanners/. Each caller asks there. The copies in _archive stay as they were.
+# IP5c  open: the callers of loom/schema (LoomDriver: nexus_map, nexus_status, loom_register, self_repair, diagnostic, relational-context, gap-priority,
+#       loom-map). Its registry is 160 MB of old map; the systems' cores and their databases are the map now, so each reads those, not a copy of loom.
+# Proof: GET /api/repos/<uuid>/plan answers; the agent's tools run; no require of loom/scanners outside _archive.

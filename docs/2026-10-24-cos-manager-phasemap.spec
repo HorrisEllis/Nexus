@@ -1194,3 +1194,12 @@ phases_addendum_2026_11_14_cbw:
 # that asks: one record at a time, in order, beside it. OPEN: the rest of Nexus's copy of Emerge is still behind; git and spawnSync waits (160 in
 # cos/data/service/COS.out) hold COS the same way. The biggest, the automatic update check (git, 36.3 s in one stretch at 21:13), now runs in its own
 # process as every other update step does (duties.js checkFn, lib/nexus-update.js autoTick).
+#
+# MG34 COS'S PAGE WITHOUT NODE (James, 2026-12-17: "also node needs to be replaced with each systems core" · "like no more node.exe")
+# cos/ui/serve.eg, in Emerge, built to cos/ui/bin/serve.exe, takes the place of `node cos/ui/serve.js`. The same rules: cos/ui's files on 127.0.0.1,
+# only the contract's routes to the manager, a write only from COS's own page on this machine. One loop that waits for no one, so a live stream or a
+# caller that says nothing holds nobody up. When the manager is down its files are still served and an ask is answered 502.
+# Proof 2026-12-17, beside the Node one: 249 of 249 files the same bytes and kind; 13 addresses answered alike; writes from another site, no origin,
+# another port, a look-alike name and a public host all refused; 1,200 asks at 20 at once in 1.0 s; 15 MB; about 1 % of one core at rest.
+# Not carried over: a write through the Cloudflare tunnel (its sign-in is an RSA signature, which Emerge cannot check yet): refused, and said. The
+# tunnel's sign-in is not set up on his machine today. serve.js stays as a file only because COS's older tests load it; nothing runs it.

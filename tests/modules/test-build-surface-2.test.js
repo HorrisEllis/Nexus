@@ -43,7 +43,7 @@ async function t(id, name, fn) {
     codeSpec.codeFor = orig.specUuid; se.saveSpec(codeSpec);
     const who = api._buildIdentity(codeSpec.uuid);
     assert.strictEqual(who.repoUuid, orig.uuid, 'the original repo');
-    assert.strictEqual(who.provider, require(path.join(ROOT, 'lib/agent-providers.js')).normalize(want));
+    assert.strictEqual(who.provider, require(path.join(ROOT, 'inference/agent-system/agent-providers.js')).normalize(want));
     assert.strictEqual(api._buildIdentity(null).provider, null, 'no repo, no original: left to the chunk (H-010)');
   });
 

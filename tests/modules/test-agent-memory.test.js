@@ -42,7 +42,7 @@ const close = s => new Promise(r => s.close(r));
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function main() {
-  const AM = require('../../lib/agent-memory.js');
+  const AM = require('../../inference/agent-system/agent-memory.js');
   const IDX = require('../../clear-glass/src/downloads/artifact-chat-index.js');
 
   await test('M-001', 'an Ollama exchange is recorded in the download manager under the agent that asked, every sink', async () => {
@@ -161,8 +161,8 @@ async function main() {
       return res.end(JSON.stringify({ job: { status: 'complete', result: 'Snapshots trigger on drift, as decided.' } }));
     });
     process.env.OLLAMA_URL = `http://127.0.0.1:${bridge.address().port}`;
-    delete require.cache[require.resolve('../../inference/copilot/lifeline.js')];
-    const L = require('../../inference/copilot/lifeline.js');
+    delete require.cache[require.resolve('../../inference/lifeline/lifeline.js')];
+    const L = require('../../inference/lifeline/lifeline.js');
     const r = await L.dispatchToOllama('remind me about snapshots', { memory: true, agentId: 'copilot' });
     await close(bridge);
     assert.ok(r && r.ok, JSON.stringify(r));
@@ -176,8 +176,8 @@ async function main() {
     const ROOT = path.join(__dirname, '..', '..');
     const { idFor } = require(path.join(ROOT, 'loom/scanners/source-map'));
     const { mapAgentMemory, FILES, CONSUMERS } = require(path.join(ROOT, 'loom/maps/agent-memory-map.js'));
-    const byPath = { 'lib/agent-memory.js': ['clear-glass/src/downloads/artifact-chat-index.js', 'guardian/lib/response-sink.js', 'lib/chat-logger.js', 'lib/extract-code.js', 'lib/vector-memory.js', 'lib/agent-providers.js'],
-                     'inference/copilot/lib/activity-recall.js': ['lib/ollama-activity.js', 'inference/copilot/adversarial.js', 'lib/scheduler.js', 'lib/triggers.js'] };
+    const byPath = { 'inference/agent-system/agent-memory.js': ['clear-glass/src/downloads/artifact-chat-index.js', 'guardian/lib/response-sink.js', 'lib/chat-logger.js', 'lib/extract-code.js', 'lib/vector-memory.js', 'inference/agent-system/agent-providers.js'],
+                     'inference/activity-recall/activity-recall.js': ['lib/ollama-activity.js', 'inference/intuition/adversarial.js', 'lib/scheduler.js', 'lib/triggers.js'] };
     for (const [file, id, req] of FILES) {
       const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
       for (const dep of byPath[file] || []) {

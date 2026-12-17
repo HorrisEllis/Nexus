@@ -16,7 +16,7 @@ const http   = require('http');
 const path   = require('path');
 
 const ROOT  = path.join(__dirname, '../..');
-const reach = require(path.join(ROOT, 'lib/agent-reach.js'));
+const reach = require(path.join(ROOT, 'inference/agent-system/agent-reach.js'));
 
 let passed = 0, failed = 0;
 async function test(id, name, fn) {
@@ -43,7 +43,7 @@ const ALL_CLOSED = { claude: 'null', chatgpt: 'null', gemini: 'null', perplexity
 const CHATGPT_UP = { ...ALL_CLOSED, chatgpt: 'connected', claude: 'connected' };
 
 (async () => {
-  console.log('\nlib/agent-reach.js — is the agent actually there?\n');
+  console.log('\ninference/agent-system/agent-reach.js — is the agent actually there?\n');
 
   await test('AR-001', 'a connected NCP tab is reachable', async () => {
     const g = await serve(guardianWith(CHATGPT_UP));

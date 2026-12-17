@@ -16,7 +16,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const at = require(path.join(ROOT, 'lib/agent-tools'));
+const at = require(path.join(ROOT, 'inference/agent-tools'));
 const raid = require(path.join(ROOT, 'raid/reasoning'));
 const { jaaDB } = require(path.join(ROOT, 'cortex/memory/jaa-db'));
 

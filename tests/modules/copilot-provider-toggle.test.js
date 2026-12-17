@@ -36,8 +36,8 @@ function test(id, desc, fn) {
 
 const ROOT = path.join(__dirname, '../..');
 const SRC = fs.readFileSync(path.join(ROOT, 'inference/copilot/server.js'), 'utf8');
-const LIFELINE_SRC = fs.readFileSync(path.join(ROOT, 'inference/copilot/lifeline.js'), 'utf8');
-const CONFIG_SRC = fs.readFileSync(path.join(ROOT, 'inference/copilot/config.js'), 'utf8');
+const LIFELINE_SRC = fs.readFileSync(path.join(ROOT, 'inference/lifeline/lifeline.js'), 'utf8');
+const CONFIG_SRC = fs.readFileSync(path.join(ROOT, 'inference/server/config.js'), 'utf8');
 
 test('T-001', "the real _lifeline.route() call passes resolvedProvider through — a real variable computed from payload.provider, not body.provider (the raw wrapped object)", () => {
   const callSiteStart = SRC.indexOf("`${contextText}\\n\\nUSER: ${prompt}\\nNEXUS CO-PILOT: `");
@@ -157,7 +157,7 @@ test('T-014', "menu.js's /backend and /agent are real, event-driven CLI commands
 // ── Real backend bypass — James: "I don't want it to route through
 // lifeline. Toggle needs to actually toggle copilot between guardian." ────
 test('T-015', 'lifeline.js exports dispatchToOllama alongside the existing dispatchToNcpAgent — both real, direct dispatch functions the toggle can call without going through route()\'s cascade', () => {
-  const lifelineSrc = fs.readFileSync(path.join(ROOT, 'inference/copilot/lifeline.js'), 'utf8');
+  const lifelineSrc = fs.readFileSync(path.join(ROOT, 'inference/lifeline/lifeline.js'), 'utf8');
   assert.ok(/dispatchToNcpAgent:\s*_tryGuardian/.test(lifelineSrc));
   assert.ok(/dispatchToOllama:\s*_tryOllama/.test(lifelineSrc));
 });

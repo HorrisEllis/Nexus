@@ -2,7 +2,7 @@
 /**
  * tests/modules/test-agent-facts.test.js — GA1: Guardian is the source of truth for the Clear Glass agents (E13).
  * guardian/lib/agent-facts.js (the provider nodes, served with their hash) · clear-glass/src/providers/registry.js (a
- * stamped cache of them) · lib/agent-facts-hash.js (the one hash both use).
+ * stamped cache of them) · inference/agent-system/agent-facts-hash.js (the one hash both use).
  *
  *   GA-01  Guardian's facts: five provider nodes valid against schema.provider, deepseek among them; every node's
  *          userscript exists; the hash covers the facts only (not envelope timestamps); provider is a Guardian node type;

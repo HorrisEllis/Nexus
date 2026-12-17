@@ -44,7 +44,7 @@ test('MCO04-B03: advanceWorkPhase through the bridge refuses a missing name with
 });
 
 test('MCO04-B04: toolsAllowedForWorkPhase returns real, disjoint EXPLORING/ACTING allowlists against the actual tool registry', () => {
-  const agentTools = require('../../lib/agent-tools/index.js');
+  const agentTools = require('../../inference/agent-tools/index.js');
   const exploring = bridge.toolsAllowedForWorkPhase('EXPLORING', { agentTools });
   const acting = bridge.toolsAllowedForWorkPhase('ACTING', { agentTools });
   assert.ok(Array.isArray(exploring) && exploring.length > 0);

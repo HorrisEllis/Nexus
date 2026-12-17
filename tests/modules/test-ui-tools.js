@@ -14,7 +14,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const at = require(path.join(ROOT, 'lib/agent-tools'));
+const at = require(path.join(ROOT, 'inference/agent-tools'));
 
 (async () => {
   await test('T-001', 'ui_spotlight + ui_nerve are registered as tools', () => {

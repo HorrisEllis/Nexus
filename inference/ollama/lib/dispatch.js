@@ -144,12 +144,12 @@ async function dispatchJob(job) {
 }
 
 // §0.39.269 — James: "ollama is supposed to have persistent memory ... using the download manager." Every completed
-// bridge job is recorded there (lib/agent-memory.js → the same response-sink + chat index Guardian uses), under the
+// bridge job is recorded there (inference/agent-system/agent-memory.js → the same response-sink + chat index Guardian uses), under the
 // agent that asked — whoever the caller was. Not awaited: memory never delays an answer. The self-test is not memory.
 function _remember(job, model) {
   if (!job || job.record === false || job.intent === 'adversarial-probe' || job.intent === 'tool-loop' || !job.result) return;   // a tool-loop round is not an exchange; its caller records the final answer
   try {
-    require('../../../lib/agent-memory.js').record({
+    require('../../agent-system/agent-memory.js').record({
       agentId: job.agentId || (job.sessionId ? `copilot-${job.sessionId}` : (job.componentId || 'ollama')),
       provider: 'ollama', model, prompt: job.prompt, response: job.result, jobId: job.uuid,
       compartmentId: job.compartmentId || null, repoUuid: job.repoUuid || null, intent: job.intent, source: 'ollama-bridge',

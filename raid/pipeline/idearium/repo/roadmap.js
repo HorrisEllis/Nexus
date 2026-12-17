@@ -34,7 +34,7 @@ import path from 'path';
 import { createRequire } from 'module';
 import { loadSourceManifest, sourcePathSet } from './source-files.js';
 const _require = createRequire(import.meta.url);
-const loom = _require('../../../../loom/scanners/phasemap-map.js');
+const loom = _require('../phasemap/phasemap-map.cjs');
 let _yaml = null;
 try { _yaml = _require('js-yaml'); } catch (_) { /* validity check skipped if unavailable */ }
 

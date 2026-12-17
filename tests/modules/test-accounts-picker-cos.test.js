@@ -252,7 +252,7 @@ function fakeSession(initial = []) {
     check('WR-03 the provider session leaves sign-in responses as the site sent them (Google\'s CookieMismatch) and does not say Electron',
       /if \(!_ownHost\(details\.url\)\) return callback\(\{\}\)/.test(HO) && /ses\.setUserAgent\(clean\)/.test(HO));
     check('WR-04 the field map is a shared prelude; Clear Glass serves the account switch', /'userscript-field-map\.js'\]/.test(HO) && /\/providers\/:id\/account\/capture/.test(M) && /createAccountSwitch/.test(M));
-    check('WR-05 loginOptional is a provider fact (schema, hash, chatgpt\'s node)', /loginOptional/.test(src('lib/agent-facts-hash.js')) && /loginOptional/.test(src('lib/node-schemas/schema.provider')) && /loginOptional: true/.test(src('guardian/data/nodes/provider/chatgpt.provider')));
+    check('WR-05 loginOptional is a provider fact (schema, hash, chatgpt\'s node)', /loginOptional/.test(src('inference/agent-system/agent-facts-hash.js')) && /loginOptional/.test(src('lib/node-schemas/schema.provider')) && /loginOptional: true/.test(src('guardian/data/nodes/provider/chatgpt.provider')));
   } catch (e) { fail++; console.log(`  ✗ threw: ${e.stack}`); }
   finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} }
   console.log(`\n${pass} passed, ${fail} failed`);

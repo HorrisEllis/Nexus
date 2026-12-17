@@ -26,7 +26,7 @@ async function atest(id, desc, fn) {
 }
 
 async function run() {
-  const src = fs.readFileSync(path.join(__dirname, '../../inference/copilot/module-builder.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '../../inference/module-builder/module-builder.js'), 'utf8');
 
   test('EM-001', 'the contract-queue require is genuinely gone from module-builder.js', () => {
     assert.ok(!/require\(['"]\.\.\/lib\/contract-queue['"]\)/.test(src));

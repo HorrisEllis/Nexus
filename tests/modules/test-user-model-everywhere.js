@@ -51,7 +51,7 @@ test('T-005', 'the injection is non-fatal — helper is wrapped so a model failu
 
 test('T-006', 'the model actually returns real content to inject (live check)', () => {
   const { jaaDB } = require(path.join(ROOT, 'cortex/memory/jaa-db'));
-  const um = require(path.join(ROOT, 'inference/copilot/lib/user-model'));
+  const um = require(path.join(ROOT, 'inference/brain/person-model/user-model'));
   um.init(jaaDB);
   um.observe('prefers verification before handoff', 'preference', {}, 0.8);
   const ctx = um.buildUserContext();

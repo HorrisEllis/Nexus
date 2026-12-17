@@ -17,7 +17,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const at = require(path.join(ROOT, 'lib/agent-tools'));
+const at = require(path.join(ROOT, 'inference/agent-tools'));
 
 (async () => {
   await test('T-001', 'all seven faculty tools are registered alongside the base tools', () => {
@@ -44,7 +44,7 @@ const at = require(path.join(ROOT, 'lib/agent-tools'));
       assert.ok(fs.existsSync(path.join(ROOT, 'inference', 'copilot', `${f}.js`)), `copilot/${f}.js must still exist (§16.5)`);
     }
     // and the adapter file is separate, in agent-tools
-    assert.ok(fs.existsSync(path.join(ROOT, 'lib/agent-tools/tools/faculty/faculty-tools.js')), 'adapters live in agent-tools');
+    assert.ok(fs.existsSync(path.join(ROOT, 'inference/agent-tools/tools/faculty/faculty-tools.js')), 'adapters live in agent-tools');
   });
 
   // §ADDED 2026-09-02 — James: "agent tool for analysis, intuition,
@@ -80,7 +80,7 @@ const at = require(path.join(ROOT, 'lib/agent-tools'));
   });
 
   await test('T-008', 'intuition, mastermind, and synthesize all reach their real backends over sovereign transport, not a direct require — the same AX-010 class fix this session already applied twice elsewhere', () => {
-    const src = require('fs').readFileSync(path.join(ROOT, 'lib/agent-tools/tools/faculty/faculty-tools.js'), 'utf8');
+    const src = require('fs').readFileSync(path.join(ROOT, 'inference/agent-tools/tools/faculty/faculty-tools.js'), 'utf8');
     const intuitionBlock = src.slice(src.indexOf("name: 'intuition'"), src.indexOf("name: 'mastermind'"));
     const mastermindBlock = src.slice(src.indexOf("name: 'mastermind'"), src.indexOf("const synthesizeTool"));
     const synthesizeBlock = src.slice(src.indexOf("const synthesizeTool"));

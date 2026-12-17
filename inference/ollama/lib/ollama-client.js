@@ -479,10 +479,10 @@ async function dispatchWithTools(prompt, model, maxIterations, extra = {}) {
   if (extra.discover) {
     const layers = ['nexus.tools.tool', 'nexus.tools_expand.tool'];
     extra = { ...extra, offer: [...new Set([...layers, ...(Array.isArray(extra.tools) ? extra.tools : [])])], tools: null,
-      known: require('../../../lib/agent-tools/index.js').getToolSchemas().map((s) => (s.function && s.function.name) || s.name),
+      known: require('../../agent-tools/index.js').getToolSchemas().map((s) => (s.function && s.function.name) || s.name),
       system: extra.system || 'You can use tools. To find one, call nexus.tools.tool for the categories, then nexus.tools_expand.tool with a category id to see its tools and their parameters; then call the tool you need by its name.' };
   }
-  const { runToolLoop } = require('../../../lib/agent-tools/index.js');
+  const { runToolLoop } = require('../../agent-tools/index.js');
   const systemPrompt = 'You are a coding assistant with access to a read_file tool for reading real files in this project. Use it when you need to see a file\'s actual content before answering.';
   return runToolLoop(
     (messages, toolSchemas) => callOllamaChatWithTools(model, messages, toolSchemas, undefined, undefined, extra.known),

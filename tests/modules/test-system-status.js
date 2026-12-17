@@ -13,7 +13,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const st = require(path.join(ROOT, 'inference/copilot/system-status'));
+const st = require(path.join(ROOT, 'inference/self-model/system-status'));
 
 (async () => {
   await test('T-001', 'isStatusQuery detects "how are you" and system-status phrasings', () => {

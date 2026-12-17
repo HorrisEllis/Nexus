@@ -162,7 +162,7 @@ const { PasswordVault } = require('../passwords/vault');
 // here since each require() is relative to macro.js's own file
 // location, not this file's — verified directly before wiring
 // anything, not assumed.
-const macroTool = require('../../../lib/agent-tools/tools/clear-glass/macro.js');
+const macroTool = require('../../../inference/agent-tools/tools/clear-glass/macro.js');
 // §BUILD 2026-08-30 — ET3_clearglass_event_taxonomy. Real, boot-time
 // self-check, giving lib/event-taxonomy-pattern.js's real validateTaxonomy()
 // its first real consumer anywhere in this codebase (confirmed zero

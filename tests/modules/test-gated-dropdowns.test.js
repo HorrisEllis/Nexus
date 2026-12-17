@@ -31,8 +31,8 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
 
 (async () => {
   console.log('\n⬡  Gated dropdowns, keys in macros, the node upgraded, the CLI pinned\n');
-  const GE = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/gate-eval.js'));
-  const M = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro.js'));
+  const GE = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/gate-eval.js'));
+  const M = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro.js'));
   const macro = (a) => M.execute(a);
 
   await test('GD-01', 'gates validated when the macro is made', async () => {

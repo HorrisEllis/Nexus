@@ -8,7 +8,7 @@
 //   find(root, name)       → the folder an existing request is in: its chat's compartment, else raid/data/requests/<name> (made or not)
 //   bases(root)            → every folder requests are kept in: raid/data/requests, and each chat's requests/
 let OWN = "raid/data/requests"
-let CHATS = "inference/copilot/data/compartments"
+let CHATS = "inference/brain/data/compartments"
 
 fn plain(name: any): bool {
   let n = str(name)

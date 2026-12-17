@@ -134,8 +134,8 @@ function _makeExecutor({ goalText, provider, timeoutMs, jobs, createJob, dispatc
     let cosCompartment = null;
 
     try {
-      const { makeNcpCallModel } = require('../../inference/copilot/tool-runtime.js');
-      const agentTools = require('../../lib/agent-tools/index.js');
+      const { makeNcpCallModel } = require('../../inference/tool-runtime/tool-runtime.js');
+      const agentTools = require('../../inference/agent-tools/index.js');
       const callModel = makeNcpCallModel(dispatchToAgent, { provider: provider || 'auto' });
 
       // §HONEST DEGRADE — if COS is unreachable (this run's environment

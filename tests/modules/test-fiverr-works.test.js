@@ -182,7 +182,7 @@ document.querySelectorAll('.dv').forEach(function(dv){ dv.addEventListener('clic
     assert.deepStrictEqual(steps.filter(x => x.action !== 'wait').map(x => [x.action, (x.data || {}).selector]),
       [['check', '#c1'], ['wait_for', '.dd'], ['click', '.dd'], ['wait_for', '.menu > div:nth-of-type(2)'], ['click', '.menu > div:nth-of-type(2)']]);
     assert.ok(dropped.some(d => /Save & Continue/.test(d)), JSON.stringify(dropped));
-    const BA = require(path.join(ROOT, 'lib/agent-tools/tools/browser/browser-action.js'));
+    const BA = require(path.join(ROOT, 'inference/agent-tools/tools/browser/browser-action.js'));
     for (const a of ['check', 'choose', 'select', 'pointer', 'wait_for']) assert.ok(BA.parameters.properties.action.enum.includes(a), a);
     assert.deepStrictEqual(BA.driverCall('check', { selector: '#c1', checked: true }), { action: 'check', selector: '#c1', checked: true });
   });

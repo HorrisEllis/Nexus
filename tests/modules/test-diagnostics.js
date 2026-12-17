@@ -16,8 +16,8 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const diag = require(path.join(ROOT, 'inference/copilot/diagnostics'));
-const st = require(path.join(ROOT, 'inference/copilot/system-status'));
+const diag = require(path.join(ROOT, 'inference/diagnostics/diagnostics'));
+const st = require(path.join(ROOT, 'inference/self-model/system-status'));
 
 (async () => {
   await test('T-001', 'diagnose() returns all sections (health, gaps, decisions, drift, regime)', async () => {

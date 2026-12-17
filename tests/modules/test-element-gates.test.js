@@ -109,7 +109,7 @@ const FORM = `<!doctype html><html><head><meta charset="utf-8"><style>body{font:
     g = await d.exec({ agentId: 'w', action: 'gate', gate: { selector: '#name', value: 'nobody' }, by: 'person' });
     assert.strictEqual(g.open, false);
     assert.strictEqual(await page.evaluate(() => document.getElementById('email').value), 'james@example.com', 'the gate wrote nothing');
-    const BA = require(path.join(ROOT, 'lib/agent-tools/tools/browser/browser-action.js'));
+    const BA = require(path.join(ROOT, 'inference/agent-tools/tools/browser/browser-action.js'));
     assert.deepStrictEqual(BA.driverCall('gate', { id: 'email-ok' }), { action: 'gate', id: 'email-ok' });
     R.install(null);
     await page.close();

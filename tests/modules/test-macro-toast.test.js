@@ -13,8 +13,8 @@ require('../../lib/test-sandbox.js').ensure();
 process.env.JAA_DATA_DIR = require('path').join(require('os').tmpdir(), `mt-test-${Date.now()}`);
 const assert = require('assert'), path = require('path'), fs = require('fs'), os = require('os');
 const ROOT = path.join(__dirname, '..', '..');
-const M = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro.js'));
-const { createControl } = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro-control.js'));
+const M = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro.js'));
+const { createControl } = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro-control.js'));
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 3).join('\n    ')}`); failed++; } }
 const tick = (ms = 30) => new Promise(r => setTimeout(r, ms));

@@ -28,7 +28,7 @@ fn read(file) {
   var there = []
   for c in b.boxes {
     let id = N.named(c.name, "_")
-    if c.kind == "typed" { a.typed[len(a.typed)] = { name: id, label: get(c.fields, "label", id), start: get(c.fields, "start", 0) } }
+    if c.kind == "typed" { a.typed[len(a.typed)] = { name: id, label: get(c.fields, "label", id), start: get(c.fields, "start", 0), least: get(c.fields, "least", null), most: get(c.fields, "most", null) } }
     if c.kind == "worked" {
       var w = { name: id, label: get(c.fields, "label", id), does: get(c.fields, "does", ""), needs: map(get(c.fields, "needs", []), fn(n) = N.named(n, "_")), holds: [] }
       for n in w.needs { if not (there contains n) and a.why == "" { a.why = id + " needs " + n + ", which nothing before it gives" } }

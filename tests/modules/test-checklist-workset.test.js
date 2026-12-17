@@ -23,11 +23,11 @@ async function test(id, desc, fn) {
   try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; }
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.stack ? e.stack.split('\n').slice(0, 4).join('\n    ') : e.message}`); failed++; }
 }
-const WS = require(path.join(ROOT, 'inference/copilot/lib/workset.js'));
-const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+const WS = require(path.join(ROOT, 'inference/tool-runtime/workset.js'));
+const TR = require(path.join(ROOT, 'inference/tool-runtime/tool-runtime.js'));
 const PB = require(path.join(ROOT, 'lib/repo-prompt-blocks.js'));
 const P = require(path.join(ROOT, 'lib/context-prereqs.js'));
-const agentTools = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+const agentTools = require(path.join(ROOT, 'inference/agent-tools/index.js'));
 const none = () => [];
 
 const CHECKLIST = [

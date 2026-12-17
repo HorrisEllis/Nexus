@@ -1891,7 +1891,7 @@ export const SPEC = [
   // .response nodes, chat ledgers for the repo, and log for context. for persistent memory?" The same read as nexus.recall.tool
   { key: 'recall', repo: false, usage: 'recall [--sources activity,runs,ledger,responses,chats,log] [--repo <uuid>] [--agent a] [--grep w] [--log errors|autopilot] [--limit n] [--budget chars]', about: 'what just happened, in one compact read: the event ledger, a repo\'s runs, the orchestrator ledger, the newest agent replies, the chat ledgers, a log; each source says ok or why not',
     maxChars: 30000,
-    local: async (a) => require('../../../../lib/agent-tools/tools/nexus/recall.js').recall({ sources: a.flags.sources ? String(a.flags.sources).split(',') : null, repo: a.flags.repo, agent: a.flags.agent, grep: a.flags.grep, log: a.flags.log, limit: a.flags.limit, budget: a.flags.budget, failedOnly: !!a.flags.failed }),
+    local: async (a) => require('../../../../inference/agent-tools/tools/nexus/recall.js').recall({ sources: a.flags.sources ? String(a.flags.sources).split(',') : null, repo: a.flags.repo, agent: a.flags.agent, grep: a.flags.grep, log: a.flags.log, limit: a.flags.limit, budget: a.flags.budget, failedOnly: !!a.flags.failed }),
     print: (d) => console.log(d.text) },
   { key: 'log', repo: false, usage: 'log [autopilot|errors|<path>.log] [--lines n] [--grep pattern]', about: 'the end of a Nexus log (autopilot by default; errors = data/error.log), keys redacted',
     maxChars: 8000,

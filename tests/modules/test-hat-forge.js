@@ -56,7 +56,7 @@ if (!isolated) {
 
 const hf    = require(path.join(ROOT, 'lib/hat-forge.js'));
 const seed  = require(path.join(ROOT, 'lib/hat-seed.js'));
-const sm    = require(path.join(ROOT, 'inference/copilot/lib/self-model.js'));
+const sm    = require(path.join(ROOT, 'inference/self-model/self-model.js'));
 const router= require(path.join(ROOT, 'lib/intent-hat-router.js'));
 const sched = require(path.join(ROOT, 'lib/scheduler.js'));
 
@@ -349,7 +349,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
   // ── the tool surface ──────────────────────────────────────────────────────
   await test('HAT-028', 'rename is reachable from the agent tool, not just the library', async () => {
-    const tool = require(path.join(ROOT, 'lib/agent-tools/tools/identity/hat-forge.js'));
+    const tool = require(path.join(ROOT, 'inference/agent-tools/tools/identity/hat-forge.js'));
     assert.ok(tool.parameters.properties.action.enum.includes('rename'));
     const f = mk();
     const newName = uniq('via_tool');

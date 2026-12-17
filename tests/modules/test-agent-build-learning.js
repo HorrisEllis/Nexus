@@ -4,8 +4,8 @@ const assert = require('assert');
 const path = require('path');
 let passed = 0, failed = 0;
 async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} ${desc}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; } }
-const abl = require(path.join(__dirname, '../..', 'lib/agent-build-learning'));
-const agentRouter = require(path.join(__dirname, '../..', 'lib/agent-router'));
+const abl = require(path.join(__dirname, '../..', 'inference/agent-system/agent-build-learning'));
+const agentRouter = require(path.join(__dirname, '../..', 'inference/agent-system/agent-router'));
 
 (async () => {
   await test('T-001', 'a never-recorded agent from DEFAULT_FALLBACK starts above 0.5, not a flat prior', async () => {

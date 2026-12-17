@@ -17,7 +17,7 @@ function test(id, desc, fn) {
 
 const ROOT = path.join(__dirname, '../..');
 const { jaaDB } = require(path.join(ROOT, 'cortex/memory/jaa-db'));
-const um = require(path.join(ROOT, 'inference/copilot/lib/user-model'));
+const um = require(path.join(ROOT, 'inference/brain/person-model/user-model'));
 um.init(jaaDB);
 
 test('T-001', 'the model exposes the editable surface (pin/reject/correct/list)', () => {

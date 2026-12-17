@@ -119,7 +119,7 @@ const BK = { ok: true, snapshot: 'test-backup-0001', created: true, files: 3 }; 
   });
 
   await test('UP-07', 'wired: tool, co-pilot hat, rows (apply/rollback his), routes, page, co-pilot names, loom', async () => {
-    const quiet = console.log; console.log = () => {}; let T; try { T = require('../../lib/agent-tools'); } finally { console.log = quiet; }   // [jaa] lines would miscount the runner
+    const quiet = console.log; console.log = () => {}; let T; try { T = require('../../inference/agent-tools'); } finally { console.log = quiet; }   // [jaa] lines would miscount the runner
     assert.ok(T.TOOLS.has('nexus.update.tool'));
     const tool = T.TOOLS.get('nexus.update.tool');
     assert.strictEqual((await tool.execute({ action: 'apply' })).needsConfirm, true, 'the tool will not apply without confirm');

@@ -1,0 +1,19 @@
+// runs(w, js, sets, dir, root)  what a function says for each set of inputs, to two places: [text], or null when it does not read, build or answer with numbers
+use "../../../../../../../emerge/emerge/lang/cie/from_js.eg" as FJ
+fn runs(w, js, sets, dir, root) {
+  let e = FJ.translate(js, "the local model's answer for " + w.name, "js/js.eg")
+  if not e.ok { return null }
+  if e.text contains "as js\n" or e.text contains "<emerge>/" { return null }
+  var t = e.text + "\nvar it = null\n"
+  for s in sets { t = t + "try \{\n  it = answer(" + join(map(s, fn(v) = json(v)), ", ") + ")\n  if type_of(it) == \"num\" \{ print(str(round(it * 100) / 100)) \} else \{ print(\"no\") \}\n\} else bad \{ print(\"no\") \}\n" }
+  let f = dir + "/" + w.name + "-try"
+  write_bytes(f + ".eg", bytes(t))
+  let b = proc_run("cmd.exe", ["/d", "/c", replace(root + "/emerge/emerge/lang/native/bin/emerge.exe", "/", "\\"), f + ".eg", "-o", f + ".exe", "--target", "windows", "--no-changes", "2>&1"])
+  var l = null
+  if b.code == 0 {
+    l = filter(map(split(replace(proc_run(f + ".exe", []).out, "\r", ""), "\n"), fn(x) = trim(x)), fn(x) = x != "")
+    if len(l) != len(sets) or l contains "no" { l = null }
+  }
+  for x in [".eg", ".exe", ".exe.lineage"] { if path_exists(f + x) { remove_path(f + x) } }
+  return l
+}

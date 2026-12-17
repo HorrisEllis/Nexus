@@ -15,7 +15,7 @@ function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const { routeAgent, chunkForAgent, _inferIntent } = require(path.join(ROOT, 'lib/agent-router'));
+const { routeAgent, chunkForAgent, _inferIntent } = require(path.join(ROOT, 'inference/agent-system/agent-router'));
 const cfg = require(path.join(ROOT, 'lib/routing-config'));
 
 // ── CA5 ──

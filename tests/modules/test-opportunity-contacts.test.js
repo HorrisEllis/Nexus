@@ -77,7 +77,7 @@ const PAGE = { url: 'https://jobs.acme.io/role/42', title: 'Backend Engineer at 
   });
 
   await test('OC-04', 'the door: Copilot\'s routes, the command rows, the agent tool', async () => {
-    const R = require(path.join(ROOT, 'inference/copilot/routes/opportunity.js'));
+    const R = require(path.join(ROOT, 'inference/activity-recall/opportunity.js'));
     const hit = async (method, p, body) => {
       let out = null; const url = new URL('http://x' + p);
       await R.handle({}, {}, { method, url, pathname: url.pathname, json: (res, code, d) => { out = { code, d }; }, readBody: async () => body || {} });
@@ -97,7 +97,7 @@ const PAGE = { url: 'https://jobs.acme.io/role/42', title: 'Backend Engineer at 
     assert.deepStrictEqual(rows['opp.contact'].req({ args: ['add'], flags: { email: 'a@b.co', opp: 'j1' } }), { system: 'copilot', method: 'POST', path: '/api/opportunity/contacts', body: { email: 'a@b.co', oppId: 'j1' } });
     assert.deepStrictEqual(rows['opp.contact'].req({ args: ['archive', 'k1'], flags: {} }).path, '/api/opportunity/contacts/k1/archive');
     assert.ok(rows['opp.contact'].need({ args: ['edit'] }), 'edit needs an id');
-    const T = require(path.join(ROOT, 'lib/agent-tools/tools/opportunity/opportunity.js'));
+    const T = require(path.join(ROOT, 'inference/agent-tools/tools/opportunity/opportunity.js'));
     const ta = await T.execute({ action: 'contact_add', contact: { email: 'lee@delta.io' } });
     assert.ok(ta.ok && ta.contact.by === 'agent', JSON.stringify(ta));
     assert.ok((await T.execute({ action: 'contacts', query: 'delta' })).contacts.length === 1);

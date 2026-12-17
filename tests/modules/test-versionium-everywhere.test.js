@@ -112,7 +112,7 @@ async function test(id, desc, fn) { try { await fn(); console.log(`  ✓ ${id} $
       assert.ok(!JSON.stringify(b).includes('sk-new') && !JSON.stringify(b).includes('p2'), 'no secret leaves the machine');
       const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
       for (const f of ['clear-glass/src/options/store.js', 'clear-glass/src/site-settings/store.js']) assert.ok(/settingsRecorder\(/.test(rd(f)) && /this\._toVersionium\(this\._lastSaved, this\.data\)/.test(rd(f)), f);
-      assert.ok(/_toVersionium\('create', a\.name, null, row\)/.test(rd('lib/agent-tools/tools/clear-glass/macro.js')) && /_toVersionium\('delete', a\.name, row, null\)/.test(rd('lib/agent-tools/tools/clear-glass/macro.js')));
+      assert.ok(/_toVersionium\('create', a\.name, null, row\)/.test(rd('inference/agent-tools/tools/clear-glass/macro.js')) && /_toVersionium\('delete', a\.name, row, null\)/.test(rd('inference/agent-tools/tools/clear-glass/macro.js')));
       assert.ok(/kind: 'clear-glass\.node\.save'/.test(rd('lib/automation-nodes.js')));
     });
 

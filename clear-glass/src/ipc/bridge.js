@@ -1177,7 +1177,7 @@ class IpcBridge {
     let url = d.url || null; if (!url && this.driver) { try { const wc = this.driver._getWebContents(agentId); url = wc && wc.getURL(); } catch (_) {} }
     const site = url ? require('../site-settings/readers').macrosOnLoad(url) : null;
     if (site && !site.enabled) return { error: `macros are off for ${new URL(url).origin} (its site settings, macros.enabled)` };
-    const BA = require('../../../lib/agent-tools/tools/browser/browser-action.js');
+    const BA = require('../../../inference/agent-tools/tools/browser/browser-action.js');
     // 2026-11-05 ES3 / CM_D1 — a page that shows a bot check (Cloudflare, a CAPTCHA, a rate limit) is his: the run pauses before the next
     // step and he is told which check, on which page; it goes on when he presses resume. Nothing is done to get past the check.
     let control = null;
@@ -1204,7 +1204,7 @@ class IpcBridge {
       try { return { ok: true, action, result: await this.driver.exec({ agentId, ...call, by: 'person' }) }; } catch (err) { return { error: err.message }; }
     };
     // MB4: his run carries a control, so the toast can pause, skip, go back one step or stop it
-    control = require('../../../lib/agent-tools/tools/clear-glass/macro-control.js').createControl({ name: d.name, onChange: (s) => this._macroProgress({ ...s, agentId }) });
+    control = require('../../../inference/agent-tools/tools/clear-glass/macro-control.js').createControl({ name: d.name, onChange: (s) => this._macroProgress({ ...s, agentId }) });
     this._macroRun = control;
     const r = await this.macroTool.execute({ action: 'run', name: d.name, agentId, params: d.params, skipSnapshot: d.skipSnapshot, runStep, control });
     if (!control.state().done) control.done(r || {});
@@ -1584,7 +1584,7 @@ class IpcBridge {
     });
     ipcMain.handle('macros:schema', async () => {
       try {
-        const ba = require('../../../lib/agent-tools/tools/browser/browser-action.js');
+        const ba = require('../../../inference/agent-tools/tools/browser/browser-action.js');
         return { ok: true, actions: ba.parameters.properties.action.enum, erosActions: ['click', 'type', 'hover', 'scroll', 'evaluate', 'navigate', 'screenshot'], profiles: ['precise', 'cautious', 'exploratory', 'turbo'] };
       } catch (err) { return { ok: false, error: err.message }; }
     });

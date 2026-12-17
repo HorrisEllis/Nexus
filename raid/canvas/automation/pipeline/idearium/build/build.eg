@@ -9,7 +9,7 @@ component Build {
   id = "idearium.build"
   namespace = "idearium"
   version = "1.0.0"
-  state { file: "", door: 0, tasks: {}, knows: {}, asking: [], ways: {}, best: {}, gaps: {}, stopped: "", made: 0, solved: 0, refused: "" }
+  state { file: "", door: 0, tasks: {}, knows: {}, asking: [], ways: {}, best: {}, gaps: {}, stopped: "", made: 0, solved: 0, refused: "", done: {} }
   constraint the_app_reads hard { state.refused == "" }
   in app(x: { file: string, door: num }) {
     let a = work.read(x.file)
@@ -25,6 +25,7 @@ component Build {
       state.gaps = {}
       state.stopped = ""
       state.made = 0
+      state.done = {}
       state.solved = 0
       state.knows = {}
       state.asking = []
@@ -49,9 +50,10 @@ component Build {
   in tried(x: { id: string, is: string, came: string }) {
     if x.is == "held" and has(state.tasks, x.id) {
       let t = state.tasks[x.id]
-      let r = work.doit(state.file, x.id, { door: state.door, knows: get(state.knows, x.id, ""), ways: get(state.ways, get(t, "for", x.id), ""), best: get(state.best, x.id, null), why: get(t, "why", "") })
+      let r = work.doit(state.file, x.id, { door: state.door, knows: get(state.knows, x.id, ""), ways: get(state.ways, get(t, "for", x.id), ""), best: get(state.best, x.id, null), why: get(t, "why", ""), keep: not has(state.done, x.id) })
       if r.ok {
         state.made += 1
+        state.done[x.id] = true
         state.stopped = ""
         if has(t, "for") { state.ways[t["for"]] = r.came }
         else if has(state.gaps, x.id) {

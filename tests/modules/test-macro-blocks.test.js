@@ -16,8 +16,8 @@ process.env.JAA_DATA_DIR = require('path').join(require('os').tmpdir(), `mb-test
 const assert = require('assert');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const GE = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/gate-eval.js'));
-const M = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro.js'));
+const GE = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/gate-eval.js'));
+const M = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro.js'));
 { const log = console.log; console.log = (...a) => { if (!/^\[jaa\]/.test(String(a[0]))) log(...a); }; }   // the store's own line would be miscounted by run-all
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${(e.stack || e.message).split('\n').slice(0, 4).join('\n    ')}`); failed++; } }

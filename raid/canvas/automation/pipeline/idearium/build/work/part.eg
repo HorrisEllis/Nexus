@@ -1,0 +1,55 @@
+// part(a, dir, root)  the core's part: what is typed and what is worked out from it, kept by the core. Then the core is built and asked the whole example through
+// its own program, and must answer it; last it is asked what each value starts with, so that is what it holds
+use "../../../../../../../emerge/kinds/core/box.eg" as bx
+use "./core.eg" as C
+use "./uuid.eg" as U
+fn _ask(dir, a, ins, exe) {
+  var t = "field ask : ask id \"ask." + a.name + "\" uuid \"" + U.uuid(a.name + ".ask") + "\" \{\n"
+  var i = 0
+  for v in a.typed {
+    t = t + "  " + v.name + " = " + json(ins[i]) + "\n"
+    i = i + 1
+  }
+  let f = dir + "/" + a.name + ".ask"
+  write_bytes(f, bytes(t + "\}\n"))
+  let r = proc_run("cmd.exe", ["/d", "/c", replace(exe, "/", "\\"), "Worked.typed", f, "2>&1"])
+  remove_path(f)
+  let p = bx.parse(r.out, [])
+  if not p.ok or len(p.boxes) == 0 { return { ok: false, why: slice(trim(r.out), 0, 400), held: {} } }
+  let b = p.boxes[0]
+  var held = {}
+  for c in b.boxes { if c.name == "held" { for w in c.boxes { if w.name == "Worked" { held = w.fields } } } }
+  return { ok: get(b.fields, "ok", false), why: get(b.fields, "why", ""), held: held }
+}
+fn part(a, dir, root) {
+  var t = "// worked.eg  what is typed, and what is worked out from it: " + a.title + "\ncomponent Worked \{\n  state \{ "
+  t = t + join(map(a.typed, fn(v) = v.name + ": " + json(v.start)) + map(a.worked, fn(w) = w.name + ": 0"), ", ") + " \}\n"
+  // what must never be typed: the core refuses it, and what it holds stays as it was
+  for v in a.typed {
+    if v.least != null { t = t + "  constraint " + v.name + "_at_least hard \{ state." + v.name + " >= " + json(v.least) + " \}\n" }
+    if v.most != null { t = t + "  constraint " + v.name + "_at_most hard \{ state." + v.name + " <= " + json(v.most) + " \}\n" }
+  }
+  t = t + "  in typed(x: \{ " + join(map(a.typed, fn(v) = v.name + ": num"), ", ") + " \}) \{\n    let all = rules.values(x)\n"
+  t = t + "    for k in keys(all) \{ if all[k] == null \{ raise(k + \" cannot be worked out from that\") \} \}\n"
+  for v in a.typed + a.worked { t = t + "    state." + v.name + " = all[\"" + v.name + "\"]\n" }
+  write_bytes(dir + "/worked/worked.eg", bytes(t + "  \}\n\}\n"))
+  let m = C.maker(root, ["build", root + "/emerge/emerge/lang/native/bin/emerge.exe", dir])
+  if not m.ok { return { ok: false, came: "", why: "the core did not build: " + slice(m.said, 0, 600), off: true } }
+  let exe = dir + "/" + a.name + ".exe"
+  let last = a.worked[len(a.worked) - 1].name
+  let r = _ask(dir, a, a.whole.ins, exe)
+  if not r.ok { return { ok: false, came: "", why: "the core refused the whole example: " + r.why, off: true } }
+  if abs(num(get(r.held, last, 0)) - a.whole.out) >= 0.00501 { return { ok: false, came: "", why: "the core answered " + last + " = " + json(get(r.held, last, null)) + ", and the whole example says " + json(a.whole.out), off: true } }
+  // each constraint is broken once, to see it refused
+  for i in 0..len(a.typed) {
+    for side in [[a.typed[i].least, -1], [a.typed[i].most, 1]] {
+      if side[0] != null {
+        var ins = clone(a.whole.ins)
+        ins[i] = side[0] + side[1]
+        if _ask(dir, a, ins, exe).ok { return { ok: false, came: "", why: "the core took " + a.typed[i].name + " = " + json(ins[i]) + ", which its spec does not allow", off: true } }
+      }
+    }
+  }
+  _ask(dir, a, map(a.typed, fn(v) = v.start), exe)
+  return { ok: true, came: "the core, asked the whole example, answered " + last + " = " + json(a.whole.out), why: "", off: false }
+}

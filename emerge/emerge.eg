@@ -24,7 +24,7 @@ core.begin({
   axioms: [],
   tables: {},
   api: false,
-  holds: ["../inference/models/em", "../pillar"],
+  holds: ["../pillar"],
   apart: ["audio","bench","data","docs","emerge","kinds","media","phases"],
   slots: [
     { id: "idea", holds: "what it is to be, in his words" },

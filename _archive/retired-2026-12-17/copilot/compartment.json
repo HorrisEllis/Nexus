@@ -1,0 +1,89 @@
+{
+  "schema": "nexus.compartment/1",
+  "id": "nexus.copilot",
+  "name": "copilot",
+  "label": "Copilot",
+  "dir": "copilot",
+  "repo": {
+    "kind": "virtual",
+    "id": "repo.nexus.copilot",
+    "scope": [
+      "inference/copilot/"
+    ],
+    "versionLine": "3.9.0",
+    "versionNote": "from lib/version.js modules"
+  },
+  "cos": {
+    "compartmentId": "cos.nexus.copilot",
+    "axioms": []
+  },
+  "runtime": {
+    "entry": "inference/copilot/server.js",
+    "entryExists": true,
+    "port": 3750,
+    "phase": 3,
+    "critical": false,
+    "optional": true,
+    "healthUrl": "http://127.0.0.1:3750/health",
+    "process": {
+      "name": "copilot",
+      "cmd": "node",
+      "args": [
+        "inference/copilot/server.js"
+      ],
+      "phase": 3,
+      "optional": true,
+      "healthUrl": "http://127.0.0.1:3750/health",
+      "heartbeat": "copilot",
+      "compartment": "nexus-self-copilot",
+      "boundary": {
+        "mode": "audit",
+        "allow": [
+          "{{root}}/inference/copilot/",
+          "{{root}}/lib/",
+          "{{root}}/inference/agent-system/",
+          "{{root}}/inference/agent-tools/",
+          "{{root}}/node_modules/"
+        ],
+        "about": "copilot's wall, declared by copilot (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('copilot'); audit: 21 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
+      },
+      "onDemand": false,
+      "onDemandWhy": "2026-11-17, James: \"its wasting my tokens.\" Copilot is the door every model call goes through (lib/model-door.js, /api/route, /api/prompt). Idle-stopped as on-demand, nothing woke it (Idearium calls 127.0.0.1:3750 directly, not through COS), so the route to Ollama was gone and the build ladder climbed to the paid browser agents. Always on.",
+      "maxOldSpaceMB": 384
+    },
+    "processes": [],
+    "chatAbout": "2026-11-30, James: \"copilot and copilot chat should not be seperate\". The chat is served by Co-pilot itself on :3750 (copilot/server.js → copilot/chat/server.js handle()); the separate copilot-chat process (:47160, 2026-11-29) is gone. Through the tunnel only the chat's paths are open."
+  },
+  "data": {
+    "dataDir": "inference/copilot/data",
+    "ledgerDir": "inference/copilot/data/ledger",
+    "nodeIndexDir": "inference/copilot/data/node-index"
+  },
+  "spec": "inference/copilot/spec/",
+  "dependsOn": {
+    "intelligence": 6,
+    "cortex": 22,
+    "loom": 2,
+    "orchestrator": 1
+  },
+  "sharedLibRequires": 142,
+  "stats": {
+    "jsFiles": 45,
+    "jsLines": 13272
+  },
+  "boundaryFindings": {
+    "count": 31,
+    "sample": [
+      "copilot/adversarial.js -> intelligence/adversarial",
+      "copilot/axiom-manager.js -> cortex/memory/jaa-db",
+      "copilot/diagnostic-sweep.js -> intelligence/gap/hunter.js",
+      "copilot/diagnostics.js -> cortex/memory/jaa-db",
+      "copilot/diagnostics.js -> intelligence/cfr/field",
+      "copilot/lib/activity-recall.js -> cortex/memory/jaa-db",
+      "copilot/lib/capabilities.js -> loom/scanners/capability-map",
+      "copilot/lib/grammar-router.js -> cortex/memory/jaa-db",
+      "copilot/lib/grammar-router.js -> orchestrator/lib/grammar-misfire-tracker",
+      "copilot/lib/grammar-router.js -> cortex/memory/jaa-db"
+    ]
+  }
+}

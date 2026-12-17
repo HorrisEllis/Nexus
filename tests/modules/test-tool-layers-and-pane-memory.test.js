@@ -30,8 +30,8 @@ async function t(id, name, fn) {
   process.env.CG_LEDGER_ROOT = path.join(tmpHome, 'downloads-index');   // the pane mirrors into the chat ledger (not the real COS compartment)
 
   quiet();
-  const A = require(path.join(ROOT, 'lib/agent-tools/index.js'));
-  const C = require(path.join(ROOT, 'lib/agent-tools/tool-catalog.js'));
+  const A = require(path.join(ROOT, 'inference/agent-tools/index.js'));
+  const C = require(path.join(ROOT, 'inference/agent-tools/tool-catalog.js'));
   loud();
   const run = async (name, args, opts = {}) => { const r = await A.executeTool(name, args, opts); return r && r.result !== undefined ? r.result : r; };
 

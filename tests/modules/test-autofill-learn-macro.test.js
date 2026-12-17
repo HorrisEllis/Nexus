@@ -60,7 +60,7 @@ function fakeMacros() {
   });
 
   await test('JA5-02', 'the steps pass the real macro.js create validation', async () => {
-    const MT = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro.js'));
+    const MT = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro.js'));
     const s = memStore(); s.set(URL_, M.learnKey('your code profile'), 'github'); s.set(URL_, LP.SELECTOR_PREFIX + 'your code profile', '#code');
     const m = LP.macroFor(s, URL_);
     const name = `${m.name} ${process.pid}`;

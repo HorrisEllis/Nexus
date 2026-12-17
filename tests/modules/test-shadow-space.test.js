@@ -73,7 +73,7 @@ const node = (code) => [process.execPath, '-e', code];
   });
 
   await test('SS-05', 'self_repair promote refuses a handed-in testResult', async () => {
-    const tool = require('../../lib/agent-tools/tools/sandbox/self-repair.js');
+    const tool = require('../../inference/agent-tools/tools/sandbox/self-repair.js');
     const exec = tool.execute || (tool.default && tool.default.execute);
     const impl = typeof exec === 'function' ? (a) => exec.call(tool, a) : (a) => tool.promote(a);
     const r = await impl({ action: 'promote', name: `never-tested-${Date.now()}`, targetFile: 'lib/shadow.js', testResult: { passed: true, exitCode: 0 } });

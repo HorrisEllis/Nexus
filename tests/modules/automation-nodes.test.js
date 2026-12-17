@@ -185,7 +185,7 @@ await test('NODE-07', 'the library over the wire: save (same export saved once),
 });
 
 await test('NODE-08', 'the macro tool itself: export writes <name>.macro, import brings it back (reused when identical)', async () => {
-  const MT = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro.js'));
+  const MT = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro.js'));
   const nm = `node-test-${Date.now()}`;
   assert.strictEqual((await MT.execute({ action: 'create', name: nm, steps: [{ action: 'navigate', data: { url: 'https://a.test' } }], params: ['x'] })).ok, true);
   const dir = path.join(NODES_DIR, 'tool');

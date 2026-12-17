@@ -480,7 +480,7 @@ function createNCPMessageHandler(deps) {
             try {
               const cl = require('../../lib/chat-logger');
               if (!cl.getSession()) cl.startSession({ meta: { source: 'guardian' } });
-              const agentIdentity = require('../../lib/agent-identity');
+              const agentIdentity = require('../../inference/agent-system/agent-identity');
               const resolvedIdentity = agentIdentity.resolveIdentity({ provider, hat: jobRec?.hat });
 
               // §BUILT 2026-09-17 — James: "guardian is the source of
@@ -489,14 +489,14 @@ function createNCPMessageHandler(deps) {
               // used it (see userscript-chatgpt.js's own §BUILT note —
               // hatHdr can fall through to intel/legacy context on a real,
               // common mismatch), and THAT divergence is exactly the kind
-              // of observational claim lib/agent-model.js exists
+              // of observational claim inference/agent-system/agent-model.js exists
               // to hold — not "the agent is bad," a real, specific, dated
               // fact about one dispatch. Silent otherwise: a hat that was
               // requested and actually used is not a claim worth logging
               // on every single job, only the real exceptions are.
               if (hatUsed && jobRec?.hat && hatUsed.usedPath !== 'hat') {
                 try {
-                  const agentModel = require('../../lib/agent-model');
+                  const agentModel = require('../../inference/agent-system/agent-model');
                   agentModel.observe(resolvedIdentity,
                     `requested hat ${jobRec.hat.name || jobRec.hat} but fell back to ${hatUsed.usedPath} context`,
                     'failure_mode', { jobId, source: 'userscript_hatUsed' }, 0.5);

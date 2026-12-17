@@ -189,7 +189,7 @@ async function main() {
   check('novelty: a genuinely different wording is', nov.check('agent-1', 'How does the dispatcher decide to try a job again after it fails?').novel);
 
   // ── copilot's reword: model first (validated), JS fallback, novelty recorded ──
-  const RW = require(path.join(ROOT, 'inference', 'copilot', 'lib', 'reword.js'));
+  const RW = require(path.join(ROOT, 'inference', 'lifeline', 'reword.js'));
   const store2 = new SV.NoveltyStore({ dir: path.join(TMP, 'novelty2') });
   // markers are numbered in protect()'s pass order, so the stand-in model looks each one up
   const M = (tok) => `⟦${P.tokens.indexOf(tok)}⟧`;

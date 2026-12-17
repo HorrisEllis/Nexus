@@ -123,7 +123,7 @@ async function main() {
   });
 
   await test('RH-007', 'the harness tools register; find answers for tools', async () => {
-    const AT = require('../../lib/agent-tools/index.js');
+    const AT = require('../../inference/agent-tools/index.js');
     for (const n of ['loom.find.tool', 'loom.card.tool', 'loom.read.tool', 'loom.write.tool', 'loom.test.tool']) assert.ok(AT.TOOLS.has(n), n);
     const r = await AT.TOOLS.get('loom.find.tool').execute({ query: 'browser', kind: 'tool' }, { context: null });
     assert.ok(r.results.some(x => x.id === 'browser_action'), JSON.stringify(r.results.slice(0, 3)));

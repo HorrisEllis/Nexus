@@ -78,7 +78,7 @@ function _walkCompartment(root, rel = '') {
 async function readCompartmentTemplate(compartmentName) {
   if (!compartmentName) return null;
   try {
-    const cosCompartment = _require('../../../../lib/agent-tools/tools/sandbox/cos-compartment.js');
+    const cosCompartment = _require('../../../../inference/agent-tools/tools/sandbox/cos-compartment.js');
     const listed = await cosCompartment.execute({ action: 'list' });
     if (!listed.ok || !listed.compartments) return null;
     const comp = listed.compartments.find(c => c.name === compartmentName);

@@ -3,7 +3,7 @@ use "../emergence.eg" as E
 use "../run.eg" as R
 use "../egx/core/bmp.eg" as bmp
 use "../egx/core/text.eg" as tx
-use "../zips-src/@NAME@/@NAME@.eg" as app
+use "../zips-src/@NAME@/ui/@NAME@.eg" as app
 fn check(name, ok) {
   if not ok { raise("FAILED {name}") }
   print("  {name}")

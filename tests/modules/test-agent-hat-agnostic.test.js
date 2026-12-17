@@ -40,7 +40,7 @@ const close = s => new Promise(r => s.close(r));
 const HAT = { name: 'repo:demo', personaPrompt: 'You are the demo project\'s own agent. Stay inside it.' };
 
 async function main() {
-  const P = require('../../lib/agent-providers.js');
+  const P = require('../../inference/agent-system/agent-providers.js');
 
   await test('H-001', 'one provider list: copilot, ollama, then every guardian agent on disk; aliases fold', () => {
     const all = P.all();
@@ -73,7 +73,7 @@ async function main() {
   process.env.COPILOT_URL = `http://127.0.0.1:${copilot.address().port}`;
   process.env.OLLAMA_HOST = `http://127.0.0.1:${ollama.address().port}`;
   process.env.OLLAMA_PORT = String(ollama.address().port);
-  delete require.cache[require.resolve('../../lib/agent-providers.js')];
+  delete require.cache[require.resolve('../../inference/agent-system/agent-providers.js')];
   const suite = await import('../../idearium/agent-suite/index.js?hat=' + Date.now());
 
   await test('H-002', 'a guardian build wears the hat: persona on top of the chunk prompt, exact provider', async () => {
@@ -113,10 +113,10 @@ async function main() {
     guardianGot = []; ollamaGot = [];
     const saved = process.env.COPILOT_URL;
     process.env.COPILOT_URL = 'http://127.0.0.1:1';
-    delete require.cache[require.resolve('../../lib/agent-providers.js')];
+    delete require.cache[require.resolve('../../inference/agent-system/agent-providers.js')];
     const r = await suite.buildChunkWithAgent('x', { preferAgent: 'copilot', hat: HAT });
     process.env.COPILOT_URL = saved;
-    delete require.cache[require.resolve('../../lib/agent-providers.js')];
+    delete require.cache[require.resolve('../../inference/agent-system/agent-providers.js')];
     assert.strictEqual(r.ok, false);
     assert.match(r.error, /copilot/);
     assert.strictEqual(guardianGot.length + ollamaGot.length, 0);
@@ -148,7 +148,7 @@ async function main() {
 
   await test('H-008', "RAID's intent check reads the worn hat, whoever wears it; with no hat, the old agent rule stands", () => {
     require('../../lib/hat-seed.js').seedHats();
-    const { checkAgentIntentContract } = require('../../lib/agent-intent-contract.js');
+    const { checkAgentIntentContract } = require('../../inference/agent-system/agent-intent-contract.js');
     // No hat that names ollama allows 'forge' (the_builder allows it but names only claude/chatgpt): refused.
     assert.strictEqual(checkAgentIntentContract('ollama', 'forge').ok, false);
     // Worn by ollama, the_builder's own intents decide: it may forge.
@@ -191,7 +191,7 @@ async function main() {
     const before = OA.tail(1000).length;
     for (let i = 0; i < 3; i++) OA.record({ caller: `bridge job ${'abcdef0' + i} (adversarial-probe)`, op: 'generate', model: 'm:3b', promptChars: 1200, ms: 2000, ok: true });
     OA.record({ caller: 'tool ollama_generate', op: 'generate', model: 'm:3b', promptChars: 50, ms: 500, ok: false, error: 'timeout' });
-    const intuition = require('../../inference/copilot/intuition.js');
+    const intuition = require('../../inference/intuition/intuition.js');
     const r = await intuition.answer('hey, what have you been up to?', {}, [{ type: 'a.b' }]);
     assert.strictEqual(r.intent, 'activity');
     assert.strictEqual(r.modelUsed, 'data-only');
@@ -205,11 +205,11 @@ async function main() {
   });
 
   await test('H-012', 'the self-test makes one Ollama call per run and defaults to every 10 minutes', async () => {
-    const analysis = require('../../inference/copilot/analysis.js');
+    const analysis = require('../../inference/intuition/analysis.js');
     let n = 0; const orig = analysis.answer;
     analysis.answer = async () => { n++; return { text: 'all systems online' }; };
-    delete require.cache[require.resolve('../../inference/copilot/adversarial.js')];
-    const adv = require('../../inference/copilot/adversarial.js');
+    delete require.cache[require.resolve('../../inference/intuition/adversarial.js')];
+    const adv = require('../../inference/intuition/adversarial.js');
     const r = await adv.run([]);
     analysis.answer = orig;
     assert.strictEqual(n, 1);

@@ -91,7 +91,7 @@ async function run() {
     && RK.classify(OFF_TASK) === 'off-task' && RK.classify('The drift is in X.') === 'prose' && RK.classify('  ') === 'empty');
 
   // ── RS-3x copilot's tool loop ──
-  const TR = require(path.join(ROOT, 'inference', 'copilot', 'tool-runtime.js'));
+  const TR = require(path.join(ROOT, 'inference', 'tool-runtime', 'tool-runtime.js'));
   const sent = [];
   const replies = [CALL('idearium.code_read.tool', { path: 'a.js' }), OFF_TASK, CALL('idearium.code_read.tool', { path: 'b.js' })];
   const dispatchToAgent = async (prompt) => { sent.push(prompt); return { ok: true, text: replies.shift() }; };

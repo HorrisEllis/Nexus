@@ -5,8 +5,8 @@
  * genuinely new tool built to it, cortex.restep.tool.
  */
 const assert = require('assert');
-const { toolName, commandName, agentToolName, parseName, VALID_SYSTEMS, VALID_PROVIDERS } = require('../../lib/agent-tools/naming.js');
-const { _restep } = require('../../lib/agent-tools/tools/system-tools/cortex-restep.js');
+const { toolName, commandName, agentToolName, parseName, VALID_SYSTEMS, VALID_PROVIDERS } = require('../../inference/agent-tools/naming.js');
+const { _restep } = require('../../inference/agent-tools/tools/system-tools/cortex-restep.js');
 
 let passed = 0, failed = 0;
 function test(id, desc, fn) {

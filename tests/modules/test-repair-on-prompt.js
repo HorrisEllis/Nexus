@@ -12,7 +12,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const { createRepairOnPrompt } = require(path.join(ROOT, 'inference/copilot/repair-on-prompt'));
+const { createRepairOnPrompt } = require(path.join(ROOT, 'inference/diagnostics/repair-on-prompt'));
 
 (async () => {
   await test('T-001', 'createRepairOnPrompt requires the raid.verify spine (§1.2)', () => {

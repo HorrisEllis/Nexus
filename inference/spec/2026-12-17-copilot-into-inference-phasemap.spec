@@ -63,3 +63,19 @@
 //   inference/activity-recall/ activity-recall, nexus-ask, opportunity
 //   inference/chat/            server (chat/server.js), cli
 //   inference/copilot/server/  server, config, inject-config, schemas (schemas/index.js), event-taxonomy, stream-digest (apart in copilot.eg)
+//
+// ADDENDUM 2026-12-17 — every ask of copilot goes to inference, not only the chat's (James Brooks: "each repo is supposed to have repo agent" ·
+// "they all used to have one"). Found: 240 of 240 repos have their agent, and none could answer: the tool loop (server.js), the analysis and the
+// council of RAID still posted to :3749, which is deleted. The way lifeline asks (inference's drawbridge, its ask and job hooks) is now one pair
+// of functions, lifeline.askInference and lifeline.jobOfInference, and all of copilot uses it. A refusal is said in inference's own words.
+//
+// ADDENDUM 2026-12-17 — copilot retired (James Brooks: "break down copilot. retire it"). In this order, each step leaving everything else working:
+//   CR1  inference no longer holds copilot's core: "copilot" is apart in inference.eg. Found: two programs (inference's, and cos.exe run beside it,
+//        which holds inference and so copilot) each wrote the entry copilot.20, and inference could not start again (6 tries, COS's circuit open).
+//   CR2  what others ask of :3750 is moved to who does that job, each caller with it: asking a model, a repo agent's prompt, its route, its tools.
+//   CR3  the code others load from inference/copilot/ moves to its component's folder (CD1-CD11), each caller's path with it.
+//   CR4  COS stops starting copilot; then inference/copilot/ is archived, never deleted.
+//   CR5  his, 2026-12-17: "the data goes to the brain". Everything copilot kept (the chats, each request's working memory, what the tools were told, the
+//        working sets, its logs) is in inference/brain/data, and whatever still writes as "copilot" writes there (lib/system-registry.js says where).
+//   BUILT 2026-12-17: CR1-CR5. Each file went to the component CD1-CD11 named for it; its server, port and process are archived in
+//        _archive/retired-2026-12-17/copilot. Asked through inference/tool-runtime (serve, ask): in the asker's own thread, so no tool holds a page.

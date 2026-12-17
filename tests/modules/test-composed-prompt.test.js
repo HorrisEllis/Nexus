@@ -135,7 +135,7 @@ async function main() {
   });
 
   console.log('\n[3] copilot composed mode — nothing added, follow-ups are tool results only');
-  const TR = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+  const TR = require(path.join(ROOT, 'inference/tool-runtime/tool-runtime.js'));
 
   await test('CP-201', 'first round sends the composed prompt as-is ({tools} filled); round two only the templated result', async () => {
     const sent = [];

@@ -44,11 +44,11 @@
  * not assumed from the earlier copy).
  */
 
-const queryRecall       = require('../../lib/agent-tools/tools/query/query-recall.js');
-const queryMovement     = require('../../lib/agent-tools/tools/query/query-movement.js');
-const nexusMap          = require('../../lib/agent-tools/tools/query/nexus-map.js');
-const agentChatSearch   = require('../../lib/agent-tools/tools/query/agent-chat-search.js');
-const loomScan          = require('../../lib/agent-tools/tools/diagnostic/loom-scan.js');
+const queryRecall       = require('../../inference/agent-tools/tools/query/query-recall.js');
+const queryMovement     = require('../../inference/agent-tools/tools/query/query-movement.js');
+const nexusMap          = require('../../inference/agent-tools/tools/query/nexus-map.js');
+const agentChatSearch   = require('../../inference/agent-tools/tools/query/agent-chat-search.js');
+const loomScan          = require('../../inference/agent-tools/tools/diagnostic/loom-scan.js');
 
 // §HONEST SCOPE — idearium deliberately excluded from ALL_SYSTEMS. Per
 // the pipeline spec: idearium's chunk/manifest tables are real and

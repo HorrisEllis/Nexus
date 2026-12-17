@@ -24,8 +24,8 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.join(__dirname, '..');
-const KERNEL = ['lib/agent-memory.js', 'lib/chunk-glyph.js', 'lib/component-store.js', 'lib/spec-digest.js', 'lib/reply-continuation.js',
-  'lib/registry-harness.js', 'lib/gap-field.js', 'lib/hat-forge.js', 'lib/agent-router.js', 'lib/vector-memory.js', 'lib/repo-context.js',
+const KERNEL = ['inference/agent-system/agent-memory.js', 'lib/chunk-glyph.js', 'lib/component-store.js', 'lib/spec-digest.js', 'lib/reply-continuation.js',
+  'lib/registry-harness.js', 'lib/gap-field.js', 'lib/hat-forge.js', 'inference/agent-system/agent-router.js', 'lib/vector-memory.js', 'lib/repo-context.js',
   'lib/context-atlas.js', 'lib/build-verify.js', 'lib/relational-context.js'];
 
 async function main() {

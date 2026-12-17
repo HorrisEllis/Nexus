@@ -8,7 +8,7 @@
  * deepseek). Now the facts are Guardian's provider nodes, served at GET :7820/api/providers with their hash
  * (guardian/lib/agent-facts.js), and this registry is a cache of them:
  *   - at load: the cache file (<data>/clear-glass/providers-cache.json), its stamp checked against its own content
- *     (lib/agent-facts-hash.js — the one hash Guardian uses). A cache edited by hand no longer matches its stamp: that
+ *     (inference/agent-system/agent-facts-hash.js — the one hash Guardian uses). A cache edited by hand no longer matches its stamp: that
  *     is a GAP (verify() says so, 'agent.cache.stale' is emitted on refresh) — never a silent second truth.
  *   - refresh() at boot: fetch Guardian's facts; a different hash replaces the cache and the live table.
  *   - Guardian down: run on the stamped cache; no cache yet: on SEED below, stamped too, and said (from: 'seed').
@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const H = require('../../../lib/agent-facts-hash.js');
+const H = require('../../../inference/agent-system/agent-facts-hash.js');
 
 // SEED — the facts as they stood when Guardian took them over (they are guardian/data/nodes/provider/*.provider now).
 // Used only until the first refresh from Guardian, and said when it is.

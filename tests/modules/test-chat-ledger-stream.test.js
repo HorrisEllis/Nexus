@@ -220,7 +220,7 @@ async function t(id, name, fn) {
   await t('CA-01', 'agents are told the conversation captures their code: repo agent first message + tool layers', async () => {
     quiet();
     const RA = require(path.join(ROOT, 'lib/repo-agent.js'));
-    const A = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+    const A = require(path.join(ROOT, 'inference/agent-tools/index.js'));
     loud();
     const U = `ca-${Date.now()}`;
     assert.strictEqual(RA.getToolScope(U), 'harness');

@@ -203,7 +203,7 @@ function fakeSites() {
     const b = (...args) => row.build({ args, flags: {} });
     assert.deepStrictEqual([b().path, b('off').body, b('list', 'ublock', 'on').body, b('update').body, b('allow', 'x.com').body], ['/cli/adblock/status', { on: false }, { id: 'ublock', on: true }, { id: 'all' }, { site: 'x.com', on: true }]);
     assert.ok(row.personOnly({ args: ['rules'] }) && row.personOnly({ args: ['allow'] }) === null);
-    const tool = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/adblock.js'));
+    const tool = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/adblock.js'));
     assert.strictEqual((await tool.execute({ action: 'rules' })).ok, false);
     const src = fs.readFileSync(CG('src/ipc/bridge.js'), 'utf8');
     for (const r of ['status', 'enabled', 'list', 'update', 'allow', 'rules', 'check']) assert.ok(src.includes(`'/cli/adblock/${r}'`), r);

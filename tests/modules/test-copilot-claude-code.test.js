@@ -80,12 +80,12 @@ const ok = (text, sid) => ({ out: JSON.stringify({ type: 'result', subtype: 'suc
   });
 
   await test('CC-05', '0.59.15: every backend is told the same ways into Nexus — the tool guide (copilot, repo agents), Guardian\'s browser agents, the pane, Claude Code', async () => {
-    const G = require(path.join(ROOT, 'lib/agent-tools/tool-guide.js'));
+    const G = require(path.join(ROOT, 'inference/agent-tools/tool-guide.js'));
     assert.ok(G.toolGuide(['nexus.command.tool']).startsWith(G.INSIDE_NEXUS), 'the tool guide opens with it');
     assert.ok(!G.toolGuide(['read_file']).includes('WORKING INSIDE NEXUS'), 'not where nexus.command is out of scope');
     assert.ok(CC.ASK_PREAMBLE.includes(G.INSIDE_NEXUS), 'Claude Code');
     assert.ok(!/provider":"claude-code"/.test(G.INSIDE_NEXUS), 'no agent is hard-wired as the builder');
-    const AT = require(path.join(ROOT, 'lib/agent-tools'));
+    const AT = require(path.join(ROOT, 'inference/agent-tools'));
     const real = AT.runToolLoop; let sys = null;
     AT.runToolLoop = async (cm, systemPrompt) => { sys = systemPrompt; return { text: '' }; };
     try { await require(path.join(ROOT, 'guardian/tool-runtime.js')).run({ userPrompt: 'x', createAndDispatch: async () => ({}), resolveJob: async () => ({}) }); }

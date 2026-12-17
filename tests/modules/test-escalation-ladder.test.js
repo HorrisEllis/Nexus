@@ -78,7 +78,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
   });
 
   await test('EL-03', 'the tool loop: three failures in a row stop it (no breaker); a success resets; each call reported', async () => {
-    const AT = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+    const AT = require(path.join(ROOT, 'inference/agent-tools/index.js'));
     AT.registerTool({ name: 'test.flaky', description: 'x', parameters: { type: 'object', properties: {} }, execute: async (a) => (a.ok ? { ok: true } : { error: 'edits is required' }) });
     const seq = [false, false, true, false, false, false, false];
     let k = 0;
@@ -99,7 +99,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
   });
 
   await test('EL-04', 'copilot\'s sink posts to loopback only', () => {
-    const T = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+    const T = require(path.join(ROOT, 'inference/tool-runtime/tool-runtime.js'));
     assert.strictEqual(T.toolEventSink('http://example.com/x'), null);
     assert.strictEqual(T.toolEventSink('https://127.0.0.1/x'), null);
     assert.strictEqual(T.toolEventSink('not a url'), null);
@@ -162,7 +162,7 @@ const listen = (fn) => new Promise((res) => { const s = http.createServer((q, r)
     const seen = [];
     const idearium = await listen((q, body) => { seen.push([q.url, body]); return { body: { ok: true, passed: true } }; });
     process.env.IDEARIUM_PORT = String(idearium.address().port);
-    const C = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/code.js'));
+    const C = require(path.join(ROOT, 'inference/agent-tools/tools/idearium/code.js'));
     await C.code_check.execute({ path: 'docs/x.spec', repoUuid: 'r1' }, {});
     idearium.close(); delete process.env.IDEARIUM_PORT;
     assert.ok(seen.length, 'the check reached idearium');

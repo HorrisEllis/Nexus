@@ -34,7 +34,7 @@ async function t(name, fn) {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   process.env.IDEARIUM_PORT = String(server.address().port); // read when the tool loads
-  const tool = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/repo-chunks.js'));
+  const tool = require(path.join(ROOT, 'inference/agent-tools/tools/idearium/repo-chunks.js'));
   const exec = (a) => tool.execute(a);
 
   await t('it is named by the dotted convention and asks for repoUuid and action', () => {
@@ -81,16 +81,16 @@ async function t(name, fn) {
   });
   await t('an unreachable idearium is an {error}, not a crash', async () => {
     const dead = http.createServer(); await new Promise(r => dead.listen(0, '127.0.0.1', r)); const port = dead.address().port; await new Promise(r => dead.close(r));
-    delete require.cache[require.resolve(path.join(ROOT, 'lib/agent-tools/tools/idearium/repo-chunks.js'))];
+    delete require.cache[require.resolve(path.join(ROOT, 'inference/agent-tools/tools/idearium/repo-chunks.js'))];
     const old = process.env.IDEARIUM_PORT; process.env.IDEARIUM_PORT = String(port);
-    const t2 = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/repo-chunks.js'));
+    const t2 = require(path.join(ROOT, 'inference/agent-tools/tools/idearium/repo-chunks.js'));
     const r = await t2.execute({ repoUuid: 'r1', action: 'list' });
     process.env.IDEARIUM_PORT = old;
     assert.ok(r.error && /ECONNREFUSED|connect/i.test(r.error), JSON.stringify(r));
   });
 
   console.log('\n── the agent can actually use it ────────────────────────');
-  const AT = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+  const AT = require(path.join(ROOT, 'inference/agent-tools/index.js'));
   const RH = require(path.join(ROOT, 'lib/repo-hat.js'));
   await t('it is in the live tool registry, and in the compartment hat\'s tool scope', () => {
     const names = AT.getToolSchemas().map(s => s.name || (s.function && s.function.name));

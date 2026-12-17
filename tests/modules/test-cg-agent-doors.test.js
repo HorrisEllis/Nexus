@@ -51,7 +51,7 @@ function fakeClearGlass() {
     const cg = await fakeClearGlass();
     process.env.CLEARGL_IPC_PORT = String(cg.port);
     for (const k of Object.keys(require.cache)) if (/agent-tools[\\/]tools[\\/](clear-glass[\\/]browser|autofill[\\/]autofill-manage)\.js$/.test(k)) delete require.cache[k];
-    const AM = require('../../lib/agent-tools/tools/autofill/autofill-manage.js');
+    const AM = require('../../inference/agent-tools/tools/autofill/autofill-manage.js');
     try {
       const f = await AM.execute({ action: 'fill', data: { profileId: 'p1', agentId: 't1', vars: { company: 'micro1' } } });
       assert.ok(f.ok, JSON.stringify(f)); assert.deepStrictEqual(f.result.needsPick.unplaced, ['github']);
@@ -76,7 +76,7 @@ function fakeClearGlass() {
     } finally { cg.srv.close(); }
     const down = await AM.execute({ action: 'listProfiles' });
     assert.match(down.error, new RegExp(`unreachable on :${cg.port}`), 'Clear Glass down is said with its port');
-    assert.ok(!/_createGuardianJob|provider: 'autofill'/.test(read('lib/agent-tools/tools/autofill/autofill-manage.js').split('§AD1')[1] || ''), 'the Guardian job path is gone from the code that runs');
+    assert.ok(!/_createGuardianJob|provider: 'autofill'/.test(read('inference/agent-tools/tools/autofill/autofill-manage.js').split('§AD1')[1] || ''), 'the Guardian job path is gone from the code that runs');
   });
 
   await test('AD-02', 'macro create/delete and recording: one method for IPC and HTTP, one recorder', async () => {
@@ -129,7 +129,7 @@ function fakeClearGlass() {
     }
     for (const tool of ['opportunity.show', 'opportunity.draft', 'opportunity.prepare_reply', 'opportunity.submit', 'opportunity.followups']) {
       assert.ok(names.includes(tool), `${tool} in tools.js`);
-      assert.ok(Object.prototype.hasOwnProperty.call(require('../../lib/agent-tools/tools/opportunity/opportunity.js').parameters.properties.action.enum.reduce((o, k) => (o[k] = 1, o), {}), tool.split('.')[1]), `${tool} names a real nexus.opportunity.tool action`);
+      assert.ok(Object.prototype.hasOwnProperty.call(require('../../inference/agent-tools/tools/opportunity/opportunity.js').parameters.properties.action.enum.reduce((o, k) => (o[k] = 1, o), {}), tool.split('.')[1]), `${tool} names a real nexus.opportunity.tool action`);
     }
     calls.length = 0; await s._executeCommand({ action: 'autofill.fill', vars: { a: 1 } }, 't9');
     assert.deepStrictEqual(calls[0][2], { agentId: 't9', profileId: null, minConfidence: 'medium', vars: { a: 1 } }, 'the co-pilot fill passes vars');

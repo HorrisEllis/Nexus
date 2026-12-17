@@ -481,9 +481,9 @@ await test('AV-040', 'the wire router + clear_glass_automation + clear_glass_bro
   }); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   process.env.WIRE_PORT = String(srv.address().port);
-  for (const m of ['automation.js', 'browser-automation.js']) delete require.cache[require.resolve(path.join(ROOT, 'lib/agent-tools/tools/clear-glass', m))];
-  const AUTO = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/automation.js'));
-  const BR = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/browser-automation.js'));
+  for (const m of ['automation.js', 'browser-automation.js']) delete require.cache[require.resolve(path.join(ROOT, 'inference/agent-tools/tools/clear-glass', m))];
+  const AUTO = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/automation.js'));
+  const BR = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/browser-automation.js'));
   try {
     const cat = await AUTO.execute({ action: 'catalogue' });
     assert.ok(cat.steps.some(s => s.type === 'extract' && s.fields.some(f => f.startsWith('fields'))));

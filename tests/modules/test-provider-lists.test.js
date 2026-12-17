@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/modules/test-provider-lists.test.js — 0.59.1. James: "deepseek is absent."
- * The browser agents are the guardian userscripts (lib/agent-providers.js guardianProviders — one source). DeepSeek was
+ * The browser agents are the guardian userscripts (inference/agent-system/agent-providers.js guardianProviders — one source). DeepSeek was
  * absent because ten places kept their own hard-coded list without it (the copilot picker, menu.js, lifeline, RAID's
  * routing IR, agent-chat, the tool-node generator, guardian's /providers fallback, cockpit). This finds every list
  * literal in the tree that names three or more browser agents and fails when it misses one — the next agent added
@@ -12,7 +12,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const { guardianProviders } = require(path.join(ROOT, 'lib/agent-providers.js'));
+const { guardianProviders } = require(path.join(ROOT, 'inference/agent-system/agent-providers.js'));
 
 const SKIP = /(^|\/)(node_modules|data|_archive|tests|\.git|loom\/data)(\/|$)|\.deprecated$|\.pre-[a-z-]+\.js$/;
 function* walk(dir) {
@@ -43,7 +43,7 @@ try {
       if (missing.length) misses.push(`${rel}:${src.slice(0, m.index).split('\n').length} names ${named.join(', ')} but not ${missing.join(', ')}`);
     }
   }
-  assert.deepStrictEqual(misses, [], `a hard-coded list of browser agents misses one — use lib/agent-providers.js guardianProviders() (or name them all):\n  ${misses.join('\n  ')}`);
+  assert.deepStrictEqual(misses, [], `a hard-coded list of browser agents misses one — use inference/agent-system/agent-providers.js guardianProviders() (or name them all):\n  ${misses.join('\n  ')}`);
   console.log(`  ✓ PL-01 every list of browser agents in the tree names all ${agents.length} (${agents.join(', ')})`);
 } catch (e) { failed++; console.error(`  ✗ PL-01 every list of browser agents names them all\n    ${e.message}`); }
 console.log(`\n${1 - failed} passed, ${failed} failed`);

@@ -1,0 +1,40 @@
+// core(a, file, dir, root)  the project begun: the slotted core (emerge/core/default) laid in its folder, his words in idea/, what must hold in spec/ (PL19).
+// James Brooks, 2026-12-17: "every project starts with the slotted core and spec."
+use "../../../../../../../emerge/emerge/lang/cie/core/tree/find.eg" as T
+use "./uuid.eg" as U
+/** the project's folder, from its spec file */
+fn project(file) {
+  let parts = split(replace(file, "\\", "/"), "/")
+  var n = len(parts) - 1
+  if n > 1 { if parts[n - 1] == "spec" { n = n - 1 } }
+  return join(slice(parts, 0, n), "/")
+}
+/** core.exe asked: { ok, said } */
+fn maker(root, words) {
+  let r = proc_run("cmd.exe", ["/d", "/c", replace(root + "/emerge/emerge/lang/native/bin/core.exe", "/", "\\")] + words + ["2>&1"])
+  return { ok: r.code == 0, said: trim(r.out) }
+}
+fn _put(path, text) {
+  let dir = slice(path, 0, len(path) - len(split(path, "/")[len(split(path, "/")) - 1]) - 1)
+  if not path_exists(dir) { make_dir(dir) }
+  write_bytes(path, bytes(text))
+}
+fn idea(dir, name, words) {
+  if path_exists(dir + "/idea") { if len(list_dir(dir + "/idea")) > 0 { return null } }
+  _put(dir + "/idea/idea.eg", "// idea.eg  what it is to be, in his words\nfield " + name + "-idea : idea id \"idea." + name + "\" uuid \"" + U.uuid(name + ".idea") + "\" \{\n  words = " + json(words) + "\n\}\n")
+  return null
+}
+/** the folder a core, whether or not anything is in it yet */
+fn laid(dir, name, root) {
+  if not path_exists(dir) { make_dir(dir) }
+  if T.core_file(dir) != null { return { ok: true, said: "it was there" } }
+  return maker(root, ["adopt", root + "/emerge/emerge/core/default", dir, name, "module"])
+}
+fn core(a, file, dir, root) {
+  let m = laid(dir, a.name, root)
+  if not m.ok { return { ok: false, came: "", why: "the core was not made: " + m.said, off: true } }
+  let spec = dir + "/spec/" + a.name + ".spec.eg"
+  if project(file) + "/app.eg" == replace(file, "\\", "/") and not path_exists(spec) { _put(spec, read_file(file)) }
+  idea(dir, a.name, a.title + ". " + a.does)
+  return { ok: true, came: T.core_file(dir) + ", its idea and its spec in their slots", why: "", off: false }
+}

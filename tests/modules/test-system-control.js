@@ -51,7 +51,7 @@ const SYS = `unit-test-sys-${Date.now()}`;
   });
 
   await test('T-007', 'a denied setSetting (RAID gate) does not write, and getSetting is unchanged', async () => {
-    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'inference/self-model/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     const before = sc.getSetting(SYS, 'theme');
@@ -62,7 +62,7 @@ const SYS = `unit-test-sys-${Date.now()}`;
   });
 
   await test('T-008', 'a denied clear-glass command is blocked before any dispatch attempt', async () => {
-    const sm = require(path.join(__dirname, '../..', 'inference/copilot/lib/self-model'));
+    const sm = require(path.join(__dirname, '../..', 'inference/self-model/self-model'));
     const orig = sm.governAction;
     sm.governAction = () => ({ allowed: false, reason: 'test-deny' });
     const r = await sc.governedBrowserCommand('driver.exec', { command: 'storage.get', key: 'x' });

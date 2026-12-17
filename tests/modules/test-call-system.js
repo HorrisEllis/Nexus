@@ -15,7 +15,7 @@ async function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const at = require(path.join(ROOT, 'lib/agent-tools'));
+const at = require(path.join(ROOT, 'inference/agent-tools'));
 
 (async () => {
   await test('T-001', 'call_system is registered as a tool', () => {
@@ -39,7 +39,7 @@ const at = require(path.join(ROOT, 'lib/agent-tools'));
   await test('T-004', 'intent resolution goes THROUGH the capability registry (not a hardcoded map)', () => {
     // the tool requires capability-registry — proving it resolves from the live
     // registry the self-register work populates, per §8.4/§10.3.
-    const src = require('fs').readFileSync(path.join(ROOT, 'lib/agent-tools/tools/execution/call-system.js'), 'utf8');
+    const src = require('fs').readFileSync(path.join(ROOT, 'inference/agent-tools/tools/execution/call-system.js'), 'utf8');
     assert.ok(/require\('\.\.\/\.\.\/\.\.\/capability-registry'\)/.test(src), 'must resolve via the capability registry');
     assert.ok(/require\('\.\.\/\.\.\/\.\.\/nexus-client'\)/.test(src), 'must dispatch via nexus-client');
     // no actual hardcoded system→address map (a structure, not the word in comments)

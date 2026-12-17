@@ -41,7 +41,7 @@ const FORM = `<!doctype html><html><head><meta charset="utf-8"></head><body><h2>
   const { AutomationEngine } = require(path.join(ROOT, 'lib/automation/engine.js'));
   const PL = require(path.join(ROOT, 'lib/automation/pipeline.js'));
   const STEPS = require(path.join(ROOT, 'lib/automation/steps.js'));
-  const M = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/macro.js'));
+  const M = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/macro.js'));
   const R = require(CG('src/site-settings/readers.js'));
 
   const srv = http.createServer((req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(FORM); });

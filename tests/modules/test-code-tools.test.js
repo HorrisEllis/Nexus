@@ -225,11 +225,11 @@ async function main() {
   });
 
   console.log('\n── the agent tools ────────────────────────────────────');
-  const T = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/code.js'));
+  const T = require(path.join(ROOT, 'inference/agent-tools/tools/idearium/code.js'));
   await t('CT-401', 'registered in the tool registry, in the Code group (0.39.278), with a guide note each', () => {
-    const AT = require(path.join(ROOT, 'lib/agent-tools/index.js'));
-    const C = require(path.join(ROOT, 'lib/agent-tools/tool-catalog.js'));
-    const G = require(path.join(ROOT, 'lib/agent-tools/tool-guide.js'));
+    const AT = require(path.join(ROOT, 'inference/agent-tools/index.js'));
+    const C = require(path.join(ROOT, 'inference/agent-tools/tool-catalog.js'));
+    const G = require(path.join(ROOT, 'inference/agent-tools/tool-guide.js'));
     for (const n of T.CODE_TOOLS) {
       assert.ok(AT.TOOLS.has(n), `${n} not registered`);
       assert.strictEqual(C.groupOf(n).id, 'code', `${n} group`);

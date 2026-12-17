@@ -156,7 +156,7 @@ const write = (dir, p, c) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { r
   });
 
   await t('C1 copilot declares what it serves, serves introspect + capability, marks calibrate not served; contract port 3750', () => {
-    const reg = require(path.join(ROOT, 'inference/copilot/registry-components.js'));
+    const reg = require(path.join(ROOT, 'inference/tool-runtime/registry-components.js'));
     const ids = reg.components.map(c => c.id);
     assert.strictEqual(new Set(ids).size, ids.length, 'no duplicate ids');
     for (const id of ['copilot.activity', 'copilot.prompt.resolve', 'copilot.agent.switch', 'copilot.person_model.correct']) assert.ok(ids.includes(id), id);

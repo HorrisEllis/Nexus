@@ -14,7 +14,7 @@
 
 const path = require('path');
 const nodeExport = require('../../lib/node-export');
-const agentModel = require('../../lib/agent-model');
+const agentModel = require('../../inference/agent-system/agent-model');
 
 const MODULE_ID = 'agent-model-nodes';
 let _lastError = null;

@@ -38,7 +38,7 @@ const until = async (fn, ms = 3000) => { const t = Date.now() + ms; while (!fn()
     });
   });
   process.env.GUARDIAN_URL = `http://127.0.0.1:${gd.address().port}`;
-  const lifeline = require(path.join(ROOT, 'inference/copilot/lifeline.js'));
+  const lifeline = require(path.join(ROOT, 'inference/lifeline/lifeline.js'));
 
   console.log('\n⬡  THE INSTANT FAILURE\n');
   await test('AF-01', 'a repo job (agentId) is NOT refused because the shared tab is down — it reaches guardian', async () => {

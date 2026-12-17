@@ -197,8 +197,18 @@ fn _roots(root) {
 fn ours(root, file) {
   if root == null { return false }
   if find_text(file, "/crf-cie-eg/") >= 0 { return false }
-  for r in _roots(root) { if file starts_with r + "/" { return true } }
+  for r in _roots(root) { if file starts_with r + "/" { return not _in_apart(r, _up(file), _last(file)) } }
   return false
+}
+var _aside = {}
+/** is this folder or file what a core between here and r says is apart (DP4): its own, read as it is written, and no part of any core (DP7) */
+fn _in_apart(r, dir, name) {
+  let p = dir + "/" + name
+  if has(_aside, p) { return _aside[p] }
+  _aside[p] = false
+  if _find.apart(dir) contains name { _aside[p] = true }
+  else if dir != r and dir != "" { _aside[p] = _in_apart(r, _up(dir), _last(dir)) }
+  return _aside[p]
 }
 fn stands_for(root, file) = ours(root, file) and _last(file) == file_of(_up(file))
 fn whole(root, file, text) {
@@ -226,6 +236,7 @@ fn several(root) {
 fn forget() {
   _several = {}
   _places = {}
+  _aside = {}
 }
 fn placed(root, file, ast) {
   if not ours(root, file) { return ast }

@@ -120,7 +120,7 @@ function run() {
       env.payload.commands.length > 0 && env.payload.commands.every(c => /^(agent-tools|cos|idearium|guardian):/.test(c)), JSON.stringify(env.payload.commands.filter(c => !/^(agent-tools|cos|idearium|guardian):/.test(c))));
     check('cos_ tools are labelled cos and the chunk tool idearium', env.payload.commands.includes('cos:cos_compartment') && env.payload.commands.includes('idearium:idearium.repo_chunks.tool'));
     check('every command resolves to a tool in the LIVE registry', (() => {
-      const names = new Set(require(path.join(ROOT, 'lib', 'agent-tools', 'index.js')).getToolSchemas().map(s => s.name || (s.function && s.function.name)));
+      const names = new Set(require(path.join(ROOT, 'inference', 'agent-tools', 'index.js')).getToolSchemas().map(s => s.name || (s.function && s.function.name)));
       return env.payload.commands.every(c => names.has(c.split(':').slice(1).join(':')));
     })());
     check('intent is a non-empty statement, and learned mirrors the observation set',

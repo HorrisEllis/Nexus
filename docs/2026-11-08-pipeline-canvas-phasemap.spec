@@ -4192,3 +4192,35 @@ phases_addendum_2026_12_05_one_door:
 #        Idearium's setting models.system names the model server (Idearium › settings). A stray copy (build/test-raid-tasks, the same uuid as
 #        raid/tasks) moved out of Nexus to D:/Emergence/_retired/2026-12-17. Open: the core's folder walk sees clear-glass twice
 #        ("./clear-glass" and "clear-glass") when run from Nexus's root; RAID's .tasks (his: "should be a raid thing").
+# ADDENDUM 2026-12-17 — PL19, every project starts with the slotted core and a spec. James Brooks, 2026-12-17: "i need idearium coding end to end. every project
+# starts with the slotted core and spec." Found: Build (PL17) wrote a loose folder (rules/, values.eg, scenes/, the zip's own file); the slotted core
+# (emerge/core/default, SL1) with its gaps idea, spec and ui was used by the systems and by no project; Idearium's new project was a repo with neither.
+#   A  A project is one folder and one core: <name>/<name>.eg (made by core.exe from the default one, never written here), idea/ (his words), spec/ (what must hold
+#      of it and how that is proven: the app file of PL17), worked/ (its part: what is typed, what is worked out; worked/rules/ the 3b's functions), ui/ (its face).
+#      It is still one Emergence zip: the manifest names the files, each there once.
+#   B  Build's first task is the core, with the idea and the spec in their slots; every rule needs it. After the values comes the part: the core is built, asked
+#      the whole example through its own program, and must answer it. Only then the face, and the zip opened and checked as before.
+#   C  Idearium's new project makes the same folder, and its repo is that folder, not a copy. Where projects are is a setting of Idearium (projects.dir).
+#   D  The spec is drafted from his words by the local model in the app file's own form, read by Build's own reader before it is kept, and is his to change. A
+#      draft whose examples do not read is not kept: the spec slot stays open and says so.
+#   E  A tool run from a repo's Tools panel is handed that repo (found: "no repo", the panel gave the folder and not the repo's id).
+#   Proof: a project new from a sentence, its core, its rules by the 3b, the core's own answer, the zip opened and typed into; the job quote built again this way.
+#   F  (his, 2026-12-17: "you write nothing" · "integrate the automation, and pipeline workflow") Nothing in a project is written by a person's assistant. Idearium's
+#      component Project (pipeline/idearium/project) begins one: begin { dir, name, words, door } lays the core and the idea, and puts "spec.<name>" on the map;
+#      automation's Run holds it out like any task; the local model drafts the spec; Build takes it from there. One run, one map, from the words to the zip.
+#   G  A drafted example is not one model's guess: each worked value is coded five times apart from its words alone, each is run on the same numbers, and what at least
+#      three give alike is the example (agreed = "n of 5", kept in the spec). Fewer, and the draft is not kept: it is drafted again, three times, then held.
+#   H  Idearium asks the cores by COS's own program (cos.exe <component.hook> <ask>), as his: "everything connects through the core". A project's Build button runs
+#      automation's next until nothing is ready or something is held, and the repo's page shows each task as it lands.
+#   I  (his, 2026-12-17: "step by step. means they can revisit a step, iterate, improve, or finish incomplete steps, or wrong steps. tasks" · "everything can be steps
+#      using my framework for first principles. lenses for gaps. my framework for constraints") Steps: the spec's worked values are the steps of the working-out, each the
+#      smallest the model wrote. Gaps: a gap is asked his two questions and one lens, another lens each time it comes back; so is a draft that does not hold.
+#      Constraints: his question "what constraint or problem would make this impossible?" gives each typed value its least and most (two of three apart say it); they
+#      are hard constraints of the project's core, and each is broken once in its proof, to see it refused.
+#      Revisit: Run.again <task> opens a task and all that needs it. Begun again (or its spec changed), a project keeps each rule that is still right on every example
+#      of the spec as it is now, and does only the rest; a finished rule asked for again is written again. Project.redraft drafts the spec anew, the old one put by.
+#   MEASURED 2026-12-17: "Split a restaurant bill between friends, with a tip ...", one sentence: spec, core, 3 rules, part, face and zip by qwen2.5-coder 3b in about a
+#      minute; 5 of 5 ways alike; opened in Emergence with no window, 301 at 46% between 13 shows 33.80. The first draft form (a list of lines) copied its own sample's
+#      shape and was wrong; asked as code, a step a line, it was right the first time.
+#   RUN BY the canvas core's program (raid/canvas/canvas.exe), not cos.exe: cos.exe opens inference's database while inference's own program writes it (found: one
+#      entry twice in its ledger; whole again at its next snapshot). A core that runs by itself must be asked, not opened: open, in Emerge's core.

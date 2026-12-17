@@ -1,8 +1,8 @@
 // @NAME@.eg  @DOES@ Press a value and type; Enter keeps it and goes to the next; the title carries it. What is worked out follows as you type.
-use "../../egx/host/sceneview.eg" as sv
-use "../../board.eg" as B
-use "../../emergence.eg" as E
-use "./values.eg" as V
+use "../../../egx/host/sceneview.eg" as sv
+use "../../../board.eg" as B
+use "../../../emergence.eg" as E
+use "../worked/rules/values.eg" as V
 let ME = "@NAME@"
 let STARTS = @STARTS@
 let WORKED = @WORKED@
@@ -33,7 +33,7 @@ fn typed(cv) {
 fn now_(cv) = V.values(typed(cv))
 fn still(cv, m) = str([typed(cv), picked, typing, _looks(cv), look(cv, "x"), look(cv, "y")])
 fn draw(cv, m) {
-  let scene = sv.load(cv.contract.home + "/" + ME + "/scenes/face.eg")
+  let scene = sv.load(cv.contract.home + "/" + ME + "/ui/face.eg")
   if not scene.ok {
     E.refuse(cv, ME, scene.why)
     return null

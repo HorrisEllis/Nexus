@@ -9,7 +9,7 @@ const path = require('path');
 const http = require('http');
 const { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..', '..');
-const A = require(path.join(ROOT, 'inference/copilot/lib/nexus-ask.js'));
+const A = require(path.join(ROOT, 'inference/activity-recall/nexus-ask.js'));
 const LC = require(path.join(ROOT, 'lib/listener-commands.js'));
 let passed = 0, failed = 0;
 async function test(id, d, fn) { try { await fn(); console.log(`  ✓ ${id} ${d}`); passed++; } catch (e) { console.error(`  ✗ ${id} ${d}\n    ${e.stack}`); failed++; } }

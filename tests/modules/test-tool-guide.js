@@ -14,8 +14,8 @@ function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const { toolGuide, noteFor, NOTES, GUIDE_VERSION } = require(path.join(ROOT, 'lib/agent-tools/tool-guide'));
-const at = require(path.join(ROOT, 'lib/agent-tools'));
+const { toolGuide, noteFor, NOTES, GUIDE_VERSION } = require(path.join(ROOT, 'inference/agent-tools/tool-guide'));
+const at = require(path.join(ROOT, 'inference/agent-tools'));
 
 test('T-001', 'CA2: EVERY registered tool has a usage note (full coverage)', () => {
   const names = at.getToolSchemas().map(s => s.function.name);
@@ -46,12 +46,12 @@ test('T-004', 'CA2: toolGuide(names) filters to the requested tools', () => {
 });
 
 test('T-005', 'CA2: the guide is injected into the co-pilot system prompt', () => {
-  const rt = fs.readFileSync(path.join(ROOT, 'inference/copilot/tool-runtime.js'), 'utf8');
+  const rt = fs.readFileSync(path.join(ROOT, 'inference/tool-runtime/tool-runtime.js'), 'utf8');
   assert.ok(/tool-guide/.test(rt) && /YOUR TOOLS/.test(rt), 'the system prompt must inject the tool guide');
 });
 
 test('T-006', 'CA3: the system prompt instructs TOOL-FIRST (look for a tool before escalating)', () => {
-  const rt = fs.readFileSync(path.join(ROOT, 'inference/copilot/tool-runtime.js'), 'utf8');
+  const rt = fs.readFileSync(path.join(ROOT, 'inference/tool-runtime/tool-runtime.js'), 'utf8');
   assert.ok(/look for a tool.*before/i.test(rt), 'the prompt must instruct tool-first');
 });
 

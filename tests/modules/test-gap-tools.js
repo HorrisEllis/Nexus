@@ -16,12 +16,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { toolName, parseName } = require('../../lib/agent-tools/naming.js');
-const nodeTag = require('../../lib/agent-tools/tools/cortex/node-tag.js');
-const build = require('../../lib/agent-tools/tools/guardian/build.js');
-const history = require('../../lib/agent-tools/tools/versionium/history.js');
-const snapshot = require('../../lib/agent-tools/tools/versionium/snapshot.js');
-const syntaxDebug = require('../../lib/agent-tools/tools/system-tools/syntax-debug.js');
+const { toolName, parseName } = require('../../inference/agent-tools/naming.js');
+const nodeTag = require('../../inference/agent-tools/tools/cortex/node-tag.js');
+const build = require('../../inference/agent-tools/tools/guardian/build.js');
+const history = require('../../inference/agent-tools/tools/versionium/history.js');
+const snapshot = require('../../inference/agent-tools/tools/versionium/snapshot.js');
+const syntaxDebug = require('../../inference/agent-tools/tools/system-tools/syntax-debug.js');
 
 let passed = 0, failed = 0;
 // async-capable, matching tests/modules/agent-mesh-drainer.test.js's own
@@ -84,7 +84,7 @@ await test('GT-022', 'build accepts specText alone', () => {
 // ── nexus.syntax_debug.tool — real files, not mocks ─────────────────────────
 
 await test('GT-030', 'syntax_debug passes a real, known-good file', () => {
-  const err = syntaxDebug._checkFile(path.resolve(__dirname, '../../lib/agent-tools/naming.js'));
+  const err = syntaxDebug._checkFile(path.resolve(__dirname, '../../inference/agent-tools/naming.js'));
   assert.strictEqual(err, null);
 });
 

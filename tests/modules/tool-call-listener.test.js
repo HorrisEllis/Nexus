@@ -17,7 +17,7 @@ process.on('exit', () => { try { fs.rmSync(process.env.JAA_DATA_DIR, { recursive
 
 const assert = require('assert');
 const { EventEmitter } = require('events');
-const listener = require('../../lib/agent-tools/tool-call-listener.js');
+const listener = require('../../inference/agent-tools/tool-call-listener.js');
 const { jaaDB } = require('../../cortex/memory/jaa-db.js');
 
 let passed = 0, failed = 0;
@@ -72,14 +72,14 @@ async function main() {
   });
 
   await test('TCL-008', 'executeTool() itself (the real, universal dispatch point) now records a successful real result, reachable via findRecentResult', async () => {
-    const { executeTool } = require('../../lib/agent-tools/index.js');
+    const { executeTool } = require('../../inference/agent-tools/index.js');
     await executeTool('read_file', { path: 'package.json' }, { jobId: 'j-universal-2' });
     const found = listener.findRecentResult(jaaDB, 'read_file', { path: 'package.json' });
     assert.ok(found, 'expected executeTool() to have recorded a real, successful result');
   });
 
   await test('TCL-009', 'executeTool() does NOT record a genuinely failed call — nothing reusable exists for an error', async () => {
-    const { executeTool } = require('../../lib/agent-tools/index.js');
+    const { executeTool } = require('../../inference/agent-tools/index.js');
     const r = await executeTool('read_file', { path: 'genuinely-nonexistent-file-xyz.js' }, { jobId: 'j-universal-3' });
     assert.ok(r.error, 'sanity check: this real call must actually fail');
     const found = listener.findRecentResult(jaaDB, 'read_file', { path: 'genuinely-nonexistent-file-xyz.js' });

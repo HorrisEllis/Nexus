@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const P = require(path.join(ROOT, 'clear-glass/src/net/policy.js'));
 const { TransportHost, torrc } = require(path.join(ROOT, 'clear-glass/src/net/transport-host.js'));
 const { NetService } = require(path.join(ROOT, 'clear-glass/src/net/service.js'));
-const tool = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/net.js'));
+const tool = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/net.js'));
 let passed = 0, failed = 0;
 async function test(name, fn) { try { await fn(); console.log('  ✓ ' + name); passed++; } catch (e) { console.error('  ✗ ' + name + '\n    ' + (e.stack || e).toString().split('\n').slice(0, 4).join('\n    ')); failed++; } }
 const pacRun = (pac, url) => { const ctx = {}; vm.runInNewContext(pac, ctx); const u = new URL(url); return ctx.FindProxyForURL(url, u.hostname); };

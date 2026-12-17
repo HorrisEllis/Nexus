@@ -12,7 +12,7 @@
  */
 
 const assert = require('assert');
-const { gate, CONFIDENCE_THRESHOLD } = require('../../lib/agent-confidence-gate.js');
+const { gate, CONFIDENCE_THRESHOLD } = require('../../inference/agent-system/agent-confidence-gate.js');
 
 let passed = 0, failed = 0;
 const reg = [];

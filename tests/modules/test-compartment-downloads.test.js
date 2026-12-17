@@ -152,7 +152,7 @@ console.log('\ntest-compartment-downloads — magnets caught, downloads quaranti
     assert.strictEqual(row.personOnly(A(['quarantine'])), null);
     for (const v of ['release', 'discard', 'handoff', 'on-disconnect', 'qbit']) assert.ok(row.personOnly(A([v, 'x'])), v);
     assert.strictEqual(row.req(A(['on-disconnect', 'block'])).body.rung, 'block');
-    const tool = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/net.js'));
+    const tool = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/net.js'));
     assert.ok(tool.parameters.properties.action.enum.includes('quarantine')); assert.ok(/person's act/.test((await tool.execute({ action: 'release' })).error));
   });
 

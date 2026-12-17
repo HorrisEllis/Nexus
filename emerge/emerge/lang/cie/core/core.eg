@@ -58,6 +58,8 @@ fn _stamp(kind, body, cause, over) {
 fn _stamp_in(me, kind, body, cause, over) {
   let db = _dbs[me]
   if not get(db.says, "cause", false) { return body }
+  // a turn that changed nothing and broke nothing is not written down (core.spec 2026-12-17 (b))
+  if kind == "transition" and cause == null and str(get(body, "signal", "")) ends_with ".turn" and len(get(body, "changes", {})) == 0 and len(get(body, "violations", [])) == 0 { return body }
   var b = clone(body)
   b.id = me + "." + str(db.seq + 1)
   b.root = b.id
@@ -391,7 +393,8 @@ fn _ask(comp, hook, payload, cause) {
     W.send_in(to, hook, payload)
   } else e { why = e.message }
   W.because(null, null)
-  _ran(to, hook, { ask_ms: now_ms() - from })
+  // a turn in which nothing happened is not written down (core.spec 2026-12-17 (b))
+  if hook != "turn" or why != "" or json(_places()) != json(before) { _ran(to, hook, { ask_ms: now_ms() - from }) }
   return _answer(before, why)
 }
 

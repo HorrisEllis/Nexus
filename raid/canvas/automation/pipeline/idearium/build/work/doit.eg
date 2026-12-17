@@ -1,6 +1,8 @@
 // doit(file, id, o)  { ok, came, why, off }: one task of the app done, by what it is. o: { door, knows, ways, why }. off: what stopped it is not the 3b's to solve
 use "./read.eg" as R
 use "./root.eg" as Ro
+use "./core.eg" as C
+use "./part.eg" as Pa
 use "./rule.eg" as Ru
 use "./solve.eg" as So
 use "./values.eg" as V
@@ -9,16 +11,21 @@ use "./piece.eg" as P
 fn doit(file, id, o) {
   let a = R.read(file)
   if not a.ok { return { ok: false, came: "", why: a.why, off: true } }
-  let dir = slice(file, 0, len(file) - len("/app.eg"))
+  let dir = C.project(file)
   let root = Ro.root()
   let forms = root + "/raid/canvas/automation/pipeline/idearium/build/forms"
-  let p = { door: o.door, knows: o.knows, ways: o.ways, root: root, dir: dir, best: o.best }
+  var p = { door: o.door, knows: o.knows, ways: o.ways, root: root, dir: dir, best: o.best, keep: o.keep }
+  if id == "core" { return C.core(a, file, dir, root) }
+  if id == "part" { return Pa.part(a, dir, root) }
   if id == "values" { return V.values(a, dir) }
   if id == "face" { return F.face(a, dir, forms) }
   if id == "piece" { return P.piece(a, dir, forms) }
   for w in a.worked {
     if id == "rule." + w.name { return Ru.rule(a, w, p) }
-    if id starts_with "solve.rule." + w.name + "." { return So.solve(w, o.why, p) }
+    if id starts_with "solve.rule." + w.name + "." {
+      p.n = num(slice(id, len("solve.rule." + w.name + "."), len(id)))
+      return So.solve(w, o.why, p)
+    }
   }
   return { ok: false, came: "", why: "no task " + id, off: true }
 }

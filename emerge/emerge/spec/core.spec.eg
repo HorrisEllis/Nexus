@@ -623,3 +623,14 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 // in one millisecond differ. Proven: two in one program, both v4, different.
 // new Promise(run) is converted to promise(run), written once at the file's top: Emerge is synchronous (await is stripped), so the executor
 // runs on the spot; what it resolves with is the value, what it rejects with is raised. Proven: resolve(41 + 1) gives 42; reject("no") raises.
+
+// ADDENDUM 2026-12-17 (DP7, what is apart is apart from every core above it too). James Brooks, 2026-12-17: "integrate the automation, and pipeline workflow".
+// Found: Nexus's RAID holds Emerge's core (DP6), whose file says the folder emerge/ is apart (DP4). The compiler took every file under a core that is held for
+// a part, so emerge/emerge/field/field.eg, which a part uses by its path, was joined to the files beside it, which use it: "use cycle through
+// emerge/emerge/field/field.eg", and neither RAID nor COS built. Each core that is in it built alone.
+// DP7  A file is a part only when no core between it and the one being built says its folder, or a folder it is in, is apart. One that is apart is read as it is
+//   written: nothing joined to it, no name given it from its place. Proof: apart.test.eg (a held core with a folder apart whose files use each other); RAID builds.
+// ADDENDUM 2026-12-17 (b)  a turn in which nothing happened is not written down. Measured on inference, at rest: a turn each second left two entries (the
+// turn counted, the ask timed), about 1.4 MB of ledger every ten minutes, 200 MB a day, all saying that nothing happened. So: after a turn the core
+// looks whether any of its ledgers grew; only then is the ask itself recorded. Every other ask is recorded as before, and so is a turn that changed
+// something. A component must not count its own idle turns either (inference's Tasks did: it now counts the turns that moved a job).

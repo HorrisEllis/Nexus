@@ -33,7 +33,7 @@ const ROOT = path.join(__dirname, '../..');
 
 function run() {
   const raidSrc = fs.readFileSync(path.join(ROOT, 'raid/reasoning/index.js'), 'utf8');
-  const genSrc = fs.readFileSync(path.join(ROOT, 'lib/agent-tools/generate-agent-nodes.js'), 'utf8');
+  const genSrc = fs.readFileSync(path.join(ROOT, 'inference/agent-tools/generate-agent-nodes.js'), 'utf8');
 
   test('RAN-001', 'HEALTH_KEY now includes deepseek and perplexity — confirmed real gap before this fix', () => {
     assert.ok(/perplexity:\s*'guardian-perplexity'/.test(raidSrc));
@@ -93,8 +93,8 @@ function run() {
     // intended environment.
     let checkDrift, NODES_DIR;
     try {
-      delete require.cache[require.resolve(path.join(ROOT, 'lib/agent-tools/generate-agent-nodes.js'))];
-      ({ checkDrift, NODES_DIR } = require(path.join(ROOT, 'lib/agent-tools/generate-agent-nodes.js')));
+      delete require.cache[require.resolve(path.join(ROOT, 'inference/agent-tools/generate-agent-nodes.js'))];
+      ({ checkDrift, NODES_DIR } = require(path.join(ROOT, 'inference/agent-tools/generate-agent-nodes.js')));
     } catch (e) {
       if (/js-yaml/.test(e.message)) { console.log('    (skipped — js-yaml not installed in this sandbox, same known environmental gap as other real tests)'); return; }
       throw e;

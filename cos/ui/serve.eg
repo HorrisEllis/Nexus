@@ -1,0 +1,212 @@
+// cos/ui/serve.eg -- serves COS's pages, in Emerge, and passes what they ask to COS's manager. Takes the place of serve.js and its node.exe.
+// James Brooks, 2026-12-17: "also node needs to be replaced with each systems core" · "like no more node.exe" (docs/2026-10-24-cos-manager-phasemap.spec MG34)
+// The rules are serve.js's: the files of cos/ui on 127.0.0.1 only; to the manager goes only what its contract lists (/api/cos/... as it is, the
+// door's routes under /ap/...); a write only from this page, on this machine. It writes nothing; stopping it changes nothing that runs.
+// One loop that waits for no one: each caller has its own place in the list, so a slow answer or a live stream holds nobody else up.
+//   serve.exe [--port 7797] [--manager http://127.0.0.1:7799] [--root <Nexus's folder>]
+let TYPES = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json",
+  svg: "image/svg+xml", woff2: "font/woff2", txt: "text/plain; charset=utf-8", png: "image/png", ico: "image/x-icon" }
+let QUIET_MS = 60000     // a caller that opened a line and said nothing for this long is let go
+let DOWN_MS = 1000       // after the manager refused a line, how long it is not tried again (a refused line takes Windows seconds)
+
+fn arg(name, d) {
+  let a = args()
+  for i in 0..len(a) { if a[i] == "--" + name and i + 1 < len(a) { return a[i + 1] } }
+  return d
+}
+
+fn parts(p) = filter(split(p, "/"), fn(x) = x != "")
+
+/** does a path meet the contract's pattern: ":name" is one part, a last "*" is whatever follows, or nothing */
+fn meets(pattern, p) {
+  let w = parts(pattern)
+  let g = parts(p)
+  for i in 0..len(w) {
+    if w[i] == "*" { return true }
+    if i >= len(g) { return false }
+    if slice(w[i], 0, 1) != ":" and w[i] != g[i] { return false }
+  }
+  return len(w) == len(g)
+}
+fn listed(routes, method, p) {
+  for r in routes { if split(str(r.method), "|") contains method and meets(r.path, p) { return true } }
+  return false
+}
+
+/** what has arrived, read as a request: { method, path, query, head, body, whole } */
+fn request(buf) {
+  let at = find_text(buf, "\r\n\r\n")
+  if at < 0 { return { whole: false } }
+  let lines = split(slice(buf, 0, at), "\r\n")
+  let first = split(lines[0], " ")
+  if len(first) < 2 { return { whole: true, method: "", path: "", query: "", head: {}, body: "" } }
+  var head = {}
+  for i in 1..len(lines) {
+    let c = find_text(lines[i], ":")
+    if c > 0 { head[lower(trim(slice(lines[i], 0, c)))] = trim(slice(lines[i], c + 1, len(lines[i]))) }
+  }
+  let body = slice(buf, at + 4, len(buf))
+  if byte_len(body) < num(get(head, "content-length", "0")) { return { whole: false } }
+  let q = find_text(first[1], "?")
+  if q < 0 { return { whole: true, method: first[0], path: first[1], query: "", head: head, body: body } }
+  return { whole: true, method: first[0], path: slice(first[1], 0, q), query: slice(first[1], q, len(first[1])), head: head, body: body }
+}
+
+fn said(code) {
+  let words = { "200": "OK", "302": "Found", "400": "Bad Request", "403": "Forbidden", "404": "Not Found", "405": "Method Not Allowed", "500": "Error", "502": "Bad Gateway" }
+  return get(words, str(code), "Error")
+}
+fn answer(c, code, kind, more, body, only_head) {
+  net_send(c, "HTTP/1.1 " + str(code) + " " + said(code) + "\r\nContent-Type: " + kind + "\r\nContent-Length: " + str(byte_len(body)) + "\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n" + more + "\r\n")
+  if not only_head { net_send(c, body) }
+  net_close(c)
+  return null
+}
+fn no(c, code, why) = answer(c, code, "application/json", "Cache-Control: no-store\r\n", json({ ok: false, error: why }), false)
+
+fn on_this_machine(host) {
+  let h = lower(host)
+  for name in ["127.0.0.1", "localhost", "[::1]"] { if h == name or find_text(h, name + ":") == 0 { return true } }
+  return false
+}
+/** why a write is refused, or null: only this page, on this machine, may act */
+fn refused(st, rq) {
+  let host = get(rq.head, "host", "")
+  let origin = get(rq.head, "origin", "")
+  if not on_this_machine(host) { return "host " + host + " is not this machine (a write through the tunnel needs its sign-in checked, which Emerge does not do yet)" }
+  if find_text(origin, "http://") != 0 { return "a write from " + (origin) + " is refused: only COS's own page may act" }
+  let o = slice(origin, 7, len(origin))
+  if not on_this_machine(o) or find_text(o + "/", ":" + str(st.port) + "/") < 0 { return "a write from " + origin + " is refused: only COS's own page may act" }
+  return null
+}
+
+/** a file of cos/ui, or one of the kernel's three that its pages share */
+fn file_of(st, p) {
+  if p == "/favicon.ico" { return st.ui + "/core/mark.svg" }
+  if p == "/kernel/update-popup/update-popup.js" { return st.root + "/lib/ui/update-popup/update-popup.js" }
+  if p == "/kernel/emergence/emergence.js" or p == "/kernel/emergence/emergence.css" { return st.root + "/lib/ui/tv-shell/channels/emergence/" + slice(p, 18, len(p)) }
+  var rel = replace(p, "%20", " ")
+  if find_text(rel, "/ui/") == 0 { rel = slice(rel, 3, len(rel)) }
+  if rel == "/index.html" { rel = "/shell/index.html" }
+  if slice(rel, len(rel) - 1, len(rel)) == "/" { rel = rel + "index.html" }
+  return st.ui + rel
+}
+fn page(st, c, rq) {
+  if rq.path == "/" or rq.path == "/ui" or rq.path == "/ui/" { return answer(c, 302, "text/plain", "Location: /shell/\r\n", "", false) }
+  for bad in ["..", "\\", ":", "//", "%2", "%5", "%0"] {
+    if bad != "%2" and find_text(rq.path, bad) >= 0 { return no(c, 403, "outside cos/ui: " + rq.path) }
+  }
+  let f = file_of(st, rq.path)
+  let names = split(f, "/")
+  let dots = split(names[len(names) - 1], ".")
+  let kind = get(TYPES, lower(dots[len(dots) - 1]), null)
+  if kind == null or not path_exists(f) or is_dir(f) { return no(c, 404, "no such file: " + rq.path) }
+  return answer(c, 200, kind, "Cache-Control: no-cache\r\n", read_file(f), rq.method == "HEAD")
+}
+
+/** passed to the manager; its answer comes back as it is, a live stream too. The line to it, or "down" when it did not take one */
+fn pass(st, c, rq, p) {
+  var up = null
+  if now_ms() >= st.down { up = net_open(st.manager) }
+  if up == null {
+    answer(c, 502, "application/json", "Cache-Control: no-store\r\n", json({ ok: false, error: "COS's manager on :" + str(st.manager) + " did not answer", down: true }), false)
+    return "down"
+  }
+  net_send(up, rq.method + " " + p + rq.query + " HTTP/1.1\r\nHost: 127.0.0.1:" + str(st.manager) + "\r\nContent-Type: " + get(rq.head, "content-type", "application/json") +
+    "\r\nAccept: " + get(rq.head, "accept", "*/*") + "\r\nX-Cos-Cockpit: 1\r\nConnection: close\r\nContent-Length: " + str(byte_len(rq.body)) + "\r\n\r\n" + rq.body)
+  return up
+}
+
+/** one whole request: { up, down } -- up: the line whose answer is being passed back, or null when it is finished */
+fn take(st, c, rq) {
+  let m = rq.method
+  let reads = m == "GET" or m == "HEAD"
+  if m == "" { return no(c, 400, "not a request") }
+  if not reads {
+    let why = refused(st, rq)
+    if why != null { return no(c, 403, why) }
+  }
+  if find_text(rq.path, "/api/cos/") == 0 {
+    if not listed(st.contract.routes, m, rq.path) { return no(c, 404, m + " " + rq.path + " is not in the manager's contract") }
+    return pass(st, c, rq, rq.path)
+  }
+  if find_text(rq.path, "/ap/") == 0 {
+    let p = slice(rq.path, 3, len(rq.path))
+    if not listed(st.contract.door.routes, m, p) { return no(c, 404, m + " " + p + " is not a door route in the contract") }
+    return pass(st, c, rq, p)
+  }
+  if not reads { return no(c, 405, m + " " + rq.path) }
+  return page(st, c, rq)
+}
+
+/** one caller's turn: what it is after it, null when it is gone, "down" when the manager took no line */
+fn turn(st, w) {
+  if w.up == null {
+    let got = net_poll(w.c)
+    if got == null {
+      if now_ms() - w.at > QUIET_MS { return net_close(w.c) }
+      return w
+    }
+    if got == "" { return net_close(w.c) }
+    let buf = w.buf + got
+    let rq = request(buf)
+    if not rq.whole { return { c: w.c, up: null, buf: buf, at: now_ms() } }
+    let up = take(st, w.c, rq)
+    if up == null or up == "down" { return up }
+    return { c: w.c, up: up, buf: "", at: now_ms() }
+  }
+  for i in 0..32 {
+    let got = net_poll(w.up)
+    if got == null {
+      if net_poll(w.c) != "" { return w }
+      net_close(w.up)
+      return net_close(w.c)
+    }
+    if got == "" or net_send(w.c, got) < byte_len(got) {
+      net_close(w.up)
+      return net_close(w.c)
+    }
+  }
+  return w
+}
+
+let root = arg("root", ".")
+let words = split(arg("manager", "http://127.0.0.1:7799"), ":")
+var st = { port: num(arg("port", "7797")), manager: num(replace(words[len(words) - 1], "/", "")), root: root, ui: root + "/cos/ui", down: 0, said: 0, contract: null, lines: [] }
+let CONTRACT = root + "/cos/manager/contract.json"
+let door = net_listen(st.port)
+if door == null {
+  eprint("cos.ui: 127.0.0.1:" + str(st.port) + " is taken")
+  exit(1)
+}
+print("[cos.ui] the cockpit on http://127.0.0.1:" + str(st.port) + "/ for COS's manager on :" + str(st.manager))
+let gate = region_begin()
+while true {
+  if st.said != modified_ms(CONTRACT) {
+    st.said = modified_ms(CONTRACT)
+    st.contract = parse_json(read_file(CONTRACT))
+  }
+  var more = []
+  var came = 0
+  while came < 32 and net_poll(door) != null {
+    let c = net_accept(door)
+    if c != null { more = push(more, { c: c, up: null, buf: "", at: now_ms() }) }
+    came = came + 1
+  }
+  var busy = came > 0
+  var kept = []
+  for w in st.lines + more {
+    let n = turn(st, w)
+    if n == "down" {
+      if now_ms() >= st.down { st.down = now_ms() + DOWN_MS }
+    }
+    else if n == null { busy = true }
+    else {
+      if n.up != w.up { busy = true }
+      kept = push(kept, n)
+    }
+  }
+  st.lines = kept
+  st = region_end(gate, st)
+  if not busy { sleep_ms(4) }
+}

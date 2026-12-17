@@ -44,3 +44,13 @@ test "a core holds one that stands elsewhere: found, joined and its parts known,
   expect find_text(parts.whole(o, R + "/beside/beside.eg", read_file(R + "/beside/beside.eg")), "use \"./Count/Count.eg\"") > 0
   expect not world.contract(o).ok
 }
+put("beside/aside/aside.eg", "fn aside() = 1\n")
+put("beside/aside/near.eg", "use \"./aside.eg\" as A\nfn near() = A.aside()\n")
+write_file(R + "/beside/beside.eg", core("beside", "  apart: [\"aside\"],\n"))
+test "what a held core says is apart is no part of the one that holds it either: read as it is written (DP7)" {
+  let o = R + "/over"
+  let f = R + "/beside/aside/aside.eg"
+  parts.forget()
+  expect not parts.ours(o, f) and parts.ours(o, R + "/beside/Count/Count.eg")
+  expect parts.whole(o, f, read_file(f)) == read_file(f)
+}

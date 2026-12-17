@@ -1045,10 +1045,10 @@ export function setChunkAgent(specUuid, chunkUuid, agent) {
   }
   if (_retry) { chunk.priorFailure = chunk.failureMode || null; chunk.status = CHUNK_STATES.PENDING; chunk.attempts = 0; chunk.failureMode = null; }
   // §0.39.267 — a hand-picked agent is pinned: it wins over the repo's Agent-tab switch at build time
-  // (idearium/api speceng.build). Names are checked against lib/agent-providers.js, the one list.
+  // (idearium/api speceng.build). Names are checked against inference/agent-system/agent-providers.js, the one list.
   let norm = agent;
   try {
-    const P = _require('../../../../lib/agent-providers.js');
+    const P = _require('../../../../inference/agent-system/agent-providers.js');
     norm = P.normalize(agent);
     if (!P.isKnown(norm)) throw new Error(`unknown agent "${agent}" — one of: ${P.all().join(', ')}`);
   } catch (e) { if (/unknown agent/.test(e.message)) throw e; }

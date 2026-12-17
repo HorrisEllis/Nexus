@@ -1,0 +1,46 @@
+// project.eg  a project begun, from a person's words: the slotted core laid, the words in its idea slot, its spec drafted as a task of the run, then given to Build
+// (PL19). door 0: laid only, its spec slot left open. James Brooks, 2026-12-17: "every project starts with the slotted core and spec"  "you write nothing"
+component Project {
+  state { dir: "", name: "", door: 0, file: "", drafts: 0, stopped: "" }
+  in begin(x: { dir: string, name: string, words: string, door: num }) {
+    let r = made.begun(x.dir, x.name, x.words)
+    if not r.ok { raise(r.why) }
+    state.dir = r.dir
+    state.name = r.name
+    state.door = x.door
+    state.file = r.file
+    state.drafts = 0
+    state.stopped = ""
+    if x.door > 0 {
+      if r.has_spec { emit out app { file: r.file, door: x.door } }
+      else {
+        emit out put { id: "spec." + r.name, does: "what must hold of " + r.name + ", from his words", kind: "make", needs: [], gives: ["spec " + r.name] }
+        emit out want { name: "spec " + r.name }
+      }
+    }
+  }
+  // a finished project's spec asked for again: what is there is put by, and it is drafted anew from the words
+  in redraft(x: {}) {
+    if state.name == "" { raise("no project is begun") }
+    made.put_by(state.file)
+    emit out put { id: "spec." + state.name, does: "what must hold of " + state.name + ", from his words, again", kind: "make", needs: [], gives: ["spec " + state.name] }
+    emit out want { name: "spec " + state.name }
+    emit out again { id: "spec." + state.name }
+  }
+  in tried(x: { id: string, is: string, came: string }) {
+    if x.is == "held" and state.name != "" and x.id == "spec." + state.name {
+      let d = made.draft(state.dir, state.name, state.door)
+      state.drafts = d.tries
+      if d.ok {
+        state.stopped = ""
+        emit out go { id: x.id, words: d.came }
+        emit out app { file: state.file, door: state.door }
+      } else { state.stopped = d.why }
+    }
+  }
+  out put: { id: string, does: string, kind: string, needs: list, gives: list }
+  out want: { name: string }
+  out go: { id: string, words: string }
+  out again: { id: string }
+  out app: { file: string, door: num }
+}

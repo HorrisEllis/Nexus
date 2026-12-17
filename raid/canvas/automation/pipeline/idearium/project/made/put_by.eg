@@ -1,0 +1,9 @@
+// put_by(file)  a spec that is to be drafted again keeps what it said: moved beside itself, numbered, never thrown away
+fn put_by(file) {
+  if not path_exists(file) { return null }
+  let dir = slice(file, 0, len(file) - len(".spec.eg")) + ".before"
+  var n = 1
+  while path_exists(dir + "." + str(n) + ".txt") { n = n + 1 }
+  move_path(file, dir + "." + str(n) + ".txt")
+  return null
+}

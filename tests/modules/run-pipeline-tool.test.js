@@ -3,7 +3,7 @@ const assert = require('assert');
 let passed=0, failed=0;
 async function test(id,d,fn){try{await fn();console.log(`  ✓ ${id} ${d}`);passed++;}catch(e){console.error(`  ✗ ${id} ${d}\n    ${e.message}`);failed++;}}
 (async () => {
-  const { getToolSchemas, executeTool } = require('../../lib/agent-tools/index.js');
+  const { getToolSchemas, executeTool } = require('../../inference/agent-tools/index.js');
 
   await test('T-001','run_pipeline registered in the tool registry',()=>{
     const names = getToolSchemas().map(s=>s.function?.name||s.name);

@@ -1528,3 +1528,12 @@ spec:
 #   code moved in inference and restarted the model that was being used. The brain keeps what it knows in inference/brain/known.database, apart from its code.
 #   <name>.database.eg is the same kept thing folded, and is not code either. And a model COS holds (its name begins model-) runs an engine and none of Nexus's
 #   code, so code that moved in inference never restarts it.
+
+# ── MV5 (2026-12-16) — a restart that had begun is finished by the next manager ──
+# James, 2026-12-16, with Idearium's Tools panel showing "tools: internal error": "used to be 120".
+# Found: code moved, so COS asked Idearium to restart; COS's own files had moved too, so it restarted itself before Idearium had stopped. The next
+# manager read state/running.node, where Idearium's state was already kept as "restarting", and adopted the old process as up. It ran on with paths
+# that no longer existed. Now: a system adopted while "restarting" is restarted, and one "stopping" is stopped, each said on the ledger
+# (rule:restart-unfinished, rule:stop-unfinished).
+# - MV5b a stop Windows refuses is said on the ledger (stop-refused) with its reason. Found the same night: Idearium had been started by the COS service, so the
+#   COS James runs could not stop it, waited on "restarting" for ever and said nothing.

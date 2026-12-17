@@ -243,7 +243,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   // ── §0.39.362 WS1 — the agent uses the work surface: the real tool, over HTTP, into the real API ──
   const front = await listen0((q, b) => api._route(q.method, q.url, b));
   process.env.IDEARIUM_PORT = String(front.address().port); process.env.IDEARIUM_HOST = '127.0.0.1';
-  const WS = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/code.js')).work_surface;
+  const WS = require(path.join(ROOT, 'inference/agent-tools/tools/idearium/code.js')).work_surface;
   const ctx = { context: { repoUuid } };
   await test('CB-20', 'view: the agent sees the cards the person sees — status, +/−, diff, the run — and the charter', async () => {
     const v = await WS.execute({}, ctx);

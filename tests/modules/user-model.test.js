@@ -47,7 +47,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   },
 };
 
-const um = require('../../inference/copilot/lib/user-model');
+const um = require('../../inference/brain/person-model/user-model.js');
 
 function reset() { _hyps = []; _chatLog = []; _gaps = []; }
 

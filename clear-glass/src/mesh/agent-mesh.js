@@ -426,13 +426,13 @@ class AgentMesh {
     // already existed here (this.vault.restore, _resolveAccountId above)
     // but zero AGENT_CONSTRAINTS awareness — a spawned agent's real token
     // ceiling was invisible to anything holding its mesh state, forcing a
-    // separate lookup every time it mattered. lib/agent-router.js's real,
+    // separate lookup every time it mattered. inference/agent-system/agent-router.js's real,
     // already-built AGENT_CONSTRAINTS (chatgpt:900/chunk, gemini:1000000,
     // claude:200000, etc — the same real map BR5's chunking already
     // reads) is attached here once, at spawn time, not re-derived per
     // caller.
     let constraints = null;
-    try { constraints = require('../../../lib/agent-router.js').AGENT_CONSTRAINTS[agentKey] || null; }
+    try { constraints = require('../../../inference/agent-system/agent-router.js').AGENT_CONSTRAINTS[agentKey] || null; }
     catch (err) { this.sse.emit('mesh.constraints.unavailable', { agentKey, contextId, error: err.message, ts: Date.now() }); }
 
     const state = {
@@ -551,7 +551,7 @@ class AgentMesh {
       }
 
       if (!erosUsed) {
-        const { dispatchToNcpAgent } = require('../../../inference/copilot/lifeline.js');
+        const { dispatchToNcpAgent } = require('../../../inference/lifeline/lifeline.js');
         const result = await dispatchToNcpAgent(prompt, { provider: state.key });
         if (!result || !result.ok) {
           throw new Error(`no real agent response (provider=${state.key}) — guardian unreachable, no connected provider, or an empty response`);
@@ -756,7 +756,7 @@ class AgentMesh {
     let raidPreferred = null;
     if (!preferAgent) {
       try {
-        const { _inferIntent } = require('../../../lib/agent-router.js');
+        const { _inferIntent } = require('../../../inference/agent-system/agent-router.js');
         const intent = _inferIntent(prompt || '');
         const decision = await this._raidDecide(intent);
         if (decision?.agent && AGENT_REGISTRY[decision.agent]) {

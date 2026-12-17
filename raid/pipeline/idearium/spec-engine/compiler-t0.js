@@ -170,7 +170,7 @@ async function _seedFromCompartment(compartmentName) {
   const seeded = new Map();
   if (!compartmentName) return seeded;
   try {
-    const cosCompartment = _require('../../../../lib/agent-tools/tools/sandbox/cos-compartment.js');
+    const cosCompartment = _require('../../../../inference/agent-tools/tools/sandbox/cos-compartment.js');
     const fs = _require('fs');
     const listed = await cosCompartment.execute({ action: 'list' });
     if (!listed.ok || !listed.compartments) return seeded;
@@ -254,7 +254,7 @@ export async function emitStructure(specUuid, opts = {}) {
   let compartmentName = opts.compartmentName || null;
   if (!compartmentName) {
     try {
-      const cosCompartment = _require('../../../../lib/agent-tools/tools/sandbox/cos-compartment.js');
+      const cosCompartment = _require('../../../../inference/agent-tools/tools/sandbox/cos-compartment.js');
       const created = await cosCompartment.execute({
         action: 'create',
         name: `idearium-spec-${specUuid}`,

@@ -21,7 +21,7 @@ use "./tasks.eg" as TK
 use "../../emerge/kinds/core/box.eg" as box
 use "../../emerge/kinds/convert/box-value.eg" as bv
 use "../../emerge/emerge/lang/cie/ledger_eg.eg" as L
-use "../../inference/copilot/working/chat.eg" as CH
+use "../../inference/chat/working/chat.eg" as CH
 
 fn _list(v: any): list {
   if v == null { return [] }

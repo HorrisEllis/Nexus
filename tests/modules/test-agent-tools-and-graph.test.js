@@ -58,7 +58,7 @@ function makeRepo() {
   const repoDir = makeRepo();
 
   // ── A. tools ─────────────────────────────────────────────────────────────
-  const TR = require(path.join(ROOT, 'lib/agent-tools/tool-root.js'));
+  const TR = require(path.join(ROOT, 'inference/agent-tools/tool-root.js'));
   await test('AT-01', 'tool-root: a run with a repo works in the repo; where:"nexus" works in NEXUS; where:"repo" with no repo is refused; nothing escapes', () => {
     assert.deepStrictEqual(TR.rootFor({}, { context: { repoDir } }), { root: path.resolve(repoDir), where: 'repo' });
     assert.strictEqual(TR.rootFor({ where: 'nexus' }, { context: { repoDir } }).where, 'nexus');
@@ -67,9 +67,9 @@ function makeRepo() {
     assert.strictEqual(TR.safeResolve(repoDir, '../../etc/passwd'), null);
   });
 
-  const readFile = require(path.join(ROOT, 'lib/agent-tools/tools/query/read-file.js'));
-  const fileTree = require(path.join(ROOT, 'lib/agent-tools/tools/query/file-tree.js'));
-  const searchFiles = require(path.join(ROOT, 'lib/agent-tools/tools/query/search-files.js'));
+  const readFile = require(path.join(ROOT, 'inference/agent-tools/tools/query/read-file.js'));
+  const fileTree = require(path.join(ROOT, 'inference/agent-tools/tools/query/file-tree.js'));
+  const searchFiles = require(path.join(ROOT, 'inference/agent-tools/tools/query/search-files.js'));
   await test('AT-02', 'read_file / file_tree / search_files work in the project\'s own files by default, NEXUS on request, and refuse traversal', async () => {
     const ctx = { context: { repoDir } };
     const r1 = await readFile.execute({ path: 'src/kernel.js' }, ctx);
@@ -85,7 +85,7 @@ function makeRepo() {
     assert.ok(/"name"/.test(noCtx.content), 'a call with no context reads NEXUS exactly as before');
   });
 
-  const agentTools = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+  const agentTools = require(path.join(ROOT, 'inference/agent-tools/index.js'));
   await test('AT-03', 'runToolLoop: the run\'s context reaches the tool, the scope is enforced, and a failed model call ends the run as a failure (reason + jobId)', async () => {
     let n = 0;
     const callModel = async () => (++n === 1 ? { text: '', toolCalls: [{ name: 'read_file', arguments: { path: 'src/kernel.js' } }, { name: 'delete_file', arguments: { path: 'x' } }] } : { text: 'done', toolCalls: null });
@@ -97,7 +97,7 @@ function makeRepo() {
     assert.deepStrictEqual([f.failed, f.error, f.jobId], [true, 'stopped at gate 7/8 "reply appears"', 'j-9']);
   });
 
-  const TRt = require(path.join(ROOT, 'inference/copilot/tool-runtime.js'));
+  const TRt = require(path.join(ROOT, 'inference/tool-runtime/tool-runtime.js'));
   await test('AT-04', 'runViaAgent: the repo hat is the identity (not "the NEXUS co-pilot"); a round whose job stopped at a gate fails with guardian\'s reason and its jobId', async () => {
     const sent = [];
     const ok = await TRt.runViaAgent('chatgpt', async (p) => { sent.push(p); return { ok: true, text: 'the kernel boots the factory' }; }, 'what boots?',
@@ -109,9 +109,9 @@ function makeRepo() {
     assert.ok(/gate 7\/8/.test(bad.error));
   });
 
-  const CAT = require(path.join(ROOT, 'lib/agent-tools/tool-catalog.js'));
+  const CAT = require(path.join(ROOT, 'inference/agent-tools/tool-catalog.js'));
   await test('AT-05', 'the catalog: every LIVE tool in a named group (none left in "Other"), plain summaries, search, scope marks', () => {
-    const list = CAT.catalog({ tools: [...agentTools.TOOLS.values()], noteFor: require(path.join(ROOT, 'lib/agent-tools/tool-guide.js')).noteFor, scope: ['read_file'] });
+    const list = CAT.catalog({ tools: [...agentTools.TOOLS.values()], noteFor: require(path.join(ROOT, 'inference/agent-tools/tool-guide.js')).noteFor, scope: ['read_file'] });
     assert.strictEqual(list.length, agentTools.TOOLS.size);
     assert.deepStrictEqual(list.filter(t => t.group === 'other').map(t => t.name), []);
     assert.ok(list.every(t => t.summary && t.summary.length <= 230));

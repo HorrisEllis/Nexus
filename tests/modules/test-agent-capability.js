@@ -194,8 +194,8 @@ function test(id, name, fn) {
     assert.ok(/most likely to be wrong/.test(h.note));
   });
 
-  await test('AGC-019', 'the seeds match lib/agent-router.js \u2014 the two cannot disagree on day one', () => {
-    const src = require('fs').readFileSync(path.join(ROOT, 'lib', 'agent-router.js'), 'utf8');
+  await test('AGC-019', 'the seeds match inference/agent-system/agent-router.js \u2014 the two cannot disagree on day one', () => {
+    const src = require('fs').readFileSync(path.join(ROOT, 'inference', 'agent-system', 'agent-router.js'), 'utf8');
     assert.ok(/chatgpt:\s*\{\s*maxTokens:\s*900/.test(src),
       'agent-router\u2019s 900 changed \u2014 the DECLARED seed here now disagrees with it');
     assert.strictEqual(AC.DECLARED.chatgpt.inputTokens, 900);

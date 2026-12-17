@@ -36,7 +36,7 @@ if (!fs.existsSync(path.join(TMP, 'tc_isolation_probe.json'))) {
 }
 
 const cfg  = require(path.join(ROOT, 'lib/tool-config.js'));
-const tool = require(path.join(ROOT, 'lib/agent-tools/tools/governance/tool-config.js'));
+const tool = require(path.join(ROOT, 'inference/agent-tools/tools/governance/tool-config.js'));
 
 let n = 0;
 const uniq = (p) => `${p}_${n++}_${Date.now().toString(36)}`;
@@ -137,7 +137,7 @@ const uniq = (p) => `${p}_${n++}_${Date.now().toString(36)}`;
 
   // ── structural enforcement, both gates ───────────────────────────────────
   await test('TC-012', 'GATE 2 — executeTool refuses a disabled tool', async () => {
-    const at = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+    const at = require(path.join(ROOT, 'inference/agent-tools/index.js'));
     const name = uniq('probe_tool');
     at.registerTool({ name, description: 'probe', parameters: { type: 'object', properties: {} }, execute: async () => ({ ok: true, ran: true }) });
     assert.strictEqual((await at.executeTool(name, {})).ran, true, 'unconfigured: must run');
@@ -148,7 +148,7 @@ const uniq = (p) => `${p}_${n++}_${Date.now().toString(36)}`;
   });
 
   await test('TC-013', 'GATE 1 — a disabled tool is not even OFFERED to the model', async () => {
-    const at = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+    const at = require(path.join(ROOT, 'inference/agent-tools/index.js'));
     const name = uniq('offer_tool');
     at.registerTool({ name, description: 'probe', parameters: { type: 'object', properties: {} }, execute: async () => ({ ok: true }) });
     assert.ok(at.getToolSchemas().some(s => s.function.name === name), 'offered before');
@@ -157,7 +157,7 @@ const uniq = (p) => `${p}_${n++}_${Date.now().toString(36)}`;
   });
 
   await test('TC-014', 'allowedAgents is enforced against the calling agent', async () => {
-    const at = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+    const at = require(path.join(ROOT, 'inference/agent-tools/index.js'));
     const name = uniq('scoped_tool');
     at.registerTool({ name, description: 'probe', parameters: { type: 'object', properties: {} }, execute: async () => ({ ok: true, ran: true }) });
     cfg.set(name, { allowedAgents: ['ollama'] }, { by: cfg.ACTOR.AGENT, reason: 'local only' });
@@ -166,7 +166,7 @@ const uniq = (p) => `${p}_${n++}_${Date.now().toString(36)}`;
   });
 
   await test('TC-015', 'requiresConfirm blocks until confirmed, and says so', async () => {
-    const at = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+    const at = require(path.join(ROOT, 'inference/agent-tools/index.js'));
     const name = uniq('confirm_tool');
     at.registerTool({ name, description: 'probe', parameters: { type: 'object', properties: {} }, execute: async () => ({ ok: true, ran: true }) });
     cfg.set(name, { requiresConfirm: true }, { by: cfg.ACTOR.AGENT, reason: 'expensive' });
@@ -176,7 +176,7 @@ const uniq = (p) => `${p}_${n++}_${Date.now().toString(36)}`;
   });
 
   await test('TC-016', 'configured defaults merge UNDER caller args, never over them', async () => {
-    const at = require(path.join(ROOT, 'lib/agent-tools/index.js'));
+    const at = require(path.join(ROOT, 'inference/agent-tools/index.js'));
     const name = uniq('defaults_tool');
     at.registerTool({ name, description: 'probe', parameters: { type: 'object', properties: {} }, execute: async (a) => ({ ok: true, got: a }) });
     cfg.set(name, { defaults: { depth: 3, mode: 'safe' } }, { by: cfg.ACTOR.AGENT, reason: 'sane defaults' });

@@ -179,7 +179,7 @@ async function main() {
   // recalls memory by opts.agentId whichever backend answers, so copilot forwards agentId on every backend (0.39.277).
   check('copilot forwards agentId on every backend (agent memory is per agent, not per backend)',
     /dispatchFn\(prompt, \{[^\n]*agentId: body\.agentId \|\| undefined/.test(fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'server.js'), 'utf8'))
-    && /recall\(\{ agentId: opts\.memoryAgent \|\| opts\.agentId/.test(fs.readFileSync(path.join(ROOT, 'inference', 'copilot', 'lifeline.js'), 'utf8')));
+    && /recall\(\{ agentId: opts\.memoryAgent \|\| opts\.agentId/.test(fs.readFileSync(path.join(ROOT, 'inference', 'lifeline', 'lifeline.js'), 'utf8')));
   // §ONE-TAB 0.39.247 — replaces the 0.39.237/TR1 per-repo tab checks: every
   // job, repo or not, goes to the provider's one active tab.
   check('the dispatcher sends every job, agentId or not, to the provider\'s one active tab',

@@ -1433,7 +1433,7 @@ const _handleNCPMessage = createNCPMessageHandler({
 // insert via jaaDB's own _observeForEmbedding, nothing new needed for
 // that part) and makes real output reuse lookups possible.
 try {
-  require('../lib/agent-tools/tool-call-listener.js').install(bus, jaa);
+  require('../inference/agent-tools/tool-call-listener.js').install(bus, jaa);
 } catch (e) {
   console.warn(`[guardian] tool-call-listener failed to install (tool calls still work, just not persisted/cached): ${e.message}`);
 }
@@ -2083,7 +2083,7 @@ function handleExtendedRoutes(req, res, url, method) {
   // second implementation a userscript would need to trust separately.
   if (method==='GET' && url.pathname==='/api/tools') {
     try {
-      const agentTools = require('../lib/agent-tools/index.js');
+      const agentTools = require('../inference/agent-tools/index.js');
       const list = [...agentTools.TOOLS.entries()].map(([name, t]) => ({ name, description: t.description || null }));
       pRes(res, 200, { ok: true, tools: list, count: list.length });
     } catch (e) { pRes(res, 500, { ok: false, error: e.message }); }
@@ -2094,7 +2094,7 @@ function handleExtendedRoutes(req, res, url, method) {
     const toolName = url.pathname.split('/').pop();
     bodyJ(req).then(async (body) => {
       try {
-        const agentTools = require('../lib/agent-tools/index.js');
+        const agentTools = require('../inference/agent-tools/index.js');
         if (!agentTools.TOOLS.has(toolName)) { pRes(res, 404, { ok: false, error: `unknown tool "${toolName}"` }); return; }
         const result = await agentTools.executeTool(toolName, body || {}, { source: 'guardian', agent: body?.agent || null });
         pRes(res, 200, { ok: true, result });

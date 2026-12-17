@@ -4,7 +4,7 @@ const http = require('http');
 let passed=0,failed=0;
 async function test(id,d,fn){try{await fn();console.log(`  ✓ ${id} ${d}`);passed++;}catch(e){console.error(`  ✗ ${id} ${d}\n    ${e.message}`);failed++;}}
 
-const { getToolSchemas, executeTool } = require('../../lib/agent-tools/index.js');
+const { getToolSchemas, executeTool } = require('../../inference/agent-tools/index.js');
 
 (async () => {
   await test('T-001','run_closed_loop registered',()=>{

@@ -300,7 +300,9 @@ var _held = null
 /** one turn of the held state, started the first time (COS on :7799) */
 fn step() {
   if _held == null { _held = start(7799) }
+  let at_work = len(filter(_held.jobs, fn(j) = not J.finished(j))) > 0
   _held = turn(_held)
+  return at_work
 }
 component Tasks {
   id = "inference.tasks"
@@ -309,7 +311,7 @@ component Tasks {
   // what the jobs stand at is the engine's own (_held), never the component's state: the state is written to the ledger on each change
   state { turns: 0 }
   in turn(x: { at: num }) {
-    step()
-    state.turns += 1
+    // only a turn that had a job to move is counted: an idle one leaves no entry (core.spec 2026-12-17 (b))
+    if step() { state.turns += 1 }
   }
 }

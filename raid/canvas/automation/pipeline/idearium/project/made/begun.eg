@@ -1,0 +1,21 @@
+// begun(dir, name, words)  { ok, why, dir, name, file, has_spec }: the project's folder a slotted core, his words in idea/. file: where its spec is, or is to be
+use "../../build/work/core.eg" as C
+use "../../build/work/named.eg" as N
+use "../../build/work/root.eg" as Ro
+fn begun(dir, name, words) {
+  let n = N.named(name, "-")
+  let at = replace(dir, "\\", "/")
+  var r = { ok: false, why: "", dir: at, name: n, file: at + "/spec/" + n + ".spec.eg", has_spec: false }
+  if n == "" { r.why = "a project needs a name" }
+  else if trim(words) == "" { r.why = "a project needs words: what is it to be?" }
+  else {
+    let m = C.laid(at, n, Ro.root())
+    if not m.ok { r.why = "the core was not made: " + m.said }
+    else {
+      C.idea(at, n, words)
+      r.ok = true
+      r.has_spec = path_exists(r.file)
+    }
+  }
+  return r
+}

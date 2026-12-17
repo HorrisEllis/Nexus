@@ -16,6 +16,21 @@ fn exists(root, p) {
   return false
 }
 
+/** where a path goes, a moving FILE named without its extension too (require('../lib/agent-router')), written back the way it was named.
+ *  2026-12-16, found moving the agent files to inference (AG1): sixteen requires leave the .js out and were missed */
+fn goes(root, p, moves) {
+  let t = M.moved_to(p, moves)
+  if t != null or path_exists(root + "/" + p) { return t }
+  for x in [".js", ".cjs", ".mjs", ".eg"] {
+    if path_exists(root + "/" + p + x) {
+      let f = M.moved_to(p + x, moves)
+      if f == null { return null }
+      return slice(f, 0, len(f) - len(x))
+    }
+  }
+  return null
+}
+
 fn target(root, s, old_file, new_file, moves) {
   // a path written inside a pattern (raid\/idearium\/x): read without its escapes, written back with them (found 2026-12-09, RAID4:
   // two tests' patterns lost their backslashes and stopped parsing)
@@ -35,12 +50,15 @@ fn target(root, s, old_file, new_file, moves) {
     if not exists(root, was) { return null }
     // only what the move touches: neither this file nor what it points at moves → the path is left exactly as written (2026-12-04, the
     // first RAID plan tidied ../copilot/lib/x into ./lib/x, a change nobody asked for)
-    if M.moved_to(was, moves) == null and M.moved_to(old_file, moves) == null { return null }
-    let now = P.rel(P.dir_of(new_file), M.after(was, moves))
+    let to_there = goes(root, was, moves)
+    if to_there == null and M.moved_to(old_file, moves) == null { return null }
+    var there = P.norm(was)
+    if to_there != null { there = to_there }
+    let now = P.rel(P.dir_of(new_file), there)
     if now == t { return null }
     return now + tail
   }
-  let to = M.moved_to(t, moves)
+  let to = goes(root, t, moves)
   if to == null or not exists(root, t) { return null }
   return to + tail
 }
@@ -64,7 +82,25 @@ fn pieces(line, moves) {
   return l
 }
 
+/** each move's last name, its extension left off: a line holding none of them names nothing that moves. Worked out once a file, not once a
+ *  line (AG1, 2026-12-16: 22 moves normalised for every line of 354 files ran out of memory) */
+fn ends_of(moves) {
+  var out = []
+  for m in moves {
+    let parts = split(P.norm(m.from), "/")
+    let e = split(parts[len(parts) - 1], ".")[0]
+    if e != "" { out = push(out, e) }
+  }
+  return out
+}
+fn names_one(line, ends) {
+  for e in ends { if find_text(line, e) >= 0 { return true } }
+  return false
+}
+
 fn file_edits(root, old_file, text, moves) {
+  let ends = ends_of(moves)
+  let moving = M.moved_to(old_file, moves) != null
   let new_file = M.after(old_file, moves)
   var edits = []
   var out = []
@@ -72,19 +108,24 @@ fn file_edits(root, old_file, text, moves) {
   for line in split(text, "\n") {
     n = n + 1
     var l = line
-    for r in R.quoted(l) {
+    let named_here = names_one(l, ends)
+    var refs = []
+    if moving or named_here { refs = R.quoted(l) }
+    for r in refs {
       let to = target(root, r.text, old_file, new_file, moves)
       if to != null {
         l = join(split(l, r.q + r.text + r.q), r.q + to + r.q)
         edits = push(edits, { line: n, from: r.text, to: to })
       }
     }
-    let nl = named(root, l, moves)
+    var nl = l
+    if named_here { nl = named(root, l, moves) }
     if nl != l {
       edits = push(edits, { line: n, from: "(named) " + trim(l), to: trim(nl) })
       l = nl
     }
-    let pl = pieces(l, moves)
+    var pl = l
+    if named_here { pl = pieces(l, moves) }
     if pl != l {
       edits = push(edits, { line: n, from: "(pieces) " + trim(l), to: trim(pl) })
       l = pl
@@ -109,7 +150,7 @@ fn named(root, line, moves) {
   var l = line
   for m in moves {
     let f = P.norm(m.from)
-    if find_text(f, "/") >= 0 and path_exists(root + "/" + f) and not is_dir(root + "/" + f) {
+    if find_text(l, f) >= 0 and find_text(f, "/") >= 0 and path_exists(root + "/" + f) and not is_dir(root + "/" + f) {
       let t = P.norm(m.to)
       var out = ""
       var rest = l

@@ -56,7 +56,7 @@ export function scopeOf(repo) {
 export function nexusPhasemaps({ system = null } = {}) {
   const store = require('../../../../lib/nexus-self/store.js');
   const systems = require('../../../../lib/nexus-self/systems.js');
-  const loom = require('../../../../loom/scanners/phasemap-map.js');
+  const loom = require('../phasemap/phasemap-map.cjs');
   const h = store.head();
   const snap = h.hash ? store.loadSnapshot(h.hash) : null;
   if (!snap) return { maps: [], skipped: [{ path: '(nexus)', reason: 'no nexus snapshot yet — sync the nexus repo once' }], snapshot: null };
@@ -175,7 +175,7 @@ export function phaseDates(mapText, phaseKey) {
   const day = (s) => { const m = String(s || '').match(/\b(20\d\d-\d\d-\d\d)\b/); return m ? m[1] : null; };
   let statusDate = null;
   try {
-    const loom = require('../../../../loom/scanners/phasemap-map.js');
+    const loom = require('../phasemap/phasemap-map.cjs');
     const raw = loom.parsePhasemapText(text, 'x').find(p => p.id === phaseKey);
     if (raw) {
       const lines = text.split('\n').slice(raw.line, raw.bodyEnd);
@@ -193,7 +193,7 @@ export function phaseDates(mapText, phaseKey) {
  */
 export function buildRequest({ phase, mapText, repo, depsDone = [] }) {
   const lines = String(mapText || '').split('\n');
-  const loom = require('../../../../loom/scanners/phasemap-map.js');
+  const loom = require('../phasemap/phasemap-map.cjs');
   const parsed = loom.parsePhasemapText(mapText, phase.map);
   const raw = parsed.find(p => p.id === phase.phase_key);
   const body = raw ? lines.slice(raw.line, raw.bodyEnd).join('\n').trim() : '';
@@ -221,7 +221,7 @@ export function buildRequest({ phase, mapText, repo, depsDone = [] }) {
  */
 export function phaseContext({ phase, mapText }) {
   const lines = String(mapText || '').split('\n');
-  const loom = require('../../../../loom/scanners/phasemap-map.js');
+  const loom = require('../phasemap/phasemap-map.cjs');
   const raw = loom.parsePhasemapText(mapText, phase.map).find(p => p.id === phase.phase_key);
   const body = raw ? lines.slice(raw.line, raw.bodyEnd).join('\n').trim() : '';
   return { body: body || `${phase.phase_key}: ${phase.name || phase.title || ''}`, does: fieldOf(body, 'does') || phase.name || phase.title || '', proof: fieldOf(body, 'proof'),
@@ -267,7 +267,7 @@ const _cut = (s, n) => (s.length > n ? `${s.slice(0, Math.max(0, n - 1))}…` : 
  */
 export function chunkRequest({ phase, mapText, repo, file, index = 0, files = [file], done = [], depsDone = [], maxChars = 2400 }) {
   const lines = String(mapText || '').split('\n');
-  const loom = require('../../../../loom/scanners/phasemap-map.js');
+  const loom = require('../phasemap/phasemap-map.cjs');
   const raw = loom.parsePhasemapText(mapText, phase.map).find(p => p.id === phase.phase_key);
   const body = raw ? lines.slice(raw.line, raw.bodyEnd).join('\n') : '';
   const does = fieldOf(body, 'does') || phase.name || phase.title || phase.phase_key;

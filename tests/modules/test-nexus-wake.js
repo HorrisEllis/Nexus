@@ -15,7 +15,7 @@ const path   = require('path');
 const ROOT   = path.join(__dirname, '..', '..');
 
 const WAKE = require(path.join(ROOT, 'guardian', 'userscript-nexus-wake.js'));
-const AC   = require(path.join(ROOT, 'lib', 'agent-chat.js'));
+const AC   = require(path.join(ROOT, 'inference', 'agent-system', 'agent-chat.js'));
 const SRC  = fs.readFileSync(path.join(ROOT, 'guardian', 'userscript-nexus-wake.js'), 'utf8');
 
 let passed = 0, failed = 0;

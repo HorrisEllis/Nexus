@@ -151,7 +151,7 @@ function wire(log, duty = null) {
   } catch (e) { log(`§P1 fan-in wiring skipped: ${e.message}`); }
   try {
     const w = require('../../lib/ledger-sse').attachAll([
-      { system: 'copilot', url: 'http://127.0.0.1:3750/ledger/stream' }, { system: 'cortex', url: 'http://127.0.0.1:3748/ledger/stream' },
+      { system: 'cortex', url: 'http://127.0.0.1:3748/ledger/stream' },
       { system: 'diagnostic', url: 'http://127.0.0.1:7825/ledger/stream' }, { system: 'guardian', url: 'http://127.0.0.1:7820/ledger/stream' },
       { system: 'loom', url: 'http://127.0.0.1:3752/ledger/stream' }]);
     log(`§ledger-wire consuming: ${w.attached.join(', ')}${w.failed.length ? ` (failed: ${w.failed.map(f => f[0]).join(',')})` : ''}`);

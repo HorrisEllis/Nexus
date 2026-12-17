@@ -168,7 +168,7 @@ console.log('\ntest-snowflake — Snowflake end to end: detect, bridge lines, th
     for (const v of ['use', 'https-only', 'builtin']) assert.ok(row.personOnly(A([v, '1'])), v);
     assert.deepStrictEqual(row.req(A(['https-only', 'off'])).body, { on: false });
     assert.strictEqual(row.req(A(['bridges'])).path, '/cli/net/bridge/find');
-    const tool = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/net.js'));
+    const tool = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/net.js'));
     assert.ok(/person's act/.test((await tool.execute({ action: 'use' })).error));
     assert.ok(tool.parameters.properties.action.enum.includes('check'));
   });

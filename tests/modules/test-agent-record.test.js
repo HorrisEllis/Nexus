@@ -9,7 +9,7 @@ require('../../lib/test-sandbox.js').ensure();
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const AR = require(path.join(ROOT, 'lib', 'agent-record.js'));
+const AR = require(path.join(ROOT, 'inference', 'agent-system', 'agent-record.js'));
 const PR = require(path.join(ROOT, 'lib', 'pipeline-routing.js'));
 
 let pass = 0, fail = 0;
@@ -21,7 +21,7 @@ const TO = 'timed out after 90000ms — no gate reported yet';
 let k = 0;
 const run = (provider, state, extra = {}) => { const runId = `phrun-${++k}`; const ts = t0 + k * 60000;
   return [{ runId, state: 'building', promptChars: extra.chars || 16000, ts: ts - 1000, phase: extra.phase || 'BL15' },
-    { runId, state, provider, ts, phase: extra.phase || 'BL15', targetRepo: 'R', ...(state === 'replied' ? { injects: { injected: extra.files || ['lib/agent-tools/index.js'] } } : {}), ...(extra.error ? { error: extra.error } : {}), ...(extra.row || {}) }]; };
+    { runId, state, provider, ts, phase: extra.phase || 'BL15', targetRepo: 'R', ...(state === 'replied' ? { injects: { injected: extra.files || ['inference/agent-tools/index.js'] } } : {}), ...(extra.error ? { error: extra.error } : {}), ...(extra.row || {}) }]; };
 
 const rows = [
   // BL15: chatgpt "replied" a bare path — James reverted it
@@ -40,7 +40,7 @@ const rows = [
 const claudeB10 = rows.find(r => r.phase === 'BL10' && r.provider === 'claude');
 rows.push({ runId: `${claudeB10.runId}-proof`, buildRunId: claudeB10.runId, state: 'proven', ts: claudeB10.ts + 5000 });
 const chatRow = rows.find(r => r.provider === 'chatgpt' && r.state === 'replied');
-const injects = [{ path: 'lib/agent-tools/index.js', status: 'reverted', createdAt: chatRow.ts - 2000, repoUuid: 'R' }];
+const injects = [{ path: 'inference/agent-tools/index.js', status: 'reverted', createdAt: chatRow.ts - 2000, repoUuid: 'R' }];
 
 const rec = AR.record(rows, { injects });
 const P = rec.providers;
@@ -88,8 +88,8 @@ check('AR-33 every rung tried is also its own fault, of no one agent', ex.length
 const written = PF.log({ uuid: 'phrun-t-failed', runId: 'phrun-t', state: 'failed', provider: 'gemini', phase: 'AR_TEST_PHASE', error: TO, promptChars: 12000 });
 const back = PF.list({ phase: 'AR_TEST_PHASE' });
 check('AR-34 logged into fault_log and read back whole', written.length === 1 && back.some(f => f.uuid === written[0].uuid && f.mode === 'timeout' && f.agent === 'gemini' && f.meta.promptChars === 12000), `${written.length} written, ${back.length} back`);
-PF.logInject({ mode: 'undone', node: { uuid: 'inj-1', path: 'lib/agent-tools/index.js', repoUuid: 'R', hatName: 'chatgpt' }, reason: 'reverted by the person' });
-check('AR-35 an undone agent change is its own fault record', PF.list({ agent: 'chatgpt' }).some(f => f.mode === 'undone' && f.meta.path === 'lib/agent-tools/index.js'));
+PF.logInject({ mode: 'undone', node: { uuid: 'inj-1', path: 'inference/agent-tools/index.js', repoUuid: 'R', hatName: 'chatgpt' }, reason: 'reverted by the person' });
+check('AR-35 an undone agent change is its own fault record', PF.list({ agent: 'chatgpt' }).some(f => f.mode === 'undone' && f.meta.path === 'inference/agent-tools/index.js'));
 
 const prec = PF.precedent('BL15', [
   { uuid: 'f1', ts: t0, agent: 'chatgpt', mode: 'reply-collapse', phase: 'BL15', meta: { phase: 'BL15' } },

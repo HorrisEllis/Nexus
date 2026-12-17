@@ -6,7 +6,7 @@ async function test(id, desc, fn) {
   catch (e) { console.error(`  ✗ ${id} ${desc}\n    ${e.message}`); failed++; }
 }
 (async () => {
-  const { executeTool, getToolSchemas } = require('../../lib/agent-tools/index.js');
+  const { executeTool, getToolSchemas } = require('../../inference/agent-tools/index.js');
 
   await test('T-001', 'run_command registered, schema carries the real contract vocabulary', () => {
     const schemas = getToolSchemas();

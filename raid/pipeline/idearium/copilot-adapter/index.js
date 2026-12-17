@@ -112,19 +112,13 @@ export default { suggest, registerBackend, isConnected, MODULE_ID, VERSION, COMP
 // `suggest()`'s existing catch path reports that honestly (connected:true,
 // reason: 'backend error: ...') — never silently falls back to looking
 // like "no backend registered" when one very much is.
-const COPILOT_URL = process.env.COPILOT_URL || 'http://127.0.0.1:3750';
 
 registerBackend(async ({ context, goal, current_gate }) => {
   const prompt = current_gate ? `[wizard section: ${current_gate}] ${goal}` : goal;
-  const res = await fetch(`${COPILOT_URL}/api/prompt/fulfill`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, maxAttempts: 2 }),
-  });
-  const data = await res.json();
-  if (!res.ok || data.ok === false) {
-    throw new Error(data.error || `copilot :3750 returned ${res.status}`);
-  }
+  const { createRequire } = await import('module');
+  const r = await createRequire(import.meta.url)('../../../../inference/tool-runtime/tool-runtime.js').ask('/api/prompt/fulfill', { prompt, maxAttempts: 2 }, 300000);   // inference itself (CR2)
+  const data = r.json;
+  if (r.status !== 200 || data.ok === false) throw new Error(data.error || data.reason || `inference answered ${r.status}`);
   // adaptive-fulfillment's outcome shape is {ok, output, attempts, ...} —
   // not our {suggestions, confidence, artifacts} contract. Translate once,
   // here, so every caller of suggest() still sees the one stable shape

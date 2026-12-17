@@ -85,7 +85,7 @@ const FILES = {
   });
 
   await test('CA-04', 'the agent runs the pipeline; an unindexed persona says to', async () => {
-    const tool = require(path.join(ROOT, 'lib/agent-tools/tools/idearium/repo-chunks.js'));
+    const tool = require(path.join(ROOT, 'inference/agent-tools/tools/idearium/repo-chunks.js'));
     const r = await tool.execute({ repoUuid: repo.uuid, action: 'reindex' });
     assert.strictEqual(server.last, `POST /api/repos/${repo.uuid}/reindex`);
     assert.deepStrictEqual(r, { ok: true, state: 'READY', files: 3, chunks: 4, error: null });

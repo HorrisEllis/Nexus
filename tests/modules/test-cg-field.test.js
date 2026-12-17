@@ -159,8 +159,8 @@ Module._load = function (req, ...rest) { return req === 'electron' ? { BrowserWi
     }); });
     await new Promise(r => srv.listen(0, '127.0.0.1', r));
     process.env.CLEARGL_IPC_PORT = String(srv.address().port);
-    delete require.cache[require.resolve(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/browser.js'))];
-    const T = require(path.join(ROOT, 'lib/agent-tools/tools/clear-glass/browser.js'));
+    delete require.cache[require.resolve(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/browser.js'))];
+    const T = require(path.join(ROOT, 'inference/agent-tools/tools/clear-glass/browser.js'));
     try {
       const f = await T.execute({ action: 'field', agentId: 'w1' });
       assert.match(f.result.text, /#1 button "Apply now"/);

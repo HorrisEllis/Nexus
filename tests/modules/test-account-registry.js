@@ -59,7 +59,7 @@ test('T-006', 'a failed account is observable, not swallowed (§1.2)', () => {
 });
 
 test('T-007', 'CA5 routing carries the CA7 account for ClearGlass login', () => {
-  const { routeAgent } = require(path.join(ROOT, 'lib/agent-router'));
+  const { routeAgent } = require(path.join(ROOT, 'inference/agent-system/agent-router'));
   ar.addAccount('perplexity', `${tag}-p`, { credentialRef: 'kc:p', default: true });
   const r = routeAgent({ intent: 'data' });
   assert.ok(r.account, 'a route must carry the account to log into');

@@ -321,8 +321,7 @@ function createCli({ restartCos = null, sup, resources = null, config = null, no
           let provider = 'copilot';
           if (a[0] && a[0].startsWith('@')) { const t = a.shift().slice(1).toLowerCase(); provider = t === 'guardian' ? 'auto' : t.startsWith('guardian:') ? t.slice(9) : t; }
           const words = a.join(' ').trim(); if (!words) throw Object.assign(new Error(`usage: ${row[1]}`), { code: 400 });
-          if (!(await awake('copilot'))) throw new Error('copilot did not start, so no agent could be asked (ps shows its state; logs copilot says why)');
-          const r = await reach('copilot', 'POST', '/api/prompt', { prompt: words, provider, source: 'cos-console', channel: 'cos-console', channelName: 'COS Console' }, { timeoutMs: 120000 });
+          const asked = await require('../../inference/tool-runtime/tool-runtime.js').ask('/api/prompt', { prompt: words, provider, source: 'cos-console', channel: 'cos-console', channelName: 'COS Console' }, 120000), r = { status: asked.status, body: asked.json };
           if (r.status !== 200 || !r.body || r.body.ok === false) throw new Error(`${provider} did not answer: ${(r.body && (r.body.error || r.body.reason || (r.body.errors || []).join('; '))) || r.error || 'HTTP ' + r.status}`);
           const text = r.body.text ?? r.body.response; L.push(...String(typeof text === 'string' ? text : JSON.stringify(text ?? r.body)).split('\n'));
           L.push(`  — asked ${provider}${r.body.modelUsed ? `, answered by ${r.body.modelUsed}` : ''}`);

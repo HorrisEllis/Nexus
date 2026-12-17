@@ -11,7 +11,7 @@
 require('../../lib/test-sandbox.js').ensure();
 const assert = require('assert');
 const path = require('path');
-const AT = require(path.join(__dirname, '../../lib/agent-tools/index.js'));
+const AT = require(path.join(__dirname, '../../inference/agent-tools/index.js'));
 
 let passed = 0, failed = 0;
 async function test(id, desc, fn) {

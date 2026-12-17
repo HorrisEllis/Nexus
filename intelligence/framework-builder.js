@@ -19,7 +19,7 @@
  *   lib/event-types.js's own design (agent is a field, never baked
  *   into a separate mechanism).
  * - The "small list of commands" is the real, already-registered tool
- *   list (lib/agent-tools/index.js's TOOLS map) — not a new,
+ *   list (inference/agent-tools/index.js's TOOLS map) — not a new,
  *   parallel vocabulary invented here.
  *
  * comp_id: nexus.intelligence.framework-builder
@@ -34,7 +34,7 @@ const DROP_DIR = path.join(ROOT, 'intelligence', 'output');
 /** realCommandVocabulary() — the actual, currently-registered tool list, not a fabricated one. */
 function realCommandVocabulary() {
   try {
-    const { TOOLS } = require('../lib/agent-tools/index.js');
+    const { TOOLS } = require('../inference/agent-tools/index.js');
     return [...TOOLS.keys()].sort();
   } catch (_) {
     return []; // §1.2 — an unreachable registry is an honest empty list, not a guessed one
@@ -83,9 +83,9 @@ function buildSkeleton(name, opts = {}) {
  * ${agent ? `Requested by agent: ${agent}` : ''}
  *
  * Real NEXUS command vocabulary available to this framework (the
- * currently-registered agent tools — call via lib/agent-tools/index.js's
+ * currently-registered agent tools — call via inference/agent-tools/index.js's
  * executeTool(name, args)):
-${commands.length ? commands.map(c => ` *   - ${c}`).join('\n') : ' *   (tool registry unreachable at generation time — check lib/agent-tools/index.js)'}
+${commands.length ? commands.map(c => ` *   - ${c}`).join('\n') : ' *   (tool registry unreachable at generation time — check inference/agent-tools/index.js)'}
  *
  * For content too large for one pass, use the real, canonical chunker
  * rather than a custom splitter:

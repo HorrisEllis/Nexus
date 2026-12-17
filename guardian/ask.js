@@ -187,7 +187,7 @@ async function askSync(prompt, opts = {}, deps = {}) {
     // job.tools now correctly carries.
     let resolvedTools = null;
     if (Array.isArray(opts.tools) && opts.tools.length) {
-      const agentTools = require('../lib/agent-tools/index.js');
+      const agentTools = require('../inference/agent-tools/index.js');
       resolvedTools = opts.tools
         .map(name => agentTools.TOOLS.get(name))
         .filter(Boolean)
@@ -329,7 +329,7 @@ async function _maybeRunToolCall({ text, job, current, opts }) {
     return { ok: true, jobId: job.id, provider: current.provider, text, modelUsed: current.provider, toolCallRejected: req.name ? `"${req.name}" was not in the offered tool set` : 'no tool name given' };
   }
   try {
-    const agentTools = require('../lib/agent-tools/index.js');
+    const agentTools = require('../inference/agent-tools/index.js');
     const result = await agentTools.executeTool(req.name, req.args || {}, { source: 'guardian-escalation', agent: current.provider });
     return { ok: true, jobId: job.id, provider: current.provider, text, modelUsed: current.provider, toolCall: { name: req.name, args: req.args || {}, result } };
   } catch (e) {

@@ -174,8 +174,8 @@ async function run() {
 
   // ── clearglass.browser.tool ────────────────────────────────────────────────────────────────────────────
   process.env.CLEARGL_IPC_PORT = String(IPC);
-  delete require.cache[require.resolve('../../lib/agent-tools/tools/clear-glass/browser.js')];
-  const tool = require('../../lib/agent-tools/tools/clear-glass/browser.js');
+  delete require.cache[require.resolve('../../inference/agent-tools/tools/clear-glass/browser.js')];
+  const tool = require('../../inference/agent-tools/tools/clear-glass/browser.js');
 
   await t('CG-201', 'tool name follows the convention and every action is declared in the schema enum', () => {
     assert.strictEqual(tool.name, 'clearglass.browser.tool');
@@ -205,8 +205,8 @@ async function run() {
 
   await t('CG-204', 'Clear Glass down → the error names the port; never an empty result that looks like an empty page', async () => {
     process.env.CLEARGL_IPC_PORT = '1';
-    delete require.cache[require.resolve('../../lib/agent-tools/tools/clear-glass/browser.js')];
-    const dead = require('../../lib/agent-tools/tools/clear-glass/browser.js');
+    delete require.cache[require.resolve('../../inference/agent-tools/tools/clear-glass/browser.js')];
+    const dead = require('../../inference/agent-tools/tools/clear-glass/browser.js');
     const r = await dead.execute({ action: 'read' });
     assert.strictEqual(r.ok, false); assert.match(r.error, /unreachable on :1/);
     process.env.CLEARGL_IPC_PORT = String(IPC);
@@ -218,8 +218,8 @@ async function run() {
     const wire = await listen((q, s) => { hits.push(['wire', q.method, q.url]); s.end(JSON.stringify({ ok: true, surface: 'wire' })); });
     const ipc2 = await listen((q, s) => { hits.push(['ipc', q.method, q.url]); s.end(JSON.stringify(q.url === '/cli/commands' ? { commandCount: 1, commands: [{ method: 'GET', path: '/cli/history' }] } : { entries: [] })); });
     process.env.CLEARGL_IPC_PORT = String(ipc2.address().port); process.env.WIRE_PORT = String(wire.address().port);
-    delete require.cache[require.resolve('../../lib/agent-tools/tools/clear-glass/command-index.js')];
-    const ci = require('../../lib/agent-tools/tools/clear-glass/command-index.js');
+    delete require.cache[require.resolve('../../inference/agent-tools/tools/clear-glass/command-index.js')];
+    const ci = require('../../inference/agent-tools/tools/clear-glass/command-index.js');
     const d = await ci.execute({ action: 'discover' });
     assert.strictEqual(d.source, 'live', `live index expected, got ${d.source}`);
     await ci.execute({ action: 'call', method: 'GET', path: '/cli/history' });

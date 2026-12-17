@@ -65,7 +65,8 @@ let DECL = "inference/inference.cos"
 // 2026-12-16, his: "agent tools should go through the model server. copilot is meant ot be in inference. all of the agents are." · "All
 // into inference": Co-pilot moved to inference/copilot by the refactor tool (COPILOT2); its process is inference's member again, from its own
 // declaration (PC25 f, docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-16 (j)); RAID declares no process for it
-let MEMBERS = ["inference/copilot/compartment.json"]
+// 2026-12-17, his: "break down copilot. retire it" (CR1-CR4): no member runs beside inference now; what copilot did is in inference's own components
+let MEMBERS = []
 
 /** the process name COS knows a model's engine by */
 fn process_of(model: string): string {
@@ -94,7 +95,7 @@ fn declare(b: map, s: map): list {
   // 2026-12-17 — the chat with the model server, its own process, so copilot.anonymousservers.info (the anonymous-servers proxy vhost) always
   // has it to route to. James Brooks: "wire it into copilot.anonymousservers.info" · "integrate it". It asks the drawbridge directly (no :3749,
   // no port), so copilot's own crashes never take it down. Binds 127.0.0.1:47160; the proxy fronts the subdomain.
-  ps = push(ps, { name: "copilot-chat", cmd: "node", args: ["inference/copilot/chat/server.js", "--port", "47160"], cwd: ".", healthUrl: "http://127.0.0.1:47160/", optional: true })
+  ps = push(ps, { name: "copilot-chat", cmd: "node", args: ["inference/chat/server.js", "--port", "47160"], cwd: ".", healthUrl: "http://127.0.0.1:47160/", optional: true })
   // his, 2026-12-04: "copilot, ollama need to migrate into inference": each member keeps its own declaration (its compartment.json); its
   // process is carried here, under its own name, so COS starts it from inference/ and no caller breaks
   for f in MEMBERS {
@@ -233,6 +234,13 @@ component Inference {
     let a = q.ask
     var msgs = get(a, "messages", null)
     if msgs == null { msgs = [{ role: "user", content: str(get(a, "prompt", "")) }] }
+    // 2026-12-17: an ask with no words was kept and answered "Hello! How can I assist you today?"; it is refused, and says so
+    var said = ""
+    for m in msgs { said = said + str(get(m, "content", "")) }
+    if trim(said) == "" {
+      emit out answer { hook: "ask", ok: false, value: null, why: "an ask with no words: give prompt, or messages with content" }
+      return
+    }
     let id = "job-" + str(now_ms()) + "-" + str(len(J.load()))
     J.keep(J.new_job(id, get(a, "owner", "?"), get(a, "shape", "chat"), msgs, get(a, "model", null), get(a, "intent", null),
       get(a, "max_tokens", null), get(a, "temperature", null)))

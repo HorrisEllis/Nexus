@@ -9,5 +9,8 @@ fn named(name, joint) {
       open = false
     } else { open = true }
   }
-  return slice(out, 0, 48)
+  out = slice(out, 0, 48)
+  // a name that is already a word of Emerge's cannot be a value's: it is said as that value
+  if joint == "_" and ["state", "on", "with", "gap", "use", "as", "fn", "let", "var", "if", "else", "for", "in", "out", "while", "return", "true", "false", "null", "not", "and", "or", "contains", "component", "field", "constraint", "id", "version", "namespace", "emit", "try", "min", "max", "abs", "floor", "ceil", "round", "sqrt", "pow", "exp", "log", "len", "str", "num", "json", "push", "keys", "has", "get", "map", "filter", "split", "join", "sort", "values", "rules", "typed", "clone", "slice", "replace", "trim", "lower", "upper", "print", "raise", "args", "exit", "answer", "v", "x", "k"] contains out { out = out + "_is" }
+  return out
 }

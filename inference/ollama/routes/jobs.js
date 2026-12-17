@@ -66,7 +66,7 @@ async function handle(req, res, { method, url, pathname }) {
       temperature: (() => { const t = Number(body.options && body.options.temperature != null ? body.options.temperature : body.temperature); return Number.isFinite(t) && t >= 0 && t <= 2 ? t : null; })(),
       owner,                                    // RC6: who asked, shown in the activity log
       meta:        body.meta && typeof body.meta === 'object' ? body.meta : null,
-      // §0.39.269 — who is remembering this exchange (lib/agent-memory.js): the job is recorded to the download
+      // §0.39.269 — who is remembering this exchange (inference/agent-system/agent-memory.js): the job is recorded to the download
       // manager under this agent when it completes. record:false opts out (a probe, a throwaway call).
       agentId:       body.agentId       || null,
       compartmentId: body.compartmentId || null,

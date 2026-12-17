@@ -15,7 +15,7 @@ function test(id, desc, fn) {
 }
 
 const ROOT = path.join(__dirname, '../..');
-const mm = require(path.join(ROOT, 'inference/copilot/movement-map'));
+const mm = require(path.join(ROOT, 'inference/diagnostics/movement-map'));
 
 test('T-001', 'OB3: edge friction comes from REAL CFR values (§1.1 no mocks)', () => {
   // guardian.job.error is a stress event with friction +0.08 in the real CFR table

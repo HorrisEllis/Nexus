@@ -49,7 +49,7 @@ function repo({ code = TITLE_OK, test = TEST } = {}) {
   const RUN = require(path.join(ROOT, 'cos/testenv/index.js')).runTarget;
   const VF = { ...VF0, check: (o) => VF0.check({ runTarget: RUN, ...o }) };
   const CB = require(path.join(ROOT, 'lib/coder-brief.js'));
-  const SM = require(path.join(ROOT, 'lib/agent-self-model.js'));
+  const SM = require(path.join(ROOT, 'inference/agent-system/agent-self-model.js'));
   const PR = require(path.join(ROOT, 'lib/pipeline-routing.js'));
 
   await test('VF-01', 'SP5 as it was: the existing file passes as it is; checked again from the cache', async () => {
