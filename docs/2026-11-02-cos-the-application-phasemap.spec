@@ -815,3 +815,10 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #       separate node program on :7797 that was not running, while the manager on :7799 answered; the window waits for both ports to be free
 #       before it shows anything else (cos/app/desktop/main.js retarget). Started by hand (cos/ui/serve.js), the page answered in 73 ms.
 #   Order: one system moved first and measured (its tests before and after), then the next. OPEN: what starts the page until (4) is built.
+# His, 2026-12-16 (later): "i want each core from each system to hook into raids core. each recursive layer of bundles, nested one deeper in a isolated
+#   folder, each bundle its own folder, all mapped and managed by the cope automatically" · "tell me all the .exes that run. i want those gone. we can
+#   make a repo for that or something" · "make it emerge/core/default/core.eg". The template is built in Emerge (core.spec.eg SL1), and cores nested
+#   under a trial raid were asked through raid's program alone. CA15 MAPPED: Nexus's systems moved one at a time into that shape under raid.
+# CA15 (a) what ran, measured 2026-12-16 21:00: COS.exe the window (Electron, 4 processes) · COS.exe the service · cos-core.exe (grew 654 MB in 25 min)
+#   · node.exe: autopilot, cos manager, cortex, copilot, idearium, cos's page · cloudflared.exe (the tunnel). Kept in git and called when needed:
+#   the 18 built programs of cos, emerge, inference, raid, versionium, clear-glass.
