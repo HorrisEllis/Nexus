@@ -1,0 +1,31 @@
+envelope: 1
+uuid: nexus-export-phase-docs_2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+type: phase
+id: docs_2026-11-08-pipeline-canvas-phasemap.spec::PC55_the_models_use_the_agent_tools
+context: >-
+  pipeline phase PC55_the_models_use_the_agent_tools of
+  docs/2026-11-08-pipeline-canvas-phasemap.spec
+intent: null
+summary: PC55_the_models_use_the_agent_tools (?) — 1 file(s)
+system: idearium
+tags: []
+exported_at: 1796825539756
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539756
+lastSeenAt: 1796825539756
+fingerprint: null
+payload:
+  id: PC55_the_models_use_the_agent_tools
+  map: docs/2026-11-08-pipeline-canvas-phasemap.spec
+  repo: null
+  layer: null
+  status: '"OPEN (written 2026-12-06)"'
+  files:
+    - cos/build/build-phase.js
+  depends_on:
+    - PC50_idearium_is_the_pipeline_and_workflow_module
+    - PC54_gates_that_hold_context_and_act
+  blocks: []
+  spec: null
+  graph: fedca06e26ebd877

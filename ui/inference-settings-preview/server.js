@@ -1,7 +1,7 @@
 'use strict';
 // cos/ui/inference-settings-preview/server.js — a PREVIEW (his rule: a preview on live data before any UI is built) of COS's settings for our own
 // model server (PC18 settings_2026_11_24). James, 2026-11-24: "I want cos to have full extensive settings for all of this. Then we can hook it
-// into the gates. Way too much we can do with this." Reads only: the models on his PC through our own inference/models.eg (Emerge), what is
+// into the gates. Way too much we can do with this." Reads only: the models on his PC through our own inference/models/models.eg (Emerge), what is
 // loaded (Ollama's /api/ps), the machine's memory (COS's /api/cos/usage), the bridge's current values (ollama/config.js). Nothing is saved.
 //   node cos/ui/inference-settings-preview/server.js [--port 47140]
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');

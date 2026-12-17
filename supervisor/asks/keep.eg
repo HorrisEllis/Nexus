@@ -1,0 +1,7 @@
+// keep(dir, rec, id, now)  the system's state kept at <dir>/<name>.state, for whoever shows it
+// Copied from cos/session-hook (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
+fn keep(dir: string, rec: map, id: any, now: num) {
+  write_file(dir + "/" + rec.name + ".state", json({ name: rec.name, state: rec.state, running: id != null, since: rec.since, restarts_this_hour: len(rec.restarts),
+    last_exit: rec.last_exit, why: rec.why, at: now, by: "cos/supervisor" }))
+}
+

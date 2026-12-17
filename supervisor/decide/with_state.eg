@@ -1,0 +1,9 @@
+// with_state(s, to, why, now)  the record moved to a state, with why and since when
+// Copied from cos/session-hook (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
+fn with_state(s: map, to: string, why: string, now: num): map {
+  var t = clone(s)
+  t.state = to
+  t.why = why
+  t.since = now
+  return t
+}

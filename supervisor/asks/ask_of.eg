@@ -1,0 +1,9 @@
+// ask_of(dir, name)  COS's ask for a system, read from <dir>/<name>.ask (start | stop | restart) and emptied; "" when none
+// Copied from cos/session-hook (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
+fn ask_of(dir: string, name: string): string {
+  let f = dir + "/" + name + ".ask"
+  if not path_exists(f) { return "" }
+  let t = trim(read_file(f))
+  if t != "" { write_file(f, "") }
+  return t
+}

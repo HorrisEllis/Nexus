@@ -1,0 +1,47 @@
+// step(s, alive, code, ask, now)  what the supervisor does next for one system: { s, act: "start" | "stop" | "none", why }. Pure, no I/O.
+//   state: idle (waits for COS's start) | running | waiting (its backoff) | stopped (asked) | gave-up (too many restarts)
+// Copied from cos/session-hook (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
+use "./settings.eg" as _settings
+use "./with_state.eg" as _ws
+let S = _settings.settings()
+fn with_state(s: map, to: string, why: string, now: num): map = _ws.with_state(s, to, why, now)
+fn step(s: map, alive: bool, code: any, ask: string, now: num): map {
+  if ask == "stop" {
+    if alive { return { s: with_state(s, "stopped", "stopped as COS asked", now), act: "stop", why: "COS asked it to stop" } }
+    return { s: with_state(s, "stopped", "stopped as COS asked", now), act: "none", why: "COS asked it to stop; it was not running" }
+  }
+  if ask == "restart" and alive {
+    var r = with_state(s, "waiting", "restarting as COS asked", now)
+    r.wait_until = now
+    return { s: r, act: "stop", why: "COS asked for a restart: stopped, started again next" }
+  }
+  if ask == "start" or ask == "restart" {
+    if alive { return { s: s, act: "none", why: "already running" } }
+    var t = with_state(s, "running", "started as COS asked", now)
+    t.restarts = []
+    return { s: t, act: "start", why: "COS asked it to start" }
+  }
+  if s.state == "stopped" or s.state == "gave-up" { return { s: s, act: "none", why: s.why } }
+  // idle: started only when COS asks (the COS window asks for the ones whose health does not answer): one already running is never started twice
+  if s.state == "idle" { return { s: s, act: "none", why: "waiting for COS to ask it to start" } }
+  if s.state == "running" {
+    if alive { return { s: s, act: "none", why: "running" } }
+    let recent = filter(s.restarts, fn(t) = now - t < S.hour)
+    if len(recent) >= S.max_per_hour {
+      var g = with_state(s, "gave-up", "ended " + str(len(recent)) + " times in an hour (last code " + str(code) + "): not restarted again until COS asks", now)
+      g.last_exit = code
+      return { s: g, act: "none", why: g.why }
+    }
+    let wait = S.backoff[min(len(recent), len(S.backoff) - 1)]
+    var w = with_state(s, "waiting", "ended with code " + str(code) + ": restarting in " + str(wait / 1000) + " s", now)
+    w.last_exit = code
+    w.wait_until = now + wait
+    w.restarts = push(recent, now)
+    return { s: w, act: "none", why: w.why }
+  }
+  if s.state == "waiting" {
+    if now >= s.wait_until { return { s: with_state(s, "running", "restarted", now), act: "start", why: "its backoff passed" } }
+    return { s: s, act: "none", why: "waiting out its backoff" }
+  }
+  return { s: s, act: "none", why: "unknown state " + s.state }
+}

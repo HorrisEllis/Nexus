@@ -1515,3 +1515,12 @@ spec:
 # processes carry other names (inference: copilot, ollama-bridge, model-*) has no process of its own name; its cockpit lists its processes,
 # each with its acts, and Start all / Stop all (each act a person's, through the supervisor, in the ledger). The cockpit page's contract
 # gains GET /api/cos/systems. Test: tests/modules/test-cos-cockpit-group.test.js (Clear Glass), 4 passed.
+
+# ADDENDUM 2026-12-16 — COS does not wait on the disk to see whether its code moved (MV1-MV3)
+# James Brooks, 2026-12-16: "fix rsync" · "like idearium is unstable". Found the same day in the ledger: in about 45 of the freezes COS measured,
+# 5 to 41 s each with 0 s of its own CPU, the check "code-moved" was what ran. It read the date of every code file one by one, in COS's own
+# process, once a minute, from a spinning disk; while the disk was busy COS answered nobody, and called a live Idearium silent.
+# - MV1 cos/manager/moved.eg, built to cos/manager/bin/moved.exe: which code files changed after a time. Pure reading, no state, its own process.
+# - MV2 server.js asks it and goes on (execFile, never ...Sync); what is decided from the answer is unchanged (code-moved.eg, RAID's yes).
+# - MV3 one check of a kind at a time: a slow disk makes the next check later, never two at once. No answer is said on the ledger, once.
+# - Open: "cpu watch" and "instance snapshot" are named in the same freezes; whether they wait on the disk themselves is not yet measured.

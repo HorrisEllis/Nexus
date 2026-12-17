@@ -407,7 +407,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     const port = d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null;
     const holder = OUT && port ? _holderOf(port) : null;
     if (holder && holder !== process.pid && _alive(holder)) {
-      const pr = _adopted(name, holder); s.proc = pr; s.pid = holder; s.state = 'starting'; s.startedAt = Date.now(); s.by = by;
+      const pr = _adopted(name, holder); s.proc = pr; s.pid = holder; s.state = 'starting'; s.startedAt = Date.now(); s.by = by; s.lastActivity = Date.now();
       write('adopted', name, `port ${port} already held by pid ${holder}: adopted, not started again (its health decides up)`, { by, pid: holder });
       for (const kind of ['out', 'err']) { const f = path.join(LOGS, `${name}.${kind}.log`); let end = 0; try { end = fs.statSync(f).size; } catch (_) {} _tail(s, name, kind, f, end); }
       _saveState();
@@ -421,7 +421,9 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     try { proc = escape ? _escape(name, c, { ...process.env, ...(d.env || {}), ...(c.env || {}) }, fds) : spawnFn(c.cmd, c.args, { cwd: c.cwd, env: { ...process.env, ...(d.env || {}), ...(c.env || {}) }, stdio: fds ? ['ignore', fds.out.fd, fds.err.fd] : ['ignore', 'pipe', 'pipe'], detached: !!fds, shell: c.shell, windowsHide: !isWindowed(d, c) }); }   /* SC16 (0.60.400): no console window per system; a windowed one (Clear Glass) shows its own */
     catch (err) { if (fds) { try { fs.closeSync(fds.out.fd); fs.closeSync(fds.err.fd); } catch (_) {} } onExit(name, proc, null, null, `spawn threw: ${err.message}`); return false; }
     if (fds) { try { fs.closeSync(fds.out.fd); fs.closeSync(fds.err.fd); } catch (_) {} }   // the child holds its own
-    s.proc = proc; s.pid = proc.pid || null; s.state = 'starting'; s.startedAt = Date.now(); s.by = by; s.sawAddrInUse = false;
+    // 2026-12-16 — Idearium started from COS was stopped ~50 s later as "idle 600s": the last use of its previous run was kept, so the idle
+    // reaper read a fresh start as hours unused. A start is a use: the idle clock starts at the spawn.
+    s.proc = proc; s.pid = proc.pid || null; s.state = 'starting'; s.startedAt = Date.now(); s.by = by; s.sawAddrInUse = false; s.lastActivity = Date.now();
     if (typeof hooks.spawned === 'function' && s.pid) { try { hooks.spawned(name, s.pid); } catch (e) { log(`[${name}] the spawn hook threw: ${e.message}`); } }
     _stopTails(s);
     if (fds) { _tail(s, name, 'out', fds.out.f, fds.out.start); _tail(s, name, 'err', fds.err.f, fds.err.start); }
@@ -491,7 +493,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     try { const st = JSON.parse(fs.readFileSync(path.join(HOOK, `${name}.state`), 'utf8')); return now - Number(st.at) < 5000 ? st : null; } catch (_) { return null; }
   }
   // SR1 (2026-12-11, his "make it an eg file hooked into the service"): ask a system's own /stop drawbridge hook before any OS kill. The hook
-  // (inference/stop.eg) drains in-flight work and exits, freeing its port with no kill; the exit reaches onExit as normal (stopped, or respawn
+  // (inference/_archive/stop.eg) drains in-flight work and exits, freeing its port with no kill; the exit reaches onExit as normal (stopped, or respawn
   // when restarting). A system with no hook (404, an error, or no answer in time) falls straight through to the OS kill the caller does today,
   // unchanged. `handled` runs when the hook owns the shutdown (a 200), `plain` when it does not.
   const STOP_HOOK_GRACE_MS = 16000;   // the door's drain budget (stop.eg DRAIN_MS 15s) + margin, before the OS-kill fallback

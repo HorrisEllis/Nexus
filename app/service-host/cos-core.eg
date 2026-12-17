@@ -1,0 +1,33 @@
+// cos/app/service-host/cos-core.eg  what the service COS runs: COS's core's supervisor over every compartment under the root (CA12 c).
+// James Brooks, 2026-12-16: "cos.exe - service -> cos superviser - cos.eg -> raid.eg - hub -> every systems core.eg?" · "a box? needs to run cos'
+// core" · asked "Should I point the COS Windows service at COS's core now?": "yes". Spec: Nexus docs/2026-11-02-cos-the-application-phasemap.spec.
+//   cos-core.exe [root] [ticks]     root: Nexus's folder (default "."); ticks: stop after n seconds (0, the default: never)
+// Built with: emerge.exe cos/app/service-host/cos-core.eg -o cos/app/service-host/bin/cos-core.exe --target windows
+// The supervisor component's run, done here through its primitives: Emerge's native compiler does not yet reach a component in another module
+// ("sup.Supervisor: no such name in that module is not in the native subset yet"), recorded in CA12 (c).
+use "../../supervisor/systems/systems.eg" as systems
+use "../../supervisor/watch/watch.eg" as watch
+let a = args()
+var root = "."
+var ticks = 0
+if len(a) > 0 { root = a[0] }
+if len(a) > 1 { ticks = num(a[1]) }
+let dir = root + "/cos/data/supervisor"
+make_dir(root + "/cos/data")
+make_dir(dir)
+let decl = systems.from_compartments(root)
+write_file(dir + "/systems.json", json(decl))
+if len(decl.systems) == 0 {
+  eprint("cos-core: no compartment names a system to run under " + root)
+  exit(1)
+}
+// COS is in charge (his, 2026-12-16): at its start it asks every system it runs to start
+for s in decl.systems { write_file(dir + "/" + s.name + ".ask", "start") }
+print("cos-core: " + str(len(decl.systems)) + " systems: " + join(map(decl.systems, fn(s) = s.name), ", ") + " · left: " + join(decl.skipped, "; "))
+var w = { recs: {}, ids: {} }
+var n = 0
+while ticks == 0 or n < ticks {
+  w = watch.tick(decl.systems, dir, w.recs, w.ids, now_ms())
+  sleep_ms(1000)
+  n = n + 1
+}

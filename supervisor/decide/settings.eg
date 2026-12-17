@@ -1,0 +1,3 @@
+// settings()  the supervisor's backoff: 1 s, 3 s, then 8 s; at most 10 restarts in an hour, then it gives up and says so
+// Copied from cos/session-hook (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
+fn settings() = { backoff: [1000, 3000, 8000], hour: 3600000, max_per_hour: 10 }

@@ -1,0 +1,163 @@
+envelope: 1
+uuid: nexus-export-graph-phase:PC35_mental_simulations_a_tab_in_the_pipeline_canvas_:89eb33a533bbb0ab
+type: graph
+id: phase:PC35_mental_simulations_a_tab_in_the_pipeline_canvas_:89eb33a533bbb0ab
+context: dependency graph of phase PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
+intent: null
+summary: 14 node(s), 4 crossing(s)
+system: idearium
+tags: []
+exported_at: 1796825539582
+source: nexus.lib.node-export
+occurrences: 1
+firstSeenAt: 1796825539582
+lastSeenAt: 1796825539582
+fingerprint: null
+payload:
+  for: PC35_mental_simulations_a_tab_in_the_pipeline_canvas_
+  kind: phase
+  repo: null
+  hash: 89eb33a533bbb0ab
+  nodes:
+    - path: Compartment-OS/playground/llm-lab.js
+      role: changes
+      exists: true
+      system: Compartment-OS
+    - path: cos/playground/branch.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/playground/llm-lab.js
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/spec/torture-chamber.spec
+      role: changes
+      exists: true
+      system: cos
+    - path: cos/cli/commands/branch.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/playground/compare.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/playground/index.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: cos/playground/sandbox.js
+      role: used-by
+      exists: true
+      system: cos
+    - path: guardian/server.js
+      role: used-by
+      exists: true
+      system: guardian
+    - path: lib/agent-tools/tools/sandbox/cos-simulate.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/cos-run.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: lib/nexus-self/branch.js
+      role: used-by
+      exists: true
+      system: lib
+    - path: cos/foundation/axioms.js
+      role: uses
+      exists: true
+      system: cos
+    - path: cos/foundation/constants.js
+      role: uses
+      exists: true
+      system: cos
+  edges:
+    - from: cos/playground/branch.js
+      to: cos/foundation/constants.js
+      kind: requires
+    - from: cos/playground/branch.js
+      to: cos/foundation/axioms.js
+      kind: requires
+    - from: guardian/server.js
+      to: cos/playground/llm-lab.js
+      kind: requires
+    - from: lib/agent-tools/tools/sandbox/cos-simulate.js
+      to: cos/playground/llm-lab.js
+      kind: requires
+    - from: cos/cli/commands/branch.js
+      to: cos/playground/branch.js
+      kind: requires
+    - from: cos/playground/compare.js
+      to: cos/playground/branch.js
+      kind: requires
+    - from: cos/playground/index.js
+      to: cos/playground/branch.js
+      kind: requires
+    - from: cos/playground/sandbox.js
+      to: cos/playground/branch.js
+      kind: requires
+    - from: lib/cos-run.js
+      to: cos/playground/branch.js
+      kind: requires
+    - from: lib/nexus-self/branch.js
+      to: cos/playground/branch.js
+      kind: requires
+  crossings:
+    - from: guardian/server.js
+      to: cos/playground/llm-lab.js
+      fromSystem: guardian
+      toSystem: cos
+      kind: system
+      known: true
+    - from: lib/agent-tools/tools/sandbox/cos-simulate.js
+      to: cos/playground/llm-lab.js
+      fromSystem: lib
+      toSystem: cos
+      kind: upward
+      known: true
+    - from: lib/cos-run.js
+      to: cos/playground/branch.js
+      fromSystem: lib
+      toSystem: cos
+      kind: upward
+      known: true
+    - from: lib/nexus-self/branch.js
+      to: cos/playground/branch.js
+      fromSystem: lib
+      toSystem: cos
+      kind: upward
+      known: true
+  ready: true
+  dag:
+    layer: 2
+    deps:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+    dependents: []
+    upstream:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+    downstream: []
+    blockedBy:
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+      - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+    unlocks: []
+    conflicts: []
+    dangling: []
+    lines:
+      - >-
+        layer 2 · blocked by PC26_lineage_is_the_canvas,
+        PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+      - >-
+        depends on (2): PC26_lineage_is_the_canvas,
+        PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+      - 'needed by (0): —'
+    edges:
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC26_lineage_is_the_canvas
+        kind: declared
+      - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC34_every_agent_s_work_is_a_pipeline_shown_on_the_te
+        kind: declared

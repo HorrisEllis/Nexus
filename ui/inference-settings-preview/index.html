@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- PREVIEW ONLY (PC18 settings_2026_11_24) — COS's settings for our own model server. James, 2026-11-24: "I want cos to have full extensive
-     settings for all of this. Then we can hook it into the gates." Live data: the models on his PC (our inference/models.eg), what is loaded,
+     settings for all of this. Then we can hook it into the gates." Live data: the models on his PC (our inference/models/models.eg), what is loaded,
      free memory, the bridge's current values. Nothing is saved: every control shows what it will set once built. -->
 <html lang="en" data-theme="nexus">
 <head>
@@ -58,7 +58,7 @@ const GROUPS = {
       ${row('Used for', sel(['every model', 'models it can run', 'only when picked'], 'every model'))}</div>
     <div class="card"><h3>Ollama <span class="pill">plugin 2</span></h3>${row('Address', '<input type="text" value="http://127.0.0.1:11434">')}${row('Used when', sel(['plugin 1 cannot run the model', 'never', 'always'], 'plugin 1 cannot run the model'))}</div>
     <div class="card"><h3>Model stores</h3>${row('Read models from', `<input type="text" value="${esc(D.store)}">`, 'Where the model files are. More than one may be added.')}</div>`],
-  models: ['Models', 'One card per model found on this PC (read by our own inference/models.eg). Each has its own server and its own settings: what Ollama cannot do per model.', () => D.models.map((m, i) => { const b = sizeB(m), big = b > 4, loaded = D.loaded.includes(m.name);
+  models: ['Models', 'One card per model found on this PC (read by our own inference/models/models.eg). Each has its own server and its own settings: what Ollama cannot do per model.', () => D.models.map((m, i) => { const b = sizeB(m), big = b > 4, loaded = D.loaded.includes(m.name);
     return `<div class="card"><h3>${esc(short(m.name))} <span class="pill">${GB(m.bytes)}</span> ${loaded ? '<span class="pill warn">loaded now (Ollama)</span>' : '<span class="pill">not loaded</span>'}</h3><div class="sub">${esc(m.name)}</div>
       ${row('On', chk(b < 30), 'Off: never started, never asked.')}
       ${row('Port', num(9931 + i))}
@@ -102,7 +102,7 @@ function draw() {
   const [t, lede, body] = GROUPS[G];
   $('#main').innerHTML = `<div class="head"><div><h2>${t}</h2><p class="lede">${lede}</p></div><button class="btn primary" disabled title="Preview: nothing is saved">Save</button></div>
     <div class="stat"><span class="pill ok">${D.models.length} models found</span><span class="pill ${D.engine ? 'ok' : 'warn'}">engine ${D.engine ? 'found' : 'missing'}</span><span class="pill ${D.freeMB < 1500 ? 'warn' : 'ok'}">${D.freeMB} MB free</span><span class="pill">preview · nothing saved</span></div>${body()}
-    <p class="note">Preview of PC18's settings (docs/2026-11-08-pipeline-canvas-phasemap.spec). Live: the models (our inference/models.eg), what is loaded, memory, the bridge's values. The numbers in the controls are suggested starting values, yours to change.</p>`;
+    <p class="note">Preview of PC18's settings (docs/2026-11-08-pipeline-canvas-phasemap.spec). Live: the models (our inference/models/models.eg), what is loaded, memory, the bridge's values. The numbers in the controls are suggested starting values, yours to change.</p>`;
 }
 fetch('/data').then((r) => r.json()).then((d) => { D = d; draw(); }).catch(() => { $('#main').textContent = 'The preview server did not answer.'; });
 </script>

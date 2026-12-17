@@ -1,0 +1,34 @@
+// tick(systems, dir, recs, ids, now)  one pass over the systems: each watched (its process still running, or how it ended), its next act
+// decided (decide.step) from COS's ask, then done: started (proc_start), stopped (proc_signal, then waited for up to 5 s), or left.
+//   systems: [{ name, cmd, args }] · recs: name → record · ids: name → process id or null  → { recs, ids }
+// Copied from cos/session-hook/hook.eg's loop (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
+use "../decide/decide.eg" as decide
+use "../asks/asks.eg" as asks
+fn tick(systems, dir, recs, ids, now) {
+  var r = recs
+  var d = ids
+  for sys in systems {
+    if not has(r, sys.name) { r[sys.name] = decide.fresh(sys.name) }
+    if not has(d, sys.name) { d[sys.name] = null }
+    let id = d[sys.name]
+    var alive = false
+    var code = null
+    if id != null {
+      let c = proc_wait_ms(id, 0)
+      if c == null { alive = true } else {
+        code = c
+        d[sys.name] = null
+      }
+    }
+    let x = decide.step(r[sys.name], alive, code, asks.ask_of(dir, sys.name), now)
+    if x.act == "start" { d[sys.name] = proc_start(sys.cmd, sys.args) }
+    if x.act == "stop" and id != null {
+      proc_signal(id, 15)
+      proc_wait_ms(id, 5000)
+      d[sys.name] = null
+    }
+    r[sys.name] = x.s
+    asks.keep(dir, x.s, d[sys.name], now)
+  }
+  return { recs: r, ids: d }
+}

@@ -1,0 +1,265 @@
+// cos/cos.eg — the core file of cos: the system as a module of the core, hooked into RAID's field (raid/core/field.eg).
+// Made by raid/core/make_cores.eg from null and the command rows that reach it; run it again to remake this.
+
+field cos : compartment id "core.cos" uuid "f13a5a0d-9398-34da-61c0-30daabdef3b9" {
+  name = "cos"
+  dir = "cos"
+  compartment = null
+  data = "cos/data"
+  config = ["cos/nexus.config.json"]
+  ui = ["cos/ui/flight-map-preview.html", "cos/ui/flight-map-previews.html"]
+  uses = []
+  units = "cos/cos.units.eg"
+  calls = ["emerge/emerge/emerge.eg"]
+  field way-in : drawbridge id "core.cos.way-in" uuid "ea7e9896-39ef-a47c-018c-b87406c26469" {
+    system = "cos"
+    exe = "cos/cos.exe"
+    field cos.propose : hook id "core.cos.hook.cos.propose" uuid "9f517a62-1720-8e1e-a433-c7388a3a2837" {
+      does = "an agent proposes an act on COS; it is held until the person takes it (cos take <id>) or drops it. `restart cos` proposes restarting COS itself (his 2026-11-12 \"Need to be able to propose restarts.\")"
+      method = "POST"
+      path = "/api/cos/proposals"
+    }
+    field cos.walls : hook id "core.cos.hook.cos.walls" uuid "d195f2c0-8f4a-9035-e33c-185f388c1af4" {
+      does = "every compartment's wall: enforce, audit or bare, how it is put up, and the crossings an audit wall has said since the process started (enforce-ready when none)"
+      method = "GET"
+      path = "/api/cos/walls"
+    }
+    field cos.deployments : hook id "core.cos.hook.cos.deployments" uuid "08b7321d-8dfb-93b9-bb4b-17645e4edf29" {
+      does = "every deployment to a system: what (task, agent, pipeline), where, its state (taken, running, done, failed, stopped) and its result"
+      method = "GET"
+      path = "/api/cos/deployments"
+    }
+    field cos.pipelines : hook id "core.cos.hook.cos.pipelines" uuid "ce9fb1ed-1bc1-4b64-c366-4cd754a31725" {
+      does = "every pipeline COS's automation engine holds (id, name, tasks), and Idearium's procedures beside them (PC1)"
+      method = "GET"
+      path = "/api/cos/automation/pipelines"
+    }
+    field cos.pipeline-show : hook id "core.cos.hook.cos.pipeline-show" uuid "8e9c5ce2-fb67-ea82-084d-228a5497343e" {
+      does = "one pipeline: its steps, gates, wires (depends_on) and the order its steps run in (layers) — what the canvas draws"
+      method = "GET"
+      path = "/api/cos/automation/pipelines/"
+    }
+    field cos.file-trail : hook id "core.cos.hook.cos.file-trail" uuid "2d2cd937-6a12-c092-38fb-57446f005637" {
+      does = "a file's trail through the pipelines: every step, across runs, that read or wrote it, oldest first, with each step's state and its gate's outcome"
+      method = "GET"
+      path = "/api/cos/automation/pipeline-trail"
+    }
+    field cos.pipeline-save : hook id "core.cos.hook.cos.pipeline-save" uuid "2b435b1f-15d0-139e-16fd-30c908d45dee" {
+      does = "save a pipeline (its tasks, gates, vars): validated by the engine first; the same file the canvas, Clear Glass and the CLI edit"
+      method = "PUT"
+      path = "/api/cos/automation/pipelines/"
+    }
+    field cos.gate-types : hook id "core.cos.hook.cos.gate-types" uuid "e5379ef5-3ac9-29c4-aa35-b30542098886" {
+      does = "COS's gate types (PC5): each a .gatetype file — what decides (checks), what it asks its owners first, what it holds across runs, what it does on open, closed or gap; decided in Emerge (cos/pipeline/gate.eg)"
+      method = "GET"
+    }
+    field cos.gate-try : hook id "core.cos.hook.cos.gate-try" uuid "07768e28-a906-65c5-11bc-c4ea39849f74" {
+      does = "try a gate type on an output without running anything (one step at a time): its outcome, why, what it saw and what it would do"
+      method = "POST"
+      path = "/api/cos/gate-types/"
+    }
+    field cos.gate-decide : hook id "core.cos.hook.cos.gate-decide" uuid "7970cd50-2bd4-3318-a155-5be235a24303" {
+      does = "decide a gate for real, for a step outside the engine (the builder): its context kept, its actions done (a closed build gate files its fault with Cortex). EMB8"
+      method = "POST"
+      path = "/api/cos/gates/decide"
+    }
+    field cos.event : hook id "core.cos.hook.cos.event" uuid "1346756b-75dc-ebd1-1d60-541aed583c00" {
+      does = "send an event to COS's automation engine: every workflow whose trigger listens for it starts (BrainOS's triggers and events, in the engine)"
+      method = "POST"
+      path = "/api/cos/automation/events"
+    }
+    field cos.frameworks : hook id "core.cos.hook.cos.frameworks" uuid "bd563f7d-0c40-8915-dfeb-de887091a441" {
+      does = "each .framework and whether it can run as a step (it declares its steps) or only describes (PC2)"
+      method = "GET"
+      path = "/api/cos/frameworks"
+    }
+    field cos.framework-compile : hook id "core.cos.hook.cos.framework-compile" uuid "225b138d-6e46-aae2-3358-766d8d6f3618" {
+      does = "compile a .framework into a pipeline in COS's engine, so it runs as a step of any other (recursive); one that only describes is refused, named"
+      method = "POST"
+      path = "/api/cos/frameworks/"
+    }
+    field cos.lab : hook id "core.cos.hook.cos.lab" uuid "67bdbcc7-6c4d-28de-3741-2564724b548f" {
+      does = "the lab view: RAID's requests, each build with its pieces and model calls, and the issues graded in the proof of competency"
+      method = "GET"
+      path = "/api/cos/lab"
+    }
+    field cos.storage : hook id "core.cos.hook.cos.storage" uuid "d2a615fe-41d9-c9ab-06c9-0ec6fafd540d" {
+      does = "is Nexus whole: where it lives, each drive, code files missing or changed, data apart, Emerge's lock (SC19, Settings › Storage and data)"
+      method = "GET"
+      path = "/api/cos/storage"
+    }
+    field cos.storage-sizes : hook id "core.cos.hook.cos.storage-sizes" uuid "de72de0b-bd92-37ea-effa-6906778d8dce" {
+      does = "what each system's data holds, measured by COS and kept on disk (SC19)"
+      method = "GET"
+      path = "/api/cos/storage/sizes"
+    }
+    field cos.pipeline-sync : hook id "core.cos.hook.cos.pipeline-sync" uuid "ea01c40c-0b59-2ecb-bc73-9a2c80e281c9" {
+      does = "import every pipeline from its physical .pipeline node file into COS's engine (the Automation tab): COS's shipped and written ones, and each system's own fetched by its route and kept as a file first"
+      method = "POST"
+      path = "/api/cos/pipeline/sync"
+    }
+    field cos.pipeline-from-erv : hook id "core.cos.hook.cos.pipeline-from-erv" uuid "a21f23d6-25c0-ebc8-51d2-26c127eb36fd" {
+      does = "a pipeline drawn on ERAVOS's canvas (Step tools and wires, saved as .erv) made into a .pipeline node file and imported into COS's engine (the Automation tab); a name used already updates that pipeline"
+      method = "POST"
+      path = "/api/cos/pipeline/from-erv"
+    }
+    field cos.pipeline-ledger : hook id "core.cos.hook.cos.pipeline-ledger" uuid "80f5e8f2-4216-8ac1-8dfc-950344642834" {
+      does = "a pipeline's history, one entry per run, newest first: the work (each step as it ended), the models, what was learned, the constraints, the problems it solved, and its trajectory (the path in order, each branch and its drift from the intent and end state, the BDA's regime, what changed since the run before). No id: every pipeline. --q: only entries holding every word. PC8 slice d"
+      method = "GET"
+      path = "/api/cos/automation/pipeline-ledger"
+    }
+    field cos.pipeline-types : hook id "core.cos.hook.cos.pipeline-types" uuid "4045a43c-086f-22cc-f57c-06c0ffca326e" {
+      does = "the domains and kinds a pipeline can be given, each read from its own .domain or .kind file (its frameworks: cos frameworks)"
+      method = "GET"
+      path = "/api/cos/automation/pipeline-types"
+    }
+    field cos.pipeline-baseline : hook id "core.cos.hook.cos.pipeline-baseline" uuid "7989a266-da36-bb6b-98c7-17b1c7d438d3" {
+      does = "each step of a pipeline measured over its runs: its latest delta, its baseline (mean, and a sigma from three runs), how far the latest is from it (z), its wait after the steps it waits on, and the latest run's decisions (RAID choosing the agent). PC8 slice a, his 2026-11-10 \"each step measured by a delta\""
+      method = "GET"
+      path = "/api/cos/pipeline/baseline"
+    }
+    field cos.desktop : hook id "core.cos.hook.cos.desktop" uuid "125965c4-4cae-66b3-aa9b-1db32d39e13e" {
+      does = "the desktop driven the way ClearDriver drives a page (PC9, his 2026-11-11 \"cleardriver injecting coordinates\"): off until he arms it for a set time (view-only allows the screen only), disarm is the kill switch, every act logged and streamed (cos.desktop.act); localhost only"
+      method = "GET"
+      path = "/api/cos/desktop/"
+    }
+    field cos.pipeline-sources : hook id "core.cos.hook.cos.pipeline-sources" uuid "5603808c-5d1f-493c-4810-d693d292b1bc" {
+      does = "which node file each pipeline in COS's engine was imported from, and when"
+      method = "GET"
+      path = "/api/cos/pipeline/sources"
+    }
+    field cos.plan : hook id "core.cos.hook.cos.plan" uuid "7db59d3b-cbf7-1c14-6090-bafe33662a93" {
+      does = "plan a phase into its own .pipeline, end state first (its proof is the contract's outcome): context, dag, build (one step per file with --chunks), evidence, ledger; --run runs it as a request"
+      method = "POST"
+      path = "/api/cos/pipeline/plan"
+    }
+    field cos.build-next : hook id "core.cos.hook.cos.build-next" uuid "d79a7f89-2794-2e0c-9846-0d424a183e62" {
+      does = "the next phase Nexus can build (Idearium's queue), planned into its own .pipeline end state first, and run: the pipeline building Nexus, one request at a time"
+      method = "POST"
+      path = "/api/cos/pipeline/build-next"
+    }
+    field cos.request : hook id "core.cos.hook.cos.request" uuid "f29bf8e8-57c8-888e-3b3d-4d6a6d874841" {
+      does = "ask for a request through a pipeline: its files first (the request and its contract, the DAG, one node per step, a gate per gated step), then it runs; kept until every step is met (PC5)"
+      method = "POST"
+      path = "/api/cos/pipeline/requests"
+    }
+    field cos.requests : hook id "core.cos.hook.cos.requests" uuid "c9e3588d-ee6e-edfe-ff87-4a46ece25edc" {
+      does = "the requests not met yet (their files in active/), or with --done the met ones"
+      method = "GET"
+      path = "/api/cos/pipeline/requests"
+    }
+    field cos.request-show : hook id "core.cos.hook.cos.request-show" uuid "dba4c8c6-f3f5-fb86-261d-10d781a3a5d0" {
+      does = "a request's files: its contract, its DAG, each step (status, output, verdicts) and its gates"
+      method = "GET"
+      path = "/api/cos/pipeline/requests/"
+    }
+    field cos.request-resume : hook id "core.cos.hook.cos.request-resume" uuid "f9b2ca81-1cdc-9811-86c2-bcd151dc72df" {
+      does = "resume a request not met, from its step files: what is met is not run again"
+      method = "POST"
+      path = "/api/cos/pipeline/requests/"
+    }
+    field cos.census-graph : hook id "core.cos.hook.cos.census-graph" uuid "a76351a2-5b1c-21ec-3b99-31626fe93888" {
+      does = "every graph Nexus keeps (loom registry, phase graphs and DAG, the lattice, the causal graph, …): its store, what its edges rest on, the files that write and read it, its rows on this machine's data; graphs the code names that are not declared"
+      method = "GET"
+      path = "/api/cos/census/graph"
+    }
+    field cos.sovereign : hook id "core.cos.hook.cos.sovereign" uuid "f0603657-a698-c0be-e5be-886d6b86fe02" {
+      does = "the sovereignty scorecard: for each system, whether it has its own server.js, registry, contract, event taxonomy, command nodes and data folder, and whether its data is still at the root; what got worse since the reading kept. --keep keeps this reading (SW0, his 2026-11-13 \"We need each system sovereign.\")"
+      method = "POST"
+      path = "/api/cos/sovereign"
+    }
+    field cos.pipeline-runs : hook id "core.cos.hook.cos.pipeline-runs" uuid "5693d0b7-a136-c31a-8689-a88f0ae53511" {
+      does = "a pipeline's latest runs: each run's state and its steps' states"
+      method = "GET"
+      path = "/api/cos/automation/pipeline-runs"
+    }
+    field cos.pipeline-run-show : hook id "core.cos.hook.cos.pipeline-run-show" uuid "662473c8-e84b-77c6-fde7-da04674e0a51" {
+      does = "one run as its tree: each step, the step it grew from and why, its state, its note or error, and whether a failure was recovered (PC26)"
+      method = "GET"
+      path = "/api/cos/automation/pipeline-runs/"
+    }
+    field cos.pipeline-start : hook id "core.cos.hook.cos.pipeline-start" uuid "a66f3887-31c2-cd17-b20b-16b84353d97c" {
+      does = "start a pipeline run as the agent: RAID decides with the why as its proof; refused, nothing runs (a person starts runs in the Automation tab)"
+      method = "POST"
+      path = "/api/cos/automation/pipelines/"
+    }
+    field cos.pipeline-retry : hook id "core.cos.hook.cos.pipeline-retry" uuid "a802c88d-1502-6657-692a-b124a1d1212e" {
+      does = "retry a failed pipeline run from its request's files: what was met is not run again; --from runs that step and every step after it again (PC8 slice b, his 2026-11-10 \"execute, or manage the pipeline\")"
+      method = "POST"
+      path = "/api/cos/pipeline/runs/"
+    }
+    field cos.procedures : hook id "core.cos.hook.cos.procedures" uuid "e2e6611c-cc87-8487-3908-89e5af1af949" {
+      does = "Idearium's procedures, read through COS (its route), each a step a pipeline can hold (PC1, PC2)"
+      method = "GET"
+      path = "/api/cos/procedures"
+    }
+    field cos.boxes : hook id "core.cos.hook.cos.boxes" uuid "4dace11a-9fe9-56a3-219c-687f03690104" {
+      does = "a pipeline or a procedure as boxes and wires (Emerge's box shape, PC1): each box's kind, ref, hooks and gate, the wires from its DAG, and every fault named"
+      method = "GET"
+    }
+    field cos.erv : hook id "core.cos.hook.cos.erv" uuid "2ee5e3a2-2ec4-d687-5d10-25ee4bee2a03" {
+      does = "a pipeline or a procedure as an ERAVOS project (.erv): one Box tool per step and the wires between them, which ERAVOS opens with its own Open (James, 2026-11-08: \"eravos is the build surface for nexus\")"
+      method = "GET"
+    }
+    field cos.hub : hook id "core.cos.hook.cos.hub" uuid "8cdabedd-c267-459a-c8c1-f21630711a6b" {
+      does = "COS as the hub of all automation (OC8a): each slot (automation, pipelines, tasks, queues, raid, contracts, dag, and the ones still waiting) with its owner and its state, read live: wired, waiting (the phase that wires it), down or refused"
+      method = "GET"
+      path = "/api/cos/hub"
+    }
+    field cos.deploy : hook id "core.cos.hook.cos.deploy" uuid "35d54915-b114-f062-f222-860deb197378" {
+      does = "deploy to a system through a COS proposal: a route call it runs there (e.g. cos deploy idearium GET /health), or an agent hat or pipeline (their runners: OC4b)"
+      method = "POST"
+      path = "/api/cos/deploy"
+    }
+    field cos.network : hook id "core.cos.hook.cos.network" uuid "31d91bfb-3299-5777-36d7-0f558ab8b4de" {
+      does = "COS's network settings (outbound tunnel and rendezvous, inbound port mapping, DDNS, SSH, TLS, compartment switches) and whether each reach engine's gate is open; tokens shown only as set or not"
+      method = "GET"
+      path = "/api/cos/network"
+    }
+    field cos.network.set : hook id "core.cos.hook.cos.network.set" uuid "1bea4317-e7ac-1430-5b1f-f9f1c337c25f" {
+      does = "change one network setting, e.g. cos network set inbound.ddns.enabled true"
+      method = "PATCH"
+      path = "/api/cos/network"
+    }
+    field cos.resources : hook id "core.cos.hook.cos.resources" uuid "55ac5757-2ac1-86a1-c4ce-6d326cc68cd7" {
+      does = "each compartment's caps (heap, resident limit, priority) as applied by the OS, its resident memory and CPU now, peak and average"
+      method = "GET"
+      path = "/api/cos/resources"
+    }
+    field cos.balance : hook id "core.cos.hook.cos.balance" uuid "a98fbe28-11a7-e24b-48e8-b48c33fa2246" {
+      does = null
+      method = "PATCH"
+      path = "/api/cos/policy"
+    }
+    field cos.caps : hook id "core.cos.hook.cos.caps" uuid "fe9cb83c-4c2c-a7c9-be05-e60e4ea46ccc" {
+      does = "a compartment's caps: read, or set by you (each value with its layer; applied and read back)"
+      method = "GET"
+      path = "/api/cos/systems/"
+    }
+    field cos.config : hook id "core.cos.hook.cos.config" uuid "11b3df00-9667-a2e1-0c23-1d886aef4c5c" {
+      does = "a system's configuration in COS: every setting with where it came from and when and how it applies; set yours (percent or sizes)"
+      method = "GET"
+      path = "/api/cos/systems/"
+    }
+    field cos.disk : hook id "core.cos.hook.cos.disk" uuid "35df334f-5575-96a7-43a5-45a9d001f51f" {
+      does = "a system's disks in COS: its spec as metadata, its files in one compressed file; make one (with its data: --state)"
+      method = "POST"
+      path = "/api/cos/systems/"
+    }
+    field cos.notices : hook id "core.cos.hook.cos.notices" uuid "5dbc5d15-846f-a9d6-3d48-23abd12f1024" {
+      does = "COS's bell: updates, system status and notices kept until read"
+      method = "GET"
+      path = "/api/cos/notices"
+    }
+    field cos.automation : hook id "core.cos.hook.cos.automation" uuid "a0772124-5c76-02d0-cafd-e382beecc9cd" {
+      does = null
+      method = "POST"
+      path = "/api/cos/cli"
+    }
+    field cos.cli : hook id "core.cos.hook.cos.cli" uuid "2b74b5b4-f566-dc1f-b132-1d506ae6080f" {
+      does = "run a line of COS's own command line in its manager (help lists its table)"
+      method = "POST"
+      path = "/api/cos/cli"
+    }
+  }
+}
