@@ -800,3 +800,18 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #   a world.eg file for all of it." Decided: the fold follows the connections, not the folders: a module's core connects to its system's core, a
 #   system's core to RAID's, RAID's to COS's; shut down, it all folds up the connections into one world file for all of it; started, it opens the
 #   same way. Emerge's change (world/contract.eg folds the cores in a folder today), Emerge spec first.
+# His, 2026-12-16 (evening), on the file structure: "i want the core managing and mapping the files. folders keep them easy to work woth for the 3bs.
+#   and gets them a work area. and it all organized." · "core is a root." · "/every layer gets nested" · "//even more." · "no fucking bundler. the
+#   database is the map." · "inference as one whole system, copilot becomes a core?" · "cos ui needs to float on top of the cos.eg" · "each core
+#   manaing its system, file structure. map. it all uses crf-cie-eg" · "each systems layers to be nested in a new folder, isolated in folders like
+#   each bundle in its own folder, with its ui files." · "the core is what connects all the components so they can be dumb. the database is all of it."
+# CA14 MAPPED, not built. This replaces "keeping the folders where they are" above: the folders nest as the cores do.
+#   (1) one shape at every level: <name>/<name>.eg (the core, the root) with a folder for each part, each part the same shape again, down to one
+#       function a file; a part's ui files sit in that part's folder.
+#   (2) COS.exe → cos.eg → raid.eg → each system's core → its components → primitives → functions. inference is one system; copilot a core in it.
+#   (3) the core's database holds the map (what there is, where its file is, what connects to what). The core reads it and connects the parts; a
+#       part knows only its own job and names no other. No build step writes the parts into one file (the core maker's in-it today goes).
+#   (4) COS's ui is a face on cos.eg, reading what cos.eg holds. Why, measured 2026-12-16 20:35: COS's window was blank because its page is a
+#       separate node program on :7797 that was not running, while the manager on :7799 answered; the window waits for both ports to be free
+#       before it shows anything else (cos/app/desktop/main.js retarget). Started by hand (cos/ui/serve.js), the page answered in 73 ms.
+#   Order: one system moved first and measured (its tests before and after), then the next. OPEN: what starts the page until (4) is built.
