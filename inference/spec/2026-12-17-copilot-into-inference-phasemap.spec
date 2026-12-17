@@ -42,4 +42,6 @@
 //        depends_on: [CD1, CD2, CD3, CD4, CD5, CD6, CD7, CD8, CD9, CD10]   left of the :3750 server after CD1–CD10: its routes become hooks,
 //                            its settings inference's, and the process copilot ends (his: "without a port")
 //
-// Open, to ask him and not to guess: whether CD5 joins inference/brain (the brain "holds" what is known of him) or stands as its own component.
+// DECIDED 2026-12-17 (asked whether CD5, what copilot knows of him, joins inference/brain or stands as its own component), James Brooks:
+// "In the brain". CD5's person-model, user-model and their routes become components of inference/brain, not a folder of their own; the brain
+// holds what is known of him (his earlier: "the brain is what holds this. he needs to use it always.").
