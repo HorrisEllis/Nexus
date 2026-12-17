@@ -11,7 +11,7 @@ use "./written.eg" as W
 
 let ENDINGS = ["", "e", "s", "d", "ed", "es", "er", "ing", "ure", "ion", "ation", "cation", "se", "ses", "ded", "ding", "al", "ment"]
 // the verbs that bring a thing into being; every other verb happens to one that is there
-let MAKES = ["captured", "created", "added", "made", "opened", "logged", "registered", "observed", "received", "started", "recorded", "imported", "planted", "drafted"]
+let MAKES = ["captured", "created", "added", "made", "opened", "logged", "registered", "observed", "received", "started", "recorded", "imported", "planted", "drafted", "written", "composed"]
 
 fn same(a: string, b: string): bool {
   if a == b { return true }
@@ -117,6 +117,16 @@ fn _weight(w: map, r: map, f: map, verb: string, says: list, cs: list): num {
   return n
 }
 
+/** its words say a new one is there ("when a new song idea is put down"), and not a new value of something it keeps ("a new stage") */
+fn _new_one(r: map, says: list): bool {
+  for i in 0..len(says) {
+    if says[i] == "new" and i > 0 and i + 1 < len(says) {
+      if says[i - 1] == "a" { return len(filter(r.fields, fn(f) = f.name != "id" and _parts(f.name) contains says[i + 1])) == 0 }
+    }
+  }
+  return false
+}
+
 fn of(w: map, e: map, answers: map): map {
   let ps = split(e.name, ".")
   let verb = ps[len(ps) - 1]
@@ -131,7 +141,7 @@ fn of(w: map, e: map, answers: map): map {
   for x in w.records {
     if x.name != r.name { for p in _name_parts(x.name) { if len(p) > 3 and same(p, verb) and not (out.also contains x.name) { out.also = push(out.also, x.name) } } }
   }
-  if MAKES contains verb {
+  if MAKES contains verb or _new_one(r, _tokens(e.says)) {
     out.makes = true
     return out
   }

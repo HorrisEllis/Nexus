@@ -186,6 +186,8 @@ fn read(text: string): map {
         if item != null and _event_name(first) and _at(w.events, first) < 0 {
           w.events = push(w.events, { name: first, says: trim(slice(bare, len(first), len(bare))), fields: [], line: n })
         } else {
+          // the first words under its purpose are its purpose, and a rule too when they say what is never so
+          if w.purpose == "" and item == null and (find_text(section, "purpose") >= 0 or find_text(section, "core principle") >= 0) { w.purpose = bare }
           var in_flow = []
           for x in w.events { if find_text(bare, x.name) >= 0 { in_flow[len(in_flow)] = x.name } }
           if t matches "^[0-9]+[.)] .*" and len(in_flow) > 0 { w.flow = push(w.flow, { says: bare, events: in_flow, line: n }) }

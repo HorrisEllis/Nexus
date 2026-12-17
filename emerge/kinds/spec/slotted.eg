@@ -5,8 +5,13 @@
 //   <record>/<record>.eg          the component: what it keeps, what it allows, a way in for each event
 //   <record>/happens/<event>.eg   one function: what that event does to it
 //   <record>/kept/<field>.eg      one function: whether every value kept is one that field allows
-// idea/, spec/ and the core's own file are laid by the core's maker (core.exe adopt); ui/ is a slot left open until its face is made.
-//   files(w, answers) → { files: [{ path, text }], gaps: [{ id, ask, choices }], settled: [meaning.eg's], notes: [says] }
+//   idea/idea.eg                  what it is for, in the spec's own words: the idea slot
+//   ui/shape.eg                   what its face needs to know of it: the things kept, their fields, what can happen to each. The face itself is one, for every
+//                                 system (Emergence's, coreface.eg, drawn by EGX); Emerge knows nothing of it and only says the shape
+//   spec/<name>.spec.eg           the spec in fields: the spec slot
+// The core's own file is laid first, by the core's maker (core.exe new).
+// James Brooks, 2026-12-17: "Do both" · "i mean for all systems."
+//   files(w, answers) → { files: [{ path, text }], gaps: [{ id, ask, choices }], settled: [meaning.eg's], notes: [says], shape }
 use "./written.eg" as W
 use "./meaning.eg" as M
 
@@ -17,6 +22,12 @@ fn _has(r: map, name: string): bool = W._at(r.fields, name) >= 0
 
 /** what must be handed in to make one: its id, and every field the spec gives no first value for */
 fn _given(r: map): list = filter(r.fields, fn(f) = f.name != "id" and M.first(f, []) == null and not _time(f))
+/** and a choice no event ever changes: it can only be said when the thing is made (a song's key). One another event makes is said by that event */
+fn _asked(r: map, mine: list, makers: list): list {
+  if len(makers) > 0 { return _given(r) }
+  let set = map(filter(mine, fn(m) = len(m.sets) > 0), fn(m) = m.sets[0].field)
+  return filter(r.fields, fn(f) = W._at(_given(r), f.name) >= 0 or ((len(f.allowed) > 0 or M.kind(f) == "bool") and not (set contains f.name)))
+}
 fn _time(f: map): bool = W._sw(f.type, "timestamp") and not W._ew(f.type, "]")
 fn _takes(fs: list): string = join(map(fs, fn(f) = f.name + ": " + M.kind(f)), ", ")
 
@@ -38,11 +49,48 @@ fn _kept(r: map, f: map): string {
   return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is one it allows: " + join(f.allowed, ", ") + "\nfn " + f.name + "(all) \{\n  for id in keys(all) \{\n    if not (" + json(f.allowed) + " contains all[id]." + f.name + ") \{ return false \}\n  \}\n  return true\n\}\n"
 }
 
+/** a value as Emerge text: a brace in words is kept a brace */
+fn _lit(v: any): string {
+  if type_of(v) == "list" { return "[" + join(map(v, fn(x) = _lit(x)), ", ") + "]" }
+  if type_of(v) == "map" { return "\{ " + join(map(keys(v), fn(k) = k + ": " + _lit(v[k])), ", ") + " \}" }
+  if type_of(v) == "string" { return replace(replace(json(v), "\{", "\\\{"), "\}", "\\\}") }
+  return json(v)
+}
+
+/** a name as it is said: DischargeEvent is Discharge event, not_now is not now */
+fn _spoken(name: string): string {
+  let ps = M._name_parts(replace(name, "_", " "))
+  let s = join(map(ps, fn(p) = trim(p)), " ")
+  return upper(slice(s, 0, 1)) + slice(s, 1, len(s))
+}
+
+/** the record a field points at: loop_id is a Loop's, and so is a field whose type is Loop.id */
+fn _points(w: map, f: map): string {
+  let name = f.name
+  for r in w.records { if W._sw(f.type, r.name + ".id") { return r.name } }
+  if not W._ew(name, "_id") { return "" }
+  for r in w.records { if W._low(r.name) == replace(slice(name, 0, len(name) - 3), "_", "") { return r.name } }
+  return ""
+}
+fn _take(w: map, f: map, choices: list): map {
+  var c = choices
+  if len(c) == 0 { c = f.allowed }
+  if M.kind(f) == "bool" { c = ["yes", "no"] }
+  return { name: f.name, kind: M.kind(f), choices: c, of: _points(w, f) }
+}
+fn _face_of(w: map, r: map, ways: list): map {
+  var main = ""
+  for f in _given(r) { if main == "" and M.kind(f) == "string" and not W._ew(f.name, "_id") and not W._sw(f.type, "UUID") and _points(w, f) == "" { main = f.name } }
+  return { name: r.name, comp: _comp(r.name), label: _spoken(r.name), main: main, ways: ways,
+    fields: map(r.fields, fn(f) = { name: f.name, kind: M.kind(f), allowed: f.allowed, time: find_text(f.type, "timestamp") >= 0, of: _points(w, f) }) }
+}
+
 fn files(w: map, answers: map): map {
   var out = []
   var gaps = []
   var notes = []
   var ms = []
+  var faces = []
   for e in w.events {
     let m = M.of(w, e, answers)
     ms[len(ms)] = m
@@ -54,6 +102,7 @@ fn files(w: map, answers: map): map {
     let verbs = map(mine, fn(m) = m.verb)
     let makers = filter(ms, fn(m) = m.also contains r.name)
     var hooks = []
+    var ways = []
     var outs = []
     var cons = ["  constraint it_is_there hard \{ state.refused != \"it_is_there\" \}", "  constraint it_is_new hard \{ state.refused != \"it_is_new\" \}"]
     for f in r.fields {
@@ -62,7 +111,9 @@ fn files(w: map, answers: map): map {
         cons[len(cons)] = "  constraint " + f.name + "_is_one_it_allows hard \{ kept." + f.name + "(state.all) \}"
       }
     }
-    let given = _given(r)
+    let given = _asked(r, mine, makers)
+    var asked = {}
+    for g in given { asked[g.name] = "x." + g.name }
     var head = "id: string"
     if len(given) > 0 { head = head + ", " + _takes(given) }
     head = head + ", at: num"
@@ -72,7 +123,8 @@ fn files(w: map, answers: map): map {
       for e in w.events { if e.name == m.event { says = e.says } }
       let fnm = W.plain(m.verb)
       if m.makes {
-        out[len(out)] = { path: low + "/happens/" + fnm + ".eg", text: "// " + fnm + "(all, x)  " + m.event + " " + says + "\nfn " + fnm + "(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, {}) + "\n  return now\n\}\n" }
+        out[len(out)] = { path: low + "/happens/" + fnm + ".eg", text: "// " + fnm + "(all, x)  " + m.event + " " + says + "\nfn " + fnm + "(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, asked) + "\n  return now\n\}\n" }
+        ways[len(ways)] = { name: fnm, label: "new " + W._low(_spoken(r.name)), makes: true, told: false, takes: map(given, fn(g) = _take(w, g, [])) }
         hooks[len(hooks)] = "  in " + fnm + "(x: \{ " + head + " \}) \{\n    if has(state.all, x.id) \{ state.refused = \"it_is_new\" \}\n    else \{ state.all = happens." + fnm + "(state.all, x) \}\n  \}"
       }
       else if len(m.gaps) == 0 and len(m.sets) > 0 {
@@ -99,6 +151,15 @@ fn files(w: map, answers: map): map {
           body = "  now[x.id]." + s.field + " = x." + s.field + "\n"
         }
         out[len(out)] = { path: low + "/happens/" + fnm + ".eg", text: "// " + fnm + "(all, x)  " + m.event + " " + says + "\n// it changes " + s.field + " and nothing else (" + s.by + ")\nfn " + fnm + "(all, x) \{\n  var now = all\n" + body + "  return now\n\}\n" }
+        var takes_ = []
+        if s.how == "case" { takes_ = [{ name: s.name, kind: "string", choices: keys(s.cases), of: "" }] }
+        else if s.how == "given" { takes_ = [_take(w, f, [])] }
+        else if s.name != s.field {
+          var carried_ = []
+          for c in m.carries { if len(c.values) > 0 { carried_ = c.values } }
+          takes_ = [{ name: s.name, kind: "string", choices: carried_, of: "" }]
+        }
+        ways[len(ways)] = { name: fnm, label: W._low(_spoken(m.verb)), makes: false, told: false, takes: takes_ }
         var tell = ""
         for o in m.also {
           let q = w.records[W._at(w.records, o)]
@@ -128,12 +189,19 @@ fn files(w: map, answers: map): map {
     }
     if not made {
       notes[len(notes)] = "no event makes a " + r.name + ": it is added by hand"
-      out[len(out)] = { path: low + "/happens/added.eg", text: "// added(all, x)  no event of the spec makes one, so it is added by hand\nfn added(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, {}) + "\n  return now\n\}\n" }
+      out[len(out)] = { path: low + "/happens/added.eg", text: "// added(all, x)  no event of the spec makes one, so it is added by hand\nfn added(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, asked) + "\n  return now\n\}\n" }
+      ways[len(ways)] = { name: "added", label: "new " + W._low(_spoken(r.name)), makes: true, told: false, takes: map(given, fn(g) = _take(w, g, [])) }
       hooks[len(hooks)] = "  in added(x: \{ " + head + " \}) \{\n    if has(state.all, x.id) \{ state.refused = \"it_is_new\" \}\n    else \{ state.all = happens.added(state.all, x) \}\n  \}"
     }
+    faces[len(faces)] = _face_of(w, r, ways)
     out[len(out)] = { path: low + "/" + low + ".eg", text: "// " + low + ".eg  what is kept of each " + r.name + ", what it allows, and what can happen to it\ncomponent " + _comp(r.name) + " \{\n  state \{ all: \{\}, refused: \"\" \}\n" + join(cons, "\n") + "\n" + join(hooks, "\n") + "\n" + join(outs, "\n") + "\n\}\n" }
   }
-  return { files: out, gaps: gaps, settled: ms, notes: notes }
+  let name = W.named(w.name)
+  let shape = { title: _spoken(name), about: w.purpose, records: faces }
+  out[len(out)] = { path: "idea/idea.eg", text: "// idea.eg  what it is to be, in his words: the spec's own purpose\nfield " + name + " : idea id \"idea." + name + "\" uuid \"" + W._uuid("idea." + name) + "\" \{\n  words = " + W._q(w.purpose) + "\n\}\n" }
+  out[len(out)] = { path: "spec/" + name + ".spec.eg", text: W.fields(w) }
+  out[len(out)] = { path: "ui/shape.eg", text: "// shape.eg  what its face needs to know of it, made from its spec: the things kept, their fields, what can happen to each\nfn shape() = " + _lit(shape) + "\n" }
+  return { files: out, gaps: gaps, settled: ms, notes: notes, shape: shape }
 }
 
 /** the files put in a folder, each folder made that is not there */

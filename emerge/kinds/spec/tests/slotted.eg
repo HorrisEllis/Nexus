@@ -18,6 +18,13 @@ test "each event changes the one field its words name" {
   expect d.sets[0].field == "status" and d.sets[0].cases == { desk: "desk_closed", outside: "outside_closed" }
   expect d.also == ["DischargeEvent"]
 }
+test "an event whose words say a new one is there makes it, and a new value of what it keeps does not" {
+  let w = W.read("# Songs\n\n## Purpose\n\nKeeps every sketch, so an idea is never lost.\n\nSketch \{\n  id: UUID\n  title: string\n  stage: 'idea' | 'done'\n\}\n- `sketch.jotted` when a new idea for one comes\n- `sketch.moved` when it has a new stage\n")
+  expect w.purpose == "Keeps every sketch, so an idea is never lost."
+  expect M.of(w, w.events[0], {}).makes
+  let m = M.of(w, w.events[1], {})
+  expect not m.makes and m.sets[0].field == "stage"
+}
 test "a value that says the thing has not happened yet is what it starts as" {
   expect M.first({ name: "s", type: "", allowed: ["desk", "unclassified"], says: "" }, ["classified"]) == "\"unclassified\""
   expect M.first({ name: "s", type: "", allowed: ["open", "shut"], says: "" }, ["classified"]) == "\"open\""
@@ -28,6 +35,23 @@ test "what the words do not settle is a gap with its choices, and its answer set
   expect len(m.sets) == 0 and m.gaps[0].choices == ["label", "order"]
   let a = M.of(w, w.events[0], { "tier.moved changes": "order" })
   expect len(a.gaps) == 0 and a.sets[0].field == "order" and a.sets[0].by == "the answer"
+}
+test "the idea slot holds the spec's purpose, and the ui slot the shape its face is drawn from" {
+  let r = SL.files(W.read(LOOP), {})
+  let at = map(r.files, fn(f) = f.path)
+  expect at contains "idea/idea.eg" and at contains "ui/shape.eg" and at contains "spec/loops.spec.eg"
+  let loop = r.shape.records[0]
+  expect loop.label == "Loop" and loop.main == "text"
+  expect map(loop.ways, fn(w) = w.label) == ["new loop", "classified", "discharged"]
+  expect loop.ways[2].takes[0].choices == ["desk", "outside"]
+}
+test "a field that is another record's id is said to be, by its name or by its type" {
+  let w = W.read("# Quests\n\nTier \{\n  id: UUID\n  label: string\n\}\nQuest \{\n  id: UUID\n  tier_required: Tier.id\n  tier_id: UUID\n\}\n")
+  expect map(SL.files(w, {}).shape.records[1].fields, fn(f) = f.of) == ["", "Tier", "Tier"]
+}
+test "a choice no event changes is asked when the thing is made" {
+  let w = W.read("# Songs\n\nSketch \{\n  id: UUID\n  key: 'C' | 'D'\n  stage: 'idea' | 'done'\n\}\n- `sketch.written` a song\n- `sketch.staged` its stage\n")
+  expect map(SL.files(w, {}).shape.records[0].ways[0].takes, fn(t) = t.name) == ["key"]
 }
 test "the same folders for every record" {
   let r = SL.files(W.read(LOOP), {})

@@ -871,3 +871,17 @@ spec:
       open: "its face (ui/ is an open slot); the 64 rules are kept in the spec's contract and not yet proven one by one; bait, widgets, reminders and rewind are told in prose, not as
         records and events, so nothing is made of them yet and that is not said by the tool; six records no event makes are added by hand; a gap's answer is read by slotted.eg but nothing writes it
         into the spec yet; Build does not run this yet"
+    SE16_every_system_has_its_idea_and_its_face:
+      status: "IN PROGRESS 2026-12-17"
+      # James Brooks, 2026-12-17: "the core can be anything. this was the end game. a core is a eg which can be anything." · "Do both" (the idea and the ui slot) · "i mean for all systems."
+      build: "slotted.eg fills two more slots from the same spec, with no model: idea/idea.eg (the spec's own purpose) and ui/shape.eg (the things kept, their fields, what can happen to
+        each). It writes spec/<name>.spec.eg itself too. The face is ONE, for every system: Emergence's coreface.eg, drawn by EGX, reads a shape and draws a page for each thing kept, its
+        fields, and a button for each thing that can happen to it. Emerge knows nothing of it: it says the shape and no more."
+      face: "it keeps no data. What is pressed is asked of the core's own program, one thing at a time, no port; what the core holds is what is drawn; why it refused is said at the foot"
+      where: "a system is let go on Emergence as one zip: its face and, under it, its core folded to two files (<name>.exe, <name>.world.eg), the way flow.zip is"
+      proof: "Open Loops and a second spec of another kind, each made into a zip, opened with no window, used by its own buttons, closed and opened again with what was kept still there"
+      measured: "2026-12-17, two systems, one at a time, each from its zip by its own buttons: Open Loops 8 of 8 (closed and opened again, the loop still there); song sketches
+        (tests/fixtures/song-sketches.spec.md, another subject) 6 of 6. No model asked by either."
+      found: "the second spec showed what the first could not: an event whose words say a new one is there makes it (meaning.eg _new_one); the first words under Purpose are the purpose though
+        they hold a rule (written.eg); a field typed Tier.id is a Tier's; a choice no event changes is asked when the thing is made"
+      open: "a running core took about 173 MB with next to nothing in it, and it answers with everything it holds each time; the face shows all of a kind, with no search"
