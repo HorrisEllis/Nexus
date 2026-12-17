@@ -918,7 +918,7 @@ if (require.main === module) {
       const sysReload = setInterval(() => sup.duty("code-moved check (each system)", "restart a system whose own code changed, with RAID's yes", "timer:60s", async () => {
         if (sysAsking) return;
         for (const v of sup.list()) {
-          if (v.state !== 'up' || !v.startedAt || Date.now() < (sysWait.get(v.name) || 0)) continue;
+          if (v.state !== 'up' || !v.startedAt || String(v.name).startsWith('model-') /* MV4: an engine, none of Nexus's code */ || Date.now() < (sysWait.get(v.name) || 0)) continue;
           sysAsking = true; const m = await sysMoved(v.system || v.name, v.startedAt); sysAsking = false;   /* its own folder (ollama-bridge's is ollama) */ if (!m.length || Date.now() - Math.max(...m.map((x) => x.t)) < 120000) continue;
           // 2026-11-26 — James, signing in to ChatGPT in Clear Glass when it closed: "it crashed. right when i signed in". It was this rule: Clear
           // Glass's code had moved, and COS restarted it under him. A system with a window, in his session, is never restarted for moved code:

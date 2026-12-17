@@ -7,11 +7,13 @@
 let NOT_IN = ["data", "node_modules", "test", "tests", ".git", ".nex", "backup", "backups"]
 
 fn is_code(name: string, endings: list): bool {
+  if name ends_with ".database.eg" { return false }
   for e in endings { if name ends_with "." + e { return true } }
   return false
 }
 
-fn skipped(name: string): bool = NOT_IN contains name
+/** a folder of data, and what a core keeps (<name>.database, MV4): written while it runs, never code */
+fn skipped(name: string): bool = NOT_IN contains name or name ends_with ".database"
 
 /** the files under dir changed after since; a folder that is not there has none */
 fn moved(root: string, dir: string, since: num, levels: num, endings: list): list {
@@ -38,11 +40,11 @@ if len(a) >= 5 {
 
 test "an ending decides what is code" {
   expect is_code("a.js", ["js", "eg"]) and is_code("b.eg", ["js", "eg"])
-  expect not is_code("a.json", ["js", "eg"]) and not is_code("js", ["js"])
+  expect not is_code("a.json", ["js", "eg"]) and not is_code("brain.database.eg", ["eg"]) and not is_code("js", ["js"])
 }
 
 test "data, packages and tests are not looked in" {
-  expect skipped("data") and skipped("node_modules") and not skipped("lib")
+  expect skipped("data") and skipped("brain.database") and skipped("node_modules") and not skipped("lib")
 }
 
 test "only what changed after the time is said, as deep as asked" {
