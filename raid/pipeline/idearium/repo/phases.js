@@ -169,21 +169,28 @@ export function managerView({ repo, repoDir, runs = [], seenFile = null }) {
  * §0.39.361 SB50 — phaseDates(mapText, phaseKey) -> { mapped, statusDate } — the dates the map itself holds for a phase:
  * the map's meta date (when it was mapped) and the first YYYY-MM-DD in the phase's status: value (DONE 2026-10-06., …).
  */
+// the dates of every phase of a map, found once while its text is the same
+const _dates = new Map();
 export function phaseDates(mapText, phaseKey) {
   const text = String(mapText || '');
+  let by = _dates.get(text);
+  if (!by) { if (_dates.size >= 900) _dates.delete(_dates.keys().next().value); _dates.set(text, by = _datesOf(text)); }
+  return { mapped: by.mapped, statusDate: by.of.get(phaseKey) || null };
+}
+function _datesOf(text) {
   const meta = mapMeta(text);
   const day = (s) => { const m = String(s || '').match(/\b(20\d\d-\d\d-\d\d)\b/); return m ? m[1] : null; };
-  let statusDate = null;
+  const of = new Map();
   try {
-    const loom = require('../phasemap/phasemap-map.cjs');
-    const raw = loom.parsePhasemapText(text, 'x').find(p => p.id === phaseKey);
-    if (raw) {
-      const lines = text.split('\n').slice(raw.line, raw.bodyEnd);
+    const loom = require('../phasemap/phasemap-map.cjs'), all = text.split('\n');
+    for (const raw of loom.parsePhasemapText(text, 'x')) {
+      if (of.has(raw.id)) continue;   // the first by that name, as find() gave
+      const lines = all.slice(raw.line, raw.bodyEnd);
       const i = lines.findIndex(l => /^\s+status:/.test(l));
-      if (i !== -1) statusDate = day([lines[i], lines[i + 1] || ''].join(' ').replace(/^\s+status:/, ''));
+      of.set(raw.id, i === -1 ? null : day([lines[i], lines[i + 1] || ''].join(' ').replace(/^\s+status:/, '')));
     }
   } catch (_) { /* a map loom cannot read has no dates */ }
-  return { mapped: day(meta.date), statusDate };
+  return { mapped: day(meta.date), of };
 }
 
 /**

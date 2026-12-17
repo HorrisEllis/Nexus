@@ -212,9 +212,20 @@ function toolGuide(names) {
     let line = `- ${k}: ${n.use}`;
     if (n.edge) line += ` (edge: ${n.edge})`;
     if (n.prefer) line += ` (prefer: ${n.prefer})`;
+    line += _takes(k);
     lines.push(line);
   }
   return lines.join('\n');
+}
+
+/** what a tool takes, from its own schema: the ones it needs, and for each that allows only certain words, those words (2026-12-17: 83 tools take an
+ * action and none said which; the model guessed) */
+function _takes(name) {
+  try {
+    const p = (require('./index.js').TOOLS.get(name) || {}).parameters || {}, all = p.properties || {}, need = p.required || [];
+    const said = Object.keys(all).filter((k) => need.includes(k) || (all[k] && all[k].enum)).map((k) => k + (need.includes(k) ? '*' : '') + (all[k].enum ? '=' + all[k].enum.join('|') : ''));
+    return said.length ? ` (takes: ${said.join(', ')})` : '';
+  } catch (_) { return ''; }
 }
 
 /** noteFor(name) — the structured note for one tool (for tests / drift checks). */

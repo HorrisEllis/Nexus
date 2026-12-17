@@ -1,4 +1,8 @@
-// ask(door, text, warm)  what the small model on the port door replies, or null when nothing answers there
+// ask(door, text, warm)  what the small model on the port door replies, or null when nothing answers there. It is read as it is written, and what is
+// written so far is kept in TYPING, one thought after another, for whoever watches (PL21). James Brooks, 2026-12-17: "the visual part of seeing the agent
+// typing and working"
+let TYPING = "raid/pipeline/idearium/data/pipeline-runs/typing.txt"
+let NEXT = "\n=== thought ===\n"
 use "../../../../../../../inference/route/route.eg" as R
 fn _text(body) {
   let at = find_text(body, "\"content\":\"")
@@ -24,8 +28,47 @@ fn _text(body) {
   }
   return join(out, "")
 }
+/** the words in what has come: each event's own piece, joined */
+fn _said(raw) {
+  var out = []
+  for x in split(raw, "data: ") {
+    if find_text(x, "\"delta\"") >= 0 {
+      let w = _text(x)
+      if w != null { out[len(out)] = w }
+    }
+  }
+  return join(out, "")
+}
+fn _show(t) {
+  try { write_bytes(TYPING, bytes(t)) } else e { return null }
+  return null
+}
+fn _before() {
+  if not path_exists(TYPING) { return "" }
+  try { return utf8(read_bytes(TYPING)) } else e { return "" }
+}
 fn ask(port, text, warm) {
-  let r = R.call(port, "POST", "/v1/chat/completions", { messages: [{ role: "user", content: text }], temperature: warm, max_tokens: 600 })
-  if r.status != 200 { return null }
-  return _text(r.body)
+  let h = R.send_only(port, "POST", "/v1/chat/completions", { messages: [{ role: "user", content: text }], temperature: warm, max_tokens: 600, stream: true })
+  if h == null { return null }
+  let before = _before() + NEXT
+  var parts = []
+  var open = true
+  var since = now_ms()
+  while open {
+    let got = net_poll(h)
+    if got == null {
+      sleep_ms(15)
+      if now_ms() - since > 180000 { open = false }
+    }
+    else if got == "" { open = false }
+    else {
+      parts[len(parts)] = got
+      since = now_ms()
+      _show(before + _said(join(parts, "")))
+    }
+  }
+  net_close(h)
+  let raw = join(parts, "")
+  if find_text(slice(raw, 0, 20), " 200") < 0 { return null }
+  return _said(raw)
 }

@@ -77,6 +77,7 @@ inference/brain/.pulse/
 # so 180,000 files written as they run, recorded prompts among them, showed as new work
 raid/pipeline/idearium/data/projects/
 raid/pipeline/idearium/data/.home.json
+raid/pipeline/idearium/data/pipeline-runs/
 raid/pipeline/idearium/data/specs/
 raid/pipeline/idearium/data/nodes/
 raid/pipeline/idearium/data/node-index/

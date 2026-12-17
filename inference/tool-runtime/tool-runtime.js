@@ -830,11 +830,19 @@ async function serve(where, body, m = null) {
   } catch (e) { return { status: 500, json: { ok: false, error: e.message } }; }
 }
 
-let _thread = null; const _waiting = new Map(); let _n = 0;
+// 2026-12-17: one thread for all meant one tool that reads the whole tree held every other ask (the page said "no route: timed out"). An ask goes to a
+// thread with nothing to do; with none, another is begun, up to THREADS; then to the one with the least waiting.
+const THREADS = 3; let _threads = []; const _waiting = new Map(); let _n = 0;
+function _free() {
+  const busy = (w) => { let n = 0; for (const v of _waiting.values()) if (v.w === w) n++; return n; };
+  const by = _threads.map((w) => ({ w, n: busy(w) })).sort((a, b) => a.n - b.n);
+  if (by.length && (by[0].n === 0 || by.length >= THREADS)) return by[0].w;
+  const w = _start(); _threads.push(w); return w;
+}
 function _start() {
   const { Worker } = require('worker_threads');
   const w = new Worker(__filename, { workerData: { inferenceToolRuntime: true } });
-  const gone = (why) => { if (_thread === w) _thread = null; for (const [k, v] of _waiting) if (v.w === w) { _waiting.delete(k); v.done({ status: 502, json: { ok: false, error: 'inference\'s tool thread ended: ' + why } }); } };
+  const gone = (why) => { _threads = _threads.filter((x) => x !== w); for (const [k, v] of _waiting) if (v.w === w) { _waiting.delete(k); v.done({ status: 502, json: { ok: false, error: 'inference\'s tool thread ended: ' + why } }); } };
   w.on('message', (m) => { const v = _waiting.get(m.id); if (v) { _waiting.delete(m.id); v.done(m.r); } });
   w.on('error', (e) => gone(e.message)); w.on('exit', (code) => gone('exit ' + code));
   w.unref();
@@ -842,11 +850,10 @@ function _start() {
 }
 function ask(where, body, ms = 30000, method = null) {
   return new Promise((resolve) => {
-    if (!_thread) _thread = _start();
-    const id = ++_n;
+    const w = _free(), id = ++_n;
     const t = setTimeout(() => { if (_waiting.delete(id)) resolve({ status: 0, json: { ok: false, error: `timed out after ${ms}ms` } }); }, ms);
-    _waiting.set(id, { w: _thread, done: (r) => { clearTimeout(t); resolve(r); } });
-    _thread.postMessage({ id, method, where, body: body == null ? null : JSON.parse(JSON.stringify(body)) });
+    _waiting.set(id, { w, done: (r) => { clearTimeout(t); resolve(r); } });
+    w.postMessage({ id, method, where, body: body == null ? null : JSON.parse(JSON.stringify(body)) });
   });
 }
 { const W = require('worker_threads');

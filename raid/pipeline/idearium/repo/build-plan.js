@@ -221,3 +221,163 @@ export function buildPlan({ phases = [], runs = [], rows = null, order = null, n
     failed: steps.filter(s => s.failed).length, current: cur ? cur.key : null,
     progress: steps.length ? +(steps.reduce((a, s) => a + s.progress, 0) / steps.length).toFixed(3) : 0 }, gates: GATES };
 }
+
+// ── the pipeline, from a project's Build button (PL20) ──────────────────────────────────────────────────────────────────────────────────────────
+// James Brooks, 2026-12-17: "i need idearium coding end to end. every project starts with the slotted core and spec." · "i just want it working end to
+// end. pipeline. workflow." The pipeline's core (raid/canvas/canvas.exe) does the work: it lays the slotted core, drafts the spec, splits it into
+// tasks and does them one at a time. This only starts it, asks for the next step until none is ready, and keeps what it says, step by step. The core
+// holds one project at a time, so builds queue. The project's folder is Emergence's zips-src/<name>, where a piece is packed and proven from.
+import fs from 'fs';
+import path from 'path';
+import { execFile, spawn } from 'child_process';
+
+const MAX_STEPS = 60;
+const _line = [];            // the repos waiting or being built, the first one working
+const _live = new Map();     // repoUuid -> its run
+
+export const slugOf = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+const _file = (d, uuid) => path.join(d.dataDir, 'pipeline-runs', `${uuid}.json`);
+
+/** answerOf(text) — the core's printed answer as an object. Dotted ids (rule.total) are read from each field's own line. */
+export function answerOf(text) {
+  const root = {}, stack = [root];
+  for (const raw of String(text || '').replace(/[^\n\t\x20-\x7e]/g, '').split('\n')) {
+    const l = raw.trim(); let m;
+    if (l === '}') { if (stack.length > 1) stack.pop(); continue; }
+    if ((m = /^field (.+?) : \S+ id /.exec(l)) && l.endsWith('{')) { const o = {}; stack[stack.length - 1][m[1]] = o; stack.push(o); continue; }
+    if ((m = /^([^=]+?) = (.*)$/.exec(l))) { let v = m[2]; try { v = JSON.parse(v); } catch (_) {} stack[stack.length - 1][m[1]] = v; }
+  }
+  return root.answer || root;
+}
+
+/** what is seen of a run: its tasks in their order, where each is, and what stopped it */
+export function pipelineView(r) {
+  if (!r) return null;
+  return { repoUuid: r.repoUuid, name: r.name, words: r.words, dir: r.dir, state: r.state, why: r.why || null, step: r.step || 0, waiting: Math.max(0, _line.indexOf(r.repoUuid)),
+    startedAt: r.startedAt, endedAt: r.endedAt || null, tasks: r.tasks || [], log: (r.log || []).slice(-40), zip: r.zip || null, picture: !!r.picture, now: r.state === 'running' ? r.now || null : null, thoughts: r.thoughts || {} };
+}
+/** what the model is writing now, thought by thought; the file the pipeline's ask keeps as the words come (work/ask.eg) */
+const _typing = (d) => path.join(d.dataDir, 'pipeline-runs', 'typing.txt');
+export function typingOf(d) { try { return fs.readFileSync(_typing(d), 'utf8').split('\n=== thought ===\n').slice(1); } catch (_) { return []; } }
+const _hush = (d) => { try { fs.writeFileSync(_typing(d), ''); } catch (_) {} };
+export function pipelineOf(d, uuid) {
+  if (_live.has(uuid)) return _live.get(uuid);
+  let r = null; try { r = JSON.parse(fs.readFileSync(_file(d, uuid), 'utf8')); } catch (_) { return null; }
+  // Idearium was started again in the middle of it: what was made is on disk, and Build goes on from there
+  if (r.state === 'running' || r.state === 'waiting') { r.state = 'stopped'; r.why = 'Idearium was started again while it was building. Press Build to go on from here.'; }
+  return r;
+}
+function _keep(d, r) { const f = _file(d, r.repoUuid); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(r, null, 1)); if (d.emit) d.emit('idearium.repo.pipeline', { repoUuid: r.repoUuid, state: r.state, step: r.step }); }
+
+function _ask(d, what, fields) {
+  const f = path.join(d.dataDir, 'pipeline-runs', 'ask.eg');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, `field ask : ask id "ask.idearium" uuid "${d.uuid()}" {\n${Object.entries(fields).map(([k, v]) => `  ${k} = ${JSON.stringify(v)}\n`).join('')}}\n`);
+  return new Promise((resolve) => execFile(path.join(d.root, 'raid', 'canvas', 'canvas.exe'), [what, f], { cwd: d.root, windowsHide: true, timeout: 900000, maxBuffer: 64e6, encoding: 'latin1' },
+    (e, out, se) => { const a = answerOf(out); resolve(a && a.held ? a : { ok: false, why: String((e && e.message) || se || out || 'the pipeline gave no answer').slice(0, 400), held: {} }); }));
+}
+
+/** the folder: the repo's own from before, else zips-src/<name>, with a number when that name is another project's */
+function _dirFor(d, uuid, name) {
+  const base = path.join(d.emergence, 'zips-src');
+  for (let n = 1; ; n++) {
+    const nm = n === 1 ? name : `${name}-${n}`, dir = path.join(base, nm);
+    if (!fs.existsSync(dir)) return { name: nm, dir };
+    if (n > 50) throw new Error('no free name for this project');
+  }
+}
+
+/** its files into the repo, chunked like any other code: what is read by a person or the agent. The core's own copy stays in the folder. */
+function _intoRepo(d, r) {
+  const take = (rel) => { for (const e of fs.readdirSync(path.join(r.dir, rel), { withFileTypes: true })) {
+    const p = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) { if (!/^(crf-cie-eg|.*\.database)$/.test(e.name)) take(p); }
+    else if (/\.(eg|js|md)$/.test(e.name)) { const t = fs.readFileSync(path.join(r.dir, p), 'utf8'); if ((r.sent || (r.sent = {}))[p] !== t.length + ':' + d.sum(t)) { const w = d.layer.writeTextFile(r.repoUuid, p, t, { defer: true, preserveWhitespace: true }); if (w.error) r.log.push({ at: Date.now(), text: `${p} was not put in the repo: ${w.error}` }); else { r.sent[p] = t.length + ':' + d.sum(t); n++; } } }
+  } };
+  let n = 0; try { take(''); } catch (e) { r.log.push({ at: Date.now(), text: `the files were not read: ${e.message}` }); }
+  if (n) d.layer.refresh(r.repoUuid);
+  return n;
+}
+
+function _read(r, held) {
+  const B = held.Build || {}, P = held.Project || {}, specId = `spec.${r.name}`, mine = String(B.file || '').toLowerCase().includes(`/${r.name.toLowerCase()}/`);
+  const at = (held.Run && held.Run.at) || {}, isMine = P.name === r.name;
+  const drafted = fs.existsSync(path.join(r.dir, 'spec', `${r.name}.spec.eg`));
+  const tasks = [{ id: specId, does: `its spec, from the words`, is: drafted ? 'done' : 'ready', needs: [] }];
+  if (mine && drafted) {
+    const have = B.tasks || {}, done = B.done || {}, seen = new Set(); let left = Object.values(have), last = -1;
+    while (left.length && left.length !== last) { last = left.length; const given = new Set(tasks.flatMap((t) => t.gives || [])); left = left.filter((t) => { if ((t.needs || []).every((x) => given.has(x)) && !seen.has(t.id)) { seen.add(t.id); tasks.push({ id: t.id, does: t.does, gives: t.gives, needs: t.needs || [], is: done[t.id] === true ? 'done' : at[t.id] === 'failed' ? 'failed' : 'ready' }); return false; } return true; }); }
+    for (const t of left) tasks.push({ id: t.id, does: t.does, gives: t.gives, needs: t.needs || [], is: done[t.id] === true ? 'done' : 'ready' });
+  }
+  r.tasks = tasks;
+  return { whole: drafted && mine && tasks.length > 1 && tasks.every((t) => t.is === 'done'), why: (mine && drafted && (B.stopped || B.refused)) || (isMine && !drafted && P.stopped) || '' };
+}
+
+async function _work(d, r) {
+  const say = (text) => r.log.push({ at: Date.now(), text });
+  const up = await d.modelUp(); if (!up.ok) throw new Error(`the local model did not start: ${up.why}`);
+  say('the slotted core'); _keep(d, r);
+  let a = await _ask(d, 'Project.begin', { dir: r.dir.replace(/\\/g, '/'), name: r.name, words: r.words, door: d.door });
+  if (a.ok === false) throw new Error(a.why || 'the project was not begun');
+  if (r.again) { r.again = false; const b = await _ask(d, 'Project.redraft', {}); if (b.ok === false) throw new Error(b.why || 'the spec was not put by'); a = b; say('its old spec put by, to be written again'); }
+  _read(r, a.held || {}); _intoRepo(d, r); _keep(d, r);
+  while (r.step < MAX_STEPS) {
+    if (r.cancel) { r.state = 'stopped'; r.why = 'stopped here by you'; return; }
+    await d.modelUp();
+    const was = new Set(r.tasks.filter((t) => t.is === 'done').map((t) => t.id)), t0 = Date.now();
+    r.now = (r.tasks.find((t) => t.is !== 'done') || {}).id || null; _hush(d); _keep(d, r);
+    a = await _ask(d, 'automation.Run.next', {});
+    const now = _read(r, a.held || {});
+    const thought = typingOf(d).map((x) => x.slice(0, 1600)), whose = (r.tasks.find((t) => t.is === 'done' && !was.has(t.id)) || {}).id || r.now;
+    if (thought.length && whose) (r.thoughts || (r.thoughts = {}))[whose] = [...(r.thoughts[whose] || []), ...thought].slice(-12);
+    if (a.ok === false) {
+      if (now.whole) { r.state = 'done'; const z = path.join(d.emergence, 'dist', 'zips', `${r.name}.zip`), p = path.join(d.emergence, 'build', `${r.name}.bmp`); if (fs.existsSync(z)) r.zip = z; if (fs.existsSync(p)) r.picture = p; return; }
+      r.state = 'stopped'; r.why = now.why || (/something_is_ready/.test(a.why || '') ? 'no step is ready and it is not finished' : a.why) || 'it stopped and gave no reason'; return;
+    }
+    r.step++;
+    const fresh = r.tasks.filter((t) => t.is === 'done' && !was.has(t.id));
+    for (const t of fresh) say(`${t.id} done in ${Math.max(1, Math.round((Date.now() - t0) / 1000))} s`);
+    if (!fresh.length) say(now.why ? `not right yet: ${String(now.why).slice(0, 300)}` : `step ${r.step}: ${Math.max(1, Math.round((Date.now() - t0) / 1000))} s`);
+    _intoRepo(d, r); _keep(d, r);
+  }
+  r.state = 'stopped'; r.why = `${MAX_STEPS} steps and not finished`;
+}
+async function _pump(d) {
+  if (_pump.on) return; _pump.on = true;
+  try { while (_line.length) {
+    const r = _live.get(_line[0]);
+    if (r && !r.cancel) { r.state = 'running'; _keep(d, r); try { await _work(d, r); } catch (e) { r.state = 'stopped'; r.why = e.message; } } else if (r) { r.state = 'stopped'; r.why = 'stopped here by you'; }
+    if (r) { r.endedAt = Date.now(); try { _intoRepo(d, r); _keep(d, r); } catch (e) { console.error(`[idearium/pipeline] ${r.name}: ${e.message}`); } }
+    _line.shift();
+  } } finally { _pump.on = false; }
+}
+/** pipelineBuild(d, repo, words) — begin, or go on with, this project's build; it returns at once */
+export function pipelineBuild(d, repo, words, again = false) {
+  const was = pipelineOf(d, repo.uuid);
+  if (was && (was.state === 'running' || was.state === 'waiting')) return was;
+  const said = String(words || (was && was.words) || d.wordsOf(repo) || '').replace(/\s+/g, ' ').trim();
+  if (said.length < 12) return { error: 'say in a sentence what it should do, and what a person types into it' };
+  const at = was && was.dir && was.words === said ? { name: was.name, dir: was.dir } : _dirFor(d, repo.uuid, slugOf(repo.name) || 'app');
+  const r = { repoUuid: repo.uuid, name: at.name, dir: at.dir, words: said, state: 'waiting', again: !!(again && was && was.words === said && was.dir), step: 0, startedAt: Date.now(), tasks: (was && was.dir === at.dir && was.tasks) || [], log: [], sent: (was && was.dir === at.dir && was.sent) || {}, thoughts: (was && was.dir === at.dir && was.thoughts) || {} };
+  _live.set(repo.uuid, r); _line.push(repo.uuid); _keep(d, r); _pump(d);
+  return r;
+}
+// PL21 — the canvas of it, drawn by EGX (Emergence zips-src/flow/watch.eg), a frame at a time. Its program is begun when a page looks and ends by itself when
+// none has for a while; what a hand does on the page (its size, a drag, a press) is put in hand.json for it.
+const _eyes = new Map();
+export function frameOf(d, uuid, hand) {
+  const dir = path.join(d.dataDir, 'pipeline-runs', uuid), run = _file(d, uuid), out = path.join(dir, 'frame.bmp'), h = path.join(dir, 'hand.json');
+  const exe = path.join(d.emergence, 'build', 'flow-watch.exe');
+  if (!fs.existsSync(run)) return { error: 'nothing has been built here yet' };
+  if (!fs.existsSync(exe)) return { error: 'the canvas is not built: zips-src/flow/watch.eg' };
+  fs.mkdirSync(dir, { recursive: true });
+  try { fs.writeFileSync(h + '.new', JSON.stringify({ ...hand, at: Date.now() })); fs.renameSync(h + '.new', h); } catch (_) {}
+  const p = _eyes.get(uuid);
+  if (!p || p.exitCode != null) {
+    const q = spawn(exe, [run, _typing(d), h, out, path.join(d.emergence, 'fonts', 'DMMono-Medium.ttf')], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+    q.said = ''; q.stderr.on('data', (x) => { q.said = (q.said + x).slice(-400); }); q.on('error', (e) => { q.said = e.message; q.exitCode = 1; }); q.on('exit', (c) => { if (c && q.said) console.error(`[idearium/pipeline] the canvas ended: ${q.said}`); });
+    _eyes.set(uuid, q);
+  }
+  return { file: out };
+}
+export function pipelineStop(uuid) { const r = _live.get(uuid); if (!r || !['running', 'waiting'].includes(r.state)) return null; r.cancel = true; return r; }

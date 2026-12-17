@@ -495,7 +495,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   const must = (name) => { const s = S.get(name); if (!s) throw new Error(`no system "${name}" is declared (its compartment.json has no runtime.process)`); return s; };
   const running = (s) => !!s.proc;
 
-  function start(name, { by = 'person' } = {}) { const s = must(name); if (running(s)) return { ...view(s), said: 'already running: nothing done' }; clearTimers(s); spawnNow(name, by); return view(s); }
+  function start(name, { by = 'person' } = {}) { const s = must(name); if (running(s)) { s.lastActivity = Date.now(); return { ...view(s), said: 'already running: nothing done' }; } /* asked for is used: the pipeline talks to a model's own port, unseen here, and lost it mid-build (2026-12-17) */ clearTimers(s); spawnNow(name, by); return view(s); }
   // 2026-12-02 — the session hook (cos/session-hook/hook.eg, native Emerge; his "it only needs to hook into the superviser"): a windowed system runs
   // in his session, held by the hook, never by this process. The supervisor asks by node file (<name>.ask: start | stop | restart, the persistence
   // law) and reads the hook's <name>.state (watchDesktop below). Without the hook built, the file waits unread and the old way stands.

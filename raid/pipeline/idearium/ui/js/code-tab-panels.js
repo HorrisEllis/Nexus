@@ -266,7 +266,7 @@ function _cxWhen(ts) { return ts ? new Date(ts).toLocaleString('en-GB', { hour12
 function _cxRoute() {
   const a = CS.agent; if (!a) return '';
   if (a.pinned) return `<div class="cx-route">route: Settings pins <b>${escapeHtml(a.pinned)}</b></div>`;
-  if (!a.route || !a.route.length) return `<div class="cx-route cs-dim">route: ${a.route == null ? 'asking copilot…' : escapeHtml(a.error || 'none')}</div>`;
+  if (!a.route || !a.route.length) return `<div class="cx-route cs-dim">route: ${a.route == null ? 'asking inference…' : escapeHtml(a.error || 'none')}</div>`;
   return `<div class="cx-route">route: ${a.route.map((h, i) => `<span class="cx-hop${i ? '' : ' first'}" title="${escapeHtml(h.why || '')}">${escapeHtml(_csHopLabel(h))}</span>`).join('<span class="cx-arrow">→</span>')}</div>`;
 }
 /** one run as a pipeline: goal → each step (✓ / ✗) → its state; the agents that tried it; what happened to it */

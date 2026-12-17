@@ -360,15 +360,15 @@ function _csHopLabel(h) { return h.model ? `${h.provider}` : `${h.provider}${h.a
 function _csAgentHtml() {
   const a = CS.agent;
   const first = a.route && a.route[0];
-  const who = a.pinned ? `Settings pins <b>${escapeHtml(a.pinned)}</b> — copilot is not asked` : first ? `copilot → <b>${escapeHtml(_csHopLabel(first))}</b>` : a.route == null ? 'asking copilot…' : `<span class="cs-bad">copilot gave no route: ${escapeHtml(a.error || 'no answer')}</span>`;
-  const opts = [`<option value="">${a.pinned ? `as Settings says (${escapeHtml(a.pinned)})` : 'copilot decides'}</option>`]
+  const who = a.pinned ? `Settings pins <b>${escapeHtml(a.pinned)}</b> — inference does not choose` : first ? `inference → <b>${escapeHtml(_csHopLabel(first))}</b>` : a.route == null ? 'asking inference…' : `<span class="cs-bad">inference gave no route: ${escapeHtml(a.error || 'no answer')}</span>`;
+  const opts = [`<option value="">${a.pinned ? `as Settings says (${escapeHtml(a.pinned)})` : 'inference decides'}</option>`]
     .concat((a.route || []).map((h, i) => `<option value="${i}"${String(a.pick) === String(i) ? ' selected' : ''}>${escapeHtml(_csHopLabel(h))}</option>`)).join('');
   const ctx = CS.open ? `${CS.open}${CS.sel ? `:${CS.sel.from}${CS.sel.to && CS.sel.to !== CS.sel.from ? `-${CS.sel.to}` : ''}` : ''}` : null;
   const id = CS.ident, ix = id && id.index || {}, mem = id && id.memory || {};
   const ident = !id ? '' : id.error ? `<div class="cs-ident cs-bad">${escapeHtml(id.error)}</div>`
     : !id.compartmentId ? '<div class="cs-ident">no compartment — no agent. Import through the project-import flow, or attach one.</div>'
     : `<div class="cs-ident"><b>${escapeHtml(id.exists && id.hat ? id.hat.name : 'no hat yet')}</b><span>${ix.indexed ? `${ix.fileCount ?? '?'} files indexed` : 'not indexed'}</span><span>${mem.total || 0} learned</span><button class="cs-ident-opt" title="every agent setting: Settings → Agents" onclick="setRepoSubtab('settings');repoSettingsShow('agent-behaviour')">options ↗</button></div>`;
-  return `<div class="cs-pane-head"><span>agent</span><span class="cs-grow"></span><button class="cs-chip-btn" title="ask copilot again" onclick="csLoadRoute().then(csPaint)">↻</button></div>${ident}
+  return `<div class="cs-pane-head"><span>agent</span><span class="cs-grow"></span><button class="cs-chip-btn" title="ask inference again" onclick="csLoadRoute().then(csPaint)">↻</button></div>${ident}
     <div class="cs-who">${who}${first && !a.pinned && first.why ? `<div class="cs-dim">${escapeHtml(first.why)}</div>` : ''}</div>
     <label class="cs-pickrow">model <select id="cs-pick" onchange="CS.agent.pick=this.value">${opts}</select></label>
     ${typeof _cxLinesHtml === 'function' ? _cxLinesHtml() : ''}
@@ -422,7 +422,7 @@ async function csChange() {
   catch (e) { r = { ok: false, error: (e.data && e.data.error) || e.message }; }
   CS.agent.busy = false;
   if (r && r.runId) {
-    CS.agent.lines.push({ role: 'agent', text: `a run on the Plan: ${r.title}`, meta: `snapshot ${String(r.snapshot || '—').slice(0, 12)} · ${h ? `picked ${_csHopLabel(h)}` : 'copilot decides'} · its change lands as a diff, waiting for Apply` });
+    CS.agent.lines.push({ role: 'agent', text: `a run on the Plan: ${r.title}`, meta: `snapshot ${String(r.snapshot || '—').slice(0, 12)} · ${h ? `picked ${_csHopLabel(h)}` : 'inference decides'} · its change lands as a diff, waiting for Apply` });
     if (typeof openPlanPanel === 'function') openPlanPanel({ focus: r.runId });
     await csLoadPlan(repo);
   } else CS.agent.lines.push({ role: 'failed', text: `not started: ${(r && r.error) || 'no answer'}` });

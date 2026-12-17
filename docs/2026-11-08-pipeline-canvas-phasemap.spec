@@ -4224,3 +4224,29 @@ phases_addendum_2026_12_05_one_door:
 #      shape and was wrong; asked as code, a step a line, it was right the first time.
 #   RUN BY the canvas core's program (raid/canvas/canvas.exe), not cos.exe: cos.exe opens inference's database while inference's own program writes it (found: one
 #      entry twice in its ledger; whole again at its next snapshot). A core that runs by itself must be asked, not opened: open, in Emerge's core.
+
+PL20_build_from_the_page:
+  status: built 2026-12-17
+# His, 2026-12-17: "i just want it working end to end. pipeline. workflow." A project's Home has one box for his words and one button. The server (repo/build-plan.js)
+# asks the canvas core for Project.begin and then Run.next until none is ready, one project at a time, and keeps every task, step and reason. Its files go into the
+# repo, chunked like any code. The finished zip and its picture are on the same card. "write the spec again" is Project.redraft.
+#   MEASURED: "What a device costs to run ..." typed into the page: spec, core, 3 rules, values, part, face, zip, in one minute, no step refused.
+#   FOUND: the model was put to sleep by COS in the middle of a build (COS does not see a program talk to a model's port): an ask to start what runs now counts as a use.
+#   FOUND: watts times a price for a kilowatt hour, 3 of 5 ways alike and wrong: the spec step now has a step of its own where two units of one thing meet.
+PL21_the_canvas_of_it:
+  status: built 2026-12-17
+# His: "the visual part of seeing the agent typing and working. the canvas" · "using egx". The model is read as it writes (build/work/ask.eg, stream) and its words are kept
+# as they come. Emergence's zips-src/flow/watch.eg draws the tasks, their wires and the words with EGX, without a window, and the page shows its frames: first one in
+# 0.28 s. The task being worked on opens; each thought is under the one before; a finished task keeps its thoughts, opened by a press.
+PL22_systems_from_a_spec:
+  status: open
+# His: "im a builder of tools." "systems are." "build and expand nexus so that the 3bs can code any of those specs" · "this is all 3bs coding. thats the point of the steps.
+# breaking things down. agent tools. intelligent crwf fields inbetween steps". Build makes one kind, a sum. His specs are systems: a purpose, rules that can never
+# break, what is kept, the events, the order (Projects/2-Products/Open Loops/OPEN-LOOPS-SPEC.md is the first one to be built).
+#   A  A tool, not a model, breaks the spec down: it reads what is written. A block "Name { field: type }" is a part that keeps those. An event "`noun.verb`, what it does"
+#      is one way in. A line that says never, only, must, always or no is a rule, kept word for word. What it cannot place is said, never dropped in silence.
+#   B  The parts are the slotted core's own: state, in, out, constraint. The tools write the component round the slots; the 3b writes only what one event does to one
+#      record: a function of a few lines, given the record's fields, the event's words and the rules that name them, and nothing else.
+#   C  Each piece is proven before the next: written apart several times, what most do alike on the same records is kept; a rule is broken once to see it refused.
+#   D  Between two steps is a field (CRWF): what the step before gave, the rules that still hold, and how far what came is from what was asked. Past its band the step
+#      is done again with a lens, never passed on.

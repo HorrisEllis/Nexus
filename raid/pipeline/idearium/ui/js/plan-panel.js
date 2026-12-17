@@ -507,6 +507,7 @@ function planPanelOnEvent(ev) {
 // ── the build-start area (Home tab) ─────────────────────────────────────────
 async function renderBuildStart(repo) {
   const el = document.getElementById('repo-build-start'); if (!el || !repo) return;
+  if (!repo.nexusSelf) return pipeCard(repo);   // PL20: a project is built by the pipeline
   el.innerHTML = '<div class="bs-card"><div class="bs-title">Start building</div><div class="bs-sub">reading the specs…</div></div>';
   let specs = [];
   try { const d = await api(`/api/repos/${repo.uuid}/living-spec`, {}, 20000); specs = d.specs || []; } catch (_) {}
@@ -524,6 +525,67 @@ async function renderBuildStart(repo) {
       <div class="bs-sub">pick a spec: its whole build is split into phases — bottom-up, chunked, with the axioms — then built one at a time, each after a Versionium snapshot.</div></div>
       <button class="ls-mini" onclick="openPlanPanel()">plan ▸</button></div>
     ${specs.length ? specs.slice(0, 12).map((s, i) => row(s, plans[i])).join('') : `<div class="bs-sub">no .spec in this repo yet — put one at spec/${escapeHtml(String(repo.name || 'repo').split('/').pop())}.spec (Files tab), then start here.</div>`}</div>`;
+}
+// PL20 2026-12-17 — a project's Build: his words, one button, and every step as it is done (GET/POST /api/repos/:uuid/pipeline)
+const PIPE = { uuid: null, t: null, words: null };
+const _PIPE_STATE = { waiting: ['waiting its turn', '#fbbf24'], running: ['building', '#38bdf8'], done: ['built and checked', '#34d399'], stopped: ['stopped', '#f87171'] };
+// PL21 2026-12-17 — the tasks on a canvas drawn by EGX, the model's words coming into the one being worked on as they are written ("using egx"). The page
+// only shows the frames and passes on the hand: drag moves it, a press opens or closes a task's thoughts, double-press goes back to following the work.
+const EYE = { uuid: null, tag: '', x: 0, y: 0, held: false, click: 0, cx: 0, cy: 0, on: false, drag: null, url: null };
+async function _eyeLoop(uuid) {
+  if (EYE.on) return; EYE.on = true;
+  try { while (CURRENT_API_REPO?.uuid === uuid) {
+    const im = document.getElementById('pipe-eye'); if (!im || !im.offsetParent) break;
+    if (!document.hidden) { try {
+      const w = Math.round(im.parentElement.clientWidth), h = 520;
+      const r = await fetch(`/api/repos/${uuid}/pipeline/frame?w=${w}&h=${h}&x=${Math.round(EYE.x)}&y=${Math.round(EYE.y)}&held=${EYE.held ? 1 : 0}&click=${EYE.click}&cx=${EYE.cx}&cy=${EYE.cy}&tag=${EYE.tag}`);
+      if (r.status === 200) { const b = await r.blob(); EYE.tag = r.headers.get('x-frame') || ''; const u = URL.createObjectURL(b), old = EYE.url; const im2 = document.getElementById('pipe-eye'); if (im2) { im2.src = u; EYE.url = u; if (old) setTimeout(() => URL.revokeObjectURL(old), 800); } }
+    } catch (_) {} }
+    await new Promise(z => setTimeout(z, EYE.drag ? 40 : 150));
+  } } finally { EYE.on = false; }
+}
+function _eyeHand(im) {
+  im.onpointerdown = (e) => { EYE.drag = { x: e.clientX, y: e.clientY, fx: EYE.x, fy: EYE.y, moved: false }; im.setPointerCapture(e.pointerId); e.preventDefault(); };
+  im.onpointermove = (e) => { const g = EYE.drag; if (!g) return; if (Math.abs(e.clientX - g.x) + Math.abs(e.clientY - g.y) > 5) g.moved = true; if (g.moved) { EYE.held = true; EYE.x = g.fx + e.clientX - g.x; EYE.y = g.fy + e.clientY - g.y; } };
+  im.onpointerup = (e) => { const g = EYE.drag; EYE.drag = null; if (!g || g.moved) return; const b = im.getBoundingClientRect(); EYE.cx = Math.round(e.clientX - b.left); EYE.cy = Math.round(e.clientY - b.top); EYE.click = Date.now(); };
+  im.ondblclick = () => { EYE.held = false; EYE.x = 0; EYE.y = 0; };
+}
+async function pipeCard(repo) {
+  clearTimeout(PIPE.t);
+  if (!document.getElementById('repo-build-start') || CURRENT_API_REPO?.uuid !== repo.uuid) return;
+  let d = null;
+  try { d = await api(`/api/repos/${repo.uuid}/pipeline`, {}, 15000); } catch (e) { d = { error: e.message }; }
+  const el = document.getElementById('repo-build-start');
+  if (!el || CURRENT_API_REPO?.uuid !== repo.uuid) return;
+  if (PIPE.uuid !== repo.uuid) { PIPE.uuid = repo.uuid; PIPE.words = null; Object.assign(EYE, { tag: '', x: 0, y: 0, held: false, click: 0 }); }
+  const r = d.run, busy = !!r && (r.state === 'running' || r.state === 'waiting'), ts = (r && r.tasks) || [], done = ts.filter(x => x.is === 'done').length;
+  const st = r ? _PIPE_STATE[r.state] || [r.state, '#cbd5e1'] : null;
+  const box = document.getElementById('pipe-words');
+  if (box && document.activeElement === box && !busy) return;   // he is typing: leave the box alone
+  const state = st ? `<span id="pipe-state" style="color:${st[1]};font-weight:700">${st[0]}${ts.length ? ` · ${done}/${ts.length}` : ''}</span>` : '';
+  const button = busy ? '<button class="ls-mini" id="pipe-stop" onclick="pipeGo(true)">stop after this step</button>'
+    : `<button class="ls-go" id="pipe-go" onclick="pipeGo()">${!r ? '▶ Build' : r.state === 'done' ? '▶ Build' : '▶ Go on'}</button>${r ? '<button class="ls-mini" id="pipe-again" onclick="pipeGo(false,true)">write the spec again</button>' : ''}`;
+  const got = r && r.zip ? `<a class="ls-go" style="text-decoration:none" href="/api/repos/${repo.uuid}/pipeline/zip" download>⬇ ${escapeHtml(r.name)}.zip</a><span style="color:#b6c2d4">drag it into Emergence to use it</span>` : '';
+  const steps = ts.length ? `<div class="bs-bar" style="margin:12px 0 4px"><div style="width:${Math.round(done / ts.length * 100)}%"></div></div><div id="pipe-eye-at" style="height:520px;margin-top:10px;border-radius:8px;overflow:hidden;background:#08090c"></div>` : '';
+  const eye = document.getElementById('pipe-eye');
+  const shot = r && r.picture && !busy ? `<img src="/api/repos/${repo.uuid}/pipeline/picture?at=${r.endedAt || 0}" alt="the app as it opens" style="max-width:100%;margin-top:12px;border:1px solid #334155;border-radius:6px">` : '';
+  const log = r && r.log && r.log.length ? `<details ${busy ? 'open' : ''} style="margin-top:10px;color:#b6c2d4"><summary>what happened, step by step</summary>${r.log.slice().reverse().map(x => `<div style="padding:2px 0">${new Date(x.at).toLocaleTimeString()} · ${escapeHtml(x.text)}</div>`).join('')}</details>` : '';
+  el.innerHTML = `<div class="bs-card"><div class="bs-top"><div><div class="bs-title">Build</div>
+      <div class="bs-sub" style="color:#b6c2d4">Say what it should do and what a person types into it. It writes the spec, splits it into tasks and builds them one at a time.</div></div>${state}</div>
+    <textarea id="pipe-words" rows="3" ${busy ? 'disabled' : ''} style="width:100%;box-sizing:border-box;margin:10px 0;padding:10px;background:#0b1220;color:#f1f5f9;border:1px solid #334155;border-radius:6px;font:14px/1.5 inherit" placeholder="I type the price, what I have saved and what I save each week. It tells me how many weeks until I can buy it.">${escapeHtml(PIPE.words ?? d.words ?? '')}</textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${button}${got}${d.error ? `<span style="color:#f87171">${escapeHtml(d.error)}</span>` : ''}</div>
+    ${r && r.why && !busy ? `<div style="margin-top:10px;color:#fca5a5">${escapeHtml(r.why)}</div>` : ''}${steps}${shot}${log}</div>`;
+  const at = document.getElementById('pipe-eye-at');
+  if (at) { const im = eye || Object.assign(document.createElement('img'), { id: 'pipe-eye', alt: 'the tasks, and what the agent is writing', draggable: false }); im.style.cssText = 'display:block;cursor:grab;touch-action:none'; at.appendChild(im); _eyeHand(im); _eyeLoop(repo.uuid); }
+  if (busy) PIPE.t = setTimeout(() => pipeCard(repo), 2500);
+}
+async function pipeGo(stop, again) {
+  const repo = CURRENT_API_REPO, box = document.getElementById('pipe-words');
+  if (!repo) return;
+  if (box && !stop) { PIPE.words = box.value; box.blur(); }
+  try { await api(`/api/repos/${repo.uuid}/pipeline`, { method: 'POST', body: JSON.stringify(stop ? { stop: true } : { words: PIPE.words || '', again: !!again }) }, 20000); }
+  catch (e) { toast(e.message, 'err'); }
+  pipeCard(repo);
 }
 async function buildStartGo(specPath) {
   // the Spec tab is where a spec is built: open it on that spec, then press its build button

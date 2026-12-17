@@ -2917,6 +2917,24 @@ function _repoAllFiles(repoUuid, repo) {
   }
   return out;
 }
+/** what the pipeline needs of Idearium: where things are, the model (started by COS, it sleeps when idle), the repo's files */
+function _pipelineDeps() {
+  const root = path.resolve(path.dirname(_fileURLToPath(import.meta.url)), '../../../..'), door = 9942;
+  const up = async () => { try { return (await fetch(`http://127.0.0.1:${door}/health`, { signal: AbortSignal.timeout(2000) })).ok; } catch (_) { return false; } };
+  return { root, door, emergence: process.env.EMERGENCE_DIR || path.resolve(root, '../Projects/1-Active/Emergence'), dataDir: path.join(root, 'raid/pipeline/idearium/data'), layer: getRepoLayer(), wordsOf: _wordsOf,
+    uuid: () => crypto.randomUUID(), sum: (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16), emit: (type, p) => { try { getIdeaOS().emit(type, p); } catch (_) {} },
+    modelUp: async () => {
+      let why = 'COS did not answer';   // COS is asked each time, running or not: an ask is a use, so it is not put to sleep in the middle of a build
+      try { const r = await fetch('http://127.0.0.1:7799/api/cos/systems/model-huihui-ai-qwen2-5-coder-abliterate-3b/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ by: 'idearium' }), signal: AbortSignal.timeout(20000) }); why = (await r.text()).slice(0, 300); } catch (e) { why = e.message; }
+      for (let i = 0; i < 60; i++) { if (await up()) return { ok: true }; await new Promise((z) => setTimeout(z, 1000)); }
+      return { ok: false, why };
+    } };
+}
+/** the words a project came from: its idea, else what its spec says it is */
+function _wordsOf(repo) {
+  try { const i = repo.ideaUuid && getIdeaOS().idea(repo.ideaUuid); const t = i && String(i.description || i.text || i.body || ''); if (t && t.trim()) return t.trim().slice(0, 1200); } catch (_) {}
+  try { return String(getSpecEngine().loadSpecMeta(repo.specUuid).description || '').replace(/^Repo: .*$/, '').trim().slice(0, 1200); } catch (_) { return ''; }
+}
 function _repoDiskDir(repoUuid) {
   const repo = getRepoLayer().get(repoUuid);
   if (!repo) return null;
@@ -3714,6 +3732,7 @@ const ROUTE_CAP = {
   'checks.list': CAPS.READ_IDEAS, 'checks.run': CAPS.READ_IDEAS,   // §0.60.33 QA1 — the check catalogue; a run only reads and parses
   'repo.lines': CAPS.READ_IDEAS, 'repo.lines.copy': CAPS.WRITE_IDEAS,   // 0.60.14
   'repo.surface.get': CAPS.READ_IDEAS, 'repo.surface.set': CAPS.WRITE_IDEAS,
+  'repo.pipeline': CAPS.READ_IDEAS, 'repo.pipeline.picture': CAPS.READ_IDEAS, 'repo.pipeline.frame': CAPS.READ_IDEAS, 'repo.pipeline.zip': CAPS.READ_IDEAS, 'repo.pipeline.build': CAPS.WRITE_IDEAS,
   'repo.code.edit': CAPS.WRITE_IDEAS, 'repo.code.assist': CAPS.WRITE_IDEAS,
   'repo.artifacts': CAPS.READ_IDEAS, 'repo.agent.tools.run': CAPS.WRITE_IDEAS, 'repo.procedures.list': CAPS.READ_IDEAS, 'repo.procedures.save': CAPS.WRITE_IDEAS, 'repo.procedures.fromRun': CAPS.WRITE_IDEAS, 'repo.procedures.replay': CAPS.WRITE_IDEAS, 'repo.procedures.remove': CAPS.WRITE_IDEAS,   // §0.60.118 DK1
   'repo.runs.list': CAPS.READ_IDEAS, 'repo.runs.rewind': CAPS.WRITE_IDEAS, 'repo.lessons': CAPS.READ_IDEAS,   // §0.60.105 RL4
@@ -4462,6 +4481,11 @@ function _matchRoute(method, url) {
     ['POST',   ['api','repos',    ':uuid','run'],                   'repo.run'],
     // §0.39.291 PV1/PV3 — does the code work? one verification; and the proof run (build → verify → repair, N rounds)
     ['POST',   ['api','repos',    ':uuid','verify'],                'repo.verify'],
+    ['GET',    ['api','repos',    ':uuid','pipeline'],              'repo.pipeline'],         // PL20 the pipeline's build of this project, its tasks and steps
+    ['POST',   ['api','repos',    ':uuid','pipeline'],              'repo.pipeline.build'],   // { words? } | { stop: true }
+    ['GET',    ['api','repos',    ':uuid','pipeline','picture'],    'repo.pipeline.picture'],
+    ['GET',    ['api','repos',    ':uuid','pipeline','frame'],      'repo.pipeline.frame'],     // PL21 ?w&h&x&y&held&click&cx&cy, the EGX canvas
+    ['GET',    ['api','repos',    ':uuid','pipeline','zip'],        'repo.pipeline.zip'],
     ['POST',   ['api','repos',    ':uuid','prove'],                 'repo.prove'],
     ['GET',    ['api','repos',    ':uuid','prove'],                 'repo.prove.status'],
     ['POST',   ['api','repos',    ':uuid','prove','cancel'],        'repo.prove.cancel'],
@@ -6148,6 +6172,9 @@ async function handle(req, res, route, query, body) {
     // repo's agent with the action; the agent returns only the replacement for that range, and Nexus builds the edit with
     // expect = the range's text when it was read — the model never addresses lines itself. explain returns the text only.
     case 'repo.code.edit': case 'repo.code.assist': {
+      // 2026-12-17: the agents' code_edit tool posts here too ({old,new} edits, or a chunk with its new text): this row stood before /code/:op and
+      // refused every one of them since 0.60.81. Only an edit by line range (from) is this handler's; any other is the code tools'.
+      if (action === 'repo.code.edit' && !(Array.isArray(body.edits) && body.edits.some((e) => e && e.from != null))) return handle(req, res, { action: 'repo.code', params: { ...params, op: 'edit' } }, query, body);
       const repo = getRepoLayer().get(params.uuid);
       if (!repo) return err(res, 404, `repo not found: ${params.uuid}`);
       const LE = _require('../../../../lib/line-edit.js');
@@ -8293,6 +8320,37 @@ async function handle(req, res, route, query, body) {
     }
     // §0.39.291 PV3 — the proof run: build every pending file, verify, send each failing file back with its exact
     // failure, again — until proven, the round bound, or a build that stalls. Background; follow it with GET.
+    // PL20 2026-12-17 - the Build button: the real pipeline (raid/canvas), its steps in repo/build-plan.js
+    case 'repo.pipeline': case 'repo.pipeline.build': case 'repo.pipeline.picture': case 'repo.pipeline.zip': case 'repo.pipeline.frame': {
+      const repo = getRepoLayer().get(params.uuid);
+      if (!repo) return err(res, 404, `repo not found: ${params.uuid}`);
+      const BP = await import('../repo/build-plan.js'), d = _pipelineDeps();
+      if (action === 'repo.pipeline.build') {
+        if (body.stop) { const r = BP.pipelineStop(repo.uuid); return r ? ok(res, { run: BP.pipelineView(r), stopping: true }) : err(res, 404, 'nothing is being built here'); }
+        if (repo.nexusSelf) return err(res, 400, 'this is a system of Nexus, not a project: the pipeline builds projects');
+        const r = BP.pipelineBuild(d, repo, body.words, !!body.again);
+        return r.error ? err(res, 400, r.error) : ok(res, { run: BP.pipelineView(r) });
+      }
+      if (action === 'repo.pipeline.frame') {
+        const q = (k) => Number(query[k]) || 0;
+        const v = BP.frameOf(d, repo.uuid, { w: q('w') || 1200, h: q('h') || 520, x: q('x'), y: q('y'), held: query.held === '1', click: q('click') ? { n: q('click'), x: q('cx'), y: q('cy') } : null });
+        if (v.error) return err(res, 404, v.error);
+        let b = null, tag = '';
+        for (let i = 0; i < 20; i++) { try { tag = String(fs.statSync(v.file).mtimeMs); const x = fs.readFileSync(v.file); if (x.length > 54 && x.length === x.readUInt32LE(2)) { b = x; break; } } catch (_) {} await new Promise((z) => setTimeout(z, 40)); }
+        if (!b) return err(res, 503, 'the canvas has no frame yet');
+        if (query.tag === tag) { res.writeHead(204); return res.end(); }
+        res.writeHead(200, { 'content-type': 'image/bmp', 'content-length': b.length, 'cache-control': 'no-store', 'x-frame': tag });
+        return res.end(b);
+      }
+      const r = BP.pipelineOf(d, repo.uuid);
+      if (action === 'repo.pipeline' && query.typing) return ok(res, { state: r ? r.state : null, now: r && r.state === 'running' ? r.now || null : null, step: r ? r.step : 0, typing: r && r.state === 'running' ? BP.typingOf(d) : [] });
+      if (action === 'repo.pipeline') return ok(res, { run: BP.pipelineView(r), words: (r && r.words) || _wordsOf(repo) });
+      const f = r && (action === 'repo.pipeline.zip' ? r.zip : r.picture);
+      if (!f || !fs.existsSync(f)) return err(res, 404, 'not made yet');
+      const b = fs.readFileSync(f);
+      res.writeHead(200, { 'content-type': action === 'repo.pipeline.zip' ? 'application/zip' : 'image/bmp', 'content-length': b.length, 'cache-control': 'no-store', ...(action === 'repo.pipeline.zip' ? { 'content-disposition': `attachment; filename="${r.name}.zip"` } : {}) });
+      return res.end(b);
+    }
     case 'repo.prove': {
       const repo = getRepoLayer().get(params.uuid);
       if (!repo) return err(res, 404, `repo not found: ${params.uuid}`);
@@ -8687,7 +8745,7 @@ async function handle(req, res, route, query, body) {
       const kind = query.kind === 'agent:build' ? 'agent:build' : 'agent:chat';
       const pinned = RA.getProvider(params.uuid);
       const d = await RA.doorRoute(kind, null);
-      return ok(res, { ok: !!d.route, kind, route: d.route || [], error: d.route ? null : (d.error || 'copilot gave no route'), pinned: pinned && pinned !== 'auto' ? pinned : null });
+      return ok(res, { ok: !!d.route, kind, route: d.route || [], error: d.route ? null : (d.error || 'inference gave no route'), pinned: pinned && pinned !== 'auto' ? pinned : null });
     }
 
     // §CT8 0.39.352 — James: "i want to see the agents activity in the code tab, in real time. like maybe have a little dot
@@ -9147,7 +9205,7 @@ async function handle(req, res, route, query, body) {
       if (!body.name) return err(res, 400, 'name (the tool) is required');
       const t0 = Date.now();
       const r = await _require('../../../../lib/repo-agent.js').runTool({ repo, name: String(body.name), args: body.args || {}, repoDir: _repoDiskDir(params.uuid) });
-      getIdeaOS().emit('idearium.repo.tool.ran', { repoUuid: repo.uuid, name: String(body.name), ok: !!(r && r.ok !== false && !r.error), ms: Date.now() - t0, by: 'person' });
+      getIdeaOS().emit('idearium.repo.tool.ran', { repoUuid: repo.uuid, name: String(body.name), ok: !!(r && r.ok !== false && !r.error), ms: Date.now() - t0, by: String(body.by || 'person').slice(0, 80) });
       return ok(res, { repoUuid: repo.uuid, name: String(body.name), ms: Date.now() - t0, result: r });
     }
     // §0.60.118 DK2 — the outputs panel: code blocks Guardian's artifact store saved from replies (guardian GET /artifacts, the

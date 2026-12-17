@@ -3299,7 +3299,7 @@ toolScope  ${st.toolScopeEnforced ? 'enforced' : 'NOT enforced on this path'}</d
       ${_sharedAgentNote(st)}
       <div style="margin:8px 0;font-size:10px">wearing the hat:
         ${_agentBackendHtml(cfg, _agentBackendOf(cfg) === 'ollama' ? await _ollamaModelList() : null)}
-        <div class="ag-note" style="margin-top:4px">ollama — a local model · copilot — copilot picks which one answers (only these settings decide what is sent) · guardian — through that agent's tab; every output lands the same way.</div>
+        <div class="ag-note" style="margin-top:4px">ollama — a local model · auto — inference picks which one answers (only these settings decide what is sent) · guardian — through that agent's tab; every output lands the same way.</div>
       </div>
       <div class="action-row">
         ${st.exists

@@ -85,9 +85,10 @@ module.exports = {
       state: { type: 'string', description: 'optional for action:"proof": passed | failed | none | no_tests | unsupported | test' },
       chunkId: { type: 'string', description: 'required for action:"get"' },
     },
-    required: ['repoUuid', 'action'],
+    required: ['action'],
   },
-  execute: async ({ repoUuid, action, query, file, chunkId, state } = {}) => {
+  execute: async ({ repoUuid: given, action, query, file, chunkId, state } = {}, ctx = {}) => {
+    const repoUuid = given || (ctx && ctx.context && ctx.context.repoUuid) || null;   // the run's own repo unless another is named, as the code tools do (2026-12-17)
     if (!repoUuid || !/^[A-Za-z0-9._-]+$/.test(repoUuid)) return { error: 'repoUuid is required (letters, digits, dot, dash, underscore)' };
     let path;
     if (action === 'search') {
