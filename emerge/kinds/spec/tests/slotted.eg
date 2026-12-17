@@ -61,3 +61,11 @@ test "the same folders for every record" {
   expect len(r.gaps) == 0 and len(r.notes) == 0 and r.kind == "system"
   expect SL.files(W.read(LOOP), {}).files == r.files
 }
+test "a spec may use a word that is one of Emerge's own: its function takes another name, what is kept does not" {
+  let w = W.read("# T\n\n```\nDoc \{\n  id: UUID\n  title: string\n  state: 'open' | 'shut'\n\}\n```\n\n- `doc.opened` — fired when it is opened.\n- `doc.moved_on` — fired when its state is changed.\n- `doc.written` — fired when its title is changed.\n")
+  let r = SL.files(w, {})
+  let p = map(r.files, fn(f) = f.path)
+  expect not M.of(w, w.events[2], {}).makes and M.of(w, w.events[2], {}).sets[0].field == "title" and M.of(w, w.events[0], {}).makes
+  expect p contains "doc/kept/state_.eg" and not (p contains "doc/kept/state.eg"), json(p)
+  for f in r.files { if f.path == "doc/doc.eg" { expect f.text contains "kept.state_(state.all)" and f.text contains "state: string" } }
+}

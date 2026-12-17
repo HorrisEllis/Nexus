@@ -77,7 +77,17 @@ fn _field(raw: string): any {
   }
   if _ew(name, "?") { name = slice(name, 0, len(name) - 1) }
   if not _word(name) { return null }
-  return { name: name, type: type, allowed: _allowed(type), says: says }
+  var f = { name: name, type: type, allowed: _allowed(type), says: says }
+  // a number with a range after it (int 0..10) keeps it; it is still the person who gives it (SE18)
+  if type matches "^(int|num|number|float) .+" {
+    let g = B._range(trim(slice(type, find_text(type, " "), len(type))))
+    if g != null {
+      f["low"] = g.low
+      f["high"] = g.high
+      f["asked"] = true
+    }
+  }
+  return f
 }
 
 /** fields on one line, parted by commas that are not inside brackets or quotes */
@@ -130,7 +140,7 @@ fn _rule_line(t: string): bool {
 
 fn read(text: string): map {
   if B.is(text) { return B.read(text) }
-  var w = { name: "", purpose: "", records: [], events: [], rules: [], flow: [], unplaced: [] }
+  var w = { name: "", purpose: "", records: [], events: [], rules: [], flow: [], unplaced: [], answers: {} }
   let lines = split(replace(text, "\r", ""), "\n")
   var n = 0
   var fence = false
@@ -146,10 +156,14 @@ fn read(text: string): map {
         let at = _at(w.records, open.name)
         if at < 0 { w.records = push(w.records, open) }
         else { for f in open.fields { w.records[at].fields = _put_field(w.records[at].fields, f) } }
+        w.records[_at(w.records, open.name)]["ends"] = n
         open = null
       } else {
         let f = _field(t)
-        if f != null { open.fields = _put_field(open.fields, f) }
+        if f != null {
+          f["line"] = n
+          open.fields = _put_field(open.fields, f)
+        }
         else if t != "" and not _sw(t, "//") { w.unplaced = push(w.unplaced, { line: n, says: t }) }
       }
     }
@@ -159,6 +173,17 @@ fn read(text: string): map {
       if w.name == "" { w.name = _strip(replace(t, "#", "")) }
     }
     else if t == "" or t == "---" { }
+    // an answer to a gap, with who gave it (SE19)
+    else if section == "answers" and _item(t) != null {
+      let a = _strip(_item(t))
+      let c = find_text(a, ": ")
+      if c > 0 {
+        var v = trim(slice(a, c + 2, len(a)))
+        let by = find_text(v, " (")
+        if by > 0 { v = trim(slice(v, 0, by)) }
+        w.answers[slice(a, 0, c)] = v
+      }
+    }
     else {
       let b = find_text(t, "\{")
       var head = ""

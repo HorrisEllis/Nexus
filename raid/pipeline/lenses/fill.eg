@@ -1,0 +1,97 @@
+// raid/pipeline/lenses/fill.eg  a gap of a spec, put to each of his lenses: the small model picks one of the gap's own choices or says it is not sure, and what
+// more than half of the lenses say is the answer (SE21, docs/2026-12-04-spec-compiler-in-emerge-phasemap.spec). By his end-state framework, M1 to M5: never
+// guess, pick and don't invent, hold nothing, and the answer is the model's, unverified. James Brooks, 2026-12-17: "have the compiler use my frameworks, the
+// raid ones, innovation, gaps, and lenses for filling them in."
+//   lenses(dir)                        his lenses as they are written now: [{ name, does, asks }]
+//   about(w, gap)                      what the spec says of it, and nothing else of the spec
+//   ask(door, gap, about, lens, freely)  one of its choices, or "not sure"; lens null: asked plainly
+//   agree(said, of)                    { answer, n, of }: answer null when no one answer has more than half
+use "../../../emerge/kinds/core/box.eg" as box
+use "../../../emerge/kinds/convert/box-value.eg" as bv
+let UNSURE = "not sure"
+
+fn lenses(dir) {
+  var out = []
+  for n in sort(list_dir(dir)) {
+    if n ends_with ".lens" {
+      let p = box.parse(read_file(dir + "/" + n), [])
+      if not p.ok { raise("lens: " + n + " does not parse: " + p.why) }
+      for b in p.boxes {
+        let v = bv.as_value(b)
+        if b.kind == "lens" { out[len(out)] = { name: slice(n, 0, len(n) - 5), does: get(v, "does", ""), asks: get(v, "asks", "") } }
+      }
+    }
+  }
+  return out
+}
+
+fn about(w, g) {
+  var l = ["What it is for: " + w.purpose]
+  for e in w.events {
+    if g.id starts_with e.name + " " {
+      let noun = split(replace(e.name, "_", "."), ".")[0]
+      for r in w.records { if lower(r.name) ends_with noun {
+        l[len(l)] = "A " + r.name + " keeps:"
+        for f in r.fields { if f.name != "id" {
+          var t = "- " + f.name + " (" + f.type + ")"
+          if f.says != "" { t = t + ": " + f.says }
+          l[len(l)] = t
+        } }
+      } }
+      l[len(l)] = "What happens: " + e.name + ", " + e.says
+    }
+  }
+  return join(l, "\n")
+}
+
+fn _grammar(choices) = "root ::= " + join(map(choices + [UNSURE], fn(c) = json(c)), " | ") + "\n"
+
+fn ask(door, g, says, lens, freely) {
+  var t = says + "\n\nQuestion: " + g.ask + "\n"
+  if lens != null { t = t + "\nBefore you answer, look at it this way (" + replace(lens.name, "-", " ") + "): " + lens.asks + "\n" }
+  t = t + "\nAnswer with exactly one of: " + join(g.choices + [UNSURE], ", ") + ".\nNever guess: when what is written above does not settle it, the answer is \"" + UNSURE + "\".\nAnswer:"
+  let q = { messages: [{ role: "user", content: t }], temperature: freely, max_tokens: 24, grammar: _grammar(g.choices) }
+  let f = "fill-" + uid() + ".ask"
+  write_bytes(f, bytes(json(q)))
+  let r = proc_run("curl", ["-s", "-m", "120", door + "/v1/chat/completions", "-H", "content-type: application/json", "--data-binary", "@" + f])
+  remove_path(f)
+  if find_text(r.out, "\"choices\"") < 0 { raise("the model did not answer: " + slice(r.out, 0, 200)) }
+  return trim(str(parse_json(r.out).choices[0].message.content))
+}
+
+/** systems thinking, his toolkit Section 14 ("use associations ... think in systems"): not which one, but how each stands to what happens. Every choice is asked by
+ *  itself, yes or no, so many times; the answer is the one thing that is related, and no answer when none is or two are as near */
+fn related(door, g, says, event_says, times) {
+  var yes = {}
+  for c in g.choices {
+    var n = 0
+    for i in 0..times {
+      let a = ask(door, { ask: "This happens: \"" + event_says + "\" Because of it, is its " + replace(c, "_", " ") + " now a different one than before?", choices: ["yes", "no"] }, says, null, 0.4)
+      if a == "yes" { n = n + 1 }
+    }
+    yes[c] = n
+  }
+  var best = null
+  var next = 0
+  for c in g.choices {
+    if best == null { best = c }
+    else if yes[c] > yes[best] {
+      next = yes[best]
+      best = c
+    }
+    else { next = max(next, yes[c]) }
+  }
+  if best == null { return { answer: null, n: 0, of: times, each: yes } }
+  if yes[best] * 2 > times and next * 2 <= times { return { answer: best, n: yes[best], of: times, each: yes } }
+  return { answer: null, n: yes[best], of: times, each: yes }
+}
+
+fn agree(said) {
+  var n = {}
+  for s in said { n[s] = get(n, s, 0) + 1 }
+  for k in keys(n) { if n[k] * 2 > len(said) {
+    if k == UNSURE { return { answer: null, n: n[k], of: len(said) } }
+    return { answer: k, n: n[k], of: len(said) }
+  } }
+  return { answer: null, n: 0, of: len(said) }
+}

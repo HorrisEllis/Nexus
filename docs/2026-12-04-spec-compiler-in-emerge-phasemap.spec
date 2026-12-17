@@ -900,3 +900,20 @@ spec:
       kind: "slotted.eg says what it made is: a tool (settings a person works) or a system (Emerge core.spec.eg 2026-12-17 (c): what a core is is a kind)"
       open: "what a tool does is in words, kept as rules and counted, not written: Swarm Oscillator has every setting and no sound; its parts (osc-va, filter-svf, lfo ...) are named and not yet
         joined, though Emerge's audio/ holds three of them; a gap's answer is not yet written into the spec; lines that run over two lines of a block are read one by one"
+# SE18 ADDENDUM 2026-12-17 (a range in a record). James Brooks, 2026-12-17: "lets get this building from my specs. and this one" (his Eravos spec: "intensity (0–10)", "valence (-1 to +1)").
+#   Found: a setting of a block spec keeps its range (SE17); a field of a record written in words ("intensity: int 0..10") lost it, so 50 was kept.
+#   So: written.eg reads a range after a number's type with the same reader (blocks.eg _range). The person still gives the value: it never starts at the lowest by itself.
+#   Proof: tests/written.eg, and a feeling with an intensity of 50 refused by the core made from the spec.
+# SE19 ADDENDUM 2026-12-17 (an answer is in the spec). The field in Emergence (EMG80) is where a spec is written. written.eg reads "## Answers": a line "- <gap id>: <answer> (who)" is the answer
+#   of that gap; meaning.eg takes it, also for what an event is about. A record, a field and an event say their line, so what shows them can change them in the text. These
+#   files are Emerge's (kinds/spec there), received by Nexus and placed in Emergence by its core.
+# SE20 ADDENDUM 2026-12-17 (a spec may use any word). James Brooks, 2026-12-17: "have it built without ai, or with the 3b". Found by making the field's own spec: a field named state (a word
+#   of Emerge's) became a function's name and did not build. A function's name that is a word of Emerge's takes an _ after it; what is kept and what is asked keep the spec's own word.
+# SE21 ADDENDUM 2026-12-17 (his lenses are a source a gap is asked of). James Brooks, 2026-12-17: "have the compiler use my frameworks, the raid ones, innovation, gaps, and lenses for filling
+#   them in."  SE14's third source, by his end-state framework's own axioms for a model (raid/pipeline/frameworks/end-state.framework M1 to M5): never guess, a skip is fair, pick and
+#   don't invent, hold nothing, and what a model says is the model's and unverified until checked.
+#   build: raid/pipeline/lenses/fill.eg. A gap with choices is put to each of his lenses (the .lens files, read each time): the small model is handed the one gap, what the spec says of it,
+#     and that lens's own question, and can only write one of the choices or "not sure" (a grammar). Kept only when more than half of all the lenses say the same one; else the gap stays open
+#     and is asked of him. Kept, it is written in the spec under "## Answers" as "(his lenses, the 3b, 8 of 11)", so it is never taken for his word and he can change it.
+#   The compiler still knows no source (reuse.eg): RAID hands this one in.
+#   first measured, before it is joined to anything: gaps whose answer is known, and gaps that cannot be known, with his lenses and without them the same number of times.

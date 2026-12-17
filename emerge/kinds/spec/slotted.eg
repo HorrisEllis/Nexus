@@ -17,6 +17,12 @@ use "./meaning.eg" as M
 
 let TYPES = { string: "\"\"", num: "0", bool: "false", list: "[]" }
 
+// the words of Emerge itself: no function can have one for its name (SE20)
+let WORDS = split("use as fn compartment component template spawn wire send state constraint invariant on axiom test let var if else while for in break skip return emit with record gap promote try expect whatif true false null and or not contains starts_with ends_with matches out", " ")
+fn _safe(name: string): string {
+  if WORDS contains name { return name + "_" }
+  return name
+}
 fn _comp(name: string): string = upper(slice(name, 0, 1)) + slice(name, 1, len(name))
 fn _has(r: map, name: string): bool = W._at(r.fields, name) >= 0
 
@@ -47,9 +53,9 @@ fn _new(r: map, verbs: list, from: map): string {
 
 fn _kept(r: map, f: map): string {
   if has(f, "low") {
-    return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is from " + str(f.low) + " to " + str(f.high) + "\nfn " + f.name + "(all) \{\n  for id in keys(all) \{\n    if all[id]." + f.name + " < " + _n(f.low) + " or all[id]." + f.name + " > " + _n(f.high) + " \{ return false \}\n  \}\n  return true\n\}\n"
+    return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is from " + str(f.low) + " to " + str(f.high) + "\nfn " + _safe(f.name) + "(all) \{\n  for id in keys(all) \{\n    if all[id]." + f.name + " < " + _n(f.low) + " or all[id]." + f.name + " > " + _n(f.high) + " \{ return false \}\n  \}\n  return true\n\}\n"
   }
-  return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is one it allows: " + join(f.allowed, ", ") + "\nfn " + f.name + "(all) \{\n  for id in keys(all) \{\n    if not (" + json(f.allowed) + " contains all[id]." + f.name + ") \{ return false \}\n  \}\n  return true\n\}\n"
+  return "// " + f.name + "(all)  every " + r.name + "'s " + f.name + " is one it allows: " + join(f.allowed, ", ") + "\nfn " + _safe(f.name) + "(all) \{\n  for id in keys(all) \{\n    if not (" + json(f.allowed) + " contains all[id]." + f.name + ") \{ return false \}\n  \}\n  return true\n\}\n"
 }
 
 /** a value as Emerge text: a brace in words is kept a brace */
@@ -121,10 +127,10 @@ fn files(w: map, answers: map): map {
     var cons = ["  constraint it_is_there hard \{ state.refused != \"it_is_there\" \}", "  constraint it_is_new hard \{ state.refused != \"it_is_new\" \}"]
     for f in r.fields {
       if len(f.allowed) > 0 or has(f, "low") {
-        out[len(out)] = { path: low + "/kept/" + f.name + ".eg", text: _kept(r, f) }
+        out[len(out)] = { path: low + "/kept/" + _safe(f.name) + ".eg", text: _kept(r, f) }
         var held = "_is_one_it_allows"
         if has(f, "low") { held = "_is_in_its_range" }
-        cons[len(cons)] = "  constraint " + f.name + held + " hard \{ kept." + f.name + "(state.all) \}"
+        cons[len(cons)] = "  constraint " + f.name + held + " hard \{ kept." + _safe(f.name) + "(state.all) \}"
       }
     }
     let given = _asked(r, mine, makers)
@@ -137,7 +143,7 @@ fn files(w: map, answers: map): map {
     for m in mine {
       var says = ""
       for e in w.events { if e.name == m.event { says = e.says } }
-      let fnm = W.plain(m.verb)
+      let fnm = _safe(W.plain(m.verb))
       if m.makes {
         out[len(out)] = { path: low + "/happens/" + fnm + ".eg", text: "// " + fnm + "(all, x)  " + m.event + " " + says + "\nfn " + fnm + "(all, x) \{\n  var now = all\n  now[x.id] = " + _new(r, verbs, asked) + "\n  return now\n\}\n" }
         ways[len(ways)] = { name: fnm, label: "new " + W._low(_spoken(r.name)), makes: true, told: false, takes: map(given, fn(g) = _take(w, g, [])) }

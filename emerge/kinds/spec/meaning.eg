@@ -90,7 +90,7 @@ fn first(f: map, verbs: list): any {
   }
   if _list_type(f) { return "[]" }
   if _bool_type(f) { return "false" }
-  if has(f, "low") { return str(f.low) }
+  if has(f, "low") and not has(f, "asked") { return str(f.low) }
   if W._ew(f.type, "?") and _num_type(f) { return "0" }
   if W._ew(f.type, "?") { return "\"\"" }
   return null
@@ -129,11 +129,20 @@ fn _new_one(r: map, says: list): bool {
   return false
 }
 
+/** its words say one of its fields changes ("when its text is changed"): it happens to one that is there, whatever its verb */
+fn _its(r: map, says: list): bool {
+  for i in 0..len(says) {
+    if says[i] == "its" and i + 3 < len(says) { if says[i + 2] == "is" and ["changed", "given", "named", "set", "moved"] contains says[i + 3] and len(filter(r.fields, fn(f) = f.name == says[i + 1])) == 1 { return true } }
+  }
+  return false
+}
+
 fn of(w: map, e: map, answers: map): map {
   let ps = split(e.name, ".")
   let verb = ps[len(ps) - 1]
   let cs = carries(e)
-  let r = W.of_event(w, e)
+  var r = W.of_event(w, e)
+  if r == null and has(answers, e.name + " is about") { for x in w.records { if x.name == answers[e.name + " is about"] { r = x } } }
   var out = { event: e.name, verb: verb, record: null, makes: false, sets: [], also: [], carries: cs, gaps: [] }
   if r == null {
     out.gaps = [{ id: e.name + " is about", ask: "What does " + e.name + " happen to? It is: " + e.says, choices: map(w.records, fn(x) = x.name) }]
@@ -143,7 +152,7 @@ fn of(w: map, e: map, answers: map): map {
   for x in w.records {
     if x.name != r.name { for p in _name_parts(x.name) { if len(p) > 3 and same(p, verb) and not (out.also contains x.name) { out.also = push(out.also, x.name) } } }
   }
-  if MAKES contains verb or _new_one(r, _tokens(e.says)) {
+  if (MAKES contains verb or _new_one(r, _tokens(e.says))) and not _its(r, _tokens(e.says)) {
     out.makes = true
     return out
   }

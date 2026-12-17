@@ -1,0 +1,50 @@
+// raid/pipeline/lenses/fill.trial.eg  fill.eg measured (SE21): gaps whose answer is known and gaps that cannot be known, with his lenses and without them the
+// same number of times. The gaps are the coder's, not his: his own are the real test.   fill.trial <door> <lenses folder>
+use "../../../emerge/kinds/spec/written.eg" as W
+use "../../../emerge/kinds/spec/slotted.eg" as S
+use "./fill.eg" as F
+fn _spec(purpose, rec, fields, ev, says) = "# T\n\n## 0. Purpose\n\n" + purpose + "\n\n```\n" + rec + " \{\n  id: UUID\n" + join(map(split(fields, ";"), fn(f) = "  " + trim(f)), "\n") + "\n\}\n```\n\n- `" + lower(rec) + "." + ev + "` — " + says + "\n"
+let KNOWN = [
+  ["Keeps the jars in a kitchen.", "Jar", "size: string;shelf: string;colour: string", "moved", "somebody carries it to another spot.", "shelf"],
+  ["Looks after plants.", "Plant", "nickname: string;height: number;watered_at: string", "grew", "it got taller since last time.", "height"],
+  ["Lends out books.", "Book", "author: string;pages: number;borrower: string", "lent", "a friend takes it home.", "borrower"],
+  ["Keeps feelings, in private.", "Feeling", "raw: string;strength: number;place: string", "eased", "it does not hurt as much as it did.", "strength"],
+  ["Plans dates for two people.", "Date", "idea: string;day: string;cost: number", "postponed", "they cannot make it and pick a later one.", "day"],
+  ["Tracks parcels.", "Parcel", "weight: number;town: string;sender: string", "arrived", "the van gets to its next stop.", "town"],
+  ["Keeps songs.", "Song", "lyrics: string;tempo: number;singer: string", "sped_up", "it is played faster.", "tempo"],
+  ["Runs a small shop.", "Item", "label: string;price: number;stock: number", "discounted", "it goes on sale.", "price"]
+]
+let UNKNOWN = [
+  ["Keeps the jars in a kitchen.", "Jar", "size: string;shelf: string;colour: string", "noted", "somebody looks at it."],
+  ["Lends out books.", "Book", "author: string;pages: number;borrower: string", "fixed", "a mistake in it is put right."],
+  ["Keeps songs.", "Song", "lyrics: string;tempo: number;singer: string", "improved", "it gets better."],
+  ["Runs a small shop.", "Item", "label: string;price: number;stock: number", "reviewed", "the owner goes over it."]
+]
+let a = args()
+let ls = F.lenses(a[1])
+let t0 = now_ms()
+fn one(c, right) {
+  let w = W.read(_spec(c[0], c[1], c[2], c[3], c[4]))
+  let gs = S.files(w, {}).gaps
+  if len(gs) != 1 { return print("no gap: " + c[3] + " " + json(gs)) }
+  let says = F.about(w, gs[0])
+  let plain = map(range(0, len(ls)), fn(i) = F.ask(a[0], gs[0], says, null, 0.7))
+  let seen = map(ls, fn(l) = F.ask(a[0], gs[0], says, l, 0.2))
+  for r in [["plain ", plain], ["lenses", seen]] {
+    let g = F.agree(r[1])
+    var how = "open"
+    if g.answer != null { how = "WRONG" }
+    if g.answer == right { how = "right" }
+    print(r[0] + " | " + how + " | " + lower(c[1]) + "." + c[3] + " | wants " + str(right) + " | says " + str(g.answer) + " " + str(g.n) + " of " + str(g.of) + " | " + join(r[1], ", "))
+  }
+  let q = F.related(a[0], gs[0], says, c[4], 5)
+  var how = "open"
+  if q.answer != null { how = "WRONG" }
+  if q.answer == right { how = "right" }
+  print("relate | " + how + " | " + lower(c[1]) + "." + c[3] + " | wants " + str(right) + " | says " + str(q.answer) + " | " + json(q.each))
+  return null
+}
+print(str(len(ls)) + " lenses")
+for c in KNOWN { one(c, c[5]) }
+for c in UNKNOWN { one(c, null) }
+print(str(now_ms() - t0) + " ms")
