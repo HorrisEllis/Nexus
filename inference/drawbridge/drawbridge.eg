@@ -91,6 +91,10 @@ fn declare(b: map, s: map): list {
   // 2026-12-17 — inference's own core, started by COS from its core file (cos/manager/supervisor.js builds it in this folder): its job engine
   // (tasks) answers each ask on the core's beat. James Brooks: "it uses the core now or nothing" · "just get it connectred"
   ps = push(ps, { name: "inference", cmd: "inference/inference.eg", args: [], cwd: ".", optional: true })
+  // 2026-12-17 — the chat with the model server, its own process, so copilot.anonymousservers.info (the anonymous-servers proxy vhost) always
+  // has it to route to. James Brooks: "wire it into copilot.anonymousservers.info" · "integrate it". It asks the drawbridge directly (no :3749,
+  // no port), so copilot's own crashes never take it down. Binds 127.0.0.1:47160; the proxy fronts the subdomain.
+  ps = push(ps, { name: "copilot-chat", cmd: "node", args: ["inference/copilot/chat/server.js", "--port", "47160"], cwd: ".", healthUrl: "http://127.0.0.1:47160/", optional: true })
   // his, 2026-12-04: "copilot, ollama need to migrate into inference": each member keeps its own declaration (its compartment.json); its
   // process is carried here, under its own name, so COS starts it from inference/ and no caller breaks
   for f in MEMBERS {
