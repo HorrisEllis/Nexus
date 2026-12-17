@@ -1,0 +1,17 @@
+field idea : idea id "idea.f61e0f14-3e4b-45f0-96aa-97ba60755dd2-idea" uuid "788f16ad-c444-4028-8081-9295a2e526bf" {
+  uuid = "f61e0f14-3e4b-45f0-96aa-97ba60755dd2"
+  slug = "okay-needs-to-offer-gap-only-as-a-last-resort-have"
+  text = "okay needs to offer gap only as a last resort. have it retry even.\n\nnot NONE. have it feed the input back into itself with each question and ask if it is sure of its answer. then we have the adversarial system invert the assumption or answer. \n\nask things like:\nWhat happened if x failed? \nwhat if y didn't work?\nWhat if <primitive> didn't complete the structure?\nlike attacking the structure from the bottom up.\n\nmake like a adversarial .framework. i want raid to be able to change this, i want to change them\n\n\nlike add that to the framework.\nwe can always move it more recursive.\nAlso gaps are okay to say if it's unknown, or uncertain.\n\nlike be like:\nif it says i dont know,\nmove deeper.;\nlike why is this something you don't understand. What can we do about that? what tools, context, resources would you need to understand this? \nDid you try breaking it down into pieces?\nlike if its a gap be like:\nWhat do you understand about request this and what do you not?\nWhat are the constraints you found, with nexus, yourself, and the pipeline or methods you were given?\nWhat would bridge the gap do you think? \n\nthen we can have a section in the idea logger for each model. for their proposals."
+  quotes = ["okay needs to offer gap only as a last resort. have it retry even.\n\nnot NONE. have it feed the input back into itself with each question and ask if it is sure of its answer. then we have the adversarial system invert the assumption or answer. \n\nask things like:\nWhat happened if x failed? \nwhat if y didn't work?\nWhat if <primitive> didn't complete the structure?\nlike attacking the structure from the bottom up.\n\nmake like a adversarial .framework. i want raid to be able to change this, i want to change them\n\n\nlike add that to the framework.\nwe can always move it more recursive.\nAlso gaps are okay to say if it's unknown, or uncertain.\n\nlike be like:\nif it says i dont know,\nmove deeper.;\nlike why is this something you don't understand. What can we do about that? what tools, context, resources would you need to understand this? \nDid you try breaking it down into pieces?\nlike if its a gap be like:\nWhat do you understand about request this and what do you not?\nWhat are the constraints you found, with nexus, yourself, and the pipeline or methods you were given?\nWhat would bridge the gap do you think? \n\nthen we can have a section in the idea logger for each model. for their proposals."]
+  by = "James Brooks"
+  source = "claude code"
+  tags = ["chat"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797207033233
+  updatedAt = 1797207033233
+  said = 1797206893941
+  said_at = "2026-12-14T00:08:13.941Z"
+  said_on = "2026-12-13"
+}

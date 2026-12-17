@@ -11,5 +11,8 @@ field idea : idea id "idea.0f77d81b-a9c4-43f1-acbc-b1e6430b5bbf-idea" uuid "dc32
   became = []
   createdAt = 1797066490680
   updatedAt = 1797066490680
+
+  said = 1797066473897
+  said_at = "2026-12-12T09:07:53.897Z"
   said_on = "2026-12-12"
 }

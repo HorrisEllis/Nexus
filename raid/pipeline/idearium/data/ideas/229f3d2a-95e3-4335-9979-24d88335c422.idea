@@ -1,0 +1,17 @@
+field idea : idea id "idea.229f3d2a-95e3-4335-9979-24d88335c422-idea" uuid "d6a1c27d-7893-473f-8db1-764fc1de8e51" {
+  uuid = "229f3d2a-95e3-4335-9979-24d88335c422"
+  slug = "we-can-use-my-framework-for-gap-finding-and-gap-fi"
+  text = "we can use my framework for gap finding and gap filling.\nAlso like:\nWhat interface does this need? \n\n\nwe can reuse the answers to build a list overtime of correct answers to use f\n\nWe can also use invers thinking, contrast thinking, and shadow space reasoning\n\n\nthen I want all gaps noted in a table and in the spec. then we have it use my framework and shadow and negative space reasoning. We can also ask like, What would you need to understand this better"
+  quotes = ["we can use my framework for gap finding and gap filling.\nAlso like:\nWhat interface does this need? \n\n\nwe can reuse the answers to build a list overtime of correct answers to use f\n\nWe can also use invers thinking, contrast thinking, and shadow space reasoning\n\n\nthen I want all gaps noted in a table and in the spec. then we have it use my framework and shadow and negative space reasoning. We can also ask like, What would you need to understand this better"]
+  by = "James Brooks"
+  source = "claude code"
+  tags = ["chat"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797207033231
+  updatedAt = 1797207033231
+  said = 1797206136584
+  said_at = "2026-12-13T23:55:36.584Z"
+  said_on = "2026-12-13"
+}

@@ -9,7 +9,7 @@ field idea : idea id "idea.3b8cc0ee-bcba-46c1-bd4d-8c56f798d538-idea" uuid "9512
   phase = "seed"
   createdAt = 1796845259491
   updatedAt = 1796845259526
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-what-ifs-are-branches"
   field became-1 : became id "idea.3b8cc0ee-bcba-46c1-bd4d-8c56f798d538-idea.became-1" uuid "1415f27a-c955-4f5a-88b5-6679c6ae449d" {
     what = "PC40a built: raid/pipeline/branch.eg; a stuck step branches and the run returns to the gate it left"
@@ -29,4 +29,7 @@ field idea : idea id "idea.3b8cc0ee-bcba-46c1-bd4d-8c56f798d538-idea" uuid "9512
     at = 1796845259526
     at_iso = "2026-12-09T19:40:59.526Z"
   }
+  said = 1796842098029
+  said_at = "2026-12-09T18:48:18.029Z"
+  said_on = "2026-12-09"
 }

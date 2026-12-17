@@ -1,0 +1,17 @@
+field idea : idea id "idea.dcd78f75-f0bf-4640-b07e-a80a492b7e4d-idea" uuid "ec420fe8-6dcc-46aa-8c94-20247501fa43" {
+  uuid = "dcd78f75-f0bf-4640-b07e-a80a492b7e4d"
+  slug = "im-saying-the-agent-features-build-as-features-add"
+  text = "im saying the agent features build as features added to inference for the agent features. like all the pipeline features added to the pipeline. idearium becoming the studio for emerge sdk and pillar sdk. emergent graphics is the the studio to build applications in emerge using the sdks. the interact through the sdks. i am thinking something like the spec workshop but called field. like builds using emerge. graphics emergent graphics sdk? can edit, build, design, debug, etc with a visual architecture, lineage, build cycle, debugging, visual runtime envirement envirement. but keep it agnostic. this will build anything, os, applications for operating systems, apps for mobile, props for games, like this will be massive. agnostic. and a way to track it all and keep it up to date."
+  quotes = ["im saying the agent features build as features added to inference for the agent features. like all the pipeline features added to the pipeline. idearium becoming the studio for emerge sdk and pillar sdk. emergent graphics is the the studio to build applications in emerge using the sdks. the interact through the sdks. i am thinking something like the spec workshop but called field. like builds using emerge. graphics emergent graphics sdk? can edit, build, design, debug, etc with a visual architecture, lineage, build cycle, debugging, visual runtime envirement envirement. but keep it agnostic. this will build anything, os, applications for operating systems, apps for mobile, props for games, like this will be massive. agnostic. and a way to track it all and keep it up to date."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797195433430
+  updatedAt = 1797195433430
+  said = 1797195405336
+  said_at = "2026-12-13T20:56:45.336Z"
+  said_on = "2026-12-13"
+}

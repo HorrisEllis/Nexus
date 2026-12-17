@@ -1,0 +1,38 @@
+// raid/pipeline/test/iterate-emerge.test.eg — iterate-emerge.eg's check on versions written by hand (right, wrong, copied, endless, refused).
+use "../iterate-emerge.eg" as IE
+
+let N = "emerge/emerge/lang/native/bin/emerge.exe"
+let C = { id: "gain", name: "gain", params: ["xs", "k"], does: "each number times k", turns: 1, best: "", held: [], last: "", why: "", since: 0,
+  examples: [{ ask: "gain([1, 2], 2)", gives: "[2, 4]" }, { ask: "gain([], 3)", gives: "[]" }], kept: [{ ask: "gain([5], 3)", gives: "[15]" }] }
+fn judge(t: string): map { let k = IE.check(N, "raid/data/build/test-iterate"); return k(C, t) }
+
+test "IE-01 a right version holds every example and is timed" {
+  let r = judge("fn gain(xs, k) \{\n  return map(xs, fn(x) = x * k)\n\}")
+  expect len(r.held) == 2
+  expect len(r.ms) == 7
+  expect r.ms[0] > 0
+}
+test "IE-02 a wrong one says what it gave and what it must give; what does hold is still counted" {
+  let r = judge("fn gain(xs, k) \{\n  return map(xs, fn(x) = x + k)\n\}")
+  expect r.held == ["gain([], 3)"]
+  expect r.why == "gain([1, 2], 2) gave [3,4] and must give [2, 4]"
+}
+test "IE-03 one that copies the examples' answers is caught by the example it was never shown" {
+  let r = judge("fn gain(xs, k) \{\n  if len(xs) == 2 \{ return [2, 4] \}\n  return []\n\}")
+  expect len(r.held) == 1
+  expect find_text(r.why, "general rule") >= 0
+}
+test "IE-04 one that never ends is stopped, and one Emerge refuses says why" {
+  expect find_text(judge("fn gain(xs, k) \{\n  while true \{ \}\n  return xs\n\}").why, "never ended") >= 0
+  expect find_text(judge("fn gain(xs, k) \{\n  return nothing_here\n\}").why, "refused") >= 0
+}
+test "IE-05 the function is found inside a reply with words and a code block round it" {
+  expect IE.function_in("Sure!\n```eg\nfn gain(xs, k) \{\n  let a = \"\}\"\n  return xs\n\}\n```\nDone", "gain") == "fn gain(xs, k) \{\n  let a = \"\}\"\n  return xs\n\}"
+  expect IE.function_in("no code", "gain") == ""
+}
+test "IE-06 a refusal names the compiler's reason and the line, and the contract's first line is kept whole" {
+  let r = judge("fn gain(xs, k) \{\n  for i in 3 down to 0 \{ \}\n  return xs\n\}")
+  expect find_text(r.why, "expected") >= 0
+  expect find_text(r.why, "down to 0") >= 0
+  expect IE.with_head("fn gain(xs: list): list \{\n  return xs\n\}", C) == "fn gain(xs, k) \{\n  return xs\n\}"
+}

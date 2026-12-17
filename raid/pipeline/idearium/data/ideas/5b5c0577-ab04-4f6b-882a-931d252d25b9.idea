@@ -9,7 +9,7 @@ field idea : idea id "idea.5b5c0577-ab04-4f6b-882a-931d252d25b9-idea" uuid "18ce
   phase = "seed"
   createdAt = 1796861903495
   updatedAt = 1796861903505
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-core-is-the-ui"
   field became-1 : became id "idea.5b5c0577-ab04-4f6b-882a-931d252d25b9-idea.became-1" uuid "4bbd2115-1aeb-4a95-89fe-c3cfb096989a" {
     what = "DB27 expanded: CRF-CIE-EG the UI's contract, the core is also the UI (EGX), Architect (DB30) modifies the architecture"
@@ -17,4 +17,7 @@ field idea : idea id "idea.5b5c0577-ab04-4f6b-882a-931d252d25b9-idea" uuid "18ce
     at = 1796861903505
     at_iso = "2026-12-10T00:18:23.505Z"
   }
+  said = 1796861861061
+  said_at = "2026-12-10T00:17:41.061Z"
+  said_on = "2026-12-09"
 }

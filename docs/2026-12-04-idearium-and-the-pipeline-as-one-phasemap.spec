@@ -471,3 +471,85 @@ spec:
 #                                        downloads). Its name: EMG33 today; his name for it is open (his: "emc33 needs to be named something
 #                                        different").
 # Order: RT1 → RT2 → RT3 → RT4. Proof for each before it is called built: a run listed on his screen with every project, its pass and fail.
+
+# ── ADDENDUM 2026-12-13 (mapped, not built) — Idearium the studio of the SDKs; Field; the rest to its owners (his) ──
+# James Brooks, 2026-12-13, in order: "no the rebuild for idearium" · "or we rebuild whats in idearium in the pipeline. and model server" ·
+# "im saying the agent features build as features added to inference for the agent features. like all the pipeline features added to the
+# pipeline. idearium becoming the studio for emerge sdk and pillar sdk. emergent graphics is the the studio to build applications in emerge
+# using the sdks. the interact through the sdks. i am thinking something like the spec workshop but called field." · "keep it agnostic. this
+# will build anything" · "and a way to track it all and keep it up to date." · "with copilot able to assist with anything. also look genesis.
+# like it all builds from the core using crf-cie-eg"
+#   Refines RAID_D1 (the newer wins, §8.8): agent features to inference; pipeline features to the pipeline; what stays Idearium's is the
+#   studio of the SDKs. RAID12 (the Emerge workshop) is Field, in EmergentGraphics, his name for it.
+#   RAID5, the routes and files: raid/pipeline/idearium/spec/census.eg. 515 routes and 285 code files (77,684 lines), each one home, none
+#     unplaced. Its other half (the automation engine's files; who calls each) is still to do. Two files mix every home and are split as their
+#     parts move: api/index.js (counted under cos) and ui/js/app.js (counted under the studio).
+#   The studio: raid/pipeline/idearium/spec/studio.spec.eg, a new system on genesis. Compiled: 13 relational fields, none missing; 12 of 12
+#     genesis blocks, 37 of 37 laws stated. It takes the place of idearium-on-egx.spec.eg (kept, §0.3).
+#   Field: EmergentGraphics spec/field.spec.eg. Compiled: 21 relational fields, none missing. It stands on new-project.spec.eg and canvas.spec.
+#   An SDK is a project's core: what it offers, with its shapes (emerge.spec API1). The coder's reading, to confirm: three, Emerge's, Pillar's
+#     and EmergentGraphics' (his question, "graphics emergent graphics sdk?").
+#   ST1 an SDK read from its core ... Emerge's core first: what it offers, its ins and outs (API1). The studio and Field both wait on it.
+#   ST2 a change checked ............ against every project that uses it (API2).         ST3 released and rippled, in his order (API3).
+#   ST4 tracked ..................... every project, from its core; lib/projects.cjs replaced.   ST5 the screen, in EmergentGraphics.
+#   ST6 Copilot ..................... through the same hooks; its proposals judged as a person's change is.
+#   FD1 start on genesis · FD2 design and change · FD3 build, trace · FD4 run, debug · FD5 assist, show (after ST1).
+#   Agnostic, true today: Emerge has two platform cores, windows and linux. Each other target is a new platform core, not a change to Field.
+
+# ── ADDENDUM 2026-12-13 (the size, a prediction; nothing built) — how many lines the new one takes in Emerge and EmergentGraphics ──
+# James Brooks, 2026-12-13: "field builds from kinds. kinds determine the type of file. so a eg file can be anything." · "you can calculate how
+# much lines it would take in emerge and egx to code the new one. i want the ui floating above its core. a eg can be muliple things at once.
+# change or adapt fluidly. like halfway through a video file could change shape into something else both backend and front end. egx is a
+# layered ui builder."
+#   Field's spec holds the three now (kinds; the UI above its core; a running file becoming another kind), recompiled: 24 relational fields.
+#   Registered before any of it is built, to be judged against wc -l of what is. All lines, comments counted, as every count here.
+#     Field, 4,750: a file becoming another kind, core and UI together 400 · UI floating above its core 350 · start 150 · design 600 · edit
+#       (code and fields) 700 · build 150 · lineage 250 · run 300 · debug 400 · Copilot 250 · the screens (scenes) 1,200
+#     Studio, 2,250: read a core 120 · check 180 · release 200 · ripple 200 · track 150 · core, drawbridge, ledger 200 · projects in, out and
+#       git 900 · screen 300
+#     Pipeline features 2,650 · agent features 350 (the JavaScript counted in census.eg at 0.293: the spec compiler, 7,725 lines of JS, is
+#       2,267 in Emerge)
+#     Code 10,000; tests 4,000 (0.4 of the code; the spec compiler has 0.49, the pipeline 0.30, EmergentGraphics 0.18). 14,000 in all;
+#       expected between 11,000 and 20,000. Field and the studio alone: 9,800 with tests.
+#   By the same ratio all 77,684 lines would be 22,800: the ceiling, since COS's and Emerge's shares mostly exist in Emerge already.
+#   Weak points, said: the ratio is one sample; api/index.js and ui/js/app.js mix every home, so the pipeline's and the agent's shares are the
+#   likeliest to be low; each part of Field is sized by the nearest real file, not measured.
+#   It stands on what exists: EmergentGraphics 8,472 lines (the builder, layers, morph) and Emergence (panels, explode, why). Not counted: a
+#   platform core for each new target, and a decoder for recorded video (none in Emerge).
+
+# ── ADDENDUM 2026-12-13 (built: the first slice of Field's "adapt"; mapped: the editor layer) ──
+# James Brooks, 2026-12-13: "use my framework. to estimate again then show me, log it and well use that test to see if it is accurate or not."
+# · "also use my framework to build it"
+#   Built in EmergentGraphics, all .eg: a running file becomes another kind, its core and its UI together. egx/core/become.eg judges each change
+#   in Emerge's relational field (is there a core for it, a UI for it, is anything held lost), writes it with its cause in the file's own
+#   ledger, and takes it back. The core runs with no UI. scenes/world.eg: his synthwave video, a step sequencer from 4 seconds.
+#   The count against the estimate: docs/FRAMEWORK-THREADS.md T30. 1,019 lines against 862; three predictions held, one failed (the UI's size).
+#   Not built: recorded video (no decoder in Emerge); a kind handed in while it runs (the cores are built into its player).
+#
+# James Brooks, 2026-12-13, seeing it: "this is egx right? the visual? like i want the top layer to be a editor for every layer before it with the ability to add a relation field in between layers so a end point can be added."
+# · "if we can invent or reinvent it. i want to do that." · "like we will be build a operating system at somepoint. i also want to impliment gap detection." · "like the questions in copilots end state pipeline. the framework. i want to be able to edit it." ·
+# "like i want all compartments in cos ui. i then want what is codegen?" (as sent; the sentence stops there)
+#   Phases expanded, none new:
+#   FD2 (design and change) is the editor as the top layer of any EmergentGraphics file: it reaches every layer under it. What exists: the
+#     player's build mode selects, moves, resizes, adds and removes elements of the scene; it does not reach the layers (synthwave, particles)
+#     or the cores. Relations between an element and a layer exist (EGX tests/relations.eg, 24 checks); a relation between two layers does not.
+#   FD2, the relational field between two layers: what one gives the other, judged by crf.eg as become.eg's changes are. "So a end point can be
+#     added": read as a place on that field where something from outside connects (a hook, a tool, an agent, another file), through the
+#     drawbridge. To confirm.
+#   FD4 (run, debug) holds gap detection: what is not connected, not given or not answered, shown on the layer it belongs to. What exists:
+#     emerge/kinds/spec/gaps.eg finds a spec's gaps and weighs them by tension; the player writes a gap when a file's core is missing.
+#   The end state's questions, edited by him: the framework and its questions are files; they have no screen to change them. The editor is it.
+#   "All compartments in COS UI": read as every compartment shown and edited from COS's UI through the same editor layer. To confirm.
+
+# ── ADDENDUM 2026-12-13 (0.60.912) — FD2: any edge programmable (his); the smallest pieces of it written by the 3b ──
+# James Brooks, 2026-12-13: "each relational field can be programmed also for anything between frames, transitions, scenes, components, anything,
+# between any edge. so like morphing, running a toast, running a branching system, expanding using what ifs and worlds to expirament."
+#   Answers the reading left open above: what stands between two layers is the relational field itself, programmed. Built so far: the pieces
+#   under it (raid/pipeline/pieces/between.eg: between_two, ease, far_along, fade_row, wipe_row, scene_at …), 10 of 12 by the 3b. Not built:
+#   the field on an edge that runs them; a toast; a branch from a screen. becoming another kind (become.eg) is the first such edge, by hand.
+#   Replacing ffmpeg: his own format Ripple (Emerge media/ripple.eg) is the lossless sound; sound.eg the everyday sound jobs, 13 of 14;
+#   pictures and video still to break down. A recorded film needs a decoder for the format it is in, once, at the edge.
+
+# ── ADDENDUM 2026-12-13 (0.60.913) — a step of RAID's run names the framework it reasons with ──
+# raid/pipeline/frameworks/run.framework: the decompose step carries "framework"; run.eg method_of reads it, a request's own wins. UD24's
+# breakdown.framework is the second one it can name (docs/2026-11-25-break-anything-down-phasemap.spec, the same day).

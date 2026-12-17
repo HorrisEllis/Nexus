@@ -9,7 +9,7 @@ field idea : idea id "idea.72c22566-4212-4001-9369-29a4b0c0c507-idea" uuid "7bc1
   phase = "seed"
   createdAt = 1796862656083
   updatedAt = 1796862656098
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-nesting-dolls"
   field became-1 : became id "idea.72c22566-4212-4001-9369-29a4b0c0c507-idea.became-1" uuid "bdc7e461-8a8e-4110-8c33-d49c1a3dcbd1" {
     what = "DB27 addendum: a core on RAID's bus is a compressed word that expands only as far as the ask needs; first try raid/core/bus.eg"
@@ -17,4 +17,7 @@ field idea : idea id "idea.72c22566-4212-4001-9369-29a4b0c0c507-idea" uuid "7bc1
     at = 1796862656098
     at_iso = "2026-12-10T00:30:56.098Z"
   }
+  said = 1796862450373
+  said_at = "2026-12-10T00:27:30.373Z"
+  said_on = "2026-12-09"
 }

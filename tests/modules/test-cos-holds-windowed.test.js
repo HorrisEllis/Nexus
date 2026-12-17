@@ -38,6 +38,14 @@ const t = async (id, d, fn) => { try { await fn(); console.log(`  ✓ ${id} ${d}
     healthy = false; await h.tick(); await h.tick(); assert.strictEqual(kids.length, 2, 'stopped stays stopped');
   });
   h.stop();
+  await t('HW-05', 'the list is read from compartment.eg, and Clear Glass Lite is on it, started with COS (his, 2026-12-13)', async () => {
+    const l = DS.windowed(ROOT).find((x) => x.name === 'clear-glass-lite'); assert.ok(l, 'on the list'); assert.strictEqual(l.onDemand, false);
+  });
+  await t('HW-06', 'an on-demand one is not started by a health miss, only by COS\'s ask', async () => {
+    const n = kids.length, od = { ...io, readJson: () => ({ runtime: { process: { name: NAME, cmd: 'C:/x/electron.exe', healthUrl: 'http://127.0.0.1:1/health', onDemand: true } } }) };
+    const g = DS.hold(ROOT, { ...od, spawn, healthy: async () => false, intervalMs: 3600000, now: () => clock });
+    try { await g.tick(); await g.tick(); await g.tick(); assert.strictEqual(kids.length, n); fs.writeFileSync(askF, 'start'); await g.tick(); assert.strictEqual(kids.length, n + 1); } finally { g.stop(); }
+  });
   for (const x of [stateF, askF]) { try { fs.unlinkSync(x); } catch (_) {} }
   console.log(`\n  ${p} passed, ${f} failed`); process.exit(f ? 1 : 0);
 })();

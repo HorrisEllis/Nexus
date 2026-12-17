@@ -9,7 +9,7 @@ field idea : idea id "idea.531c5258-8f72-4488-922b-582973243722-idea" uuid "72fe
   phase = "seed"
   createdAt = 1796862365239
   updatedAt = 1796862365255
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-genesis-core-database"
   field became-1 : became id "idea.531c5258-8f72-4488-922b-582973243722-idea.became-1" uuid "277f1e8b-af3f-4e5b-8b9b-44b022306da2" {
     what = "genesis.spec PROPOSED 1.7.0 (the new core); CA9: the service updates itself"
@@ -17,4 +17,7 @@ field idea : idea id "idea.531c5258-8f72-4488-922b-582973243722-idea" uuid "72fe
     at = 1796862365255
     at_iso = "2026-12-10T00:26:05.255Z"
   }
+  said = 1796862260820
+  said_at = "2026-12-10T00:24:20.820Z"
+  said_on = "2026-12-09"
 }

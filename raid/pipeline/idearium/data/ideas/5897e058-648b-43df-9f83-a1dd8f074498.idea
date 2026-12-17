@@ -10,6 +10,9 @@ field idea : idea id "idea.5897e058-648b-43df-9f83-a1dd8f074498-idea" uuid "59ab
   became = []
   createdAt = 1796863602891
   updatedAt = 1796863602891
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-encrypt-the-encoder"
+  said = 1796863581732
+  said_at = "2026-12-10T00:46:21.732Z"
+  said_on = "2026-12-09"
 }

@@ -9,7 +9,7 @@ field idea : idea id "idea.360b25d2-85bf-47f2-ac99-57435da5d03d-idea" uuid "30f4
   phase = "seed"
   createdAt = 1796862154747
   updatedAt = 1796862154765
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-one-file-many-faces"
   field became-1 : became id "idea.360b25d2-85bf-47f2-ac99-57435da5d03d-idea.became-1" uuid "48c5be21-54df-40b9-8728-76f5e6f627c8" {
     what = "CA9 addendum: no cos.exe, emerge.exe runs the service .eg; DB27 addendum: one file, its representations, contracts when idle"
@@ -17,4 +17,7 @@ field idea : idea id "idea.360b25d2-85bf-47f2-ac99-57435da5d03d-idea" uuid "30f4
     at = 1796862154765
     at_iso = "2026-12-10T00:22:34.765Z"
   }
+  said = 1796862053887
+  said_at = "2026-12-10T00:20:53.887Z"
+  said_on = "2026-12-09"
 }

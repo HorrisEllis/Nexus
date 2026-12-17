@@ -10,6 +10,9 @@ field idea : idea id "idea.2d809cf9-9d84-4494-885f-7bb4bdbd142e-idea" uuid "7f83
   became = []
   createdAt = 1796845259968
   updatedAt = 1796845259968
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-framework-for-branching"
+  said = 1796844381917
+  said_at = "2026-12-09T19:26:21.917Z"
+  said_on = "2026-12-09"
 }

@@ -10,6 +10,9 @@ field idea : idea id "idea.37fefab0-28e1-4c8b-9c66-73796d84ddb6-idea" uuid "a2e5
   became = []
   createdAt = 1796868159456
   updatedAt = 1796868159456
-  said_on = "2026-12-09"
+
   ref = "raid/core/field.eg; emerge/emerge/lang/cie/units.eg"
+  said = 1796868144506
+  said_at = "2026-12-10T02:02:24.506Z"
+  said_on = "2026-12-09"
 }

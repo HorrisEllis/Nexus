@@ -1,0 +1,110 @@
+field e1 : transition id "versionium.1" uuid "9e5c5ccb-918c-3331-4a3d-f3e75a321887" {
+  seq = 1
+  prev = "0000000000000000000000000000000000000000000000000000000000000000"
+  hash = "9e5c5ccb918c33314a3df3e75a321887382aa1d4d494294a13810438beaa6f7e"
+  field body : body id "versionium.1.body" uuid "2394b03d-2829-fef2-de70-23cc03fa87b4" {
+    cause = "an ask"
+    id = "commit"
+    message = "admitted: every constraint holds over the next state"
+    name = "versionium"
+    field set : map id "versionium.1.body.set" uuid "40c590b9-7b2b-e9bb-33d5-9f855f22b902" {
+      hook = "commit"
+      field ask : map id "versionium.1.body.set.ask" uuid "a32a6126-d417-ff93-7b88-015a8604b985" {
+        at = 1797194732536
+        branch = "nexus.automation"
+        caused_by = "automation.pipeline.save"
+        kind = "automation.pipeline.save"
+        message = "pipeline fill: idearium_on_egx saved"
+        system = "nexus.clear-glass"
+        version = "0.60.909"
+      }
+    }
+  }
+}
+field e2 : commit id "versionium.2" uuid "ba460c78-9765-0744-a71c-4732aab8943d" {
+  seq = 2
+  prev = "9e5c5ccb918c33314a3df3e75a321887382aa1d4d494294a13810438beaa6f7e"
+  hash = "ba460c7897650744a71c4732aab8943deac0636b1cc7e309448e9f932b92af9e"
+  field body : body id "versionium.2.body" uuid "fa88df52-56aa-a5fd-1a3c-fefe9d9d1999" {
+    at = 1797194732536
+    branch = "nexus.automation"
+    caused_by = "automation.pipeline.save"
+    kind = "automation.pipeline.save"
+    message = "pipeline fill: idearium_on_egx saved"
+    system = "nexus.clear-glass"
+    version = "0.60.909"
+    field change : map id "versionium.2.body.change" uuid "387edcc2-49c6-bc5d-ef2d-2c000006da5e" {
+      dir = "C:\\Users\\horri\\AppData\\Local\\Temp\\claude\\s\\654061770544\\scratchpad\\data\\pipelines"
+      file = "a761f95d-a6de-4918-ba8e-3503ee838485.pipeline"
+      text = "envelope: 1\nuuid: nexus-export-pipeline-a761f95d-a6de-4918-ba8e-3503ee838485\ntype: pipeline\nid: a761f95d-a6de-4918-ba8e-3503ee838485\ncontext: Clear Glass → Settings → Pipelines\nintent: >-\n  compiled from the spec idearium_on_egx (emerge/kinds/spec/briefs.eg): each hole filled by one\n  function's step, then checked by its own edges\nsummary: 11 task(s)\nsystem: clear-glass\ntags:\n  - pipeline\nexported_at: 1797194732524\nsource: lib/automation/pipeline.js\noccurrences: 1\nfirstSeenAt: 1797194732524\nlastSeenAt: 1797194732524\nfingerprint: null\npayload:\n  id: a761f95d-a6de-4918-ba8e-3503ee838485\n  name: 'fill: idearium_on_egx'\n  description: >-\n    compiled from the spec idearium_on_egx (emerge/kinds/spec/briefs.eg): each hole filled by one\n    function's step, then checked by its own edges\n  vars:\n    spec: idearium_on_egx\n    dir: raid/pipeline/idearium/spec/idearium-on-egx\n    agent: ''\n  endState:\n    says: 'every relational field of idearium_on_egx holds: its tests pass'\n    from: raid/pipeline/idearium/spec/idearium-on-egx/idearium_on_egx.emitted.eg\n    by:\n      - whole\n  settings:\n    parallel: 1\n  tasks:\n    - id: keep-fill\n      label: Fill keep (body:keep.body)\n      depends_on: []\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/idearium/spec/idearium-on-egx/keep.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:keep.body\n      retries: 2\n      onFail: stop\n    - id: keep-check\n      label: Check what keep gives\n      depends_on:\n        - keep-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/idearium/spec/idearium-on-egx/idearium_on_egx.check.eg\n          input:\n            args: keep\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: start-fill\n      label: Fill start (body:start.body)\n      depends_on:\n        - keep-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/idearium/spec/idearium-on-egx/start.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:start.body\n      retries: 2\n      onFail: stop\n    - id: start-check\n      label: Check what start gives\n      depends_on:\n        - start-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/idearium/spec/idearium-on-egx/idearium_on_egx.check.eg\n          input:\n            args: start\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: plan-fill\n      label: Fill plan (body:plan.body)\n      depends_on:\n        - start-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/idearium/spec/idearium-on-egx/plan.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:plan.body\n      retries: 2\n      onFail: stop\n    - id: plan-check\n      label: Check what plan gives\n      depends_on:\n        - plan-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/idearium/spec/idearium-on-egx/idearium_on_egx.check.eg\n          input:\n            args: plan\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: build-fill\n      label: Fill build (body:build.body)\n      depends_on:\n        - plan-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/idearium/spec/idearium-on-egx/build.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:build.body\n      retries: 2\n      onFail: stop\n    - id: build-check\n      label: Check what build gives\n      depends_on:\n        - build-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/idearium/spec/idearium-on-egx/idearium_on_egx.check.eg\n          input:\n            args: build\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: deploy-fill\n      label: Fill deploy (body:deploy.body)\n      depends_on:\n        - build-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/idearium/spec/idearium-on-egx/deploy.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:deploy.body\n      retries: 2\n      onFail: stop\n    - id: deploy-check\n      label: Check what deploy gives\n      depends_on:\n        - deploy-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/idearium/spec/idearium-on-egx/idearium_on_egx.check.eg\n          input:\n            args: deploy\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: whole\n      label: The whole spec's relational fields hold\n      depends_on:\n        - keep-check\n        - start-check\n        - plan-check\n        - build-check\n        - deploy-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/idearium/spec/idearium-on-egx/idearium_on_egx.check.eg\n          input:\n            args: ''\n          timeoutMs: 900000\n      gate:\n        type: check\n        with:\n          contains: '\"ok\":true'\n      retries: 0\n      onFail: stop\n  archived: false\n  createdAt: 1797194732524\n  updatedAt: 1797194732524\n"
+    }
+  }
+}
+field e3 : answered id "versionium.3" uuid "bdfc4a1a-86f1-a188-0f47-e3656919239f" {
+  seq = 3
+  prev = "ba460c7897650744a71c4732aab8943deac0636b1cc7e309448e9f932b92af9e"
+  hash = "bdfc4a1a86f1a1880f47e3656919239f8e2e14c1329bdc77312f95f8727a6f5f"
+  field body : body id "versionium.3.body" uuid "594f1d86-39bc-b0a0-3bfc-aa0936208084" {
+    answer = "dbcb3ecf4d5255ea1f50de780bf2bc93c03dfed730038087a2a253294eb39844"
+    crossing = 1
+    exit = 0
+    id = "commit"
+    name = "versionium"
+    ok = true
+  }
+}
+field e4 : transition id "versionium.4" uuid "7e8e3180-e8d2-c079-5ee4-6f2280eca5f4" {
+  seq = 4
+  prev = "bdfc4a1a86f1a1880f47e3656919239f8e2e14c1329bdc77312f95f8727a6f5f"
+  hash = "7e8e3180e8d2c0795ee46f2280eca5f4ddf03c37e28a6b6bd8f40f97a434b52e"
+  field body : body id "versionium.4.body" uuid "680cccad-dc0d-bd09-2d24-1e1c1aaa7a86" {
+    cause = "an ask"
+    id = "commit"
+    message = "admitted: every constraint holds over the next state"
+    name = "versionium"
+    field set : map id "versionium.4.body.set" uuid "33cf7248-227f-19f0-a091-237b7efd4dad" {
+      hook = "commit"
+      field ask : map id "versionium.4.body.set.ask" uuid "a71bbd39-5b4a-1963-3eb9-730853ae108a" {
+        at = 1797194733916
+        branch = "nexus.automation"
+        caused_by = "automation.pipeline.save"
+        kind = "automation.pipeline.save"
+        message = "pipeline fill: the_timeline saved"
+        system = "nexus.clear-glass"
+        version = "0.60.909"
+      }
+    }
+  }
+}
+field e5 : commit id "versionium.5" uuid "00eb48a6-1a0e-2a5b-f3f8-16b000f6eb6b" {
+  seq = 5
+  prev = "7e8e3180e8d2c0795ee46f2280eca5f4ddf03c37e28a6b6bd8f40f97a434b52e"
+  hash = "00eb48a61a0e2a5bf3f816b000f6eb6b5ce0be379f9de31b3af70fd7f0c85f2e"
+  field body : body id "versionium.5.body" uuid "801cfa09-722e-7307-5d7e-77be0b48cb29" {
+    at = 1797194733916
+    branch = "nexus.automation"
+    caused_by = "automation.pipeline.save"
+    kind = "automation.pipeline.save"
+    message = "pipeline fill: the_timeline saved"
+    system = "nexus.clear-glass"
+    version = "0.60.909"
+    field change : map id "versionium.5.body.change" uuid "b984c8f7-fb70-da3b-8562-d9198a183334" {
+      dir = "C:\\Users\\horri\\AppData\\Local\\Temp\\claude\\s\\654061770544\\scratchpad\\data\\pipelines"
+      file = "2ffff848-67bf-417a-9ac0-b9f8826f71f3.pipeline"
+      text = "envelope: 1\nuuid: nexus-export-pipeline-2ffff848-67bf-417a-9ac0-b9f8826f71f3\ntype: pipeline\nid: 2ffff848-67bf-417a-9ac0-b9f8826f71f3\ncontext: Clear Glass → Settings → Pipelines\nintent: >-\n  compiled from the spec the_timeline (emerge/kinds/spec/briefs.eg): each hole filled by one\n  function's step, then checked by its own edges\nsummary: 17 task(s)\nsystem: clear-glass\ntags:\n  - pipeline\nexported_at: 1797194733904\nsource: lib/automation/pipeline.js\noccurrences: 1\nfirstSeenAt: 1797194733904\nlastSeenAt: 1797194733904\nfingerprint: null\npayload:\n  id: 2ffff848-67bf-417a-9ac0-b9f8826f71f3\n  name: 'fill: the_timeline'\n  description: >-\n    compiled from the spec the_timeline (emerge/kinds/spec/briefs.eg): each hole filled by one\n    function's step, then checked by its own edges\n  vars:\n    spec: the_timeline\n    dir: raid/pipeline/timeline\n    agent: ''\n  endState:\n    says: 'every relational field of the_timeline holds: its tests pass'\n    from: raid/pipeline/timeline/the_timeline.emitted.eg\n    by:\n      - whole\n  settings:\n    parallel: 1\n  tasks:\n    - id: built-fill\n      label: Fill built (body:built.body)\n      depends_on: []\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/built.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:built.body\n      retries: 2\n      onFail: stop\n    - id: built-check\n      label: Check what built gives\n      depends_on:\n        - built-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: built\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: architecture-fill\n      label: Fill architecture (body:architecture.body)\n      depends_on:\n        - built-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/architecture.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:architecture.body\n      retries: 2\n      onFail: stop\n    - id: architecture-check\n      label: Check what architecture gives\n      depends_on:\n        - architecture-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: architecture\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: boundaries-fill\n      label: Fill boundaries (body:boundaries.body)\n      depends_on:\n        - architecture-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/boundaries.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:boundaries.body\n      retries: 2\n      onFail: stop\n    - id: boundaries-check\n      label: Check what boundaries gives\n      depends_on:\n        - boundaries-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: boundaries\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: audio-fill\n      label: Fill audio (body:audio.body)\n      depends_on:\n        - architecture-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/audio.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:audio.body\n      retries: 2\n      onFail: stop\n    - id: audio-check\n      label: Check what audio gives\n      depends_on:\n        - audio-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: audio\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: pipeline-fill\n      label: Fill pipeline (body:pipeline.body)\n      depends_on:\n        - architecture-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/pipeline.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:pipeline.body\n      retries: 2\n      onFail: stop\n    - id: pipeline-check\n      label: Check what pipeline gives\n      depends_on:\n        - pipeline-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: pipeline\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: graphics-fill\n      label: Fill graphics (body:graphics.body)\n      depends_on:\n        - audio-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/graphics.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:graphics.body\n      retries: 2\n      onFail: stop\n    - id: graphics-check\n      label: Check what graphics gives\n      depends_on:\n        - graphics-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: graphics\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: shown-fill\n      label: Fill shown (body:shown.body)\n      depends_on:\n        - built-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/shown.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:shown.body\n      retries: 2\n      onFail: stop\n    - id: shown-check\n      label: Check what shown gives\n      depends_on:\n        - shown-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: shown\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: models-fill\n      label: Fill models (body:models.body)\n      depends_on:\n        - pipeline-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/code-piece.eg\n          input:\n            args: raid/pipeline/timeline/models.ask.eg {{vars.agent}}\n          timeoutMs: 900000\n      gate:\n        type: emerge\n        with:\n          contains: '\"ok\":true'\n          what: body:models.body\n      retries: 2\n      onFail: stop\n    - id: models-check\n      label: Check what models gives\n      depends_on:\n        - models-fill\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: models\n          timeoutMs: 900000\n      gate:\n        type: build-pieces\n      retries: 1\n      onFail: stop\n    - id: whole\n      label: The whole spec's relational fields hold\n      depends_on:\n        - built-check\n        - architecture-check\n        - boundaries-check\n        - audio-check\n        - pipeline-check\n        - graphics-check\n        - shown-check\n        - models-check\n      step:\n        type: script\n        config:\n          script: raid/pipeline/timeline/the_timeline.check.eg\n          input:\n            args: ''\n          timeoutMs: 900000\n      gate:\n        type: check\n        with:\n          contains: '\"ok\":true'\n      retries: 0\n      onFail: stop\n  archived: false\n  createdAt: 1797194733903\n  updatedAt: 1797194733903\n"
+    }
+  }
+}
+field e6 : answered id "versionium.6" uuid "9e32bded-27d1-4bf3-827c-888fe5316730" {
+  seq = 6
+  prev = "00eb48a61a0e2a5bf3f816b000f6eb6b5ce0be379f9de31b3af70fd7f0c85f2e"
+  hash = "9e32bded27d14bf3827c888fe531673031eee55b016397eebfb87a074ccede87"
+  field body : body id "versionium.6.body" uuid "fc916627-b99c-0a1b-bf91-99cbe2382ced" {
+    answer = "97fcd12341d0fd24094c7302b23a46487c87c8211d86f0d7f05272740011ef48"
+    crossing = 4
+    exit = 0
+    id = "commit"
+    name = "versionium"
+    ok = true
+  }
+}

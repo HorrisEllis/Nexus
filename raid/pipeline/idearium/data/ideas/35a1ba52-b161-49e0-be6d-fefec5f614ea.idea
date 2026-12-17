@@ -9,7 +9,7 @@ field idea : idea id "idea.35a1ba52-b161-49e0-be6d-fefec5f614ea-idea" uuid "79a8
   phase = "seed"
   createdAt = 1796862656377
   updatedAt = 1796862656387
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-registry-everything-in-relation"
   field became-1 : became id "idea.35a1ba52-b161-49e0-be6d-fefec5f614ea-idea.became-1" uuid "179ab974-6f36-4020-8fbd-a423b8e6711e" {
     what = "DB27 addendum: RAID's core on world.eg (compartments, components, wires); the registry maps every relation, carried by CRF-CIE-EG"
@@ -17,4 +17,7 @@ field idea : idea id "idea.35a1ba52-b161-49e0-be6d-fefec5f614ea-idea" uuid "79a8
     at = 1796862656387
     at_iso = "2026-12-10T00:30:56.387Z"
   }
+  said = 1796862578935
+  said_at = "2026-12-10T00:29:38.935Z"
+  said_on = "2026-12-09"
 }

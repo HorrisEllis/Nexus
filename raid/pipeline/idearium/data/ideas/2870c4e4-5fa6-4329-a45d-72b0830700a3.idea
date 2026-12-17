@@ -9,7 +9,7 @@ field idea : idea id "idea.2870c4e4-5fa6-4329-a45d-72b0830700a3-idea" uuid "ea99
   phase = "seed"
   createdAt = 1796865911009
   updatedAt = 1796865911023
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-events-heartbeat-egx-ui"
   field became-1 : became id "idea.2870c4e4-5fa6-4329-a45d-72b0830700a3-idea.became-1" uuid "62d345d7-30ce-4ead-8e90-518a286576db" {
     what = "PR7 refined (events are the heartbeat); EGX roadmap: Electron replaced, P11 live edit forward"
@@ -17,4 +17,7 @@ field idea : idea id "idea.2870c4e4-5fa6-4329-a45d-72b0830700a3-idea" uuid "ea99
     at = 1796865911023
     at_iso = "2026-12-10T01:25:11.023Z"
   }
+  said = 1796865871314
+  said_at = "2026-12-10T01:24:31.314Z"
+  said_on = "2026-12-09"
 }

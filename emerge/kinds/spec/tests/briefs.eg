@@ -55,7 +55,9 @@ test "a fill's question is its part only, and writes into its body file" {
 test "the pipeline is a node envelope, read back the same" {
   let e = BR.envelope(planned(), "emerge")
   expect e.envelope == 1 and e.type == "pipeline" and e.id == "spec-reader" and e.payload.format == "nexus-pipeline"
-  let back = parse_json(BR.file_text(e))
+  let lines = split(BR.file_text(e), "\n")
+  expect len(lines) == 3 and lines[2] == "" and slice(lines[0], 0, 2) == "# ", "a heading line, then the node: COS reads a text that starts with a brace as the old workflow export"
+  let back = parse_json(lines[1])
   expect back.payload.tasks[2].id == "reader-fill" and back.summary == "2 holes to fill", json(back.summary)
 }
 

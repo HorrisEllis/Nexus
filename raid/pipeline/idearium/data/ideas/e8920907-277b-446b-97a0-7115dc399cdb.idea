@@ -10,6 +10,9 @@ field idea : idea id "idea.e8920907-277b-446b-97a0-7115dc399cdb-idea" uuid "0125
   became = []
   createdAt = 1796845375901
   updatedAt = 1796845375901
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-end-state-a-phase"
+  said = 1796845266696
+  said_at = "2026-12-09T19:41:06.696Z"
+  said_on = "2026-12-09"
 }

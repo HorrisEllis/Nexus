@@ -10,6 +10,9 @@ field idea : idea id "idea.382d5130-59c0-4886-b3cd-b8002ba9f387-idea" uuid "be1d
   became = []
   createdAt = 1796867005473
   updatedAt = 1796867005473
-  said_on = "2026-12-09"
+
   ref = "docs/looking-glass/roadmap-phasemap.spec (EGX addendum); emerge/kinds/scene.eg"
+  said = 1796866992862
+  said_at = "2026-12-10T01:43:12.862Z"
+  said_on = "2026-12-09"
 }

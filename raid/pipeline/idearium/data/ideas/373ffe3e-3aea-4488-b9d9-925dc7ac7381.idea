@@ -1,0 +1,17 @@
+field idea : idea id "idea.373ffe3e-3aea-4488-b9d9-925dc7ac7381-idea" uuid "5b787ae4-3c23-4b1c-8a99-19e155e95b02" {
+  uuid = "373ffe3e-3aea-4488-b9d9-925dc7ac7381"
+  slug = "okay-then-show-me-the-spec-if-it-worked-im-saying-"
+  text = "okay then show me the spec if it worked. \n\n\nim saying thats a decomposition pipeline for reverse engineering an end state.\n\n\ncan you make those questions into a .framework that raid can use? \nlike recursive decomposition.\neach layer and each architecture."
+  quotes = ["okay then show me the spec if it worked. \n\n\nim saying thats a decomposition pipeline for reverse engineering an end state.\n\n\ncan you make those questions into a .framework that raid can use? \nlike recursive decomposition.\neach layer and each architecture."]
+  by = "James Brooks"
+  source = "claude code"
+  tags = ["chat"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797207033231
+  updatedAt = 1797207033231
+  said = 1797203957827
+  said_at = "2026-12-13T23:19:17.827Z"
+  said_on = "2026-12-13"
+}

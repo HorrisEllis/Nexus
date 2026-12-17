@@ -10,7 +10,7 @@ field idea : idea id "idea.0da768cb-435a-4291-a0f8-3b3614d49873-idea" uuid "90ac
   loop = "fulfilled"
   createdAt = 1796881364394
   updatedAt = 1796881368056
-  said_on = "2026-12-10"
+
   loop_closed = 1796881368056
   loop_why = "0.60.842 built it: each chat its own compartment"
   field became-1 : became id "idea.0da768cb-435a-4291-a0f8-3b3614d49873-idea.became-1" uuid "958cfb5a-4d64-441e-8242-a3bbce28855b" {
@@ -19,4 +19,7 @@ field idea : idea id "idea.0da768cb-435a-4291-a0f8-3b3614d49873-idea" uuid "90ac
     at = 1796881368056
     at_iso = "2026-12-10T05:42:48.056Z"
   }
+  said = 1796879123739
+  said_at = "2026-12-10T05:05:23.739Z"
+  said_on = "2026-12-09"
 }

@@ -9,7 +9,7 @@ field idea : idea id "idea.53d056dd-f028-4049-841a-f13615978900-idea" uuid "d736
   phase = "seed"
   createdAt = 1796865708481
   updatedAt = 1796865708512
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-ollama-guardian-pulse"
   field became-1 : became id "idea.53d056dd-f028-4049-841a-f13615978900-idea.became-1" uuid "ea397135-8c06-446e-8173-314b1eb20c44" {
     what = "ME16 (one-model-engine), GT7 (gated-flows), PR7 (announce-pulse), DB27 faster"
@@ -17,4 +17,7 @@ field idea : idea id "idea.53d056dd-f028-4049-841a-f13615978900-idea" uuid "d736
     at = 1796865708512
     at_iso = "2026-12-10T01:21:48.512Z"
   }
+  said = 1796865625091
+  said_at = "2026-12-10T01:20:25.091Z"
+  said_on = "2026-12-09"
 }

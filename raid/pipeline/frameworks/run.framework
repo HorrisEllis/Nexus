@@ -22,12 +22,16 @@
 # maps the request's file tree one file at a time (raid/pipeline/file-tree.eg), a bigger model when the smaller cannot, and opens one task per
 # file in its compartment (raid/pipeline/task-ledger.eg). Genesis still runs after it until the build works from the tasks (slice 3).
 
+# 2026-12-13, his: "can you make those questions into a .framework that raid can use? like recursive decomposition." The decompose step names the
+# framework it reasons with. "decompose" asks for the smallest piece, step by step, about 24 questions. "breakdown" is his end state taken apart
+# layer by layer into tables (breakdown.framework), deeper and slower, hundreds of questions. Change the word and the next run follows it.
+
 ```json framework-steps
 { "id": "run", "name": "The run", "status": "draft", "agent": "raid", "author": "James Brooks",
   "steps": [
     { "id": "idea", "does": "Logging your idea in Idearium", "takes": [], "gives": ["idea"] },
     { "id": "intent", "does": "Understanding what you want", "takes": ["idea"], "gives": ["contract", "dag"] },
-    { "id": "decompose", "does": "Breaking it into pieces the 3b can do", "takes": ["dag"], "gives": ["pieces"] },
+    { "id": "decompose", "does": "Breaking it into pieces the 3b can do", "framework": "decompose", "takes": ["dag"], "gives": ["pieces"] },
     { "id": "answer", "does": "Working out the details", "takes": ["pieces"], "gives": ["answers"] },
     { "id": "files", "does": "Mapping every file it needs, one task each", "takes": ["answers"], "gives": ["files"] },
     { "id": "compartment", "does": "Picking what it needs from genesis", "takes": ["files"], "gives": ["compartment"] },

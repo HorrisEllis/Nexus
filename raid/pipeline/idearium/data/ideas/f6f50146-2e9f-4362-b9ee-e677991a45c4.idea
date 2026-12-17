@@ -9,7 +9,7 @@ field idea : idea id "idea.f6f50146-2e9f-4362-b9ee-e677991a45c4-idea" uuid "5920
   phase = "seed"
   createdAt = 1796845259805
   updatedAt = 1796845376042
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-abliterated"
   field became-1 : became id "idea.f6f50146-2e9f-4362-b9ee-e677991a45c4-idea.became-1" uuid "22277cb3-5fae-48dd-837d-86ed20283822" {
     what = "every model installed is abliterated; the catalog's one 3b row swapped (inference/ollama/ollama-runtime.js)"
@@ -17,4 +17,7 @@ field idea : idea id "idea.f6f50146-2e9f-4362-b9ee-e677991a45c4-idea" uuid "5920
     at = 1796845376042
     at_iso = "2026-12-09T19:42:56.042Z"
   }
+  said = 1796844381917
+  said_at = "2026-12-09T19:26:21.917Z"
+  said_on = "2026-12-09"
 }

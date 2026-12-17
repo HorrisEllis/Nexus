@@ -1,0 +1,120 @@
+// raid/pipeline/test/breakdown.test.eg — breakdown.eg with answers handed in, so what is checked is what it does with them.
+use "../breakdown.eg" as B
+use "../tasks.eg" as TK
+
+let Q = [
+  { id: "platform", of: "idea", ask: "what platform?", asks: "him" },
+  { id: "behavior", of: "idea", ask: "What behavior?" },
+  { id: "components", of: "idea", ask: "What are all of its components?" },
+  { id: "order", of: "idea", ask: "order?" },
+  { id: "dependencies", of: "component", ask: "dependencies?", pair: "Does @name need what @other gives?" },
+  { id: "load_bearing", of: "component", ask: "load bearing?", read_from: "dependencies" },
+  { id: "primitives", of: "component", ask: "primitives?", how: "List what @name is made of." },
+]
+fn dir(n: string): string { if not path_exists("raid/data") { make_dir("raid/data") }; return "raid/data/test-breakdown-" + n + "-" + uid() }
+fn a(t: string): map = { text: t, why: null }
+fn has_t(s: string, t: string): bool = find_text(s, t) >= 0
+/** list needs store; screen needs list; store and screen are each said to need the other, and the order puts store first */
+let NEEDS = ["list need what store", "screen need what list", "screen need what store", "store need what screen"]
+/** the question itself, without the answers shown above it */
+fn asked_in(w: string): string { let i = find_text(w, "\nQuestion about"); if i < 0 { return w }; return slice(w, i, len(w)) }
+fn says(w0: string): map {
+  let w = asked_in(w0)
+  for n in NEEDS { if has_t(w, "Does " + n) { return a("Yes") } }
+  if has_t(w, "need what") { return a("NO") }
+  if has_t(w, "What are all") { return a("1. Store - keeps the notes\n2. **List** - shows them\n- Screen: draws it\nThat is all") }
+  if has_t(w, "order?") { return a("1. Store\n2. List\n3. Screen") }
+  if has_t(w, "made of") and has_t(w, "about store") { return a("UNKNOWN") }
+  if has_t(w, "made of") { return a("do_it - takes x, gives y") }
+  return a("it keeps notes")
+}
+
+test "B-01 every question of every piece is asked once, each piece has its uuid, and it goes on from disk" {
+  let d = dir("a")
+  B.start(d, "notes", "a note is kept", "", Q)
+  var i = 0
+  while i < 4 { B.step(d, says); i = i + 1 }
+  let r = B.run(d, says, null)
+  expect r.away == null
+  let t = B.load(d)
+  expect len(t.asked) == 13
+  expect len(unique(t.asked)) == 13
+  expect map(B.rows_of(t, "component"), fn(c) = c.name) == ["store", "list", "screen"]
+  expect len(unique(map(t.rows, fn(x) = x.uuid))) == len(t.rows)
+}
+test "B-02 what is not known, a pair nothing settles, and one primitive in two homes are gaps, never an edge" {
+  let d = dir("b")
+  B.start(d, "notes", "a note is kept", "", Q)
+  B.run(d, fn(w) = if_no_order(w), null)
+  let t = B.load(d)
+  let g = join(map(t.gaps, fn(x) = x.what), "\n")
+  expect has_t(g, "his to answer")
+  expect has_t(g, "store and screen are each said to need the other")
+  expect has_t(g, "store: primitives?")
+  expect has_t(g, "screen/do_it is also in list")
+  expect B.row_named(t, "component", "screen").needs == ["list"]
+  expect B.row_named(t, "component", "store").state == "gap"
+}
+fn if_no_order(w: string): map { if has_t(w, "Question about") and has_t(asked_in(w), "order?") { return a("it depends") }; return says(w) }
+test "B-06 load bearing is what stands on it, through others too; the order settles a pair" {
+  let d = dir("f")
+  B.start(d, "notes", "a note is kept", "windows", Q)
+  B.run(d, says, null)
+  let t = B.load(d)
+  expect B.row_named(t, "component", "store").answers.load_bearing == ["list", "screen"]
+  expect B.row_named(t, "component", "screen").answers.load_bearing == []
+  expect B.row_named(t, "component", "screen").needs == ["store", "list"]
+}
+test "B-03 bottom up: the layers, the files and the tasks agree, and no task waits on itself" {
+  let d = dir("c")
+  B.start(d, "notes", "a note is kept", "windows", Q)
+  B.run(d, fn(w) = if_store(w), null)
+  let t = B.load(d)
+  expect B.layers(t) == [["store"], ["list"], ["screen"]]
+  expect B.file_tree(t)[0] == "store/core.eg"
+  expect len(B.tasks(t).tasks) == 3
+  expect TK.problems(B.tasks(t)) == []
+  expect t.answers.platform == "windows"
+}
+fn if_store(w: string): map { if has_t(w, "made of") { return a("do_it - takes x, gives y") }; return says(w) }
+test "B-04 the model away stops it, nothing lost, nothing marked asked" {
+  let d = dir("d")
+  B.start(d, "notes", "x", "windows", Q)
+  expect B.run(d, fn(w) = { text: "", why: "away" }, null).away == "away"
+  expect len(B.load(d).asked) == 1
+}
+test "B-05 a run-together name is parted; UNKNOWN is offered only for a fact" {
+  expect B.plain("SoundFileReader") == "sound_file_reader"
+  expect B.plain("The UI!") == "the_ui"
+  expect B.unknown_of({ id: "x" }) == ""
+  expect has_t(B.unknown_of({ id: "x", fact: true }), "UNKNOWN")
+}
+test "B-07 a component joined to nothing is a gap, said once however often it is run" {
+  let d = dir("g")
+  B.start(d, "notes", "x", "windows", Q)
+  let alone = fn(w) = if_alone(w)
+  B.run(d, alone, null)
+  B.run(d, alone, null)
+  expect len(filter(B.load(d).gaps, fn(g) = has_t(g.what, "nothing needs it"))) == 3
+}
+fn if_alone(w: string): map { if has_t(w, "need what") { return a("NO") }; return says(w) }
+test "B-08 another component listed as a piece is a gap, never a piece; a size is asked of the piece alone" {
+  let d = dir("h")
+  B.start(d, "notes", "x", "windows", Q + [{ id: "size", of: "primitive", ask: "size?", how: "How many?", limit: 1, bare: true }])
+  B.run(d, says_in, null)
+  let t = B.load(d)
+  expect find(t.rows, fn(r) = r.level == "primitive" and r.name == "store") == null
+  expect has_t(join(map(t.gaps, fn(g) = g.what), "\n"), "screen lists store as a piece, and store is a component")
+  expect B.row_named(t, "primitive", "draw").big
+}
+fn says_in(w: string): map {
+  if has_t(w, "How many?") { if has_t(w, "notes") { return a("1") }; return a("3") }
+  if has_t(w, "made of") and has_t(w, "about screen") { return a("store - the store\ndraw - draws it") }
+  return says(w)
+}
+test "B-09 lists as the 3b really wrote them: numbered, the shape's words on lines of their own, and step1 is no name" {
+  let x = B.listed("1 - InitializeToolState - Sets up the state.\n   Takes: tool_name\n   Gives: state\n2. - **adjust_tool** - Adjusts it.\n   - Takes amount.")
+  expect map(x, fn(r) = r.name) == ["initialize_tool_state", "adjust_tool"]
+  expect x[0].does == "Sets up the state.; takes: tool_name; gives: state"
+  expect B.listed("step1 - sets it\nstep_2 - clears it") == []
+}

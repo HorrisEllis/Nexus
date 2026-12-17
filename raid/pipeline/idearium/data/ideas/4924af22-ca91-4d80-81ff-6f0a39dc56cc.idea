@@ -10,7 +10,7 @@ field idea : idea id "idea.4924af22-ca91-4d80-81ff-6f0a39dc56cc-idea" uuid "187a
   loop = "fulfilled"
   createdAt = 1796881364937
   updatedAt = 1796881368576
-  said_on = "2026-12-10"
+
   loop_closed = 1796881368576
   loop_why = "0.60.842 built it: ideas.eg loop and open"
   field became-1 : became id "idea.4924af22-ca91-4d80-81ff-6f0a39dc56cc-idea.became-1" uuid "f71afa53-f7fb-4da7-86fc-dba218cf460b" {
@@ -19,4 +19,7 @@ field idea : idea id "idea.4924af22-ca91-4d80-81ff-6f0a39dc56cc-idea" uuid "187a
     at = 1796881368576
     at_iso = "2026-12-10T05:42:48.576Z"
   }
+  said = 1796880963691
+  said_at = "2026-12-10T05:36:03.691Z"
+  said_on = "2026-12-09"
 }

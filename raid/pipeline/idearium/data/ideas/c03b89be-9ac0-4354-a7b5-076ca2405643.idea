@@ -1,0 +1,17 @@
+field idea : idea id "idea.c03b89be-9ac0-4354-a7b5-076ca2405643-idea" uuid "e8092dd2-f2d6-4954-8306-0a878af667d1" {
+  uuid = "c03b89be-9ac0-4354-a7b5-076ca2405643"
+  slug = "did-you-log-all-of-these-ideas-with-the-quotes-and"
+  text = "did you log all of these ideas with the quotes and timestamps. i want to see how many ideas i have a day, and when i hhave the most. like  a heatmap at somepoint. running low on tokens"
+  quotes = ["did you log all of these ideas with the quotes and timestamps. i want to see how many ideas i have a day, and when i hhave the most. like  a heatmap at somepoint. running low on tokens"]
+  by = "James Brooks"
+  source = "claude code"
+  tags = ["chat"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797207033236
+  updatedAt = 1797207033236
+  said = 1797206983816
+  said_at = "2026-12-14T00:09:43.816Z"
+  said_on = "2026-12-13"
+}

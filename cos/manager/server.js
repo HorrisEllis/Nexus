@@ -437,7 +437,9 @@ function createServer(sup, opts = {}) {
         if (db && ((db[2] === 'hooks' && m === 'GET') || (db[3] && m === 'POST'))) {
           const sys = db[1], cli = path.join(root, sys, 'cli.eg');
           if (!require('fs').existsSync(cli)) return send(res, 404, { ok: false, error: `${sys} has no drawbridge (${sys}/cli.eg)` });
-          const run = (cmd, q) => { const r = require('child_process').spawnSync(process.execPath, [path.join(root, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', `${sys}/cli.eg`, cmd, ...(q ? [JSON.stringify(q)] : [])], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
+          // 2026-12-13 — his: "the compartment uses the core as the runtime": the system's own native program where it has one, else the older Emerge
+          const own = path.join(root, sys, 'bin', process.platform === 'win32' ? 'cli.exe' : 'cli'), native = require('fs').existsSync(own);
+          const run = (cmd, q) => { const args = [cmd, ...(q ? [JSON.stringify(q)] : [])]; const r = require('child_process').spawnSync(native ? own : process.execPath, native ? args : [path.join(root, 'emerge', 'emerge', 'lang', 'eg.js'), 'run', `${sys}/cli.eg`, ...args], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
             try { return JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (_) { return { ok: false, error: `${sys}/cli.eg did not answer`, said: String(r.stderr || r.stdout || '').slice(0, 400) }; } };
           const reg = run('registry'); if (reg.ok === false) return send(res, 502, reg);
           if (db[2] === 'hooks') return send(res, 200, reg);

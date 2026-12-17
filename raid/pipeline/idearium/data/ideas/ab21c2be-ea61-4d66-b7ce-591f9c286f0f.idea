@@ -9,7 +9,7 @@ field idea : idea id "idea.ab21c2be-ea61-4d66-b7ce-591f9c286f0f-idea" uuid "38ea
   phase = "seed"
   createdAt = 1796845259653
   updatedAt = 1796845259670
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-idea-node"
   field became-1 : became id "idea.ab21c2be-ea61-4d66-b7ce-591f9c286f0f-idea.became-1" uuid "c498ac33-a676-4898-8a58-65da050edb19" {
     what = "the idea kind (emerge/kinds/idea.eg); Emerge can say a date and time (core/when.eg)"
@@ -23,4 +23,7 @@ field idea : idea id "idea.ab21c2be-ea61-4d66-b7ce-591f9c286f0f-idea" uuid "38ea
     at = 1796845259670
     at_iso = "2026-12-09T19:40:59.670Z"
   }
+  said = 1796844381917
+  said_at = "2026-12-09T19:26:21.917Z"
+  said_on = "2026-12-09"
 }

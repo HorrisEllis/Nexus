@@ -1,0 +1,116 @@
+// raid/pipeline/test/iterate.test.eg — iterate.eg with no model: versions handed in, so what is judged is the judging.
+use "../iterate.eg" as I
+use "../../../emerge/emerge/lang/cie/ledger_eg.eg" as LE
+
+fn fresh(n: string): string {
+  let d = "raid/data/test-iterate-" + n + "-" + uid()
+  for p in ["raid/data"] { if not path_exists(p) { make_dir(p) } }
+  return d
+}
+fn ex(xs: list): list = map(xs, fn(x) = { ask: x, gives: "y" })
+fn r(held: list, ms: list): map = { held: held, ms: ms, why: "said" }
+/** a writer that hands over the texts in order; the check reads what each holds from the text itself: "a,b|10" */
+fn says(dir: string, texts: list): any = fn(c) = { text: texts[min(c.turns, len(texts)) - 1], why: null }
+fn reads(c: map, t: string): map {
+  let p = split(t, "|")
+  var ms = []
+  if len(p) > 1 { let m = num(p[1]); ms = [m, m + 2, m - 1, m + 1, m, m + 2, m - 1] }
+  return { held: filter(split(p[0], ","), fn(x) = x != ""), ms: ms, why: "holds " + p[0] }
+}
+
+test "I-01 a version that loses what the best held is refused, however much it gains, and the best stays" {
+  let d = fresh("a")
+  I.add(d, { id: "p", does: "x", examples: ex(["a", "b", "c", "d"]) })
+  let m = says(d, ["a", "b,c,d", "a,b"])
+  expect I.turn(d, "p", m, reads, {}).admitted == true
+  let t = I.turn(d, "p", m, reads, {})
+  expect t.admitted == false
+  expect t.lost == ["a"]
+  expect I.load(d, "p").best == "a"
+  expect I.turn(d, "p", m, reads, {}).admitted == true
+  expect I.load(d, "p").held == ["a", "b"]
+}
+
+test "I-02 a hundred turns of good and bad versions never hold less than before" {
+  let d = fresh("b")
+  I.add(d, { id: "p", does: "x", examples: ex(["a", "b", "c", "d", "e"]) })
+  let m = says(d, ["", "b", "a,c", "a,b", "c,d,e", "a,b,c", "", "a,b,c,d", "b,c,d,e"])
+  var before = 0
+  var i = 0
+  while i < 100 {
+    I.turn(d, "p", m, reads, { hold: 1000 })
+    let h = len(I.load(d, "p").held)
+    expect h >= before
+    before = h
+    i = i + 1
+  }
+  expect before == 4
+}
+
+test "I-03 once all hold, slower past its band is refused, faster past it is taken, the same is neither" {
+  let d = fresh("c")
+  I.add(d, { id: "p", does: "x", examples: ex(["a"]) })
+  let m = says(d, ["a|100", "a|140", "a|100", "a|60"])
+  let o = { polish: 9 }
+  expect I.turn(d, "p", m, reads, o).admitted == true
+  let slow = I.turn(d, "p", m, reads, o)
+  expect slow.admitted == false
+  expect slow.slower > 0
+  expect I.turn(d, "p", m, reads, o).admitted == false
+  let fast = I.turn(d, "p", m, reads, o)
+  expect fast.admitted == true
+  expect fast.faster > 0
+}
+
+test "I-04 a finished piece given a new example goes back on the queue, its old examples still binding" {
+  let d = fresh("d")
+  I.add(d, { id: "p", does: "x", examples: ex(["a"]) })
+  let m = says(d, ["a", "b", "a,b"])
+  I.drain(d, m, reads, {})
+  expect I.load(d, "p").state == "done"
+  I.add(d, { id: "p", does: "x", examples: ex(["b"]) })
+  expect I.load(d, "p").state == "open"
+  expect I.turn(d, "p", m, reads, {}).lost == ["a"]
+  I.drain(d, m, reads, {})
+  expect I.load(d, "p").state == "done"
+  expect I.load(d, "p").best == "a,b"
+}
+
+test "I-05 the queue takes the piece with the fewest turns, and holds one that is stuck so the rest go on" {
+  let d = fresh("e")
+  I.add(d, { id: "good", does: "x", examples: ex(["a"]) })
+  I.add(d, { id: "stuck", does: "x", examples: ex(["z"]) })
+  let x = I.drain(d, fn(c) = { text: "a", why: null }, reads, { hold: 3 })
+  expect x.turns == 4
+  expect I.load(d, "good").state == "done"
+  expect I.load(d, "stuck").state == "held"
+}
+
+test "I-06 the writer away costs no try; the queue stops and says so" {
+  let d = fresh("f")
+  I.add(d, { id: "p", does: "x", examples: ex(["a"]) })
+  let x = I.drain(d, fn(c) = { text: "", why: "no answer" }, reads, {})
+  expect x.away == "no answer"
+  expect I.load(d, "p").turns == 0
+}
+
+test "I-07 every crossing is in the piece's ledger, refused ones with why, and the chain verifies" {
+  let d = fresh("g")
+  I.add(d, { id: "p", does: "x", examples: ex(["a", "b"]) })
+  I.drain(d, says(d, ["a", "b", "a,b"]), reads, {})
+  let es = LE.entries(d + "/p.ledger.eg")
+  expect map(es, fn(e) = e.kind) == ["transition", "rejected", "transition"]
+  expect find_text(es[1].body.message, "lost") >= 0
+}
+
+test "I-08 a version already refused is not tried twice; the piece is still held in the end" {
+  let d = fresh("h")
+  I.add(d, { id: "p", does: "x", examples: ex(["a", "b"]) })
+  I.turn(d, "p", says(d, ["a"]), reads, {})
+  let w = fn(c) = { text: "b", why: null }
+  expect get(I.turn(d, "p", w, reads, {}), "again", false) == false
+  expect I.turn(d, "p", w, reads, {}).again == true
+  I.drain(d, w, reads, { hold: 5 })
+  expect I.load(d, "p").state == "held"
+  expect len(LE.entries(d + "/p.ledger.eg")) == 2
+}

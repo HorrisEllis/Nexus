@@ -1,0 +1,17 @@
+field idea : idea id "idea.19cf6905-31b0-4bab-8bbd-8196620286f6-idea" uuid "e7e689f7-7a98-4276-890d-12bec8cb9754" {
+  uuid = "19cf6905-31b0-4bab-8bbd-8196620286f6"
+  slug = "with-copilot-able-to-assist-with-anything-also-loo"
+  text = "with copilot able to assist with anything. also look genesis. like it all builds from the core using crf-cie-eg look in the ideas in idearium for more info and the phases."
+  quotes = ["with copilot able to assist with anything. also look genesis. like it all builds from the core using crf-cie-eg look in the ideas in idearium for more info and the phases."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797195504414
+  updatedAt = 1797195504414
+  said = 1797195495297
+  said_at = "2026-12-13T20:58:15.297Z"
+  said_on = "2026-12-13"
+}

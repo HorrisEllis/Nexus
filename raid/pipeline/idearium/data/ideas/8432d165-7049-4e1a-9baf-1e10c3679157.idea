@@ -9,7 +9,7 @@ field idea : idea id "idea.8432d165-7049-4e1a-9baf-1e10c3679157-idea" uuid "cf8e
   phase = "seed"
   createdAt = 1796845259431
   updatedAt = 1796845259461
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-condition-task"
   field became-1 : became id "idea.8432d165-7049-4e1a-9baf-1e10c3679157-idea.became-1" uuid "023db663-c079-43cb-8d62-e36dc81561d4" {
     what = ".condition and .task kinds; raid/pipeline/tasks.eg reads phases and frameworks into one graph"
@@ -23,4 +23,7 @@ field idea : idea id "idea.8432d165-7049-4e1a-9baf-1e10c3679157-idea" uuid "cf8e
     at = 1796845259461
     at_iso = "2026-12-09T19:40:59.461Z"
   }
+  said = 1796840352383
+  said_at = "2026-12-09T18:19:12.383Z"
+  said_on = "2026-12-09"
 }

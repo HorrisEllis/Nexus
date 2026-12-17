@@ -10,6 +10,9 @@ field idea : idea id "idea.a4f12db4-631f-4214-bec7-f4454e3854fd-idea" uuid "9e56
   became = []
   createdAt = 1796868159136
   updatedAt = 1796868159136
-  said_on = "2026-12-09"
+
   ref = "emerge/emerge/lang/cie/js/ (the JavaScript re-encoder); emerge/emerge/lang/cie/units.eg; Pillar"
+  said = 1796868144506
+  said_at = "2026-12-10T02:02:24.506Z"
+  said_on = "2026-12-09"
 }

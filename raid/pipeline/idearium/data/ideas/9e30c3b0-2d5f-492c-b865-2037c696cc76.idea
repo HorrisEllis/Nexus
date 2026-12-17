@@ -1,0 +1,17 @@
+field idea : idea id "idea.9e30c3b0-2d5f-492c-b865-2037c696cc76-idea" uuid "8df8b310-9a6f-4b1b-8e68-aa42bac8745e" {
+  uuid = "9e30c3b0-2d5f-492c-b865-2037c696cc76"
+  slug = "field-builds-from-kinds-kinds-determine-the-type-o"
+  text = "field builds from kinds. kinds determine the type of file. so a eg file can be anything. anyway you can calculate how much lines it would take in emerge and egx to code the new one. i want the ui floating above its core. a eg can be muliple things at once. change or adapt fluidly. like halfway through a video file could change shape into something else both backend and front end. egx is a layered ui builder. already built something look at the attached files."
+  quotes = ["field builds from kinds. kinds determine the type of file. so a eg file can be anything. anyway you can calculate how much lines it would take in emerge and egx to code the new one. i want the ui floating above its core. a eg can be muliple things at once. change or adapt fluidly. like halfway through a video file could change shape into something else both backend and front end. egx is a layered ui builder. already built something look at the attached files."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797195905611
+  updatedAt = 1797195905611
+  said = 1797195892157
+  said_at = "2026-12-13T21:04:52.157Z"
+  said_on = "2026-12-13"
+}

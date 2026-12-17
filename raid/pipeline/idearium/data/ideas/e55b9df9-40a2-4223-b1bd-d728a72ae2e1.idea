@@ -9,7 +9,7 @@ field idea : idea id "idea.e55b9df9-40a2-4223-b1bd-d728a72ae2e1-idea" uuid "4d7c
   phase = "seed"
   createdAt = 1796866134805
   updatedAt = 1796866134817
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-announce-no-json"
   field became-1 : became id "idea.e55b9df9-40a2-4223-b1bd-d728a72ae2e1-idea.became-1" uuid "a2813748-364d-4cfc-8be5-58e4151b9597" {
     what = "PR8 (announce-pulse map); AD7b no JSON at all (emerge.adaptive.spec)"
@@ -17,4 +17,7 @@ field idea : idea id "idea.e55b9df9-40a2-4223-b1bd-d728a72ae2e1-idea" uuid "4d7c
     at = 1796866134817
     at_iso = "2026-12-10T01:28:54.817Z"
   }
+  said = 1796866076854
+  said_at = "2026-12-10T01:27:56.854Z"
+  said_on = "2026-12-09"
 }

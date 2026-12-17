@@ -1,0 +1,17 @@
+field idea : idea id "idea.2b15d876-bacf-42cf-8b49-5dd521d31237-idea" uuid "2129a88a-6bf8-40f4-8605-1e880b12aaff" {
+  uuid = "2b15d876-bacf-42cf-8b49-5dd521d31237"
+  slug = "i-want-to-replace-ffmpeg-with-our-own-and-each-med"
+  text = "i want to replace ffmpeg with our own, and each media file replacement. emg33 should be called ripple. look at the newest version of nexus. can you do this in away that a 3b could make it? could even make it iterative using sigmas and deltas for regression gating via the relational field, so it can iterate over and over without regressing. i need copilot to have that. using the contract drainer. like a queue. its laggy so you know. you can use my desktop to look at it. look at emergence. The goal is to make a canvas that litterally change into another ui for something else but changing the entire ui into something else. i want to use emerge to play to expirament. like i am a man with a million ideas and 3bs can build automatically. the smallest pieces are needed for every layer and primitive. like each relational field can be programmed also for anything between frames, transitions, scenes, components, anything, between any edge. so like morphing, running a toast, running a branching system, expanding using what ifs and worlds to expirament. like i want that the what ifs. i want to play. warp 2 has the why, crf-cie-eg has the when and where."
+  quotes = ["i want to replace ffmpeg with our own, and each media file replacement. emg33 should be called ripple. look at the newest version of nexus. can you do this in away that a 3b could make it? could even make it iterative using sigmas and deltas for regression gating via the relational field, so it can iterate over and over without regressing. i need copilot to have that. using the contract drainer. like a queue. its laggy so you know. you can use my desktop to look at it. look at emergence. The goal is to make a canvas that litterally change into another ui for something else but changing the entire ui into something else. i want to use emerge to play to expirament. like i am a man with a million ideas and 3bs can build automatically. the smallest pieces are needed for every layer and primitive. like each relational field can be programmed also for anything between frames, transitions, scenes, components, anything, between any edge. so like morphing, running a toast, running a branching system, expanding using what ifs and worlds to expirament. like i want that the what ifs. i want to play. warp 2 has the why, crf-cie-eg has the when and where."]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797201284745
+  updatedAt = 1797201284745
+  said = 1797201269058
+  said_at = "2026-12-13T22:34:29.058Z"
+  said_on = "2026-12-13"
+}

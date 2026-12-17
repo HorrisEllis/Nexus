@@ -1,0 +1,17 @@
+field idea : idea id "idea.a09f4495-849a-415b-9690-cdaf5b705cb9-idea" uuid "784d87bd-c507-4edf-8c8f-3ca05a6b965a" {
+  uuid = "a09f4495-849a-415b-9690-cdaf5b705cb9"
+  slug = "or-we-rebuild-whats-in-idearium-in-the-pipeline-an"
+  text = "or we rebuild whats in idearium in the pipeline. and model server"
+  quotes = ["or we rebuild whats in idearium in the pipeline. and model server"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797195433399
+  updatedAt = 1797195433399
+  said = 1797194881420
+  said_at = "2026-12-13T20:48:01.420Z"
+  said_on = "2026-12-13"
+}

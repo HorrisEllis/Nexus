@@ -9,7 +9,7 @@ field idea : idea id "idea.23999ce5-15cf-4b96-b6e0-2b39e948824d-idea" uuid "721e
   phase = "seed"
   createdAt = 1796845259565
   updatedAt = 1796845259585
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-alternate-timelines"
   field became-1 : became id "idea.23999ce5-15cf-4b96-b6e0-2b39e948824d-idea.became-1" uuid "286dc8a1-df4e-48b4-8532-0245400b59c4" {
     what = "PC47 expanded: one branch, many uses"
@@ -23,4 +23,7 @@ field idea : idea id "idea.23999ce5-15cf-4b96-b6e0-2b39e948824d-idea" uuid "721e
     at = 1796845259585
     at_iso = "2026-12-09T19:40:59.585Z"
   }
+  said = 1796842762075
+  said_at = "2026-12-09T18:59:22.075Z"
+  said_on = "2026-12-09"
 }

@@ -614,3 +614,9 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 # with nothing from the core not shown; each system's <core>.ledger.eg (CRF-CIE-EG) is its Ledger and Events tabs; the window, fields laid out
 # by what each core holds (EGX's COS scene, N4), not fixed cards. Owner phases: CA11 (the supervisor in Emerge), CA11b (a preview per
 # compartment), N3, N4. Not built.
+
+## ADDENDUM 2026-12-13 (0.60.914) — CA4: the systems with a window start under the service named COS
+# James Brooks, 2026-12-13: "that needs to start with copilot? since it is one of its tools?" · "compartment.eg is the cos settings. the compartment uses the core as the runtime. right? like it was the server.js, the core was to replace it"
+# The window checks the services COS and NexusCOS themselves, not only its own setting, and reads each compartment.eg. clear-glass-lite is
+# not on demand; an on-demand one waits for COS's ask. files: cos/app/desktop-systems.js, cos/app/desktop/main.js, cos/manager/supervisor.js,
+# cos/manager/server.js (a system's own bin/cli.exe first), inference/inference.eg (ask), inference/cli.eg, clear-glass/compartment.eg.

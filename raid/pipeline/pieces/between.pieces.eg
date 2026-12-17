@@ -1,0 +1,78 @@
+// raid/pipeline/pieces/between.pieces.eg — pictures, and what happens between two of them: the smallest pieces. James Brooks, 2026-12-13: "each
+// relational field can be programmed also for anything between frames, transitions, scenes, components, anything, between any edge. so like
+// morphing". A colour is one whole number, red * 65536 + green * 256 + blue; how far along a change is, p, goes from 0 to 1000. The examples
+// are the coder's. Written after the 3b's card was fixed on the sound pieces, and run once: the fair test of it.
+field between : pieces id "media.between.pieces" uuid "8c2f9c4d-6b1f-4b63-8e1f-4a2b3d5e6f70" {
+  field red_of : piece id "media.between.red_of" uuid "0b1b2c3d-0001-4a00-8a00-000000000001" {
+    params = ["c"]
+    does = "The red of a colour: c divided by 65536, rounded down with floor."
+    shown = ["red_of(16711680) -> 255", "red_of(255) -> 0"]
+    kept = ["red_of(65536) -> 1", "red_of(16777215) -> 255"]
+  }
+  field green_of : piece id "media.between.green_of" uuid "0b1b2c3d-0002-4a00-8a00-000000000002" {
+    params = ["c"]
+    does = "The green of a colour: c divided by 256, rounded down with floor, then the remainder after dividing that by 256."
+    shown = ["green_of(65280) -> 255", "green_of(16711680) -> 0"]
+    kept = ["green_of(256) -> 1", "green_of(16777215) -> 255"]
+  }
+  field colour : piece id "media.between.colour" uuid "0b1b2c3d-0003-4a00-8a00-000000000003" {
+    params = ["r", "g", "b"]
+    does = "One colour out of its red, green and blue: r times 65536, plus g times 256, plus b."
+    shown = ["colour(255, 0, 0) -> 16711680", "colour(0, 0, 7) -> 7"]
+    kept = ["colour(1, 2, 3) -> 66051"]
+  }
+  field between_two : piece id "media.between.between_two" uuid "0b1b2c3d-0004-4a00-8a00-000000000004" {
+    params = ["a", "b", "p"]
+    does = "The number p thousandths of the way from a to b: a plus (b minus a) times p divided by 1000, rounded down with floor."
+    shown = ["between_two(0, 100, 500) -> 50", "between_two(10, 20, 0) -> 10", "between_two(10, 20, 1000) -> 20"]
+    kept = ["between_two(100, 0, 250) -> 75", "between_two(5, 5, 333) -> 5"]
+  }
+  field ease : piece id "media.between.ease" uuid "0b1b2c3d-0005-4a00-8a00-000000000005" {
+    params = ["p"]
+    does = "Starts slow and ends at full speed: p times p divided by 1000, rounded down with floor."
+    shown = ["ease(0) -> 0", "ease(500) -> 250", "ease(1000) -> 1000"]
+    kept = ["ease(100) -> 10", "ease(10) -> 0"]
+  }
+  field far_along : piece id "media.between.far_along" uuid "0b1b2c3d-0006-4a00-8a00-000000000006" {
+    params = ["now", "start", "lasts"]
+    does = "How far along a change is at the time now, from 0 to 1000: before start gives 0, at start plus lasts or later gives 1000, else (now minus start) times 1000 divided by lasts, rounded down with floor."
+    shown = ["far_along(5, 10, 20) -> 0", "far_along(20, 10, 20) -> 500", "far_along(99, 10, 20) -> 1000"]
+    kept = ["far_along(30, 10, 20) -> 1000", "far_along(10, 10, 20) -> 0", "far_along(15, 10, 20) -> 250"]
+  }
+  field fade_row : piece id "media.between.fade_row" uuid "0b1b2c3d-0007-4a00-8a00-000000000007" {
+    params = ["a", "b", "p"]
+    does = "Two lists of numbers of the same length, a and b. Gives a list: each item is a[i] plus (b[i] minus a[i]) times p divided by 1000, rounded down with floor."
+    shown = ["fade_row([0, 100], [100, 0], 500) -> [50, 50]", "fade_row([1], [9], 0) -> [1]"]
+    kept = ["fade_row([0, 10, 20], [10, 10, 40], 1000) -> [10, 10, 40]", "fade_row([], [], 5) -> []"]
+  }
+  field wipe_row : piece id "media.between.wipe_row" uuid "0b1b2c3d-0008-4a00-8a00-000000000008" {
+    params = ["a", "b", "p"]
+    does = "One picture slides over another, a row at a time. a and b are lists of the same length. The first len(a) * p / 1000 items (rounded down with floor) come from b, the rest from a."
+    shown = ["wipe_row([1, 1, 1, 1], [2, 2, 2, 2], 500) -> [2, 2, 1, 1]", "wipe_row([1, 1], [2, 2], 0) -> [1, 1]"]
+    kept = ["wipe_row([1, 1, 1], [2, 2, 2], 1000) -> [2, 2, 2]", "wipe_row([1, 2, 3, 4], [5, 6, 7, 8], 250) -> [5, 2, 3, 4]"]
+  }
+  field mirror_row : piece id "media.between.mirror_row" uuid "0b1b2c3d-0009-4a00-8a00-000000000009" {
+    params = ["xs", "w"]
+    does = "xs is a picture as one list, w items to a row. Gives the picture with every row turned round, the rows in the same order."
+    shown = ["mirror_row([1, 2, 3, 4], 2) -> [2, 1, 4, 3]", "mirror_row([1, 2, 3], 3) -> [3, 2, 1]"]
+    kept = ["mirror_row([1, 2, 3, 4, 5, 6], 3) -> [3, 2, 1, 6, 5, 4]", "mirror_row([], 4) -> []"]
+  }
+  field crop : piece id "media.between.crop" uuid "0b1b2c3d-0010-4a00-8a00-000000000010" {
+    params = ["xs", "w", "x", "y", "cw", "ch"]
+    does = "xs is a picture as one list, w items to a row. Cuts out the part that starts at column x and row y, cw items wide and ch rows high, as one list."
+    shown = ["crop([1, 2, 3, 4], 2, 1, 0, 1, 2) -> [2, 4]", "crop([1, 2, 3, 4, 5, 6], 3, 0, 1, 2, 1) -> [4, 5]"]
+    kept = ["crop([1, 2, 3, 4, 5, 6, 7, 8, 9], 3, 1, 1, 2, 2) -> [5, 6, 8, 9]"]
+  }
+  field frame_at : piece id "media.between.frame_at" uuid "0b1b2c3d-0011-4a00-8a00-000000000011" {
+    params = ["ms", "fps", "frames"]
+    does = "Which frame of a video shows at the time ms: ms times fps divided by 1000, rounded down with floor, and never more than frames minus 1."
+    shown = ["frame_at(0, 30, 90) -> 0", "frame_at(1000, 30, 90) -> 30", "frame_at(9999, 30, 90) -> 89"]
+    kept = ["frame_at(40, 25, 10) -> 1", "frame_at(39, 25, 10) -> 0"]
+  }
+  field scene_at : piece id "media.between.scene_at" uuid "0b1b2c3d-0012-4a00-8a00-000000000012" {
+    params = ["starts", "ms"]
+    does = "starts is a list of the times each scene begins, growing. Gives the index of the last scene that has begun at the time ms; 0 when none has."
+    shown = ["scene_at([0, 100, 200], 150) -> 1", "scene_at([0, 100, 200], 200) -> 2"]
+    kept = ["scene_at([0, 100, 200], 999) -> 2", "scene_at([10], 5) -> 0"]
+  }
+}

@@ -11,5 +11,8 @@ field idea : idea id "idea.5d2f6ad2-e6a4-40b5-8727-153fa3843a91-idea" uuid "42b0
   became = []
   createdAt = 1797069929493
   updatedAt = 1797069929493
+
+  said = 1797069904422
+  said_at = "2026-12-12T10:05:04.422Z"
   said_on = "2026-12-12"
 }

@@ -1,0 +1,17 @@
+field idea : idea id "idea.c961ba8c-8669-4625-81dc-2ed0cf15d3e5-idea" uuid "7833cdef-2e3f-4526-8a2f-a4c15e80f460" {
+  uuid = "c961ba8c-8669-4625-81dc-2ed0cf15d3e5"
+  slug = "this-is-egx-right-the-visual-like-i-want-the-top-l"
+  text = "this is egx right? the visual? like i want the top layer to be a editor for every layer before it with the ability to add a relation field in between layers so a end point can be added. if we can invent or reinvent it. i want to do that. like we will be build a operating system at somepoint. i also want to impliment gap detection. like the questions in copilots end state pipeline. the framework. i want to be able to edit it. like i want all compartments in cos ui. i then want what is codegen?"
+  quotes = ["this is egx right? the visual? like i want the top layer to be a editor for every layer before it with the ability to add a relation field in between layers so a end point can be added. if we can invent or reinvent it. i want to do that. like we will be build a operating system at somepoint. i also want to impliment gap detection. like the questions in copilots end state pipeline. the framework. i want to be able to edit it. like i want all compartments in cos ui. i then want what is codegen?"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797200661466
+  updatedAt = 1797200661466
+  said = 1797199043522
+  said_at = "2026-12-13T21:57:23.522Z"
+  said_on = "2026-12-13"
+}

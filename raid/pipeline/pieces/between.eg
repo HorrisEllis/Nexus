@@ -1,0 +1,91 @@
+// raid/pipeline/pieces/between.eg: written one function at a time by a model through raid/pipeline/iterate.eg, each kept only when it lost nothing
+
+/** The number p thousandths of the way from a to b: a plus (b minus a) times p divided by 1000, rounded down with floor. */
+fn between_two(a, b, p) {
+  let diff = b - a
+  let fraction = diff * p / 1000
+  return floor(a + fraction)
+}
+
+/** One colour out of its red, green and blue: r times 65536, plus g times 256, plus b. */
+fn colour(r, g, b) {
+  return r * 65536 + g * 256 + b
+}
+
+/** xs is a picture as one list, w items to a row. Cuts out the part that starts at column x and row y, cw items wide and ch rows high, as one list. */
+fn crop(xs, w, x, y, cw, ch) {
+  var out = []
+  var i = y
+  while i < y + ch {
+    var j = x
+    while j < x + cw {
+      out = push(out, xs[i * w + j])
+      j = j + 1
+    }
+    i = i + 1
+  }
+  return out
+}
+
+/** Starts slow and ends at full speed: p times p divided by 1000, rounded down with floor. */
+fn ease(p) {
+  return floor(p * p / 1000)
+}
+
+/** Two lists of numbers of the same length, a and b. Gives a list: each item is a[i] plus (b[i] minus a[i]) times p divided by 1000, rounded down with floor. */
+fn fade_row(a, b, p) {
+  var out = []
+  for i in 0..len(a) {
+    var diff = b[i] - a[i]
+    var result = floor(a[i] + diff * p / 1000)
+    out = push(out, result)
+  }
+  return out
+}
+
+/** How far along a change is at the time now, from 0 to 1000: before start gives 0, at start plus lasts or later gives 1000, else (now minus start) times 1000 divided by lasts, rounded down with floor. */
+fn far_along(now, start, lasts) {
+  if now < start {
+    return 0
+  } else if now >= start + lasts {
+    return 1000
+  } else {
+    return floor((now - start) * 1000 / lasts)
+  }
+}
+
+/** Which frame of a video shows at the time ms: ms times fps divided by 1000, rounded down with floor, and never more than frames minus 1. */
+fn frame_at(ms, fps, frames) {
+  let frame = floor(ms * fps / 1000)
+  if frame >= frames { return frames - 1 }
+  return frame
+}
+
+/** The green of a colour: c divided by 256, rounded down with floor, then the remainder after dividing that by 256. */
+fn green_of(c) {
+  return floor(c / 256) % 256
+}
+
+/** starts is a list of the times each scene begins, growing. Gives the index of the last scene that has begun at the time ms; 0 when none has. */
+fn scene_at(starts, ms) {
+  var i = 0
+  while i < len(starts) and starts[i] <= ms {
+    i += 1
+  }
+  return max(i - 1, 0)
+}
+
+/** One picture slides over another, a row at a time. a and b are lists of the same length. The first len(a) * p / 1000 items (rounded down with floor) come from b, the rest from a. */
+fn wipe_row(a, b, p) {
+  var out = []
+  var len_a = len(a)
+  var len_b = len(b)
+  var limit = floor(len_a * p / 1000)
+  for i in 0..limit {
+    out = push(out, b[i])
+  }
+  for i in limit..len_a {
+    out = push(out, a[i])
+  }
+  return out
+}

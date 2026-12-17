@@ -9,7 +9,7 @@ field idea : idea id "idea.d6303743-d459-49c9-97a3-6e90470f3412-idea" uuid "f755
   phase = "seed"
   createdAt = 1796845259732
   updatedAt = 1796845259739
-  said_on = "2026-12-09"
+
   ref = "chat-2026-12-09-cos-timezone"
   field became-1 : became id "idea.d6303743-d459-49c9-97a3-6e90470f3412-idea.became-1" uuid "800a521a-0cfc-433d-8905-98b0a5a40ec5" {
     what = "COS says every time in his zone, set once; day files by his date"
@@ -17,4 +17,7 @@ field idea : idea id "idea.d6303743-d459-49c9-97a3-6e90470f3412-idea" uuid "f755
     at = 1796845259739
     at_iso = "2026-12-09T19:40:59.739Z"
   }
+  said = 1796844564176
+  said_at = "2026-12-09T19:29:24.176Z"
+  said_on = "2026-12-09"
 }

@@ -40,4 +40,20 @@ for i in 0..2000 {
   s2 = region_end(g2, s2)
 }
 check("R-06 2000 passes ended", s2.n == 1999)
+// R-07 (2026-12-13): the space a decimal's digits are written in is the runtime's own, never a pass's. Made at the first decimal written as
+// text, inside a pass, it was freed with the pass, and every decimal written after went over whatever value stood there next. James Brooks's
+// first .eg that is a video and then a sound tool crashed within seconds in its window by this. Before the fix: overwritten on pass 0.
+let g3 = region_begin()
+var s3 = { text: "" }
+var whole = true
+for i in 0..20 {
+  let first = str(0.1 + i)                                             // the first decimal this program writes, inside the pass
+  var line = ""
+  for j in 0..400 { line = line + "words " }
+  s3 = region_end(g3, { text: line, first: first })
+  let was = s3.text
+  let more = str(0.7 + i)                                              // written after the pass: it lands in no one's value
+  for j in 0..400 { if slice(was, j * 6, j * 6 + 6) != "words " { whole = false } }
+}
+check("R-07 a decimal written as text overwrites no kept value", whole)
 print("checks passed: " + str(passed))

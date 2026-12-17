@@ -72,6 +72,10 @@ fn rt_init() {
   if rt_hp < 0 and rt_hp > -4096 { rt_die_lit("cannot reserve memory") }
   rt_he = rt_hp + size - rt_seen_cap * 16                      // the walk's table and its list of used slots
   rt_seen_base = rt_he                                         // the walk's table (2026-12-05): fresh memory, zero, never allocated from
+  // 2026-12-13: the digits' space is made here, below every region. Made at the first decimal written as text, it was made inside whatever
+  // region was running, freed with it, and written into ever after: whatever value lived there next was overwritten (James Brooks's first
+  // .eg that is a video and then a sound tool crashed within seconds in a window; a note's fading level is a long decimal).
+  rt_digits = rt_alloc(32)
   return 0
 }
 fn rt_alloc(n) {
@@ -3419,7 +3423,7 @@ fn bn_bitlen(b) {
 }
 
 // ── double → shortest decimal (Dragon4 free-format, as V8's bignum-dtoa) ────
-var rt_digits = 0        // 24 bytes of digits
+var rt_digits = 0        // 24 bytes of digits (made by rt_init, never inside a region)
 var rt_ndigits = 0
 var rt_dexp = 0          // the value is 0.d1d2… × 10^rt_dexp
 fn rt_shortest(bits) {
@@ -3504,7 +3508,6 @@ fn rt_shortest(bits) {
       break
     }
   }
-  if rt_digits == 0 { rt_digits = rt_alloc(32) }
   var k = 0
   while 1 {
     bn_mul_small(r, 10)

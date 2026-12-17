@@ -1,0 +1,418 @@
+// raid/pipeline/breakdown.eg — an idea taken apart by his questions into a table of components, a table for each, and their primitives, every
+// piece with its uuid, mapped or a gap (the coder's working name for the file). James Brooks, 2026-12-13: "idea -> analysis pipeline working
+// bidirectionally from the end state." · "create a table using of each component using a model as external working memory." · "asks this
+// question for each component in the table one by one." · "maybe use ids or uuids per piece so they can be injected into the next task. tagged
+// with complete when they are mapped out?" · "each missing piece would place a gap so it doesn't halucinate"
+// The table is the memory, on disk, saved after every answer; the model is asked one small thing and shown only the rows that thing needs.
+// One layer; every layer under it: breakdown-layers.eg. His questions are data: raid/pipeline/frameworks/breakdown.framework (questions_of reads it). What keeps an answer honest here is not the model:
+//   a dependency must name a component already in the table; another name is a gap, never a new row
+//   each pair is asked both ways round (does a need what b gives; does b need what a gives). One yes is an edge; two are settled by the
+//   running order, and are a gap when that does not say; an edge that would close a circle is a gap
+//   load bearing is read from the table (what stands on it), never asked: the 3b says YES to every yes or no about removing (8 right of 14;
+//   "does a need what b gives" 13 of 14, measured 2026-12-13)
+//   one primitive in two components is a gap: it has one home
+//   no answer, or one that says it does not know, is a gap (work.eg not_known)
+//   start(dir, idea, end_state, platform, questions) → the table      load(dir)      questions_of(text, architecture) → his questions, ready to ask
+//   step(dir, say)      → the next question asked and kept: { done, asked }     say(words) → { text, why }
+//   run(dir, say, tell) → steps until none is left
+//   gaps(t) · layers(t) (what can be built first, bottom up) · file_tree(t) · tasks(t) (tasks.eg's shape) · spec_text(t)
+use "./store.eg" as S
+use "./work.eg" as W
+use "./framework.eg" as FW
+
+/** his .framework's steps as questions, in the words of one architecture: @part, @smallest and @size filled from it */
+fn questions_of(text: string, architecture: string): list {
+  let fw = FW.block_of(text)
+  let bad = FW.problems_of(fw)
+  if len(bad) > 0 { raise("breakdown.framework does not hold: " + join(bad, "; ")) }
+  let found = filter(fw.architecture, fn(x) = x.id == architecture)
+  if len(found) == 0 { raise("breakdown.framework has no architecture " + architecture + "; it has " + join(map(fw.architecture, fn(x) = x.id), ", ")) }
+  return map(filter(fw.steps, fn(s) = has(s, "of")), fn(s) = as_question(s, found[0]))
+}
+fn as_question(s: map, arch: map): map {
+  var q = s
+  q.ask = s.section
+  if has(s, "how") { q.how = replace(replace(replace(s.how, "@part", arch.part), "@smallest", arch.smallest), "@size", arch.size) }
+  if has(s, "few_how") { q.few_how = replace(s.few_how, "@one", arch.one) }
+  if s.id == "size" { q.limit = num(arch.size_limit) }
+  return q
+}
+
+fn uuid_of(t: string): string {
+  let h = hex(sha256(t))
+  return slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-4" + slice(h, 13, 16) + "-8" + slice(h, 17, 20) + "-" + slice(h, 20, 32)
+}
+
+/** a name as a file can carry it: plain words joined by _ */
+let LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789"
+fn parted(s: string): string {
+  var out = ""
+  var i = 0
+  while i < len(s) {
+    let ch = slice(s, i, i + 1)
+    // SoundFileReader is sound_file_reader: a capital right after a small letter starts a word
+    if i > 0 and ch != lower(ch) and find_text(LETTERS, slice(s, i - 1, i)) >= 0 { out = out + " " }
+    out = out + ch
+    i = i + 1
+  }
+  return out
+}
+fn plain(s: string): string {
+  var out = ""
+  let t = lower(parted(trim(s)))
+  var i = 0
+  while i < len(t) {
+    let ch = slice(t, i, i + 1)
+    if find_text(LETTERS, ch) >= 0 { out = out + ch } else if out != "" and slice(out, len(out) - 1, len(out)) != "_" { out = out + "_" }
+    i = i + 1
+  }
+  while out != "" and slice(out, len(out) - 1, len(out)) == "_" { out = slice(out, 0, len(out) - 1) }
+  return out
+}
+
+fn start(dir: string, idea: string, end_state: string, platform: string, questions: list): map {
+  if not path_exists(dir) { make_dir(dir) }
+  var t = { idea: idea, end_state: end_state, name: "", questions: questions, root: uuid_of(idea), answers: {}, rows: [], gaps: [], asked: [] }
+  if platform != "" { t.answers = { platform: platform }; t.asked = ["idea/platform"] }
+  save(dir, t)
+  return t
+}
+fn load(dir: string): map = S.load(dir + "/table.eg")
+fn save(dir: string, t: map): any = S.save(dir + "/table.eg", "table", t)
+
+fn rows_of(t: map, level: string): list = filter(t.rows, fn(r) = r.level == level)
+fn row_named(t: map, level: string, name: string): any = find(t.rows, fn(r) = r.level == level and r.name == name)
+
+/** the next thing to ask: his questions in order, each of everything it is asked of; a row added later is asked its own too */
+fn next(t: map): any {
+  for q in t.questions {
+    for x in subjects(t, q) {
+      let key = x.key + "/" + q.id
+      if not (t.asked contains key) { return { q: q, key: key, row: x.row } }
+    }
+  }
+  return null
+}
+fn subjects(t: map, q: map): list {
+  if q.of == "idea" { return [{ key: "idea", row: null }] }
+  return map(rows_of(t, q.of), fn(r) = { key: r.uuid, row: r })
+}
+
+fn said(words: string, name: string, other: string): string = replace(replace(words, "@name", name), "@other", other)
+
+fn context(t: map, row: any): string {
+  var s = ""
+  // a layer under another says what it is a piece of, so its answers stay inside it
+  if get(t, "above", "") != "" { s = "This is one piece of something bigger: " + t.above + "\nOnly break down this piece.\n" }
+  s = s + "The idea: " + t.idea + "\nWhen it is done: " + t.end_state + "\n"
+  // each answer under its question, not its id: said as "behavior: …", the 3b took the ids for components (2026-12-13)
+  for k in keys(t.answers) { let q = find(t.questions, fn(x) = x.id == k); var label = k; if q != null { label = q.ask }; s = s + label + " " + str(t.answers[k]) + "\n" }
+  let cs = rows_of(t, "component")
+  if len(cs) > 0 and not has(t, "count") { s = s + "Its components:\n" + join(map(cs, fn(c) = "- " + c.name + ": " + c.does), "\n") + "\n" }
+  if row != null and row.level == "primitive" { s = s + "The piece: " + row.name + ", part of " + row.part + ": " + row.does + "\n" }
+  return s
+}
+
+fn missing(t: map, of: string, what: string): map {
+  var out = t
+  out.gaps = push(t.gaps, { id: uuid_of(t.root + of + what), of: of, what: what })
+  return out
+}
+
+/** the shape's own words said back as lines of their own ("Takes: the tool name"): they belong to the piece above, never a piece */
+fn of_the_shape(l: string): bool { let w = lower(l); return w starts_with "takes" or w starts_with "gives" or w starts_with "what it" or w starts_with "what_it" }
+/** step1, step_2: a number, not a name */
+fn only_numbered(n: string): bool = n matches "^(step|function|part|action)_?[0-9]*$"
+
+/** "name - what it does" lines; a line without both is not a row */
+fn listed(text: string): list {
+  var out = []
+  for l0 in split(replace(text, "\r", ""), "\n") {
+    var l = trim(l0)
+    while l matches "^[-*0-9.) ]" { l = trim(slice(l, 1, len(l))) }
+    l = replace(l, "**", "")
+    if of_the_shape(l) {
+      if len(out) > 0 { var last = out[len(out) - 1]; last.does = last.does + "; " + lower(slice(l, 0, 1)) + slice(l, 1, len(l)); out[len(out) - 1] = last }
+      skip
+    }
+    var at = find_text(l, " - ")
+    var w = 3
+    if at < 0 { at = find_text(l, ": "); w = 2 }
+    if at > 0 {
+      let n = plain(slice(l, 0, at))
+      let d = trim(slice(l, at + w, len(l)))
+      if n != "" and not only_numbered(n) and len(split(n, "_")) <= 4 and d != "" and find(out, fn(x) = x.name == n) == null { out = push(out, { name: n, does: d }) }
+    }
+  }
+  return out
+}
+
+fn set_row(t: map, row: map): map {
+  var out = t
+  out.rows = map(t.rows, fn(r) = if_same(r, row))
+  return out
+}
+fn if_same(r: map, row: map): map { if r.uuid == row.uuid { return row }; return r }
+
+/** does a reach b by what needs what */
+fn reaches(t: map, a: string, b: string): bool {
+  var todo = [a]
+  var seen = []
+  while len(todo) > 0 {
+    let x = todo[0]
+    todo = slice(todo, 1, len(todo))
+    if x == b { return true }
+    if not (seen contains x) {
+      seen = push(seen, x)
+      let r = row_named(t, "component", x)
+      if r != null { todo = todo + r.needs }
+    }
+  }
+  return false
+}
+
+fn add_rows(t: map, level: string, part: string, xs: list): map {
+  var out = t
+  for x in xs {
+    out.rows = push(out.rows, { uuid: uuid_of(t.root + "/" + part + "/" + x.name), level: level, name: x.name, part: part, does: x.does, needs: [], answers: {}, state: "open" })
+  }
+  return out
+}
+
+/** the first whole number said, or null */
+fn number_in(s: string): any {
+  var d = ""
+  var i = 0
+  while i < len(s) {
+    let ch = slice(s, i, i + 1)
+    if find_text("0123456789", ch) >= 0 { d = d + ch } else if d != "" and ch != "," { return num(d) }
+    i = i + 1
+  }
+  if d == "" { return null }
+  return num(d)
+}
+
+fn yes(s: string): bool = find_text(upper(slice(trim(s), 0, 6)), "YES") >= 0
+fn no(s: string): bool = find_text(upper(slice(trim(s), 0, 6)), "NO") >= 0
+
+/** every component that needs this one, through others too: what falls when it is removed */
+fn stands_on(t: map, name: string): list = map(filter(rows_of(t, "component"), fn(r) = r.name != name and reaches(t, r.name, name)), fn(r) = r.name)
+
+/** the place of a component in the running order the model gave, or -1 */
+fn place(t: map, name: string): num {
+  let ls = map(split(str(get(t.answers, "order", "")), "\n"), plain_name)
+  var i = 0
+  while i < len(ls) { if ls[i] == name { return i }; i = i + 1 }
+  return -1
+}
+fn plain_name(l: string): string {
+  var s = trim(l)
+  while s matches "^[-*0-9.) ]" { s = trim(slice(s, 1, len(s))) }
+  return plain(s)
+}
+
+/** one component against each after it in the table, both ways round */
+fn pairs(dir: string, t0: map, n: map, say: any): map {
+  var t = t0
+  let cs = rows_of(t, "component")
+  let a = n.row.name
+  var after = false
+  for c in cs {
+    if c.name == a { after = true; skip }
+    if not after { skip }
+    let there = say(context(t, null) + "\n" + said(n.q.pair, a, c.name))
+    if there.why != null { return { done: false, asked: n.key, away: there.why } }
+    let back = say(context(t, null) + "\n" + said(n.q.pair, c.name, a))
+    if back.why != null { return { done: false, asked: n.key, away: back.why } }
+    var from = ""
+    if yes(there.text) and not yes(back.text) { from = a }
+    if yes(back.text) and not yes(there.text) { from = c.name }
+    if yes(there.text) and yes(back.text) {
+      let pa = place(t, a)
+      let pc = place(t, c.name)
+      if pa < 0 or pc < 0 { t = missing(t, n.row.uuid, a + " and " + c.name + " are each said to need the other, and the running order does not say which comes first") }
+      else if pa > pc { from = a } else { from = c.name }
+    }
+    if from != "" {
+      var to = a
+      if from == a { to = c.name }
+      if reaches(t, to, from) { t = missing(t, row_named(t, "component", from).uuid, from + " needs " + to + ", and " + to + " already stands on " + from + ": a circle") }
+      else { var r = row_named(t, "component", from); r.needs = push(r.needs, to); t = set_row(t, r) }
+    }
+  }
+  return keep(dir, t, n)
+}
+
+/** UNKNOWN is offered only where the question asks for a fact (fact = true in the framework). Offered on a question of design, the 3b took it 27
+ *  times of 29 (2026-12-13); there its answer is a choice, judged by the table and by asking it the other way round */
+fn unknown_of(q: map): string { if get(q, "fact", false) { return "\nIf it cannot be known, answer only UNKNOWN." }; return "" }
+
+fn step(dir: string, say: any): map {
+  var t = load(dir)
+  let n = next(t)
+  if n == null {
+    // every row with every question answered and no gap of its own is mapped: his "tagged with complete when they are mapped out"
+    // a component that needs nothing and that nothing needs is not in relation to the rest: a gap, once (§ nodes in relation)
+    let cs = rows_of(t, "component")
+    if len(cs) > 1 { for c in cs {
+      let why = c.name + " needs nothing and nothing needs it: how does it join the rest?"
+      if len(c.needs) == 0 and len(stands_on(t, c.name)) == 0 and find(t.gaps, fn(g) = g.what == why) == null { t = missing(t, c.uuid, why) }
+    } }
+    t.rows = map(t.rows, fn(r) = tagged(t, r))
+    save(dir, t)
+    return { done: true, asked: null }
+  }
+  let q = n.q
+  var name = "the idea"
+  var of = "idea"
+  if n.row != null { name = n.row.name; of = n.row.uuid }
+  if get(q, "asks", "") == "him" { t = missing(t, of, q.ask + " (his to answer)"); return keep(dir, t, n) }
+  if has(q, "read_from") {
+    var row = n.row
+    row.answers[q.id] = stands_on(t, row.name)
+    return keep(dir, set_row(t, row), n)
+  }
+  if has(q, "pair") { return pairs(dir, t, n, say) }
+  let few = has(t, "count") and has(q, "few_how")
+  var shape = str(get(q, "how", "Answer in one short sentence."))
+  if few { shape = replace(q.few_how, "@count", t.count) }
+  let how = said(shape, name, "")
+  var words = context(t, n.row) + "\nQuestion about " + name + ": " + q.ask + "\n" + how + unknown_of(q)
+  // bare: the piece alone. The 3b sizes a piece right 12 times of 12 alone, 6 of 12 with the idea around it (2026-12-13)
+  if (few or get(q, "bare", false)) and n.row != null { words = name + ": " + n.row.does + "\n" + how }
+  let a = say(words)
+  if a.why != null { return { done: false, asked: n.key, away: a.why } }
+  let x = trim(a.text)
+  // a list is judged by what it lists; one that only says the piece back is read below
+  if q.id != "components" and q.id != "primitives" and W.not_known(x, t.idea) { return keep(dir, missing(t, of, name + ": " + q.ask), n) }
+  if q.id == "components" or q.id == "primitives" {
+    var xs = listed(x)
+    // a list that did not read as one is asked for once more, saying what was wrong, before it is a gap
+    if len(xs) == 0 and not (upper(x) contains "UNKNOWN") {
+      let b = say(words + "\nGive each one a real name that says what it does, not step1. Write nothing else.")
+      if b.why != null { return { done: false, asked: n.key, away: b.why } }
+      xs = listed(b.text)
+    }
+    if len(xs) == 0 { t = missing(t, of, name + ": " + q.ask + " (no list came back)") }
+    else if q.id == "components" { t = add_rows(t, "component", "", xs) }
+    else {
+      // another component named as a piece of this one is a need not said, never a piece
+      for x2 in xs { if x2.name != name and row_named(t, "component", x2.name) != null { t = missing(t, of, name + " lists " + x2.name + " as a piece, and " + x2.name + " is a component: does it need it?") } }
+      // in a layer of a few pieces, the piece itself is not one of them; when nothing else is said, it is the smallest after all
+      if has(t, "count") { xs = filter(xs, fn(x2) = x2.name != name); if len(xs) == 0 { t.whole = true } }
+      xs = filter(xs, fn(x2) = x2.name == name or row_named(t, "component", x2.name) == null)
+      for x2 in xs { let o = row_named(t, "primitive", x2.name); if o != null { t = missing(t, of, name + "/" + x2.name + " is also in " + o.part + ": it has one home, which?") } }
+      t = add_rows(t, "primitive", name, xs)
+    }
+  } else if n.row == null { t.answers[q.id] = x }
+  else {
+    var row = n.row
+    var v = x
+    if has(q, "limit") {
+      // his recursion: over its limit, the piece is the end state of a layer of its own (breakdown-layers.eg)
+      let n2 = number_in(x)
+      if n2 == null { v = ""; t = missing(t, of, name + ": " + q.ask + " (no number came back)") } else { v = str(n2); row.big = n2 > q.limit }
+    }
+    // a yes or no is read as one; anything else there is a gap
+    if find_text(how, "YES or NO") >= 0 { if no(x) { v = "yes" } else if yes(x) { v = "no" } else { v = ""; t = missing(t, of, name + ": " + q.ask) } }
+    if v != "" { row.answers[q.id] = v; t = set_row(t, row) }
+  }
+  return keep(dir, t, n)
+}
+fn keep(dir: string, t: map, n: map): map {
+  var out = t
+  out.asked = push(t.asked, n.key)
+  save(dir, out)
+  return { done: false, asked: n.key }
+}
+fn tagged(t: map, r: map): map {
+  var out = r
+  out.state = "mapped"
+  if find(t.gaps, fn(g) = g.of == r.uuid) != null { out.state = "gap" }
+  return out
+}
+
+fn run(dir: string, say: any, tell: any): map {
+  var n = 0
+  var silent = 0
+  while true {
+    let r = step(dir, say)
+    if r.done { return { asked: n, away: null } }
+    if has(r, "away") { silent = silent + 1; if silent >= 3 { return { asked: n, away: r.away } } } else { silent = 0; n = n + 1; if tell != null { tell(n, r.asked) } }
+  }
+}
+
+/** the components in the order they can be built: each layer needs only the layers before it; his "build from the bottom up" */
+fn layers(t: map): list {
+  var left = rows_of(t, "component")
+  var out = []
+  var built = []
+  while len(left) > 0 {
+    let now = filter(left, fn(r) = all(r.needs, fn(n) = built contains n))
+    if len(now) == 0 { return push(out, map(left, fn(r) = r.name)) }
+    out = push(out, map(now, fn(r) = r.name))
+    built = built + map(now, fn(r) = r.name)
+    left = filter(left, fn(r) = not (built contains r.name))
+  }
+  return out
+}
+
+/** one folder a component (a bundle), one file a primitive */
+fn file_tree(t: map): list {
+  var out = []
+  for l in layers(t) { for c in l {
+    out = push(out, c + "/core.eg")
+    for p in filter(rows_of(t, "primitive"), fn(r) = r.part == c) { out = push(out, c + "/" + p.name + ".eg") }
+  } }
+  return out
+}
+
+/** every primitive a task; a component's are ready when what the component needs is done. Its uuid is what is handed to the next task */
+fn tasks(t: map): map {
+  var ts = {}
+  var cs = {}
+  for p in rows_of(t, "primitive") {
+    let c = row_named(t, "component", p.part)
+    var needs = []
+    for n in c.needs { for q in rows_of(t, "primitive") { if q.part == n { needs = push(needs, q.uuid + ".done") } } }
+    ts[p.uuid] = { id: p.uuid, does: p.part + "/" + p.name + ": " + p.does, needs: needs, gives: [p.uuid + ".done"], method: "", from: "breakdown", ref: p.part + "/" + p.name + ".eg", files: [p.part + "/" + p.name + ".eg"], run: "", status: "open" }
+    cs[p.uuid + ".done"] = { id: p.uuid + ".done", domain: t.idea, leads_to: t.end_state, needs: [p.uuid], check: "its examples hold", met: false, from: "breakdown", ref: p.part + "/" + p.name + ".eg" }
+  }
+  return { conditions: cs, tasks: ts }
+}
+
+fn _q(s: string): string = json(replace(replace(replace(s, "\n", " "), "\{", "("), "\}", ")"))
+fn _ql(xs: list): string = "[" + join(map(xs, _q), ", ") + "]"
+fn _box(name: string, kind: string, id: string, lines: list): string = "  field " + name + " : " + kind + " id \"" + id + "\" uuid \"" + uuid_of(id) + "\" \{\n" + join(map(lines, fn(l) = "    " + l), "\n") + "\n  \}\n"
+
+/** the table as a spec the spec compiler reads (emerge/kinds/spec.eg): each component a part, what it needs its takes, its name its gives.
+ *  What the table does not hold is not written, so the compiler names it as its own gap */
+fn spec_text(t: map, name: string): string {
+  let id = "spec." + name
+  let cs = rows_of(t, "component")
+  var parts = []
+  var level = 0
+  for l in layers(t) {
+    for c in l {
+      let r = row_named(t, "component", c)
+      parts = push(parts, "field " + c + " : part id \"" + id + ".parts." + c + "\" uuid \"" + r.uuid + "\" \{\n      takes = " + _ql(r.needs) + "\n      gives = [" + _q(c) + "]\n      level = " + str(level) + "\n      does = " + _q(r.does) + _fails(r) + "\n      files = " + _ql(map(filter(rows_of(t, "primitive"), fn(p) = p.part == c), fn(p) = c + "/" + p.name + ".eg")) + "\n    \}")
+    }
+    level = level + 1
+  }
+  let says = fn(k) = str(get(t.answers, k, ""))
+  return "// " + name + ".spec.eg — written by raid/pipeline/breakdown.eg from its table; each part's uuid is its row's\nfield " + name + " : spec id \"" + id + "\" uuid \"" + uuid_of(id) + "\" \{\n" +
+    _box("identity", "identity", id + ".identity", ["name = " + _q(name), "kind = \"program\"", "file = " + _q(name + ".eg")]) +
+    _box("context", "context", id + ".context", ["sources = []", "history = " + _q(t.idea), "relationships = " + _ql(flat(map(cs, fn(c) = map(c.needs, fn(n) = c.name + " needs " + n))))]) +
+    _box("intent", "intent", id + ".intent", ["functions = " + _ql(map(rows_of(t, "primitive"), fn(p) = p.name)), "capabilities = " + _ql(map(cs, fn(c) = c.does)), "purpose = " + _q(says("behavior"))]) +
+    _box("contract", "contract", id + ".contract", ["holds = " + _ql([t.end_state] + map(filter(cs, fn(c) = len(get(c.answers, "load_bearing", [])) > 0), fn(c) = c.name + " is never missing"))]) +
+    _box("end_state", "end_state", id + ".end_state", ["field done : expectation id \"" + id + ".end_state.done\" uuid \"" + uuid_of(id + ".done") + "\" \{", "  says = " + _q(t.end_state), "  needs = " + _ql(tops(t)), "\}"]) +
+    _box("parts", "parts", id + ".parts", parts) +
+    _box("axioms", "axioms", id + ".axioms", ["named = [\"§1.1 nothing exists until proven\"]"]) + "\}\n"
+}
+fn _fails(r: map): string { if has(r.answers, "fails") { return "\n      fails = " + _q(r.answers.fails) }; return "" }
+fn flat(xs: list): list { var out = []; for x in xs { out = out + x }; return out }
+/** the components nothing else needs: what the end state stands on */
+fn tops(t: map): list {
+  let cs = rows_of(t, "component")
+  return map(filter(cs, fn(c) = find(cs, fn(d) = d.needs contains c.name) == null), fn(c) = c.name)
+}

@@ -255,3 +255,25 @@ phases:
     depends_on: []
     does: >
       Found by the pipeline, 2026-11-26 loop (his: "fix itself each time and return to the original request, and retry, until it either does it or figures out how"). PC33c2_step_defaults_in_emerge (docs/2026-11-08-pipeline-canvas-phasemap.spec) was not built after 13 attempts (fw-priming, fw-gap, fw-constraints, fw-reframe, fw-leverage, fw-outside-box, fw-sandbox, fw-outside-mind, fw-hostile, strong-readers, fresh-plan, top-model). The last reason: no progress at the top of the ladder (smallthinker-abliterated:3b): held the same red twice: a gap, held for a new way (PC40a), not healed again: 1 of 2 planned functions not built: section_default (blocked); the rung held: held: gap combine_title did not fill on any rung, and no gap in between could be named. The builder gains what this names; then PC33c2_step_defaults_in_emerge is built again from its request.
+
+# ── ADDENDUM 2026-12-13 (0.60.912) — UD4 and UD24 expanded: his questions, in his order, as a table with ids and gaps (built, first slice) ──
+# James Brooks, 2026-12-13: "like nexus needs to start coding using emerge from specs from the spec compiler, from an idea. What do you think? like have this be a workflow of .tasks to run inputs, specs or data through? idea -> analysis pipeline working bidirectionally from the end state. what platform will this be running on? each question has branches of specific questions about each part and seperating it into parts with dependancies. like if it uses windows, can use emergent graphics and egx to compile a application like electron does. we need to do that. what are the load bearing pieces, that can't be missing, or removed for the core to function in relation to the idea or end state? What behavior needs to happen from the core for the idea to exist? What are all of its components? create a table using of each component using a model as external working memory. Then what are the dependencies for each component? asks that per component expanding each table for each component in a new table. what are each components primitives? asks this question for each component in the table one by one. What functions do each of these serve? asks per component and primitive? Asks per component and primitive, how does this exist in relation to the rest and the core? then maps using the spec compiler: What does the file tree look like with those components? each component can be split into bundles, build from the bottom up. maybe use ids or uuids per piece so they can be injected into the next task. tagged with complete when they are mapped out? each missing piece would place a gap so it doesn't halucinate"
+#   Built: raid/pipeline/breakdown.eg over the questions in raid/pipeline/frameworks/breakdown.framework.eg. Reused: work.eg (the ask, what
+#   counts as not known), tasks.eg (the .task files), the spec compiler. Not merged: questions.eg's table (one node's aspects) and decompose.eg
+#   (the smallest piece, the 1%) do the step below this one; a primitive still too big goes to decompose.eg next.
+#   Read by the coder: "bidirectionally" as each pair of components asked both ways round, and the spec's end state standing on what nothing
+#   else needs. His full meaning, the end state and the idea worked toward each other until they meet, is backward.eg (UD24); to be joined.
+#   Platform: asked of him, never of the model. Windows: an EmergentGraphics app is one .exe from Emerge's own compiler (Emergence.exe, 1 MB;
+#   no Electron, no Node). To build: the platform's answer choosing the target and the window in the task list by itself.
+#   Next: (a) worked examples for each primitive, from the end state's test, so a .task goes onto iterate.eg's queue; (b) both as COS workflow
+#   steps and asked from Copilot; (c) the table on the canvas, each piece tagged.
+
+# ── ADDENDUM 2026-12-13 (0.60.913) — UD24 expanded: recursive, a .framework RAID runs (built) ──
+# James Brooks, 2026-12-13: "okay then show me the spec if it worked. · im saying thats a decomposition pipeline for reverse engineering an end state. · can you make those questions into a .framework that raid can use? like recursive decomposition. each layer and each architecture."
+#   "reverse engineering an end state" is UD24's own aim: the end state is layer 1, and a piece still too big is the end state of the next.
+#   Readings to confirm: "each layer" as a piece's own table inside the one above, three deep; "each architecture" as the kind of thing taken
+#   apart (program, plan), its words and its smallest size in the .framework, one field each. The other reading, the platform (windows,
+#   android), is already his platform question, carried down to every layer.
+#   Decided by his axioms: §0.5 and his "hardcoded has to earn its place" (the questions, architectures and limits are data); persistence (every
+#   layer on disk, resumed); §1.2 (what is still too big at the deepest layer is a gap, said). run.framework keeps "decompose": about 24
+#   questions against hundreds, so which one a run uses is his to choose.

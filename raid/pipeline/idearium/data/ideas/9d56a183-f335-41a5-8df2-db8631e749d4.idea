@@ -1,0 +1,15 @@
+field idea : idea id "idea.9d56a183-f335-41a5-8df2-db8631e749d4-idea" uuid "d3566395-f6d2-4d26-8a81-1d6ee62de557" {
+  uuid = "9d56a183-f335-41a5-8df2-db8631e749d4"
+  slug = "track-how-much-water-i-drink"
+  text = "track how much water i drink"
+  quotes = ["track how much water i drink"]
+  by = "James Brooks"
+  source = "raid-run"
+  tags = ["copilot", "build"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797204267302
+  updatedAt = 1797204267302
+  said_on = "2026-12-13"
+}

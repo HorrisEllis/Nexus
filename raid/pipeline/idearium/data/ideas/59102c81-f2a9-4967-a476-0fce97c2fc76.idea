@@ -1,0 +1,17 @@
+field idea : idea id "idea.59102c81-f2a9-4967-a476-0fce97c2fc76-idea" uuid "9c13b58f-757b-447f-89d8-d8f49d4664c7" {
+  uuid = "59102c81-f2a9-4967-a476-0fce97c2fc76"
+  slug = "use-my-framework-to-estimate-again-then-show-me-lo"
+  text = "use my framework. to estimate again then show me, log it and well use that test to see if it is accurate or not. might as well the oppertunity has presented itself. okay and thats all in emerge eg files? also use my framework to build it"
+  quotes = ["use my framework. to estimate again then show me, log it and well use that test to see if it is accurate or not. might as well the oppertunity has presented itself. okay and thats all in emerge eg files? also use my framework to build it"]
+  by = "James Brooks"
+  source = "cli"
+  tags = ["cli"]
+  phase = "seed"
+  loop = "open"
+  became = []
+  createdAt = 1797196143366
+  updatedAt = 1797196143366
+  said = 1797196133296
+  said_at = "2026-12-13T21:08:53.296Z"
+  said_on = "2026-12-13"
+}
