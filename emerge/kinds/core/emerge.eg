@@ -1,5 +1,5 @@
-ÀÁfromutf-8source@82373fca0292af755e05f8fa2195240775a3b690d7880cfc6702f16f9ad235f1byRJames Brooks, 2026-12-13: everything starts from the core, even the core of emergeú9// kinds/core/emerge.eg ”@ Emerge's own core: everything the compiler carries inside itself, declared here and nowhere else.
-// James Brooks, 2026-12-13: "everything starts from the core, even the core of emerge" · "nothing is hardcoded." · "okay were working on emerge.
+// kinds/core/emerge.eg â€” Emerge's own core: everything the compiler carries inside itself, declared here and nowhere else.
+// James Brooks, 2026-12-13: "everything starts from the core, even the core of emerge" Â· "nothing is hardcoded." Â· "okay were working on emerge.
 // getting all of this built into the core and encoder". The compiler is built from this file: lang/native/carry.eg reads it and writes
 // lang/native/carried.eg, every piece's text with its uses mapped to the names it is carried under. A piece is added, removed or moved
 // here, never in the compiler. Each piece: as (the name a program reaches it by), from (its file, from the repository's root), kind
@@ -61,6 +61,14 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
   field cie.sigma_delta : module id "core.emerge.cie.sigma_delta" uuid "823eece4-8a6f-4a6c-a769-89aaae72a644" {
     as = "<cie>/sigma_delta.eg"
     from = "emerge/lang/cie/sigma_delta.eg"
+  }
+  field cie.regression : module id "core.emerge.cie.regression" uuid "1f24975a-7041-4e30-b5b9-09171fd7dcf0" {
+    as = "<cie>/regression.eg"
+    from = "emerge/lang/core/regression.eg"
+  }
+  field cie.effects : module id "core.emerge.cie.effects" uuid "f3335ced-f7cc-4c6d-b619-efb2b02e4e46" {
+    as = "<cie>/effects.eg"
+    from = "emerge/lang/cie/effects.eg"
   }
   field cie.ledger_eg : module id "core.emerge.cie.ledger_eg" uuid "7531fb86-3f30-4dac-ab8b-83a60602bc8b" {
     as = "<cie>/ledger_eg.eg"
@@ -134,6 +142,218 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     as = "<emerge>/math.eg"
     from = "emerge/lang/core/math.eg"
   }
+  field emerge.path : module id "core.emerge.emerge.path" uuid "086a96d2-f28a-47b6-a819-f3964a527a53" {
+    as = "<emerge>/path.eg"
+    from = "emerge/lang/core/path.eg"
+  }
+  field emerge.truth : module id "core.emerge.emerge.truth" uuid "cd678f11-b0df-49d5-a914-37c967ef8d66" {
+    as = "<emerge>/truth.eg"
+    from = "emerge/lang/core/truth.eg"
+  }
+  field emerge.logic : module id "core.emerge.emerge.logic" uuid "eab2837f-9c7a-41d6-89c9-b13e46cfc728" {
+    as = "<emerge>/logic.eg"
+    from = "emerge/lang/core/logic.eg"
+  }
+  field emerge.globals : module id "core.emerge.emerge.globals" uuid "3b299ce2-7653-4070-9657-bf45264978db" {
+    as = "<emerge>/globals.eg"
+    from = "emerge/lang/core/globals.eg"
+  }
+  field emerge.types : module id "core.emerge.emerge.types" uuid "82d67a61-96e0-4757-8fa5-588258d91367" {
+    as = "<emerge>/types.eg"
+    from = "emerge/lang/core/types.eg"
+  }
+  field cie.js.js : module id "core.emerge.cie.js.js" uuid "03c80756-262f-459b-a62a-4a2d6ac8e0db" {
+    as = "<cie>/js/js.eg"
+    from = "emerge/lang/cie/js/js.eg"
+  }
+  field core.tree.find : module id "core.emerge.core.tree.find" uuid "5ce36cad-5903-4a73-81e0-41f9f3d1a674" {
+    as = "<core>/tree/find.eg"
+    from = "emerge/lang/cie/core/tree/find.eg"
+  }
+  field core.tree.components : module id "core.emerge.core.tree.components" uuid "59b43509-6e88-4291-855c-cb08d2028870" {
+    as = "<core>/tree/components.eg"
+    from = "emerge/lang/cie/core/tree/components.eg"
+  }
+  field core.tree.shape : module id "core.emerge.core.tree.shape" uuid "061af65b-e467-4e0c-8403-6cf94bf6b618" {
+    as = "<core>/tree/shape.eg"
+    from = "emerge/lang/cie/core/tree/shape.eg"
+  }
+  field core.tree.fingerprint : module id "core.emerge.core.tree.fingerprint" uuid "8a6109dd-8bef-44ee-812f-cde514dda2eb" {
+    as = "<core>/tree/fingerprint.eg"
+    from = "emerge/lang/cie/core/tree/fingerprint.eg"
+  }
+  field core.tree.lineage : module id "core.emerge.core.tree.lineage" uuid "4811098c-2f4d-4e4c-8c07-ab646d576cbe" {
+    as = "<core>/tree/lineage.eg"
+    from = "emerge/lang/cie/core/tree/lineage.eg"
+  }
+  field core.database.safe : module id "core.emerge.core.database.safe" uuid "464e439e-1b2b-421e-8fa3-21ed3b75ed04" {
+    as = "<core>/database/safe.eg"
+    from = "emerge/lang/cie/core/database/safe.eg"
+  }
+  field core.database.boxed : module id "core.emerge.core.database.boxed" uuid "7b212e21-0076-4886-845f-0f28dac765a0" {
+    as = "<core>/database/boxed.eg"
+    from = "emerge/lang/cie/core/database/boxed.eg"
+  }
+  field core.tree.primitives : module id "core.emerge.core.tree.primitives" uuid "2983dbf6-5048-4f08-8951-21f046713a73" {
+    as = "<core>/tree/primitives.eg"
+    from = "emerge/lang/cie/core/tree/primitives.eg"
+  }
+  field core.tree.slots : module id "core.emerge.core.tree.slots" uuid "c937d8b6-8afb-4ec4-8bc2-8c602e672043" {
+    as = "<core>/tree/slots.eg"
+    from = "emerge/lang/cie/core/tree/slots.eg"
+  }
+  field core.tree.watch : module id "core.emerge.core.tree.watch" uuid "55df416d-fd40-4711-8343-595aa5ca4829" {
+    as = "<core>/tree/watch.eg"
+    from = "emerge/lang/cie/core/tree/watch.eg"
+  }
+  field core.tree.tree : module id "core.emerge.core.tree.tree" uuid "5bc74d97-006b-4f48-838d-c5f83c4a0b2d" {
+    as = "<core>/tree/tree.eg"
+    from = "emerge/lang/cie/core/tree/tree.eg"
+  }
+  field core.database.baselines : module id "core.emerge.core.database.baselines" uuid "aef01b20-485d-484b-8f28-5279540eece7" {
+    as = "<core>/database/baselines.eg"
+    from = "emerge/lang/cie/core/database/baselines.eg"
+  }
+  field core.database.tables : module id "core.emerge.core.database.tables" uuid "a08170bc-be7c-4f9a-82a6-f1db8c0ab1db" {
+    as = "<core>/database/tables.eg"
+    from = "emerge/lang/cie/core/database/tables.eg"
+  }
+  field core.database.shown : module id "core.emerge.core.database.shown" uuid "303771f6-ce44-4705-8d5b-800441ddaa5b" {
+    as = "<core>/database/shown.eg"
+    from = "emerge/lang/cie/core/database/shown.eg"
+  }
+  field core.database.settle : module id "core.emerge.core.database.settle" uuid "417dcf4e-55e1-4420-8418-06a7299e5c1c" {
+    as = "<core>/database/settle.eg"
+    from = "emerge/lang/cie/core/database/settle.eg"
+  }
+  field core.database.flush : module id "core.emerge.core.database.flush" uuid "c4ee10fd-cc94-4d14-8ac5-1c124f691c85" {
+    as = "<core>/database/flush.eg"
+    from = "emerge/lang/cie/core/database/flush.eg"
+  }
+  field core.database.held : module id "core.emerge.core.database.held" uuid "80be881b-0cfc-4739-81fe-e5d876b0906c" {
+    as = "<core>/database/held.eg"
+    from = "emerge/lang/cie/core/database/held.eg"
+  }
+  field core.crossing.learn : module id "core.emerge.core.crossing.learn" uuid "0ee482b0-603f-4cdc-8f3a-c335eed2f87d" {
+    as = "<core>/crossing/learn.eg"
+    from = "emerge/lang/cie/core/crossing/learn.eg"
+  }
+  field core.database.fold : module id "core.emerge.core.database.fold" uuid "669e48af-d745-42a4-877a-254b2d293c37" {
+    as = "<core>/database/fold.eg"
+    from = "emerge/lang/cie/core/database/fold.eg"
+  }
+  field core.database.write : module id "core.emerge.core.database.write" uuid "440fe188-36d7-4925-8279-0fcfe8db4785" {
+    as = "<core>/database/write.eg"
+    from = "emerge/lang/cie/core/database/write.eg"
+  }
+  field core.database.placed : module id "core.emerge.core.database.placed" uuid "b61e442b-e339-465a-80de-55101a2d94c5" {
+    as = "<core>/database/placed.eg"
+    from = "emerge/lang/cie/core/database/placed.eg"
+  }
+  field core.database.read : module id "core.emerge.core.database.read" uuid "b90cf144-35c7-475f-830c-26e6559ff2de" {
+    as = "<core>/database/read.eg"
+    from = "emerge/lang/cie/core/database/read.eg"
+  }
+  field core.database.tell : module id "core.emerge.core.database.tell" uuid "8594ccb0-77ec-41d5-8e29-d40c72f5898e" {
+    as = "<core>/database/tell.eg"
+    from = "emerge/lang/cie/core/database/tell.eg"
+  }
+  field core.database.database : module id "core.emerge.core.database.database" uuid "db872cca-b38e-4347-878a-cc5e13946a03" {
+    as = "<core>/database/database.eg"
+    from = "emerge/lang/cie/core/database/database.eg"
+  }
+  field core.crossing.gated : module id "core.emerge.core.crossing.gated" uuid "a5ceb54b-b4eb-4255-8ddb-1f71012e1554" {
+    as = "<core>/crossing/gated.eg"
+    from = "emerge/lang/cie/core/crossing/gated.eg"
+  }
+  field core.crossing.measured : module id "core.emerge.core.crossing.measured" uuid "9a426919-b526-437b-8c7d-2c28efd1e95b" {
+    as = "<core>/crossing/measured.eg"
+    from = "emerge/lang/cie/core/crossing/measured.eg"
+  }
+  field core.crossing.weighed : module id "core.emerge.core.crossing.weighed" uuid "3d0f6c1e-5a52-4c0b-9f0e-6b7a4e21c9d4" {
+    as = "<core>/crossing/weighed.eg"
+    from = "emerge/lang/cie/core/crossing/weighed.eg"
+  }
+  field core.crossing.through : module id "core.emerge.core.crossing.through" uuid "3e079e2c-ca45-4f1f-8b7f-f28aa7760416" {
+    as = "<core>/crossing/through.eg"
+    from = "emerge/lang/cie/core/crossing/through.eg"
+  }
+  field core.crossing.crossing : module id "core.emerge.core.crossing.crossing" uuid "fc2faba6-bb52-45be-8034-a0dfbd49ca6c" {
+    as = "<core>/crossing/crossing.eg"
+    from = "emerge/lang/cie/core/crossing/crossing.eg"
+  }
+  field core.relational.joins : module id "core.emerge.core.relational.joins" uuid "4ad3a0e5-94ab-41a5-8662-9f794587626b" {
+    as = "<core>/relational/joins.eg"
+    from = "emerge/lang/cie/core/relational/joins.eg"
+  }
+  field core.relational.registered : module id "core.emerge.core.relational.registered" uuid "46f929c5-642d-4ad5-8c0c-162f6e66aa04" {
+    as = "<core>/relational/registered.eg"
+    from = "emerge/lang/cie/core/relational/registered.eg"
+  }
+  field core.relational.registries : module id "core.emerge.core.relational.registries" uuid "12cee212-6df3-4bf2-84c0-f8822013078d" {
+    as = "<core>/relational/registries.eg"
+    from = "emerge/lang/cie/core/relational/registries.eg"
+  }
+  field core.relational.relational : module id "core.emerge.core.relational.relational" uuid "943b79e8-0d61-43ae-8357-55d370cb4189" {
+    as = "<core>/relational/relational.eg"
+    from = "emerge/lang/cie/core/relational/relational.eg"
+  }
+  field core.pulse.packet : module id "core.emerge.core.pulse.packet" uuid "2cfb8632-8f7d-4aa9-81cb-9bbdc1ef27ec" {
+    as = "<core>/pulse/packet.eg"
+    from = "emerge/lang/cie/core/pulse/packet.eg"
+  }
+  field core.pulse.meet : module id "core.emerge.core.pulse.meet" uuid "207ef2cb-c470-4e72-88ee-ccbfd448c3b2" {
+    as = "<core>/pulse/meet.eg"
+    from = "emerge/lang/cie/core/pulse/meet.eg"
+  }
+  field core.pulse.offers : module id "core.emerge.core.pulse.offers" uuid "e6f1dc4f-374c-450a-8c5e-f349a98e18dd" {
+    as = "<core>/pulse/offers.eg"
+    from = "emerge/lang/cie/core/pulse/offers.eg"
+  }
+  field core.pulse.reach : module id "core.emerge.core.pulse.reach" uuid "cc33a267-9253-43e6-8c1e-e9f137e7ba62" {
+    as = "<core>/pulse/reach.eg"
+    from = "emerge/lang/cie/core/pulse/reach.eg"
+  }
+  field core.pulse.pulse : module id "core.emerge.core.pulse.pulse" uuid "4702f949-ee6d-4ca8-85db-6cf7db7928e5" {
+    as = "<core>/pulse/pulse.eg"
+    from = "emerge/lang/cie/core/pulse/pulse.eg"
+  }
+  field core.world.codes : module id "core.emerge.core.world.codes" uuid "fcba0d92-54ed-4d26-800e-0358ddec10ba" {
+    as = "<core>/world/codes.eg"
+    from = "emerge/lang/cie/core/world/codes.eg"
+  }
+  field core.world.pack : module id "core.emerge.core.world.pack" uuid "250d1e52-0dc9-4f39-860a-c914cd9498f5" {
+    as = "<core>/world/pack.eg"
+    from = "emerge/lang/cie/core/world/pack.eg"
+  }
+  field core.world.letters : module id "core.emerge.core.world.letters" uuid "144ce993-ec0d-44d4-825b-e59f2ebe5428" {
+    as = "<core>/world/letters.eg"
+    from = "emerge/lang/cie/core/world/letters.eg"
+  }
+  field core.world.unpack : module id "core.emerge.core.world.unpack" uuid "029dfa6d-795f-4c02-8d59-e48b26fd1005" {
+    as = "<core>/world/unpack.eg"
+    from = "emerge/lang/cie/core/world/unpack.eg"
+  }
+  field core.world.open : module id "core.emerge.core.world.open" uuid "8111de5b-efaf-44e0-831a-dcf3a6623f32" {
+    as = "<core>/world/open.eg"
+    from = "emerge/lang/cie/core/world/open.eg"
+  }
+  field core.world.close : module id "core.emerge.core.world.close" uuid "7739ee92-6556-4000-8f7d-63acf9cd9ef1" {
+    as = "<core>/world/close.eg"
+    from = "emerge/lang/cie/core/world/close.eg"
+  }
+  field core.world.contract : module id "core.emerge.core.world.contract" uuid "0cca6433-d628-4527-8ff4-16691cd6b659" {
+    as = "<core>/world/contract.eg"
+    from = "emerge/lang/cie/core/world/contract.eg"
+  }
+  field core.world.world : module id "core.emerge.core.world.world" uuid "70ed3ac9-acf3-4959-8dee-0d32cec28ebf" {
+    as = "<core>/world/world.eg"
+    from = "emerge/lang/cie/core/world/world.eg"
+  }
+  field core.core : module id "core.emerge.core.core" uuid "b26eb430-1015-45a4-8574-3bcf3df66e2a" {
+    as = "<core>/core.eg"
+    from = "emerge/lang/cie/core/core.eg"
+  }
   field prelude : prelude id "core.emerge.prelude" uuid "9a64305e-2a6f-416e-b8ec-a6d00bbd3f91" {
     as = "<prelude>"
     from = "emerge/lang/core/prelude.eg"
@@ -155,4 +375,3 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     from = "kinds/core/platforms/windows.eg"
   }
 }
-¶0ãZ1­_4%ÿ‘Lb+AvÓédÚŒ2C<F§Ó”Ý

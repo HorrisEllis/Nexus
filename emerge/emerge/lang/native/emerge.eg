@@ -21,6 +21,8 @@ use "../cie/build.eg" as build_record
 use "../cie/check.eg" as checker
 use "./check_env_text.eg" as check_env_text
 use "./json.eg" as json
+// 2026-12-17: a .js file is read as Emerge, converted as it is loaded (his: "convert it to emerge in the compiler"; core.spec.eg)
+use "../cie/from_js.eg" as from_js
 // AD9 (emerge.adaptive.spec): emerge.exe opens a box file by its kind. His, 2026-12-02: "yes emerge.exe"; 2026-12-04: "i want emerge adaptive
 // like i said ealier. that way everything downstream uses it." The box format is read by the core's own parser (emerge/kinds/core/box.eg).
 use "../../../kinds/core/box.eg" as bx
@@ -138,6 +140,17 @@ var visiting = {}
 // AD15d (his, 2026-12-06: "what holds emerge code together"): the modules being loaded, outermost first; the last is the cause of the next one loaded
 var loading = []
 
+// a .js file becomes Emerge here; what the converter refused is said, never dropped (core.spec.eg ADDENDUM 2026-12-17)
+fn from_js_text(path, text) {
+  let r = from_js.translate(text, path, "<cie>/js/js.eg")
+  if r.why != null { raise("emerge: {path}: the converter could not read it: {r.why}") }
+  if not r.ok {
+    var said = ""
+    for x in r.refused { said = said + "\n  " + str(x) }
+    raise("emerge: {path}: {len(r.refused)} piece(s) of JavaScript with no Emerge form yet:{said}")
+  }
+  return r.text
+}
 fn load(path, raw, text) { return load_as(path, raw, text, null) }
 fn load_as(path, raw, text, want_id) {
   if has(ids, path) { return ids[path] }
@@ -155,6 +168,7 @@ fn load_as(path, raw, text, want_id) {
   // a core's parts are joined as it is read, and one that does not say who it is has it from its place (DP1; parts.eg)
   if src == null and parts.stands_for(CORE_ROOT, in_core(path)) and not path_exists(path) { src = "" }
   if src == null { src = read_file(path) }
+  if path ends_with ".js" and not raw { src = from_js_text(path, src) }
   let as_is = src
   src = parts.whole(CORE_ROOT, in_core(path), src)
   var ast = parts.placed(CORE_ROOT, in_core(path), front.parse(src, shown_name(path)))
@@ -304,6 +318,18 @@ fn main() {
       main_path = a[i]
       i += 1
     }
+  }
+  // emerge <f.js> -o <f.eg>: the Emerge text written, refusals marked in it and said; nothing built (core.spec.eg ADDENDUM 2026-12-17)
+  if main_path ends_with ".js" and out ends_with ".eg" {
+    let r = from_js.translate(read_file(main_path), main_path, "<cie>/js/js.eg")
+    if r.why != null {
+      print("emerge: {main_path}: the converter could not read it: {r.why}")
+      return 1
+    }
+    write_file(out, r.text)
+    print("emerge: {main_path} -> {out}: {len(r.refused)} refused")
+    for x in r.refused { print("  " + str(x)) }
+    return 0
   }
   // no target named: the core this compiler stands on (his 2026-12-13: "It's agnostic"; nothing chooses it)
   if target == "" {

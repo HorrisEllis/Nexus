@@ -1,5 +1,5 @@
-// copilot decomposed 2026-12-17: each file → its primitive (from_js.eg); refused pieces, to close in each phase
-inference/lifeline/lifeline.eg  (inference/copilot/lifeline.js)  ok false refused 8
+// copilot converted 2026-12-17 by Emerge's compiler (emerge.exe <f.js> -o <f.eg>); refused pieces, closed by kind
+inference/copilot/lifeline.js -> inference/lifeline/lifeline.eg: 8 refused
   line 32: new Promise(…)
   line 57: new Promise(…)
   line 76: new Promise(…)
@@ -8,10 +8,10 @@ inference/lifeline/lifeline.eg  (inference/copilot/lifeline.js)  ok false refuse
   line 448: new RegExp(…)
   line 458: crypto.randomUUID (no Emerge mapping chosen yet)
   line 709: crypto.randomUUID (no Emerge mapping chosen yet)
-inference/lifeline/lifeline-contracts.eg  (inference/copilot/lib/lifeline-contracts.js)  ok true refused 0
-inference/lifeline/reword.eg  (inference/copilot/lib/reword.js)  ok false refused 1
+inference/copilot/lib/lifeline-contracts.js -> inference/lifeline/lifeline-contracts.eg: 0 refused
+inference/copilot/lib/reword.js -> inference/lifeline/reword.eg: 1 refused
   line 45: new SV.NoveltyStore(…)
-inference/tool-runtime/tool-runtime.eg  (inference/copilot/tool-runtime.js)  ok false refused 7
+inference/copilot/tool-runtime.js -> inference/tool-runtime/tool-runtime.eg: 7 refused
   line 65: new Promise(…)
   line 110: .shift(…) inside an expression (as a statement it is re-encoded)
   line 244: an assignment inside an expression
@@ -19,10 +19,10 @@ inference/tool-runtime/tool-runtime.eg  (inference/copilot/tool-runtime.js)  ok 
   line 271: an assignment inside an expression
   line 678: require("http") inline (a Node module / no Emerge module)
   line 694: require("http") inline (a Node module / no Emerge module)
-inference/tool-runtime/workset.eg  (inference/copilot/lib/workset.js)  ok false refused 2
+inference/copilot/lib/workset.js -> inference/tool-runtime/workset.eg: 2 refused
   line 49: split by a regular expression
   line 1: crypto.randomBytes (no Emerge mapping chosen yet)
-inference/tool-runtime/capabilities.eg  (inference/copilot/lib/capabilities.js)  ok false refused 7
+inference/copilot/lib/capabilities.js -> inference/tool-runtime/capabilities.eg: 7 refused
   line 35: an assignment to this
   line 1: .pop(…) inside an expression (as a statement it is re-encoded)
   line 1: .pop(…) inside an expression (as a statement it is re-encoded)
@@ -30,30 +30,30 @@ inference/tool-runtime/capabilities.eg  (inference/copilot/lib/capabilities.js) 
   line 1: .pop(…) inside an expression (as a statement it is re-encoded)
   line 1: .pop(…) inside an expression (as a statement it is re-encoded)
   line 1: .pop(…) inside an expression (as a statement it is re-encoded)
-inference/tool-runtime/registry-components.eg  (inference/copilot/registry-components.js)  ok true refused 0
-inference/intents/intents.eg  (inference/copilot/intents.js)  ok true refused 0
-inference/intents/intent-learning.eg  (inference/copilot/lib/intent-learning.js)  ok true refused 0
-inference/intents/grammar-router.eg  (inference/copilot/lib/grammar-router.js)  ok true refused 0
-inference/intents/autonomy-router.eg  (inference/copilot/lib/autonomy-router.js)  ok true refused 0
-inference/self-model/self-model.eg  (inference/copilot/lib/self-model.js)  ok false refused 4
+inference/copilot/registry-components.js -> inference/tool-runtime/registry-components.eg: 0 refused
+inference/copilot/intents.js -> inference/intents/intents.eg: 0 refused
+inference/copilot/lib/intent-learning.js -> inference/intents/intent-learning.eg: 0 refused
+inference/copilot/lib/grammar-router.js -> inference/intents/grammar-router.eg: 0 refused
+inference/copilot/lib/autonomy-router.js -> inference/intents/autonomy-router.eg: 0 refused
+inference/copilot/lib/self-model.js -> inference/self-model/self-model.eg: 4 refused
   line 23: require(…) with a dynamic path
   line 297: an assignment inside an expression
   line 407: new Promise(…)
   line 456: an assignment inside an expression
-inference/self-model/nexus-awareness.eg  (inference/copilot/lib/nexus-awareness.js)  ok true refused 0
-inference/self-model/copilot-context.eg  (inference/copilot/lib/copilot-context.js)  ok false refused 5
+inference/copilot/lib/nexus-awareness.js -> inference/self-model/nexus-awareness.eg: 0 refused
+inference/copilot/lib/copilot-context.js -> inference/self-model/copilot-context.eg: 5 refused
   line 60: split by a regular expression
   line 389: new RegExp(…)
   line 452: new Promise(…)
   line 452: new Promise(…)
   line 478: split by a regular expression
-inference/self-model/descriptor-projector.eg  (inference/copilot/lib/descriptor-projector.js)  ok false refused 1
+inference/copilot/lib/descriptor-projector.js -> inference/self-model/descriptor-projector.eg: 1 refused
   line 58: .pop(…) inside an expression (as a statement it is re-encoded)
-inference/self-model/system-status.eg  (inference/copilot/system-status.js)  ok false refused 1
+inference/copilot/system-status.js -> inference/self-model/system-status.eg: 1 refused
   line 28: new Promise(…)
-inference/self-model/capability-extend.eg  (inference/copilot/capability-extend.js)  ok false refused 1
+inference/copilot/capability-extend.js -> inference/self-model/capability-extend.eg: 1 refused
   line 21: new Promise(…)
-inference/brain/person-model/person-model.eg  (inference/copilot/lib/person-model/index.js)  ok false refused 8
+inference/copilot/lib/person-model/index.js -> inference/brain/person-model/person-model.eg: 8 refused
   line 81: an assignment to this
   line 112: crypto.createHash (no Emerge mapping chosen yet)
   line 120: crypto.randomUUID (no Emerge mapping chosen yet)
@@ -62,49 +62,49 @@ inference/brain/person-model/person-model.eg  (inference/copilot/lib/person-mode
   line 251: crypto.randomUUID (no Emerge mapping chosen yet)
   line 303: crypto.randomUUID (no Emerge mapping chosen yet)
   line 392: crypto.randomUUID (no Emerge mapping chosen yet)
-inference/brain/person-model/lattice.eg  (inference/copilot/lib/person-model/lattice.js)  ok false refused 1
+inference/copilot/lib/person-model/lattice.js -> inference/brain/person-model/lattice.eg: 1 refused
   line 142: .shift(…) inside an expression (as a statement it is re-encoded)
-inference/brain/person-model/user-model.eg  (inference/copilot/lib/user-model.js)  ok false refused 5
+inference/copilot/lib/user-model.js -> inference/brain/person-model/user-model.eg: 5 refused
   line 50: require("crypto") inline (a Node module / no Emerge module)
   line 139: crypto.randomUUID (no Emerge mapping chosen yet)
   line 238: crypto.randomUUID (no Emerge mapping chosen yet)
   line 332: split by a regular expression
   line 384: crypto.randomUUID (no Emerge mapping chosen yet)
-inference/brain/person-model/routes.eg  (inference/copilot/routes/person-model.js)  ok true refused 0
-inference/intuition/intuition.eg  (inference/copilot/intuition.js)  ok false refused 4
+inference/copilot/routes/person-model.js -> inference/brain/person-model/routes.eg: 0 refused
+inference/copilot/intuition.js -> inference/intuition/intuition.eg: 4 refused
   line 32: new Promise(…)
   line 78: delete
   line 230: .pop(…) inside an expression (as a statement it is re-encoded)
   line 1: new Date(…)
-inference/intuition/adversarial.eg  (inference/copilot/adversarial.js)  ok false refused 4
+inference/copilot/adversarial.js -> inference/intuition/adversarial.eg: 4 refused
   line 59: crypto.randomUUID (no Emerge mapping chosen yet)
   line 62: new Promise(…)
   line 181: crypto.randomUUID (no Emerge mapping chosen yet)
   line 184: try … finally
-inference/intuition/analysis.eg  (inference/copilot/analysis.js)  ok false refused 4
+inference/copilot/analysis.js -> inference/intuition/analysis.eg: 4 refused
   line 35: new Promise(…)
   line 43: new Promise(…)
   line 144: split by a regular expression
   line 193: new Promise(…)
-inference/intuition/axiom-manager.eg  (inference/copilot/axiom-manager.js)  ok false refused 1
+inference/copilot/axiom-manager.js -> inference/intuition/axiom-manager.eg: 1 refused
   line 127: crypto.randomUUID (no Emerge mapping chosen yet)
-inference/intuition/adaptive-fulfillment.eg  (inference/copilot/adaptive-fulfillment.js)  ok false refused 1
+inference/copilot/adaptive-fulfillment.js -> inference/intuition/adaptive-fulfillment.eg: 1 refused
   line 38: require(…) with a dynamic path
-inference/diagnostics/diagnostics.eg  (inference/copilot/diagnostics.js)  ok true refused 0
-inference/diagnostics/diagnostic-sweep.eg  (inference/copilot/diagnostic-sweep.js)  ok false refused 1
+inference/copilot/diagnostics.js -> inference/diagnostics/diagnostics.eg: 0 refused
+inference/copilot/diagnostic-sweep.js -> inference/diagnostics/diagnostic-sweep.eg: 1 refused
   line 20: new Promise(…)
-inference/diagnostics/recursive-diagnose.eg  (inference/copilot/recursive-diagnose.js)  ok false refused 6
+inference/copilot/recursive-diagnose.js -> inference/diagnostics/recursive-diagnose.eg: 6 refused
   line 34: new Promise(…)
   line 0: a spread
   line 141: crypto.randomUUID (no Emerge mapping chosen yet)
   line 1: new Date(…)
   line 183: fs.statSync (Emerge has no primitive for it)
   line 183: fs.statSync (Emerge has no primitive for it)
-inference/diagnostics/repair-on-prompt.eg  (inference/copilot/repair-on-prompt.js)  ok true refused 0
-inference/diagnostics/movement-map.eg  (inference/copilot/movement-map.js)  ok true refused 0
-inference/diagnostics/optimizer.eg  (inference/copilot/optimizer.js)  ok true refused 0
-inference/diagnostics/expectation-watcher.eg  (inference/copilot/lib/expectation-watcher.js)  ok true refused 0
-inference/module-builder/module-builder.eg  (inference/copilot/module-builder.js)  ok false refused 10
+inference/copilot/repair-on-prompt.js -> inference/diagnostics/repair-on-prompt.eg: 0 refused
+inference/copilot/movement-map.js -> inference/diagnostics/movement-map.eg: 0 refused
+inference/copilot/optimizer.js -> inference/diagnostics/optimizer.eg: 0 refused
+inference/copilot/lib/expectation-watcher.js -> inference/diagnostics/expectation-watcher.eg: 0 refused
+inference/copilot/module-builder.js -> inference/module-builder/module-builder.eg: 10 refused
   line 89: crypto.randomUUID (no Emerge mapping chosen yet)
   line 188: split by a regular expression
   line 259: an assignment to this
@@ -115,12 +115,12 @@ inference/module-builder/module-builder.eg  (inference/copilot/module-builder.js
   line 490: crypto.randomUUID (no Emerge mapping chosen yet)
   line 589: crypto.randomUUID (no Emerge mapping chosen yet)
   line 665: require("crypto") inline (a Node module / no Emerge module)
-inference/module-builder/assist-loop.eg  (inference/copilot/assist-loop.js)  ok true refused 0
-inference/activity-recall/activity-recall.eg  (inference/copilot/lib/activity-recall.js)  ok false refused 1
+inference/copilot/assist-loop.js -> inference/module-builder/assist-loop.eg: 0 refused
+inference/copilot/lib/activity-recall.js -> inference/activity-recall/activity-recall.eg: 1 refused
   line 0: a spread
-inference/activity-recall/nexus-ask.eg  (inference/copilot/lib/nexus-ask.js)  ok true refused 0
-inference/activity-recall/opportunity.eg  (inference/copilot/routes/opportunity.js)  ok true refused 0
-inference/chat/server.eg  (inference/copilot/chat/server.js)  ok false refused 48
+inference/copilot/lib/nexus-ask.js -> inference/activity-recall/nexus-ask.eg: 0 refused
+inference/copilot/routes/opportunity.js -> inference/activity-recall/opportunity.eg: 0 refused
+inference/copilot/chat/server.js -> inference/chat/server.eg: 48 refused
   line 26: new Promise(…)
   line 37: new Promise(…)
   line 50: new Promise(…)
@@ -169,7 +169,7 @@ inference/chat/server.eg  (inference/copilot/chat/server.js)  ok false refused 4
   line 457: delete
   line 464: fs.statSync (Emerge has no primitive for it)
   line 464: fs.statSync (Emerge has no primitive for it)
-inference/chat/cli.eg  (inference/copilot/cli.js)  ok false refused 10
+inference/copilot/cli.js -> inference/chat/cli.eg: 10 refused
   line 79: new Promise(…)
   line 130: .pop(…) inside an expression (as a statement it is re-encoded)
   line 159: a spread argument (...)
@@ -180,7 +180,7 @@ inference/chat/cli.eg  (inference/copilot/cli.js)  ok false refused 10
   line 373: require("fs") inline (a Node module / no Emerge module)
   line 407: new Promise(…)
   line 496: .shift(…) inside an expression (as a statement it is re-encoded)
-inference/copilot/server/server.eg  (inference/copilot/server.js)  ok false refused 38
+inference/copilot/server.js -> inference/copilot/server/server.eg: 38 refused
   line 104: new Promise(…)
   line 127: new RegExp(…)
   line 127: new RegExp(…)
@@ -219,8 +219,8 @@ inference/copilot/server/server.eg  (inference/copilot/server.js)  ok false refu
   line 2808: crypto.randomUUID (no Emerge mapping chosen yet)
   line 3027: Infinity
   line 3051: Infinity
-inference/copilot/server/config.eg  (inference/copilot/config.js)  ok true refused 0
-inference/copilot/server/inject-config.eg  (inference/copilot/lib/inject-config.js)  ok true refused 0
-inference/copilot/server/schemas.eg  (inference/copilot/schemas/index.js)  ok true refused 0
-inference/copilot/server/event-taxonomy.eg  (inference/copilot/event-taxonomy.js)  ok true refused 0
-inference/copilot/server/stream-digest.eg  (inference/copilot/stream-digest.js)  ok true refused 0
+inference/copilot/config.js -> inference/copilot/server/config.eg: 0 refused
+inference/copilot/lib/inject-config.js -> inference/copilot/server/inject-config.eg: 0 refused
+inference/copilot/schemas/index.js -> inference/copilot/server/schemas.eg: 0 refused
+inference/copilot/event-taxonomy.js -> inference/copilot/server/event-taxonomy.eg: 0 refused
+inference/copilot/stream-digest.js -> inference/copilot/server/stream-digest.eg: 0 refused

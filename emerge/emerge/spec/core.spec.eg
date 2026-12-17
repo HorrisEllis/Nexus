@@ -604,3 +604,17 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 // it was. Proof: emerge/lang/native/tests/parts_of_files.test.eg on Windows; em builds and its tests pass.
 //   RB1 BUILT 2026-12-16: 3/3, the compiler the same from itself, em builds. And DP4: where <name>.eg is taken by a file others read, adopt makes <name>.core.eg.
 // DP7 2026-12-16  the table cores is enough to show a system from: each core with its title (title: in core.begin, its name when it says none), its folder, its kind and the core it is under. James Brooks: "all of cos ui need to use the system cores as sources of truth." "use cos' core database for data".
+
+// ADDENDUM 2026-12-17 — a component's turn on every beat. James Brooks, asked whether the core should give each of its components a turn
+// on every beat or the service run inference's job engine as its own process: "yes it can align with idearium, and raid. .tasks. cross
+// system executable" · "in raid" · "should be a raid thing i feel". A running core (_stay) gives every component that offers an in hook
+// named turn one ask on each beat, { at: now_ms }, carried out like any other ask (_ask: caused, measured, its answer said). Ongoing work
+// (RAID's tasks moving each .task run a step) is a component's turn; no core needs a loop of its own, and no second process runs beside it.
+// A component with no turn hook is never asked. The cost is one ask per turn component per beat (pulse.every_ms), measured as every ask is.
+// ADDENDUM 2026-12-17 — the compiler converts JavaScript itself. James Brooks: "compile it in the compiler" · "im saying convert it to emerge
+// in the compiler. wait do that with all of it anyways then break it down." (his earlier, 2026-12-16: "compile the js in the compiler").
+// emerge.exe reads a .js file as Emerge: lang/cie/from_js.eg translates it as it is loaded, the main file or any file it uses.
+//   emerge <f.js> -o <f.eg>   the Emerge text written (what the converter refused is marked REFUSED in it, and said), nothing built
+//   emerge <f.js> -o <f.exe>  built, when nothing was refused; else the refusals are said and nothing is built (no silent drop)
+// The helpers converted files reach are carried by the compiler (kinds/core/emerge.eg): <cie>/js/js.eg, <emerge>/path.eg, truth.eg,
+// logic.eg, globals.eg, types.eg, as <emerge>/math.eg already is. Proof: copilot's 46 files, each converted by the compiler.
