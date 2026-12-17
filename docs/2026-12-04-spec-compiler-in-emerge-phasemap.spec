@@ -805,3 +805,41 @@ spec:
 #     lib/spec-collect.js 136, raid/copilot/module-builder.js 702), tests/modules/test-substrate-spec.test.js, tests/nexus-full-audit.js,
 #     lib/cli/diagnose.js. Found reading it: kg-builder drops a dep whose id it does not know when it has no name (no edge, no BLACK).
 #     Of the specs that matter, 18 have modules; cos-console.spec, cos-design-v1.7.0.spec and cos.spec are not YAML (neither compiler reads them).
+
+    SE12_a_spec_as_he_writes_it:
+      status: "IN PROGRESS 2026-12-17"
+      # James Brooks, 2026-12-17: "thats the point of the spec compiler and prebuilt core so we know how break them down into tasks." · "in emerge. not idearium" ·
+      # "build and expand nexus so that the 3bs can code any of those specs" · "just get this coding any size project" ·
+      # "like each spec is broken down the same, bundles or each layer before it" · "each layer broken down into its smallest irreductable unit. using my framework"
+      why: "the compiler takes a spec already written as fields; his specs (Projects/2-Products, Projects/4-Specs-Ideas) are written as text. Between the two there was nothing."
+      build: "emerge/kinds/spec/written.eg: a spec as text read into what it states, no model. A block Name { field: type } is a record; Name.field: type adds to one; an event is
+        a line that begins with its noun.verb, or NAME { fields }; a rule is a line that says never, only, must, always, cannot or no, or is numbered as a law, word for word.
+        Then the same as a spec in fields, for compile.eg. What cannot be placed is listed, never dropped."
+      layers: "the same for every spec, each a bundle that takes only from the layers before it: core, records, rules, events, flow, face. A layer a spec says nothing for
+        is there, empty, and says so."
+      units: "each layer down to what cannot be split, by his question (what is the smallest representable piece of this step?, raid/pipeline/decompose.eg). Where the words
+        have edges the tool splits: a record to one field, a rule to one line, an event to what it makes of one field, the flow to one step. The small model is asked his
+        question only for a piece with no such edge, and never to write one that still splits."
+      size: "a larger spec is more units, never a larger unit: a unit is handed only the record and the rules that name it"
+      proof: "Open Loops read, compiled, its units in build order, each with a brief; specs of other shapes read with what could not be placed said"
+    SE13_one_compiler:
+      status: "IN PROGRESS 2026-12-17"
+      # James Brooks, 2026-12-17: "like we need to repalce the spec compiler in idearium with the emerge one"
+      build: "Idearium's four routes (/api/spec-compiler/compile, build, run, check) and emerge.compile ask Emerge's compiler (emerge/kinds/spec/compile.eg); Idearium's own
+        (raid/pipeline/idearium/spec-engine/spec-compiler) goes to the archive once nothing asks for it. The rest of spec-engine stores specs and stays."
+      # SE12, MEASURED 2026-12-17: Open Loops read in 1.5 s and compiled in 7 s: 8 records, 6 events, 64 rules, 149 units, 278 relational fields, none missing. Its units given to
+      #   qwen2.5-coder 3b, five ways each: "what does this field become", as code, 7 of 10; every miss still split (two cases in one, or a first value). One case, one word,
+      #   with "same" among the words: 3 of 8, it does not see that nothing changes. So the smallest unit of an event is two questions: which one field does it change (4 of 5),
+      #   then, only for that field, its value in one case (2 of 2). Every other field stays as it was, and no one is asked.
+      # SE12, OPEN: the specs of other shapes are read in part (blocks of yaml, gates a -> b, tables, laws): each shape is added to written.eg, never a second reader.
+    SE14_a_gap_never_stops_it:
+      status: "IN PROGRESS 2026-12-17"
+      # James Brooks, 2026-12-17: "okay. ideas, go into raid, analysis pipeline, what comes out either questions me, or uses the lenses to fill it in, prior context, clearglass,
+      # chat history" · "like never stop moving, gap, fill it, problem solution ykwim?" · "maybe could come up with as much variety in applications as possible to improve the
+      # mapping. like, apks, exe, msi"
+      build: "a gap goes to its sources in order, the first that answers fills it and is named with the answer: the spec's own words; what he said before (RAID's memory, Clear
+        Glass, the chats, on this machine only); his lenses, asked of the small model, kept when most ways agree; then him, as one short question. reuse.eg close(gaps, sources)
+        already asks sources in order; these are more sources handed in, not another system."
+      moving: "a question to him holds only the units that wait on it; every other unit goes on. His answer is a source like any other and opens those units again."
+      variety: "the mapping is tried on specs of many kinds of application (phone, desktop, installer, service, tool, game), each read, compiled and its unplaced lines counted;
+        what could not be placed is what the reader learns next"
