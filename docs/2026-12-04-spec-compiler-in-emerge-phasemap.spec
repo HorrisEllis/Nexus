@@ -843,3 +843,16 @@ spec:
       moving: "a question to him holds only the units that wait on it; every other unit goes on. His answer is a source like any other and opens those units again."
       variety: "the mapping is tried on specs of many kinds of application (phone, desktop, installer, service, tool, game), each read, compiled and its unplaced lines counted;
         what could not be placed is what the reader learns next"
+      principle: "James Brooks, 2026-12-17: \"like mapping needs to be as deterministic and semantic as possible. gaps get filled in on the spec, the ai only fills in gaps, thats it.
+        their operating principle\". So: reading, splitting, ordering and judging are never a model's. A gap's answer is written into the spec, in its place, with who gave it
+        (his words, what he said before, a lens, him); the code is then made from the spec, and the same spec gives the same code. A model is handed one gap and nothing else."
+      semantic: "a name is matched by what it means before a gap is called one: the same word in another form (close, closed, closure), a value held in another's name (desk in
+        desk_closed), a field named by an event's own words (solvability tag is set). What meaning settles, no model is asked."
+      built_from: "what is already here, found 2026-12-17 on his \"look in copilot, or raid, for the framework and end state first\", and not written again:
+        raid/pipeline/frameworks/end-state.framework (his questions, each naming the slot its answer fills; a skip is a gap; its axioms E1-E5 and M1-M5 are this principle:
+        'Deterministic first', 'Nexus's own records answer before anyone is asked', 'Never guess', 'Pick, don't invent', 'A model is given one question');
+        raid/pipeline/questions.eg (asks them one at a time); raid/pipeline/backward.eg (the DAG from the end state, backwards); raid/pipeline/decompose.eg (his breakdown)."
+      order: "the end state first: a spec's end_state is read or asked before any unit is made, and units are only what the end state needs. Today written.eg makes a unit for every
+        record, event and rule, forward only; what no end state needs is to be said as that."
+      measured: "his specs read 2026-12-17, 575 of 1076 distinct files before the time ran out, none failed: events in 161, rules in 525, records in 2, neither records nor events in 413.
+        317 of those 413 hold yaml blocks, so that is the next shape written.eg learns (the Eravos tool specs: params, ports, modes, assembles)."
