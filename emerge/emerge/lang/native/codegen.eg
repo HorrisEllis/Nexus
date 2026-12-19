@@ -1093,7 +1093,9 @@ let BUILTINS = {
   gpu_open: ["rt_b_gpu_open", 0, 0], gpu_close: ["rt_b_gpu_close", 0, 0],   // GP2: a Direct3D 11 device, reached through addresses (2026-12-17)
   // the speaker door (2026-12-11, Emergence's map P3; his "it needs to be live"): 16-bit PCM to the card through a ring; Windows only so far
   speaker_open: ["rt_b_speaker_open", 2, 2], speaker_room: ["rt_b_speaker_room", 0, 0], speaker_write: ["rt_b_speaker_write", 1, 1],
-  speaker_close: ["rt_b_speaker_close", 0, 0],
+  speaker_close: ["rt_b_speaker_close", 0, 0], speaker_kind: ["rt_b_speaker_kind", 0, 0],   // SP1: "wasapi" | "waveout" (2026-12-19)
+  card_list: ["rt_b_card_list", 0, 0], card_pins: ["rt_b_card_pins", 1, 1], card_why: ["rt_b_card_why", 0, 0],
+  card_open: ["rt_b_card_open", 5, 5], card_size: ["rt_b_card_size", 0, 0], card_where: ["rt_b_card_where", 0, 0], card_put: ["rt_b_card_put", 2, 2], card_close: ["rt_b_card_close", 0, 0],   // KD3: WaveRT, the card's own ring (2026-12-19)   // KD1: our own driver, the card found by kernel streaming (2026-12-19)
   net_open: ["rt_b_net_open", 1, 1], net_send: ["rt_b_net_send", 2, 2], net_recv: ["rt_b_net_recv", 1, 1], net_close: ["rt_b_net_close", 1, 1],
   net_poll: ["rt_b_net_poll", 1, 1],
   // the door's side (CIE10, 2026-12-02 his "Replace node with emerge"): listen, accept, read what arrived

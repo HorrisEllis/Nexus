@@ -1,0 +1,5 @@
+// windows/cards.eg — the audio core's Windows slot: the cards kernel streaming offers (Emerge's door card_list, KD1), each its path.
+// James Brooks, 2026-12-19: "try to make it agnostic. we are making our own os at some pooint": this file is Windows'; linux/ and metal/ answer the same.
+fn cards() = card_list()
+fn pins(path) = card_pins(path)
+fn why() = card_why()
