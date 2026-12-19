@@ -520,3 +520,58 @@ field e47 : entry id "ledger.2026-12-19.47" uuid "2026-12-19-47" {
   open = ["Emergence pins the older EGX: no card drawing there yet", "the processor's painter drops slivers of the seal's ring (the card is right)", "our own audio driver still opens no real card (code 22); EGX's sound plays through Windows' own"]
   read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg edit_in_player", "Emerge crf-cie-eg.spec GP3 to GP6"]
 }
+
+field e48 : entry id "ledger.2026-12-19.48" uuid "2026-12-19-48" {
+  what = "ABOUT TO build L8 in EGX: a shape opened and everything of it edited on the shape itself (contour, lines, colour, gradient, slope, shader, texture, glow, shadow, turn, relations, states that morph)"
+  words = ["okay now need to be able to edit the shape. contour, lines, shadows, shaders, textures, gradients, slopes, relationships, state transitions like morph"]
+  proof = ["each one done by mouse in egx.exe's own window on a copy of a scene, the file changed and read back, undone", "EGX's tests and goldens; scenes that use none of it painted byte for byte as before", "frame rate with all of it on"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg shape_itself", "egx/host/shaping.eg"]
+}
+field e49 : entry id "ledger.2026-12-19.49" uuid "2026-12-19-49" {
+  at = "2026-12-19"
+  what = "library audit session (his 'yes to all'): the matmul-replacement go/no-go MEASURED on em's own weights; sellable products promoted into 2-Products; the brain's prior art in his library harvested into the brain spec. Nothing built"
+  words = ["any of this useful for it? or em", "dont skip crystal ball. i appreciete you respecting that but i changed my mind.", "yes everything that can sell as a product. the matmul-replacement go/no-go", "yes look at the phases, any else you can."]
+  done = ["inference/spec/adaptive-brain-mental-model.spec ADDENDUM 2026-12-19 (n)", "2-Products: Compression and codecs (3 HTMLs), Perspect, Sentinel, Forge copied (non-destructive, archive copies kept)"]
+  measured = ["em GGUF (Qwen3-0.6B Q8_0, blob 9465e63a) read by a PowerShell byte reader, no model run, no JS/Python: attn+ffn matmul tensors at blk.0 and blk.14 are 2.3-3.1% near-zero int8, entropy 7.50-7.68 of 8.00 bits = dense, near-incompressible", "weight-side matmul replacement (product-quant/MADDNESS/DHT over weight codes): NO-GO on em as it stands", "library: nothing touches tensor math; for em's engine nothing to reuse"]
+  broke = ["no current emerge.exe present (only build/compiler-before* backups): the instrumented activation (dead-MAC) run could not be built safely, so that number is not measured"]
+  open = ["build an instrumented em for the activation-sparsity run: his go", "harvest to convert (no JS): Mastermind lattice.js + pattern-engine + spatial-sigma, CrystalBall framework-model, xlat SharedReferent, topo field.schema + LATTICE_CONTRACT: his go", "Products tree curation (duplicates, e.g. Bridge Mesh ~30 zips): his"]
+  read_next = ["inference/spec/adaptive-brain-mental-model.spec ADDENDUM 2026-12-19 (n)", "docs/2026-12-17-the-field-and-em-phasemap.spec 6.2, 17"]
+}
+field e50 : entry id "ledger.2026-12-19.50" uuid "2026-12-19-50" {
+  at = "2026-12-19"
+  what = "refocus on the core (his 'do it'): found the keystone already CUT and proven, so NORTH-STAR.md was stale and pointing him at a done step; made the north-star true; named the real next core step. Nothing built in the core"
+  words = ["do it", "stop curating the products and put the next move on finishing the core"]
+  measured = ["_emerge/lang/cie/from_js.eg.cjs built (Dec 16); emerge-rung.cjs has CARD_JS, extractJs(), fromReply() piping JS through from_js", "BENCHMARKS 2026-12-15 (0.60.910): the keystone, 3bs write JavaScript and from_js makes it Emerge; ER-15 passes, rung suite 14/15", "from_js lives in lang/cie, NOT in core/default (the merged default core is behind)"]
+  done = ["D:/Emergence/NORTH-STAR.md: the keystone bullet updated to CUT+proven; the ONE next step marked DONE (kept, struck) and the new one next step written"]
+  broke = ["NORTH-STAR.md still named the cut keystone as the one next step: four days stale"]
+  open = ["carry from_js into core/default (rebuilds the compiler; Emerge-first then CM1 copy; another session is in the core today): HIS GO", "close the two from_js gaps: use \"js/js.eg\" and use \"<emerge>/truth.eg\" (spread, computed keys, truthiness) unreadable by Nexus's Emerge builder; reserved-name renames break exports"]
+  read_next = ["D:/Emergence/NORTH-STAR.md", "docs/BENCHMARKS.md 0.60.910", "raid/pipeline/idearium/lib/emerge-rung.cjs fromReply"]
+}
+field e51 : entry id "ledger.2026-12-19.51" uuid "2026-12-19-51" {
+  at = "2026-12-19"
+  what = "MAPPED, not built (his 'yes lets do it' on carrying from_js into core/default): the carry mapped and the collision checked; stopped before the compiler rebuild on two real ambiguities (do not guess; his law)"
+  words = ["yes lets do it", "do it"]
+  measured = ["Emerge repo clean at HEAD 0fc4498 (the other session's GP3-GP5 EGX work committed); only *.test.exe untracked; no core .eg uncommitted; no core files touched in 40 min; no running build", "core/default converter is behind lang/cie: emerge/core/default/crf-cie-eg/cie/js MISSING convert_tree.eg and chunks.eg, and emit/js/lex/mappings/parse all differ; from_js.eg differs too", "tools: emerge/lang/native/bin/{emerge, carry.exe, core.exe}; carry = 'carry <core.eg> <root> <out carried.eg>' regenerates the compiler's embedded table from the core; self-rebuild './bin/emerge emerge.eg -o bin/emerge'"]
+  open = ["AMBIGUITY 1 (scope): does the carry include lang/cie's convert_tree.eg + chunks.eg, or only sync the 5 shared files (emit/js/lex/mappings/parse)? convert_tree/chunks may be lang/cie build helpers, not part of the core's declared converter", "AMBIGUITY 2 (sequence): confirm update core/default source -> core.exe build <full path> -> carry.exe -> ./bin/emerge self-rebuild -> core tests -> CM1 copy to Nexus + emerge-lock. His go on a foundational compiler rebuild", "another session is live in the Emerge repo (one build at a time)"]
+  read_next = ["Emerge/emerge/lang/native/carry.eg", "Emerge/emerge/lang/cie/core/make.eg (core build usage)", "Emerge/BUILDING.md"]
+}
+field e52 : entry id "ledger.2026-12-19.52" uuid "2026-12-19-52" {
+  at = "2026-12-19"
+  what = "COS diagnosed (his 'yes, get it up; might need to rebuild the service as a core'); carry scope resolved. Session wrapped at his word (context 93%): installer, push, cleanup NOT started"
+  words = ["yes. might need to rebuild the service as a core.", "then can we make a beautiful installer for emerge? using egx.", "then can you push.", "then i want to clean up.", "finish up. at 93%."]
+  measured = ["carry scope RESOLVED deterministically: from_js.eg uses ./js/parse.eg + ./js/emit.eg (closure = js,parse,lex,emit,mappings); convert_tree.eg and chunks.eg USE from_js (standalone CLIs), so they are lang/cie tools, NOT core/default converter pieces", "COS: nothing LISTENING on :7799 (client 15812 SYN_SENT); a Windows service named COS exists (sc query); cos-core.exe 16192 running in session 0 but not serving :7799 (wedged listener); the Console COS.exe are his desktop app (do not kill)", "package.json start:all = node lib/nexus/autopilot.js = the LEGACY JS supervisor, NOT his cos-core design: the screen's 'npm run start:all' hint is the wrong path", "the :7799 manager is still JavaScript (cos/manager/server.js), governed by his NSM v2 as a Windows service"]
+  open = ["GET COS UP: restart the COS Windows service (services.msc -> COS -> Restart, admin; or elevated: sc stop COS then sc start COS). :7799 is free, so a clean service restart should rebind it. His, needs admin", "DURABLE FIX (his instinct): rebuild the COS service/manager as a core (server.js -> a core): a real build, its own focused session", "carry from_js into core/default: scope set; the exact carry-into-core MECHANISM still unresolved (carry.exe reads kinds/core/emerge.eg, not core/default) - a toolchain-context session", "NOT STARTED: beautiful EGX installer for Emerge (replace Electron); git push; Projects folder cleanup (Bridge Mesh ~28, Eravos 243, Mastermind 121 zips)"]
+  read_next = ["docs/2026-11-02-cos-the-application-phasemap.spec (service as a core)", "cos/manager/server.js", "this ledger e49-e51"]
+}
+field e51 : entry id "ledger.2026-12-19.51" uuid "2026-12-19-51" {
+  what = "L8 BUILT and in egx.exe (closes e48): the right button opens a shape in edit mode; twelve words along the bottom, each done by hand on the shape; states morph one outline into the other; relations act; undo byte for byte"
+  measured = ["all 24 EGX tests pass, shaping 43", "58.5 frames a second while pulled, 93 MB", "shapes, world, cos, showcase, seal painted byte for byte as before"]
+  broke = ["a pull began from the last step shown (28 became 182): fixed", "the ring grew and its hole stayed, found by James's own hand: for_w, for_h", "a scene had no id, so the background's colour was never saved: fixed"]
+  open = ["Emergence still has the older EGX", "a piece inside a part's folder is changed in its own file"]
+}
+field e52 : entry id "ledger.2026-12-19.52" uuid "2026-12-19-52" {
+  what = "ABOUT TO build L9 in EGX: selection by a drawn loop, layers, inversion, snapping, golden ratio, reactive colour field, letters, spotlight, moving textures, the synthwave world as editable parts"
+  words = ["layers, inversion, selection tool. the reactive colors", "synthewave scene broken down into its editable parts. it all interacts with the rest", "snap to size, or shape", "each piece its own file. nothing hardcoded"]
+  proof = ["a test file for it, every old test and golden", "the synthwave scene driven by mouse in the window, with its frame rate", "old scenes byte for byte"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg made_by_hand"]
+}

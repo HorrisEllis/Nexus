@@ -495,3 +495,46 @@
 # BR14 CORRECTED: no wiring. The brain gives "limit" and takes "limit_of" and "learned"; the pipeline's core gives and takes the other side. The pulse joins them.
 #      raid/pipeline/decompose.eg is a file of functions, not a component, so it has no side to join: a component of RAID's core carries it.
 # NOT BUILT: this on the real brain and pipeline.
+#
+# ── ADDENDUM 2026-12-19 (n) — the matmul go/no-go measured; the brain's prior art harvested (reuse before build) (his) ──
+# James Brooks, 2026-12-19, verbatim: "any of this useful for it? or em" · "dont skip crystal ball. i appreciete you respecting that but i changed my
+#   mind." · "yes everything that can sell as a product. the matmul-replacement go/no-go" · "yes look at the phases, any else you can." · "yes to all"
+# Widens ADDENDUM (ii) (the relational field IS the brain's knowledge; "learn the fields instead of matmul") with a measurement, and harvests the
+#   existing code that already does pieces of this brain, per REUSE BEFORE BUILD (docs/CLAUDE.md §8.6). Nothing imported: no JS, no Python (§17.13) — to convert.
+#
+# MEASURED 2026-12-19 (the coder's, em's own weights, no model run): em's GGUF (Qwen3-0.6B Q8_0, blob sha256-9465e63a22add…), read with a PowerShell
+#   byte reader (no JavaScript, not even as a tool; no Python present either). Across blk.0 and blk.14, every attn and ffn matmul tensor:
+#     near-zero int8 codes (|q|<=1) 2.3% to 3.1%;  code entropy 7.50 to 7.68 of 8.00 bits.
+#   Reading (the coder's, his to correct): the weights are dense and near-incompressible at 8-bit. The WEIGHT-SIDE replacement of matmul — a lookup or
+#   table over the weights (product-quant / MADDNESS, or a DHT keyed on weight codes), which is the "learn the fields instead" of (ii) — does NOT pay on
+#   these weights: a table that approximated them would need almost as many codes as the weights carry, for near-zero saving and added error. NO-GO on em
+#   as it stands. The lever that remains is ACTIVATION sparsity (skip the near-zero post-SiLU activations, per token) — contextual, not in the weights, so
+#   NOT measured here; and it drifts from the llama oracle unless the model is trained sparse (his Neurodaptive em). So matmul-replacement is a property of
+#   training sparse, not of swapping the kernel on dense weights.
+# NOT MEASURED: the activation (dead-MAC) run. Blocked: no current emerge.exe present (only stale build/compiler-before* backups), so instrumenting
+#   inference/models/em/forward/tensors/matmul.eg and rebuilding was not safe to run. His to say whether to build the instrumented em.
+# So em stays on the real Q8_0 matmul (q8_dot) while llama is the oracle (docs/2026-12-17-the-field-and-em-phasemap.spec §6.2); this measurement is the why.
+#
+# HARVEST — the brain's prior art in his library (D:/Emergence/Projects/3-Library/Behavior Engine). Each line is a coder reading of where existing code
+#   maps onto this spec, his to confirm; none is his decision. For em's ENGINE/matmul there is NOTHING to reuse in the whole library (no tensor math anywhere).
+#   The reuse is for the brain and the field only:
+#   - Mastermind mm9 lattice/lattice.js — a BUILT associative lattice: auto tags, a sequence edge with an inferred relation (elaborates / returns to /
+#     shifts to / crosses into), association edges by shared vocabulary (Jaccard), shared-tag edges; "relations are inferred, not a claim of understanding"
+#     (its own words). Reading: the brain's know + MM5 auto-links; its shared-vocabulary edge is BR2's shared-word measure, already built.
+#   - Mastermind mm9 pattern-engine/engine.js — recurrence across time; PatternMemory crystallises at a threshold, dissolves if it goes cold ("the same
+#     evidence->belief mechanism from the NEXUS lineage"). Reading: the pattern engine + crystallise (EQ1) + Judge (held / bent / broke / crystallized).
+#   - Mastermind mm9 lattice/spatial-sigma.js — classify() a window of five numbers to a regime (stable / activating / dysregulated / oscillatory /
+#     collapsing / offline); its own honest note: no validated way yet to derive the five from text or voice. Reading: a sigma measure for the field.
+#   - CrystalBall framework-model.js — frameworks as Bayesian beliefs; confirm / contradict / anomaly; rigidly-defended = high confidence + persistent
+#     contradiction. Reading: Judge, the belief layer.
+#   - xlat-bridge SharedReferentEngine (findSharedReferent) — what two people point at that they do not know they share. Reading: the two centres and the
+#     overlap = the relational field between him and em (ADDENDUM (ii), (m)).
+#   - topo-kernel field.schema.json + LATTICE_CONTRACT — five fields x three polarity axes + weight; a lattice store (graph / link / neighbours). Reading:
+#     the field's shape and the lattice-store interface.
+#   - rheon (idea-OS / spec lattice) -> Idearium's idea hub, not em.
+#
+# PRODUCTS (his "everything that can sell as a product"): copied into D:/Emergence/Projects/2-Products — "Compression and codecs" (the 3 HTMLs: his
+#   causal / relative / semantic paradigm is this field read as compression), Perspect, Sentinel, Forge. Noted so it is not lost (§0.3); the Products tree is his to curate.
+# Cross-links: ADDENDUM (ii) [field, not matmul], (m) [the pulse makes the relational field]; phasemap §6.2 [em's engine], §17 [the wall]; crf-cie-eg;
+#   WARP 2 / the constraint relational field.
+# NOT BUILT: anything from the harvest; the instrumented activation measurement.
