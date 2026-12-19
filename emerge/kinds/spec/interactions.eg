@@ -1,0 +1,58 @@
+// emerge/kinds/spec/interactions.eg — the relational field of each interaction a spec names, said before anything of it is built (emerge/spec/core.spec.eg ADDENDUM 2026-12-19 RF7). Deterministic.
+// James Brooks, 2026-12-19: "all interaction points need a relational field upon interacting, before interacting." · "we need to start at the core first. then enforce that in the spec compiler."
+// Nobody has to write one: what an event meets, changes and sets off is read from the spec by meaning.eg. Where the spec does not say, the event has no field, and nothing is built of it.
+//   of(w, settled) → { fields: [{ event, to, caused_by, acts_on, changes, causes, behaves, friction }], open: [{ event, why }] }
+//   why(r)         → "" when every event has its field, else which have none, and what is to be said
+//   text(r, name)  → the fields as an Emerge file, put in the spec slot
+// The names an interaction behaves by are the core's (core/crossing/meeting.eg).
+use "./written.eg" as W
+
+fn _changes(m: map): list {
+  if m.makes { return ["a new " + m.record] }
+  return map(m.sets, fn(s) = m.record + "." + s.field)
+}
+fn _field(m: map): map = { event: m.event, to: m.record + "." + m.verb, caused_by: ["asked"], acts_on: [m.record], changes: _changes(m), causes: m.also,
+  behaves: ["changed", "refused", "fell", "unfinished"], friction: "1 when what was asked did not happen, and what soft constraints cost" }
+
+fn of(w: map, settled: list): map {
+  var fields = []
+  var open = []
+  for m in settled {
+    if m.record == null or len(m.gaps) > 0 { open[len(open)] = { event: m.event, why: join(map(m.gaps, fn(g) = g.ask), " ") } }
+    else { fields[len(fields)] = _field(m) }
+  }
+  // what one sets off in another record is an interaction too, with a field of its own: its cause is the event that made it
+  for m in settled {
+    if m.record != null and len(m.gaps) == 0 {
+      for o in m.also {
+        var f = _field(m)
+        f.to = o + "." + W.plain(m.record) + "_" + m.verb
+        f.caused_by = [m.record + "." + m.verb]
+        f.acts_on = [o]
+        f.changes = ["a new " + o]
+        f.causes = []
+        fields[len(fields)] = f
+      }
+    }
+  }
+  return { fields: fields, open: open }
+}
+
+fn why(r: map): string {
+  if len(r.open) == 0 { return "" }
+  return "no relational field yet for " + join(map(r.open, fn(o) = o.event + " (" + trim(o.why) + ")"), "; ")
+}
+
+fn text(r: map, name: string): string {
+  let o = "\{"
+  let c = "\}"
+  var s = "// interactions.eg  the relational field of each interaction, read from the spec before anything was built\nfield interactions : interactions id \"interactions." + name + "\" uuid \"" + W._uuid("interactions." + name) + "\" {o}\n"
+  for i in 0..len(r.fields) {
+    let f = r.fields[i]
+    let id = "interactions." + name + "." + f.to
+    s = s + "  field i" + str(i) + " : interaction id \"" + id + "\" uuid \"" + W._uuid(id) + "\" {o}\n    to = " + json(f.to) + "\n    event = " + json(f.event) + "\n"
+    for k in ["caused_by", "acts_on", "changes", "causes", "behaves"] { s = s + "    " + k + " = [" + join(map(f[k], fn(x) = json(x)), ", ") + "]\n" }
+    s = s + "    friction = " + json(f.friction) + "\n  {c}\n"
+  }
+  return s + "{c}\n"
+}

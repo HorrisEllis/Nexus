@@ -1,0 +1,58 @@
+// emerge/lang/cie/test/field_before.test.eg — the relational field is on disk before the interaction (emerge/spec/core.spec.eg ADDENDUM 2026-12-19 RF). A core is made, and really ended in the
+// middle of one: by a fault, and by leaving; and its ledger made unwritable while it runs. Opened again, it says what it was in.
+// Run from the repository's root: emerge.exe emerge/lang/cie/test/field_before.test.eg -o build/t-field.exe --test --target windows --no-changes, then the exe.
+let T = "build/test-field"
+let BIN = "emerge\\lang\\native\\bin\\"
+let JAR = "fn deep(n) \{ return deep(n + 1) + 1 \}\ncomponent Jar \{\n  state \{ held: 0 \}\n  constraint not_below hard \{ state.held >= 0 \}\n  out poured: \{ n: num \}\n  in put(x: \{ n: num \}) \{ state.held += x.n \}\n  in pour(x: \{ n: num \}) \{\n    state.held = state.held - x.n\n    emit out poured \{ n: x.n \}\n  \}\n  in leave(x: \{ n: num \}) \{ exit(x.n) \}\n  in fault(x: \{ n: num \}) \{ let d = deep(x.n) \}\n  in lock(x: \{ n: num \}) \{\n    let r = proc_run(\"C:\\\\Windows\\\\System32\\\\attrib.exe\", [\"+R\", \"build\\\\test-field\\\\jars.database\\\\ledger.now.eg\"])\n    emit out poured \{ n: x.n \}\n  \}\n\}\n"
+let CUP = "component Cup \{\n  state \{ held: 0 \}\n  in poured(x: \{ n: num \}) \{ state.held += x.n \}\n\}\n"
+fn put(path, text) { write_bytes(T + "/" + path, bytes(text)) }
+fn ask(to, n) {
+  put("ask.eg", "field ask : ask id \"a\" uuid \"b7c1d7de-6d0a-4f5e-9a53-2f1c9e84a600\" \{\n  n = " + str(n) + "\n\}\n")
+  return proc_run("build\\test-field\\jars.exe", [to, T + "/ask.eg"])
+}
+fn in_file() {
+  var s = ""
+  for f in ["ledger.eg", "ledger.now.eg"] { if path_exists(T + "/jars.database/" + f) { s = s + utf8(read_bytes(T + "/jars.database/" + f)) } }
+  return s
+}
+fn count(s, what) = len(split(s, what)) - 1
+if not path_exists("build") { make_dir("build") }
+if path_exists(T) { remove_path(T) }
+let made = proc_run(BIN + "core.exe", ["new", "emerge/core/default", T, "jars", "system"])
+for d in ["jar", "cup"] { make_dir(T + "/" + d) }
+put("jar/jar.eg", JAR)
+put("cup/cup.eg", CUP)
+let built = proc_run(BIN + "core.exe", ["build", "emerge/lang/native/bin/emerge.exe", T])
+
+test "an interaction has its field before it, and how it went after it, named by what set it off" {
+  expect path_exists(T + "/jars.exe"), built.out
+  ask("Jar.put", 9)
+  ask("Jar.pour", 2)
+  let l = in_file()
+  expect l contains "relation = \"asked from outside -> Jar.put\"" and l contains "relation = \"Jar.pour -> Cup.poured\"", slice(l, 0, 300)
+  expect count(l, " : meets id") == count(l, " : met id") and count(l, " : meets id") == 3, str(count(l, " : meets id"))
+}
+test "a core that faults in the middle of one says which, when it is opened again" {
+  let r = ask("Jar.fault", 1)
+  expect r.code != 0
+  expect count(in_file(), " : meets id") == count(in_file(), " : met id") + 1
+  ask("Jar.put", 1)
+  expect in_file() contains "the program ended in Jar.fault, set off by asked from outside"
+}
+test "and one that leaves in the middle, once and not again" {
+  ask("Jar.leave", 7)
+  ask("Jar.put", 1)
+  ask("Jar.put", 1)
+  expect count(in_file(), "the program ended in Jar.leave") == 1
+  expect count(in_file(), " : unfinished id") == 2
+}
+test "where the field cannot be written the interaction does not happen" {
+  let before = count(in_file(), " : meets id")
+  ask("Jar.lock", 5)
+  proc_run("C:\\Windows\\System32\\attrib.exe", ["-R", "build\\test-field\\jars.database\\ledger.now.eg"])
+  let l = in_file()
+  expect count(l, " : meets id") <= before + 1 and count(l, "relation = \"Jar.lock -> Cup.poured\"") == 0
+  let out = ask("Jar.put", 1).out
+  let cup = slice(out, find_text(out, "field Cup"), len(out))
+  expect slice(cup, 0, find_text(cup, "\}")) contains "held = 2", out
+}

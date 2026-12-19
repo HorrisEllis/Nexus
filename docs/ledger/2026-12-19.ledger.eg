@@ -1023,3 +1023,190 @@ field e82 : entry id "ledger.2026-12-19.82" uuid "2026-12-19-82" {
   measured = ["45 copies, the same twice from one seed", "frame build/particles.bmp", "shaping 61, edit 30, hands 18, sound 30"]
   open = ["L18c bird", "L19 every scene and face in pieces", "builds and outputs out of each project (his)", "commit and push each repo (his)"]
 }
+field e69 : entry id "ledger.2026-12-19.69" uuid "2026-12-19-69" {
+  at = "2026-12-19"
+  what = "EGX L24 BUILT: styles as folders (quiet, cobalt from the love letter, eravos from eravos-kernel.css), chosen from the plus; one folder reader; --hand in the player for shots of edit mode. L26 .erv mapped with one question for him"
+  measured = ["shaping 64, edit 30, hands 18", "build/style-quiet.jpg, style-cobalt.jpg, style-eravos.jpg"]
+  words = ["also its recursive. saves as a .erv to preserve it as a raw file. but can export anything and then use it in the ui also"]
+  open = ["L25 scenes into folders", ".erv: the world file's name or its own format (his)", "build/egx.exe not replaced: a running egx.exe (not started by the coder) holds it; the new build is build/egx-l24.exe"]
+}
+field e70 : entry id "ledger.2026-12-19.70" uuid "2026-12-19-70" {
+  at = "2026-12-19"
+  what = "L26 decided: .erv is the world file a core contracts into at rest, i.e. an application (or, nested, a module) kept whole and raw"
+  words = ["isnt a world an application?"]
+}
+field e71 : entry id "ledger.2026-12-19.71" uuid "2026-12-19-71" {
+  at = "2026-12-19"
+  what = "L26 corrected: the world is the application, the outermost; cores are nested inside it; the .erv is the whole world with its cores, kept raw"
+  words = ["no it would be a core nested inside of a world righr?"]
+  found = ["the coder said a world nests in a core; it is the other way round"]
+}
+field e83 : entry id "ledger.2026-12-19.83" uuid "2026-12-19-83" {
+  at = "2026-12-19"
+  what = "ABOUT TO move each project's build/ (Emergence, EmergentGraphics, Emerge, Nexus) to D:/Emergence/Builds/<project>, a junction left as build/ so no path in code changes and the place can move again (his: not static). Emergence dist/ stays (tracked, the release)"
+  words = ["need to seperate the builds and outputs from the project", "D:\\Emergence\\Builds for now but dont make it statis static"]
+  proof = ["each build/ is a junction to Builds/<project>", "Emergence builds and EGX tests pass through it", "git status unchanged by the move"]
+}
+field e84 : entry id "ledger.2026-12-19.84" uuid "2026-12-19-84" {
+  at = "2026-12-19"
+  what = "closes e83: Emergence, EmergentGraphics and Emerge build/ moved to D:/Emergence/Builds/<project>, each build/ a junction to it; Nexus build/ not moved (in use by a running Nexus service). Emergence pinned to today's EGX (build.sh pin) and built through the junction; opened"
+  words = ["EMG33, its ripple. there isnt a emg33 anymore.", "Emergence Setup package where is this?>"]
+  measured = ["Emergence.exe built 11:37 into Builds/Emergence", "EGX frame drawn into Builds/EmergentGraphics", "git status unchanged by the move"]
+  open = ["Nexus build/ when its services are stopped", "outputs a core writes beside itself (<core>.exe in its folder, Emerge's root *.test.exe) not moved: a core holds its program by design"]
+}
+field e85 : entry id "ledger.2026-12-19.85" uuid "2026-12-19-85" {
+  at = "2026-12-19"
+  what = "DONE: the compiler holds one unit per file (Emerge core.spec.eg OU; a project's one_unit.eg), EGX and Emerge under it. ABOUT TO build EMG96 in Emergence: the window drawn by the graphics card, a zip brings the starter zips it needs, flow.zip's refusal, the music engine on EGX's sound engine; then the setup made again"
+  words = ["can you impliment anything that hasnt been added to egx. one unit per file, in its correct place.", "also having the compiler enforce one file per unit", "might need to update some of the zips. they should all be built from slotted cores. that way there is a clear line of seperation/boundary.", "no audio engine, it seems like. or gpu compatability. those have been added to egx."]
+  found = ["the installed app came from a setup made at 07:38", "a pin alone gives no card: window.eg painted on the processor and never started card.eg", "music.zip alone has no keys: play.zip says the notes, and nothing told him", "flow.zip's manifest does not name watch.eg, a program, so it was read as fields"]
+  read_next = ["Emergence spec/emergence.map.spec EMG96", "EmergentGraphics one_unit.eg"]
+}
+field e86 : entry id "ledger.2026-12-19.86" uuid "2026-12-19-86" {
+  at = "2026-12-19"
+  what = "ABOUT TO build Emergence.exe, its package and its setup again with EMG96 and EMG97 in (EGX's card and sound engine). Carries on e85: the source holds both; the last package (13:14) is older than zips-src/sound/door.eg (13:15, the no sound fix), and the setup is still the one of 07:38"
+  words = ["can you update emergence.exe using the latest egx. like it needs the audio engine and gpu compatability improvements"]
+  found = ["every EGX piece Emergence carries is the same, byte for byte, as EmergentGraphics now: no new pin needed"]
+  proof = ["the tests the core names", "the setup checked file by file", "the program opened on his screen, drawn by the card, and its engine heard to sound"]
+  read_next = ["Emergence spec/emergence.map.spec EMG96, EMG97"]
+}
+field e87 : entry id "ledger.2026-12-19.87" uuid "2026-12-19-87" {
+  at = "2026-12-19"
+  what = "ABOUT TO build identity by uuid in Emerge (crf-cie-eg.spec IU1 to IU4): one name and uuid for the format; modules.eg, a project's list of each file's uuid and what its uses mean; the compiler reads a use by it. Built and proven in a scratch copy first: the live emerge.exe is not replaced while the Emergence session builds with it"
+  words = ["its also the ledger. the entire history. lets start with the uuids"]
+  found = ["random() gives the same numbers every run (world.eg _rng starts at 0): no key or nonce can come from it", "the seal's hmac, hkdf and ledger tests pass: 2, 2 and 6 checks"]
+  proof = ["the compiler the same from itself", "a folder moved, nothing edited, and it builds", "a program the same bytes with the list and without", "the tests as before"]
+  read_next = ["Emerge emerge/spec/crf-cie-eg.spec, IU"]
+}
+field e88 : entry id "ledger.2026-12-19.88" uuid "2026-12-19-88" {
+  at = "2026-12-19"
+  what = "closes e87: identity by uuid BUILT and installed in Emerge (IU1 to IU4): modules.eg lists each file's uuid and what its uses mean, emerge.exe --modules <folder> writes it, the compiler reads a use by it"
+  measured = ["the compiler the same from itself (71029ca8)", "lang/cie renamed in a copy, 136 files, none edited: the compiler the same bytes", "programs the same bytes, old compiler and new: 2 of Emerge's, 2 of EGX's", "39 tests as before, 7 failing before and after alike, 5 new pass"]
+  open = ["Nexus's copy of the core", "a spec's depends_on from the edges", "the format's name (his)", "seal/ledger.eg holds two units", "not committed"]
+  read_next = ["Emerge emerge/spec/crf-cie-eg.spec, IU BUILT"]
+}
+field e87 : entry id "ledger.2026-12-19.87" uuid "2026-12-19-87" {
+  at = "2026-12-19"
+  what = "e86 so far: built, package and setup made, 128 files checked; 22 of 23 tests pass, flow stops at FL-06 (left, his word). ABOUT TO build MIDI: Emerge's door (MI), EGX's program over it (L27), Emergence's keys becoming pads for his Starrypad (EMG98), ctrl wheel zoom; then the setup again and his installed copy"
+  words = ["just move on for now. flow isn't that importnalt update the installer. also i want it to transform to use any type of way to play it. like the piano morphs into the midi for a drum machine. need support for my starrypad.", "it crashed. when i closed the field. it should be empty by default"]
+  found = ["the Starrypad is class USB MIDI: no driver, no serial bus", "the crash not made again: field opened and shut, windows opened and shut, the timeline pulled, 116 presses on the real window; the cross at the top right ends the whole of Emergence without a word, which fits both times it went (not proven)"]
+  proof = ["Emerge's compiler the same from itself", "tests/midi.eg through the virtual input", "seen and heard on his screen"]
+}
+field e89 : entry id "ledger.2026-12-19.89" uuid "2026-12-19-89" {
+  at = "2026-12-19"
+  what = "ABOUT TO merge Cobalt's boot ledger into WARP 2 as one ledger in Emerge lang/cie/seal (seal spec, s4_merged): WARP 2's chain and causes, Cobalt's exact files and a seal on each entry, a tip kept apart so a cut is seen; refused, not warned. Only the seal folder is touched: the Emergence session is rebuilding Emerge's compiler for MIDI"
+  words = ["uuids are for the system right?", "also can you merge warp 2 and cobalt?"]
+  found = ["warp.eg: words moved from cause to content keep the same hash", "Cobalt: load() checks no signature, a broken chain is run anyway", "neither sees the newest entries cut off"]
+  proof = ["each attack in s4_merged refused, every byte of the kept file changed in turn"]
+  read_next = ["Emerge emerge/spec/2026-12-19-seal-encrypted-boot-ledger.spec.eg, s4_merged"]
+}
+field e90 : entry id "ledger.2026-12-19.90" uuid "2026-12-19-90" {
+  at = "2026-12-19"
+  what = "closes e89: Cobalt and WARP 2 merged as one ledger in Emerge lang/cie/seal (ledger.eg, files.eg, on_disk.eg, kept.eg); refuses instead of warning"
+  measured = ["9 tests pass, each attack refused, every byte of the kept file changed in turn", "the files' hash equal to the one Cobalt's own code gives"]
+  open = ["not called by the compiler, loader or encoder yet (s5, s6, s9)", "peers' signatures (s8)", "nothing encrypted (s3), and random() is not random", "an older ledger, tip and files put back together open", "not committed"]
+  read_next = ["Emerge emerge/spec/2026-12-19-seal-encrypted-boot-ledger.spec.eg, s4_merged"]
+}
+field e91 : entry id "ledger.2026-12-19.91" uuid "2026-12-19-91" {
+  at = "2026-12-19"
+  what = "ABOUT TO build a real random source in Emerge (seal spec s0): secure_bytes from the system, machine_now with his list, mixed in seal/random.eg. The key decided: the ledger, the structure, and a keyfile that keeps the random part"
+  words = ["sure. like mouse movement, time, fingerprint., system processes?", "the ledger, and the structure and the keyfile to save it"]
+  proof = ["no two draws alike over many runs", "the compiler the same from itself", "built on top of the MIDI changes, in a copy first"]
+  read_next = ["Emerge emerge/spec/2026-12-19-seal-encrypted-boot-ledger.spec.eg, s0"]
+}
+field e92 : entry id "ledger.2026-12-19.92" uuid "2026-12-19-92" {
+  at = "2026-12-19"
+  what = "e91 BUILT and proven in a copy, NOT installed: secure_bytes, machine_now, seal/random.eg. It waits for the Emergence session to say it is done with Emerge's rt_win.eg, codegen.eg and emerge.exe. Decided and in the seal spec: the key is the ledger, the structure and the keyfile, asked for only to decrypt; any file can be the keyfile; every compile keeps a version by itself"
+  words = ["only to decrpt.", "the compiler would version and iterate automatically, copy it", "the keyfile could be anything though like veracrypt"]
+  measured = ["300 runs, 300 different draws; random() the same every run", "emerge.exe 2ec9e098 the same from itself", "46 test files pass, the same 7 fail as before"]
+  open = ["install: Emerge build/s0-random", "not run on Linux", "then s3, AES-256-GCM"]
+  read_next = ["Emerge emerge/spec/2026-12-19-seal-encrypted-boot-ledger.spec.eg, s0, words4 to words6"]
+}
+field e93 : entry id "ledger.2026-12-19.93" uuid "2026-12-19-93" {
+  at = "2026-12-19"
+  what = "ABOUT TO make the seal's base the same on Linux servers as on Windows (seal spec s0_agnostic): SHA-256 from the OS where the CPU has none, the random source on Linux, then run on Debian and Ubuntu server in QEMU"
+  words = ["okay but i need it for linux. debian and ubuntu server. also its agnostic.,"]
+  found = ["sha256 stops on a CPU without SHA instructions: many servers; everything rests on it", "no Linux on this computer; QEMU is installed"]
+  proof = ["the same tests on Windows, Debian and Ubuntu, with and without the CPU's SHA"]
+  read_next = ["Emerge emerge/spec/2026-12-19-seal-encrypted-boot-ledger.spec.eg, s0_agnostic"]
+}
+field e94 : entry id "ledger.2026-12-19.94" uuid "2026-12-19-94" {
+  at = "2026-12-19"
+  what = "e93 STOPPED at his word, unfinished and not installed (Emerge build/s0-agnostic). System requirements written, minimum and recommended: Emerge emerge/spec/requirements.spec.eg"
+  words = ["wait i was talking to the emerge session not you. also take note of system requirements. minimum and recommended."]
+  measured = ["building the compiler: 4.2 s, 1.0 GB in use, 1.3 GB asked for", "a small program running: 8 MB in use, 274 MB asked for"]
+  open = ["Windows 10 not tested", "Linux not run", "who does the Linux work (his)"]
+  read_next = ["Emerge emerge/spec/requirements.spec.eg"]
+}
+field e95 : entry id "ledger.2026-12-19.95" uuid "2026-12-19-95" {
+  at = "2026-12-19"
+  what = "System requirements, minimum and recommended, added to the readmes of Emerge, EmergentGraphics and Pillar, the last two measured for it"
+  words = ["add that to the readme for emerge. what about with pillar and emergentgraphics"]
+  measured = ["EGX: about 110 MB in use and 2.5 GB asked for with the card; the shapes scene without a card peaks at 4.4 GB in use", "Pillar: 9 MB running"]
+  open = ["why the shapes scene takes 2 to 4 GB when the processor draws", "Windows 10 not tested"]
+  read_next = ["Emerge emerge/spec/requirements.spec.eg"]
+}
+field e96 : entry id "ledger.2026-12-19.96" uuid "2026-12-19-96" {
+  at = "2026-12-19"
+  what = "ABOUT TO give each system its own requirements.spec.eg in its root (Emerge's moved there from emerge/spec), named by its manifest, its spec and its readme"
+  words = ["make one for each and add it to the systems root or readme. update the manifests. specs."]
+  measured = ["Emergence open: 65 MB in use, 2.4 GB asked for; built from home/main.eg in 11.5 s with 2.0 GB", "local models: a 3B takes about 2.5 GB of memory and 2.2 to 2.5 GB of the card; the 7B 5 GB, at 6 tokens a second on this card"]
+  left = ["Nexus MANIFEST.json (it says it is frozen), emerge.cos and inference.cos (programs write them), studio.spec.eg (its lineage is tied to its fingerprint)"]
+  read_next = ["requirements.spec.eg in each root"]
+}
+field e97 : entry id "ledger.2026-12-19.97" uuid "2026-12-19-97" {
+  at = "2026-12-19"
+  what = "e96 DONE: nine requirements.spec.eg, one in each root (Emerge, EmergentGraphics, Emergence, Studio, Glass Engine, Nexus, Pillar, inference, em); named by the cores of Pillar, inference, em and Emergence, by five specs and six readmes"
+  proof = ["all nine read by Emerge's own reader", "the three cores build with the new entry", "Emergence's core: 93 files, none wrong"]
+  found = ["an Emerge program or the compiler ends now and then with a memory fault (0xc0000005), since 2026-12-18 at least, so before MIDI: the compiler once today, not again in 32 builds. One was Windows out of memory (09:47, js_survey.exe holding 38.6 GB); the others have no cause yet"]
+  open = ["the memory fault", "Windows 10, Linux, Emergence with a song, all of Nexus at once: not measured", "studio.spec.eg not changed: its lineage is tied to its fingerprint"]
+  read_next = ["requirements.spec.eg in each root"]
+}
+field e98 : entry id "ledger.2026-12-19.98" uuid "2026-12-19-98" {
+  at = "2026-12-19"
+  what = "The memory fault of e97, read from the ledgers (COS.ledger, the manager's) and Windows' log: an Emerge program that Windows refuses memory ends with 0xC0000005 and no word why"
+  words = ["the wARp ledger should have all that information"]
+  measured = ["building inference, no cap: ends well twice, 13.6 GB asked for", "the same build capped at 4000, 1500, 700 and 500 MB: 0xC0000005 each time, nothing said"]
+  found = ["codegen.eg win_veh: when VirtualAlloc refuses, it answers 0, and the touch becomes an access violation", "09:47: the manager notes 14, 1 and 2 MB free, and Windows names js_survey.exe with 38.6 GB", "14:10: 974 MB free half a minute before", "14:42: 9.3 % free noted four minutes after", "the ledgers keep free memory, not how much Windows can still promise, which is what decides"]
+  open = ["COS.exe's faults are reads, at the same places (0xd1ba three times, 0x9c60 twice): maybe another fault", "2026-12-18 03:47, 2026-12-19 03:18 and others: no low memory noted near them", "why building inference asks for 13.6 GB"]
+  next = ["the handler says out of memory, and how much was asked, before it ends: codegen.eg, when the MIDI session is done with it"]
+  read_next = ["Emerge emerge/lang/native/codegen.eg win_veh"]
+}
+field e99 : entry id "ledger.2026-12-19.99" uuid "2026-12-19-99" {
+  at = "2026-12-19"
+  what = "The ledgers' blind spots, counted against Windows' own crash log for two weeks; and a second cause of the memory fault, found by the MIDI session and reproduced here"
+  words = ["most of it? does it have blind spots?"]
+  measured = ["Windows logged 66 faults of programs under D:/Emergence; COS.ledger holds 4 of them as faults, all cos-core (4 of 4): inference 0 of 4, COS.exe 0 of 10, emerge.exe 0 of 33, Emergence.exe 0 of 15", "the manager's ledger: 269 of 332 crash entries have no code; 0 of 50,766 entries have a cause field or a link to the one before"]
+  found = ["region_end frees what a running function's local still holds (a for-list made after the mark): 9c3acb93 prints numbers where the list's words were; with memory to spare"]
+  open = ["whether COS.exe's faults come from it", "Emerge's fix: region_end keeps locals, or the compiler refuses it"]
+  read_next = ["e98"]
+}
+field e100 : entry id "ledger.2026-12-19.100" uuid "2026-12-19-100" {
+  at = "2026-12-19"
+  what = "ABOUT TO make Emerge's core write the relational field of every interaction before it happens, and refuse the interaction when it cannot (core.spec.eg ADDENDUM 2026-12-19 RF)"
+  words = ["all interaction points need a relational field upon interacting, before interacting. each code tracks causes and effects, non linearly, events and the runtime behavior with the sigmans and deltas between each cause and effect, and each event", "upgrade the core and the spec so that is enforced.", "yes we need more events named in relation to and its behavior and its friction?"]
+  found = ["every handler of every component runs in one function, world.eg _run_handler", "the core writes each event after it, and holds it in memory until the next flush: a program that dies takes it along", "sigma and delta are of what changed, not of the link between a cause and its effect; an event has no time"]
+  read_next = ["Emerge emerge/spec/core.spec.eg RF"]
+}
+field e101 : entry id "ledger.2026-12-19.101" uuid "2026-12-19-101" {
+  at = "2026-12-19"
+  what = "e86 and e87 DONE: Emergence on the latest EGX and Emerge 9c3acb93, with MIDI, pads in place of the keys, zoom, an empty start, and a new setup (134 files)"
+  words = ["midi support for egx. so i can use my drumpad", "it should be empty by default", "okay the pads that change shape are supposed to replace the current keys", "is it fully converted?/ also the mouse cursor isnt moving. we need to improve the ledger if its not catching it"]
+  proof = ["25 tests of 25, flow left out by James's word", "a pad struck through the virtual input shows in 16 to 47 ms and turns the bass's own keys into the sixteen pads", "all 16 pads give a sound in the engine's own file", "the setup installed, every file checked", "at rest the canvas went from 26 % of a core to 1.6 %, the music engine from 56 % to 1 %"]
+  found = ["region_end frees what a running function's locals hold: shown in eight lines, told to the Emerge session", "the music engine grew about 50 MB a minute while played: fixed", "the canvas gave memory back after every frame, 94 ms a frame against 41 each 24 (headless, zooming): now each 12", "the bass's plain panel was drawn under its own face without panels.zip: fixed", "nothing kept a stall or a run that ended unclosed: pace.eg does now"]
+  open = ["his Starrypad in his hand: not plugged in yet", "why it ended when he closed the field: not proven", "tests/flow.eg fails at FL-06", "the hats are quiet: 2 % of full against the kick's 62 %", "Nexus's copy of the core has not been given the MIDI words", "nothing committed"]
+  read_next = ["Emergence spec/emergence.map.spec EMG98", "EmergentGraphics ADDENDUM-2026-12-19.eg L27", "Emerge emerge/spec/crf-cie-eg.spec MI"]
+}
+field e102 : entry id "ledger.2026-12-19.102" uuid "2026-12-19-102" {
+  at = "2026-12-19"
+  what = "ABOUT TO: right click back (Emergence EMG99 a), the canvas one unit a file (EMG99 b), and EGX's field made able to build a graphic from nothing (EGX L28)"
+  words = ["right click no longer works. also the canvas doesn't follow the one file per unit rule", "can we have field built for egx to build graphics, look at the spec"]
+  read_next = ["Emergence spec/emergence.map.spec EMG99", "EmergentGraphics ADDENDUM-2026-12-19.eg L28"]
+}
+field e102 : entry id "ledger.2026-12-19.102" uuid "2026-12-19-102" {
+  at = "2026-12-19"
+  what = "e100 DONE, and ABOUT TO find the events that did not fire, read through the lenses, each left as a gap in the core's own database (core.spec.eg ADDENDUM 2026-12-19 UF)"
+  words = ["we need to start at the core first. then enforce that in the spec compiler. look at genesis", "can we use the lenses, to find events that didn't fire, and leave a gap"]
+  proof = ["Emerge f8d9edff and Nexus 5ba69f03, each the same from itself; core.exe and from-spec.exe with them", "a core faulted, left and killed in the middle of an interaction says which one and its cause when opened: field_before.test 4 of 4 in both", "a ledger that cannot be written stops the interaction", "an older core's ledger opens under the new core with what it held", "a spec with an interaction whose field is not known is refused; the 12 specs that keep something all pass", "an ask 128 to 149 ms; 2000 crossings in one program 2.3 to 6.2 s"]
+  open = ["cores built before (inference, cos, em, brain, pillar) have it once they are built again"]
+  read_next = ["Emerge emerge/spec/core.spec.eg RF and UF"]
+}

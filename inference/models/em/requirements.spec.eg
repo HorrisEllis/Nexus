@@ -1,0 +1,31 @@
+// requirements.spec.eg: what a computer needs for em. James Brooks, 2026-12-19: "also take note of system requirements. minimum and recommended." and
+// "make one for each and add it to the systems root or readme." The numbers are measured; the two levels are the coder's reading of them, James's to correct.
+
+field requirements : spec id "em.requirements" uuid "724105c6-1241-4390-8b20-f069406099ca" {
+  at = "2026-12-19"
+  owner = "em"
+
+  field minimum : requirement id "em.requirements.minimum" uuid "4ad09950-67eb-477f-8e06-06fef843f88a" {
+    processor = "64-bit Intel or AMD with SHA instructions (every AMD Ryzen; many Intel ones only from about 2019 to 2021 on)"
+    memory = "4 GB"
+    system = "Windows 10, 64-bit (not tested)"
+    disk = "1 GB (its weights are 0.6 GB)"
+    graphics = "an NVIDIA card with 2 GB"
+  }
+
+  field recommended : requirement id "em.requirements.recommended" uuid "479f40c6-db7c-4fac-8f3f-424b0705b3c6" {
+    processor = "8 cores"
+    memory = "8 GB"
+    system = "Windows 11, 64-bit"
+    disk = "an SSD"
+    graphics = "an NVIDIA card with 4 GB"
+  }
+
+  field measured : note id "em.requirements.measured" uuid "61d2487b-bff2-4387-8fb2-1d550299f446" {
+    on = "Windows 11 Pro 26300, Ryzen 7 3700X, 16 GB, GTX 1650 with 4 GB, 1920 x 1080"
+    columns = ["what", "how long and how fast", "most memory in use", "on the card"]
+    runs = [["em 0.6B, run by llama.cpp", "ready in 13.6 s, 100 tokens a second", "1.1 GB, at most 1.6 GB", "card 1.2 GB"]]
+    notes = ["Measured with llama.cpp, as Nexus runs it now, NOT with em's own maths (forward.eg), which works on the processor."]
+    open = ["em by its own maths, measured."]
+  }
+}

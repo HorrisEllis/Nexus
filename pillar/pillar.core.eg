@@ -13,6 +13,7 @@ core.begin({
   title: "Pillar",
   kind: "system",
   uuid: "459b3851-c302-4a86-8ac3-4ff8540928f4",
+  requirements: "requirements.spec.eg",
   cause: true,
   measure: true,
   way: "both",

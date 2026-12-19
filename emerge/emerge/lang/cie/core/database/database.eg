@@ -11,6 +11,7 @@ use "./kinds.eg" as _kinds
 fn kinds(says, cores) = _kinds.kinds(says, cores)
 use "./flush.eg" as _flush
 fn flush(given) = _flush.flush(given)
+fn appended(given) = _flush.appended(given)
 use "./until.eg" as _until
 fn until(path, says, seq) = _until.until(path, says, seq)
 use "./fold.eg" as _fold

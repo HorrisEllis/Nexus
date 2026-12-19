@@ -1,0 +1,31 @@
+// requirements.spec.eg: what a computer needs for Inference (the local models). James Brooks, 2026-12-19: "also take note of system requirements. minimum and recommended." and
+// "make one for each and add it to the systems root or readme." The numbers are measured; the two levels are the coder's reading of them, James's to correct.
+
+field requirements : spec id "inference.requirements" uuid "6d8b887c-a5ad-4f8f-89de-e1cce54e4071" {
+  at = "2026-12-19"
+  owner = "Inference (the local models)"
+
+  field minimum : requirement id "inference.requirements.minimum" uuid "28331eab-51e7-47ad-8d74-41ac20efa898" {
+    processor = "64-bit Intel or AMD with SHA instructions (every AMD Ryzen; many Intel ones only from about 2019 to 2021 on)"
+    memory = "8 GB, for one 3B model, to run it; building inference itself asks for 13.6 GB, so 16 GB with a page file"
+    system = "Windows 10, 64-bit (not tested)"
+    disk = "about 2 GB a 3B model, 5 GB the 7B; the folder holds 23.8 GB"
+    graphics = "an NVIDIA card with 4 GB"
+  }
+
+  field recommended : requirement id "inference.requirements.recommended" uuid "2f30851a-5eef-4dc9-8de5-886bd258d65a" {
+    processor = "8 cores"
+    memory = "16 GB"
+    system = "Windows 11, 64-bit"
+    disk = "an SSD, 30 GB free"
+    graphics = "an NVIDIA card with 8 GB or more, so that the 7B fits on it whole (a reading, not tested)"
+  }
+
+  field measured : note id "inference.requirements.measured" uuid "2ab860a7-009f-440e-8009-b9006e7d8c49" {
+    on = "Windows 11 Pro 26300, Ryzen 7 3700X, 16 GB, GTX 1650 with 4 GB, 1920 x 1080"
+    columns = ["what", "how long and how fast", "most memory in use", "on the card"]
+    runs = [["build inference.eg", "14.7 to 30.6 s", "not measured; 13.6 GB asked for", "none"], ["em 0.6B", "ready in 13.6 s, 100 tokens a second", "1.1 GB", "card 1.2 GB"], ["llama3.2 3B", "ready in 17.0 s, 58 tokens a second", "2.5 GB", "card 2.5 GB"], ["qwen2.5-coder 3B", "ready in 13.5 s, 43 tokens a second", "2.3 GB", "card 2.2 GB"], ["qwen2.5-coder 7B, 8 layers on the card", "ready in 28.9 s, 6 tokens a second", "5.0 GB", "card 1.7 GB"]]
+    notes = ["When Windows cannot give a program the memory it asks for, the program ends with 0xC0000005 and no word why (proven 2026-12-19 with a cap on one build).", "Each model alone, started as inference.cos says, one answer of at most 96 tokens.", "A 4 GB card holds one 3B model at a time."]
+    open = ["Without an NVIDIA card: not tested; the engine here is built for one (CUDA 12.4).", "smallthinker 3B: not measured."]
+  }
+}

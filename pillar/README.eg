@@ -92,6 +92,24 @@ field what-it-will-be : section id "readme.pillar.what-it-will-be" uuid "6e33d46
 
 }
 
+field system-requirements : section id "readme.pillar.system-requirements" uuid "0c6e2a51-7b34-4f0d-9a68-3d5f1e8b7c03" {
+  ## System requirements
+
+  Pillar needs what Emerge needs and no more: its parts are small Emerge programs.
+
+  | | Minimum | Recommended |
+  |---|---|---|
+  | **Processor** | 64-bit Intel or AMD with SHA instructions | The same |
+  | **Memory** | 4 GB | 8 GB |
+  | **System** | Windows 10 (not tested) | Windows 11 |
+  | **Disk** | 1 MB beside Emerge's 100 MB | The same, on an SSD |
+  | **Graphics** | None | None |
+
+  - Measured 2026-12-19 on Windows 11, a Ryzen 7 3700X and 16 GB, with the conformance test: built in 0.7 seconds, asking for 487 MB; run in 0.1 seconds, using 9 MB. The two levels are a reading of these numbers.
+  - Pillar is 0.3 MB. All the numbers: `requirements.spec.eg`, in this folder.
+
+}
+
 field how-it-relates-to-the-others : section id "readme.pillar.how-it-relates-to-the-others" uuid "98aff6f0-3869-4e35-8185-f1203cc9e3ef" {
   ## How it relates to the others
 

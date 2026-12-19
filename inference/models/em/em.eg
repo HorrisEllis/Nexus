@@ -25,6 +25,7 @@ core.begin({
   title: "em",
   kind: "engine",
   uuid: "b981420c-15f2-42f2-8d09-ffadff0e3eef",
+  requirements: "requirements.spec.eg",
   cause: true,
   measure: true,
   way: "both",

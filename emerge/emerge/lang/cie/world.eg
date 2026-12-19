@@ -65,11 +65,14 @@ var _sink = null
 //   cross(comp, signal, payload, next, changes)  → { refused: null | { id, why }, measure: null | map } before the change is kept
 //   crossed(comp, changes, payload, measure)     the change was kept
 //   mark() · back(m)                             a what-if opened and put back
+//   meets(comp, signal, cause, over)             → the relational field of an interaction, written before it; it raises when it cannot, and nothing is run
+//   met(field, behavior, effect, cost)           how it went (core.spec.eg ADDENDUM 2026-12-19 RF)
 // _cause is the event being answered; every signal carries the id of the entry that caused it.
 var _core = null
 var _cause = null
 var _over = null
 var _main_here = false
+var _meeting = null        // the interaction going on, whose field is written and not closed
 fn core_is(hooks) { _core = hooks }
 /** the component whose handler runs now, or null */
 fn running() {
@@ -105,6 +108,21 @@ fn resume(name, kept) {
   return null
 }
 
+/** no component's handler and no listener runs before this: its relational field is written, or the interaction does not happen (RF1) */
+fn _meets(comp, sig) {
+  if _core == null or _in_whatif() { return null }
+  let meets = _core.meets
+  _meeting = meets(comp, _label(sig), _cause, _over)
+}
+fn _met(behavior, entry, cost) {
+  if _meeting == null or _in_whatif() { return null }
+  let field = _meeting
+  _meeting = null
+  var effect = null
+  if entry != null { effect = get(entry.body, "id", null) }
+  let met = _core.met
+  met(field, behavior, effect, cost)
+}
 fn _refuse(what) { raise("world: {what}") }
 /** a string as JSON writes it (a signal end in a wire entry), through the ledger's ECF: the same minimal escapes */
 fn json_str(s) = L.ecf(s)
@@ -820,7 +838,7 @@ fn _drain(at) {
       ab.signal = _fell.signal
     }
     _fell = null
-    _append("aborted", ab)
+    _met("fell", _append("aborted", ab), 0)
     raise(e.message)
   }
   _cause = was
@@ -885,9 +903,11 @@ fn _deliver(at, sig) {
       let hx = { kind: "handler", buffer: [] }
       _ctx = push(_ctx, hx)
       let run = h.run
+      _meets("", sig)
       try { run(sig.payload) } else e { _ctx = slice(_ctx, 0, len(_ctx) - 1)
         raise(e.message) }
       _ctx = slice(_ctx, 0, len(_ctx) - 1)
+      _met("still", null, 0)
       for s in hx.buffer { cx.queue = push(cx.queue, s) }
     }
   }
@@ -916,6 +936,7 @@ fn _run_handler(at, comp, sig, run) {
   var c = comp
   var working = clone(c.state)
   let hx = { kind: "handler", buffer: [], comp: c }
+  _meets(c.name, sig)
   _ctx = push(_ctx, hx)
   try { run(working, sig.payload) } else e { _ctx = slice(_ctx, 0, len(_ctx) - 1)
     _fell = { compartment: c.name, signal: _label(sig) }   // whose handler it was, for the aborted entry (DP3)
@@ -934,6 +955,7 @@ fn _run_handler(at, comp, sig, run) {
     let g = freeze({ id: uid("gap"), message: "{c.name}.{k.name} cannot be evaluated: state.{missing} is null", pressure: 0.8, type: "evidential", line: null, file: null })
     _gaps = push(_gaps, g)
     let ge = _append("gap", { compartment: c.name, signal: _label(sig), constraint: k.name, missing: missing, gap: g.id, discarded: _names(hx.buffer) })
+    _met("untold", ge, 0)
     cx.queue = push(cx.queue, _caused({ kind: "signal", name: "gap.opened", payload: g }, ge))
     return null
   }
@@ -942,6 +964,7 @@ fn _run_handler(at, comp, sig, run) {
     var bnd = false
     if has(k, "boundary") { bnd = k.boundary }
     let re = _append("rejected", { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd, reason: "{k.name} does not hold", discarded: _names(hx.buffer) })
+    _met("refused", re, 0)
     cx.queue = push(cx.queue, _caused({ kind: "signal", name: "rejected", payload: { compartment: c.name, signal: _label(sig), constraint: k.name, boundary: bnd } }, re))
     return null
   }
@@ -955,6 +978,7 @@ fn _run_handler(at, comp, sig, run) {
     measured = x.measure
     if x.refused != null {
       let xe = _append("rejected", { compartment: c.name, signal: _label(sig), constraint: x.refused.id, boundary: false, reason: x.refused.why, discarded: _names(hx.buffer) })
+      _met("refused", xe, 0)
       cx.queue = push(cx.queue, _caused({ kind: "signal", name: "rejected", payload: { compartment: c.name, signal: _label(sig), constraint: x.refused.id, boundary: false } }, xe))
       return null
     }
@@ -969,6 +993,10 @@ fn _run_handler(at, comp, sig, run) {
     let crossed = _core.crossed
     crossed(c.name, changes, sig.payload, measured)
   }
+  var how = "changed"
+  if len(changes) == 0 { how = "still" }
+  if len(violations) > 0 { how = "eased" }
+  _met(how, te, cost)
   for s in hx.buffer { cx.queue = push(cx.queue, _caused(s, te)) }
 }
 

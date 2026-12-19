@@ -338,3 +338,7 @@ spec:
 # James Brooks, 2026-12-16: "all projects should be groupped in pillar." Recorded as said. Open before any move: whether it means the folders
 # themselves (Emerge, EmergentGraphics, Emergence, Nexus's systems under one Pillar root) or Pillar as the one place every project is declared and
 # reached (a registry and SDK over them, the folders where they are). Nothing moves until he says which; Emerge → EGX → Emergence stays the order.
+
+# ── ADDENDUM 2026-12-19 (requirements) ──
+# James Brooks, 2026-12-19: "make one for each and add it to the systems root or readme. update the manifests. specs."
+# What a computer needs (minimum, recommended, and what was measured) is in requirements.spec.eg, in the root of Pillar; pillar.core.eg names it.

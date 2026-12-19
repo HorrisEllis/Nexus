@@ -13,6 +13,7 @@ core.begin({
   title: "Inference",
   kind: "system",
   uuid: "7110ec69-d587-404e-8bb6-401bd694e4c3",
+  requirements: "requirements.spec.eg",
   cause: true,
   measure: true,
   way: "both",

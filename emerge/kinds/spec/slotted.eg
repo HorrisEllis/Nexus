@@ -9,11 +9,13 @@
 //   ui/shape.eg                   what its face needs to know of it: the things kept, their fields, what can happen to each. The face itself is one, for every
 //                                 system (Emergence's, coreface.eg, drawn by EGX); Emerge knows nothing of it and only says the shape
 //   spec/<name>.spec.eg           the spec in fields: the spec slot
+//   spec/interactions.eg          the relational field of each interaction, read from the spec before it is built (interactions.eg, RF7)
 // The core's own file is laid first, by the core's maker (core.exe new).
 // James Brooks, 2026-12-17: "Do both" · "i mean for all systems."
 //   files(w, answers) → { files: [{ path, text }], gaps: [{ id, ask, choices }], settled: [meaning.eg's], notes: [says], shape, kind }
 use "./written.eg" as W
 use "./meaning.eg" as M
+use "./interactions.eg" as I
 
 let TYPES = { string: "\"\"", num: "0", bool: "false", list: "[]" }
 
@@ -225,8 +227,10 @@ fn files(w: map, answers: map): map {
   let shape = { title: _spoken(name), about: w.purpose, records: faces }
   out[len(out)] = { path: "idea/idea.eg", text: "// idea.eg  what it is to be, in his words: the spec's own purpose\nfield " + name + " : idea id \"idea." + name + "\" uuid \"" + W._uuid("idea." + name) + "\" \{\n  words = " + W._q(w.purpose) + "\n\}\n" }
   out[len(out)] = { path: "spec/" + name + ".spec.eg", text: W.fields(w) }
+  let met = I.of(w, ms)
+  out[len(out)] = { path: "spec/interactions.eg", text: I.text(met, name) }
   out[len(out)] = { path: "ui/shape.eg", text: "// shape.eg  what its face needs to know of it, made from its spec: the things kept, their fields, what can happen to each\nfn shape() = " + _lit(shape) + "\n" }
-  return { files: out, gaps: gaps, settled: ms, notes: notes, shape: shape, kind: kind }
+  return { files: out, gaps: gaps, settled: ms, notes: notes, shape: shape, kind: kind, interactions: met }
 }
 
 /** the files put in a folder, each folder made that is not there */

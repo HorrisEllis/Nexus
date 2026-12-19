@@ -1,5 +1,5 @@
-// kinds/core/emerge.eg ‚Äî Emerge's own core: everything the compiler carries inside itself, declared here and nowhere else.
-// James Brooks, 2026-12-13: "everything starts from the core, even the core of emerge" ¬∑ "nothing is hardcoded." ¬∑ "okay were working on emerge.
+¿¡fromutf-8source@41fc57dbf16be8464d507a9c2ba200d93ee0cc91caeb0b5c2bcf640adc5064e5™°// kinds/core/emerge.eg î@ Emerge's own core: everything the compiler carries inside itself, declared here and nowhere else.
+// James Brooks, 2026-12-13: "everything starts from the core, even the core of emerge" ∑ "nothing is hardcoded." ∑ "okay were working on emerge.
 // getting all of this built into the core and encoder". The compiler is built from this file: lang/native/carry.eg reads it and writes
 // lang/native/carried.eg, every piece's text with its uses mapped to the names it is carried under. A piece is added, removed or moved
 // here, never in the compiler. Each piece: as (the name a program reaches it by), from (its file, from the repository's root), kind
@@ -302,6 +302,10 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     as = "<core>/crossing/weighed.eg"
     from = "emerge/lang/cie/core/crossing/weighed.eg"
   }
+  field core.crossing.meeting : module id "core.emerge.core.crossing.meeting" uuid "b7c1d7de-6d0a-4f5e-9a53-2f1c9e84a6d0" {
+    as = "<core>/crossing/meeting.eg"
+    from = "emerge/lang/cie/core/crossing/meeting.eg"
+  }
   field core.crossing.through : module id "core.emerge.core.crossing.through" uuid "3e079e2c-ca45-4f1f-8b7f-f28aa7760416" {
     as = "<core>/crossing/through.eg"
     from = "emerge/lang/cie/core/crossing/through.eg"
@@ -403,3 +407,4 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     from = "kinds/core/platforms/windows.eg"
   }
 }
+ˆ’ıûBNxç“≈ÿ«ù˛¢'∞˙¥)ù8˘kÙπ∞JÓ

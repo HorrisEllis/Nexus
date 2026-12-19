@@ -64,6 +64,7 @@ fn _stamp_in(me, kind, body, cause, over) {
   if kind == "transition" and cause == null and str(get(body, "signal", "")) ends_with ".turn" and len(get(body, "changes", {})) == 0 and len(get(body, "violations", [])) == 0 { return body }
   var b = clone(body)
   b.id = me + "." + str(db.seq + 1)
+  b.at = now_ms()
   b.root = b.id
   if _root != null { b.root = _root }
   var by = null
@@ -115,6 +116,61 @@ fn _effect(id, cause, over, refused) {
   if over != null { e.crossed = over }
   if refused { e.refused = true }
   return e
+}
+// ── the relational field of each interaction, before it and after it (RF; crossing/meeting.eg) ──
+fn _turn_file(me) = _dirs[me] + "/" + me + ".database/turn.now.eg"
+/** written before the interaction, on disk, not in memory. It raises when it cannot be, and the world runs nothing (RF1) */
+fn _before(comp, signal, cause, over) {
+  let me = get(_owner, comp, _top)
+  let db = _dbs[me]
+  if not get(db.says, "cause", false) { return null }
+  var b = crossing.before(db, me, comp, signal, cause, now_ms())
+  b.me = me
+  // a turn in which nothing happens is not written down (2026-12-17 (b)): while it runs a small file says so
+  if cause == null and signal ends_with ".turn" {
+    b.turn = true
+    if not path_exists(database.dir_of(db.path)) { make_dir(database.dir_of(db.path)) }
+    write_file(_turn_file(me), database.said("turn", "turn", me + ".turn", { to: b.to, relation: b.relation, component: comp, by: signal, at: b.at }))
+    return b
+  }
+  b.root = b.id
+  if _root != null { b.root = _root }
+  if cause != null {
+    let by = _core_of(cause)
+    if by != null { b.root = get(get(_dbs[by].tables.events, cause, {}), "root", b.root) }
+  }
+  if over != null { b.crossed = over }
+  _dbs[me] = database.appended(database.write(db, "meets", b))
+  return b
+}
+fn _after(m, behavior, effect, cost) {
+  if m == null { return null }
+  let me = m.me
+  if get(m, "turn", false) and path_exists(_turn_file(me)) { remove_path(_turn_file(me)) }
+  if get(m, "turn", false) and effect == null and behavior == "still" { return null }
+  let b = crossing.after(_dbs[me], me, m, behavior, effect, cost, now_ms())
+  _dbs[me] = database.write(_dbs[me], "met", b)
+}
+/** what the program before this one ended in (RF5): said before anything else is done, by the one that opens after it */
+fn _unfinished(me) {
+  var left = []
+  let all = _dbs[me].tables.interactions
+  for id in keys(all) { if get(all[id], "behavior", null) == null { left[len(left)] = all[id] } }
+  if path_exists(_turn_file(me)) {
+    let p = bx.parse(read_file(_turn_file(me)), [])
+    if p.ok {
+      var t = database.unboxed(p.boxes[0])
+      t.id = me + "." + str(_dbs[me].seq + 1)
+      left[len(left)] = t
+    }
+    remove_path(_turn_file(me))
+  }
+  for m in left {
+    var b = { id: me + "." + str(_dbs[me].seq + 1), of: m.id, relation: m.relation, to: m.to, behavior: "unfinished", at: m.at, changes: { friction: 1 } }
+    for k in ["cause", "found", "component", "by"] { if has(m, k) { b[k] = m[k] } }
+    _dbs[me] = database.write(_dbs[me], "unfinished", b)
+    _stamp_in(me, "gap", { compartment: get(m, "component", ""), signal: get(m, "by", ""), message: "the program ended in " + m.to + ", set off by " + str(get(m, "cause", "outside")) }, m.id, null)
+  }
 }
 fn _cross(comp, payload, next, changes) {
   let db = _dbs[get(_owner, comp, _top)]
@@ -330,6 +386,7 @@ fn _open(graph, at) {
   }
   through.keeping(get(_said[len(_said) - 1], "cause", false))
   W.core_is({ stamp: fn(k, b, c, o) = _stamp(k, b, c, o), cross: fn(c, s, p, n, ch) = _cross(c, p, n, ch), crossed: fn(c, ch, p, m) = null,
+    meets: fn(c, g, by, o) = _before(c, g, by, o), met: fn(m, how, e, cost) = _after(m, how, e, cost),
     gives: fn(c, h, p, by) = _gives(c, h, p, by), mark: fn() = _mark(), back: fn(m) = _back(m) })
   for c in graph.components {
     let held = _dbs[_owner[c.name]].tables.states
@@ -341,6 +398,7 @@ fn _open(graph, at) {
       if why != null { W.open_gap(c.name + " begins again, what it held breaks " + why, 0.8, "contradiction", 0, "core") }
     }
   }
+  for s in _said { _unfinished(s.name) }
   for j in relational.joins(graph) { W.connect(j.giver, j.taker, 0) }
 }
 
@@ -656,12 +714,24 @@ fn _gives(comp, hook, payload, cause) {
         if by != null { root = get(get(_dbs[by].tables.events, cause, {}), "root", null) }
         let m = { from: _net.fingerprint, cause: cause, root: root, gives: r.gives, comp: r.comp, hook: r.hook, payload: payload, crossings: _crossings + 1 }
         if _crossings >= _net.pulse.reach { _gap("not carried to " + p.name + ": it had crossed between cores " + str(_crossings) + " times", cause, r.id) }
-        else if not pulse.say(_net.place, f, "cross", m) { _gap("did not go to " + p.name + ": it is not there", cause, r.id) }
-        else { _net.waits[str(cause) + " " + r.id] = { until: now_ms() + _net.pulse.every_ms * _net.pulse.misses, cause: cause, over: r.id, name: p.name } }
+        else if not _leaves(f, m) { _gap("did not go to " + p.name + ": it is not there", cause, r.id) }
+        else { _net.waits[str(cause) + " " + r.id] = { until: now_ms() + _net.pulse.every_ms * _net.pulse.misses, cause: cause, over: r.id, name: p.name, at: now_ms(), gives: r.gives } }
       }
     }
   }
   return n
+}
+/** what came of what was given to another running core: the wait for it is an event too, named and measured (RF4) */
+fn _answered(x, how) {
+  let me = _core_of(x.cause) ?? _top
+  let db = _dbs[me]
+  let m = { id: me + "." + str(db.seq + 1), relation: x.gives + " -> " + x.name, to: x.name, cause: x.cause, at: x.at }
+  _dbs[me] = database.write(db, "met", crossing.after(db, me, m, how, null, 0, now_ms()))
+}
+/** what caused it is on disk before it leaves this program (RF1) */
+fn _leaves(to, m) {
+  for k in keys(_dbs) { _dbs[k] = database.appended(_dbs[k]) }
+  return pulse.say(_net.place, to, "cross", m)
 }
 fn _gap(why, cause, over) { _stamp("gap", { compartment: "", message: why }, cause, over) }
 fn _hello(kind, to) = pulse.say(_net.place, to, kind, { from: _net.fingerprint, name: _top, uuid: _net.uuid, offers: _net.offers })
@@ -720,6 +790,9 @@ fn _came_back(m) {
   if over == null or not has(_net.waits, w) { return null }
   var rest = {}
   for k in keys(_net.waits) { if k != w { rest[k] = _net.waits[k] } }
+  var how = "answered"
+  if m.refused { how = "refused" }
+  _answered(_net.waits[w], how)
   _net.waits = rest
   let by = _core_of(m.cause) ?? _top
   for id in m.effects { _dbs[by] = database.write(_dbs[by], "effect", _effect(id, m.cause, over, m.refused)) }
@@ -759,6 +832,7 @@ fn _beat() {
       var rest = {}
       for k in keys(_net.waits) { if k != w { rest[k] = _net.waits[k] } }
       _net.waits = rest
+      _answered(x, "unanswered")
       _gap("no answer from " + x.name, x.cause, x.over)
     }
   }
@@ -951,6 +1025,34 @@ fn effects(id) {
     }
   }
   return all
+}
+
+/** every event around one, both ways and by every cause: what set it off and what it found, and all that came of it (RF2) → { causes, effects } */
+fn around(id) = { causes: _walked(id, ["effect"], ["cause", "found"]), effects: _walked(id, ["cause", "found"], ["effect"]) }
+fn _walked(id, from, to) {
+  var seen = {}
+  var next = [id]
+  while len(next) > 0 {
+    let x = next[0]
+    next = slice(next, 1, len(next))
+    for k in keys(_dbs) {
+      let t = _dbs[k].tables.interactions
+      for i in keys(t) {
+        for a in from {
+          if get(t[i], a, null) == x {
+            for b in to {
+              let y = get(t[i], b, null)
+              if y != null and not has(seen, y) {
+                seen[y] = true
+                next[len(next)] = y
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return keys(seen)
 }
 
 // ── rewind (core.spec.eg ADDENDUM (e), DC1): go back to an event of its own; what came after stays in the ledger, and what is asked next forks there ──

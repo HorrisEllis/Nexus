@@ -20,7 +20,7 @@ fn _base() = {
   routes: { of: "core/core", told: true, holds: "the address of each command for a door that serves it, when the core says api" },
   axioms: { of: "cie/world", told: true, holds: "each law that holds over the whole of it" },
   taxonomy: { of: "cie/observe", told: true, holds: "each kind of event there is, the tables it is written to, and how many came", rules: [
-    { from: push(push(EVENTS, "effect"), "ran"), known: true, id: "@kind", add: { came: 1 } }] },
+    { from: push(push(EVENTS, "effect"), "ran") + ["meets", "met", "unfinished"], known: true, id: "@kind", add: { came: 1 } }] },
   peers: { of: "core/pulse", told: true, carried: true, holds: "each running core it has met, by its fingerprint" },
   components: { of: "cie/world", told: true, holds: "each component: its uuid, what it takes and gives" },
   hooks: { of: "cie/contract", told: true, holds: "each way in and out of a component, and the shape that crosses it" },
@@ -44,7 +44,7 @@ fn _base() = {
     { from: ["effect"], when: "refused", id: "crossed", add: { refused: 1 } },
     { from: EVENTS, each: "through", id: "each.over", add: { crossed: "each.times", refused: "each.refused" }, row: { last: "id" } }] },
   events: { of: "cie/ledger", growing: true, holds: "every access: which component, by what, what changed", rules: [
-    { from: EVENTS, id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", by: "signal", cause: "cause", root: "root", build: "build", file: "file", hash: "hash", changes: "changes" } }] },
+    { from: EVENTS, id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", by: "signal", cause: "cause", root: "root", at: "at", build: "build", file: "file", hash: "hash", changes: "changes" } }] },
   causes: { of: "field/warp", growing: true, holds: "WARP 2: each cause linked to its effect, and the relationship it crossed", rules: [
     { from: push(EVENTS, "effect"), when: "cause", id: "id", row: { seq: "@seq", cause: "cause", effect: "id", crossed: "crossed" } },
     { from: EVENTS, each: "through", id: "each.at", row: { seq: "@seq", cause: "each.cause", effect: "each.at", crossed: "each.over", times: "each.times", why: "each.why" } }] },
@@ -52,12 +52,17 @@ fn _base() = {
     { from: push(EVENTS, "effect"), when: "cause", id: "cause", row: { seq: "@seq" }, push: { effects: "id" } }] },
   processes: { of: "field/process", growing: true, holds: "each ask from its beginning to its end: every event it caused, in order", rules: [
     { from: EVENTS, id: "root", row: { seq: "@seq" }, push: { events: "id", through: ["compartment", "signal"] } }] },
+  interactions: { of: "field/relationship", growing: true, holds: "the relational field of each interaction, written before it: what was met, what set it off, what it found, and how it went", rules: [
+    { from: ["meets"], id: "id", row: { seq: "@seq", relation: "relation", to: "to", component: "compartment", by: "signal", cause: "cause", found: "found", crossed: "crossed", root: "root", at: "at" } },
+    { from: ["met", "unfinished"], id: "of", row: { seq: "@seq", component: "component", by: "by", relation: "relation", to: "to", cause: "cause", found: "found", at: "at", behavior: "behavior", effect: "effect", after_ms: "changes.after_ms", took_ms: "changes.took_ms", friction: "changes.friction" } }] },
+  behaviors: { of: "cie/observe", holds: "each event by its name in relation to, and its behaviour: how often, how long in all, its friction, the last", rules: [
+    { from: ["met", "unfinished"], id: ["relation", "behavior"], row: { relation: "relation", behavior: "behavior", last: "of" }, add: { times: 1, took_ms: "changes.took_ms", friction: "changes.friction" } }] },
   states: { of: "core/database", holds: "each component as it was left", rules: [
-    { from: ["transition"], id: "compartment", lay: { holds: "changes" } },
+    { from: ["transition"], id: "compartment", lay: { holds: "changes" }, row: { last: "id" } },
     // gone back to an event (DC1): each component as it stood then, whole, so a later open resumes it there
     { from: ["rewind"], each: "states", id: "each.key", row: { holds: "each" } }] },
   deviations: { of: "cie/sigma_delta", growing: true, holds: "sigma and delta of each number at each event", rules: [
-    { from: ["transition", "ran"], each: "measure.learned", id: ["id", "each.key"], row: { seq: "@seq", event: "id", number: ["compartment", "each.key"], sigma: "each.sigma", delta: "each.delta", measured: "each.measured" } },
+    { from: ["transition", "ran", "met"], each: "measure.learned", id: ["id", "each.key"], row: { seq: "@seq", event: "id", number: ["compartment", "each.key"], sigma: "each.sigma", delta: "each.delta", measured: "each.measured" } },
     { from: ["transition"], when: "measure.sigma", id: ["id", "=declared"], row: { seq: "@seq", event: "id", number: "=declared", sigma: "measure.sigma", delta: "measure.delta" } }] },
   baselines: { of: "field/wave", made: "learned", holds: "what each number has learned of itself: its middle, crest, trough and swing" },
   drift: { of: "field/synth", holds: "where what was learned has left what was declared", rules: [

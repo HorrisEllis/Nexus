@@ -51,6 +51,10 @@
 // · "include all the files the encoder needs i said. that way each core is built the same. it can be a kernal engine or a runtime. or a module."
 // So the core names its file, its world, its database and its encoder, and one law more: THE_ENCODER_IS_IN_EVERY_CORE (the coder's name).
 // The core itself, part by part: emerge/spec/core.spec.eg.
+// 2026-12-19 (RF7, emerge/spec/core.spec.eg), his: "all interaction points need a relational field upon interacting, before interacting. each code tracks causes and effects, non linearly, events
+//   and the runtime behavior with the sigmans and deltas between each cause and effect, and each event" · "we need to start at the core first. then enforce that in the spec compiler. look at
+//   genesis". A hook is an interaction point, so each says its field: caused_by, acts_on (what it finds there is a cause too), causes, behaves (the core's names, core/crossing/meeting.eg) and
+//   friction; crossing says it is written before. No new law: it is what GATE_BEFORE_CROSS, carried since 1.5.0, stands for (a gate is read as the relational field, above).
 // Test: emerge/kinds/spec/tests/genesis_template.eg.
 
 field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d523dd9ea1e" {
@@ -75,7 +79,7 @@ field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d5
     each = "hook"
   }
   field hook : schema id "template.genesis.hook" uuid "7e5e6396-a10e-4855-b5c1-1aee7f6a2a90" {
-    needs = ["does", "needs"]
+    needs = ["does", "needs", "caused_by", "acts_on", "causes", "behaves", "friction"]
   }
   field database : schema id "template.genesis.database" uuid "4c65ddd0-2663-4cbf-82c4-98fc26777248" {
     needs = ["registry", "relationships", "events", "state"]
@@ -86,7 +90,7 @@ field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d5
     needs = ["tables"]
   }
   field crossing : schema id "template.genesis.crossing" uuid "7558086b-38f7-4d56-8904-96114b0b0f7a" {
-    needs = ["cause", "measure", "regression", "snapshot"]
+    needs = ["before", "cause", "measure", "regression", "snapshot"]
   }
   field ledger : schema id "template.genesis.ledger" uuid "bb044a99-4de0-483f-86b0-d6ffac1d1ddb" {
     at_least = 1

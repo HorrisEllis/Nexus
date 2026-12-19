@@ -23,11 +23,11 @@ fn system_blocks(): string {
   var s = "  field core : core id \"sys.core\" uuid \"g-1\" {o}\n    file = \"water.eg\"\n    kind = \"system\"\n    primitives = [\"amount\"]\n    world = \"water.world.eg\"\n    database = \"water.database.eg\"\n    encoder = \"crf-cie-eg\"\n  {c}\n"
   s = s + "  field primitives : primitives id \"sys.prims\" uuid \"g-10\" {o}\n    field amount : primitive id \"sys.prims.amount\" uuid \"g-11\" {o}\n      does = \"how much\"\n      made_of = []\n    {c}\n  {c}\n"
   s = s + "  field compartment : compartment id \"sys.comp\" uuid \"g-2\" {o}\n    file = \"water/compartment.eg\"\n  {c}\n"
-  s = s + "  field drawbridge : drawbridge id \"sys.db\" uuid \"g-3\" {o}\n    field add : hook id \"sys.db.add\" uuid \"g-4\" {o}\n      does = \"adds a drink\"\n      needs = [\"ml\"]\n    {c}\n  {c}\n"
+  s = s + "  field drawbridge : drawbridge id \"sys.db\" uuid \"g-3\" {o}\n    field add : hook id \"sys.db.add\" uuid \"g-4\" {o}\n      does = \"adds a drink\"\n      needs = [\"ml\"]\n      caused_by = [\"asked\"]\n      acts_on = [\"drinks\"]\n      causes = []\n      behaves = [\"changed\", \"refused\"]\n      friction = \"1 when refused\"\n    {c}\n  {c}\n"
   s = s + "  field database : database id \"sys.data\" uuid \"g-5\" {o}\n    field drinks : index id \"sys.data.drinks\" uuid \"g-6\" {o}\n      tables = [\"drink\"]\n    {c}\n"
   for n in ["registry", "relationships", "events", "state"] { s = s + "    field {n} : index id \"sys.data.{n}\" uuid \"g-{n}\" {o}\n      tables = [\"{n}\"]\n    {c}\n" }
   s = s + "  {c}\n"
-  s = s + "  field crossing : crossing id \"sys.crossing\" uuid \"g-12\" {o}\n    cause = true\n    measure = true\n    regression = \"goal\"\n    snapshot = 256\n  {c}\n"
+  s = s + "  field crossing : crossing id \"sys.crossing\" uuid \"g-12\" {o}\n    before = true\n    cause = true\n    measure = true\n    regression = \"goal\"\n    snapshot = 256\n  {c}\n"
   s = s + "  field ledger : ledger id \"sys.ledger\" uuid \"g-7\" {o}\n    holds = \"every drink with its cause\"\n  {c}\n"
   s = s + "  field components : components id \"sys.components\" uuid \"g-8\" {o}\n  {c}\n"
   return s
@@ -89,6 +89,16 @@ test "a build starts with no components; a component that leaves out one of its 
 test "a hook that does not say what it needs is a gap that names it" {
   let r = B.blocks(replace(whole_system(), "      needs = [\"ml\"]\n", ""), SYS, {})
   expect not r.ok and r.gaps[0].box == "drawbridge" and find_text(r.why, "has no needs") >= 0, r.why
+}
+
+// his 2026-12-19: "all interaction points need a relational field upon interacting, before interacting"
+test "an interaction point that leaves out any part of its relational field is refused, and the part is named" {
+  for part in [["caused_by", "[\"asked\"]"], ["acts_on", "[\"drinks\"]"], ["causes", "[]"], ["behaves", "[\"changed\", \"refused\"]"], ["friction", "\"1 when refused\""]] {
+    let r = B.blocks(replace(whole_system(), "      " + part[0] + " = " + part[1] + "\n", ""), SYS, {})
+    expect not r.ok and r.gaps[0].box == "drawbridge" and find_text(r.why, "has no " + part[0]) >= 0, part[0] + ": " + r.why
+  }
+  let q = B.blocks(replace(whole_system(), "    before = true\n", ""), SYS, {})
+  expect not q.ok and find_text(q.why, "crossing has no before") >= 0, q.why
 }
 
 test "a law left unstated is a gap that names the law" {

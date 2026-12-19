@@ -6,7 +6,8 @@ use "./held.eg" as _held
 use "./safe.eg" as _safe
 use "./settle.eg" as _settle
 use "./shown.eg" as _shown
-fn flush(given) {
+// appended(db) → db: the same, and never settled: for in the middle of an interaction, when what caused it must stay in hand (core.spec.eg RF1)
+fn appended(given) {
   var db = given
   if len(db.pending) == 0 { return db }
   var items = []
@@ -17,6 +18,11 @@ fn flush(given) {
   db.hash = w.hash
   db.in_file = db.in_file + len(items)
   db.pending = []
+  return db
+}
+fn flush(given) {
+  if len(given.pending) == 0 { return given }
+  let db = appended(given)
   let most = get(db.says, "snapshot", 0)
   if most > 0 and db.in_file >= most { return _settle.settle(db) }
   return db

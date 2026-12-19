@@ -53,8 +53,11 @@ fn compile(spec_text: string, shape: map, sources: list, checks: map, dir: strin
   if not checked.ok { why = "the spec does not meet its shape: " + checked.why }
   else if d.cycle != null { why = d.why }
   else if not em.ok { why = em.why }
-  return { ok: checked.ok and d.cycle == null and em.ok, spec: spec.name, why: why, shape: checked, gaps: gs.gaps, reuse: reused, dag: d,
-           fields: rf.fields, missing: RF.missing(rf.fields, d), weaker: RF.weaker(rf.fields), axioms: ax, emitted: em, pipeline: pipeline }
+  // no part takes from another before the field between them (RF7, core.spec.eg 2026-12-19)
+  let bare = RF.missing(rf.fields, d)
+  if why == "" and len(bare) > 0 { why = "no relational field on " + join(bare, ", ") }
+  return { ok: checked.ok and d.cycle == null and em.ok and len(bare) == 0, spec: spec.name, why: why, shape: checked, gaps: gs.gaps, reuse: reused, dag: d,
+           fields: rf.fields, missing: bare, weaker: RF.weaker(rf.fields), axioms: ax, emitted: em, pipeline: pipeline }
 }
 
 fn report(c: map): list {

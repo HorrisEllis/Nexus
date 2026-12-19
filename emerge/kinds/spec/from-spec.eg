@@ -11,6 +11,7 @@
 use "./written.eg" as W
 use "./slotted.eg" as S
 use "./fielded.eg" as E
+use "./interactions.eg" as I
 
 // the first spec, in fields (SE23): .eg all the way
 let FIRST = "// what is inside \" \" is yours to change. a field's type: string, num, int 0..10, UUID, timestamp, or the choices it has: 'idea' | 'done'\nfield my_tool : spec \{\n  title = \"My tool\"\n  purpose = \"Say in a line what it is for.\"\n\n  field Thing : record \{\n    id = \"UUID\"\n    title = \"string\"\n    stage = \"'idea' | 'doing' | 'done'\"\n  \}\n\n  field happens : events \{\n    thing.added = \"fired when a thing is put down.\"\n    thing.moved_on = \"fired when its stage is changed.\"\n  \}\n\}\n"
@@ -130,6 +131,8 @@ fn carry(dir, name, live, out, maker) {
 fn build(path, out, emerge, live) {
   let m = _made(path)
   if _why(m) != "" { return _no(_why(m)) }
+  // nothing is built of a spec with an interaction whose relational field is not known (RF7)
+  if I.why(m.r.interactions) != "" { return _no(I.why(m.r.interactions)) }
   let name = W.named(m.w.name)
   let maker = emerge + "/lang/native/bin/core.exe"
   for p in [maker, emerge + "/lang/native/bin/emerge.exe", emerge + "/core/default"] { if not path_exists(p) { return _no("Emerge is not at " + p) } }

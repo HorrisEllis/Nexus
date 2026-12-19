@@ -1,0 +1,31 @@
+// requirements.spec.eg: what a computer needs for Nexus, with COS and RAID. James Brooks, 2026-12-19: "also take note of system requirements. minimum and recommended." and
+// "make one for each and add it to the systems root or readme." The numbers are measured; the two levels are the coder's reading of them, James's to correct.
+
+field requirements : spec id "nexus.requirements" uuid "a8aa8cc6-3755-4242-8aee-b49bffd0bc2c" {
+  at = "2026-12-19"
+  owner = "Nexus, with COS and RAID"
+
+  field minimum : requirement id "nexus.requirements.minimum" uuid "d736200e-3273-40e6-87d5-5367f71c24dd" {
+    processor = "64-bit Intel or AMD with SHA instructions (every AMD Ryzen; many Intel ones only from about 2019 to 2021 on)"
+    memory = "16 GB and a page file, because building RAID takes about 10 GB for a moment and building inference asks for 13.6 GB"
+    system = "Windows 10, 64-bit (not tested)"
+    disk = "15 GB without the models, 40 GB with all of them"
+    graphics = "none for Nexus itself; the models need a card (inference/requirements.spec.eg)"
+  }
+
+  field recommended : requirement id "nexus.requirements.recommended" uuid "ce87a865-b56c-4e25-8fd9-72b1ef2ccf23" {
+    processor = "8 cores"
+    memory = "32 GB"
+    system = "Windows 11, 64-bit"
+    disk = "an SSD, 60 GB free"
+    graphics = "an NVIDIA card with 8 GB or more, for the models"
+  }
+
+  field measured : note id "nexus.requirements.measured" uuid "7fe03b69-50fd-4357-8f9a-cfc445e80227" {
+    on = "Windows 11 Pro 26300, Ryzen 7 3700X, 16 GB, GTX 1650 with 4 GB, 1920 x 1080"
+    columns = ["what", "how long", "most memory in use", "most memory asked for"]
+    runs = [["COS's page server, running", "-", "3 MB", "98 MB"], ["COS's tunnel (cloudflared), running", "-", "21 MB", "67 MB"]]
+    notes = ["Node.js 18 or newer is needed for the parts still in JavaScript (package.json).", "On this disk: inference 23.8 GB, raid 9.3 GB, emerge 0.7 GB, node_modules 0.5 GB, idearium 0.3 GB, cos 0.3 GB.", "Everything running at once was NOT measured; the levels are read from RAID's build and the folder sizes.", "Pillar, inference and em each have their own file."]
+    open = ["Nexus with all its services started, measured."]
+  }
+}
