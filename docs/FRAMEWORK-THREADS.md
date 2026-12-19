@@ -1144,3 +1144,144 @@ through Sections 2-6 and 10. Readings are the coder's, to judge. Continues T28 (
   ask each, DeepSeek's 10.4 GB included, every weight table ending at its file's end to the byte; 4.2 s for all. Emerge's 38 tests, live
   compiler against new: see the spec (PG14 D) for the count.
 - **Grade:** B (the same hands chose, predicted and ran it).
+
+## T32 — "using my framework innovatoin toolkit, to find problem, contraints, gaps then feed those into the framework": Idearium with the 3b, and one tasks, 2026-12-17 (conceptual; H1 open)
+His words, 2026-12-17: "get idearium to work, with the 3m. .tasks+" · "One tasks system-wide" · "using my framework innovatoin toolkit, to find problem, contraints, gaps then feed those into
+the framework". Run by the coder by hand, step by step through docs/innovation-toolkit.framework and the 11 .lens files: lens.eg could not run them with the 3b (gap G7). Facts are read or
+measured that day; readings are the coder's, his to correct.
+
+**§0 a framework problem?** Yes: a fault with a cause, and a design he has named (one tasks).
+**§2 end state** (his): in Idearium he asks, the 3b answers; every ask is a task he can see, cancel, retry, talk about, in one place for the whole system; nothing lost.
+Invariants (his laws): one core shape; .eg only; a system is asked through its drawbridge, never opened; append only, archive not delete; a changed entry and the core refuses;
+on disk, not in memory; deterministic first, the model fills gaps; ".tasks should from raid"; no CLI for him; nothing hardcoded.
+
+**§3 the gaps** (what is, against the end state):
+  G1  an ask is taken ("queued") and never answered; nothing tells him (Idearium waits 15 minutes, then "did not finish"). §1.2: a silent failure.
+  G2  inference's core will not open: ledger.now.eg holds two chains from 21461.
+  G3  the guard exists ("one that runs already is asked, and answers: two programs never hold one database", core.eg) and two programs held it anyway. MEASURED: both chains are
+      "→Tasks.turn" beats, so two whole running copies; the second began from 21461 while the first wrote 21462 to 21475 (14 entries behind), so the first was alive and looked gone.
+  G4  four places keep tasks (PL23 FOUND).
+  G5  MEASURED: 232 of 476 entries in the live ledger are beats that did nothing (spent 0); a snapshot of 1.4 MB about every 10 minutes (21 since 01:43). core.spec says at rest it writes nothing.
+  G6  COS opened the circuit after 6 crashes; nothing downstream is told.
+  G7  lens.eg asks the dead door :3749: his lenses cannot run on the 3b.
+**The lenses on them**
+  negative space   what is absent is an answer to "who will do this, and are they there?" at the moment of asking. "queued" is said whether or not anything will work it.
+  shadow           G1, G2 and G6 are shadows of G3. G5 widens G3's window (twice the writes) and fills the disk.
+  interstitial     the fault lives between the pulse (alive?) and the beat (work). A beat that waits looks like death: the pulse calls a core gone after 3 missed beats of 1 s,
+                   and a turn can wait on waking a model through COS (E.wake; WAKE_MS 180000).
+  inverse          not "the second program checks the first is alive" but "the ledger has one owner, marked in its own folder, and refuses another appender while the owner's process lives".
+  contrast         raid/tasks has files, cancel, retry, talk, and no engine; inference/tasks has the engine, stall, reload, reroute, and nothing he can touch. One tasks is the union.
+  first principles an append-only hash chain has exactly one appender. All else is detail.
+  counterfactual   had the turn never waited, the pulse never misses, no second copy, inference stays up, Idearium is answered: G1, G2, G3, G6 gone by one change.
+  if-then          if one tasks is built on raid/tasks while a beat can still wait, raid/tasks forks the same way. So the rule goes into Emerge's default core first.
+  what-if          a task of kind "ask" answered by inference's engine one at a time, with no queue in inference: inference then needs no beat of its own to answer.
+  fractal          one question, "is it alive?", asked by four clocks: COS's circuit (6 in 5 min), the pulse (3 s), the stall (60 s), Idearium's wait (15 min). None tells the asker.
+  tension          "it uses the core now or nothing" (inference a running core) against "one tasks system-wide" (inference keeps no queue). The queue is what holds the two apart.
+**§4 constraints to bedrock**
+  C1 one appender per chain (bedrock). C2 a beat never waits on anything slower than the pulse allows (3 s): a slow thing is a step, begun on one beat and looked at on the next.
+  C3 nothing lost: the second chain is kept, not erased. C4 tasks asks inference through its drawbridge. C5 one tasks, in raid.
+  Thrown away as convention, not invariant: that inference must keep a queue; that Idearium must poll a job every 3 s.
+**§5 reframe, horizontal contamination** (borrowed, said as borrowed: Emerge is his): a database server marks its owner in its own data folder (a lock file holding the process id) and a
+  second server refuses to start while that process lives; liveness from "does that process exist", an operating-system fact, not "did it beat lately", a rhythm. Air traffic control:
+  one controller per sector, handed over by name, never assumed.
+**§6 leverage = tension x weight x f(slope)** (coder's scores, his to correct)
+  L1  Emerge's default core: the owner mark beside the ledger (C1, the inverse) and no wait inside a beat (C2). Tension: the root of G1-G3, G6. Weight: every core, raid/tasks included.
+      Slope: small, in one place. Highest.
+  L2  inference's ledger made one chain again, the other kept whole beside it (C3). Needed before anything answers. His call (asked 2026-12-17, not yet answered).
+  L3  the ask says who will answer and whether they are up; a refusal by name instead of a silent queue (G1, G6, negative space).
+  L4  PL23 slice 1, model asks as .task files in raid/tasks (G4), built on L1 (if-then).
+  L5  a beat that did nothing writes nothing (G5).  L6  lens.eg asks by the COS hook route, so his lenses run on the 3b (G7).
+  Order: L1, L2, L3, L4, then L5, L6.
+**§10 hostile verification**
+  Weakest assumption: H1, that a waiting turn made the pulse miss and let the second copy start. Not proven. PREDICTION, registered before the test: a core whose turn is held 4 s,
+  and a second copy started meanwhile, opens and appends (the fork reproduced on a copy); with L1 built, the second copy is refused by name. Open.
+  The other reading: COS started the second copy itself (rule:restart) while the first had not ended. Both chains beating fits both. Test: COS's ledger around 11:00 for an inference
+  start while a pid was alive. Open.
+  What holds most weight and could fail silently: L1's owner mark left behind by a crash. Answer: the mark names a process id; a mark whose process is gone is taken over and said.
+### T32, after his "and did you see the tasks?" · "raid" (2026-12-17): the step put through RAID's own framework, raid/pipeline/frameworks/decompose.framework.eg
+The coder had run the toolkit's prose and the lenses but not his questions as RAID holds them (raid/pipeline/tasks/decompose/*.task, read by decompose.eg). Asked here by hand, in
+the framework's order, because decompose.eg asks the model and the model is what is down. The answers are the coder's, each with its evidence and counter evidence, his to correct.
+Step: "in Idearium he asks, and the 3b answers, through one tasks".
+  impossible  (constraints)    a ledger with two appenders: the core refuses to open (measured). Also: no model process up; COS holds inference circuit-open (read).
+  possible    (prerequisites)  inference's ledger one chain; one appender per ledger; the 3b's engine woken; the ask refused by name when nothing will work it.
+  know        (knowledge)      why the second copy got in (H1: a turn waited and the pulse missed, or COS restarted it while alive): COS's ledger at about 11:00 says which.
+  smallest    (pieces)         1 read COS's ledger at 11:00 · 2 the ledger made one chain, the other kept beside · 3 one appender in the default core · 4 a beat never waits ·
+                               5 the ask refused by name when its worker is down · 6 an ask a .task in the request's compartment.
+  percent     (1%)             piece 1: one read of a file already on disk, no model, no change. It decides piece 3's shape.
+  evidence / counter, for each piece and prerequisite:
+    2  for: the core refuses on the two chains (inference.exe: "id inference.21462 is used twice"). against: his "nope" to the split when first asked; he may want another way.
+    3  for: both chains are whole Tasks.turn runs, two programs held one database. against: the guard exists in core.eg; it may be COS, not the core, that let it in (H1 open).
+    4  for: E.wake can wait up to 180 s inside a turn; the pulse calls a core gone after 3 s. against: not shown that a wake happened at 11:00.
+    5  for: the ask hook said "queued" while inference was down (run today). against: none found.
+    6  for: RAID already writes a request's tasks as .task and .condition files in its own compartment (raid/data/requests/wc3b/tasks, btest01/tasks, by raid/pipeline/tasks.eg),
+       while raid/tasks/runs, PL14's place, is empty. against: PL14 named raid/tasks/runs; two places in RAID itself, which is the one is his.
+  weakest     (attack)         that the fault is the core's. HOLDS only if piece 1 shows no COS restart while the first copy lived.
+  silent      (attack)         a beat that waits never fails: it only looks dead, and the next copy forks quietly; and an ask "queued" with no worker waits 15 minutes saying nothing.
+FOUND by his question: RAID's request compartments already hold the one tasks' shape (a .task per piece, a .condition per thing it gives, needs between them, status open). PL23 builds
+  on that, not beside it.
+  RESULT of the 1% (piece 1, read 2026-12-17 from cos/data/manager/ledger.jsonl): at 11:03:09 COS's boot (by "boot", COS manager started with --handover=0.60.910) spawned
+  inference.exe, and ledger.now.eg was last written at 11:03. Both chains are beats, so a copy from before the boot was still running when the boot started another. 14 s later one
+  exited (code null), and every start after that crashed: 6 by 11:06 (circuit open), again at 12:42 after a boot, and again when a person reset it at 14:48. Before it, from about 07:42,
+  COS had lowered inference's priority 5 times for memory (0.2% to 14.7% free), and at 11:03 RAID could not be reached (Cortex down on :3748).
+  So: H1 (a waiting turn) is not needed to explain it. H2 holds: COS started a second copy on boot without knowing the first lived. And the core's own guard ("two programs never hold
+  one database") did not stop the second either. Two layers let it in. weakest assumption "the fault is the core's": FAILS as the only cause; the core is the last line and failed too.
+  For L1 this changes nothing in kind and adds one: (a) the core refuses a second appender by the owner's process id (the last line, whoever starts it); (b) COS, on boot or handover,
+  asks whether a core already runs before it spawns one (a core's own "is" through the pulse) instead of trusting a pid it no longer holds.
+
+## T33 — "use my framework to find ways to optimizee": his toolkit and lenses on em's speed, 2026-12-17 (run on measurements; predictions registered, not yet tested)
+His, in order: "okay fix the speed. if you can?" · "what if we use ripple for performance optimization? that and the sigmasn and deltas" · "reusing from its brain, hash chain,
+database" · "use my framework to find ways to optimizee". Measured before this run (Nexus docs 2026-11-25-cos-pages-the-models-phasemap.spec, EM SPEED): a word of em took ~25 min
+(16-token prompt). Built and proven the same to the last bit: Emerge's q8_dot (matmul 10-18x) and em's cache of each token's k and v (a word: 7.3 s from 16 kept, against 123 s from
+nothing; 0 of 151,936 logits differ).
+Priming (end state): he talks to em in the chat at reading pace, a word well under a second; every number the one em makes now (llama the oracle); every word in em's own chain.
+  Invariants: numbers bit for bit; one Emerge; no JavaScript; em's database and chain hold what em did.
+Gap: 7.3 s a word to under 0.5 s: about 15x.
+Constraints to bedrock: a word must read every weight once, ~600 MB of Q8_0 and ~600M multiply-adds. Memory moves that in ~30 ms; the processor's byte-vector instructions do the
+  sums in ~20-40 ms on one core; 16 cores are here. Bedrock is ~30 ms a word. 7.3 s is ~240x above it: the wall is not physics, it is how the work is emitted and repeated.
+Lenses on the gap:
+  negative space   what is missing: a time for each part (Forward says one ms for the whole ask, so where the 7.3 s goes is not said by em itself); the cache is in a dot folder
+                   beside em, not in its database or chain; no memory of a pick already made; no byte-vector instructions in Emerge's code generator; one thread.
+  shadow space     costs hidden behind the total: every ask is a new process that reads the model file's header (151,936 tokens) again, and the carrier asks twice a word (next, then
+                   decode); the 151,936 logits made into maps and sorted whole to keep 1000; each vector put into Q8_0 again per matrix (gate and up share an input, q, k and v too);
+                   27 MB of cache copied and written each word, growing with the conversation.
+  inverse          do less, not faster: a pick for the same ids and the same changes is already in the chain (top_k 1 is a pure function; with a seed, seed and step are in the key):
+                   reuse it (his "reusing from its hash chain, database"); keep em running as a core (the pulse already answers asks to a running core) so nothing is loaded twice.
+  fractal          one pattern at every layer: redo or reuse, per multiply (the loop), per row, per matrix, per layer, per word (the cache: done), per ask (a running core), per turn
+                   (the chain).
+  tension          speed against the oracle's numerics (llama's Q8_0 activations and f16 attention, kept on purpose): every change keeps them; "faster" never loosens "the same".
+  interstitial     between the processes (carrier, files, pulse) live today's two faults (below): the work between parts, not in them.
+Reframe (horizontal contamination): a game engine's frame budget. It never re-renders what did not change (the cache), profiles each subsystem every frame against its budget,
+  and a regression shows as one subsystem's number moving. Stolen as process: each part of em measured on every ask, sigma and delta learned against its own past (the core's
+  MOD-SIGMA-DELTA already does it for an ask's ms, "measured: false" so far), a band declared per part in the spec, drift said. Then RIPPLE (his): a change at the deepest layer
+  (Emerge's runtime) ripples to every core that uses it, and every core's own sigmas and deltas say what it did to it: faster, slower, or the same, with nothing to benchmark by hand.
+  The same instrument is the regression guard ("learning loop using the sigmas and deltas to prevent regression", his 2026-12-13).
+Leverage (tension x weight x f(slope)), highest first:
+  L1 MEASURE  Forward says each part's ms (embed, per layer attention and ffn, logits, select, cache in and out) as numbers in its state: the core learns their sigma and delta.
+              Cheap, no number changes, and it picks every next step by evidence. Do first.
+  L2 RIPPLE   the kernel at the bedrock: Emerge's code generator emits q8_dot's loop with the processor's byte-vector multiply-add (32 at once), proven the same sums. Lifts em,
+              and every core with a kernel (the audio engine's, EGX's pixels) as it ripples; their sigmas and deltas say so. Highest tension; one Emerge first (two copies today).
+  L3 REUSE    em runs as a core (asks through the pulse): header, tokenizer and cache held in memory; the cache kept in em's database, addressed by the hash of the ids it holds, so
+              the chain says what each word was made from; a pick already in the chain for the same ids and changes is answered from it.
+  L4 LESS     keep the 1000 highest without sorting all 151,936; put a vector into Q8_0 once for the matrices that share it.
+  L5 CORES    16 threads over the rows. Last: the runtime has one thread, the riskiest change.
+Hostile verification: weakest assumption: that L3 and L4 cost much. Not measured; L1 settles it. What fails silently: a cache or a reused pick whose key misses a setting (numerics,
+  model file, em's own code, the sampler's changes): every key says all of them, and the proof compares with and without on every change. If the opposite is true (matmul is all
+  of it): L2 alone carries the gap.
+PREDICTION, registered before any run: L1 shows the 1-token matmuls (~420M multiply-adds at ~10 ns) and the logits (~155M) as ~80% of the 7.3 s; L3+L4 take ~1-1.5 s off; L2
+  takes the matmuls ~10x lower: a word ~1 s; L5 under 0.3 s. Bit for bit the same throughout.
+FOUND on the way, open (the T32 class: two writers on one database, the last line failed again): em's chain forked at seq 210. core.exe build wrote "the folder" events from head
+  209 while an ask had written 210-223; 143 links, 1 break, both branches kept as they are. And a beat left by the carrier's previous em made the next ask "busy"; the carrier wrote
+  "(em said nothing)" into the chat for his "hello". The carrier is stopped; "Who are you?" still waits in the chat core's Log.
+### T33, L1 run (2026-12-17, his "Yes, L1 first"): em measured itself; the prediction failed and changed the order
+Words 2-10 of "Who are you?" (em: "I'm an AI assistant designed to help with various"), ~13.4 s each: attention ~28%, ffn ~32%, logits ~19%, select ~10%, header ~4%,
+the core ~4%. Matmuls are ~47%, not ~80%: the registered prediction is WRONG, and that is the data. Half the time is Emerge-level work around the matmuls.
+The core's own sigma and delta named the growing cost (cache_in delta 24: the cache copied each word grows with the conversation) and select's deviation (sigma 2.14).
+Leverage re-read with the measure: L4 rises beside L2. Next, by cost and size: select without sorting (~1.4 s to near 0, small), the cache kept in place instead of copied
+each word (the growing cost, and his "reusing from its database"), the header held (a running em, L3), then L2 (the kernel) and the per-number work in attention and ffn.
+Open, found again: core.exe build wrote em's ledger from the head the build before had left: two forks, both made one, kept whole beside.
+### T33, the fork cause found (2026-12-17, his "Find the fork cause")
+Not the build. inference.exe (running since 17:11 under COS) holds em: em is a core inside inference's folder, so inference's program has em's database open and stamps
+every change in em's folder from its own head in memory. em.exe, asked directly, appended to the same database. Caught by a watcher: entry 227 written ~1 s after a file
+in em changed, with only core.exe build and the compiler (--no-changes) running. T32's fault, again: two appenders; the guard asks only for a program with em's own
+fingerprint. Spec: Emerge core.spec.eg ADDENDUM OA1 (an owner mark on the database; a second program asks the owner by the pulse or is refused by name). It also says
+where em belongs: his "em is a model" and "inference" (inference runs it); em asked directly beside a running inference is the second appender.

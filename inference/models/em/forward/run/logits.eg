@@ -1,0 +1,8 @@
+// logits(path, g, h, s)  the model's number for every token after the hidden state h: h through the output matrix (the token table when the file has
+// no output of its own: qwen3 0.6B ties them)
+use "../tensors/matmul.eg" as MM
+fn logits(path, g, h, s) {
+  var name = "token_embd.weight"
+  for t in g.tensors { if t.name == "output.weight" { name = "output.weight" } }
+  return MM.matmul(path, g, name, [h], s)[0]
+}

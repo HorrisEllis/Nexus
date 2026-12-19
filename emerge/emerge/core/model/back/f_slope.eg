@@ -1,0 +1,7 @@
+// f_slope(slope, threshold)  his: 1 + slope while slope is at or below threshold; past it, back down by as much as it went over, never below 0
+fn f_slope(slope, threshold) {
+  if slope <= threshold { return 1 + slope }
+  let v = 1 + threshold - (slope - threshold)
+  if v < 0 { return 0 }
+  return v
+}

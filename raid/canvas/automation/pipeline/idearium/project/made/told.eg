@@ -1,0 +1,77 @@
+// told(words)  the things a person says they type, read from their own words by a rule and no model: [{ name, label }]; empty when they do not say it. PL24.
+// zeroed(words, typed)  what they say "No <thing> means ..." of: [{ name, zero }], zero true when the answer there is said to be nothing
+use "../../build/work/named.eg" as N
+let OPENS = ["i type in ", "i type ", "i enter ", "i put in ", "i give it ", "i give "]
+let CLOSES = [". ", "; ", "\n", " and it ", " it tells", " it shows", " it says", " and tells", " and shows", " then it ", " so it "]
+let LEAD = ["and ", "also ", "the ", "a ", "an ", "my ", "its ", "their "]
+let SMALL = ["the", "a", "an", "my", "i", "it", "its", "is", "was", "are", "of", "for", "to", "on", "in", "at", "and", "what", "how", "many", "much", "have", "has", "each", "that", "this", "their", "they", "we", "you", "by", "one"]
+fn _first(text, l) {
+  var at = -1
+  for w in l {
+    let a = find_text(text, w)
+    if a >= 0 and (at < 0 or a < at) { at = a }
+  }
+  return at
+}
+fn _bare(t) {
+  var s = trim(t)
+  var more = true
+  while more {
+    more = false
+    for w in LEAD { if not more and lower(s) starts_with w { s = trim(slice(s, len(w), len(s))); more = true } }
+  }
+  while len(s) > 0 and (s ends_with "." or s ends_with "," or s ends_with ":") { s = trim(slice(s, 0, len(s) - 1)) }
+  return s
+}
+fn _words(t) {
+  var s = lower(t)
+  for c in [".", ",", ":", ";", "?", "!", "(", ")", "-", "_", "\"", "\n"] { s = replace(s, c, " ") }
+  return filter(split(s, " "), fn(w) = w != "")
+}
+fn _name(t) {
+  let all = _words(t)
+  var l = filter(all, fn(w) = not (SMALL contains w))
+  if len(l) == 0 { l = all }
+  return N.named(join(slice(l, 0, 4), " "), "_")
+}
+fn told(words) {
+  let flat = replace(words, "\r", "") + ". "
+  let low = lower(flat)
+  var from = -1
+  for w in OPENS { if from < 0 and find_text(low, w) >= 0 { from = find_text(low, w) + len(w) } }
+  if from < 0 { return [] }
+  let end = _first(slice(low, from, len(low)), CLOSES)
+  let said = slice(flat, from, from + end)
+  var l = []
+  var there = []
+  for c in split(said, ",") {
+    for p in split(c, " and ") {
+      let s = _bare(p)
+      if s != "" {
+        let n = _name(s)
+        if n == "" or there contains n { return [] }
+        there[len(there)] = n
+        l[len(l)] = { name: n, label: upper(slice(s, 0, 1)) + slice(s, 1, len(s)) }
+      }
+    }
+  }
+  return l
+}
+fn zeroed(words, typed) {
+  var l = []
+  for s in split(replace(words, "\n", " ") + " ", ". ") {
+    let t = lower(trim(s))
+    let m = find_text(t, " means ")
+    if t starts_with "no " and m > 0 {
+      let about = _words(slice(t, 3, m))
+      let means = _words(slice(t, m + 7, len(t)))
+      for v in typed {
+        let own = _words(v.label)
+        if len(filter(about, fn(w) = own contains w)) > 0 and len(filter(l, fn(x) = x.name == v.name)) == 0 {
+          l[len(l)] = { name: v.name, zero: means contains "zero" or means contains "nothing" or means contains "0" }
+        }
+      }
+    }
+  }
+  return l
+}

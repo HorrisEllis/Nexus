@@ -1,37 +1,106 @@
-// begin(question, who, room) — { id, known, gap, open }: one thought, kept step by step as it runs. Known: the words for a model are in it (prompt). Not known:
-// no words for a model are made, so none is asked to guess, and the gap is kept.
+// begin(question, who, room, frame, lenses) — { id, known, gap, open, need, steps, lensed }: one thought, kept step by step as it runs. Known: the words for a model are in it (prompt).
+// Not known: no words for a model to answer are made, so none is asked to guess, and the gap is kept.
+// Spec ADDENDUM (k), 2026-12-17 (his: "i want him to use my innovation framework for everything when something is needed, and the lenses when gaps are found"):
+//   who ...... the hat worn (BR7): who comes first, the honest line last, and nothing in who takes it out
+//   frame .... his .framework: when the question is a need (need.eg), each of its steps is a step of this thought with the words for that step alone (BR8)
+//   lenses ... the hat's lenses: when a gap is found (not known, or words nothing here has), each lens is a step that reads the gap, and the gap names them (BR9)
 use "../../know/model/home.eg" as H
 use "../../know/model/put.eg" as P
 use "../../know/model/said.eg" as S
 use "../../know/model/missed.eg" as M
+use "../../know/model/read.eg" as R
+use "../../know/model/write.eg" as W
 use "../../reach/view/open.eg" as O
 use "./path.eg" as Pa
+use "./need.eg" as Ne
+use "./frame.eg" as Fr
+use "./lenses.eg" as Le
 // under every hat (AB32): who comes first, this comes last, and nothing in who takes it out
 let HONEST = "Answer only from what is known above. Name the id in brackets each part of the answer rests on. What is only said, say so. If it is not in what is known, say: not known."
-fn begin(question, who, room) {
-  if trim(question) == "" { return { why: "empty", id: "", known: false, gap: "", open: "" } }
+// a lens reads a gap; it never fills one
+let LENS_HONEST = "Say only what this lens shows of the gap. Do not fill the gap with a guess: say what would settle it (find out, simulate, experiment, or ask James). Name the id in brackets of anything known it rests on."
+fn begin(question, who, room, frame, lenses) {
+  if trim(question) == "" { return { why: "empty", id: "", known: false, gap: "", open: "", need: "", steps: 0, lensed: 0 } }
   let dir = H.home() + "/thoughts"
   if not path_exists(dir) { make_dir(dir) }
   var n = now_ms()
   while path_exists(Pa.path("thought-" + str(n))) { n = n + 1 }
   let id = "thought-" + str(n)
   let r = O.open(question, room)
+  let hat = trim(who)
+  var lead = ""
+  if hat != "" { lead = hat + "\n\n" }
   var steps = ["asked: " + join(r.asked, " "), "reached: " + str(floor(r.part * 100 + 0.5)) + " of 100 of it covered", "opened: " + join(r.ids, " "), "nothing here has: " + join(r.missing, " ")]
+  var known_text = ""
+  if r.known {
+    known_text = "What is known:\n\n" + r.text
+    if len(r.missing) > 0 { known_text = known_text + "Nothing is known here about: " + join(r.missing, ", ") + "\n\n" }
+  }
   var prompt = ""
   var missed = ""
   if r.known {
-    if trim(who) != "" { prompt = trim(who) + "\n\n" }
-    prompt = prompt + "What is known:\n\n" + r.text
-    if len(r.missing) > 0 { prompt = prompt + "Nothing is known here about: " + join(r.missing, ", ") + "\n\n" }
-    prompt = prompt + "Question: " + trim(question) + "\n\n" + HONEST
+    prompt = lead + known_text + "Question: " + trim(question) + "\n\n" + HONEST
     steps[len(steps)] = "ready for a model"
   } else {
     missed = M.missed(trim(question), r.asked)
     steps[len(steps)] = "not known: kept as " + missed + ", no model asked"
   }
+  // BR8 — something is needed: his framework, step by step
+  let need = Ne.need(question)
+  var fw = { id: "", name: "", steps: [], why: "" }
+  var extra = ""
+  if need != "" {
+    fw = Fr.frame(frame)
+    if fw.why != "" { steps[len(steps)] = "a need (the word: " + need + "), but " + fw.why + ": one step" }
+    else {
+      steps[len(steps)] = "a need (the word: " + need + "): his framework " + fw.id + ", " + str(len(fw.steps)) + " steps"
+      for i in 0..len(fw.steps) {
+        let s = fw.steps[i]
+        let k = "do_" + str(i + 1)
+        extra = extra + "  " + k + " = " + S.said(s.id + " · " + s.section + " · " + s.does) + "\n"
+        if r.known {
+          var w = lead + known_text + "Question: " + trim(question) + "\n\n"
+          w = w + "This is step " + str(i + 1) + " of " + str(len(fw.steps)) + " of his framework (" + fw.name + "): " + s.section + ".\n"
+          if s.takes != "" { w = w + "It takes: " + s.takes + ". What the steps before gave:\n\{before\}\n\n" }
+          w = w + "Do only this step: " + s.does + "\nGive: " + s.gives + ".\n\n" + HONEST
+          extra = extra + "  " + k + "_prompt = " + S.said(w) + "\n"
+        }
+      }
+      if not r.known { steps[len(steps)] = "the framework's steps are listed; none has words for a model until what they rest on is known" }
+    }
+  }
+  // BR9 — a gap is found: the hat's lenses read it
+  var gap_of = ""
+  if not r.known { gap_of = trim(question) } else if len(r.missing) > 0 { gap_of = "nothing here has: " + join(r.missing, ", ") + " (asked: " + trim(question) + ")" }
+  var lensed = 0
+  if gap_of != "" {
+    let ls = Le.lenses(lenses)
+    if len(ls.unknown) > 0 { steps[len(steps)] = "no lens named " + join(ls.unknown, ", ") }
+    var ids = []
+    for i in 0..len(ls.lenses) {
+      let l = ls.lenses[i]
+      ids[len(ids)] = l.id
+      let k = "lens_" + str(i + 1)
+      extra = extra + "  " + k + " = " + S.said(l.id + " · " + l.asks) + "\n"
+      var w = lead + "A gap: " + gap_of + "\n\n" + known_text
+      w = w + "Read it through one lens of his framework, " + l.id + ": " + l.does + ".\nThe lens asks: " + l.asks + "\nIt gives: " + l.gives + ".\n\n" + LENS_HONEST
+      extra = extra + "  " + k + "_prompt = " + S.said(w) + "\n"
+      lensed = lensed + 1
+    }
+    steps[len(steps)] = "a gap: read through " + str(lensed) + " lenses: " + join(ids, " ")
+    if missed != "" {
+      var g = R.read(missed)
+      if g != null {
+        g.lenses = join(ids, " ")
+        W.write(g, "read through lenses")
+      }
+    }
+  }
   var t = "field thought : thought id \"brain." + id + "\" uuid \"" + slice(hex(sha256(bytes(id + question))), 0, 32) + "\" \{\n  question = " + S.said(question) + "\n  at = \"" + str(n) + "\"\n"
+  t = t + "  who = " + S.said(hat) + "\n  need = " + S.said(need) + "\n  framework = " + S.said(fw.id) + "\n  gap = " + S.said(gap_of) + "\n"
   for i in 0..len(steps) { t = t + "  step_" + str(i + 1) + " = " + S.said(steps[i]) + "\n" }
+  t = t + extra
   t = t + "  open = " + S.said(join(r.ids, " ")) + "\n  missed = " + S.said(missed) + "\n  prompt = " + S.said(prompt) + "\n\}\n"
   P.put(Pa.path(id), t)
-  return { why: "", id: id, known: r.known, gap: missed, open: join(r.ids, " ") }
+  return { why: "", id: id, known: r.known, gap: missed, open: join(r.ids, " "), need: need, steps: len(fw.steps), lensed: lensed }
 }

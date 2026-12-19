@@ -4250,3 +4250,99 @@ PL22_systems_from_a_spec:
 #   C  Each piece is proven before the next: written apart several times, what most do alike on the same records is kept; a rule is broken once to see it refused.
 #   D  Between two steps is a field (CRWF): what the step before gave, the rules that still hold, and how far what came is from what was asked. Past its band the step
 #      is done again with a lens, never passed on.
+PL23_one_tasks_system_wide:
+  status: mapped 2026-12-17
+  depends_on: [PL20_build_from_the_page]   # and PL14 (ADDENDUM 2026-12-16 (h), built: raid/tasks)
+  files: [raid/tasks/, raid/canvas/automation/run/, raid/pipeline/tasks.eg, inference/tasks/tasks.eg, inference/jobs/jobs.eg, raid/pipeline/idearium/api/index.js]
+# His, 2026-12-17: "get idearium to work, with the 3m. .tasks+" · (asked what .tasks+ was) "system wide" · "One tasks system-wide". Earlier, 2026-12-16: ".tasks should from raid."
+# FOUND (read from the code and run, 2026-12-17): Idearium asks the 3b by COS's hook route, inference.ask then inference.job (api/index.js _models). The ask is taken
+#   ("queued") and stays queued: COS holds inference in circuit-open ("6 crashes in 5 min"), because inference's core will not open: its ledger now
+#   (inference.database/ledger.now.eg) holds two chains from entry 21461, written line by line by two programs at once (21462 to 21475 and on by the one, 21462 again and on by
+#   the other, each link whole). PL20's RUN BY note had found it: a program opens a running core's database instead of asking it. Nothing answers a model ask today.
+# FOUND: four things keep tasks, each its own way:
+#   raid/tasks            Run.start, cancel, retry, talk: a run is raid/tasks/runs/<id>.task (PL14)
+#   raid/canvas/automation  Project.begin, Run.next: a project's pieces as tasks with needs and gives, worked until none is ready (PL20)
+#   raid/pipeline/tasks.eg  .task and .condition nodes and the graph between them, ready and layers: data only, it runs nothing
+#   inference/tasks + jobs  every model ask a job (queued, waking, running, complete, failed), kept in inference.database/jobs, worked on inference's beat, stalls reloaded
+# ONE: raid/tasks is the tasks of the whole system ("tasks should from raid"). Every task anywhere is one .task file in raid/tasks/runs, worked by raid/tasks' one program.
+#   a task      does, kind, needs, gives, status, tries, retry_of, cause, said_<n>; its kind says who does it: "ask" (a model, by inference), "step" (a piece of a project,
+#               by the canvas), "phase" (a phase of a map), and any kind a system names. A kind is a row, not code: who answers it and by which hook.
+#   order       ready and layers are raid/pipeline/tasks.eg's own, read over runs/: any task whose needs are all given can run, side by side with any other.
+#   who works   a task is handed to its kind's system through that system's drawbridge, one at a time, and what it gives is written in the task. The system keeps no queue.
+#               inference answers one ask (its engines, stall, reload, reroute stay inference's, they are about the engine); its jobs folder and queue go.
+#               the canvas does one step; Run.next becomes the tasks' ready.
+#   one writer  only raid/tasks' own program writes its database. Everyone else asks it (Run.start, Run.read, Run.cancel, Run.retry, Run.talk), never opens it.
+#               The same law for every core (Emerge core.spec.eg, PL20 RUN BY: "a core that runs by itself must be asked, not opened"): it is what broke inference.
+#   seen        cancel, retry, talk work on every task of every kind, from Idearium's Tasks panel and the canvas, because there is one place.
+# SLICES, one at a time, each used before the next:
+#   1  model asks: Idearium's _models("ask") becomes Run.start { kind: "ask" }, "job" becomes Run.read; raid/tasks hands it to inference's answer-one hook.
+#      Test: in Idearium, a 3b ask answered; cancelled; retried; the .task file read.
+#   2  the canvas' steps as tasks of kind "step" (Run.next is ready()); PL20's page builds as before.
+#   3  .task/.condition needs from raid/pipeline/tasks.eg drive ready() for every kind.
+#   4  inference/tasks and inference/jobs moved to _archive by the refactor tool; nothing asks them.
+# OPEN (his): inference's ledger with two chains in it. Its core will not open until it holds one, whatever tasks becomes, and it still holds inference's engines
+#   and settings. The readings: keep the first program's chain as the ledger and the other's whole in a file beside it (nothing deleted), or another way of his.
+# ADDENDUM 2026-12-17 (PL23, after his framework was run on it: docs/FRAMEWORK-THREADS.md T32). His: "using my framework innovatoin toolkit, to find problem, contraints, gaps then
+#   feed those into the framework". What it changes here: before slice 1, two things beneath it, in his order of leverage:
+#   L1 (Emerge default core, core.spec.eg ADDENDUM to write) one appender per ledger, its owner marked in its own folder by process id, a second refused by name; and no wait inside
+#      a beat: a slow thing is a step begun on one beat and looked at on the next. Without it raid/tasks can fork as inference did.
+#   L2 inference's ledger one chain again, the other kept whole beside it (his call).
+#   L3 an ask that nothing will work is refused by name at once, never left "queued".
+#   Then slices 1 to 4 as above; then idle beats not written (232 of 476 entries were), and lens.eg by the hook route so his lenses run on the 3b.
+# ADDENDUM 2026-12-17 (PL23, his: "and did you see the tasks?" · "raid"). RAID already keeps a request's tasks as .task and .condition files in the request's own compartment
+#   (raid/data/requests/<request>/tasks, written by raid/pipeline/tasks.eg: needs, gives, status, check), while raid/tasks/runs (PL14) is empty. The one tasks is that shape:
+#   a task lives in the compartment of the request it serves, and raid/tasks is the program that works them. To confirm (his): the request's tasks/ as the place, raid/tasks/runs
+#   folded into it. The step was also put through his decompose framework (FRAMEWORK-THREADS T32): its 1% is reading COS's ledger at about 11:00, no model and no change.
+PL24_his_words_are_the_map:
+  status: built 2026-12-18
+  depends_on: [PL20_build_from_the_page]
+  files: [raid/canvas/automation/pipeline/idearium/project/made/told.eg, raid/canvas/automation/pipeline/idearium/project/made/draft.eg]
+# His, 2026-12-18: "i want to be able to code using it. like i need that asap" · "like i want it to build itself". And 2026-12-17: "mapping needs to be as
+# deterministic and semantic as possible. gaps get filled in on the spec, the ai only filles in gaps, thats it."
+#   FOUND: "What a gig really pays me for each hour. I type the fee, what I spent on travel, and how many hours it took ..." pressed through Build: done in 163 s, no step
+#     refused, and wrong. The 3b read "the fee" as an hourly rate, so the app gave back the number typed in (61 in, 61 out). Five tries agreeing did not see it: the
+#     misreading is before them, and all five are given it. "No hours means zero for each hour" was never tried: no set of numbers holds a zero.
+#   A  What is typed is read from his words by a rule, not by the model: after "I type" (or enter, put in, give), up to where it tells him something, one thing to each
+#      comma or "and". Its label is his own words; its name is made from them. The model fills one gap only: a usual number for each. No such words: as before.
+#   B  An answer that only gives back one typed number, in every set, is not a working-out: that try is not counted.
+#   C  "No <thing> means ..." is a set of numbers of its own, with that thing at zero; where he says it means zero or nothing, the answer there must be 0.
+#   PROOF: six ideas, old step and new, same model and door. Right is judged against sums written down before the runs, on numbers the step never saw.
+#   LIMIT: a thing whose own name has "and" or a comma in it is cut in two. The words read are English and a short list.
+PL25_it_asks_and_keeps_the_answer:
+  status: mapped 2026-12-18, not built
+  depends_on: [PL24_his_words_are_the_map]
+# His, 2026-12-18: "like it learns. asks for feedback. like i do with you. we build from each other." · "this can work for anything. top down, bottom up, sideway,
+# the process, the event, backwards, forwards, convergence, divergence, its agnostic by design."
+#   A  A build that is done shows one worked example in his own words ("fee 300, travel 60, 4 hours: 240 left, 60 for each hour") and asks one thing: is that right?
+#   B  Not right: he says what is off in his words, or types the number it should have been. That is kept in the project's spec as an example that must hold, and it is
+#      built again from there. What he said is a rule of that spec from then on.
+#   C  What he corrected is kept where the next idea can find it, beside the words it came from. A like phrase in a new idea starts from it, and says so.
+#   D  Unsure is asked before it is built, one question, never a guess: five tries that split (PL20's agreed) are two readings, shown with their numbers side by side.
+#   PROOF: the same idea, corrected once, is right when built again; a second idea with a like phrase is right at first. Until both are seen it is not said to learn.
+# ADDENDUM 2026-12-18 (PL24, after it was run): six ideas twice each, old step and new. Old: 9 finished of 12, 6 of them what was asked (an hourly rate typed in place of the fee
+#   once, the 30 days made a thing to type twice). New: 8 finished of 12, 8 of them right, none wrong. One of the old's 3 not finished was the model not answering.
+#   FOUND in the gig idea, 0 of 3 by the new: the 3b has the working-out right in most tries and falls on "No hours means zero", his own rule, already read by C.
+#   D  So the tool writes that rule, not the model: a step that divides by the thing (or by what was worked out of it) gives 0 when it is 0. Only where his words say zero.
+#   E  A limit that is the usual number itself is the model saying its own example back ("travel at least 20"): it is not kept.
+# ADDENDUM 2026-12-18 (PL24 BUILT and measured; PL25 is not). With D and E, six ideas twice: 10 of 12 finished, all 10 right. All the new step's runs since its reader was
+#   mended: 18 of 24 finished, 18 right, none wrong; what did not finish said so. Judged by the coder, who also wrote the ideas and the rule: five of them were known to it, two not.
+#   In Idearium by its own button: the gig idea right, no hours gives 0; a new one, what to charge for a beat, right at first (hours times rate, and the samples), in more steps
+#   than it needs. canvas.exe rebuilt on the merged core. Before: build/before-words-2026-12-18. Seen, not mended: a limit of 1 on what may be 0 (travel); a spec's later
+#   examples are worked from rounded ones. Whole systems: docs/2026-12-17-the-field-and-em-phasemap.spec, 11.
+
+## ADDENDUM 2026-12-18  PL26, the Repos screen works again
+James Brooks, 2026-12-18: "its all the repos section" · "this is what you should be fixing." (the nexus repo's Home) · "well use emergence once we can build reliable from idearium." · "do not make
+anything new" · "fix it." · "if the ui doesn't show it. you doing it wrong"
+
+FOUND     every system repo's row names the folder Nexus was in before it moved (D:/Backups/Downloads/nexus-0.60.356): the folder is gone, so Architect says NO_INDEX, no atlas is read
+          ("no system synced yet"), and the specs are empty. The files and indexes themselves moved with Nexus. The list of systems still says idearium/ and still names three he retired.
+FIX 1     repo/index.js _load: a row whose folder is gone is looked for at the same place under the data folder Idearium has now; kept only when it is there. Nothing named in code.
+FIX 2     lib/nexus-self/systems.js: idearium is raid/pipeline/idearium; a file's owner is the longest folder that holds it; orchestrator ("orchastrator is retired."), loom and architect
+          ("loom gets retiredd and deleted. same with architect system") leave the list, as ollama-bridge and copilot did. Worktrees (copies of the whole tree) are not part of the base.
+PROOF     on the screen: the systems synced, symbols counted, every tab of a system opening.
+FOUND 2   COS cannot restart Idearium: at boot the Windows service (LocalSystem) started it, the COS now holding :7799 runs as the person, and Windows refuses ("Access is denied"). COS asks a
+          system to stop itself first (supervisor.js _askStopHook); Idearium had no answer to it.
+FIX 3     Idearium answers POST /stop: its tables written to disk, then it ends itself and COS starts it again. The one already running still has to be ended once by him.
+FOUND 3   every step of RAID's run asked :3749 (the bridge, gone) on /api/generate (the bridge's own route).
+FIX 4     wake.eg engine(model): COS wakes the model's own system and says its port; work.eg _send is the one place a model is asked, on the engine's route. Measured: the 3b answers.
+OPEN      the 3b's first try at a piece in Emerge itself is poor (count_words: 0 of 2, it repeats "return 0 ; iflower"); PL24's way (it writes JS, from_js turns it to Emerge) did 18 of 18.

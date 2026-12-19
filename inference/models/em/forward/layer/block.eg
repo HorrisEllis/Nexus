@@ -1,0 +1,34 @@
+// block(path, g, l, xs, m, s, kv)  one layer: x plus attention of its norm, then that plus the feed-forward of its norm; kv the cache attention
+// writes the new tokens' k and v into and reads the earlier ones from (EM SPEED (2)). { out, attention_ms, ffn_ms }: its two halves timed (EM SPEED L1)
+use "./attention.eg" as A
+use "./ffn.eg" as F
+use "../tensors/vector.eg" as V
+use "../ops/rms_norm.eg" as N
+fn block(path, g, l, xs, m, s, kv) {
+  let p = "blk." + str(l) + "."
+  let an = V.vector(path, g, p + "attn_norm.weight")
+  var hs = []
+  for t in 0..len(xs) { hs[t] = N.rms_norm(xs[t], an, m.eps) }
+  let t0 = now_ms()
+  let a = A.attention(path, g, l, hs, m, s, kv)
+  let t1 = now_ms()
+  var ys = []
+  for t in 0..len(xs) {
+    var y = []
+    for i in 0..len(xs[t]) { y[i] = xs[t][i] + a[t][i] }
+    ys[t] = y
+  }
+  let fn_ = V.vector(path, g, p + "ffn_norm.weight")
+  var hs2 = []
+  for t in 0..len(ys) { hs2[t] = N.rms_norm(ys[t], fn_, m.eps) }
+  let t2 = now_ms()
+  let f = F.ffn(path, g, l, hs2, s)
+  let t3 = now_ms()
+  var out = []
+  for t in 0..len(ys) {
+    var z = []
+    for i in 0..len(ys[t]) { z[i] = ys[t][i] + f[t][i] }
+    out[t] = z
+  }
+  return { out: out, attention_ms: t1 - t0, ffn_ms: t3 - t2 }
+}

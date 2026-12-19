@@ -71,5 +71,15 @@ let l = H.list(false)
 if check("HS-17", not l.ok and len(l.hats) == 2 and find_text(l.why, "broken.hat") >= 0, "a hat that cannot be read is said; the others still listed") { passed = passed + 1 } else { failed = failed + 1 }
 remove_path("inference/inference.database/hats/broken.hat")
 
+// spec ADDENDUM 2026-12-17 (k) BR6, BR10: lenses beside the framework; look at him
+let ln = H.change("the-coach", { framework: "inference/frameworks/multidisciplinary.framework", lenses: ["what-if", "negative-space"] }, "his framework, two lenses", 100)
+if check("HS-23", ln.ok and ln.hat.lenses == ["what-if", "negative-space"] and H.read("the-coach").hat.lenses == ["what-if", "negative-space"] and H.read("the-critic").hat.lenses == [],
+  "a hat carries lenses beside its framework; one that names none has the empty list (all)") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-24", not H.change("the-coach", { lenses: "what-if" }, "", 101).ok, "lenses are a list of names") { passed = passed + 1 } else { failed = failed + 1 }
+let lk = H.ask({ do: "look", id: "the-coach" }, 110)
+if check("HS-25", lk.ok and lk.look.hat.voice == "Warm" and len(lk.look.versions) == 4 and type_of(lk.look.brain.models) == "list" and type_of(lk.look.thoughts) == "list"
+  and lk.look.framework.id == "innovation-toolkit" and len(lk.look.framework.steps) == 9 and len(lk.look.lenses.lenses) == 2, "look: the hat, every version, the brain and the thoughts, in one read") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-26", not H.ask({ do: "look", id: "nobody" }, 111).ok, "look at a hat that is not there is refused") { passed = passed + 1 } else { failed = failed + 1 }
+
 print(str(passed) + " passed, " + str(failed) + " failed")
 tail()

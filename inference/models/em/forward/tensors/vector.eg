@@ -1,0 +1,12 @@
+// vector(path, g, name)  an f32 tensor (a norm's weights) as numbers
+use "./tensor.eg" as T
+use "../ops/f32.eg" as F
+fn vector(path, g, name) {
+  let t = T.tensor(g, name)
+  if t.type_name != "f32" { raise("forward: " + name + " is " + t.type_name + ", not f32") }
+  let n = t.dims[0]
+  let b = read_bytes(path, g.data_start + t.offset, n * 4)
+  var out = []
+  for i in 0..n { out[i] = F.f32(b, i * 4) }
+  return out
+}

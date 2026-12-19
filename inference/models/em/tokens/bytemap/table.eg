@@ -1,0 +1,23 @@
+// table()  { to_char, to_byte: character -> byte }: each byte as a printable character, as byte-level BPE writes its tokens: the bytes settings.eg keeps are
+// themselves, every other byte, in order, a character from settings' after on. So "Ġ" (256 + 32) is a space.
+use "../chars/char.eg" as C
+use "./settings.eg" as S
+fn table() {
+  let s = S.settings()
+  var to_char = []
+  var to_byte = {}
+  var next = s.after
+  for b in 0..s.bytes {
+    var own = false
+    for r in s.keep { if b >= r[0] and b <= r[1] { own = true } }
+    var n = b
+    if not own {
+      n = next
+      next = next + 1
+    }
+    let c = C.char(n)
+    to_char[len(to_char)] = c
+    to_byte[c] = b
+  }
+  return { to_char: to_char, to_byte: to_byte }
+}

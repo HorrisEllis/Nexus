@@ -72,7 +72,7 @@ let a = args()
 if len(a) > 0 {
   var q = question_of(read_file(a[0]))
   if len(a) > 1 and trim(a[1]) != "" { q.model = trim(a[1]) }   // the step's model: the engine's agent ladder hands each attempt one ({{vars.agent}})
-  let r = CO.code(".", str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", "")), ask_of(q), start_of(q.name, get(q, "params", [])),
+  let r = CO.code(".", str(get(q, "door", "")), str(get(q, "model", "")), ask_of(q), start_of(q.name, get(q, "params", [])),
     { tested: map(get(q, "examples", []), fn(x) = str(x)), tries: num(get(q, "tries", 2)), ledger: gate_of(".", str(q.name)) })
   var by_ac = 0
   var by_model = 0

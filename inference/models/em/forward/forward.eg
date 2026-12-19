@@ -1,0 +1,73 @@
+// -- in it (written from this folder)
+use "./layer/layer.eg" as layer
+use "./ops/ops.eg" as ops
+use "./run/run.eg" as run
+use "./tensors/tensors.eg" as tensors
+// -- end
+use "./settings.eg" as fs
+use "../weights/header/header.eg" as header
+// the order the sampler keeps: highest first, of equals the lower id
+use "../sample/steps/sorted.eg" as sorted
+// em/forward/forward.eg — the component: pieces 4-6 of em (PG14 path D), on the processor: the model's own maths. Token ids in, each token through
+// the model file's layers, and the highest `candidates` of the next token's numbers out, for Sample to pick from. Every size from the model's own
+// file; every number of its own in settings.eg. James Brooks, 2026-12-17: "after that spec do the math. get it done" · "final results first, then
+// get it done". Spec: Nexus docs/2026-11-25-cos-pages-the-models-phasemap.spec PG14 D piece 4.
+component Forward {
+  id = "em.forward"
+  namespace = "em"
+  version = "1.0.0"
+  // kept: how many of the last ask's tokens came from the cache, not gone through again (EM SPEED (2), 2026-12-17)
+  // EM SPEED L1: each part of the last ask in ms (header, cache_in, embed, attention, ffn, norm, logits, select, cache_out); ms the whole. As state
+  // numbers, each is measured by the core against its own past: its sigma and delta
+  state { runs: 0, tokens: 0, kept: 0, ms: 0, header: 0, cache_in: 0, embed: 0, attention: 0, ffn: 0, norm: 0, logits: 0, select: 0, cache_out: 0, refused: "" }
+  constraint the_model_is_one_em_runs hard { state.refused != "model" }
+  in next(x: { path: string, ids: list, changes: map?, step: num? }) {
+    state.refused = ""
+    var top = []
+    let t0 = now_ms()
+    try {
+      let s = fs.settings()
+      let h0 = now_ms()
+      let g = header.read(x.path)
+      let took_header = now_ms() - h0
+      // the cache: kept beside em between asks; its key breaks when the model file, the numerics or em itself change
+      let key = x.path + " " + json(s.numerics) + " " + str(modified_ms(program_path()))
+      let ci = now_ms()
+      let past = run.cache_of(key, x.ids)
+      let took_find = now_ms() - ci
+      let got = run.hidden_from(x.path, g, x.ids, s, -1, past)
+      let co = now_ms()
+      run.keep(key, got.cache)
+      let took_keep = now_ms() - co
+      state.kept = got.from
+      let hs = got.hs
+      let l0 = now_ms()
+      let lg = run.logits(x.path, g, hs[len(hs) - 1], s)
+      let l1 = now_ms()
+      var all = []
+      for i in 0..len(lg) { all[i] = { id: i, logit: lg[i] } }
+      top = slice(sorted.sorted(all), 0, s.candidates)
+      state.header = took_header
+      state.cache_in = took_find + got.ms.cache_in
+      state.embed = got.ms.embed
+      state.attention = got.ms.attention
+      state.ffn = got.ms.ffn
+      state.norm = got.ms.norm
+      state.logits = l1 - l0
+      state.select = now_ms() - l1
+      state.cache_out = took_keep
+    } else e { state.refused = "model" }
+    if state.refused == "" {
+      state.runs += 1
+      state.tokens = len(x.ids)
+      state.ms = now_ms() - t0
+      // Sample's own shape (wired in em.eg): the ids are what its penalties look back over; changes and step are the ask's, passed on
+      var changes = {}
+      if has(x, "changes") and x.changes != null { changes = x.changes }
+      var step = len(x.ids)
+      if has(x, "step") and x.step != null { step = x.step }
+      emit out candidates { candidates: top, history: x.ids, changes: changes, step: step }
+    }
+  }
+  out candidates: { candidates: list, history: list, changes: map, step: num }
+}

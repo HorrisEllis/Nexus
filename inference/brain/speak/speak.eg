@@ -14,7 +14,7 @@ component Speak {
   constraint something_is_asked hard { state.refused != "empty" }
   in say(x: { question: string }) {
     let s = S.settings()
-    let t = B.begin(x.question, "", 0)
+    let t = B.begin(x.question, "", 0, "", "")
     state.refused = t.why
     if state.refused == "" {
       state.last = t.id

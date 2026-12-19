@@ -20,10 +20,14 @@ fn has_item(xs: list, x: any): bool {
 fn system_blocks(): string {
   let o = "\{"
   let c = "\}"
-  var s = "  field core : core id \"sys.core\" uuid \"g-1\" {o}\n    file = \"water.eg\"\n    kind = \"system\"\n    primitives = [\"amount\"]\n  {c}\n"
+  var s = "  field core : core id \"sys.core\" uuid \"g-1\" {o}\n    file = \"water.eg\"\n    kind = \"system\"\n    primitives = [\"amount\"]\n    world = \"water.world.eg\"\n    database = \"water.database.eg\"\n    encoder = \"crf-cie-eg\"\n  {c}\n"
+  s = s + "  field primitives : primitives id \"sys.prims\" uuid \"g-10\" {o}\n    field amount : primitive id \"sys.prims.amount\" uuid \"g-11\" {o}\n      does = \"how much\"\n      made_of = []\n    {c}\n  {c}\n"
   s = s + "  field compartment : compartment id \"sys.comp\" uuid \"g-2\" {o}\n    file = \"water/compartment.eg\"\n  {c}\n"
   s = s + "  field drawbridge : drawbridge id \"sys.db\" uuid \"g-3\" {o}\n    field add : hook id \"sys.db.add\" uuid \"g-4\" {o}\n      does = \"adds a drink\"\n      needs = [\"ml\"]\n    {c}\n  {c}\n"
-  s = s + "  field database : database id \"sys.data\" uuid \"g-5\" {o}\n    field drinks : index id \"sys.data.drinks\" uuid \"g-6\" {o}\n      tables = [\"drink\"]\n    {c}\n  {c}\n"
+  s = s + "  field database : database id \"sys.data\" uuid \"g-5\" {o}\n    field drinks : index id \"sys.data.drinks\" uuid \"g-6\" {o}\n      tables = [\"drink\"]\n    {c}\n"
+  for n in ["registry", "relationships", "events", "state"] { s = s + "    field {n} : index id \"sys.data.{n}\" uuid \"g-{n}\" {o}\n      tables = [\"{n}\"]\n    {c}\n" }
+  s = s + "  {c}\n"
+  s = s + "  field crossing : crossing id \"sys.crossing\" uuid \"g-12\" {o}\n    cause = true\n    measure = true\n    regression = \"goal\"\n    snapshot = 256\n  {c}\n"
   s = s + "  field ledger : ledger id \"sys.ledger\" uuid \"g-7\" {o}\n    holds = \"every drink with its cause\"\n  {c}\n"
   s = s + "  field components : components id \"sys.components\" uuid \"g-8\" {o}\n  {c}\n"
   return s
@@ -44,13 +48,13 @@ fn whole_system(): string {
 test "genesis is the kind's default schema, read from the kind's data" {
   expect SYS.ok, SYS.why
   expect SYS.from[1] == "template.genesis", str(SYS.from)
-  expect len(SYS.boxes) == 13 and SYS.boxes[7] == "core" and SYS.boxes[11] == "ledger" and SYS.boxes[12] == "components", str(SYS.boxes)
+  expect len(SYS.boxes) == 15 and SYS.boxes[7] == "core" and SYS.boxes[8] == "primitives" and SYS.boxes[12] == "crossing" and SYS.boxes[14] == "components", str(SYS.boxes)
 }
 
 test "all emerge: no SISO primitive and no dropped law is asked of a new system" {
   let needs = SYS.schemas.axioms.needs
-  expect len(needs) == 37, str(len(needs))
-  for gone in ["SPINE_IS_WARP", "SCHEMA_IS_BASELINE", "ONE_PRODUCER_PER_SIGNAL", "FOUNDATION_IMMUTABLE", "NODE_INDEX_IS_JAA", "KERNEL_NEVER_CHUNKED", "THE_CORE_IS_THE_COMPARTMENT"] {
+  expect len(needs) == 44, str(len(needs))
+  for gone in ["SPINE_IS_WARP", "SCHEMA_IS_BASELINE", "ONE_PRODUCER_PER_SIGNAL", "FOUNDATION_IMMUTABLE", "NODE_INDEX_IS_JAA", "KERNEL_NEVER_CHUNKED"] {
     expect not has_item(needs, gone), gone
   }
   for siso in ["Event", "Gate", "Stream", "StreamLog"] {
@@ -61,7 +65,7 @@ test "all emerge: no SISO primitive and no dropped law is asked of a new system"
 test "a whole new system's spec: every block filled" {
   let r = B.blocks(whole_system(), SYS, {})
   expect r.ok, r.why
-  expect len(r.blocks) == 13
+  expect len(r.blocks) == 15
 }
 
 test "a program's spec is not a new system: each block genesis adds is a gap, named" {
@@ -69,7 +73,7 @@ test "a program's spec is not a new system: each block genesis adds is a gap, na
   expect not r.ok
   var names = []
   for g in r.gaps { names = push(names, g.box) }
-  expect join(names, ",") == "axioms,core,compartment,drawbridge,database,ledger,components", join(names, ",")
+  expect join(names, ",") == "axioms,core,primitives,compartment,drawbridge,database,crossing,ledger,components", join(names, ",")
 }
 
 test "a build starts with no components; a component that leaves out one of its five parts is a gap that names it" {
@@ -96,4 +100,21 @@ test "a kind that names no default schema is bounded by its own shape, and says 
   let bare = replace(read_file(KIND), "  default_schema = \"emerge/kinds/spec/genesis.template.eg\"\n", "")
   let sh = S.shape_of(bare)
   expect sh.ok and sh.default_schema == null, sh.why
+}
+
+// his 2026-12-16: "the core is built, as a bundle of its primitives, and their primitives, one by one from the bottom up" · "the database has a
+// table for events. component registry, relationships"
+test "a primitive that does not say what it is made of is a gap that names it" {
+  let r = B.blocks(replace(whole_system(), "      made_of = []\n", ""), SYS, {})
+  expect not r.ok and r.gaps[0].box == "primitives" and find_text(r.why, "has no made_of") >= 0, r.why
+}
+
+test "a core whose database has no events, or whose crossings name no cause, is a gap that names it" {
+  let o = "\{"
+  let c = "\}"
+  let ev = "    field events : index id \"sys.data.events\" uuid \"g-events\" {o}\n      tables = [\"events\"]\n    {c}\n"
+  let r = B.blocks(replace(whole_system(), ev, ""), SYS, {})
+  expect not r.ok and r.gaps[0].box == "database" and find_text(r.why, "database has no events") >= 0, r.why
+  let q = B.blocks(replace(whole_system(), "    cause = true\n", ""), SYS, {})
+  expect not q.ok and q.gaps[0].box == "crossing" and find_text(q.why, "crossing has no cause") >= 0, q.why
 }

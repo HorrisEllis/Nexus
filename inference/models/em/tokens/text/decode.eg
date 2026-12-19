@@ -1,0 +1,19 @@
+// decode(v, map, ids)  the bytes of token ids, and their text: each token's characters back to its bytes (bytemap/); a special token is its own text.
+// A token can end inside a character: the bytes are exact, and the text is read only from the whole (spec PG14 D piece 2, T3)
+fn decode(v, map, ids) {
+  var b = bytes("")
+  var specials = {}
+  for s in v.special { specials[str(s.id)] = true }
+  for id in ids {
+    if id < 0 or id >= len(v.tokens) { raise("token: no token " + str(id) + " in this file") }
+    let t = v.tokens[id]
+    if has(specials, str(id)) { b = b + bytes(t) } else {
+      for i in 0..len(t) {
+        let c = slice(t, i, i + 1)
+        if not has(map.to_byte, c) { raise("token: " + c + " is not a byte's character") }
+        b = b + u8(map.to_byte[c])
+      }
+    }
+  }
+  return b
+}

@@ -45,6 +45,7 @@ fn cover(asked, rows, s) {
     let signal = (1 + s.noise) / (1 + s.noise * len(split(h.row.words, " ")) / usual)
     var points = part * signal + (s.name - 1) * named / all
     if h.row.held > 0 { points = points + s.proven * part * h.row.held / (h.row.held + 1) }
+    if h.row.standing == "integrated" { points = points + s.integrated * part }
     scored[len(scored)] = { id: h.id, name: h.name, part: part, points: points, shares: h.shares, row: h.row }
   }
   scored = sort_by(scored, fn(x) = 0 - x.points)

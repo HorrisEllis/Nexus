@@ -39,6 +39,8 @@ use "./undo.eg" as _undo
 fn undo(id) = _undo.undo(id)
 use "./unsaid.eg" as _unsaid
 fn unsaid(v) = _unsaid.unsaid(v)
+use "./weigh.eg" as _weigh
+fn weigh(m) = _weigh.weigh(m)
 use "./words.eg" as _words
 fn words(text, plain) = _words.words(text, plain)
 use "./write.eg" as _write

@@ -1,0 +1,63 @@
+// until(path, says, seq) → { ok, db, why }: the core's database as it stood right after entry seq, for going back to it (core.spec.eg ADDENDUM (e), DC1).
+// The ledger now when it reaches back that far, else the one kept past a snapshot (ledger.<n>.eg) with the least n at or past seq: nothing is gone,
+// only kept beside. Every link of the file read is checked as read.eg checks it; entries are folded up to seq and no further.
+use "../../ledger.eg" as L
+use "../../ledger_eg.eg" as LE
+use "./safe.eg" as _safe
+use "./fold.eg" as _fold
+use "./tables.eg" as _tables
+use "./settle.eg" as _settle
+use "./shown.eg" as _shown
+fn _empty(path, says) {
+  var db = { ok: true, path: path, says: says, rules: _tables.rules(says), seq: 0, hash: LE.ZERO, in_file: 0, pending: [], tables: {}, learned: {} }
+  for k in keys(_tables.tables(says)) { db.tables[k] = {} }
+  return db
+}
+/** the entries of the ledger now (the ledger and what came since) */
+fn _now(path) {
+  var ledger = ""
+  if path_exists(_settle.ledger_of(path)) { ledger = read_file(_settle.ledger_of(path)) }
+  if path_exists(_settle.now_of(path)) { ledger = ledger + read_file(_settle.now_of(path)) }
+  if ledger == "" { return [] }
+  return LE.entries_in(ledger, path)
+}
+/** the kept ledger that holds seq: ledger.<n>.eg, the least n at or past it; "" when none */
+fn _kept(path, seq) {
+  let dir = _shown.dir_of(path)
+  var best = -1
+  for n in list_dir(dir) {
+    if n starts_with "ledger." and n ends_with ".eg" and n != "ledger.eg" and n != "ledger.now.eg" {
+      var k = null
+      try { k = num(slice(n, 7, len(n) - 3)) } else e { k = null }
+      if k != null and k >= seq and (best < 0 or k < best) { best = k }
+    }
+  }
+  if best < 0 { return "" }
+  return dir + "/ledger." + str(best) + ".eg"
+}
+fn until(path, says, seq) {
+  var es = _now(path)
+  if len(es) == 0 or es[0].seq > seq or (es[0].seq == seq and es[0].kind == "snapshot") {
+    let f = _kept(path, seq)
+    if f == "" { return { ok: false, db: null, why: path + ": no ledger holds entry " + str(seq) } }
+    es = LE.entries_in(read_file(f), path)
+  }
+  var db = _empty(path, says)
+  var found = false
+  for e in es {
+    if db.in_file == 0 and e.kind == "snapshot" {
+      db.seq = e.seq - 1
+      db.hash = e.prev
+    }
+    if e.seq != db.seq + 1 or e.prev != db.hash { return { ok: false, db: null, why: path + ": entry " + str(e.seq) + " does not follow the one before it" } }
+    if L.entry(e.seq, e.kind, e.body, e.prev).hash != e.hash { return { ok: false, db: null, why: path + ": entry " + str(e.seq) + " was changed after it was written" } }
+    db.seq = e.seq
+    db.hash = e.hash
+    db.in_file = db.in_file + 1
+    if e.seq <= seq { db = _fold.fold(db, e.kind, _safe.unsafe(e.body)) }
+    if e.seq == seq { found = true }
+  }
+  if not found { return { ok: false, db: null, why: path + ": no entry " + str(seq) } }
+  db.seq = seq
+  return { ok: true, db: db, why: null }
+}

@@ -1,0 +1,272 @@
+// docs/2026-12-17-em-model-core.spec.eg — em and the model core, as one product: a model engine owned end to end, whose every word is a hashed link
+// in its own history, which goes back to where it went wrong instead of writing on top of it, judged from outside by his framework and lenses.
+// A spec of the spec kind, compiled by Emerge's spec compiler (emerge/kinds/spec/compile.eg). It maps nothing twice: the detail of each part is in
+// the spec it was built under (named in owner); this file is the whole, and what would make it a product.
+// James Brooks, 2026-12-17: "can you spec all of this, incase it could become a product?" · "continue, what do you think is the highest leverage?
+// thinkof how many things ive potentially me reduancyt". The day's words it is made from, his, in order: "i want to continue em. inference needs
+// to be able to edit each ,odesl personality, brain , teach, like look at him" · "can we continue replacing the next piece of llama.exe" · "Start the
+// sampler" · "nothing hardcoded?" · "dht? to make a map?" · "what if we map rewind to deterministic maps to code?" · "build warp 2 into llamas core?" ·
+// "like instead of generating, chooses how far back it can move in itsown history? oh my god, we have to do that right?" · "like a full core for the
+// model, same one as raid with a database" · "branching, pipelines, what ifs, reflection engine. nothing would ever be losr" · "and the fucking
+// attention drift problem that ai has" · "that would make context windows redunda nt" · "okay so lets build this. think how fast he would learn" ·
+// "imagine, all code he writes \reusable." · "sigma and delta." · "what if we give him a index, dictionary, maps, examples, pattern engine, end
+// state first reasoning, bidirectional causal chainign" · "hypothosis engine, ring buffer" · "can you update default core, with all these
+// additional mods" · "what can this do? imagine em coding, understanding me, like he uses his own hash chaiin as referntial memory, mental models
+// that link to hashes" · "Start DC1" · "it would learn from every failure, every branch, imagine taking note of the lesson, rewinding then choosing
+// the correct way," · "can you make this core, the model core" · "think how good he will be at coding, with my framework, his personality, gap
+// leses." · "think he could iterate over and over, plan parts of anything, build part by part from memory. complex reasoning reduces drasticall" ·
+// "give him the leverage formulawhat if he used ripple? also lets get done with this." · "that could be it, for replacing you. since nothing is
+// hardcoded, each layer could inbform ewach other".
+// state says what exists on 2026-12-17, read from the code and the runs that day. BUILT is proven by the test named; PART is some of it; GAP is not
+// built. Every claim of what it does better than others is a PREDICTION until the measure in end_state says otherwise.
+field em_model_core : spec id "spec.em_model_core" uuid "f1e2695d-30fb-08c8-ba9e-d60697bb4e72" {
+  field identity : identity id "spec.em_model_core.identity" uuid "7d423c3d-cb6c-3fc9-ce73-79ffbb2d3374" {
+    name = "em_model_core"
+    kind = "spec"
+    file = "docs/2026-12-17-em-model-core.spec.eg"
+  }
+  field context : context id "spec.em_model_core.context" uuid "220a9d38-3738-97d6-1405-d16bce224279" {
+    sources = ["docs/2026-11-25-cos-pages-the-models-phasemap.spec", "emerge/emerge/spec/core.spec.eg", "inference/spec/adaptive-brain-mental-model.spec", "docs/2026-11-08-pipeline-canvas-phasemap.spec", "inference/frameworks/multidisciplinary.framework", "docs/SESSION-LEDGER.jsonl"]
+    read_in = "PG14 D pieces 1-3 and RW1-RW12; core.spec ADDENDUM 2026-12-17 (d)-(h); the brain spec ADDENDUM (k); his leverage formula; the lenses in raid/pipeline/lenses"
+    history = "2026-12-16 path D: replace llama piece by piece until we own it; piece 1 the file reader. 2026-12-17 the brain takes his framework and lenses; pieces 2 and 3; the dice as a map; every pick a link; rewind and branch in every core; the model core; his leverage"
+    relationships = ["em is made from Emerge's default core, the same as RAID (found 2026-12-17)", "the model core is made from the default core and holds what every model needs", "the brain (inference/brain) wears the hat and runs the framework and lenses; em is the engine under it", "Nexus's purpose: replace paid models, findable, for non-coders, deterministic, built from what it has"]
+  }
+  field intent : intent id "spec.em_model_core.intent" uuid "2531f472-c546-0cb3-8c92-d42a98bb74aa" {
+    functions = ["read", "tokenize", "pick", "record", "rewind", "branch", "measure", "judge", "learn"]
+    capabilities = ["every number a setting, nothing in code", "every word traceable to the step, the roll and the ask that made it", "goes back to where a mistake began, the original kept", "how sure it was, and how near the choice, measured at every word", "judged by the compiler and his lenses, never by itself", "runs on a machine with no money spent"]
+    purpose = "a model engine a person owns whole: it can show why it wrote each thing, it never loses what happened, and it gets better from its own failures"
+  }
+  field contract : contract id "spec.em_model_core.contract" uuid "74345cf9-5f40-cae4-8869-334f40afb776" {
+    holds = ["nothing hardcoded: every number in a settings file, his to change", "nothing lost: the chain only appends; a branch never writes over its parent", "a changed entry is found: the core refuses to open on one", "a step not built is refused by name when switched on, never passed over", "the model never judges itself: the compiler, the lenses and the bands do", "a borrowed standard is said where it is used (fdlibm in exp and ln, SHA-256 for the dice, llama-server as the oracle; backtracking and retrieval named as known ideas)", "no claim of better without a measure against the same asks, judged the same way", "Emerge first: what every core needs goes into the default core, what every model needs into the model core, what one model needs stays in its folder"]
+  }
+  field end_state : end_state id "spec.em_model_core.end_state" uuid "63bd0282-92d9-835e-f4c5-db11b1f3eb27" {
+    field owns_every_piece : expectation id "spec.em_model_core.end_state.owns_every_piece" uuid "a7b28936-2a1b-7f57-b3a1-c61a9f94d4e7" {
+      is = "em answers a question with no llama program running, his numbers equal to llama's within a tolerance said"
+      needs = ["logits"]
+    }
+    field every_word_traced : expectation id "spec.em_model_core.end_state.every_word_traced" uuid "d19d8e98-6f37-2f77-d782-08b03348efa9" {
+      is = "for any character em wrote: the token, the step, the candidates, the roll and the ask, by hash"
+      needs = ["history", "tokens"]
+    }
+    field goes_back_not_on : expectation id "spec.em_model_core.end_state.goes_back_not_on" uuid "5f4c3159-b960-6328-29c9-288eb3f9a7c9" {
+      is = "code that fails a check is not written over: em goes back to the step with the most leverage and branches, and the fix is linked to the failure"
+      needs = ["fixed"]
+    }
+    field learns_from_failure : expectation id "spec.em_model_core.end_state.learns_from_failure" uuid "424e6f45-69ba-bc8a-3a1d-d8477def3a4f" {
+      is = "each rewind leaves a lesson the next ask uses, and a training row"
+      needs = ["learned"]
+    }
+    field drift_seen : expectation id "spec.em_model_core.end_state.drift_seen" uuid "6f58602d-687c-8c52-3494-a2a6a54a0622" {
+      is = "how much of each step's attention fell on the ask, a number with sigma and delta, and a threshold in settings"
+      needs = ["view"]
+    }
+    field measured_against_paid : expectation id "spec.em_model_core.end_state.measured_against_paid" uuid "e5096d5a-2adc-4986-d559-f20f0d04bf96" {
+      is = "one benchmark of coding asks, the same for em with and without the chain, rewind and lenses, and for a paid model: pass rate, time, cost, judged by the compiler and the same tests"
+      needs = ["evidence", "trained"]
+    }
+  }
+  field parts : parts id "spec.em_model_core.parts" uuid "f3f65527-ddca-d31c-84e1-f4ae61080faf" {
+    field file_reader : part id "spec.em_model_core.parts.file_reader" uuid "b3b6cb5f-5b1f-2636-bfb2-15e9f6deef5f" {
+      does = "reads a model's GGUF file: its settings, its vocabulary and its weight table, only the header's bytes asked for"
+      owner = "inference/models/em/gguf (PG14 D piece 1)"
+      reuse = "Emerge's read_bytes"
+      state = "BUILT: em/test/gguf.test.eg 7 of 7"
+      takes = []
+      gives = ["weights_table"]
+      fails = "a file that is not GGUF, or a version it does not read: refused by name"
+      level = 0
+      proof = "every setting and tensor of em:0.6b read as llama reads it"
+    }
+    field tokenizer : part id "spec.em_model_core.parts.tokenizer" uuid "e983f0e2-9c22-e31f-e5d6-41c65113d567" {
+      does = "text into the model's token ids and back, byte-level BPE with the qwen2 cut, every rule in settings"
+      owner = "inference/models/em/token (PG14 D piece 2)"
+      reuse = "file_reader's vocabulary and merges"
+      state = "BUILT: em/test/token.test.eg, 19 of 19 texts equal to llama-tokenize, about 11,600 tokens, every one decoded to its exact bytes"
+      takes = ["weights_table"]
+      gives = ["tokens"]
+      fails = "a tokenizer em does not know: refused by name"
+      level = 1
+      proof = "the same ids as llama on texts of every kind, including chat specials"
+    }
+    field sampler : part id "spec.em_model_core.parts.sampler" uuid "a056174d-7ecb-b4d1-6611-16c29cf5c8e7" {
+      does = "the model's numbers through penalties, top_k, top_p, min_p and temperature, in the order and by the numbers in settings, llama-server's by default"
+      owner = "emerge/core/model/sample (made in em, PG14 D piece 3)"
+      reuse = "Emerge's exp and ln (fdlibm, said)"
+      state = "BUILT: em/test/sample.test.eg 5 of 5, 20 of 20 cases equal to llama-server within 1e-5"
+      takes = ["tokens"]
+      gives = ["kept"]
+      fails = "a step not built switched on: refused by name (dry, xtc, typical, top_n_sigma, mirostat, grammar)"
+      level = 2
+      proof = "3 prompts x 7 settings against llama-server's own before and after"
+    }
+    field dice : part id "spec.em_model_core.parts.dice" uuid "b89ead99-bdca-81e4-e4f8-0bc52cafaa52" {
+      does = "each roll looked up from a hash of the seed and the step, never stepped through: any step replays exactly; a seed from the clock is given back"
+      owner = "emerge/core/model/sample/steps/roll.eg (RW1)"
+      reuse = "Emerge's sha256 (FIPS 180-4, said) and now_ms"
+      state = "BUILT: 200 of 200 replayed; 20,000 draws chi-square 7.3 against 29.59, none beyond 4 sigma"
+      takes = ["kept"]
+      gives = ["picked"]
+      fails = "a hash not named in settings: refused"
+      level = 3
+      proof = "the same seed and step give the same token for ever; over many draws each token as often as its probability"
+    }
+    field pick_chain : part id "spec.em_model_core.parts.pick_chain" uuid "48ec7491-8b8b-d9d1-0d67-7adf65935d2d" {
+      does = "each pick an ask through the core, its cause the pick before: a hash-linked entry holding the candidates, the pick, the roll, the seed; p and margin learned with sigma and delta"
+      owner = "the default core's ledger (WARP 2), em's Sample (RW2)"
+      reuse = "the core's ledger, causes, effects, measure: no chain of its own"
+      state = "BUILT: em/test/history.test.eg 4 of 4: causes chained, 51 of 51 links, sigma learned, a changed entry refused on open"
+      takes = ["picked"]
+      gives = ["history"]
+      fails = "an entry changed after it was written: the core will not open"
+      level = 4
+      proof = "three picks in a row, each caused by the one before, the same picks again from the same seed"
+    }
+    field rewind : part id "spec.em_model_core.parts.rewind" uuid "fb9b9794-37ee-d22e-1c97-3bd4f7af07aa" {
+      does = "any core goes back to an event of its own: each component as it stood right after it; what is asked next forks there; nothing after it is lost"
+      owner = "Emerge's default core (DC1, core.spec.eg ADDENDUM (e), (g))"
+      reuse = "the states table, the kept ledgers past a snapshot, W.resume"
+      state = "BUILT: em/test/rewind.test.eg 3 of 3 and emerge/core/model/test/model.test.eg 3 of 3; RAID's suites unchanged; one run of 2 of 3 when run beside another core's test, not found"
+      takes = ["history"]
+      gives = ["branch"]
+      fails = "an event the core never had, or another core's: refused by name; a running core: refused, rewind it when it rests"
+      level = 5
+      proof = "rewound, opened again, branched: the branch traces through the rewind to the event; every link holds"
+    }
+    field model_core : part id "spec.em_model_core.parts.model_core" uuid "1a1b94da-9c53-9bcc-ac10-0e39afd3a6bb" {
+      does = "the core every model is made from: the default core with the sampler and the dice in it, and slots for what one model fills: weights, tokens, forward"
+      owner = "emerge/core/model/model.eg (core.spec.eg ADDENDUM (f))"
+      reuse = "core.exe new from the default core"
+      state = "BUILT: em made from it 2026-12-17, its weights, tokens and forward slots filled by his reader, tokenizer and maths; idea, spec, ui open; Forward not yet routed into Sample"
+      takes = ["kept", "branch"]
+      gives = ["model"]
+      fails = "a slot left open is said, never guessed"
+      level = 6
+      proof = "built by core.exe; picks, rewinds and branches as em does"
+    }
+    field leverage : part id "spec.em_model_core.parts.leverage" uuid "1eed690e-0461-4a27-6c31-e17ba86cd254" {
+      does = "his leverage: tension (1 - margin) x weight (the ripple: how much a pick caused) x f_slope (how fast he grew less sure): where going back changes most"
+      owner = "emerge/core/model/back (core.spec.eg ADDENDUM (h)); his formula, docs/2026-11-08-pipeline-canvas-phasemap.spec"
+      reuse = "the core's effects() for the ripple"
+      state = "BUILT: emerge/core/model/test/leverage.test.eg 3 of 3, his five examples exact; the threshold 1.0, his placeholder"
+      takes = ["history"]
+      gives = ["where"]
+      fails = "no steps: refused"
+      level = 7
+      proof = "chooses the near, heavily rippled pick over a sure one and over a near one that caused nothing"
+    }
+    field brain : part id "spec.em_model_core.parts.brain" uuid "4d28c784-da76-2b1c-95e5-1dedfed95efb" {
+      does = "the hat (his personality, versioned), his framework's nine steps for every need, the eleven lenses on every gap, his thoughts on disk; look at him"
+      owner = "inference/brain, inference/hats (inference/spec/adaptive-brain-mental-model.spec (k))"
+      reuse = "box.parse, his .framework and .lens files"
+      state = "BUILT: brain 48 of 48 (rebuilt on the new core), hats 21 of 21; the face to look at him on the canvas: GAP (PG7a)"
+      takes = []
+      gives = ["judged"]
+      fails = "a need with no framework on the hat says so"
+      level = 3
+      proof = "a need runs his steps, a gap runs the lenses, written into the thought"
+    }
+    field rewind_not_generate : part id "spec.em_model_core.parts.rewind_not_generate" uuid "42cc9226-4bed-780e-642c-a7da1d99e2c1" {
+      does = "when what he wrote fails (the compiler, a test, a lens), he does not write on: leverage chooses the step, rewind goes there, the branch takes the next candidate or a changed setting, a limit of rewinds per ask in settings"
+      owner = "RW4"
+      reuse = "rewind, leverage, brain; llama-server continuing a prefix until forward is his"
+      state = "GAP"
+      takes = ["where", "branch", "judged"]
+      gives = ["fixed"]
+      fails = "going back for ever: the limit; the model's own numbers wrong together: the judging is outside it"
+      level = 8
+      proof = "the same failing coding asks, with and without: how many pass, how many rewinds, how long"
+    }
+    field lessons : part id "spec.em_model_core.parts.lessons" uuid "555f7bd7-5d7e-0a13-5554-5e1b1c1141d7" {
+      does = "each rewind noted first: what failed, the step it began at by hash, the branch that fixed it; into the brain's Know at once and the training ledger; mental models that cite hashes, not copies"
+      owner = "RW10, RW11; OL10"
+      reuse = "the brain's Know, trace and effects"
+      state = "GAP"
+      takes = ["fixed"]
+      gives = ["learned"]
+      fails = "a lesson whose sources are later contradicted is found by its hashes, never kept quietly"
+      level = 9
+      proof = "the second time the same kind of failure comes, fewer rewinds"
+    }
+    field hypothesis_and_reuse : part id "spec.em_model_core.parts.hypothesis_and_reuse" uuid "fa08595b-a4c0-7258-1171-776ea1ed9b77" {
+      does = "a whatif carries its prediction first and says where it was wrong (DC2); what is proven over many asks is a crystal, found again, with sigma and delta of each reuse (DC3)"
+      owner = "core.spec.eg ADDENDUM (d) DC2, DC3"
+      reuse = "whatif, measure, the tables"
+      state = "GAP"
+      takes = ["learned"]
+      gives = ["crystals"]
+      fails = "a crystal that drifts: its sigma says so"
+      level = 10
+      proof = "a crystal reused: the same checks pass without writing it again"
+    }
+    field forward : part id "spec.em_model_core.parts.forward" uuid "dfdfc4e2-5608-e6ad-5249-4010ab55302b" {
+      does = "the model's own maths: the small ops and unpacking Q8_0 (piece 4), attention and his working memory (piece 5), the matrix multiply (piece 6); then inference asks em, not llama"
+      owner = "PG14 D pieces 4-6"
+      reuse = "file_reader's weight table"
+      state = "PART: em/test/forward.test.eg: on the processor, the first token the same as llama-server on both prompts; top 10 in its order 7 and 6 of 10, log-probs within 0.12 and 0.30 (the bar of 0.1 open); 7 s a layer; the card later"
+      takes = ["weights_table", "tokens"]
+      gives = ["logits"]
+      fails = "a layer that differs from llama's beyond its tolerance: said at that layer"
+      level = 11
+      proof = "each layer's numbers against llama's on the same tokens; then whole answers with no llama running"
+    }
+    field drift_and_view : part id "spec.em_model_core.parts.drift_and_view" uuid "384c3dd4-427d-927e-bbd8-c956825c52a5" {
+      does = "the ask pinned as the chain's first entry; the share of attention on it measured each step; the window built from the chain each step, the rest kept behind it (a ring over the chain)"
+      owner = "RW6, RW7, RW9"
+      reuse = "the core's window and keep, measure, drift table"
+      state = "GAP: needs forward"
+      takes = ["logits", "history"]
+      gives = ["view"]
+      fails = "what the view leaves out he cannot see: choosing it is a step, judged and rewound"
+      level = 12
+      proof = "the same long task with the history piled in and with the built view, judged the same way"
+    }
+    field fluent_emerge : part id "spec.em_model_core.parts.fluent_emerge" uuid "37c41d3d-39a1-d33a-b360-8edd3e9b0942" {
+      does = "a sampler step that keeps only tokens that can go on to valid Emerge, the grammar taken from Emerge's own compiler"
+      owner = "the sampler's settings (a step by name, off until built)"
+      reuse = "Emerge's parser"
+      state = "GAP"
+      takes = ["kept"]
+      gives = ["kept_valid"]
+      fails = "a grammar that drifts from the compiler: it is the compiler's"
+      level = 3
+      proof = "a thousand picks, none breaking Emerge's syntax"
+    }
+    field benchmark : part id "spec.em_model_core.parts.benchmark" uuid "e2cef3ff-27f3-6cd9-bf82-033bed9ba3d9" {
+      does = "one set of coding asks run by em bare, em with the chain, rewind and lenses, and a paid model: pass rate by the compiler and tests, rewinds, time, cost; predictions written first"
+      owner = "inference's benchmark (per model: time, tokens per second, pass rate)"
+      reuse = "the brain's test and the compiler"
+      state = "GAP"
+      takes = ["fixed", "judged"]
+      gives = ["evidence"]
+      fails = "an ask that was trained on: never in the set"
+      level = 9
+      proof = "the numbers, kept with the run, the same each time it is run"
+    }
+    field training : part id "spec.em_model_core.parts.training" uuid "c6ccb176-b235-00a8-69bf-d13c7e318e4b" {
+      does = "his model trained on Emerge itself: the primitives (one function a file, each with its test), the grammar from Emerge's own compiler, and every lesson his chain records (the failure, the step, the fix), each row checkable by the compiler; never on what the benchmark asks (his, 2026-12-17: \"also training him using emerge primitives and grammer?\")"
+      owner = "OL10 (the training ledger), the brain's lessons"
+      reuse = "the chain (each row by hash), the compiler as the judge of every row, fluent_emerge's grammar"
+      state = "GAP: forward runs a model, it does not change one: training needs the backward pass (how much each weight is to blame) and the update, neither in pieces 4-6; its own pieces, spec first"
+      takes = ["learned", "logits", "kept_valid"]
+      gives = ["trained"]
+      fails = "a row the compiler refuses never goes in; a trained model worse on the benchmark than the one before is not kept"
+      level = 13
+      proof = "the benchmark before and after, the asks never trained on: kept only when better"
+    }
+  }
+  field product : notes id "spec.em_model_core.product" uuid "61856754-93d4-75bc-2587-6ee717bbf913" {
+    is = "a model engine and the core it is made from, sold or given as one: a person runs a small model on their own machine that shows why it wrote each thing, never loses what happened, goes back to where it went wrong, and is judged by checks they can read"
+    for = ["people with no money for paid models (Nexus's purpose)", "people who must show why a machine wrote what it wrote", "people who build with Emerge"]
+    his = ["the choice of where to go back made from the model's own hashed causal history by his leverage equation, with ripple as weight", "every branch kept, nothing written over", "his framework on every need and his lenses on every gap, judging from outside", "one core shape for every system, the model core made from it", "nothing hardcoded, each layer reading what the others recorded"]
+    borrowed = ["backtracking (going back to an earlier choice) and retrieval (fetching into a prompt) are known ideas", "llama's sampler order and defaults, matched on purpose", "SHA-256, fdlibm", "the GGUF format and the qwen2 tokenizer of the model it runs"]
+    might_make_redundant = ["a context window as the only memory (PREDICTION: RW7's measure)", "memory and logging bolted on beside a model: here they are the model's own chain", "fine-tuning only to make a model remember", "a second program to trace why a model wrote something", "llama.exe, once forward is his"]
+    not_yet = ["training needs a backward pass, not yet in any piece", "no measure yet that it codes better: the benchmark is the first thing a product needs", "a 0.6B model's reasoning is still a 0.6B model's", "it does not yet run without llama", "the face to look at him is not built"]
+    next = ["his order, 2026-12-17 (\"after that spec do the math. get it done them em from the core\"): forward (pieces 4, 5, 6) on the processor, each piece spec first and checked against llama layer by layer; then em made from the model core, his file reader and tokenizer in its slots", "then rewind_not_generate and the benchmark: they turn the predictions here into evidence", "lessons, then hypothesis_and_reuse", "the face"]
+    leverage_read = "the coder's, asked: forward has the biggest ripple (exact replay, drift seen, no llama, no fitted numbers all wait on it); the benchmark turns predictions into evidence soonest. His call: forward first"
+  }
+  field axioms : axioms id "spec.em_model_core.axioms" uuid "77845f6e-9308-927a-a178-a88bb78192ef" {
+    named = ["§0.3 nothing lost", "§3.5 the smallest unit first", "§8.6 reuse before build", "§16.8 the names are his", "his: nothing hardcoded", "his: Emerge first", "his: predictions first, measured, wrong said"]
+    JUDGED_OUTSIDE = "what decides whether a branch is kept is never the model that wrote it"
+    ONE_CHAIN = "memory, history, lessons and reasons are the same hashed chain, read different ways"
+  }
+}

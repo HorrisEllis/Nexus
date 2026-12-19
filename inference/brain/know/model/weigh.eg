@@ -1,0 +1,60 @@
+// weigh(m)  { standing, signal }: only what is useful is integrated (spec ADDENDUM (l), BR13-BR14). His: "we use analysis to break it down, then use
+// synthesiss and antithsis as a signal to noise to only integrate what is useful" · "using the sigmas and deltas". The measure is Emerge's own
+// (field/wave.eg, the brain's pinned copy): sigma the deviation from the middle its gains learned, delta how far a gain falls below their band.
+//   analysis    its measured uses, each a gain, from its own file (gains) and where it was used (contexts)
+//   synthesis   converged: at least `crystal` gains (his three), the last within `converge` swings of the ones before it
+//   antithesis  no gap: each gain from the third on has delta 0 below the band the ones before it hold; never bent, never broke; no drift: a band
+//               the lesson declares ("lo hi") holds the band its gains learned
+//   signal      alignment (mean gain above 0) + fidelity (synthesis and antithesis) + expansion (used in `contexts` different contexts)
+// Integrated when all hold. One integrated that no longer holds goes back to what Judge's attacks earned it, and says why it went.
+use "<field>/wave.eg" as Wa
+use "./settings.eg" as S
+fn gains_of(m) = map(filter(split(get(m, "gains", ""), ","), fn(t) = trim(t) != ""), fn(t) = num(trim(t)))
+fn contexts_of(m) = filter(split(get(m, "contexts", ""), " | "), fn(t) = trim(t) != "")
+fn _short(x) = str(round(x * 1000) / 1000)
+fn _earned(m, s) {
+  if m.standing == "broke" or m.standing == "bent" { return m.standing }
+  if m.held >= s.crystal and m.bent == 0 { return "crystallized" }
+  if m.held > 0 { return "held" }
+  return "only said"
+}
+fn weigh(m) {
+  let s = S.settings()
+  let g = gains_of(m)
+  let n = len(g)
+  var seen = []
+  for c in contexts_of(m) { if not (seen contains c) { seen[len(seen)] = c } }
+  var no = []
+  // synthesis
+  var sigma = 0
+  if n < s.crystal { no[len(no)] = "measured " + str(n) + " of " + str(s.crystal) + " times: not converged yet" }
+  else {
+    sigma = Wa.deviation(slice(g, 0, n - 1), g[n - 1]).sigma
+    if abs(sigma) > s.converge { no[len(no)] = "the last gain is " + _short(sigma) + " sigma from the ones before it (converge " + str(s.converge) + "): not converged" }
+  }
+  // antithesis
+  var worst = 0
+  for i in 2..n {
+    let d = Wa.measure(slice(g, 0, i), g[i], "dip")
+    if d.delta > worst { worst = d.delta }
+    if d.delta > 0 and worst == d.delta { no[len(no)] = "gain " + str(i + 1) + " (" + _short(g[i]) + ") fell " + _short(d.delta) + " below the band the ones before it held: a gap" }
+  }
+  if m.bent > 0 { no[len(no)] = "bent by an attack" }
+  if m.standing == "broke" { no[len(no)] = "broke" }
+  let band = filter(split(get(m, "band", ""), " "), fn(t) = trim(t) != "")
+  if len(band) == 2 and n > 0 {
+    let b = Wa.baseline(g)
+    if b.edge_lo < num(band[0]) or b.edge_hi > num(band[1]) { no[len(no)] = "drift: its gains learned " + _short(b.edge_lo) + " to " + _short(b.edge_hi) + ", outside the band it declares (" + band[0] + " to " + band[1] + ")" }
+  }
+  // alignment and expansion
+  var mean = 0
+  if n > 0 { mean = Wa.mean_of(g) }
+  if n > 0 and mean <= 0 { no[len(no)] = "its mean gain is " + _short(mean) + ": it did not serve the goal" }
+  if len(seen) < s.contexts { no[len(no)] = "used in " + str(len(seen)) + " of " + str(s.contexts) + " contexts: does not reach past where it was made" }
+  if len(no) == 0 {
+    return { standing: "integrated", signal: "integrated: " + str(n) + " gains, mean " + _short(mean) + ", last " + _short(sigma) + " sigma, no gap, " + str(len(seen)) + " contexts" }
+  }
+  let why = join(no, "; ")
+  if m.standing == "integrated" { return { standing: _earned(m, s), signal: "demoted: " + why } }
+  return { standing: m.standing, signal: "not integrated: " + why }
+}

@@ -1,0 +1,3 @@
+// leverage(tension, weight, slope, threshold)  his: tension x weight x f_slope(slope, threshold)
+use "./f_slope.eg" as F
+fn leverage(tension, weight, slope, threshold) = tension * weight * F.f_slope(slope, threshold)

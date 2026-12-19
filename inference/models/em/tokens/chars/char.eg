@@ -1,0 +1,7 @@
+// char(n)  the character of a number (a code point), as its UTF-8 bytes read back as text
+fn char(n) {
+  if n < 128 { return utf8(u8(n)) }
+  if n < 2048 { return utf8(u8(192 + idiv(n, 64)) + u8(128 + n % 64)) }
+  if n < 65536 { return utf8(u8(224 + idiv(n, 4096)) + u8(128 + idiv(n, 64) % 64) + u8(128 + n % 64)) }
+  return utf8(u8(240 + idiv(n, 262144)) + u8(128 + idiv(n, 4096) % 64) + u8(128 + idiv(n, 64) % 64) + u8(128 + n % 64))
+}

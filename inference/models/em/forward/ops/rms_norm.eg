@@ -1,0 +1,9 @@
+// rms_norm(x, w, eps)  x over the root of its mean square (eps added), each times its weight
+fn rms_norm(x, w, eps) {
+  var ss = 0.0
+  for v in x { ss = ss + v * v }
+  let k = 1.0 / sqrt(ss / len(x) + eps)
+  var out = []
+  for i in 0..len(x) { out[i] = x[i] * k * w[i] }
+  return out
+}

@@ -1,0 +1,19 @@
+// top_p(c, s)  the highest kept until together they hold at least top_p of the probability (never fewer than min_keep); top_p 1 or more keeps all
+use "./sorted.eg" as So
+use "./softmax.eg" as Sm
+fn top_p(c, s) {
+  if s.top_p >= 1.0 or len(c) == 0 { return c }
+  let p = Sm.softmax(So.sorted(c))
+  var sum = 0.0
+  var keep = len(p)
+  for i in 0..len(p) {
+    sum = sum + p[i].p
+    if sum >= s.top_p and i + 1 >= s.min_keep {
+      keep = i + 1
+      break
+    }
+  }
+  var out = []
+  for i in 0..keep { out[len(out)] = { id: p[i].id, logit: p[i].logit } }
+  return out
+}

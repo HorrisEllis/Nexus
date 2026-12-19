@@ -1,0 +1,4 @@
+// -- in it (written from this folder)
+use "./merge.eg" as _merge
+fn merge(parts, ranks) = _merge.merge(parts, ranks)
+// -- end

@@ -602,6 +602,19 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 // ADDENDUM 2026-12-16 (RB1, part of a file). Found joining Nexus's em under Emerge's core: em reads a model's header, kilobytes of a file of gigabytes, and
 // read_bytes read the whole of it. RB1  read_bytes(path, from, count): count bytes from the place from, fewer where the file ends; read_bytes(path) is as
 // it was. Proof: emerge/lang/native/tests/parts_of_files.test.eg on Windows; em builds and its tests pass.
+// ADDENDUM 2026-12-17 (CL1, what a kept function holds; his: "also crashed"). Emergence ended twice that day, in region_end. Found: a variable a function value
+//   captures lives in a cell, and a cell was one bare word with no kind; region_end read that word as a kind. A captured 0 read as a map, null as a list (the
+//   program ended, 0xc0000005), and anything made in the pass was left behind and lost ("cannot call fn"). CL1  a cell is a value with a kind (K_CELL) and is
+//   copied as every other is, once, so functions that share a variable still share it. Proof: tests/region.eg R-07 to R-11, each failing before.
+// ADDENDUM 2026-12-17 (PX1, a picture laid down whole; his: "and its really lagg"). pixel_copy(to, its width, x, y, from, its width, x, y, w, h): w by h pixels
+//   copied from one picture into another, what falls outside either left out. A tool's panel is drawn once and laid where it stands, not drawn again each frame.
+// ADDENDUM 2026-12-17 (CL2, one walk where there were two; his: "its really laggy"). Ending a region walked everything the program holds twice, 7 ms on a canvas.
+//   The first walk writes down which older values it changed; the second goes to those alone. What is not a place in memory is passed over without a call.
+//   Proof: tests/region.eg as before; the walk's time on the canvas.
+// ADDENDUM 2026-12-17 (CL3, what a pass used goes back to the system). A program kept the most it ever used: one large first frame and Emergence held 600 MB.
+//   Past 16 MB over what is kept, a region's end hands whole 16 MB pieces back (they come again, zero, when touched) and zeroes only what is left.
+// ADDENDUM 2026-12-17 (WM1, the window as large as the screen; his: "no maximize button"). surface_full(1) the window fills the screen it is on but for the
+//   taskbar, surface_full(0) it is where it was; surface_is_full(). Two presses on the title band do the same. The band's right 92 px are the program's (were 44).
 //   RB1 BUILT 2026-12-16: 3/3, the compiler the same from itself, em builds. And DP4: where <name>.eg is taken by a file others read, adopt makes <name>.core.eg.
 // DP7 2026-12-16  the table cores is enough to show a system from: each core with its title (title: in core.begin, its name when it says none), its folder, its kind and the core it is under. James Brooks: "all of cos ui need to use the system cores as sources of truth." "use cos' core database for data".
 
@@ -643,3 +656,412 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 //   more is written until something comes, so a core at rest still writes nothing (b).
 // (c2) A table, kinds: each kind a core can be, what that is, and the cores here that are it (core/database/kinds.eg). A core says a kind of its own in core.begin,
 //   kinds: { name: "what it is" }. One that is neither is in the table with known = false: seen, never refused.
+
+// ADDENDUM 2026-12-17  CS1, PK1, SP1. James Brooks: "it crashed the moment ... i dragged a spec in. it needs to use emerge spec compiler" · "needs to be a import spec button"
+// CS1 upper and lower take any text. A dash in a spec's title ended the canvas: text outside ASCII was refused. Now what has no case stays, Latin, Greek and Cyrillic change as JavaScript changes
+//   them, and a letter with a case not in here yet is refused by name, never changed differently. Proof: every letter to 131071 held against JavaScript's; tests/case.test.eg.
+// PK1 surface_pick(title, endings): the system's own window for choosing a file; its path, or null when nothing was chosen.
+// SP1 the program that takes a spec to a working core is Emerge's: kinds/spec/from-spec.eg, its program beside emerge.exe (lang/native/bin/from-spec.exe). It was Nexus's (raid/pipeline), over the
+//   same compiler. Whoever shows it (Emergence's workshop, Idearium) asks the one beside its own Emerge.
+// BUILT 2026-12-17: CS1 128,863 letters, none different from JavaScript, 10,317 refused by name; PK1 a file picked through the real window; SP1 Emergence builds with it and needs Nexus for none of it. The compiler built from itself is the same.
+
+// ADDENDUM 2026-12-17 (NB1, each layer a bundle in its own folder; the folder is the name). James Brooks, 2026-12-17, making the chat scene of
+//   EmergentGraphics a core: "Each layer is a bundle of its components, of its primitive, of its functions. Each folder nested one level deeper per
+//   layer, each bundle in its own folder. Until it hits the bottom." · "core /bundle //bundle ///bundle" · "yes and the folders are what keep them from
+//   needing uuids or ids, the core tracks and manages the relationships. can you add that to the core."
+// The shape is the default core's own: default/core.eg, crf-cie-eg/crf-cie-eg.eg, core/core.eg, tree/tree.eg and its functions beside it. Each bundle is
+//   a folder with a file of its own name; one folder deeper each layer; the bottom is one file per function. No part says an id, uuid, namespace or
+//   version (DP1a): where it is, is what it is called, and the core keeps every relationship between them.
+// Found (EmergentGraphics scenes/chat, layers space, stars, ui, each holding a component): the compiler joined and ran the components one folder down,
+//   but the core's map of its tree lost them: tree/components.eg looked only in the core's own folder, so Nebula, Particles, Bar, Log and Who had no
+//   file and no made_of; tree/primitives.eg took each layer for a primitive; and a bundle's own file (space.eg: fn depth) gave no function.
+// NB1a  components are found at any depth: a folder that is no core, no component and not apart is gone through; a component in it has its file by its
+//   path from the core, its made_of by the places of its folders (ui.bar.draft), and in, the place of the bundle it is in ("" for the core itself).
+// NB1b  a table, bundles: every folder of the core on every layer, by its place: is (layer: it holds components · component · primitive), in (the
+//   place of the bundle it is in), made_of (the places of the bundles in it), file, uuid (from the core's and its place, as a primitive's is), hash.
+//   A layer is no primitive.
+// NB1c  a bundle's own file gives the functions written in it, each by its own name (space.eg's fn depth is space.depth); one that says none (a
+//   comment saying what the bundle is) gives none, and so does one written before DP1b (it holds "// -- in it").
+// Proof: the chat core's tables: Nebula's file space/nebula/nebula.eg, made_of space.nebula.glow, in space; bundles space (layer) made_of space.nebula;
+//   no primitive space, stars or ui; the function space.depth; no file in it says an id or uuid. The default core, parts.test.eg and apart.test.eg as before.
+// NB1 BUILT 2026-12-17: tree/components.eg (_down: through any bundle that is no component), tree/primitives.eg (bundles; a layer no primitive; a
+//   bundle's own file by the functions in it), core.eg (in, the bundles table), database/tables.eg (bundles). carried.eg made again by carry.exe (only
+//   these differ); core.exe and emerge.exe rebuilt, the compiler the same from itself (bbfc8c5b...). apart 5/5, through 5/5, core 13/13, parts 7/7,
+//   as before. The default core's encoder written again and built; it answers as before.
+//   For real, EmergentGraphics scenes/chat (core / layer / component / primitive / function): bundles holds all 15 folders, each with is, in and
+//   made_of (ui layer made_of ui.bar, ui.log, ui.who; ui.bar component in ui, made_of ui.bar.draft); components Nebula, Particles, Bar, Log, Who
+//   have their files and in; no primitive space, stars or ui; functions space.depth, stars.depth, ui.depth; no file of it says an id or uuid.
+//   FOUND, OPEN: three layers each give a function of one name (depth); they are told apart by place in the tables, but DP5's open note (one
+//   name in two folders is one name to the world) has not been tried for functions that are called.
+// ADDENDUM 2026-12-17 (NB1d, a slot is no bundle). Found putting the chat scene's face in its ui slot (EGX SC2, his "In the ui slot"): the core
+//   took the slot's folders for primitives (ui, ui.talk.bar, ...) while its slots table held the same folder as the face. A slot is filled by its
+//   files; it is not a part. NB1d: the folders the core names in slots are passed over as apart ones are, by components and primitives (so not in
+//   bundles either); the slots table alone holds them. Proof: the chat core's bundles have no ui; its slots table has ui with its files.
+// NB1d BUILT 2026-12-17: tree/find.eg slot_names and passed (apart and slots), used by components and primitives. Carried, core.exe and emerge.exe
+//   rebuilt (the compiler the same from itself, 842a70ab...), apart 5/5, through 5/5, core 13/13, parts 7/7. The chat core's bundles: mood, sources,
+//   space, stars, talk and what is in them, no ui; its slots table: ui with its seven face files. The default core written again and built.
+// ADDENDUM 2026-12-17 (d)  the additional mods, into the default core. James Brooks, 2026-12-17: "can you update default core, with all these additional
+// mods" (the mods his, that day, building em on this core: Nexus docs/2026-11-25-cos-pages-the-models-phasemap.spec RW1-RW9: the dice as a map, every step
+// a link, rewind instead of generate, branching, pipelines, what ifs, reflection engine, "nothing would ever be losr", attention drift, the window as a view,
+// "all code he writes reusable", "sigma and delta", index, dictionary, maps, examples, pattern engine, end state first reasoning, bidirectional causal
+// chaining, hypothesis engine, ring buffer). Read against this core before any code; what each already is here (found 2026-12-17):
+//   ALREADY IN IT   the chain: the ledger, each entry seq, prev and hash, checked on every open (database/read.eg: an entry changed is refused by number;
+//                     proven on em 2026-12-17, history.test.eg H3) · cause: an ask names its cause, folded into causes and effects (WARP 2) · bidirectional
+//                     causal chaining: trace(id) back, effects(id) forward · what ifs: whatif, each try run and put back, weighed better or worse against
+//                     the bands, the best asked for real (CIE15) · sigma and delta: measure, of every number in a component's state, the deviations table
+//                     (em's p and margin learned, H4) · attention drift, as a core can know it: the drift table (where what was learned has left what was
+//                     declared) · the ring: window (how many last values a number learns from) and keep (the rows of a growing table past a snapshot),
+//                     the whole kept behind them in the ledger · index and maps: the tables, a row per thing by id; relationships, wires, causes ·
+//                     nothing lost: the ledger only appends.
+//   NOT A CORE'S    the dice (RW1), the sampler, the window built for a model (RW7), end state first and the pattern engine: a model's or the brain's, built
+//                     in em and inference on top of this core, never in every core (only what is needed runs: his 2026-12-16).
+//   NEW, for every core, the coder's reading, his to change and order:
+//     DC1 rewind and branch: a core asked to go back to an event of its own (rewind <event>): its components' state as it stood right after that event,
+//         rebuilt from the ledger (the states table is folded from the transitions: folded again up to that seq), and the asks after it NOT undone but
+//         left in the chain; what is asked next is caused by that event, so the chain forks there: the branch is the asks whose root goes back to it, the
+//         original stays. trace and effects follow each branch. Hostile: a component with effects outside the core (a file written, a door asked) is not
+//         put back by rewinding its state: said in the answer, by component, never hidden.
+//     DC2 a hypothesis: whatif takes, with each try, what it predicts (better and worse, by band); the whatif entry records the prediction beside what came,
+//         and says where it was wrong. The prediction first, then the run, then what was learned (his method, LAB8).
+//     DC3 reuse: an event's effects, once judged (no gaps, no refusals, within its bands, over N asks), marked proven in a table of its own (crystals),
+//         with the sigma and delta of each reuse: what stays steady is found again rather than made again. N in the core's own numbers.
+//   PROOF before claiming: each on a core of its own in a test (the default core's), RAID's and inference's suites run again unchanged.
+//   Order (the coder's): DC1, DC2, DC3.
+// ADDENDUM 2026-12-17 (e)  DC1 BUILD SPEC (James Brooks: "Start DC1"). Found before code: an event's id is <core>.<seq>; database/read.eg folds the whole
+// ledger and checks every link; settle.eg keeps each ledger past a snapshot beside it (ledger.<n>.eg), so no event is gone; a component's state is put
+// back on open from the states table (rule: transition, lay changes) with W.resume; the state a component was declared with is not kept once declared.
+//   parts  world.eg: each component keeps begun (its declared state), begun_of(name). database/until.eg until(path, says, seq): the database as it stood
+//          right after entry seq: the ledger now if it reaches back that far, else the kept ledger.<n>.eg with the least n at or past seq; every link of the
+//          file read checked as read.eg does, entries folded up to seq only; { ok, db, why }. tables.eg: "rewind" an event kind; states gains the rule
+//          { from: rewind, each: states, id: each.key, row: { holds: each } } so the state put back is what a later open resumes. core.eg: the word
+//          rewind <event>: each component of that core set to begun_of laid with its states row at seq (W.resume); a rewind event stamped, its cause the
+//          event gone back to, its body { to, states, put_back }; the answer gives rewound { to, event, put_back }. What is asked next names the rewind
+//          event as its cause: the chain forks there; everything after the event gone back to stays in the ledger.
+//   said   a component's effects outside the core after that event (files written, other cores asked) are not undone: the answer says so. A core that is
+//          running is not rewound under it: refused, "rewind it when it rests" (not yet: rewinding through the pulse).
+//   proof  (Nexus inference/models/em/test/rewind.test.eg, em the core it runs on, a copy in build/): D1 three picks, rewind to the first: Sample picks 1, p
+//          and margin the first pick's; D2 the next open still holds it, and the next pick (cause the rewind event) makes picks 2, its trace through the
+//          rewind to the first pick; D3 the two picks gone back past still in the ledger, every link hashed; D4 an event the core never had refused by name;
+//          D5 with snapshot 5 (the copy's em.eg), a rewind to an event in a kept ledger.<n>.eg. Then RAID's, inference's and em's suites unchanged.
+//   PREDICTION: D1-D4 first run; D5 fails first (the kept file's own start is a snapshot the coder has not read yet).
+// ADDENDUM 2026-12-17 (f)  the model core. James Brooks, 2026-12-17: "can you make this core, the model core" · "/emerge/core/model.eg". Before code:
+//   what   a core beside the default one, made from it (core.exe new emerge/core/default emerge/core/model model engine): emerge/core/model/model.eg, the
+//          same folder shape as every core. What every model needs on top of the default core, and nothing one model alone needs:
+//          sample/  the component that picks (from em, proven: PG14 D piece 3, RW1, RW2): steps (penalties, top_k, top_p, min_p, temperature, softmax,
+//                   sorted, roll, draw), chain (run, pick, chosen, settings: llama-server's defaults and the order, every number in settings), pick
+//                   through the core so each pick is a link (cause: the one before), its state p, margin, kept (sigma and delta by the core's measure).
+//          rewind, whatif, trace, effects, the chain: the default core's (DC1, ADDENDUM (e)), not copied.
+//   slots  (the default core's way to leave a gap for what is put in, open until filled): weights (reading a model's file: em's gguf fills it), tokens
+//          (text to ids and back: em's token), forward (the model's own maths, pieces 4-6: open everywhere). A model core with them filled is a model.
+//   not    the tokenizer, the file reader and llama's settings for one model (qwen2 cut, gpt2 bytes) are em's: in his folder, as fills of the slots.
+//   proof  the model core builds (core.exe build), and Sample.pick asked through it three times: picks chained by cause, sigma learned, a rewind to the
+//          first; em's own suites unchanged. Later (not now): em made again from the model core, his gguf and token in its slots.
+//   PREDICTION: builds and passes first run (every part already proven in em).
+// ADDENDUM 2026-12-17 (g)  DC1 and the model core BUILT. Parts: lang/cie/world.eg (begun, begun_of), lang/cie/core/database/until.eg, tables.eg ("rewind"
+// an event kind; states laid whole by a rewind), core.eg (the word rewind <core>.<n>, _stood, _rewind). Carried the way Emerge updates every core:
+// kinds/core/emerge.eg declares the piece core.database.until; carry.exe wrote lang/native/carried.eg (99 pieces); the compiler rebuilt from it and
+// rebuilt itself byte for byte (4,007,936 bytes, stage 1 = stage 2); core.exe rebuilt; the binaries before kept in Nexus build/compiler-before.
+// FOUND on the way, not the coder's: carry.exe refused to run at all: convert.eg used ./from_js.eg, which the core did not carry (from 2026-12-17's
+// "compile it in the compiler"); declared it and what it uses (cie.from_js, cie.js.parse, cie.js.emit, cie.js.lex, cie.js.mappings). Until then no
+// change to the core could reach any core.
+// FOUND: a core's crf-cie-eg is its own copy of each piece, and lang/cie edits reach it only through carried.eg and core.exe build (the coder first
+// edited lang/cie and saw em unchanged: "ask a component by what it takes", the word rewind unknown to it).
+// Proof: Nexus inference/models/em/test/rewind.test.eg 3 of 3 (em.15 rewound: Sample picks 1 and the first pick's p; the next open still there; the
+// branch em.37 caused by the rewind em.32, caused by em.15; 38 of 38 links; the picks gone past still in the ledger; em.99999 and raid.3 refused by
+// name; snapshot 5: rewound into ledger.17.eg). emerge/core/model/test/model.test.eg the same 3 of 3 on the model core (model.16 rewound, model.33).
+// Unchanged, old compiler against new: every RAID suite the same result (35 run, 19 that did not build before still do not, raid.test 1/5 and
+// the_timeline 0/15 as before); Emerge's cie suites as their baseline (18 pass; convert, self, units did not run before either); em gguf 7, token 2,
+// sample 5, history 4; the brain rebuilt on the new core 48 of 48, his brain holding only working.eg.
+// PREDICTION: D1-D4 first run: held. D5 fails first: WRONG, it passed (the kept ledger's own start is read as read.eg reads one). The model core
+// "builds and passes first run": WRONG once: core build does not bundle a folder's component by itself; model.eg's in-it block written by hand, as em's.
+// OPEN: run alongside the model core's test (both copies meeting at Nexus .pulse), em's rewind test once gave 2 of 3; alone, 3 of 3 twice. Not found.
+// Not yet: rewinding a running core (through the pulse); the model core's slots weights, tokens, forward open; em not yet made from the model core.
+// ADDENDUM 2026-12-17 (h)  his leverage, and ripple, in the model core: where to go back to. James Brooks, 2026-12-17: "give him the leverage
+// formulawhat if he used ripple? also lets get done with this." · "think he could iterate over and over, plan parts of anything, build part by part
+// from memory. complex reasoning reduces drasticall". His formula, as he set it (Nexus docs/2026-11-08-pipeline-canvas-phasemap.spec, never built till
+// now): f_slope(slope, threshold) is 1 + slope while slope is at or below threshold, and past it falls back by as much as it went over,
+// 1 + threshold - (slope - threshold), never below 0; leverage(tension, weight, slope, threshold) is tension x weight x f_slope(slope, threshold).
+// The threshold his to set (a setting; 1 a placeholder, not his number).
+// On a model's picks (the coder's reading, his to change): tension, how near the choice was: 1 less margin (the first kept's p less the second's);
+// weight, the ripple: how much it caused, the count of effects(event) (his "ripples": consequences ranked by reach, the shadow-space lens; the
+// core's effects, forward along WARP 2); slope, how fast he was getting less sure: the p before it less its own p, never below 0.
+//   parts  emerge/core/model/back/: f_slope.eg, leverage.eg, where.eg where(steps, s) -> the step with the most leverage ({ event, leverage, why }),
+//          settings.eg { threshold: 1.0 } (said as his placeholder). Pure: the numbers come in; the core's effects() gives the ripple.
+//   proof  emerge/core/model/test/leverage.test.eg: his five examples (f_slope(0,1) 1, (0.5,1) 1.5, (1,1) 2, (1.5,1) 1.5, (5,1) 0); leverage the product;
+//          where() picks the near, heavily-rippled step over a sure one and over a near one that caused nothing; an empty list refused.
+//   PREDICTION: first run.
+// (h) BUILT 2026-12-17: emerge/core/model/back/ (f_slope, leverage, where, settings threshold 1.0, his placeholder). The folder first named leverage/:
+// core build read leverage/leverage.eg as the folder's own bundle and found a use cycle; renamed back/ (where to go back to), his function keeps its
+// name. leverage.test.eg 3 of 3: his five f_slope examples exact; from three picks where() chose m.2 (tension 0.95 x ripple 7 x f_slope(0.55) = 10.31)
+// over a sure step and a near one that caused nothing. model.test.eg 3 of 3 again. PREDICTION "first run": held for the test, WRONG for the build
+// (the cycle). Not yet: where() asked by rewind itself (the core gathering p, margin and effects() per pick and choosing): RW4.
+// (i) 2026-12-17: the whole, as a product, is Nexus docs/2026-12-17-em-model-core.spec.eg (compiled by kinds/spec: ok, nothing missing or weaker).
+// ── ADDENDUM 2026-12-17 (OA1) — one appender for a database, whoever holds it (his: "Find the fork cause") ──
+// FOUND, measured: em's chain forked three times today. Not core.exe build: a watcher of em's ledger and its processes saw entry 227 written at 21:08:31,
+// about a second after a file in em's folder changed, while only core.exe build and emerge.exe --no-changes ran (no em.exe). The writer is inference.exe,
+// running since 17:11: inference is a system core and em is a core inside its folder, so inference's program holds em's database too (its cores table:
+// dir models/em) and stamps every change in em's folder ("the folder") from its own head in memory. em.exe, asked directly, opened the same database,
+// appended its asks (226-298), and never knew: the guard "one that runs already is asked: two programs never hold one database" (core.eg, the pulse)
+// asks only whether a program with em's own fingerprint runs; a program that holds em inside it has another fingerprint. Each fork's prev was the head
+// inference last wrote (209, 225, the stray 226). T32's "one appender per ledger" (inference's own fork, COS starting a second copy) is the same fault.
+// OA1a  a program that opens a core's database for writing marks it: <name>.database/owner.eg, the program's own path, its process id, and the
+//       fingerprint of the core it runs as. A mark whose process is gone is taken over, and said (an event: the mark's process, gone).
+// OA1b  a database already marked by a living process is not opened by another: the ask goes to the owner by the pulse (its fingerprint, from the
+//       mark), as to a running core of its own name; when the owner does not answer, the ask is refused by name ("em is held by inference, which
+//       did not answer"), never written beside it.
+// OA1c  the owner reads before it writes: no; one appender makes its head the only head. Nothing else changes in how a database is read or written.
+// proof: with inference running, em.exe Forward.next is answered by inference or refused by name, and em's chain stays one; a change in em's folder is
+//       one "changed" event on the one chain; a process killed with the mark held is taken over, said. Every core's tests as before.
+// Rippled: Emerge's core → carried → core.exe and the compiler → every core rebuilt; the running ones (inference, under COS) restarted to hold it.
+// OA1, read in the code before building (2026-12-17): Emerge has no process id to give (no builtin), and the pulse already is the sign a program
+// holds a core: it claims <pulse>/<fingerprint>/ when it opens, beats in it, and leaves it when it ends. So the mark says the holder's name, its
+// fingerprint and its pulse place: owner.eg { by, fingerprint, place }. Held = that folder is there. A running core does not beat while one ask
+// works (em's words take 13 s, the beat's limit is 3 s), so a stale beat is not "gone": the mark is taken over only when the holder's folder is
+// gone (a clean end leaves it; one killed leaves its folder too, and then the ask is refused by name, saying the folder to look at). The ask is
+// first said to the holder by the pulse (reach); a holder that does not answer in the pulse's time is refused by name. Marks are put for every
+// core whose database the program opens, and taken away where it leaves the pulse.
+
+// ADDENDUM 2026-12-17 (IC, the cores interconnect). James Brooks: "Do you think the os is the best foundation. Like I need a way of building nexus
+// using nexus. Raid. Idearium. Builds cores from the bottom up" · "The cores. They can interconnect" · "Build it." Each core built becomes a part
+// the next one joins; nothing is wired by hand. Two ways a core joins: nested (in another core's folder) and running (through the pulse).
+// Found, run 2026-12-17 on three cores made from the default one, a holding b holding c (Nexus/build/ic): the join is flat. a's cores table says c is
+// "in it", as b is; b's says nothing of c; c's says a "holds it". under is right in every row (_under), the relation is not: _tell_all lists only
+// the top beside each core. SL1's FOUND (2) (raid's table says memory is in it, not in cortex), still open. And through the pulse a core asked
+// waits every_ms x misses (3 s) for an answer, while a core carrying out an ask does not beat: an ask longer than that (em's word: 13 s) is "running
+// and did not answer in time", and its holder is taken for gone. RAID's spec (docs/2026-12-16-raid-one-core.spec.eg, address and nest) names both.
+// IC1  nested, not flat: each core's cores table holds every core said in the program, each by what it is to this one: "this", "holds it" (the
+//      core it is directly under), "in it" (directly under it), "above it" (holds what holds it, any layer up), "below it" (in what is in it, any
+//      layer down), "beside it" (any other). under stays as it is. Asks are unchanged: a component is found by its name in whatever core it is.
+// IC2  a core carrying out an ask still answers to being alive: before it carries out what came through the pulse (an ask, a whatif) and before its
+//      turns, it beats busy, with until (now + its pulse's busy_ms). alive reads busy until as alive; reach waits for as long as the core asked is
+//      alive, and no longer than its folder is there. busy_ms is said in the core file's pulse, as every_ms is: the default core says 600000; a core
+//      that does not say it waits as before (every_ms x misses), so nothing hardcoded changes an older core. A core that dies in the middle of an
+//      ask is alive to others until its busy until passes: said, not hidden.
+// IC3  a core moved is the same core: a nested core moved to another folder in its holder and built again is found by its uuid at its new place;
+//      its own database goes with it (it is in its folder); every table gives its new dir; asks reach it; nothing else is edited by hand.
+// Not in this slice: measuring below a hook (functions and primitives write nothing yet, RAID address/measure); a core moved out of its holder to
+//      run alone (it is then the top, as DP says it is); the pulse faster than files.
+// Proof: IC1 a, b, c made from the default core and nested: a says b in it, c below it; b says a holds it, c in it; c says b holds it, a above it.
+//      IC2 a component in c that takes 8 s, asked through the running a by another program: answered, not "did not answer in time"; a core with no
+//      busy_ms as before. IC3 c moved from a/b/c to a/b/d/c (d a plain folder, one layer deeper), built again: its tables give the new dir, still
+//      under b, and an ask to it answers. The Emerge tests as before; the compiler reproduces itself.
+
+// ADDENDUM 2026-12-18 (CM1, the two copies of the core made one). James Brooks, 2026-12-18: "Merge the cores". Emerge's own copy and Nexus's had each
+// gained what the other did not have since 2026-12-17 06:59 (Emerge 56e7411, Nexus 4fa0da306).
+//   from Emerge: NB1 and NB1d (bundles on every layer), CL1 to CL3, PX1, WM1, PK1, CS1, the GPU door GP1 and GP2, the genesis template of 2026-12-16.
+//   from Nexus: DC1 (rewind, database/until.eg), OA1 (one appender for a database), IC1 (what one core is to another, through the layers), q8_dot, a wire
+//   to a component in a file this one uses (lower.eg), core/model, the converter carried (cie.from_js, cie.js.*), kinds job and process.
+// CM1a  merged three ways from the last version both came from, each file; nothing of either is left out. No code file met in one place; this spec and
+//       the genesis template did: here both are kept; the template is Emerge's, which holds all of Nexus's.
+// CM1b  convert.eg was two programs of one name: Nexus's (one JavaScript file to .eg) had been written over Emerge's (a folder of Emerge text to
+//       CRF-CIE-EG and back), which encode_cli.eg and kinds/core/emerge.eg use. Emerge's keeps its name; the other is convert_js.eg.
+// CM1c  FOUND where the two meet: a core that rests folds its folder into <name>.world.eg before its owner mark (OA1) was taken away, so the mark was folded
+//       in with it, and a rebuilt core would have said it took its database over from a program that was gone. The mark goes before the folding, after the
+//       last write to the database; the pulse still says the core is there until it is folded.
+// CM1d  Emerge is where the core is changed; Nexus's copy is received from it, the same files.
+// Proof: the compiler the same from itself; every test of both copies run on Emerge's, on Nexus's and on the merged one, none that passed before failing; a
+//       core with nested bundles built, marked while it runs and not after, rewound to an event of its own and branched there; its world file with no mark in
+//       it; em's suites; inference, em, RAID, COS and Emergence compiled.
+// CM1 BUILT 2026-12-18. The compiler the same from itself three times (f34ddaa5...), from both folders. 88 test files: 71 pass; the 17 that do not stopped the same
+//   way in both copies before (the JavaScript converter's 4, kit, self, genesis, reuse, kinds/spec self, emg33 one check, kinds/tests 7 opened by their kind); one, convert, passes in
+//   Nexus again. Scene chat: 15 bundles, marked while it ran, no mark in its world file, rewound to chat.17 of 21 and branched. em 23 of 23. inference, em, COS, RAID
+//   and Emergence compile. Not done: programs already built (inference, RAID, COS, em, the brain) hold the core they were built with until built again.
+// FOUND, OPEN: building RAID takes about 10 GB of memory for a moment; with four at once Windows had none left and every one ended with no word why (0xC0000005),
+//   the compiler before the merge the same. It should say it is out of memory, and take less.
+
+// ── ADDENDUM 2026-12-18 (OA2) — the claim is one step only one program can win. James Brooks: "Fix the split" ──
+// FOUND, measured on throwaway copies of em: two copies started at the same instant were both up in 2 of 4 first starts, and their chains then had 4
+// numbers twice and did not open again. Inference's chain forked the same way at 14:21, when the PC started. OA1 looks for an owner and then writes its
+// mark: two steps, so two programs that look at the same instant both see none. Two more ways in, read in the code: a core that is folded is unfolded
+// before anybody claimed it (a second copy could write the folded ledger over one that has already grown), and a program that was killed leaves its
+// mark and folder, so "the folder is there" is not "it lives", and "its beat is old" is not "it is gone" (an ask of em takes longer than the beat's limit).
+// OA2a  two builtins. hold_file(path, text) → a number, or null when another program holds it: the file is made or written over with text and stays open
+//       for writing; others may read it. drop_file(path, number): it is let go and taken away. A program that ends in any way, killed too, lets go: the
+//       system does that. Borrowed, said: Windows's own file sharing (CreateFileA, others may read and not write) and Linux's flock. Nothing in
+//       Emerge could do it in one step that also ends with the program: a folder made or moved stays when its program is killed.
+// OA2b  before anything is unfolded, read or written, a program takes its core's own hold, in the folder where running cores meet: one for each core
+//       folder. The one that has it goes on. One that has not asks the program that has, as a running core is asked, and tries the hold again until that
+//       answers or the pulse's time (every_ms x misses) is over; then it is refused by name, as before.
+// OA2c  owner.eg stays the mark and says the same, and is itself held: the mark is the hold, for every core whose database the program opens. Held by
+//       another: the ask goes there, else refused by name. Not held: whatever it says is of a program that has ended, and it is taken over, and said.
+// OA2d  order at the end: the marks are dropped before the folder folds (CM1c), the core's own hold last of all.
+// Not in this: IC2 (an ask longer than the pulse's time is done, and the one who asked is not told). A core without a pulse claims nothing, as before.
+// Programs built before this do not hold: em, the brain and inference open the same databases, so all three are built again.
+// proof: pairs started at the same instant and 10 to 900 ms apart, folded and open, each ended by a kill or a stop: never two up, never none up, no number
+//       twice; em.exe and a core that holds em started at the same instant: one writer; a killed one's mark taken over at once; the compiler the same from
+//       itself; every test as before.
+// OA2 BUILT 2026-12-18. The compiler the same from itself three times (0bc175d8...). em on throwaway copies: 64 pairs, 44 of them at the same instant, the others
+//   10 to 900 ms apart, ended by kills and by stops, from open and from folded: never two up, never none, each answered, no number twice, all open after. Six
+//   rounds of two inference and two em asks started at once: one inference up, every ask answered once, em's asks first by em itself and then through
+//   inference, in one chain; a kill in every second round, taken over at once. 76 test files with the old and the new compiler: 46 pass, the same ones.
+//   Linux: compiled, hold_file not run there. FOUND, not built: a folded core takes as long as its unfolding to answer (em 8.8 s), so one that asks in that
+//   time is refused after the pulse's time; nothing is written twice. A program killed in the middle of unfolding was not tried.
+
+// ── ADDENDUM 2026-12-18 (CH, one choice: between tries, and between histories). SPEC, nothing built. ──
+// James Brooks, 2026-12-18: "So the ai would change the shape of the field. not write new code. this would be the substrate. each layer, a core" ·
+// "isnb't that what were doing. all pieces of a new paradigm if it works" · "should we close it? do we have all the specs?" · "think internet of things, but
+// completely consistent." · "but the history is logged, we just need a way to resolve the tension. like the leverage formuka" · "yes"
+// The loop: a core's settings are changed, what came is measured, kept or put back, and the next change is chosen from what the earlier ones did. The
+// merge: one core's history went two ways, and has to be one again. Both are one choice between sides, weighed the same way, the rest kept.
+// Here already: whatif (try, weigh against the bands, keep the best, the rest put back), rewind, trace and effects, sigma and delta, his leverage
+// (emerge/core/model/back). Missing: the next try does not look at the earlier ones; two histories are joined by hand.
+//
+// MEASURED FIRST, his leverage on the four real splits kept in Nexus build/ (2026-12-17 and 18; Nexus build/lever/sides.eg, read only):
+//   inference, today      both sides only counted their idle beats (Tasks.turns 10343 to 10370, and to 10344). Tension 0.93, ripple 0 and 0: leverage 0 and 0
+//   inference, yesterday  the same, 10295 to 10370 and to 10299. Leverage 0 and 0
+//   em, first             the cut-off side alone changed Token.encoded; both changed Token.last to the same value: no conflict at all
+//   em, second            files seen changed, no state: nothing to choose
+//   So (1) no split here had a conflict the formula was needed for; it is not yet shown to choose well. (2) Tension x ripple is 0 when nothing came of either
+//   side, and then it chooses nothing. (3) A count is not chosen, it is added: 10343 + 27 + 1 is 10371, and keeping either side loses beats. (4) em's
+//   history was made one by keeping the side of the newest entry (by the coder, 2026-12-17); that left out of its state what only the other side knew.
+//   Counting the change itself as ripple makes both inference splits keep the longer side (50.1 to 1.9, 134.8 to 7.2), only because it ran longer.
+//
+// CH1  the choice, pure, in the default core: sides in, { order, scores, why } out. Each side { id, tension, ripple, slope, allowed }. First what a rule
+//      forbids is out, and said; then the most leverage; then, of equals, the lowest hash of the side's first entry. No clock, no "mine" and "theirs": two
+//      computers given the same sides give the same answer, in whatever order the sides came.
+//      leverage.eg, f_slope.eg and settings.eg move from emerge/core/model/back to the default core; the model core uses them from there. One of each.
+//
+// THE LOOP
+// CH2  a try says first what it predicts (DC2, ADDENDUM (d)): which bands better, which worse. The whatif entry holds it beside what came, and what was wrong.
+// CH3  the next try is chosen from the tries before: every move one setting can make (from the component's own settings and the rules on them, so a move that is
+//      not allowed is never offered) is a side. tension: how far the state is from its bands. ripple: how far that move carried the state in earlier tries.
+//      slope: whether its last try gained more or less than the one before. A move never tried has no ripple: it is taken in turn, so nothing starts at
+//      nothing for good. Read from the whatifs table; nothing about a setting is written in code.
+// CH4  what was learned stays in the ledger and is there for the next goal. A wrong one is a branch, not a loss.
+//      proof, its line set before it runs: em's Sample, settings only, on candidate lists from his own chain (no forward, so it is fast). 20 goals, each
+//      the p, margin and kept that a hidden, allowed setting gives, so every goal can be reached; tries until all are in their bands, 40 at most. Four
+//      ways, the same goals, lists and seeds: (a) random allowed moves; (b) CH3 with its history emptied before each try; (c) CH3 with its history
+//      emptied before each goal; (d) CH3 with all its history.
+//      PASSES when (d) needs at most half the tries of (a), by the median, and fewer than (a) on 15 goals or more of 20 (by chance alone: 2 in 100).
+//      THE HISTORY is what did it only when (c) also beats (b), and it learns from one goal to the next only when (d) beats (c). Each is said by itself.
+//      Fails: said, and the loop is not built further as it is. After it passes: a 3b picks the move from the same list, against (d).
+//
+// THE MERGE
+// CH5  where they parted: the last entry both hold, by hash. Not by number: today both sides' 21561 was one entry, and they parted after it.
+// CH6  changed on one side only: kept. The same value on both: kept. Neither is a choice.
+// CH7  a field that only counts or gathers says so where it is declared (adds): what both sides added is added to what it was. Nothing is guessed to be one.
+// CH8  what is left is a conflict, field by field: CH1. tension: how far apart the two ended, of how far both went. ripple: effects() of the changes to
+//      that field on that side. slope: the last step against that side's mean step, so steady is 1 and running away is past his threshold.
+//      The whole that comes out is judged by the core's rules before it is kept; not allowed, it is put back and both sides are said. Nobody is asked to guess.
+// CH9  a merge entry: both heads, where they parted, each field, its sides, scores and why. The other side stays whole beside the chain, checked by its hash.
+//      Its causes and effects can still be followed. The same two sides joined twice are one merge.
+// CH10 what was done outside (a file, a door, a lock) is not undone by a merge: it is listed. A hook can say it acts outside and is not to be done
+//      while the core is apart: then it waits, and that is said.
+//      proof: two copies of one core, parted, asked different things, joined on each by itself: the same state and the same merge entry on both, whichever
+//      is given first. Counters add. A rule that only the whole breaks is caught. The four real splits: 10371 and 10374 beats, and em's state holds Token.encoded.
+//
+// Order: CH1, CH2, CH3, CH4's proof; then CH5 to CH10. The loop first: it is the one nobody knows yet whether it works. Wires an AI can change come after
+// CH4 passes; two computers after CH10, and trust between them before that (a fingerprint says what a core is, not that it is trusted).
+// Borrowed, said: what merges the same in any order is known as CRDTs (CH6, CH7); try, measure, keep is hill climbing. His: the leverage as the weight of both,
+// and every layer a core that does it.
+// HIS TO SET: the threshold (1.0 is still the placeholder) · whether a change counts itself in its ripple (it makes the longer side win) · the readings of tension,
+// ripple and slope above are the coder's.
+
+// ADDENDUM 2026-12-18 (CH11, to CH: what the shapes are for). James Brooks, 2026-12-18: "spirals? not braches?" · "braches for potential, spirals for
+// understanding". SPEC, nothing built.
+//   A branch is what could be: the tries side by side, each run and put back (whatif), or two cores that are apart. A spiral is what was understood: the same
+//   state come back to (rewind), further on in the ledger, with what the earlier turns found. One turn: branch, choose (CH1), come back knowing it.
+//   Read from what is kept already: where on the turn, the state; how high, the place in the ledger; how wide, the tension (how far from the bands).
+// CH11 each time a state is come back to is one turn, and it is said which: closer (the tension less than at the turn before), further (more), or a circle: the
+//      same state and the same move chosen again with nothing new behind it. A circle is refused by name and another move is taken; with no move left
+//      untried, that is said, and it stops. In CH4's proof the width of each turn is kept for all four ways, and the circles are counted.
+//      PREDICTION: with its history (c, d) the turns narrow and there are no circles; emptied before each try (b) it circles.
+
+// ADDENDUM 2026-12-18 (CH12 to CH15, to CH: the slope, the swing, the layers, the shape). SPEC, nothing built. James Brooks, 2026-12-18:
+// "the slope. highest leveraage, least change. or most improvement. least amount of resources. its all in the slope. same way em generates possibilites, same
+// way raid balances resources, same way we find balance in life, slope doesn't always mean finding balance, like yin and yang, the slope lies in the balance
+// not the equilibrium, the oscillation, ups and downs the pendulum swing manifests in everything" · "same with sigmas and deltas. each layer build upon the
+// last. nothing hardcoded but the structure(the shape) but even that can change."
+// FOUND, read in the code: (1) cie/core/database/baselines.eg already keeps every number as a wave: its middle, crest, trough and swing (field/wave.eg). Sigma
+// is how far from its own middle, delta how far past its own peaks: the swing is there, learned, nothing said beforehand. (2) emerge/core/model/back/
+// where.eg makes a slope below 0 into 0: it sees the swing one way only (the coder's, 2026-12-17). (3) A component's sigma and delta are of its own numbers;
+// no layer measures those of the layer in it. (4) The threshold 1.0 is the one number in the leverage that no field has learned.
+// CH12 slope is improvement for its cost: how much nearer its bands a move brought the state (tension before less tension after), over what it cost (what the
+//      core records already: friction), that cost against the component's own learned middle, so no unit is chosen here. This replaces CH3's slope. It
+//      keeps its sign: where.eg stops making the down swing 0. f_slope as he set it, never below 0.
+//      The threshold: the crest the slope has learned of itself, once it has one; until then his number. (The coder's reading, his to change.)
+// CH13 balance is the swing about the middle, not standing on it. A number that does not move any more is said (still); one whose swing grows, turn after turn, is
+//      said (running away). CH4's proof gets two more ways beside its four: (e) the best setting found, held still; (f) swinging wide and narrow about it (wide:
+//      moves not tried lately; narrow: the best known). Which reaches its goals for less is what decides. CH4's line to pass stays as it was set.
+//      Not assumed: that everything swings, or that swinging is better. A swing that brings nothing costs, and (e) against (f) will show it.
+// CH14 each layer on the one in it: a core's sigma, delta and slope are numbers in the core that holds it, learned and measured there as any other number, with
+//      the same code, up to the top. A layer above takes one reading for each whole turn of the one in it, never faster: two layers answering each other at
+//      one speed push each other's swing up. (Known in control: the outer loop slower than the inner. Borrowed, said.)
+//      proof: a in b in c; a number of a moved past its crest is a sigma in b, and b's in c; a number that stays is nothing in either.
+// CH15 the shape is the one thing said, and it can change too: a slot filled, a wire joined or left off, a part moved is a move like a setting is, tried as a
+//      branch, weighed, kept or put back, in the ledger. After CH4 passes, not before. What does not change by itself: that every change is written down with
+//      its cause, that it can be come back from, and that a rule a person set is taken away only by a person. Without those nothing else here can be trusted.
+
+// ADDENDUM 2026-12-18 (CG, the gaps of CH read through his lenses). James Brooks, 2026-12-18: "look at the lenses for every gap." SPEC, nothing built.
+// His 11 lenses (Nexus raid/pipeline/lenses/*.lens), each gap put to each by hand; written here is each reading that changed something. By the coder alone, his
+// to correct: lens.eg asks :3749, which is gone, so no model read them. What is said of the code was read in it that day.
+// His framework (Nexus docs/innovation-toolkit.framework), before any of this: "Oscillation = flow (expansion/contraction, creation/critique → resonance and
+// insight loops)" · "The loop is the system." · "The optimal slope is the steepest wave you can still ride." The last is f_slope, and CH12's threshold: the
+// steepest the field has ridden is its own crest.
+// CG1  NOTHING TO KEEP. A sampler setting lives for one ask (Sample.pick's changes, laid on settings() and gone). (negative space) The loop could keep a
+//      better p and lose what made it. (first principles) A shape is state. (inverse) Not "send other settings": the field holds its settings, and a move
+//      changes them. So: Sample's state holds settings, what differs from settings(); an in hook, set, changes one, judged by the component's constraints.
+// CG2  THE GOAL CANNOT BE SAID. Bands are in the core's own file; twenty goals would be twenty edits. (if-then) If the goal is in the shape, reaching another
+//      changes the one who reaches. So: whatif takes a goal, bands for this asking only, written in its entry. The core's own bands still forbid.
+// CG3  IT FORGETS WHAT IT DID. The whatifs table has what came of a try and not what was moved, and keeps 200 rows past a snapshot. (shadow) CH3 would have read
+//      an empty history and looked like a loop that does not learn. So: the row says the move and its prediction; and a table, moves, one row for each setting and
+//      direction: tried, gained, cost, the last two gains. It does not grow with time, so a snapshot loses none of it.
+// CG4  THE SLOPE DIVIDES BY NOTHING. Cost is only what soft constraints gave way, and Sample has none. (counterfactual) Were it time, the same history would give
+//      another answer on a faster computer, and CH1 would not be the same on two. So: a try costs one, and what gave way, and how far the setting was
+//      moved of the range it has (his "least change"). Never 0, never a clock. Time is written down and not weighed.
+// CG5  IT CANNOT SWING. weighed keeps a try only when nothing at all is worse, and any cost counts as worse. (tension) "Never worse" against "up and down". They
+//      are not on one layer: (fractal) potential is the branch, understanding what is come back to. So: in a branch the loop may stand somewhere worse and go on
+//      from there; what is kept for real is still only what is nearer its goal and breaks no rule. Cost is in the slope, and no longer by itself a refusal here.
+// CG6  A CIRCLE IS NEVER SEEN. Sample counts its picks, so no state ever comes back (CH11). (contrast) The same by what is looked at, not by every number: the
+//      settings, and the numbers the goal names. What only counts (CH7, adds) is left out. One declaration serves the merge and the loop.
+// CG7  THE LISTS ARE NOT THERE. CH4 takes candidate lists from em's own chain; it does not hold them (the ledger keeps what changed, not what was asked). (shadow)
+//      A whatif entry does hold what was asked: thousands of tries with a thousand candidates each would fill the disk. So: em makes the lists once, 20, with
+//      Forward, kept in a file by their hash; a try names the list by its hash.
+// CG8  IT COULD WIN BY LUCK. p is of the token the dice picked, and the seed is a setting. (inverse) The cheapest way to the goal is to try seeds until p falls
+//      right. So: seed is not a move, and the goal is margin and kept, which no roll touches. CH4's "p" is taken out.
+// CG9  WHAT A PASS WOULD SAY. (first principles) Four settings on one component: a pass says this loop uses its history there, and nothing of a new way to make
+//      software. (fractal) The claim is that the same code does it at any layer. So: after CH4, the same loop, not a line changed, on a component of another
+//      kind, the line to pass set before it runs. If it needs changing, it was a sampler tuner.
+// CG10 WHO IS A PERSON. CH15: a rule a person set is taken away only by a person. (negative space) Nothing in the core can tell a person from a program: by is a
+//      word anyone can write. Until something can: a rule is never offered as a move, so the loop cannot reach one. The rest stays open, and is said.
+// CG11 THE READER. (interstitial) These gaps were in what one reader wrote and the same reader read. His lenses on his own 3b would be a second reader: lens.eg
+//      on inference's door (it has another since 2026-12-17). Not built, not needed by CH4.
+// (what-if) CG1 done for every component, not for Sample: any component's settings held as state, with their ranges, is the field an AI can change (his "change the
+//      shape of the field. not write new code"). Sample first, the same declaration for all.
+// Order now, each small: CG1 and CG2 · CG3 and CG4 · CG7's lists · CH1, CH2, CH3 with CG5 and CG6 · CH4 with CG8 · CG9. CH4's line to pass is not changed.
+
+// ADDENDUM 2026-12-18 (CH16 to CH18, to CH: the whole turn). SPEC, nothing built. James Brooks, 2026-12-18: "the constraints and axioms right? primitives?
+// and functions. or we need something new. like something like frequency, resonating, fidelity, signal" · "like im bridging each layer with its prior and
+// next." · "the relationship changes the state. the state changes shape?" · "closes the loop. everything compounds, each layer building upon the last. iteration."
+//   The shape is axioms, constraints, primitives, functions and relations. The motion is read from it: signal is delta (field/wave.eg); fidelity, how near what
+//   came is to what was meant (his weighting, field/narrow.eg; CH2's prediction); frequency, how often a number turns (wave.eg's peaks, over entries, no clock).
+// CH16 the turn: a relation changes a state (here: a signal over a wire), a state changes the shape (not here), the shape says what can relate (here: joined by
+//      name and shape). What asks for it is here: drift, the learned band gone past the declared one. One change is state; drift that stays over whole turns
+//      asks for another shape, tried as a branch as CH15 says. The shape moves slower than the state, as a layer does than the one in it (CH14).
+// CH17 each layer joined to the one under and the one over it: up goes what happened (CH14), down goes what is wanted and its limits (CG2's goal, given by the
+//      layer above as by a person).
+// CH18 resonance: two numbers whose swings go together, over entries both hold. New: nothing here measures one against another (observe.eg's resonance is a
+//      stress that repeats, another thing). It says which wire to try, and never joins one: going together is not causing. After CH4, with CH15.
+// What compounds is what is kept, mistakes too: so a turn is kept only when measured nearer, with its cause, and can be come back from (CH15).
+// CH16 CORRECTED 2026-12-18. James Brooks: "non linear though. bidirectional". The coder had written a turn with an order; there is none. Relation, state and
+//      shape each change the other two, and any of them can be where it starts: a relation changes a state, and a state opens or stills a relation; a state that
+//      drifts changes the shape, and the shape refuses a state (a constraint: here already); the shape says what can relate, and what relates again and
+//      again asks for a shape (CH18). Between layers the same, both ways (CH17). Nothing is built as a pipeline of steps: each is a relation that answers
+//      when what it looks at changes. Non linear also in size: a small move can carry far (the ripple), which is what the leverage looks for.
+//      One thing has one direction: the ledger is only added to. It is read both ways (trace back, effects forward), and written one way.
+
+// ADDENDUM 2026-12-18 (CJ: a core for each layer; its spec, its relations). SPEC, nothing built. James Brooks, 2026-12-18: "just remember the core for each
+// layer. we need to do that next. maybe each spec, specs just the core, using the cores file tree structure. that way we have map to update when mapping each
+// piece one by one. full analysis, until we hit bottom. recusive or fractal analysis" · "spec for each component and its relation" · "its all in the
+// relationships. each one i want a step in the automation engine. in the canvas as a workflow i can change and manipulate. like each cause and its effects and
+// each event like steps in the workflow. pre-requisites are what create the cause and come before the cause." · "the map updates the terrain, the terrain the
+// map. but only when it changes the downstream effects,, the leverage."
+// CJ1  a core grows from a seed, the smallest unit of its primitives, through its slots; every component in it is a core and grows the same way.
+// CJ2  a spec says its own core and no other, in the core's own file tree: the tree is the map, an empty slot is a piece not mapped yet. Down until bedrock.
+// CJ3  each component's spec says what it is to the others: its part of the end state, what it needs, what it gives, what is beside it.
+// CJ4  a relation is a step of a workflow on the canvas, his to change. What comes before a cause is said too: pre-requisites, cause, event, effects.
+// CJ5  map and terrain change each other, only when what is downstream changes. The ledger says what is downstream (trace, effects); none, and nothing is redone.
+// CJ6  what is missing is one of six gaps (his): context, map, knowledge, understanding, constraint, capability. Where each comes from: the-field-and-em 12.
+// CJ7  the loop is branches for potential and spirals for understanding (CG, CH); a lattice of relations, where what is touched rings what it is joined to, less
+//      each time. "it only needs to happen once. then the hash chain can be used as a map": rung once, the ledger holds where it reached.
+// Risk, to be measured before more: what a whole core costs for a small piece. The word counter's two pieces first.

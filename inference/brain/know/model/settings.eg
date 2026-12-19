@@ -16,7 +16,11 @@ let OWN = {
   steps: 3,            // how many things it goes through at most
   says: 5,             // how many joins one answer says at most
   joins: "is called,are called,is moored at,is,are,was,were,has,have,had,holds,hold,needs,need,makes,make,gives,give,means,mean,becomes,become,rises,rise,runs,run,keeps,keep,uses,use,must,can,will,causes,cause,feeds,feed,comes from,come from,leads to,lead to,grows,grow,wants,want,lives,live,knows,belongs to",
-  crystal: 3,          // how many different attacks held make it crystallized (his three)
+  needs: "make,build,fix,decide,plan,design,solve,improve,find out,figure out,work out,should,how do i,how do we,how can i,how can we,what next,next step,choose,create,change,write,repair,stop",  // a question with one of these asks for something: his framework runs (spec ADDENDUM (k) BR8)
+  crystal: 3,         // how many different attacks held make it crystallized (his three)
+  converge: 2,        // how many swings the last gain may sit from the ones before it and still be converged (BR13)
+  contexts: 2,        // in how many different contexts a lesson must have helped before it is integrated: expansion (BR13)
+  integrated: 0.3,    // what being integrated adds when it covers a question (BR14)
   plain: "a an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its just me my no not of on or our out she so than that the their them then there these they this those to too up us was we were what when where which while who why will with would you your about tell give say show want need know"
 }
 fn settings() {

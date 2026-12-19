@@ -1,11 +1,18 @@
-// worked(ids, yes) — "" when kept: each model used, whether it helped, and that they helped together (what links them, MM5). "none" when one is not there
+// worked(ids, yes, gain, context)  "" when kept: each model used, whether it helped, and that they helped together (what links them, MM5). "none" when one is not there
+// BR12: with a gain (how much the use closed the gap it was used on) the use is measured: the gain and its context are kept on the model in order, and the
+// gate weighs it (know/model/weigh.eg): integrated only when the gains converge, show no gap, served the goal and reach past where it was made. gain null: counted only.
 use "../../know/model/read.eg" as R
 use "../../know/model/write.eg" as W
 use "../../know/model/fold.eg" as F
 use "../../know/model/links.eg" as L
 use "../../know/model/home.eg" as H
 use "../../know/model/put.eg" as P
-fn worked(ids, yes) {
+use "../../know/model/weigh.eg" as G
+fn _add(list, v) {
+  if trim(list) == "" { return v }
+  return list + v
+}
+fn worked(ids, yes, gain, context) {
   let list = filter(split(ids, " "), fn(i) = i != "")
   var ms = []
   for i in list {
@@ -19,6 +26,19 @@ fn worked(ids, yes) {
     var n = m
     n.used = n.used + 1
     if yes { n.helped = n.helped + 1 }
+    if gain != null {
+      var g = get(n, "gains", "")
+      if trim(g) != "" { g = g + "," }
+      n.gains = g + str(gain)
+      var c = get(n, "contexts", "")
+      if trim(c) != "" { c = c + " | " }
+      var ctx = "(none said)"
+      if context != null and trim(context) != "" { ctx = replace(trim(context), " | ", " / ") }
+      n.contexts = c + ctx
+      let w = G.weigh(n)
+      n.standing = w.standing
+      n.signal = w.signal
+    }
     kept[len(kept)] = W.write(n, "used")
   }
   F.fold(kept)

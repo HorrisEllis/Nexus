@@ -1,0 +1,13 @@
+// shape(g, s)  the model's sizes, read from its own file by the keys in settings, under its architecture's name; one it does not run is refused
+use "../../weights/header/setting.eg" as St
+fn shape(g, s) {
+  let arch = St.setting(g, "general.architecture")
+  if not (s.architectures contains arch) { raise("forward: em does not run " + str(arch) + " yet (forward/settings.eg architectures)") }
+  var m = { arch: arch }
+  for k, key in s.keys {
+    let v = St.setting(g, arch + "." + key)
+    if v == null { raise("forward: the file does not say " + arch + "." + key) }
+    m[k] = v
+  }
+  return m
+}

@@ -1,0 +1,22 @@
+// quantize(x, per)  x as llama's processor path puts an activation before a Q8_0 multiply (a borrowed behaviour, matched on purpose): each block of
+// per numbers a scale, its largest size over 127 kept as a 16-bit float, and each number its nearest whole multiple of the unrounded scale, halves
+// away from 0. { d: [one a block], q: [whole numbers] }
+use "./to_half.eg" as Th
+fn quantize(x, per) {
+  var d = []
+  var q = []
+  let blocks = idiv(len(x), per)
+  for j in 0..blocks {
+    var amax = 0.0
+    for i in 0..per { if abs(x[j * per + i]) > amax { amax = abs(x[j * per + i]) } }
+    let s = amax / 127.0
+    var inv = 0.0
+    if s != 0.0 { inv = 1.0 / s }
+    d[j] = Th.to_half(s)
+    for i in 0..per {
+      let v = x[j * per + i] * inv
+      if v < 0 { q[j * per + i] = 0 - floor(0.5 - v) } else { q[j * per + i] = floor(v + 0.5) }
+    }
+  }
+  return { d: d, q: q }
+}

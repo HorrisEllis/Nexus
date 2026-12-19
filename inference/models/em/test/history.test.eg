@@ -1,0 +1,134 @@
+// em/test/history.test.eg — RW2: each pick a link in em's own chain, the core's WARP 2 ledger, with sigma and delta (spec PG14 RW2 BUILD SPEC).
+// em asked through its own program (em.exe, built by core.exe build) on a copy of its folder in build/, never his: each ask its own process, so each check
+// after the first is a restart that opens the database again, and the core checks its chain on every open (cie/core/database/read.eg).
+// Run from Nexus: emerge.exe inference/models/em/test/history.test.eg -o build/t-history.exe --test --target windows --no-changes, then the exe.
+let FROM = "inference/models/em"
+let T = "build/test-history"
+fn copy(from, to) {
+  if not path_exists(to) { make_dir(to) }
+  for n in list_dir(from) {
+    let f = from + "/" + n
+    if is_dir(f) { if not ([".pulse", "test", "em.database"] contains n) { copy(f, to + "/" + n) } }
+    else { write_bytes(to + "/" + n, read_bytes(f)) }
+  }
+  return null
+}
+fn fresh() {
+  if path_exists(T) { remove_path(T) }
+  copy(FROM, T)
+  return null
+}
+var _n = 0
+/** a uuid for one field of an ask: from a hash of a count, the shape the box reader takes */
+fn id_of() {
+  _n = _n + 1
+  let h = hex(sha256(bytes("em.ask." + str(_n))))
+  return slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-" + slice(h, 12, 16) + "-" + slice(h, 16, 20) + "-" + slice(h, 20, 32)
+}
+/** a candidate list close enough that the roll decides: five tokens, logits a little apart */
+let LOGITS = [[100, -1.0], [200, -1.2], [300, -1.3], [400, -1.6], [500, -2.0]]
+fn field(name, kind, body) = "  field " + name + " : " + kind + " id \"em.ask." + name + "\" uuid \"" + id_of() + "\" \{\n" + body + "  \}\n"
+fn ask(step, cause, seed) {
+  var c = "    _list = " + str(len(LOGITS)) + "\n"
+  for i in 0..len(LOGITS) {
+    c = c + "    field i" + str(i) + " : map id \"em.ask.candidates.i" + str(i) + "\" uuid \"" + id_of() + "\" \{\n      id = " + str(LOGITS[i][0]) + "\n      logit = " + str(LOGITS[i][1]) + "\n    \}\n"
+  }
+  let text = "field ask : ask id \"em.ask\" uuid \"" + id_of() + "\" \{\n  step = " + str(step) + "\n  cause = \"" + cause + "\"\n" +
+    field("candidates", "list", c) + field("history", "list", "    _list = 0\n") + field("changes", "map", "    seed = " + str(seed) + "\n") + "\}\n"
+  write_bytes(T + "/ask.eg", bytes(text))
+  return proc_run(replace(T + "/em.exe", "/", "\\"), ["Sample.pick", T + "/ask.eg"]).out
+}
+/** the ids of the events an answer names, in order */
+fn events(out) {
+  let a = find_text(out, "events = [")
+  if a < 0 { return [] }
+  let rest = slice(out, a + 10, len(out))
+  var ids = []
+  for part in split(slice(rest, 0, find_text(rest, "]")), ",") {
+    let t = trim(replace(part, "\"", ""))
+    if len(t) > 0 { ids[len(ids)] = split(t, " ")[0] }
+  }
+  return ids
+}
+/** the chain as text: what is folded (em.database.eg) and what came since (em.database/ledger.now.eg) */
+fn chain_text() {
+  var parts = []
+  for p in [T + "/em.database.eg", T + "/em.database/ledger.eg", T + "/em.database/ledger.now.eg"] { if path_exists(p) { parts[len(parts)] = read_file(p) } }
+  return join(parts, "\n")
+}
+/** the value of `key = ` in the entry whose id is ev, as text */
+fn in_entry(ev, key) {
+  let t = chain_text()
+  let a = find_text(t, "id \"" + ev + "\"")
+  if a < 0 { return "" }
+  let rest = slice(t, a, len(t))
+  var end = find_text(slice(rest, 1, len(rest)), "\nfield e")
+  if end < 0 { end = len(rest) } else { end = end + 1 }
+  let e = slice(rest, 0, end)
+  let k = find_text(e, " " + key + " = ")
+  if k < 0 { return "" }
+  return trim(replace(split(slice(e, k + len(key) + 4, len(e)), "\n")[0], "\"", ""))
+}
+/** three picks in a row, each the cause of the next; gives the picked tokens and the event ids */
+fn three(seed, first) {
+  var cause = first
+  var picked = []
+  var ids = []
+  for step in 0..3 {
+    let ev = events(ask(step, cause, seed))
+    ids[len(ids)] = ev
+    picked[len(picked)] = in_entry(ev[1], "picked")
+    cause = ev[1]
+  }
+  return { picked: picked, ids: ids }
+}
+
+test "H1 three picks, each caused by the one before; H5 the same asks give the same picks" {
+  fresh()
+  let a = three(42, "the test")
+  print("  events: " + join(a.ids[0], " ") + " | " + join(a.ids[1], " ") + " | " + join(a.ids[2], " ") + "; picked " + join(a.picked, " "))
+  expect in_entry(a.ids[0][0], "cause") == "the test"
+  expect in_entry(a.ids[1][0], "cause") == a.ids[0][1]
+  expect in_entry(a.ids[2][0], "cause") == a.ids[1][1]
+  expect in_entry(a.ids[2][1], "cause") == a.ids[2][0]
+  let b = three(42, "the test again")
+  print("  again: picked " + join(b.picked, " "))
+  expect join(a.picked, " ") == join(b.picked, " ") and len(a.picked[0]) > 0
+}
+
+test "H2 every entry follows the one before it, hashed" {
+  var prevs = []
+  var hashes = []
+  for line in split(chain_text(), "\n") {
+    if line starts_with "  prev = " { prevs[len(prevs)] = trim(replace(slice(line, 9, len(line)), "\"", "")) }
+    if line starts_with "  hash = " { hashes[len(hashes)] = trim(replace(slice(line, 9, len(line)), "\"", "")) }
+  }
+  var joined = 0
+  for i in 1..len(prevs) { if prevs[i] == hashes[i - 1] { joined = joined + 1 } }
+  print("  " + str(len(hashes)) + " entries; " + str(joined) + " of " + str(len(prevs) - 1) + " follow the one before")
+  expect len(hashes) > 6 and joined == len(prevs) - 1
+}
+
+test "H4 sigma and delta of how sure (p), the tension (margin) and kept, learned at the picks" {
+  let a = three(7, "for sigma")
+  let t = chain_text()
+  var learned = 0
+  for k in ["p", "margin", "kept"] { if find_text(t, "Sample." + k) >= 0 or find_text(t, "key = \"" + k + "\"") >= 0 { learned = learned + 1 } }
+  var sig = 0
+  for line in split(t, "\n") { if find_text(line, "sigma = ") >= 0 and find_text(line, "null") < 0 { sig = sig + 1 } }
+  print("  numbers named in what was learned: " + str(learned) + " of 3; sigmas with a value: " + str(sig))
+  expect learned == 3 and sig > 0
+}
+
+test "H3 one entry changed on disk: the core refuses to open, naming that entry" {
+  let p = T + "/em.database/ledger.now.eg"
+  let was = read_file(p)
+  let at = find_text(was, "      picked = ")
+  expect at >= 0
+  let line = split(slice(was, at, len(was)), "\n")[0]
+  write_bytes(p, bytes(slice(was, 0, at) + "      picked = 999999" + slice(was, at + len(line), len(was))))
+  let out = ask(9, "after the change", 42)
+  print("  " + trim(split(slice(out, find_text(out, "why"), len(out)), "\n")[0]))
+  write_bytes(p, bytes(was))
+  expect find_text(out, "was changed after it was written") >= 0
+}

@@ -1,0 +1,46 @@
+// model.eg -- model, a core (engine): what it is, what is in it, and its components.
+// The model core (emerge/spec/core.spec.eg ADDENDUM (f)): what every model is made from: the default core, with sample in it (the pick, the dice, each
+// pick a link in the chain with its sigma and delta) and slots for what one model fills: weights, tokens, forward. Made from the default core
+// 2026-12-17 (core.exe new emerge/core/default emerge/core/model model engine). James Brooks, 2026-12-17: "can you make this core, the model core" ·
+// "/emerge/core/model.eg".
+// James Brooks, 2026-12-16: "just make the emerge core the default" · "remember nothing hardcoded": every number a core works by is said here, in
+// its own file, and changing it here changes every core made after. cause: each event names what caused it · measure: sigma and delta of every number
+// · regression: the name in an ask that says what is being proven · window: how many of its last values a number learns from · snapshot: entries in
+// the database before it begins again from what it holds · keep: the rows of a growing table that go on past a snapshot · bands: what a component's
+// numbers are declared to be · tables: tables of its own (lang/cie/core/database/tables.eg) · axioms: laws over
+// the whole of it, by name · way: which way a gap runs when a band says none (spike, dip or both) · api: whether its commands have addresses for a door
+// that serves them · pulse: the folder where running cores meet and how far up to look for it (meet, up), how often it beats (every_ms), how often it
+// looks for a packet (look_ms), how many beats missed is gone (misses), how many cores one ask may cross (reach).
+use "<core>/core.eg" as core
+// -- in it (written from this folder)
+use "./sample/sample.eg" as sample
+// -- end
+core.begin({
+  name: "model",
+  kind: "engine",
+  uuid: "a5401cbb-b42a-417f-82c9-6bb4a300c020",
+  cause: true,
+  measure: true,
+  way: "both",
+  regression: "goal",
+  window: 200,
+  snapshot: 1000,
+  keep: 200,
+  bands: [],
+  axioms: [],
+  tables: {},
+  api: false,
+  slots: [
+    { id: "idea", holds: "what it is to be, in his words" },
+    { id: "spec", holds: "what must hold of it, and how that is proven" },
+    { id: "ui", holds: "its face: the files that show it and nothing else" },
+    { id: "weights", holds: "reading one model's file: its settings and its weights (em: gguf)" },
+    { id: "tokens", holds: "text into that model's token ids and back (em: token)" },
+    { id: "forward", holds: "the model's own maths, from token ids to the numbers sample picks from (pieces 4-6)" }
+  ],
+  pulse: { meet: ".pulse", up: 16, every_ms: 1000, look_ms: 5, misses: 3, reach: 16 }
+})
+
+// its components go here, or each in a folder of its own beside this file; a part says only what it does (no id, uuid, namespace or version)
+
+core.ready(components())

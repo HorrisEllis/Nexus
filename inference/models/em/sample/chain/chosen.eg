@@ -1,0 +1,10 @@
+// chosen(changes)  the sampler's settings with some changed for one ask: a name not in the settings is refused, never kept beside them
+use "./settings.eg" as S
+fn chosen(changes) {
+  var s = S.settings()
+  for k, v in changes {
+    if not has(s, k) { raise("sample: there is no setting " + k + " (chain/settings.eg)") }
+    s[k] = v
+  }
+  return s
+}

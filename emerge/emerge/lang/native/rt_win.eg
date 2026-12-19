@@ -137,6 +137,10 @@ fn win_sys6(n, a, b, c, d, e) {
     return b
   }
   if n == 9 { return win_mmap(b) }
+  if n == 28 {                                              // what a region used, handed back (CL3): decommitted, committed again when touched
+    win_call("VirtualFree", a, b, 16384, 0, 0, 0, 0)
+    return 0
+  }
   if n == 2 { return win_open(a, b) }
   if n == 3 {
     if a > 2 { win_call("CloseHandle", a, 0, 0, 0, 0, 0, 0) }
@@ -263,8 +267,9 @@ fn win_entry() {
 //   surface_open(w, h) · surface_show(bgrx_bytes, w, h) · surface_next() → "paint" | "resize" | "close" | "tick" (four times a second, 2026-12-02; surface_rate(ms) changes it, 2026-12-05)
 //   | "move" | "down" | "up" | "key" | "wheel" (EGX-M1, 2026-12-02) | "right" (the right button pressed, 2026-12-14) · surface_width() · surface_height() · surface_x() · surface_y() · surface_key()
 //   | "drop" (2026-12-10: files let go on the window, SHELL32 DragAcceptFiles) · surface_dropped() → their paths (surface_x(), surface_y(): where)
+//   | surface_pick(title, endings) → the path of a file the person chose in the system's own window, or null (PK1, 2026-12-17)
 // The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the top 28 px drag (the title band)
-// but for its right 44 px (where a program draws its close box), the rest is the program's (EGX-M1): clicks and keys arrive as events. surface_key() is the character after "key", the wheel's notches after "wheel".
+// but for its right 92 px (where a program draws its boxes: WM1, 2026-12-17), the rest is the program's (EGX-M1): clicks and keys arrive as events. surface_key() is the character after "key", the wheel's notches after "wheel".
 // Scratch: the heap's first page (w_scr): 256 WNDCLASSEXA · 384 MSG · 448 RECT · 512 PAINTSTRUCT · 640 BITMAPINFOHEADER.
 var s_hwnd = 0
 var s_w = 0
@@ -272,6 +277,11 @@ var s_h = 0
 var s_resized = 0
 var s_paint = 0
 var s_closed = 0
+var s_full = 0          // the window fills the screen (WM1), and where it was before: left and top, width and height
+var s_wx = 0
+var s_wy = 0
+var s_ww = 0
+var s_wh = 0
 // EGX-M1 input (2026-12-02; his: "okay i need a demonstation. nothing exists until proven. like need the electron replacement.")
 var s_ev = 0            // pending input: 1 move · 2 down · 3 up · 4 key (a character) · 5 wheel · 6 drop
 var s_mx = 0
@@ -292,6 +302,31 @@ fn win_lo16s(v) {
   return x
 }
 
+// WM1 (2026-12-17, his: "no maximize button"): the window fills the screen it is on, but for the taskbar, or goes back where it was. A window with no
+// frame of Windows' own would cover the taskbar if Windows were asked to maximize it, so the place is worked out here (MONITORINFO's rcWork).
+// Scratch +704: MONITORINFO, 40 bytes; +448: RECT
+fn win_full(want) {
+  if want == s_full { return 0 }
+  if want == 1 {
+    win_call("USER32.dll:GetWindowRect", s_hwnd, w_scr + 448, 0, 0, 0, 0, 0)
+    s_wx = win_i32(w_scr + 448)
+    s_wy = win_i32(w_scr + 452)
+    s_ww = win_i32(w_scr + 456) - s_wx
+    s_wh = win_i32(w_scr + 460) - s_wy
+    let mon = win_call("USER32.dll:MonitorFromWindow", s_hwnd, 2, 0, 0, 0, 0, 0)
+    mem_set(w_scr + 704, 40)
+    if win_dw(win_call("USER32.dll:GetMonitorInfoA", mon, w_scr + 704, 0, 0, 0, 0, 0)) == 0 { return 0 }
+    let l = win_i32(w_scr + 724)
+    let t = win_i32(w_scr + 728)
+    s_full = 1
+    win_call("USER32.dll:MoveWindow", s_hwnd, l, t, win_i32(w_scr + 732) - l, win_i32(w_scr + 736) - t, 1, 0)
+    return 0
+  }
+  s_full = 0
+  win_call("USER32.dll:MoveWindow", s_hwnd, s_wx, s_wy, s_ww, s_wh, 1, 0)
+  return 0
+}
+
 // the window procedure: Windows calls it (through the code generator's win_wndproc_thunk) for every message to the surface
 fn win_wndproc(hwnd, msg, wp, lp) {
   if msg == 132 {                                           // WM_NCHITTEST: our own drag and resize
@@ -300,10 +335,10 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     let y = win_lo16s(lp >> 16) - win_i32(w_scr + 452)
     let w = win_i32(w_scr + 456) - win_i32(w_scr + 448)
     let h = win_i32(w_scr + 460) - win_i32(w_scr + 452)
-    let l = x < 8
-    let r = x >= w - 8
-    let t = y < 8
-    let b = y >= h - 8
+    let l = s_full == 0 and x < 8                           // filling the screen it has no edges to pull
+    let r = s_full == 0 and x >= w - 8
+    let t = s_full == 0 and y < 8
+    let b = s_full == 0 and y >= h - 8
     if t and l { return 13 }
     if t and r { return 14 }
     if b and l { return 16 }
@@ -312,8 +347,12 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     if r { return 11 }
     if t { return 12 }
     if b { return 15 }
-    if y < 28 and x < w - 44 { return 2 }                   // HTCAPTION: the title band drags, but for its right 44 px (the close box)
+    if y < 28 and x < w - 92 { return 2 }                   // HTCAPTION: the title band drags, but for its right 92 px (as large as the screen; close)
     return 1                                                // HTCLIENT: the program's (EGX-M1)
+  }
+  if msg == 163 {                                           // WM_NCLBUTTONDBLCLK: two presses on the title band
+    if wp == 2 { win_full(1 - s_full) }
+    return 0
   }
   if msg == 512 or msg == 513 or msg == 514 {               // WM_MOUSEMOVE · WM_LBUTTONDOWN · WM_LBUTTONUP
     s_mx = win_lo16s(lp)
@@ -493,6 +532,72 @@ fn rt_b_surface_corners(mv) {
   return NULL
 }
 
+// ── the GPU door, GP1 and GP2 (crf-cie-eg.spec ADDENDUM 2026-12-17 (b)). James Brooks, 2026-12-17: "egx. can we add gpu support. its laggy.
+// like i want this a full replacement for electron" · "use my framework to build it. end-state: least amount of tokens, most leverage".
+// Direct3D 11 is Windows' own door, as user32 is (named: borrowed, under these words only). It is reached through addresses, never imported:
+// every Emerge program imports each DLL its runtime names, so d3d11.dll is loaded only by a program that opens the GPU (LoadLibraryA,
+// GetProcAddress, then win_call_at); a COM method is the address at its object's vtable + 8 × slot, the object first.
+//   gpu_open() → "hardware" | "warp" (Windows' software device) | false (no Direct3D 11) · gpu_close() → the device's count after its
+//   last Release: 0 when nothing is left holding it
+// Scratch at w_scr + 3584: +0 the device, +8 the feature level, +16 the immediate context.
+var g_dev = 0
+var g_ctx = 0
+var g_kind = 0
+
+fn gpu_release(obj) = win_call_at(mem_get(mem_get(obj) + 16), obj, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)   // IUnknown slot 2
+
+fn rt_b_gpu_open() {
+  if g_dev != 0 {
+    if g_kind == 1 { return "hardware" }
+    return "warp"
+  }
+  let lib = win_call("LoadLibraryA", rt_cpath("d3d11.dll"), 0, 0, 0, 0, 0, 0)
+  if lib == 0 { return FALSE }
+  let make = win_call("GetProcAddress", lib, rt_cpath("D3D11CreateDevice"), 0, 0, 0, 0, 0)
+  if make == 0 { return FALSE }
+  let p = w_scr + 3584
+  var kind = 1                                              // D3D_DRIVER_TYPE_HARDWARE, then 5, WARP
+  while kind != 0 {
+    mem_set(p, 0)
+    mem_set(p + 8, 0)
+    mem_set(p + 16, 0)
+    // (adapter, driver type, software, flags: BGRA_SUPPORT 0x20, levels, count, SDK version 7, device, level, context)
+    let hr = win_dw(win_call_at(make, 0, kind, 0, 32, 0, 0, 7, p, p + 8, p + 16, 0, 0))
+    if hr == 0 and mem_get(p) != 0 {
+      g_dev = mem_get(p)
+      g_ctx = mem_get(p + 16)
+      g_kind = kind
+      if kind == 1 { return "hardware" }
+      return "warp"
+    }
+    if kind == 1 { kind = 5 } else { kind = 0 }
+  }
+  return FALSE
+}
+
+fn rt_b_gpu_close() {
+  if g_dev == 0 { return rt_mknum(0) }
+  if g_ctx != 0 { gpu_release(g_ctx) }
+  let left = win_dw(gpu_release(g_dev))
+  g_dev = 0
+  g_ctx = 0
+  g_kind = 0
+  return rt_mknum(left)
+}
+
+// WM1: surface_full(1) fills the screen, surface_full(0) goes back; surface_is_full() says which
+fn rt_b_surface_full(mv) {
+  if s_hwnd == 0 { rt_fail("surface_full: no surface (surface_open first)") }
+  var want = 0
+  if win_need_num(mv, "surface_full: 1 the whole screen, 0 as it was") != 0 { want = 1 }
+  win_full(want)
+  return NULL
+}
+fn rt_b_surface_is_full() {
+  if s_full == 1 { return TRUE }
+  return FALSE
+}
+
 fn rt_b_surface_width() { return rt_mknum(s_w) }
 fn rt_b_surface_height() { return rt_mknum(s_h) }
 fn rt_b_surface_x() { return rt_mknum(s_mx) }
@@ -513,6 +618,46 @@ fn rt_b_surface_dropped() {
   win_call("SHELL32.dll:DragFinish", s_drop, 0, 0, 0, 0, 0, 0)
   s_drop = 0
   return l
+}
+// PK1 (2026-12-17): surface_pick(title, endings) the system's own window for choosing a file, over this one: the path chosen, or null. endings: "*.eg;*.txt".
+// A path in the same code page as a dropped one. The folder the program works in stays what it is
+fn rt_b_surface_pick(title, endings) {
+  if s_hwnd == 0 { rt_fail("surface_pick: no surface (surface_open first)") }
+  if rt_kind(title) != K_STR or rt_kind(endings) != K_STR { rt_fail("surface_pick: a title and the endings, as text") }
+  let tn = mem_get(title + 8)
+  let en = mem_get(endings + 8)
+  let b = rt_str_new(8192 + tn * 2 + en) + 24
+  let room = 8192 + tn * 2 + en
+  var i = 0
+  while i < room {
+    mem_set8(b + i, 0)
+    i = i + 1
+  }
+  let file = b + 256
+  let name = b + 4400
+  let kinds = name + tn + 1
+  mem_copy(name, title + 24, tn)
+  mem_copy(kinds, title + 24, tn)
+  mem_copy(kinds + tn + 1, endings + 24, en)
+  mem_set(b, 152)
+  mem_set(b + 8, s_hwnd)
+  mem_set(b + 24, kinds)
+  mem_set(b + 48, file)
+  mem_set(b + 56, 4000)
+  mem_set(b + 88, name)
+  mem_set(b + 96, 530444)
+  if win_dw(win_call("COMDLG32.dll:GetOpenFileNameA", b, 0, 0, 0, 0, 0, 0)) == 0 {
+    // 0 is nothing chosen; anything else is why Windows did not show it
+    let code = win_dw(win_call("COMDLG32.dll:CommDlgExtendedError", 0, 0, 0, 0, 0, 0, 0))
+    if code == 0 { return NULL }
+    let sb = rt_sb_new()
+    rt_sb_str(sb, "surface_pick: Windows could not show it, code ")
+    rt_sb_dec(sb, code)
+    return rt_fail(rt_sb_done(sb))
+  }
+  var k = 0
+  while mem_get8(file + k) != 0 { k = k + 1 }
+  return rt_str_from(file, k)
 }
 
 // ── the speaker door (2026-12-11; Emergence's map, ADDENDUM 2026-12-10 (b) P3: "speaker_open(rate, channels) · speaker_room() · speaker_write
@@ -1198,6 +1343,7 @@ fn rt_b_service_stopped(codev) {
 }
 
 fn win_call12(name, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) = 0
+fn win_call_at(addr, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) = 0   // GP1: the code at addr, called (codegen.eg)
 fn win_wndproc_addr() = 0
 fn win_code_addr(name) = 0
 
@@ -1243,5 +1389,25 @@ fn rt_w_move_path(from, to) {
     mem_set8(b + cut, keep)
   }
   if win_dw(win_call("MoveFileExA", a, b, 3, 0, 0, 0, 0)) == 0 { rt_fail3("move_path: cannot move ", rt_tostr(from), " to its new place") }
+  return NULL
+}
+// ── a file one program holds (OA2, 2026-12-18; rt.eg hold_file, drop_file) ──
+// CreateFileA for writing, others may read and not write: a second one is refused by Windows (ERROR_SHARING_VIOLATION, 32) and changes nothing. The handle is
+// not inherited, and is closed by Windows when the program ends, however it ends.
+fn rt_w_hold_file(path, text) {
+  let sb = rt_crf_encode(rt_tostr(text))
+  let h = win_call("CreateFileA", rt_cpath(path), 1073741824, 1, 0, 2, 128, 0)
+  if h == -1 {
+    if win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 32 { return NULL }
+    rt_fail2("hold_file: cannot write ", rt_tostr(path))
+  }
+  rt_write(h, mem_get(sb), mem_get(sb + 8))
+  return rt_mknum(h)
+}
+/** let go, then taken away; when another program took it in between, or is reading it, it stays and is theirs */
+fn rt_w_drop_file(path, n) {
+  if not rt_is_num(n) { rt_fail("drop_file needs the number hold_file gave") }
+  win_call("CloseHandle", n >> 3, 0, 0, 0, 0, 0, 0)
+  win_call("DeleteFileA", rt_cpath(path), 0, 0, 0, 0, 0, 0)
   return NULL
 }

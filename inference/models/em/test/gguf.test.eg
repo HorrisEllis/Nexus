@@ -2,11 +2,11 @@
 // Run from Nexus: emerge.exe em/test/gguf.test.eg -o <exe> --test, then the exe (exit 0 passes).
 // What llama read from em's file (llama-tokenize.exe -lv 5, 2026-12-16): GGUF V3, 28 key-value pairs, 310 tensors, 113 f32 and 197 q8_0,
 // file type Q8_0, 604.15 MiB; the keys and values below are as llama printed them.
-use "../gguf/header/header.eg" as H
-use "../gguf/weights/weights.eg" as W
-use "../gguf/gguf.eg" as GG
+use "../weights/header/header.eg" as H
+use "../weights/table/table.eg" as W
+use "../weights/weights.eg" as GG
 
-let EM = "inference/data/models/blobs/sha256-9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+let EM = "inference/inference.database/models/blobs/sha256-9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
 // read once (three whole reads of 639 MB ran this PC out of memory, 2026-12-16, exit 139); since read_bytes(path, from, count), only the header is read
 let EMG = H.read(EM)
 
@@ -19,7 +19,7 @@ test "only the header is asked for: em's 5.9 MB header from a 639 MB file in one
 }
 
 test "every model file on this PC is read by its header, the 10.4 GB one too, and each weight table holds" {
-  let dir = "inference/data/models/blobs/"
+  let dir = "inference/inference.database/models/blobs/"
   var read = 0
   for f in list_dir(dir) {
     let head = read_bytes(dir + f, 0, 4)

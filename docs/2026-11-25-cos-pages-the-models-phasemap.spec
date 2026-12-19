@@ -387,3 +387,374 @@ hats_addendum_2026_12_16:
 #                 as .eg, each compiled once into a hashed cache copy (as emerge/data/kinds-cache does) and rebuilt when a file changes; no em.exe
 #                 handled by anyone. First principles (T31's method): a processor runs only machine code; interpreted Emerge measured 19x slower
 #                 than native (docs/BENCHMARKS.md:89, the compiler) and is JavaScript; so the .eg is the source and the cache is how it runs fast.
+#   PG14 D piece 2, his 2026-12-17: "can we continue replacing the next piece of llama.exe". Piece 2 is the tokenizer (his order above: "2 tokenizer —
+#                 text <-> tokens (BPE). Deterministic."). Spec first (his rule); MAPPED here, then built.
+#                 Found first: em's test still read inference/data/models; the store moved to inference/inference.database/models (another session's
+#                 move): two paths changed in em/test/gguf.test.eg, 7 of 7 again. read_bytes(path, from, count) is now in the live compiler (G1 swapped in).
+#                 His toolkit, by the coder:
+#                   end state: em turns text into token ids and ids back into text exactly as llama does on the same model file, so llama-tokenize is no
+#                     longer needed by anything. Invariants: llama as the oracle (same text, same ids); the model file's own vocabulary and merges, nothing
+#                     downloaded; no JS; every number and table in a settings file.
+#                   gap: piece 1 reads 151,936 tokens, their types and 151,387 merges; nothing uses them.
+#                   constraints to bedrock: (1) byte-level BPE (tokenizer.ggml.model "gpt2"): each byte as a printable character (the GPT-2 byte map), then
+#                     the merges by rank, lowest first; (2) the text is cut into words first by the "qwen2" pre-tokenizer (tokenizer.ggml.pre), llama's regex:
+#                     contractions | [^\r\n\p{L}\p{N}]?\p{L}+ | \p{N} | ?[^\s\p{L}\p{N}]+[\r\n]* | \s*[\r\n]+ | \s+(?!\S) | \s+; (3) special tokens (token
+#                     type 3 control, 4 user-defined) are found whole in the text before cutting, as llama does by default (<|im_start|> is 151644, measured);
+#                     (4) no BOS is added (add_bos_token false, measured in piece 1).
+#                   lenses on the gap: negative space: Emerge has no Unicode character kinds (\p{L}, \p{N}, \s): the cut needs them. inverse: the gap closes
+#                     when every character's kind is known. tension: exact for ASCII is easy; exact for every script needs Unicode's tables.
+#                   leverage: the kinds are a table of ranges (data, em/token's settings, his to change), ASCII exact and every other character a letter
+#                     unless a range says punctuation, symbol, mark, number or space. Emerge knowing Unicode kinds itself is the deeper home (G2, Emerge's,
+#                     mapped, not done here: the compiler is shared and a swap is his yes).
+#                   hostile: T1 the ranges will be wrong somewhere: the proof measures it against llama on texts in many scripts and says every one that
+#                     differs, never hides it; T2 151k merges and 152k tokens as maps may be slow or large: time and size measured; T3 decode must give back
+#                     the exact bytes, broken UTF-8 included (a token can hold half a character).
+#                 Parts (one file per function, as em/gguf): em/token/token.eg (component Token: encode, decode), primitives: chars/ (a character's code,
+#                   the code as a character, its kind from the ranges), bytemap/ (byte -> character and back), split/ (the qwen2 cut), bpe/ (merge by rank),
+#                   vocab/ (token -> id, id -> token, merges -> rank, the special tokens), all read from piece 1's header; settings.eg per primitive.
+#                 Proof: em/test/token.test.eg against ids llama-tokenize.exe (b12716) gave for the same texts on em:0.6b's file, recorded with the command
+#                   in em/test/token/: every text token for token; decode(encode(text)) == text for every text; time to load and to encode.
+#                 PREDICTION, registered before the first run: ASCII texts all equal; of the non-ASCII texts, at least one differs on the first run.
+#   PG14 D piece 2 BUILT 2026-12-17: em/token (component Token: encode, decode; primitives chars, bytemap, vocab, split, bpe, text; 14 function files, the
+#                 kinds of characters as ranges in chars/settings.eg). em.eg holds it beside gguf. Bundle files written by hand in core bundle's form (core.exe
+#                 has no bundle command today: new, adopt, build, live, encoder, contract, expand).
+#                 Proof: em/test/token.test.eg 2 of 2: the byte map (256 back to themselves, Ġ a space, Ċ a newline); 19 of 19 texts token for token as llama
+#                   (about 11,600 tokens: English with contractions, numbers, runs of spaces and tabs, Emerge code, the chat's special tokens, accents, Chinese
+#                   and Japanese, emoji, Cyrillic and Arabic, CRLF, punctuation runs, trailing spaces, superscripts and fractions, his framework file whole,
+#                   lens.eg, 20 KB of lib/version.js, Greek Hindi Thai Korean Hebrew with a combining accent, a joined family emoji, fullwidth, maths, NBSP and
+#                   a line separator, upper-case contractions); 19 of 19 decoded back to their exact bytes. Times: header 0.4 s, tables 0.11 s, all 19 encoded
+#                   in 124 ms. em/test/gguf.test.eg 7 of 7 unchanged.
+#                 PREDICTION WRONG: "at least one non-ASCII text differs on the first run": all 14 first texts were equal. The one difference found after (lens.eg,
+#                   token 336) was the oracle's: llama-tokenize turns a written \n into a newline unless --no-escape; every .ids was recorded again with it (only
+#                   16 changed) and the test's header says so.
+#                 Not claimed: the character ranges are right for every character. They match llama on every character tried; Unicode's own tables (G2, Emerge's)
+#                   are where the full answer lives. Not yet: only byte-level BPE (gpt2) with the qwen2 cut: the other four models' tokenizers (llama3's cut,
+#                   DeepSeek's) are not read; the hooks load the tables on every ask (0.5 s), not held; em is not built as a core (G1c, its test folder);
+#                   inference still asks llama-server, which tokenizes for itself: nothing uses em's tokens yet. Next: piece 3, the sampler.
+#   PG14 D piece 2, his 2026-12-17: "nothing hardcoded?" — no, it was not: the byte map's ranges, the ASCII kinds, the tokenizer accepted (gpt2) and the
+#                 special token types (3, 4), and the cut's contractions and its one number each sat in code. Moved, the same day: bytemap/settings.eg (keep,
+#                 after, bytes); chars/settings.eg (every range, ASCII too, and otherwise); vocab/settings.eg (models, special_types); split/settings.eg (each cut
+#                 by its name: quote, contractions, numbers) with split/rules.eg refusing a cut not named there. token.test.eg 19 of 19 again, 138 ms.
+#   PG14 D piece 3, his 2026-12-17: "Start the sampler" · "nothing hardcoded?" — the sampler: the next token picked from the model's numbers for each token
+#                 (logits). Spec first; MAPPED here, then built.
+#                 His toolkit, by the coder:
+#                   end state: em picks the next token from the logits exactly as llama-server does with the same settings, so llama's sampler is not needed.
+#                     Invariants: llama as the oracle; every number and the order of the steps in em's settings, his to change, none in code (his question,
+#                     the same day); a step em does not have is refused when switched on, never passed over quietly.
+#                   gap: no part of em takes logits; llama-server's chain does (b12716, read from llama-server --help): penalties; dry; top_n_sigma; top_k;
+#                     typ_p; top_p; min_p; xtc; temperature, then the draw. Defaults: repeat_last_n 64, repeat_penalty 1.0, presence 0, frequency 0, dry
+#                     multiplier 0, top_n_sigma -1, top_k 40, typical 1.0, top_p 0.95, min_p 0.05, xtc probability 0, temperature 0.8, seed -1 (random).
+#                   constraints to bedrock: each step is a rule over a list of (token, logit); the draw is a random number turned into a token. Without em's
+#                     forward pass (pieces 4-6) the logits come from llama, so the proof is: llama's numbers before its chain in, llama's after out.
+#                   lenses: negative space: llama-server gives no raw logits, only probabilities: n_probs (before its chain: the softmax of every logit) and
+#                     post_sampling_probs (after it). Inverse: the logarithm of a probability is a logit up to one shared number, which no step depends on.
+#                     tension: the steps are exact arithmetic; the draw depends on llama's random number generator and its C++ library, a borrowed standard
+#                     (flagged: Emerge is his).
+#                   leverage: slice (a) now: penalties, top_k, top_p, min_p, temperature, the probabilities, and the greedy pick (temperature 0), each a function
+#                     file, the order and every number in settings; typical, dry, xtc and top_n_sigma are in the settings, off as llama's defaults, and refused
+#                     if switched on until built. The history the penalties read is the prompt's last repeat_last_n tokens, by em's own tokenizer (piece 2).
+#                     Slice (b) after: the draw with a seed (llama's generator), measured token for token over many seeds.
+#                   hostile: S1 the oracle's lists hold only the top 100 tokens: top_k at most 100 keeps the comparison whole; S2 floats: compared within 1e-5;
+#                     S3 whether llama's server feeds the prompt into the penalties' history is not known: measured, said either way; S4 the CPU only (the card
+#                     drops em's engine, measured 2026-12-16).
+#                 Parts: em/sample/sample.eg (component Sample: pick), primitives: steps/ (penalties, top_k, top_p, min_p, temperature, softmax, greedy), chain/
+#                   (the steps in the settings' order), each with settings.eg.
+#                 Proof: em/test/sample.test.eg against llama-server b12716 on em:0.6b (CPU), recorded in em/test/sample/: for 3 prompts and 6 settings each,
+#                   the tokens kept and their probabilities after the chain equal llama's within 1e-5; with temperature 0 the token picked equals llama's.
+#                 PREDICTION, registered first: the kept tokens are equal in every case; at least one case's probabilities differ beyond 1e-5 on the first run.
+#   PG14 D piece 3 slice (a) BUILT 2026-12-17: em/sample (component Sample: pick), primitives steps/ (penalties, top_k, top_p, min_p, temperature, softmax,
+#                 sorted: a merge sort, no order of the language's assumed) and chain/ (run in the settings' order; chosen: the settings with changes, a name not
+#                 among them refused; settings.eg: the order, which steps are built, every number llama-server uses by default, and each unbuilt step's off
+#                 number). exp and ln are Emerge's own (<emerge>/math.eg, fdlibm, already flagged there as a borrowed standard). em.eg holds gguf, sample, token.
+#                 Proof: em/test/sample.test.eg 2 of 2: llama's defaults, an unknown setting refused, xtc switched on refused by name; 3 prompts (a story, a prompt
+#                   repeating "the cat sat on the mat", the chat's special tokens) x 7 cases (defaults; top_k alone; top_p 0.5; temperature 0.5 with min_p; strong
+#                   penalties E; temperature 0; penalties G): 20 of 20 the same as llama, the tokens kept in order and each probability within 1e-5, temperature 0
+#                   llama's own token. The penalties' history is the prompt, tokenized by em's own piece 2 (S3 answered: llama counts the prompt).
+#                 FOUND, the coder's own error: the lens reading in this piece's spec ("no step depends on the one shared number") was WRONG for the repeat penalty,
+#                   which divides a logit above 0 and multiplies one below. First run 17 of 18: case E on the repeated prompt kept 1 token where llama kept 12.
+#                   llama-server gives no raw logits, so that number (the log of the sum) is fitted once per prompt from case E (p2: 23.861; " mat"'s real logit
+#                   +23.86) and case G, recorded after and never fitted to, is the proof. On p1 and p3 neither E nor G kept a token the prompt holds, so the
+#                   penalty's arithmetic is proven on p2 only. When em runs its own forward pass (pieces 4-6) it has the real logits and nothing is fitted.
+#                 PREDICTION: "kept tokens equal in every case" held except the case above (from the error, not em's steps); "at least one case's probabilities
+#                   differ beyond 1e-5 on the first run": WRONG, none did.
+#                 Not yet: slice (b) the draw with a seed (llama's generator, its C++ library's distribution: a borrowed standard, to be flagged and matched or
+#                   replaced, his call); dry, top_n_sigma, typical, xtc, mirostat, dynamic temperature, logit bias, grammar: in the settings as off, refused if on.
+#                   The hook picks only when one token is left (temperature 0); nothing in inference asks em to sample yet.
+#   PG14 D, his 2026-12-17, verbatim, in order: "dht? to make a map?" · "what if we map rewind to deterministic maps to code?" · "build warp 2 into llamas core?" ·
+#                 "like instead of generating, chooses how far back it can move in itsown history? oh my god, we have to do that right?" · "like a full core for
+#                 the model, same one as raid with a database". MAPPED here first (his rule), nothing built yet. The coder's reading of each, his to correct:
+#   RW1 the draw is a map: each roll is hash(seed, step), looked up, not stepped through (his "dht? to make a map?", read as a hash map of draws; the other
+#                 reading, the Discrete Hartley Transform, stays piece 6's idea). Its own generator, em's; the seed and the hash named in chain/settings.eg.
+#                 Replaces piece 3 slice (b)'s choice: llama's Mersenne Twister kept only as a cross-check while llama is the oracle. Proven by statistics
+#                 (each token drawn as often as its probability says, over many seeds) and by the same step giving the same roll every time.
+#   RW2 every step is a link in WARP 2: em was made from Emerge's default core with cause on, the same core as RAID (raid.eg + raid.database; em.eg + em.database,
+#                 found 2026-12-17), whose causes table is WARP 2. Not built in again: em's history is a table of its own in em.database (declared in em.eg tables),
+#                 each generation step appended with lang/core/warp.eg's append, its cause the step before: the candidates kept, the one picked, the roll's place.
+#                 code -> token (piece 2 knows each token's bytes) -> step -> roll (RW1). verify proves no step altered; since gives everything after a step.
+#   RW3 em runs as a core: G1c (core build takes in the test folder and fails) is Emerge's to fix, for every core, then em built and run as RAID is.
+#   RW4 rewind instead of generate (his "instead of generating, chooses how far back it can move in its own history"): when what it wrote fails (the compiler
+#                 marks a line, a check fails, a lens finds a gap), em does not write more on top. It reads its own history back from the failure and chooses
+#                 how far to go back: the step with the most leverage (his equation: tension, the top candidates close; weight, how much was written on it;
+#                 slope), branches there with the next candidate or a changed setting (fluent Emerge on), and runs forward. The original chain stays; a branch
+#                 is a new chain from that step's hash. Each rewind, what failed and what fixed it, is a lesson for the training ledger (OL10).
+#                 Borrowed, said: searching back to an earlier choice is known as backtracking (beam search and tree search are its relatives). His: the
+#                 model choosing the point from its own hashed causal history by his leverage equation, the lenses on the failure, and keeping every branch.
+#                 Can begin before pieces 4-6: llama-server continues from any prefix, so a rewind is the text cut back to that step's token and asked again,
+#                 with em's sampler picking from llama's numbers (n_probs). Exact only when em does its own forward pass (llama on the card is not bit-for-bit).
+#                 Under every hat (AB4, AB32): it chooses where to go back; it never changes the checks that judge it.
+#   Order (the coder's, his to change): RW1, RW2, RW3, RW4 (first with llama continuing a prefix), then fluent Emerge as a sampler step (the grammar from
+#                 Emerge's own compiler) so the branch it takes can only be valid Emerge.
+#   Hostile, the coder's: RH1 going back has no end: a limit of rewinds per ask, in settings; RH2 the leverage picks a step from numbers the model gave, which
+#                 can be wrong together: the lenses and the compiler, not the model, say what failed; RH3 each step's kept list is stored: measured per
+#                 thousand tokens before deciding how much is kept; RH4 a prefix asked again on the card may not give the same numbers: the branch says so.
+#   RW5 his 2026-12-17, verbatim: "branching, pipelines, what ifs, reflection engine. nothing would ever be losr". Nothing new: the one chain (RW2) is what each
+#                 of these already mapped needs, down to each token: branching (LAB6, "the change is a branch; the original stays"), pipelines (inference/spec/
+#                 adaptive-brain-mental-model.spec AB16, every thought a step on disk), what-ifs (AB18: a what-if becomes a real branch run from a step, what em
+#                 WOULD do, still not what is true of the world, H22), the reflection engine (AB17: em reads its own chain: where it was unsure, which branch won).
+#                 Nothing lost: WARP 2 only appends; a branch never writes over its parent (his §0.3). Its cost: it grows for ever, so the core's folding
+#                 (snapshot, keep, world files folded) and a backup off D: (AB23) are part of it; rolls cost nothing to keep (RW1), kept lists are measured (RH3).
+#   RW6 his 2026-12-17, verbatim: "and the fucking attention drift problem that ai has". The coder's reading, his to correct: over a long answer a model's
+#                 attention to the ask thins out, and it wanders from what was asked without knowing. On the chain (RW2) it is met four ways, none new:
+#                 (a) pinned: the ask is the chain's first entry; every step's cause leads back to it, so the goal cannot be lost, only ignored;
+#                 (b) judged from outside: at each check (a finished line, a block, a thought) the brain's Judge, the lenses and the compiler compare what was
+#                     written with the first entry, never the model judging itself (RH2);
+#                 (c) rewound to where it began: drift found is rewound (RW4) to the first step that left the ask, not patched at the end;
+#                 (d) the window built, not piled up: em holds the context (piece 5, the KV cache), so each step's window is the pinned ask plus the steps that
+#                     matter, rebuilt from the chain, never the whole history growing until the ask is far away.
+#                 MEASURED, not assumed, once em does his own attention (piece 6): the share of each step's attention that falls on the ask's tokens, a number
+#                 per step with sigma and delta (the core's measure): drift seen as it begins, and a threshold for it in settings.
+#                 Said plainly: (a)-(c) work with llama underneath; (d) and the measuring need pieces 5-6. A 0.6b model drifts within a short answer: the
+#                 checks are what hold it, not the model.
+#   RW7 his 2026-12-17, verbatim: "that would make context windows redundant". The coder's reading, his to correct: the window stops being memory. Memory is the
+#                 chain in em.database (RW2), unbounded and exact; the window becomes a working view built for each step (RW6 d). What stays: the model still
+#                 looks at a bounded number of tokens at once (em:0.6b was trained to a set length, read from its own file by piece 1), and each token put in
+#                 the view costs maths. The new risk it trades in: what is left out of the view the model cannot see; so what was chosen and why is itself a
+#                 step in the chain, judged and rewound like any other (a missed piece found later is a rewind to the step that chose the view).
+#                 Borrowed, said: fetching what matters into a prompt is retrieval (RAG); llama shifts its cache to slide a window. His: the view chosen
+#                 from the model's own hashed causal history, pinned to the ask, judged from outside, rewound when it missed.
+#                 MEASURE before claiming: the same long task with the whole history piled in against the built view, both judged the same way.
+#   RW1 BUILD SPEC 2026-12-17 (his: "okay so lets build this. think how fast he would learn"). Before code:
+#                 parts: em/sample/steps/roll.eg roll(seed, step, s): the first roll_bytes bytes of the named hash over "<seed>\n<step>", read high byte first, over
+#                   256^roll_bytes: a number at least 0 and below 1. steps/draw.eg draw(kept, r): the kept (highest first, as run gives them) walked, adding
+#                   each p, until the sum passes r; a sum short of r by rounding gives the last. chain/pick.eg pick(c, history, s, step): run, then the roll and
+#                   the draw; seed -1 is the clock's now_ms at the ask, and the seed used is given back, so a seeded-by-clock pick replays too.
+#                 settings (chain/settings.eg): draw_hash "sha256" (a borrowed standard, said: Emerge's built-in SHA-256, FIPS 180-4, fixed and public; any
+#                   other name refused), roll_bytes 6 (48 bits: below the 53 a number holds exactly). seed stays -1 by default, as llama's.
+#                 component Sample: pick gains step and seed (optional); kept_of gains picked, roll, seed. One token left picks it with no roll.
+#                 proof (em/test/sample.test.eg, added): R1 the same seed and step give the same roll and token every time, 200 steps; a seed changed changes
+#                   the rolls; R2 20,000 draws over p1 case A's kept list (12 tokens, em's own, equal to llama's): each token drawn within 4 sigma of 20,000 x p,
+#                   and chi-square under 31.26 (11 degrees, the 0.1% line); R3 seed -1 gives back the clock's seed, and that seed replays the same token;
+#                   R4 a hash not named sha256 refused by name.
+#                 PREDICTION: R1-R4 pass on the first run; 20,000 draws take under 5 s.
+#                 Not: llama's Mersenne Twister (a cross-check only, if he wants it); the chain links (RW2).
+#   RW1 BUILT 2026-12-17: em/sample/steps/roll.eg, steps/draw.eg, chain/pick.eg; chain/settings.eg draw_hash "sha256", roll_bytes 6; component Sample 1.1.0, pick
+#                 takes step, gives picked, roll, seed. The clock is Emerge's own now_ms (found in the native compiler 2026-12-17).
+#                 Proof: em/test/sample.test.eg 5 of 5 (token 2 of 2, gguf 7 of 7 again): R1 200 of 200 steps replayed the same roll and token, 200 of 200 rolled
+#                   otherwise under another seed; R2 20,000 draws over the 11 tokens case A keeps: none beyond 4 sigma, chi-square 7.3 against the 0.1% line
+#                   29.59 (10 degrees); R3 seed -1 gave back the clock's seed and it replayed; R4 md5 refused by name.
+#                 PREDICTION "R1-R4 pass on the first run": WRONG twice, both the coder's. (1) the test re-read llama's file for every one of 20,000 draws and
+#                   died after 44 s; it now draws from the kept list once read (1.7 s for the whole file). (2) the spec said case A keeps 12: it keeps 11. The
+#                   earlier count took one "prob" too many (the same slip already fixed for case G); the line is 29.59 for 10 degrees, not 31.26 for 11. The test
+#                   now takes the count from llama's own file. "under 5 s": held.
+#                 Next: RW2, each pick appended to em's history chain (WARP 2) in em.database.
+#   RW2 BUILD SPEC 2026-12-17 (his: "Next is RW2" · "imagine, all code he writes \reusable." · "sigma and delta."). FOUND before code: (1) em builds as a core
+#                 now (core.exe build: built inference/models/em/em.exe); G1c's test-folder failure no longer happens. What stopped it was the coder's: token.eg
+#                 used ../gguf/header inside the block the core writes from the folder; moved below it. (2) the core's own ledger is already WARP 2: each entry
+#                 seq, prev, hash, and an ask carries its cause (the ask file's cause field), folded into the causes and effects tables. (3) the core already
+#                 has whatif (core.eg ready: the word whatif). (4) opening em.exe ran em as a core and its database grew 13 -> 92 ledger entries (the core's own
+#                 opening; the database before kept in build/em.database.before).
+#                 So RW2 builds NO chain of its own (deepest layer: the core's): each pick is an ask Sample.pick whose cause is the pick before it (the first's
+#                 is the ask that began the answer); the ledger links them, hashed.
+#                 sigma and delta (his): Sample's state gains the numbers of each pick, so the core's measure (on in em.eg) learns them and the deviations
+#                 table holds sigma and delta of each at every pick: p (the picked token's probability: how sure), margin (the first kept's p less the
+#                 second's: tension, RW4 and his tension lens), kept (how many were left). Nothing measured by new code.
+#                 hook types: the core's check says a plain number is num: step and seed num, kept_of's picked, roll, seed, step num.
+#                 proof (em/test/history.test.eg, a copy of em with its own uuid in build/, never his folder): H1 three picks asked in a row, each naming the
+#                   one before as cause: three transitions in events, each one's cause the one before; H2 the ledger chains (each prev the hash before it);
+#                   H3 one entry changed on disk: the chain no longer holds, found at that entry; H4 the deviations table holds sigma and delta of p, margin
+#                   and kept; H5 the same three asks again with the same seed give the same picks (RW1 through the core).
+#                 PREDICTION: H1, H2, H5 pass first run; H3 needs the coder to find how the core checks its ledger (it may not on open: if not, it is said,
+#                   not built here); H4 passes.
+#                 Reuse (his "all code he writes reusable"): mapped, not built: a crystal is code whose chain shows it passed the compiler and the lenses;
+#                   its sigma and delta over each reuse say whether it stays steady. After RW4.
+#   RW8 his 2026-12-17, verbatim: "what if we give him a index, dictionary, maps, examples, pattern engine, end state first reasoning, bidirectional causal
+#                 chainign". Mapped, nothing built; what each already is (found 2026-12-17), the coder's reading, his to correct:
+#                 index: his database's tables, each a row per thing by id (cie/core/database/tables.eg) · dictionary: the model's own vocabulary (piece 2
+#                   reads it) and Emerge's own words (the compiler's); what a word MEANS to him is his brain's Know (known.database) · maps: the specs and
+#                   the core's own maps (relationships, wires, causes tables) · examples: crystals (RW2 reuse: code his chain shows passed the compiler
+#                   and the lenses) · pattern engine: EXISTS, mapped in inference/spec/adaptive-brain-mental-model.spec (intelligence/index.js, Copilot's
+#                   crystallised patterns, lib/pattern-leverage.js); to be pointed at his chain, not built again (the coder said "new" in chat: wrong) ·
+#                   end state first: the pinned ask (RW6 a) as the end to reach; work back along the chain from what must be true there; his framework's
+#                   priming step already asks for it · bidirectional causal chaining: EXISTS in the core: trace(id) back to what began an event, effects(id)
+#                   forward to all it caused (cie/core/core.eg 784, 793), over the causes and effects tables (WARP 2).
+#                 So the new work is joining, not making: each one a thing the brain can ask (AB: Reach) and the window (RW7) can draw from.
+#   RW9 his 2026-12-17, verbatim: "hypothosis engine, ring buffer". Mapped, nothing built; what each already is (found 2026-12-17), the coder's reading:
+#                 hypothesis engine: EXISTS as a mapped part: inference/spec/adaptive-brain-mental-model.spec line 157 ("goes to the hypothesis engine (LAB8),
+#                   its prediction written first"). On the chain: a branch or what-if is a hypothesis ("this token here gives valid code"), its prediction
+#                   written in the chain first, run with the core's own whatif, judged by the compiler and the lenses, the outcome linked to the claim.
+#                   His own method (prediction first, measured, wrong said) is how em tests himself.
+#                 ring buffer: his, 2026-09-29 (docs/2026-09-29-nex-node-store-phasemap.spec 17: "lattice, graphs, ring buffers. its all meant to be node
+#                   types"). On em: the working view (RW7) is a ring over the chain: the last N steps held, the oldest giving way, nothing lost because the
+#                   chain behind keeps all. The core already keeps a rolling window (em.eg window 200, keep 200, snapshot 1000): measured whether it serves
+#                   as the ring before any ring is made.
+#   RW2 BUILT 2026-12-17: no chain of em's own: each pick an ask Sample.pick through the core, whose ledger is WARP 2. Sample 1.1.0: state p, margin, kept (the
+#                 core's measure learns their sigma and delta); hook numbers num. token.eg's use of ../gguf/header moved out of the block the core writes. em
+#                 builds as a core (inference/models/em/em.exe).
+#                 Proof: em/test/history.test.eg 4 of 4, on a copy in build/ (removed after): H1 three picks em.15/16, em.22/23, em.29/30, each transition caused by
+#                   the pick event before it, the first by the ask; picked 100 500 100; H5 the same asks again: 100 500 100; H2 52 entries, 51 of 51 follow the
+#                   one before, hashed; H4 p, margin and kept all learned, 8 sigmas with a value; H3 one picked token changed on disk: the core refused to open
+#                   ("entry 16 was changed after it was written"). sample 5/5, token 2/2, gguf 7/7 again.
+#                 PREDICTION: H1, H2, H4, H5 first run: WRONG, the test's own reading of the database failed first (a function building text from read_file in
+#                   a loop gave a list: not chased, the coder's test rewritten to join; the database folds into em.database.eg, which the test first missed);
+#                   H3 "may need finding": the core already does it, on every open.
+#                 His database: opening em.exe once (the coder, 2026-12-17) ran the core and grew it 13 -> 92 entries; the one before is in build/em.database.before.
+#   RW10 his 2026-12-17, verbatim: "what can this do? imagine em coding, understanding me, like he uses his own hash chaiin as referntial memory, mental
+#                 models that link to hashes". The coder's reading: the brain's mental models (Know, known.database) cite chain entries by hash, never by
+#                 copied text: a model of James ("he means X by Y") holds the hashes of the asks and corrections it was learned from; a model of the code
+#                 holds the hashes of the steps that wrote it and the checks that passed it. Recall is the hash followed (trace/effects), so what is
+#                 remembered is what happened, checked on every open. A model whose sources are later contradicted is found by following its hashes.
+#                 Not built; after DC1. Measure, not promise: the same asks with and without the linked models, judged the same way.
+#   RW11 his 2026-12-17, verbatim: "it would learn from every failure, every branch, imagine taking note of the lesson, rewinding then choosing the correct
+#                 way,". The loop, in order: a failure judged from outside (RH2) -> the lesson noted first (what failed, the step it began at, by hash) -> rewind
+#                 (DC1) -> the branch taken with the lesson in view -> the outcome linked to the lesson (kept or wrong, said). Lessons go to the brain's Know at
+#                 once and to the training ledger (OL10). Built on DC1, then RW4.
+#   RW12 his 2026-12-17: "give him the leverage formulawhat if he used ripple?" · "think he could iterate over and over, plan parts of anything, build part
+#                 by part from memory. complex reasoning reduces drasticall". His leverage built at last, in the model core (emerge/core/model/back/,
+#                 emerge/spec/core.spec.eg ADDENDUM (h)): tension 1 - margin, weight the ripple (the core's effects of a pick), slope the fall in p. It
+#                 chooses where to go back to. "Complex reasoning reduces": a prediction, measured as RW6-RW7 say (the same multi-part task with and
+#                 without the chain, judged the same way).
+#   PRODUCT 2026-12-17: all of em and the model core as one product spec: docs/2026-12-17-em-model-core.spec.eg (his: "can you spec all of this, incase it could become a product?"). Compiled by Emerge's spec compiler: ok, 23 nodes, 31 relational fields, nothing missing or weaker.
+#   PG14 D piece 4 SPEC 2026-12-17 (his: "after that spec do the math. get it done them em from the core"). Before code. Pieces 4-6 together are the
+#                 forward pass (the product spec's part forward): token ids in, the model's numbers for the next token out.
+#                 parts (em/forward/, each primitive a folder, one function a file, every number from the file's own settings or forward/settings.eg):
+#                   q8_0: a block of 32 numbers, a 16-bit scale then 32 signed bytes, each number scale x byte (the half-float read by Emerge's own f64
+#                   primitives); embed: a token's row of token_embd; rms_norm: x / sqrt(mean(x^2) + eps) x weight, eps from the file; rope: the rotation by
+#                   position, base from the file (qwen3: neox order, said when read); softmax (the sampler's); silu; matvec: a weight matrix times a
+#                   vector, row by row from its Q8_0 blocks (piece 6 on the processor: slow, his own). Then piece 5: attention with q/k norms (qwen3),
+#                   grouped heads, the cache of each position's k and v; then the 28 layers and the output.
+#                 ORACLE, found 2026-12-17: this llama build has no tool that dumps a layer's numbers (no llama-eval-callback). What llama-server gives:
+#                   the final numbers (n_probs top log-probabilities) and, run with --embeddings --pooling none, each token's last hidden state after the
+#                   output norm. So: each op proven by its own law (q8_0 against hand-decoded blocks; rms_norm's output has mean square 1 before its
+#                   weight; rope keeps length; softmax sums to 1), and the whole against llama's last hidden state and top 100 within a tolerance said.
+#                   A layer that differs cannot be pointed at from llama's side: the coder bisects by switching parts. The other way, his call: llama.cpp's
+#                   eval-callback tool (a download, borrowed) dumps every layer: per-layer proof.
+#                 PREDICTION: q8_0, embed, rms_norm, rope, silu proven by their laws first run; the whole first differs from llama beyond tolerance
+#                   (a rope order or a norm placement), found by bisecting; one token through 28 layers on the processor takes seconds, not milliseconds.
+#   EM FROM THE MODEL CORE, SPEC 2026-12-17 (his: "then em from the core"). Before code. em keeps his name, uuid and database (his history is his); his
+#                 em.eg takes the model core's shape: its slots (idea, spec, ui, weights, tokens, forward) and its sample. His parts move into the slots by
+#                 name, nothing rewritten: gguf/ -> weights/ (component Gguf), token/ -> tokens/ (component Token), forward/ stays forward/ (component
+#                 Forward); sample/ becomes the model core's own copy (id model.sample: one sampler for every model, proven the same). Every use of the
+#                 old folder names (the tests, token's use of the header, forward's) follows the move.
+#                 Forward hands Sample the highest `candidates` (forward/settings.eg, 1000) of the 151,936 numbers, never all: the chain would hold the
+#                 whole vocabulary at every step. Safe while the sampler's top_k is on and below it (llama's 40); top_k 0 with more than `candidates`
+#                 kept is said as a gap, not passed over.
+#                 proof: em builds as a core with its slots filled (weights, tokens, forward); every em suite passes again (gguf, token, sample, history,
+#                 rewind, forward); em asked Forward.next on a prompt gives Sample's candidates.
+#   PG14 D PIECES 4-6 BUILT 2026-12-17 (his: "after that spec do the math" · "final results first, then get it done"). inference/models/em/forward/:
+#                 ops (half, f32, to_half, quantize, rms_norm, rope, silu), tensors (tensor, vector, row, matmul: Q8_0 rows read 4096 at a time), layer
+#                 (attention with q/k norms, rope, grouped heads, causal; ffn; block), run (shape from the file's own settings, hidden, logits tied to
+#                 token_embd), settings.eg, component Forward (em.forward). No number in the code: sizes from the model file, the rest in settings.eg.
+#                 MEASURED against llama-server b12716, processor only (test/forward.test.eg, oracle in test/forward/):
+#                   ops by their laws: pass. f1 "The capital of France is": first token the same (" Paris" 12095; llama -0.457, em -0.431).
+#                   f2 "def add(a, b):\n    return": first the same (" a" 264, -0.001 both). Hidden state worst 0.91 of 58.8 (f1), 1.83 of 77.3 (f2).
+#                   Top 10 in llama's order: 7 of 10 (f1), 6 of 10 (f2). Log-prob worst over llama's top 10: 0.124 (f1), 0.301 (f2).
+#                 PREDICTION WRONG, said: "ops pass by their laws first run, the whole differs first": ops passed (after one wrong expected value in
+#                   the test itself, half(0,53) is 0.3125); the whole did differ first (hidden worst 18.9) and was brought to 0.91 by llama's own
+#                   numerics, as settings (numerics: activations "q8_0", attention "f16"; borrowed behaviour, matched on purpose while llama is the
+#                   oracle; "f64" is exact). The bar set before the run (top 10 in order, within 0.1) FAILED and stays open, not loosened: the check
+#                   kept is the first token. Remaining gap read as llama's exact op order (its threaded sums, its f16 softmax path), not measured yet.
+#                 Speed: 7 s a layer, 3.2 min for 5 tokens, 4.4 min for 8 (llama: well under a second). Memory: 9.5 GB and a crash, then 150 MB flat
+#                   with Emerge's own regions (a region per row in matmul, per layer in hidden; rt.eg 2026-12-02).
+#   EM FROM THE MODEL CORE BUILT 2026-12-17. em.eg has the model core's slots; gguf/ -> weights/ (its inner weights/ -> table/), token/ -> tokens/,
+#                 forward/ in (its inner weights/ -> tensors/: a folder named like a slot inside another bundle confused the names). CORRECTION to the
+#                 spec above: sample keeps id em.sample, not model.sample: its text is the model core's word for word, but his database's history is
+#                 his and rewind puts components back by id. idea, spec, ui stay open (the core says open_slots). Suites: gguf 7/7, token 2/2, sample
+#                 5/5, history 4/4, rewind 3/3 (2/3 once: the flake already open). em.exe asked Forward.next on a copy (build/probe/em-ask): Forward ran,
+#                 5 tokens; its candidates went unrouted: nothing yet takes Forward's out into Sample.pick. OPEN: that route; the bar above; speed.
+#                 FOUND, open: a core compiled from inside its own folder (emerge.exe model.eg) fails "database.write: no such function"; from the
+#                 Nexus root it builds. The default and model cores the same: a compiler path fault (dirname of a bare file name), not theirs.
+#   FORWARD INTO SAMPLE, SPEC 2026-12-17 (his: "Connect them"; and "nothing hardcoded right?"). Before code. em.eg gets one wire, the core's own
+#                 relation: wire forward.Forward.candidates -> sample.Sample.pick. Forward's out takes Sample's in shape, word for word: { candidates,
+#                 history, changes, step }: history the ids it was given (what the penalties look back over), changes and step passed through from the
+#                 ask when given (the dice's seed and step), else {} and the count of ids. One ask, Forward.next, then gives a pick, its own event caused
+#                 by Forward's, in em's chain.
+#                 Hardcoded, found 2026-12-17: attention began its largest score at -1e12 and -1e9. Gone, not moved: each starts at the first score.
+#                 proof: em.exe Forward.next on a copy, changes { top_k: 1 }: events transition Forward then transition Sample, none unrouted; Sample
+#                 picks llama's first word (" Paris", 12095). Then with llama's defaults and seed 42: a pick, said with its p. Suites unchanged.
+#                 FOUND 2026-12-17, fixed at its layer: the native compiler took a wire end only for a component in the same file; em's are in their own
+#                 files (forward.Forward, sample.Sample: "no such name in that module"). lang/native/lower.eg end_: a wire end <module>.<Component>.<hook>,
+#                 the module one this file uses, is that component by its name, as a same-file one is. proof: the compiler rebuilt reproduces itself
+#                 (stage 1 = stage 2); em builds with the wire; the ask above.
+#   EM SPEED, SPEC 2026-12-17 (his: "okay fix the speed. if you can?", after em took ~25 min a word in the chat). Before code.
+#                 MEASURED: em's matmul, layer 0 ffn_up (1024 x 3072, Q8_0), 1 token: 501 ms for 3.1M multiply-adds (160 ns each); 16 tokens: 4.4 s
+#                   for 50M (88 ns each). A word costs every token of the conversation again: 16 tokens x 28 layers x ~15M, ~7 billion, plus 155M for
+#                   the logits.
+#                 Two causes, each at its own layer:
+#                 (1) DEEPEST: Emerge has no way to multiply a row of small numbers without each step being a tagged list read, a bounds check and an
+#                   overflow check. The same gap the audio engine met (the float buffer, rt.eg 2026-12-12: "which every kernel will want"). Emerge gets
+#                   one builtin, by the float buffer's pattern (rt.eg rt_b_*, codegen.eg's table): q8_dot(w, at, xq, xd, blocks) → the sum over
+#                   `blocks` Q8_0 blocks of w from byte `at` (each a 16-bit scale then 32 signed bytes) against an activation already in Q8_0 (xq its
+#                   signed bytes, xd a float buffer of its block scales): acc + (scale_w x xd[j]) x whole_sum_j, in that order, from 0, so the numbers
+#                   are em's to the last bit. em's matmul (the q8_0 activation path) puts each vector in bytes once and asks q8_dot per row; the f64
+#                   path stays as it is.
+#                 (2) em asks the whole conversation again for each word. The cache the spec above named (each position's k and v), its own slice
+#                   after (1) is measured: em keeps a conversation's k and v so a word costs one token, not all.
+#                 PREDICTION: (1) 10-30x on the matmul, numbers identical; (2) a word costs one token's pass (~1/16 of now for this prompt).
+#                 proof (1): the bench's numbers identical bit for bit, old path vs q8_dot, every row, 1 and 16 tokens; its time; the compiler rebuilt
+#                   reproduces itself; em's forward suite as before; em's pick for "Connect them" still 12095, its time said.
+#                 OPEN, said: q8_dot is in Nexus's Emerge (em builds only with it); Projects/1-Active/Emerge does not have it until the two are one.
+#   EM SPEED (1) BUILT 2026-12-17: rt.eg rt_b_q8_dot (+ rt_q8_half), codegen.eg's table q8_dot 6 args; carried.eg again (only rt.eg's piece
+#                 changed). Compiler rebuilt reproduces itself (7c00eff6af569a08...), installed in Nexus's Emerge with core.exe (da8b2769c7b6dd4b...).
+#                 Bench, layer 0 ffn_up: 1 token old 597 ms, q8_dot 33 ms (18x); 16 tokens 4007 ms → 401 ms (10x); numbers that differ 0 of 3072 and
+#                 0 of 49152. em's forward/tensors/matmul.eg: the q8_0 path is q8_dot (each vector in bytes once); the f64 path as it was.
+#   EM SPEED (2), SPEC 2026-12-17 (the cache piece 5 named). Before code. Attention is causal and every matmul row is per token, so a token's k and v
+#                 never depend on a later one: kept, they give the same numbers, not near ones.
+#                 forward/run/hidden.eg: hidden_from(path, g, ids, s, layers, past) → { hs (the new tokens' last states), cache }: past { ids, buf }
+#                 holds the first P tokens' k and v (normed, turned, held as settings say); only ids P.. go through the layers. hidden(...) is
+#                 hidden_from(..., null).hs, so every test reads the same. The cache is one float buffer (Emerge's floats: a region never walks it),
+#                 [layer][k, v][token][kv head][number]. attention writes the new tokens' k and v into it and reads every earlier one from it.
+#                 Forward.next keeps the cache between asks beside em, in <em>/.kv/ (a dot folder: no part of em): its ids, and a key (the model
+#                 file, settings' numerics, em.exe's own time) that a change to any of them breaks. A cache is used only when its ids begin x.ids
+#                 and its key is the same; else from nothing. The same ids again: the last token is gone through again (its state is not kept).
+#                 PREDICTION: word 2 on of a reply costs one token's pass (+ the logits), not the conversation's.
+#                 proof: the same pick and the same candidates (every id and logit) with the cache as without, on two words; the times said.
+#   EM SPEED (2) BUILT 2026-12-17: forward/run/hidden_from.eg, cache_of.eg, keep.eg, kept_dir.eg; hidden.eg is hidden_from(..., null).hs; attention and block
+#                 take the cache (one float buffer); Forward.next keeps it in <em>/.kv and says state.kept. MEASURED: 17 tokens from nothing 123,243 ms; from 16 kept
+#                 7,327 ms; last state 0 of 1024 differ, logits 0 of 151,936, the cache's numbers 0. Forward suite 2/2, its numbers as before (hidden worst
+#                 0.9107..., top 10 7 and 6 of 10). His toolkit on what is left: docs/FRAMEWORK-THREADS.md T33 (L1 measure, L2 ripple, L3 reuse, L4 less, L5 cores).
+#   EM SPEED L1, SPEC 2026-12-17 (his: "Yes, L1 first"; T33 L1). Before code. em says where its time goes, by its own instrument: Forward's state gets
+#                 one number for each part of an ask, in ms: header (the model file's header read), cache_in (the kept cache found, read and copied), embed
+#                 (the new tokens' rows), attention and ffn (summed over the 28 layers), norm (the output norm), logits, select (the highest candidates
+#                 kept), cache_out (the cache written). ms stays the whole. The core's transition measures every number of a state it sets (MOD-SIGMA-
+#                 DELTA, learned: each against its own past), so each part gets its sigma and delta with nothing more. No number em makes changes.
+#                 Timed where the work is: hidden_from times embed, attention, ffn (block says its two halves), norm; Forward the rest.
+#                 proof: em's own Forward.next asked on his chat turn ("Who are you?", 16 tokens) and then word after word (from the cache): the parts
+#                 add up to ms within a few ms; after enough asks the parts are measured (measured: true) with sigma and delta in em's chain. The pick
+#                 the same as before the change. T33's prediction checked: the matmuls and logits ~80% of a word.
+#   EM SPEED L1 BUILT 2026-12-17: Forward's state has header, cache_in, embed, attention, ffn, norm, logits, select, cache_out (ms); block says its two halves,
+#                 hidden_from sums them. em asked on his turn "Who are you?" (16 tokens), 10 words, one em at a time, in em's own database: it said "I'm an AI
+#                 assistant designed to help with various" (Token.decode, em's own). Word 1 from nothing: 142,350 ms. Words 2-10, each, in ms (Forward 13.2-14.6 s,
+#                 the process ~0.6 s more: the core opening, writing, Sample): attention 3,566-5,211 (~28%) · ffn 3,983-4,627 (~32%) · logits 2,463-2,662 (~19%) ·
+#                 select 943-1,484 (~10%) · header 398-660 (~4%) · cache_in 77-176, growing a word at a time · cache_out 4-17 · embed, norm 0-2.
+#                 The core's own measure after 10 asks (learned, em.284): cache_in delta 24 (past its band: the cache copied grows with the conversation),
+#                 select sigma 2.14, logits delta 51, ffn sigma -1.02, attention sigma -0.78. Its instrument named the growing cost before anyone did.
+#                 T33 PREDICTION WRONG, said: "matmuls and logits ~80%". Counted from q8_dot's measured 10.6 ns a multiply-add: ffn's matmuls ~2.8 s of its 4.3,
+#                 attention's ~1.9 s of 3.7, the logits ~1.6 s of 2.6: matmuls ~6.3 s of 13.4, ~47%. The other half is Emerge-level work around them: rope,
+#                 norms and 16-bit rounding per number, the online softmax read through float_get, silu and Q8_0 per vector, 151,936 maps made and sorted to
+#                 keep 1000 (select), the header read each ask. So L2 alone cannot reach the end state; L4 (less) is as large, and select is its cheapest piece.
+#                 FIXED on the way: tokens/tokens.eg out text_of size: int → num (Token.decode refused its own answer: "a plain number is num").
+#                 FOUND, open (T33): em's chain forked twice, both times during core.exe build, each from the head the build before had left (209, then 225),
+#                 while asks had written past it. Made one chain each time (his "Yes, like inference"): the forks kept whole in
+#                 build/em.ledger.fork-2026-12-17.eg; em's database before, at build/em.database.before-2026-12-17. em.exe "is" alone writes nothing (tried).
+#                 Where the build takes the old head from is not found yet.
+#   INFERENCE ON THE MERGED CORE, SPEC 2026-12-18 (his: "Rebuild inference"; Emerge core.spec.eg CM1). Before code. Rehearsed on a copy first.
+#                 (a) brain/know/model/weigh.eg asks the encoder by its name, <field>/wave.eg, not by the folder the brain's own copy stood in: a core built
+#                 takes the encoder out of the cores in it ("only the core needs the encore"), so a path into one breaks. (b) inference's chain had forked at
+#                 14:21 on 2026-12-18, when the PC started: entries 21561-21564 are there twice. The branch that leads to the newest entry is kept, the other
+#                 four kept whole in build/inference.ledger.fork-2026-12-18.eg, as the day before. (c) inference holds em, guardian and the brain from now on:
+#                 their asks go through it while it runs (OA1). KNOWN, not built (IC2): an ask longer than 3 s is done and kept, but the one who asked is not told.
+#                 proof: one program, its marks on the four databases; a second refused; an ask through COS's hook answered by a 3b; the chain whole.
+#   INFERENCE ON THE MERGED CORE BUILT 2026-12-18 15:45: stopped and started through COS, about 20 s down. One program; its marks on inference, em, the brain and
+#                 guardian; a second copy refused ("inference is running already"); no number twice in the three chains. Asked through COS's ask hook: the
+#                 3b coder answered, 44 s from asleep. In the rehearsal: em asked while inference ran went into the one chain (em.337), the brain too.
+#                 Not tried live: an ask of em or the brain (it would write in their chains), and a start of the PC, where the fork came from.

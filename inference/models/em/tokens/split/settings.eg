@@ -1,0 +1,5 @@
+// settings()  each cut by its name (tokenizer.ggml.pre): its contractions (after quote, any case), and how many numbers one word may hold. qwen2 is llama's
+// [^\r\n\p{L}\p{N}]?\p{L}+ | \p{N}{1} | ...; llama3's is the same with \p{N}{1,3} (not yet proven: no llama3 file tokenized). His to change and add to.
+fn settings() = {
+  qwen2: { quote: "'", contractions: ["re", "ve", "ll", "s", "t", "m", "d"], numbers: 1 }
+}

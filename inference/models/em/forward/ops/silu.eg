@@ -1,0 +1,3 @@
+// silu(x)  x over 1 + e^-x
+use "<emerge>/math.eg" as M
+fn silu(x) = x / (1.0 + M.exp(0.0 - x))

@@ -1,0 +1,20 @@
+// row(path, g, name, r, s)  row r of a Q8_0 matrix as numbers: a token's embedding
+use "./tensor.eg" as T
+use "../ops/half.eg" as H
+fn row(path, g, name, r, s) {
+  let t = T.tensor(g, name)
+  let per = s.q8_0.numbers
+  let bb = s.q8_0.bytes
+  let blocks = idiv(t.dims[0], per)
+  let b = read_bytes(path, g.data_start + t.offset + r * blocks * bb, blocks * bb)
+  var out = []
+  for j in 0..blocks {
+    let d = H.half(b[j * bb], b[j * bb + 1])
+    for i in 0..per {
+      var v = b[j * bb + 2 + i]
+      if v > 127 { v = v - 256 }
+      out[j * per + i] = d * v
+    }
+  }
+  return out
+}

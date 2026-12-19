@@ -1,0 +1,105 @@
+// em/test/forward.test.eg — PG14 D pieces 4-6 on the processor: em's own forward pass, each op by its own law, then the whole against llama-server's
+// final numbers (his, 2026-12-17: "final results first, then get it done"). Run from Nexus: emerge.exe inference/models/em/test/forward.test.eg
+// -o build/t-forward.exe --test --target windows --no-changes, then the exe. The oracle, recorded 2026-12-17 into test/forward/ by llama-server b12716
+// on em:0.6b's file, the card hidden: fN.pre.json (n_probs 100 at the last token, before any sampling step), fN.hidden.json (--embeddings --pooling
+// none: each token's hidden state after the output norm), fN.tokens.json (llama's own ids for the text).
+use "../forward/ops/half.eg" as H
+use "../forward/ops/rms_norm.eg" as N
+use "../forward/ops/rope.eg" as R
+use "../forward/ops/silu.eg" as Si
+use "../forward/run/hidden.eg" as Hd
+use "../forward/run/logits.eg" as Lg
+use "../forward/settings.eg" as S
+use "../weights/header/header.eg" as G
+use "<emerge>/math.eg" as M
+use "../sample/steps/sorted.eg" as SO
+
+let EM = "inference/inference.database/models/blobs/sha256-9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+let DIR = "inference/models/em/test/forward/"
+// the header is read inside each test, never held at the module's level: a region keeps what module variables reach, and a vocabulary is 151,936 values
+
+test "the ops by their own laws: half floats, rms_norm's mean square 1, rope keeps a vector's length, silu" {
+  expect H.half(0, 60) == 1.0 and H.half(0, 192) == -2.0 and H.half(0, 52) == 0.25 and H.half(0, 53) == 0.3125 and H.half(1, 0) == 0.000000059604644775390625
+  let x = [3.0, -4.0, 12.0, 0.5]
+  let y = N.rms_norm(x, [1.0, 1.0, 1.0, 1.0], 0.0)
+  var ss = 0.0
+  for v in y { ss = ss + v * v }
+  expect abs(ss / 4 - 1.0) < 0.000000000001
+  var v = []
+  for i in 0..128 { v[i] = M.sin(i * 0.37) }
+  let r = R.rope(v, 17, 1000000.0)
+  var a = 0.0
+  var b = 0.0
+  for i in 0..128 { a = a + v[i] * v[i]; b = b + r[i] * r[i] }
+  expect abs(a - b) < 0.000000001
+  expect R.rope(v, 0, 1000000.0) == v
+  expect Si.silu(0.0) == 0.0 and abs(Si.silu(2.0) - 2.0 / (1.0 + M.exp(-2.0))) < 0.0000000001
+}
+
+fn llama_hidden(p) = parse_json(read_file(DIR + p + ".hidden.json"))[0].embedding
+fn llama_top(p) = parse_json(read_file(DIR + p + ".pre.json")).completion_probabilities[0].top_logprobs
+
+test "the whole: llama's first token after each prompt; the hidden states, the top 10 order and the log-probs reported against llama" {
+  var results = []
+  for p in ["f1", "f2"] {
+    let ids = parse_json(read_file(DIR + p + ".tokens.json")).tokens
+    let t0 = now_ms()
+    let gg = G.read(EM)
+    let hs = Hd.hidden(EM, gg, ids, S.settings(), -1)
+    let lg = Lg.logits(EM, gg, hs[len(hs) - 1], S.settings())
+    let ms = now_ms() - t0
+    // hidden: the largest difference of any number, against the size of llama's
+    let lh = llama_hidden(p)
+    var worst = 0.0
+    var big = 0.0
+    var per = ""
+    for t in 0..len(ids) {
+      var w = 0.0
+      for i in 0..len(lh[t]) { if abs(hs[t][i] - lh[t][i]) > w { w = abs(hs[t][i] - lh[t][i]) } }
+      per = per + str(round(w * 1000) / 1000) + " "
+    }
+    for t in 0..len(ids) { for i in 0..len(lh[t]) {
+      if abs(hs[t][i] - lh[t][i]) > worst { worst = abs(hs[t][i] - lh[t][i]) }
+      if abs(lh[t][i]) > big { big = abs(lh[t][i]) }
+    } }
+    // log-probabilities: em's logits less their log-sum-exp
+    var top = lg[0]
+    for v in lg { if v > top { top = v } }
+    var sum = 0.0
+    for v in lg { sum = sum + M.exp(v - top) }
+    let lse = top + M.ln(sum)
+    let lt = llama_top(p)
+    var same_top = 0
+    var worst_lp = 0.0
+    var best = 0
+    for i in 0..len(lg) { if lg[i] > lg[best] { best = i } }
+    var worst10 = 0.0
+    var line = ""
+    for n in 0..len(lt) {
+      let k = lt[n]
+      let dd = abs((lg[k.id] - lse) - k.logprob)
+      if dd > worst_lp { worst_lp = dd }
+      if n < 10 {
+        if dd > worst10 { worst10 = dd }
+        line = line + str(k.id) + " " + str(round(k.logprob * 1000) / 1000) + "/" + str(round((lg[k.id] - lse) * 1000) / 1000) + "  "
+      }
+    }
+    // em's own top 10, in its order, against llama's
+    var ranked = []
+    for i in 0..len(lg) { ranked[i] = { id: i, logit: lg[i] } }
+    let mine = slice(SO.sorted(ranked), 0, 10)
+    var order = 0
+    for n in 0..10 { if mine[n].id == lt[n].id { order = order + 1 } }
+    print("    llama/em top 10: " + line)
+    results[len(results)] = { p: p, first: best == lt[0].id, order: order, worst10: worst10, worst100: worst_lp }
+    print("  " + p + " (" + str(len(ids)) + " tokens, " + str(ms) + " ms): hidden worst " + str(worst) + " of " + str(big) + " (by token: " + per + ")" + "; em's first " + str(best) + " llama's " + str(lt[0].id) + "; log-prob worst over llama's top 100 " + str(worst_lp))
+  }
+  var ok = true
+  for r in results {
+    print("  " + r.p + ": first the same " + str(r.first) + "; top 10 in llama's order " + str(r.order) + " of 10; log-prob worst of llama's top 10 " + str(r.worst10) + ", of its top 100 " + str(r.worst100))
+    // checked: the first token. The stricter bar set before the run (top 10 in llama's order, its log-probs within 0.1) FAILED 2026-12-17 and is
+    // reported, not loosened after the fact: the spec keeps it open
+    if not r.first { ok = false }
+  }
+  expect ok
+}

@@ -1,0 +1,13 @@
+// find(rel) — a file or folder named from Nexus (inference/frameworks/…, raid/pipeline/lenses), found by walking up from where the program is, as home() finds the
+// brain; a path that is already there is itself. "" when it is nowhere: the thought says so, it never guesses another
+fn find(rel) {
+  if trim(rel) == "" { return "" }
+  if path_exists(rel) { return rel }
+  var l = split(replace(program_path(), "\\", "/"), "/")
+  while len(l) > 1 {
+    l = slice(l, 0, len(l) - 1)
+    let p = join(l, "/") + "/" + rel
+    if path_exists(p) { return p }
+  }
+  return ""
+}

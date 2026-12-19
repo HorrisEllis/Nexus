@@ -1,0 +1,46 @@
+// raid/pipeline/lenses/lens.eg — run a lens of his framework on any end-state, in pure Emerge. Reads the lens .lens (its `does` and `asks`),
+// hands the end-state to a local model through the inference door framed by that lens, and returns the reading. Agnostic: the end-state is any
+// text — an idea, a system, an outcome, a problem, a pile of gaps. James Brooks, 2026-12-14: "my framework ... agnostic ... in all ways" · "Yes".
+// Run: lens <lens.lens> <end-state-file> [model]
+use "../../../inference/route/route.eg" as route
+use "../../../emerge/kinds/core/box.eg" as box
+use "../../../emerge/kinds/convert/box-value.eg" as bv
+
+let DOOR = 3749
+let DEFAULT_MODEL = "huihui_ai/smallthinker-abliterated:3b"
+
+fn lens_of(path) {
+  let p = box.parse(read_file(path), [])
+  if not p.ok { raise("lens: " + path + " does not parse: " + p.why) }
+  for b in p.boxes {
+    if b.kind == "lens" { return bv.as_value(b) }
+  }
+  return null
+}
+
+fn read_with(lens, end_state, model) {
+  let prompt = "You are applying one lens to an end-state. The lens: " + get(lens, "does", "") +
+    "\nThe question it asks: " + get(lens, "asks", "") +
+    "\nReturn only the reading this lens gives of the end-state below — concise, specific, no preamble.\n\nEND-STATE:\n" + end_state
+  let r = route.call(DOOR, "POST", "/api/generate", { model: model, prompt: prompt, stream: false })
+  if r.status == 0 { return "(the door did not answer: " + get(r, "why", "") + ")" }
+  let j = parse_json(r.body)
+  return get(j, "response", "")
+}
+
+let a = args()
+if len(a) < 2 {
+  print("usage: lens <lens.lens> <end-state-file> [model]")
+  exit(2)
+}
+var model = DEFAULT_MODEL
+if len(a) >= 3 { model = a[2] }
+let lens = lens_of(a[0])
+if lens == null {
+  print("no lens box in " + a[0])
+  exit(2)
+}
+print("lens: " + get(lens, "id", a[0]) + "  (" + get(lens, "does", "") + ")")
+print("--- reading of " + a[1] + " ---")
+print(read_with(lens, read_file(a[1]), model))
+exit(0)

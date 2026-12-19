@@ -330,7 +330,7 @@ else if cmd == "generate" {
   let q = input()
   let f = str(get(q, "file", ""))
   if not path_exists(f) { print(json({ ok: false, why: "no request DAG at " + f })) } else {
-    print(json(generate.generate(".", f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", MODEL)), get(q, "n", 5))))
+    print(json(generate.generate(".", f, str(get(q, "door", "")), str(get(q, "model", MODEL)), get(q, "n", 5))))
   }
 }
 else if cmd == "build-ui" {
@@ -343,7 +343,7 @@ else if cmd == "build-ui" {
     let egx = str(get(q, "egx", EGX))
     let check = [egx + "/build/egx-check.exe"]
     let ladder = get(q, "ladder", LADDER)
-    let r = attempt.run({ dir: str(get(q, "dir", "raid/data/ui/" + st[0].id)), task: uistep.task_for(st[0]), check: check, ladder: ladder, climb: get(q, "climb", 3), max: get(q, "max", 9), door: str(get(q, "door", "http://127.0.0.1:3749")), wants: uistep.expect_for(st[0]) })
+    let r = attempt.run({ dir: str(get(q, "dir", "raid/data/ui/" + st[0].id)), task: uistep.task_for(st[0]), check: check, ladder: ladder, climb: get(q, "climb", 3), max: get(q, "max", 9), door: str(get(q, "door", "")), wants: uistep.expect_for(st[0]) })
     print(json(r))
   }
 }
@@ -387,7 +387,7 @@ else if cmd == "build" or cmd == "run-status" or cmd == "run-verdict" or cmd == 
   else {
     let egx = str(get(q, "egx", EGX))
     let o = {
-      door: str(get(q, "door", "http://127.0.0.1:3749")),
+      door: str(get(q, "door", "")),
       ladder: get(q, "ladder", LADDER),
       climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
       compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
@@ -405,7 +405,7 @@ else if cmd == "ui-plan" or cmd == "ui-element" or cmd == "ui-compose" or cmd ==
   let q = input()
   let egx = str(get(q, "egx", EGX))
   let o = {
-    door: str(get(q, "door", "http://127.0.0.1:3749")),
+    door: str(get(q, "door", "")),
     ladder: get(q, "ladder", LADDER),
     climb: get(q, "climb", 3), max: get(q, "max", 9), egx: egx, check: [egx + "/build/egx-check.exe"],
     compiler: str(get(q, "compiler", "D:/Backups/Downloads/nexus-0.60.356/nexus/emerge/emerge/lang/native/bin/emerge.exe")),
@@ -426,7 +426,7 @@ else if cmd == "work" {
   let q = input()
   let f = str(get(q, "file", ""))
   if not path_exists(f) { print(json({ ok: false, why: "no request DAG at " + f })) } else {
-    print(json(work.work(f, str(get(q, "door", "http://127.0.0.1:3749")), str(get(q, "model", MODEL)), get(q, "max", 1000))))
+    print(json(work.work(f, str(get(q, "door", "")), str(get(q, "model", MODEL)), get(q, "max", 1000))))
   }
 }
 else if cmd == "ask" {

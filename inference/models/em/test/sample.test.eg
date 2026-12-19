@@ -1,0 +1,179 @@
+// em/test/sample.test.eg — piece 3 slice (a), the sampler's chain, proven against llama-server's own numbers before and after its chain (PG14 D piece 3).
+// Run from Nexus: emerge.exe inference/models/em/test/sample.test.eg -o <exe> --test, then the exe (exit 0 passes).
+// The oracle, recorded 2026-12-17 into test/sample/ by llama-server b12716 on em:0.6b's file, the card hidden (-ngl 0), seed 1, one token, no prompt cache:
+//   pN.pre.json  n_probs 100, temperature 1: llama's log-probabilities of its top 100 tokens before any step (a logit, less one number shared by all)
+//   pN.<case>.json  n_probs 100, post_sampling_probs true, with the case's settings from cases.json: what its chain kept, with their probabilities
+use "../sample/chain/run.eg" as R
+use "../sample/chain/pick.eg" as PK
+use "../sample/steps/roll.eg" as RO
+use "../sample/steps/draw.eg" as DR
+use "../sample/chain/chosen.eg" as W
+use "../sample/sample.eg" as SA
+use "../weights/header/header.eg" as H
+use "../tokens/vocab/load.eg" as V
+use "../tokens/bytemap/table.eg" as B
+use "../tokens/chars/settings.eg" as CS
+use "../tokens/text/encode.eg" as E
+use "<emerge>/math.eg" as M
+
+let EM = "inference/inference.database/models/blobs/sha256-9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+let DIR = "inference/models/em/test/sample/"
+let VO = V.load(H.read(EM))
+let MAP = B.table()
+let KINDS = CS.settings()
+let CASES = parse_json(read_file(DIR + "cases.json"))
+let TOL = 0.00001
+
+fn first(f) = parse_json(read_file(DIR + f)).completion_probabilities[0]
+fn before(p) {
+  var c = []
+  for t in first(p + ".pre.json").top_logprobs { c[len(c)] = { id: t.id, logit: t.logprob } }
+  return c
+}
+/** "" when em's list is llama's: the same tokens in the same order, each probability within TOL; else where they part */
+fn differ(em, llama) {
+  if len(em) != len(llama) { return "em kept " + str(len(em)) + ", llama " + str(len(llama)) }
+  for i in 0..len(em) {
+    if em[i].id != llama[i].id { return "at " + str(i) + ": em " + str(em[i].id) + ", llama " + str(llama[i].id) }
+    if abs(em[i].p - llama[i].prob) > TOL { return "at " + str(i) + " (" + str(em[i].id) + "): em " + str(em[i].p) + ", llama " + str(llama[i].prob) }
+  }
+  return ""
+}
+
+/** S5: llama-server gives log-probabilities, a logit less one number shared by all (the log of the sum). Every step but the penalties ignores it; the repeat
+ *  penalty divides a logit above 0 and multiplies one below. So that one number is fitted, per prompt, from case E alone: a token llama kept that the prompt
+ *  holds (penalised) against one it does not. null when case E keeps no such pair. Case G, never fitted to, is the proof. */
+fn shared(p, c, history, s) {
+  let kept = first(p + ".E.json").top_probs
+  var seen = {}
+  var from = len(history) - s.repeat_last_n
+  if from < 0 { from = 0 }
+  for i in from..len(history) { seen[str(history[i])] = get(seen, str(history[i]), 0) + 1 }
+  var pre = {}
+  for x in c { pre[str(x.id)] = x.logit }
+  var a = null
+  var b = null
+  for t in kept {
+    if has(pre, str(t.id)) {
+      if get(seen, str(t.id), 0) > 0 { if a == null { a = t } } else { if b == null { b = t } }
+    }
+  }
+  if a == null or b == null { return null }
+  let n = get(seen, str(a.id), 0)
+  let f = n * s.frequency_penalty + s.presence_penalty
+  let d = M.ln(a.prob / b.prob) * s.temperature
+  let la = pre[str(a.id)]
+  let lb = pre[str(b.id)]
+  // above 0: (la + C) / rp - f - (lb + C) = d
+  let up = (d + f + lb - la / s.repeat_penalty) / (1.0 / s.repeat_penalty - 1.0)
+  if la + up > 0 { return up }
+  // at or below 0: (la + C) * rp - f - (lb + C) = d
+  return (d + f + lb - la * s.repeat_penalty) / (s.repeat_penalty - 1.0)
+}
+fn shifted(c, by) {
+  var out = []
+  for x in c { out[len(out)] = { id: x.id, logit: x.logit + by } }
+  return out
+}
+
+test "the settings are llama's, a setting that is not one is refused, and a step not built is refused when on" {
+  let s = W.chosen({})
+  expect s.top_k == 40 and s.top_p == 0.95 and s.min_p == 0.05 and s.temperature == 0.8 and s.repeat_last_n == 64
+  var said = ""
+  try { W.chosen({ top_q: 1 }) } else e { said = e.message }
+  expect find_text(said, "no setting top_q") >= 0
+  said = ""
+  try { R.run([{ id: 1, logit: 1.0 }], [], W.chosen({ xtc_probability: 0.5 })) } else e { said = e.message }
+  expect find_text(said, "xtc is on") >= 0
+}
+
+test "every prompt and every case: the tokens llama's chain kept, with llama's probabilities; at temperature 0 llama's token" {
+  var same = 0
+  var all = 0
+  var fitted = ""
+  for p in ["p1", "p2", "p3"] {
+    var c = before(p)
+    let history = E.encode(VO, MAP, KINDS, read_file(DIR + p + ".txt"))
+    let C = shared(p, c, history, W.chosen(CASES["E"]))
+    if C == null { fitted = fitted + p + " none (E kept no penalised token); " } else {
+      fitted = fitted + p + " " + str(round(C * 1000) / 1000) + "; "
+      c = shifted(c, C)
+    }
+    for name in ["A", "B", "C", "D", "E", "F", "G"] {
+      if not (name == "E" and C != null) {
+        all = all + 1
+        let s = W.chosen(CASES[name])
+        let got = R.run(c, history, s)
+        let ll = first(p + "." + name + ".json")
+        var d = ""
+        if name == "F" { if got[0].id != ll.id { d = "picked " + str(got[0].id) + ", llama " + str(ll.id) } }
+        else { d = differ(got, ll.top_probs) }
+        if d == "" { same = same + 1 } else { print("  DIFFERS " + p + " case " + name + ": " + d) }
+      }
+    }
+  }
+  print("  " + str(same) + " of " + str(all) + " the same as llama (E is the fit where a shared number was fitted, so not counted there); shared number: " + fitted)
+  expect same == all
+}
+
+/** a case's settings with more changes: a copy, the case left as it was */
+fn also(a, b) {
+  var m = {}
+  for k, v in a { m[k] = v }
+  for k, v in b { m[k] = v }
+  return m
+}
+
+// RW1, the dice as a map (spec RW1 BUILD SPEC): the list drawn from is p1 case A's, em's own and equal to llama's
+fn kept_a() = R.run(before("p1"), E.encode(VO, MAP, KINDS, read_file(DIR + "p1.txt")), W.chosen(CASES["A"]))
+
+test "R1 the same seed and step give the same roll and token every time; another seed gives other rolls" {
+  let c = before("p1")
+  let s = W.chosen(also(CASES["A"], { seed: 42 }))
+  var same = 0
+  var moved = 0
+  for step in 0..200 {
+    let a = PK.pick(c, [], s, step)
+    let b = PK.pick(c, [], s, step)
+    if a.roll == b.roll and a.picked == b.picked { same = same + 1 }
+    if PK.pick(c, [], W.chosen(also(CASES["A"], { seed: 43 })), step).roll != a.roll { moved = moved + 1 }
+  }
+  print("  200 steps: " + str(same) + " replayed the same; " + str(moved) + " rolled otherwise under another seed")
+  expect same == 200 and moved == 200
+}
+
+test "R2 20,000 draws over the 11 llama kept: each token as often as its probability, within 4 sigma; chi-square under the 0.1% line" {
+  let kept = kept_a()
+  let s = W.chosen(also(CASES["A"], { seed: 7 }))
+  let n = 20000
+  var count = {}
+  for k in kept { count[str(k.id)] = 0 }
+  for step in 0..n {
+    let id = DR.draw(kept, RO.roll(s.seed, step, s))
+    count[str(id)] = count[str(id)] + 1
+  }
+  var chi = 0.0
+  var wide = 0
+  var line = "  "
+  for k in kept {
+    let want = n * k.p
+    let d = count[str(k.id)] - want
+    chi = chi + d * d / want
+    if d * d > 16 * want * (1 - k.p) { wide = wide + 1 }
+    line = line + str(k.id) + " " + str(count[str(k.id)]) + "/" + str(round(want)) + "  "
+  }
+  print(line)
+  print("  chi-square " + str(round(chi * 100) / 100) + " (the 0.1% line for " + str(len(kept) - 1) + " degrees: 29.59); beyond 4 sigma: " + str(wide))
+  expect len(kept) == len(first("p1.A.json").top_probs) and len(kept) == 11 and wide == 0 and chi < 29.59
+}
+
+test "R3 seed -1 takes the clock's, gives it back, and that seed replays; R4 another hash is refused" {
+  let c = before("p1")
+  let a = PK.pick(c, [], W.chosen(CASES["A"]), 5)
+  expect a.seed > 0
+  let b = PK.pick(c, [], W.chosen(also(CASES["A"], { seed: a.seed })), 5)
+  expect b.roll == a.roll and b.picked == a.picked
+  var said = ""
+  try { PK.pick(c, [], W.chosen(also(CASES["A"], { draw_hash: "md5" })), 0) } else e { said = e.message }
+  expect find_text(said, "no hash md5") >= 0
+}

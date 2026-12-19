@@ -34,6 +34,23 @@ fn apart(dir) = _listed(dir, "apart")
 /** the folders of the cores it holds that stand elsewhere (holds: ["../raid"], DP6), each whole */
 fn holds(dir) = _listed(dir, "holds")
 fn held(dir) = map(holds(dir), fn(p) = plain(dir + "/" + p))
+/** the names of the slots a core's file says (slots: [{ id: "ui", holds: "..." }, ...], SL1); [] for a folder that is no core. A slot is no bundle (NB1d) */
+fn slot_names(dir) {
+  let f = core_file(dir)
+  if f == null { return [] }
+  let t = text_of(dir + "/" + f)
+  let at = find_text(t, "\n  slots: [")
+  if at < 0 { return [] }
+  let rest = slice(t, at + 11, len(t))
+  var end = find_text(rest, "\n  ]")
+  if end < 0 { end = find_text(rest, "]") }
+  var l = []
+  let parts = split(slice(rest, 0, end), "id: \"")
+  for i in 1..len(parts) { l[len(l)] = slice(parts[i], 0, find_text(parts[i], "\"")) }
+  return l
+}
+/** what the tree passes over in a core's folder: what is apart, and its slots */
+fn passed(dir) = apart(dir) + slot_names(dir)
 /** a path without . and .. where there is something to go back from */
 fn plain(p) {
   var l = []

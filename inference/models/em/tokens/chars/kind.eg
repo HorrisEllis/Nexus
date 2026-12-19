@@ -1,0 +1,9 @@
+// kind(n, s)  what kind the character n is: "L" a letter, "N" a number, "s" a space, "o" anything else: the first of the settings' ranges that holds it, else
+// the settings' otherwise. Every range is in chars/settings.eg, ASCII too: nothing here says what any character is
+fn kind(n, s) {
+  for r in s.ranges {
+    if n < r[0] { return s.otherwise }
+    if n <= r[1] { return r[2] }
+  }
+  return s.otherwise
+}

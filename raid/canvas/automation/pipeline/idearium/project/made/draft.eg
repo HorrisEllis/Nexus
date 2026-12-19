@@ -9,8 +9,10 @@ use "../../build/work/questions.eg" as Qs
 use "../../build/work/read.eg" as Rd
 use "../../build/work/root.eg" as Ro
 use "../../build/work/uuid.eg" as U
+use "./guard.eg" as G
 use "./runs.eg" as Ru
 use "./steps.eg" as St
+use "./told.eg" as T
 let TYPED = "List only the numbers that person types in, never what is worked out from them. One line each, exactly in this form: TYPED name | label | a usual number\nFor another app, about painting a wall, it was:\nTYPED wall_width | Width of the wall, metres | 4\nTYPED coats | Coats of paint | 2\n\nNames are small letters joined by _. At most 6 lines. Write only the lines."
 fn words_of(dir) {
   for n in list_dir(dir + "/idea") {
@@ -31,6 +33,35 @@ fn _tidy(t) {
   var s = trim(t)
   while len(s) > 0 and (s ends_with "," or s ends_with ".") { s = trim(slice(s, 0, len(s) - 1)) }
   return upper(slice(s, 0, 1)) + slice(s, 1, len(s))
+}
+/** what his words say is typed (PL24), the model giving only a usual number for each; [] when one is missing, null when nothing answers */
+fn usual(told, words, door, warm) {
+  let ask = "An app: \"" + words + "\"\nA person types these numbers:\n" + join(map(told, fn(v) = v.name + " (" + v.label + ")"), "\n") + "\n\nGive one usual number for each, as it would be in real life. One line each, exactly in this form: name | number\nWrite only the lines."
+  let reply = Q.ask(door, ask, warm)
+  if reply == null { return null }
+  var l = []
+  for v in told {
+    var start = null
+    for x in split(replace(replace(reply, "\r", ""), "`", ""), "\n") {
+      // a small model leaves words out: the name, or his own words for it, and a number after it are enough
+      let ps = split(x, "|")
+      if len(ps) >= 2 and start == null { if [v.name, N.named(v.label, "_")] contains N.named(ps[0], "_") { start = _num(ps[1]) } }
+    }
+    if start == null { return [] }
+    if start <= 0 { return [] }
+    l[len(l)] = { name: v.name, label: v.label, start: start }
+  }
+  return l
+}
+/** why what it gives cannot be what he wants, or "": it only hands back what was typed, or it is not nothing where he said nothing (PL24 B, C) */
+fn wrong(said, ins, none) {
+  for i in 0..len(ins[0]) {
+    var same = true
+    for j in 0..len(ins) { if abs(num(said[j]) - ins[j][i]) > 0.005 { same = false } }
+    if same { return "it only gives back a number that was typed" }
+  }
+  for j in none { if num(said[j]) != 0 { return "it is not zero where the words say zero" } }
+  return ""
 }
 /** the lines said: [{ name, label, start }] */
 fn typed_in(reply) {
@@ -82,13 +113,23 @@ fn limits(typed, words, root, door) {
     for k in keys(said) {
       let ps = split(k, " ")
       if said[k] >= 2 and ps[0] == v.name {
-        if ps[1] == "least" and num(ps[2]) <= v.start { o.least = num(ps[2]) }
-        if ps[1] == "most" and num(ps[2]) >= v.start { o.most = num(ps[2]) }
+        if ps[1] == "least" and num(ps[2]) < v.start { o.least = num(ps[2]) }
+        if ps[1] == "most" and num(ps[2]) > v.start { o.most = num(ps[2]) }
       }
     }
     l[len(l)] = o
   }
   return l
+}
+fn _at(v, zero) {
+  if v.name == zero { return 0 }
+  return v.start
+}
+fn _free(v, zero) {
+  if v.name != zero or not has(v, "least") { return v }
+  var o = { name: v.name, label: v.label, start: v.start }
+  if has(v, "most") { o.most = v.most }
+  return o
 }
 fn _inside(v, n) = min(get(v, "most", n), max(get(v, "least", n), n))
 /** four sets of what is typed: the usual numbers, and three apart from them */
@@ -101,7 +142,7 @@ fn sets(typed) {
   ]
 }
 /** the working-out, written five times apart: { off, one, n, of, says }, one of those that at least three agree with, the one in the most steps */
-fn agreed(typed, words, ins, dir, root, door) {
+fn agreed(typed, words, ins, none, zeros, dir, root, door) {
   let names = map(typed, fn(v) = v.name)
   let ask = "Someone wants: \"" + words + "\"\n\nThey type: " + join(map(typed, fn(v) = v.name + " (" + v.label + ", like " + json(v.start) + ")"), ", ") + ".\n\nWrite one JavaScript function that works out the number they want:\nfunction answer(" + join(names, ", ") + ") \{ ... \}\n\nOne small step on each line, as: const step_name = ...;\nAbove each line a comment: // Label: how it is worked out, in plain words\nOnly const lines, then return the last one. Use + - * / and Math.min, Math.max. When two units of one thing meet, a step of its own turns the first into the second before they are multiplied (a price for a kilogram and a weight in grams: const kilograms = grams / 1000;). Where a step depends on a number, use ? and :. No if, no let, do not round. Step names are small letters joined by _.\nReply with only the function in one ```js block."
   var said = {}
@@ -115,10 +156,11 @@ fn agreed(typed, words, ins, dir, root, door) {
       else {
         let c = C.code(reply)
         if c.why == "" {
-          let s = St.steps(c.js, names)
-          let l = Ru.runs({ name: "whole" }, c.js, ins, dir, root)
+          let js = G.guard(c.js, zeros)
+          let s = St.steps(js, names)
+          let l = Ru.runs({ name: "whole" }, js, ins, dir, root)
           if s != null and l != null {
-            if len(filter(l, fn(x) = num(x) > 0)) > 0 {
+            if len(filter(l, fn(x) = num(x) > 0)) > 0 and wrong(l, ins, none) == "" {
               let k = join(l, " ")
               said[k] = get(said, k, 0) + 1
               if not has(best, k) { best[k] = s } else if len(s) > len(best[k]) { best[k] = s }
@@ -190,14 +232,29 @@ fn draft(dir, name, door) {
       }
     }
     let off = { ok: false, why: "the model is not answering on " + str(door), came: "", tries: n + 1 }
-    let reply = Q.ask(door, "Someone wants a small app that works a number out. In their words: \"" + words + "\"\n\n" + TYPED, 0.1 + 0.2 * n)
-    if reply == null { return off }
-    var typed = typed_in(reply)
-    if len(typed) == 0 { why = "it named nothing that is typed" }
+    let told = T.told(words)
+    let nil = T.zeroed(words, told)
+    var typed = []
+    if len(told) > 0 {
+      typed = usual(told, words, door, 0.1 + 0.2 * n)
+      if typed == null { return off }
+    } else {
+      let reply = Q.ask(door, "Someone wants a small app that works a number out. In their words: \"" + words + "\"\n\n" + TYPED, 0.1 + 0.2 * n)
+      if reply == null { return off }
+      typed = typed_in(reply)
+    }
+    if len(typed) == 0 { why = "it named nothing that is typed, or gave no usual number for it" }
     else {
       typed = limits(typed, words, root, door)
-      let ins = sets(typed)
-      let a = agreed(typed, trim(words + found), ins, dir, root, door)
+      var ins = sets(typed)
+      var none = []
+      for z in nil {
+        // what he says may be nothing may be typed as nothing
+        typed = map(typed, fn(v) = _free(v, z.name))
+        if z.zero { none[len(none)] = len(ins) }
+        ins[len(ins)] = map(typed, fn(v) = _at(v, z.name))
+      }
+      let a = agreed(typed, trim(words + found), ins, none, map(filter(nil, fn(z) = z.zero), fn(z) = z.name), dir, root, door)
       if a.off { return off }
       if a.one == null { why = "of five ways it was worked out, only " + str(a.n) + " came to the same numbers: say the words plainer" }
       else {

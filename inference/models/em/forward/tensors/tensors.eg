@@ -1,0 +1,10 @@
+// -- in it (written from this folder)
+use "./matmul.eg" as _matmul
+fn matmul(path, g, name, xs, s) = _matmul.matmul(path, g, name, xs, s)
+use "./row.eg" as _row
+fn row(path, g, name, r, s) = _row.row(path, g, name, r, s)
+use "./tensor.eg" as _tensor
+fn tensor(g, name) = _tensor.tensor(g, name)
+use "./vector.eg" as _vector
+fn vector(path, g, name) = _vector.vector(path, g, name)
+// -- end

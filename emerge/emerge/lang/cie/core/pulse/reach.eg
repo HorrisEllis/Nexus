@@ -8,7 +8,10 @@ fn reach(place, f, pulse, kind, m) {
   let back = "ask-" + slice(hex(sha256(bytes(f + kind + json(m) + str(now_ms())))), 0, 16)
   make_dir(place + "/" + back)
   said.back = back
-  _packet.say(place, f, kind, said)
+  if not _packet.say(place, f, kind, said) {
+    _meet.leave(place, back)
+    return { running: false, busy: false, answer: null }
+  }
   let until = now_ms() + pulse.every_ms * pulse.misses
   var answer = null
   var there = true

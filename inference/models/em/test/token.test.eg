@@ -1,0 +1,58 @@
+// em/test/token.test.eg — piece 2, the tokenizer, proven against llama's own tokens for the same texts on the same model file (PG14 D piece 2).
+// Run from Nexus: emerge.exe inference/models/em/test/token.test.eg -o <exe> --test, then the exe (exit 0 passes).
+// The oracle, recorded 2026-12-17 for each test/token/NN.txt into NN.ids, with llama.cpp b12716 on em:0.6b's file, the card hidden:
+//   llama-tokenize.exe -m <em's blob> -f NN.txt --ids --no-escape --log-disable   (the bytes as they are: without --no-escape llama turns a written \n into a
+//   newline first, found on 16.txt; special tokens parsed, llama's default; no BOS: the file says not)
+use "../weights/header/header.eg" as H
+use "../tokens/vocab/load.eg" as V
+use "../tokens/bytemap/table.eg" as B
+use "../tokens/chars/settings.eg" as CS
+use "../tokens/text/encode.eg" as E
+use "../tokens/text/decode.eg" as D
+use "../tokens/tokens.eg" as TK
+
+let EM = "inference/inference.database/models/blobs/sha256-9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031"
+let DIR = "inference/models/em/test/token/"
+let t0 = now_ms()
+let G = H.read(EM)
+let t1 = now_ms()
+let VO = V.load(G)
+let MAP = B.table()
+let KINDS = CS.settings()
+let t2 = now_ms()
+print("  header read " + str(t1 - t0) + " ms; vocabulary, merges and byte map " + str(t2 - t1) + " ms; " + str(len(VO.special)) + " special tokens")
+
+test "the byte map: 256 characters, each byte back from its character, a space is Ġ" {
+  expect len(MAP.to_char) == 256
+  expect MAP.to_char[32] == "Ġ"
+  expect MAP.to_char[10] == "Ċ"
+  var back = 0
+  for b in 0..256 { if MAP.to_byte[MAP.to_char[b]] == b { back = back + 1 } }
+  expect back == 256
+}
+
+test "every text token for token as llama, and back to its own bytes" {
+  var same = 0
+  var all = 0
+  var round = 0
+  var ms = 0
+  for f in sort(list_dir(DIR)) {
+    if f ends_with ".txt" {
+      all = all + 1
+      let text = read_file(DIR + f)
+      let want = parse_json(read_file(DIR + replace(f, ".txt", ".ids")))
+      let a = now_ms()
+      let got = E.encode(VO, MAP, KINDS, text)
+      ms = ms + now_ms() - a
+      if json(got) == json(want) { same = same + 1 } else {
+        var at = 0
+        while at < len(got) and at < len(want) and got[at] == want[at] { at = at + 1 }
+        print("  DIFFERS " + f + " at token " + str(at) + ": em " + json(slice(got, at, at + 6)) + ", llama " + json(slice(want, at, at + 6)))
+      }
+      if D.decode(VO, MAP, got) == read_bytes(DIR + f) { round = round + 1 } else { print("  NOT BACK " + f) }
+    }
+  }
+  print("  " + str(same) + " of " + str(all) + " texts the same as llama; " + str(round) + " of " + str(all) + " back to their bytes; encoding all " + str(ms) + " ms")
+  expect same == all
+  expect round == all
+}

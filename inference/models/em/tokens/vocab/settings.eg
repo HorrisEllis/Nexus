@@ -1,0 +1,3 @@
+// settings()  which tokenizers em reads (tokenizer.ggml.model) and which token types are special: found whole in the text before it is cut, as llama does
+// by default (3 control, 4 user-defined). His to change.
+fn settings() = { models: ["gpt2"], special_types: [3, 4] }

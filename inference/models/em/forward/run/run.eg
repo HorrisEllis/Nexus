@@ -1,0 +1,16 @@
+// -- in it (written from this folder)
+use "./cache_of.eg" as _cache_of
+fn cache_of(key, ids) = _cache_of.cache_of(key, ids)
+use "./hidden.eg" as _hidden
+fn hidden(path, g, ids, s, layers) = _hidden.hidden(path, g, ids, s, layers)
+use "./hidden_from.eg" as _hidden_from
+fn hidden_from(path, g, ids, s, layers, past) = _hidden_from.hidden_from(path, g, ids, s, layers, past)
+use "./keep.eg" as _keep
+fn keep(key, c) = _keep.keep(key, c)
+use "./kept_dir.eg" as _kept_dir
+fn kept_dir() = _kept_dir.kept_dir()
+use "./logits.eg" as _logits
+fn logits(path, g, h, s) = _logits.logits(path, g, h, s)
+use "./shape.eg" as _shape
+fn shape(g, s) = _shape.shape(g, s)
+// -- end

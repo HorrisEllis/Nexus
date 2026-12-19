@@ -1,0 +1,113 @@
+// attention(path, g, l, hs, m, s)  layer l's attention over all the tokens together, each seeing only itself and those before it: q, k, v from the
+// normed input; q and k normed per head (qwen3) and turned by position; each of the heads reads its group's k and v (heads share kv heads); the
+// heads joined and put back through attn_output. kv (EM SPEED (2), 2026-12-17): the cache { buf, count, at, width }; hs are the tokens from position
+// `at` on: their k and v are written into the cache, and every earlier one is read from it
+use "../tensors/matmul.eg" as MM
+use "../tensors/vector.eg" as V
+use "../ops/rms_norm.eg" as N
+use "../ops/rope.eg" as R
+use "../ops/to_half.eg" as Th
+use "<emerge>/math.eg" as M
+fn attention(path, g, l, hs, m, s, kv) {
+  let p = "blk." + str(l) + "."
+  let qs = MM.matmul(path, g, p + "attn_q.weight", hs, s)
+  let ks = MM.matmul(path, g, p + "attn_k.weight", hs, s)
+  let vs = MM.matmul(path, g, p + "attn_v.weight", hs, s)
+  let qn = V.vector(path, g, p + "attn_q_norm.weight")
+  let kn = V.vector(path, g, p + "attn_k_norm.weight")
+  let d = m.head
+  let n = len(hs)
+  let group = idiv(m.heads, m.kv_heads)
+  let scale = 1.0 / sqrt(d)
+  // each token's k heads, normed and turned, and its v heads, written into the cache (piece 5) at its position for every later token
+  let w = kv.width
+  let kb = l * 2 * kv.count * w
+  let vb = (l * 2 + 1) * kv.count * w
+  for t in 0..n {
+    let pos = kv.at + t
+    for h in 0..m.kv_heads {
+      let kk = _held(R.rope(N.rms_norm(slice(ks[t], h * d, h * d + d), kn, m.eps), pos, m.rope_base), s)
+      let vv = _held(slice(vs[t], h * d, h * d + d), s)
+      let at = pos * w + h * d
+      for i in 0..d {
+        float_set(kv.buf, kb + at + i, kk[i])
+        float_set(kv.buf, vb + at + i, vv[i])
+      }
+    }
+  }
+  var outs = []
+  for t in 0..n {
+    var joined = []
+    for h in 0..m.heads {
+      let pos = kv.at + t
+      let q = _held(R.rope(N.rms_norm(slice(qs[t], h * d, h * d + d), qn, m.eps), pos, m.rope_base), s)
+      let c = { buf: kv.buf, k: kb, v: vb, w: w, head: idiv(h, group) * d }
+      var o = []
+      if s.numerics.attention == "f16" { o = _online(q, c, pos, d, scale) } else { o = _exact(q, c, pos, d, scale) }
+      for i in 0..d { joined[h * d + i] = o[i] }
+    }
+    outs[t] = joined
+  }
+  return MM.matmul(path, g, p + "attn_output.weight", outs, s)
+}
+/** a vector as attention holds it: rounded to 16 bits when settings say f16 (llama's cache and its q for the dot), else as it is */
+fn _held(v, s) {
+  if s.numerics.attention != "f16" { return v }
+  var out = []
+  for i in 0..len(v) { out[i] = Th.to_half(v[i]) }
+  return out
+}
+/** one head's attention (its k and v read from the cache c: { buf, k, v, w, head }) as llama's processor runs it with a 16-bit cache (flash attention: a borrowed order, matched on purpose): the keys in turn,
+ *  the running largest score, the sum of e^(score - largest), and the weighted values kept in 16 bits all the way, rescaled when a larger score comes */
+fn _online(q, c, t, d, scale) {
+  var big = 0.0
+  var sum = 0.0
+  var acc = []
+  for i in 0..d { acc[i] = 0.0 }
+  for u in 0..t + 1 {
+    let ka = c.k + u * c.w + c.head
+    var dot = 0.0
+    for i in 0..d { dot = dot + q[i] * float_get(c.buf, ka + i) }
+    let sc = dot * scale
+    var ms = 1.0
+    var vs = 1.0
+    // the first score is the largest so far: nothing to rescale, no number below every score needed
+    if u == 0 { big = sc }
+    else if sc > big {
+      ms = M.exp(big - sc)
+      big = sc
+      if ms != 1.0 { for i in 0..d { acc[i] = Th.to_half(acc[i] * ms) } }
+    } else { vs = M.exp(sc - big) }
+    let va = c.v + u * c.w + c.head
+    for i in 0..d { acc[i] = Th.to_half(acc[i] + float_get(c.buf, va + i) * vs) }
+    sum = sum * ms + vs
+  }
+  var out = []
+  for i in 0..d { out[i] = acc[i] / sum }
+  return out
+}
+/** one head's attention exactly: every score, the softmax over them, the values weighted by it */
+fn _exact(q, c, t, d, scale) {
+  var sc = []
+  var top = 0.0
+  for u in 0..t + 1 {
+    let ka = c.k + u * c.w + c.head
+    var dot = 0.0
+    for i in 0..d { dot = dot + q[i] * float_get(c.buf, ka + i) }
+    sc[u] = dot * scale
+    if u == 0 or sc[u] > top { top = sc[u] }
+  }
+  var sum = 0.0
+  for u in 0..t + 1 {
+    sc[u] = M.exp(sc[u] - top)
+    sum = sum + sc[u]
+  }
+  var o = []
+  for i in 0..d { o[i] = 0.0 }
+  for u in 0..t + 1 {
+    let w = sc[u] / sum
+    let va = c.v + u * c.w + c.head
+    for i in 0..d { o[i] = o[i] + w * float_get(c.buf, va + i) }
+  }
+  return o
+}

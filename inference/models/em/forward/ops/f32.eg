@@ -1,0 +1,10 @@
+// f32(b, i)  a 32-bit float from four bytes at i, low byte first, made into a number by Emerge's f64_make (none in a model's norms is subnormal; one
+// that is, is read as 0 and said nowhere: the weights are checked by the forward pass's proof, not here)
+fn f32(b, i) {
+  let w = b[i] + b[i + 1] * 256 + b[i + 2] * 65536 + b[i + 3] * 16777216
+  let s = w >> 31
+  let e = (w >> 23) & 255
+  let m = w & 8388607
+  if e == 0 { return 0.0 }
+  return f64_make((s << 31) | ((e - 127 + 1023) << 20) | (m >> 3), (m & 7) << 29)
+}

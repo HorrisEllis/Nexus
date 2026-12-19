@@ -1,0 +1,11 @@
+// need(question) — the word that makes a question a need (something to be made, fixed, decided, planned or found out), "" when none: brain.settings "needs", his to change
+// (spec ADDENDUM (k) BR8). The word is kept in the thought, so he sees why his framework ran (H29).
+use "../../know/model/settings.eg" as S
+fn need(question) {
+  let q = " " + lower(replace(replace(replace(replace(question, "?", " "), ".", " "), ",", " "), "\n", " ")) + " "
+  for w in split(S.settings().needs, ",") {
+    let t = trim(lower(w))
+    if t != "" and (q contains " " + t + " ") { return t }
+  }
+  return ""
+}

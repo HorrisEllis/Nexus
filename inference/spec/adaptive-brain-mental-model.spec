@@ -345,3 +345,153 @@
 #     his own sentences back, joined, since that prose seldom has one thing joined plainly to the next. Limits: it knows only the joining words in its list (a verb
 #     not there stays inside the thing: "the pump lifts water …"); no tense, number or he/she of its own; it answers where, why, when by the join, not by
 #     understanding. BR5 stays mapped, with the lattice measured against a full matrix.
+#
+# (see also docs/2026-11-25-cos-pages-the-models-phasemap.spec RW1-RW5, 2026-12-17: em's own history as one WARP 2 chain, branches, rewind)
+# ── ADDENDUM 2026-12-17 (k) — look at him: Em's hat, brain and thinking seen and edited; his framework when something is needed, the lenses on every gap (his) ──
+# James Brooks, 2026-12-17, verbatim: "i want to continue em. inference needs to be able to edit each ,odesl personality, brain , teach, like look at him. i want
+#   to be able to see his brain, his personality, like edit his reasoning and thinking. like i want him to use my innovation framework for everything when
+#   something is needed, and the lenses when gaps are found"
+# His toolkit, run by the coder on it (FRAMEWORK-THREADS, conceptual until measured):
+#   priming ..... end-state: he picks a model in inference and sees him whole: who he is (the hat), what he knows and does not (the brain's models and gaps),
+#                 how he thinks (the framework's steps, the lenses), what he thought (each thought, step by step), and changes any of it where it is; the
+#                 next question goes through what he changed. Invariants: the honest line under every hat (AB32); the brain names no model and calls none
+#                 (BR1); every change a version, nothing deleted; no JavaScript.
+#   gap ......... what is: hats store a framework but nothing wears a hat (PG6c open); Think's steps are fixed (asked, reached, opened, missing): no
+#                 framework runs; a gap is kept but never read through a lens; nothing shows him whole. What must be: all four.
+#   constraints . the brain asks no model, so a framework step is not a call: it is a step of the thought with the words for that step. The caller asks Em
+#                 step by step. The lenses are .lens files (raid/pipeline/lenses), read, not copied.
+#   leverage .... the thought file is where the hat (who), the framework (steps) and the lenses (gap steps) all meet, and it is already the thing he
+#                 reads and edits (AB16). One change in thought.begin carries all three. The face (PG7a) reads the same files after.
+#   hostile ..... H28-H31 below.
+# Builds on PG6a (the hat store), PG6c (wearing), AB16 (thinking is steps), AB18-AB19 (reflection, his framework), BR1 (Think). Nothing new is named.
+# BR6 a hat carries lenses beside its framework (inference/hats/hats.eg: lenses, a list of lens names). Empty means all eleven, tension last (the integrator).
+#     A hat can narrow them; it cannot make them none: lenses on a gap are under every hat, as the honest line is.
+# BR7 Think wears a hat: ask takes who, frame (a .framework path) and lenses (lens names). Inference's wear (PG6c) fills them from the hat worn; the brain
+#     reads the files and names no model.
+# BR8 when something is needed, his framework: a question is a need when it asks for something to be made, fixed, decided, planned or found out (the
+#     words are brain.settings "needs", his to change, and the thought says which word made it one). Then each of the framework's steps (its order:
+#     after) is a step of the thought: its id, its section, what it does, and the words for the model for that step alone (who, what is known, the
+#     question, what the steps before gave, "Do only this step: <does>", the honest line). Not a need: one step, as before.
+# BR9 when a gap is found, the lenses: a gap is the question not known, or the words in it nothing here has. Each lens of the hat is a step: the lens,
+#     what it asks, and the words for the model to read that gap through it. The gap kept in the brain names the lenses it was read through. Known
+#     or not, the gap steps are made; no model is asked to fill a gap with a guess (BR1's not known stands).
+# BR10 look at him: one read, inference.eg hats {"do":"look","id":…}: the hat (every field, its versions), its framework's steps, its lenses with what
+#     each asks, the brain (models, open gaps, by id and name), and his last thoughts with their steps. Edited where it is: the hat by change (a version),
+#     the brain by Know (teach, correct, undo), the framework and lenses by their own files, a thought's step by its file. Nothing here is a form.
+# BR11 Em's own hat, made in his data from his words: curious, wants evidence, context and to understand, tries to break his own models, thinks in
+#     systems, thinks like James with his framework and the gaps (2026-12-16: "hell want to fill in gaps, be curiosu, think in systems, think like me
+#     honestly. with my framework, and all thee gaps"). Framework: inference/frameworks/multidisciplinary.framework. Lenses: all.
+# Not in this slice: the face on the Emergence canvas (PG7a, next, his to see this first); a step edited and the thought run again from it (PR11);
+#     Em asked step by step by the caller (the door's job, after the face).
+# Proof: PR20 a need in Em's hat gives the framework's nine steps in order, each with its words; not a need gives one · PR21 a question not known gives
+#     the eleven lens steps, tension last, and the gap names them; a hat narrowed to two gives two; a hat with none still gives eleven · PR22 look shows
+#     a hat changed twice with both versions, a model taught, a gap and a thought with its steps, read back after a restart · the 39 brain checks and
+#     the 17 hat checks unchanged.
+# Hostile, the coder's:
+#   H28 nine framework steps and eleven lenses on em:0.6b fill its room: each step carries only its own words and what the step before gave; the
+#       known text is cut to the room (BR2) once, not per step.
+#   H29 a need by words will miss some and catch some it should not: the thought keeps the word that decided it, so he sees why and changes the list.
+#   H30 words that tell Em to use the framework are not Em using it (H13): PR20 shows the steps are there; whether Em's answers are better with them is
+#       measured after, a prediction written first.
+#   H31 the steps make a thought file long: it is still one file per thought, read step by step; nothing is folded away from him.
+#   BUILT 2026-12-17 (BR6-BR11):
+#     inference/brain/think/thought: need.eg (the word that makes a need, brain.settings "needs"), frame.eg (his framework's steps in their order, read from its
+#       ```eg framework-steps block; raid/pipeline/framework.eg's reader is not used because its closures are not in the native subset), lenses.eg (the .lens
+#       files where they are, tension last, never none), find.eg (a file named from Nexus, found walking up); begin.eg writes them as steps: do_<n> and
+#       do_<n>_prompt, lens_<n> and lens_<n>_prompt, with who, need, framework and gap. Think.ask takes frame and lenses (both may be left out: older asks
+#       still work). A gap kept in the brain names its lenses (know/model/write.eg FIELDS + lenses). Speak's thoughts read their gaps through all eleven.
+#     inference/hats: lenses on a hat (a list of names; empty is all); look.eg and the store's "look" ask (BR10).
+#     BR11: hat "em" made in his inference/inference.database/hats, version 1; look shows innovation-toolkit with 9 steps, 11 lenses, his brain with 0 models.
+#   MEASURED: inference/test/brain.test.eg 48 of 48 (39 before, unchanged, and 9 new: PR20, PR21); inference/hats/test/hats.test.eg 21 of 21, 3 of 3 again as
+#     the restart (HS-23 to HS-26 new, PR22 in part).
+#   FOUND and fixed at its root while proving it: brain.exe built today sees its program path whole, so a copy of the brain under Nexus (the test's
+#     build/test-brain) walked up and learned into his real brain: the first failing run wrote 2 models and 4 thoughts there (all from the test, removed; his
+#     brain held only working.eg before, which was rewritten by them). know/model/home.eg: a brain whose own folder is not inference/brain keeps beside itself.
+#     The brain built before today only stayed apart because the test started it by a relative path.
+#   NOT YET: the face (PG7a, on the Emergence canvas): until then he looks through the "look" ask; the caller asking Em step by step and filling {before};
+#     a step edited and run again (PR11); the chat wearing Em's hat (PG6c's wear in the door).
+
+# ── ADDENDUM 2026-12-17 (l)  only what is useful is integrated: analysis, synthesis and antithesis as signal to noise, measured by sigmas and deltas (his) ──
+# His words, in order: "im saying we use analysis to break it down, then use synthesiss and antithsis as a signal to noise to only integrate what is
+#   useful" · "using the sigmas and deltas" · "so it. update the spec. then build it". Before them, the same evening: "when the task is achieved or
+#   whatever, when it's learned from ... it could be deleted or purged ... or else it's just gonna get fucking massive" · "the steps could always correlate
+#   with the ledger ... a referential point of memory ... kind of stateless" · "ID'd to the brain, which is the mental model". His framework, Part 3:
+#   "Expansion <-> contraction, synthesis <-> antithesis (analysis) = emergence" · "One gap = anomaly. Two = coincidence. Three = an invariant" ·
+#   "Invariants here = two+ points in deviation (measured in sigmas); the gaps between measured in deltas" · Part 5: "Signal = alignment + fidelity +
+#   expansion". MOD-SIGMA-DELTA (Emerge crf-cie-eg.spec, 2026-12-13): sigma the deviation from the learned middle, delta how far past the band.
+# What is there (read 2026-12-17): Know keeps lessons as models (never deleted; standing "only said"); Judge attacks them (held, bent, broke) and calls one
+#   crystallized by counting (crystal = 3 different attacks held, none bent); Judge.worked counts used and helped. Nothing measures a lesson's uses.
+# BR12 a use is measured, not only counted: Judge.worked takes, beside ids and helped, gain (a number: how much the use closed the gap it was used on;
+#   more is better) and context (what it was used in: a thought, a task). A model keeps its gains and contexts in order (fields gains, contexts).
+#   Uses without a gain are counted as before and not measured (older asks still work).
+# BR13 the gate (know/model/weigh.eg), Emerge's own instrument (field/wave.eg measure, the brain's pinned copy), run after every use and every attack:
+#   analysis     a lesson's uses, each its gain, from its own folder: nothing else read.
+#   synthesis    converged: at least `crystal` measured uses (his three), and the last one's sigma against all the gains before it within `converge`
+#                (settings; swings). One use is an anomaly, two a coincidence, three converged inside the band an invariant.
+#   antithesis   no gap: every measured use from the third on has delta 0 against the ones before it (way "dip": a gain below the band its troughs
+#                hold is the gap); never broke and never bent (Judge); no drift: a lesson that declares band "lo hi" has a learned band inside it.
+#   signal       alignment: the mean gain is above 0 (it served the goal) · fidelity: the synthesis and antithesis above · expansion: used in at least
+#                `contexts` (settings) different contexts. Written on the model as signal, with each number, so he reads why.
+# BR14 integrate only the signal: a lesson that passes is "integrated" (above held and crystallized): Reach gives it `integrated` (settings) more when
+#   it covers a question. One that was integrated and fails a later use or attack goes back (to held when it held, else only said), with why it went:
+#   memory corrects itself the way it grew. Nothing is deleted (Know's law); noise stays where it is and is never integrated.
+# BR15 nothing hardcoded: converge, contexts and integrated are settings beside crystal, his to change in brain.settings.
+# Not in this slice: analysis splitting a finished thought into candidate lessons by itself (the caller teaches them, as today); the cold store and
+#   purge of noise (the core's settle and snapshot hold the chain; purging a body and keeping its hash is his to decide); the pipeline asking em.
+# Proof: PR23 three uses with steady gains in two contexts: integrated, its signal said · PR24 the same with one context: not (expansion) · PR25 a
+#   use whose gain falls below the band: a gap, not integrated (antithesis), and an integrated one demoted with why · PR26 an attack that bends an
+#   integrated lesson demotes it · PR27 a declared band the learned one goes past: drift, not integrated · the 48 brain checks unchanged.
+# Hostile, the coder's: H32 three numbers are a thin band: the band widens with few points and so lets more in; converge is his to tighten, and the
+#   count is his three. H33 gain is said by the caller: a caller that says high gains integrates junk. The check is Judge: an attack that bends or
+#   breaks takes it out again; gains are kept, so a lying caller is found in the lesson's own file.
+#   BUILT 2026-12-17 (BR12-BR15):
+#     inference/brain/know/model/weigh.eg (new): the gate, one function; Emerge's wave measure from the brain's own pinned crf-cie-eg/field/wave.eg
+#       (deviation for sigma, measure "dip" for delta, baseline for drift). A model keeps gains, contexts, band and signal (write.eg FIELDS).
+#     judge/standing/worked.eg: worked(ids, yes, gain, context); Judge.worked takes gain: num? and context: string? (older asks counted only, as before).
+#     judge/standing/attack.eg: held keeps an integrated lesson integrated and weighs it again; bent or broke demotes it with "demoted: " and why;
+#       what replaces a broken one starts with no gains. know/model/teach.eg and Know.teach take band: string?. know/model/cover.eg: integrated adds
+#       `integrated` when it covers a question. know/model/settings.eg: converge 2, contexts 2, integrated 0.3.
+#     brain.exe rebuilt (Nexus bin core.exe build). inference does not hold the brain, so nothing else was stopped.
+#   MEASURED: inference/test/brain.test.eg 55 of 55: the 48 before unchanged, and 7 new (PR23, PR24, PR25 twice, PR26 with its before, PR27). As written
+#     by the test's lessons: "integrated: 3 gains, mean 0.51 ..." · "not integrated: used in 1 of 2 contexts" · "gain 3 (0.2) fell 0.3 below the band the
+#     ones before it held: a gap" · "demoted: the last gain is -41 sigma from the ones before it ... a gap" (an integrated one, a fourth gain 0.1, back
+#     to only said) · "demoted: bent by an attack" · "drift: its gains learned 0.5 to 0.5, outside the band it declares (0.6 to 0.9)".
+#   NOT YET: Reach's integrated weight is in, not proven by a check of its own; analysis splitting a finished thought into candidate lessons by itself
+#     (the caller teaches and says the gain); the pipeline asking em step by step and saying each step's gain; the cold store and purge (his to decide).
+
+# ── ADDENDUM 2026-12-18 (l) — the brain keeps what each model can do: its limit, and the constraint that moves it (his) ──
+# James Brooks, 2026-12-18, verbatim: "i want to use the models size a working constraint until we hit a real wall." · "no im saying in the brain core" ·
+#   "ems as a constraint to innovate." · "like contraints are a generative space for innovation." · "then we use that. each step has a defined limit." ·
+#   "constraints define the boundaries, fields are the dynamic content that fills the space." · "maybe they plan each next step before coding the current?" ·
+#   "everything the same on every step. ... as little code as possible, without losing the leverage or drifting from the end state."
+# MEASURED 2026-12-18, the 3b (qwen2.5-coder-abliterate:3b) at temperature 0, one kind of work: rules about a number, done in order. Size is the number of
+#   rules. It writes JavaScript, from_js turns it to Emerge, the answers were worked out by Emerge first. Trial and every answer: build/wall-2026-12-18.
+#     as first asked, 1 to 24 rules:                      32 of 72 right. 36 of the 40 wrong had a loop nobody asked for: "if" read as "while".
+#     one sentence added ("Each step is done once: use if, never a loop"), new numbers: 69 of 72; 8 of 8 at 24.
+#     the same new numbers without the sentence, at 2, 8 and 24 rules: 11 of 24. With it: 24 of 24.
+#     the wall: 48 rules 2 of 5 · 96 rules 0 of 5.
+#     the 96 cut: pieces of 24, 2 of 5 · pieces of 12, 4 of 5. No piece was tested before it was joined; one bad piece spoils the whole.
+#   The coder's prediction (right to 3, failing by 12) was wrong. Few tries past 24 (5 each), and one kind of work: no number here holds for another kind.
+# BR12 a limit is a mental model like any other, taught to Know: which model, which kind of work, the size it held at, the size it broke at, the evidence.
+#      Not a setting: it is measured again when the model, the kind of work or the words change, and Judge can bend or break it.
+# BR13 a constraint that moved a limit is a lesson with its gain. Before a piece is cut smaller, the wrong answers are read for one cause in common; a
+#      constraint against it is tried first. Cutting is for the real wall.
+# BR14 the pipeline asks the brain for the limit (raid/pipeline/decompose.eg asks the 3b itself today, UNIT) and tells it each piece's result after.
+# BR15 a piece is tested by itself before it is joined. What it hands to the next piece is said before it is coded: the next step planned first (his question).
+# PROOF: the 96-rule job, cut by the brain's own limit, each piece tested and asked again when wrong: right 5 of 5. Then another kind of work, its limit learned.
+# NOT BUILT: BR12 to BR15.
+#
+# ── ADDENDUM 2026-12-18 (m) — the link is the pulse (his); tried on two small cores before the brain is touched ──
+# James Brooks, 2026-12-18, verbatim: "the link is using the pulse to connect them automatically i feel like, sharing each others resources and fingerrpint and
+#   the link creates a relatoinal field." · "the cores basically are my nexus 4." · "thats why i want each system to be linked. use similar grammer." ·
+#   "try to have them manipulate the field. look at emergence field spec workshop" · "each gap needs to be defined with relations."
+# MEASURED 2026-12-18: two cores made new from the default one, neither naming the other: "knows" gives a limit, "asks" wants one (build/pulse-trial, *.part).
+#     both running: joined by what they give and take, name and shape. "asks" asked once: answered by the other in under 0.41 s, the looking included.
+#     "asks" told that 24 held: "knows" held 24 after, gave 24 to the next ask, and still had it after both were stopped and started.
+#     "knows" stopped: the ask was refused and kept as a gap, "did not go to knows: it is not there". Started again: joined again, nothing told.
+#     relationships.eg of "asks" held three relations, each with how often it was crossed: made by the crossing, none declared. His relational field, as he says it.
+#   SEEN, not mended: in one of the two tries with "knows" stopped the ask came back ok, with no answer; it was kept only as "unrouted" in the gaps table.
+#   NOT TRIED: three cores or more; two that give the same thing; the real brain and pipeline; another PC.
+# BR14 CORRECTED: no wiring. The brain gives "limit" and takes "limit_of" and "learned"; the pipeline's core gives and takes the other side. The pulse joins them.
+#      raid/pipeline/decompose.eg is a file of functions, not a component, so it has no side to join: a component of RAID's core carries it.
+# NOT BUILT: this on the real brain and pipeline.

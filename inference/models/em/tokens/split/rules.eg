@@ -1,0 +1,7 @@
+// rules(pre)  the cut named pre from settings.eg, or it is refused, named: a file whose cut em does not know is never cut another way
+use "./settings.eg" as S
+fn rules(pre) {
+  let s = S.settings()
+  if not has(s, pre) { raise("token: this file's cut is " + str(pre) + "; em knows " + join(keys(s), ", ") + " (split/settings.eg)") }
+  return s[pre]
+}

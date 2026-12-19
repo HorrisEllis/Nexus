@@ -1,4 +1,7 @@
 // em.eg -- em, a core (engine): what it is, what is in it, and its components.
+// Made from the model core 2026-12-17 (emerge/core/model; Nexus docs/2026-11-25-cos-pages-the-models-phasemap.spec, EM FROM THE MODEL CORE): its slots,
+// filled by em's own parts: weights (his gguf reader), tokens (his tokenizer), forward (the model's maths on the processor), and sample. James Brooks,
+// 2026-12-17: "after that spec do the math. get it done them em from the core" · "final results first, then get it done".
 // James Brooks, 2026-12-16: "just make the emerge core the default" · "remember nothing hardcoded": every number a core works by is said here, in
 // its own file, and changing it here changes every core made after. cause: each event names what caused it · measure: sigma and delta of every number
 // · regression: the name in an ask that says what is being proven · window: how many of its last values a number learns from · snapshot: entries in
@@ -9,8 +12,13 @@
 // looks for a packet (look_ms), how many beats missed is gone (misses), how many cores one ask may cross (reach).
 use "<core>/core.eg" as core
 // -- in it (written from this folder)
-use "./gguf/gguf.eg" as gguf
+use "./weights/weights.eg" as weights
+use "./sample/sample.eg" as sample
+use "./tokens/tokens.eg" as tokens
+use "./forward/forward.eg" as forward
 // -- end
+// em's maths into his pick: the next token's highest numbers, straight to the sampler (his, 2026-12-17: "Connect them")
+wire forward.Forward.candidates -> sample.Sample.pick
 
 core.begin({
   name: "em",
@@ -28,6 +36,14 @@ core.begin({
   axioms: [],
   tables: {},
   api: false,
+  slots: [
+    { id: "idea", holds: "what it is to be, in his words" },
+    { id: "spec", holds: "what must hold of it, and how that is proven" },
+    { id: "ui", holds: "its face: the files that show it and nothing else" },
+    { id: "weights", holds: "reading one model's file: its settings and its weights (em: his gguf reader)" },
+    { id: "tokens", holds: "text into that model's token ids and back (em: his tokenizer)" },
+    { id: "forward", holds: "the model's own maths, from token ids to the numbers sample picks from (pieces 4-6)" }
+  ],
   pulse: { meet: ".pulse", up: 16, every_ms: 1000, look_ms: 5, misses: 3, reach: 16 }
 })
 

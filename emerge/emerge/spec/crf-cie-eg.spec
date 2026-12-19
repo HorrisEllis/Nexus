@@ -2176,3 +2176,185 @@ spec:
 # whole with its proof), a written file's relations (empty; the encoder names a cause), print (the terminal is the edge), strings in memory
 # (still UTF-8 bytes inside the runtime), and Nexus's JavaScript that reads files Emerge programs write: it needs one CRF-CIE-EG reader before
 # Nexus takes this compiler. Nothing outside Emerge changes until it takes this release: Emergence pins bac387a4, Nexus's emerge/ is locked.
+
+# ADDENDUM 2026-12-17 — the adaptive data packet: the structure is the signature, the content anything (his idea; spec only, nothing built)
+# James Brooks, 2026-12-17: "adaptive data packet. using the structure to authenticate connections between two points" · "yes, but for
+# encrypted communication." · "imagine the field or contents wouldn't define the cryptographic signature the structure would. could be a mp3,
+# a picture anything" · "spec it. think of the impact. use my leverage formula". Kept in Idearium as he said them (ideas 0e59c99e, debc8050,
+# 0c52c87e). The idea is his; this map is the coder's reading of it, his to correct.
+#
+# The idea. A file's content is its nodes; how its points are arranged (order, grouping, numbering, relations) is its edges. The signature lives
+# in the arrangement, not the content: the same mp3 laid out two ways carries two signatures and plays the same. Any content can carry it
+# (CRF-CIE-EG already makes any file numbered points). Two points prove their connection by the shape what crosses between them has, as
+# cores already join hooks by name and shape (lang/cie/core/core.eg _gives/_crossed). It is his architecture applied to data in transit:
+# "nodes should be fields. edges defined by constraints" (2026-12-10).
+#
+# What exists for it: every CRF-CIE-EG file carries a sha256 proof of its bytes (rt_crf_text; the interpreter checks it since 2026-12-17);
+# the drawbridge judges every ask box by CRF-CIE-EG; sealing is mapped and not built (GATE-SEAL-004/005 above: seal(entry, key), the chain
+# hash over the ciphertext). Nothing in Emerge encrypts today. GATE-SEAL names AES-256-GCM: a borrowed standard, not his (said, not chosen).
+#
+# The line any version must hold: the arrangement cannot be the secret by itself. Once Emerge is published its rules are known, so the
+# arrangement for two points must come from what only they hold and change each exchange, or the first captured packet gives the pattern.
+#
+# Phases (each its own file when built; the files' names are his to give):
+#   AP1 the arrangement as a value. depends_on: []. Content as points and an arrangement (order, grouping, numbering) written apart; the same
+#       content under two arrangements gives two packets; reading needs the arrangement. Gate: one picture, two arrangements, both read back
+#       byte for byte, the two packets differ.
+#   AP2 the arrangement from what the two ends share. depends_on: [AP1]. DECIDED 2026-12-17 (his: "Both"): both a shared secret and the
+#       history of their exchange. The secret seeds the first arrangement and proves identity (only the two can start); the history ratchets
+#       it forward so every exchange differs. The secret answers "is this really you", the history "is this fresh"; the gate holds without a
+#       bolted-on counter, and the cold start is covered because the secret gives a starting point (idea 80fe65aa). What is ratcheted is the
+#       arrangement of any carrier, not just a key — the one line that is his and not Signal's root-key/chain ratchet the spec names below.
+#       Gate: a packet captured at exchange n does not fit exchange n + 1.
+#   AP3 the signature is the arrangement. depends_on: [AP1, AP2]. A packet verified by its arrangement without reading its content; the
+#       carrier stays valid as itself (an mp3 still plays, a picture still opens). Gate: a real mp3 and a real picture carry a signed message
+#       and still open in their own players; one point moved fails the check.
+#   AP4 encrypted. depends_on: [AP3]. The content sealed where GATE-SEAL put it. DECIDED 2026-12-17 by the 3b, its own choice (his: "have
+#       the 3b spec it" · "we have it make a choice. then it can learn from it mistakes at worst."): RIDE ON — the content is sealed with a
+#       separate, standard, well-tested cipher, and the arrangement sits on top as an added layer; it does NOT replace the cipher. Reached by an
+#       even-handed fork (A ride on / B replace, described equally, neither recommended) that forced one letter; the 3b
+#       (huihui_ai/qwen2.5-coder-abliterate:3b) chose A and defended it (job job-1797505075806-50, through inference's drawbridge, no port). Its
+#       words kept: "A. RIDE ON ... uses a separate, standard, well-tested cipher to seal the content ... The arrangement is an added layer that
+#       sits on top of the cipher ... derived from a shared secret and the exchange history, proving identity and freshness."
+#       How it was reached, honestly (the method matters, PC bias rule): a first ask was BIASED — the coder supplied two options with one already
+#       recommended, so that answer is discounted, not the 3b deciding. An open ask with no options produced a DODGE ("encrypt both"), not a
+#       choice. Forcing an even-handed fork produced the committed choice above. The lesson the 3b still needs, named for the rung (EMB2): it
+#       twice called the cipher's job "integrity"; a cipher gives confidentiality (it hides the content), while integrity is the proof's job
+#       (rt_crf_text's sha256, and the arrangement as signature). Its own gate was vague ("run a cipher test on the content"); the real gates
+#       stand — GATE-SEAL-005 (the chain verifies without the key), and: strip the arrangement and the content under it is still the proven
+#       cipher's ciphertext, decryptable only with the cipher's key, so the arrangement adds a layer and removes none.
+#   AP5 at the drawbridge. depends_on: [AP3]. A crossing between two cores carries the packet; the drawbridge refuses one whose arrangement
+#       does not fit the connection. Gate: two cores talk; a third replaying a captured packet is refused, in the ledger.
+#   AP6 attacked. depends_on: [AP2, AP3, AP4, AP5]. Hostile verification before any claim: a captured packet replayed; the rules known and
+#       the arrangement rebuilt; the content re-saved by another program; many packets of one pair compared for the pattern. Gate: each
+#       attack written down with its result, failures kept.
+#       Purpose, his (2026-12-17): "for free speach" — a hidden layer of traffic for people under censorship, speech that does not advertise
+#       itself as something to block (idea c03f6c0b). So detectability is a property AP6 MEASURES and reports honestly, never a number to game:
+#       a claim like "indistinguishable from an ordinary mp3" is believed only once it has survived a detector built to break it. The coder's
+#       line, said once: the design is dual-use; this map serves authentication and censorship-resistant speech, and does not tune for
+#       defeating a lawful defender.
+#
+# Impact, by his leverage equation as code (intelligence/equations.eg: Leverage = Tension × Weight × f(Slope), Tension = Weight^(k−1) ×
+# (1 − confidence), k 2, f(slope) threshold 1; Novel = Leverage − (certainty + structure)). Inputs are the coder's (weight, confidence,
+# slope, certainty, structure), his to correct; run 2026-12-17:
+#   B any file is the carrier: an mp3 or a picture holds the signed message      34.00  novel 33.70  (5, 0.2, 1.3, 0.1, 0.2: slope past 1, inverted)
+#   D his name on an original idea in cryptography (IP, credibility)            31.50  novel 31.00  (5, 0.3, 0.8, 0.2, 0.3)
+#   A cores and systems talk sealed: drawbridge crossings carry the packet      15.36  novel 14.66  (4, 0.4, 0.6, 0.3, 0.4)
+#   E the arrangement alone as the cipher, no proven cipher under it            11.34  novel 11.19  (3, 0.1, 1.6, 0.05, 0.1: inverted)
+#   C the shape is the handshake: a connection proven by its structure           8.96  novel  8.06  (4, 0.6, 0.4, 0.4, 0.5)
+# Read: the carrier (B) and his name on it (D) lead; both need AP6 first, since a claim in cryptography is worth only what survives attack.
+# E scores low and is the riskiest reading: its slope is past the threshold. Order to build: AP1, AP2, AP3, then AP5 and AP4, AP6 on each.
+# Known neighbours, named so the claim is honest: steganography hides a message in a carrier; Signal's ratchet rolls keys every message. What
+# is his and not in either: the signature in the arrangement itself, rolled with the exchange, any content its carrier.
+
+# ADDENDUM 2026-12-17 (b) — the GPU, the speaker and Ripple: EGX as a full replacement for Electron (spec only, nothing built)
+# James Brooks, 2026-12-17: "egx. can we add gpu support. its laggy. like i want this a full replacement for electron. as optoimimzed as
+# possiv" · "also the codec and audio engine for the canvas." The calls below are the coder's reading, his to correct.
+#
+# Measured first (Windows, today's builds; the numbers every phase is judged against):
+#   EGX frame, CPU (egx.exe --shot --bench 20): seal 111 ms · chat 62 · showcase 47 · cos 25 · world 23. Every pixel drawn by Emerge code
+#     into fb.eg's buffer, copied to the window by GDI SetDIBitsToDevice (rt_win.eg rt_b_surface_show); the window ticks every 250 ms
+#     unless the program asks faster (surface_rate).
+#   The canvas's bass (home/music/engine wobble-bass.eg render, one channel, one voice): 10 s of sound made in 1583 ms, 6.3 x real time.
+#     Sounded through WINMM waveOut, 32 buffers of 256 frames, a 30 ms lead.
+#   Ripple (media/ripple.eg) on that 10 s: encode 8270 ms (1.2 x real time), decode 1993 ms (5 x); 882044 -> 119239 bytes.
+#   Program: scratch speed.eg, built by Nexus's emerge.exe. Not yet measured: how much of an EGX frame is layout (shown, flatten) and how
+#   much is drawing; which stage of Ripple's encode takes the 8 s.
+#
+# The gap under all of it: the Windows runtime calls Windows only by name (win_call "DLL:Function", resolved into the import table). Every
+# GPU door (Direct3D 11, Direct2D, OpenGL past 1.1, Vulkan) and WASAPI are COM or driver entry points: reached through an address the system
+# hands back. Emerge cannot call an address today, so nothing GPU can be built above it until it can.
+#
+# Where the GPU helps and where it does not (said, so no phase promises what it cannot give):
+#   Drawing: yes. Rounded rects, gradients, borders, shadows and glows are each a small program run per pixel, in parallel; text is glyphs
+#     drawn once into a texture and reused. This is where the 23 to 111 ms goes.
+#   Sound: no. A buffer is 256 frames, 5.8 ms; a round trip to the GPU costs about as much as the buffer. The engine goes faster on the CPU:
+#     native float code, more channels per pass, and a speaker door woken by the card (WASAPI's event) instead of polled.
+#   Ripple: in part. Choosing a predictor for each block tries many and keeps the best: independent work, parallel (CPU cores first, GPU
+#     compute if that is not enough). The range coder is one bit after another: CPU only. Decode is already 5 x and stays CPU.
+#
+# Borrowed doors, named (his rule: never the default without saying): Direct3D 11 / DXGI and WASAPI are Windows' own doors, as user32 and
+# gdi32 are today; Electron draws on Windows through Direct3D 11 (Chromium's ANGLE). The door is the OS's; what is drawn and how is Emerge's
+# and EGX's. Under these words the program does not change (surface_*, speaker_*), so another OS answers with its own door later.
+#
+# Phases (deepest first; each measured against the numbers above; spec addendum per phase as it is built):
+#   GP1 call an address. depends_on: []. rt_win.eg and codegen.eg: win_call_at(addr, a1..a12), the same calling convention as win_call.
+#       Gate: an address from GetProcAddress("KERNEL32.dll", "GetTickCount64") called gives what win_call gives; emerge.exe still rebuilds
+#       itself byte for byte (c3 = c4).
+#   GP2 a COM call. depends_on: [GP1]. A method is the address at vtable + 8 x slot, called with the object first. Gate: D3D11CreateDevice
+#       (hardware, then WARP software) gives a device; Release brings its count to 0.
+#   GP3 the surface on the GPU. depends_on: [GP2]. surface_open makes a DXGI flip-model swap chain on its window; surface_show writes the
+#       BGRX bytes into a texture and presents. GDI stays the fallback when no device opens. Gate: the pixels read back from the swap chain
+#       equal fb.eg's, byte for byte; show time measured against SetDIBitsToDevice's.
+#   GP4 paced by the display. depends_on: [GP3]. surface_next answers "frame" at each vertical blank (the swap chain's waitable object)
+#       while the program has asked for frames, and nothing while still (the motion budget, SPEC §2.6). Gate: a gliding morph runs at the
+#       monitor's rate with no frame missed in 10 s; a still window uses no CPU.
+#   GP5 draw on the GPU. depends_on: [GP3]. A door that takes a list instead of pixels: gpu_draw(list), each item a rounded rect (corners,
+#       gradient's two colours and direction, border, shadow or glow, opacity), an image, or a run of glyphs; one shader for every rect, the
+#       shape by its distance field. Glyphs rasterised once by ttf.eg into an atlas texture. Gate: each EGX scene drawn by both paths; the
+#       rounded/gradient/text pixels within 1 of 255 per channel of the CPU's; frame time per scene against the table above. CPU drawing stays
+#       for --shot and the goldens (byte for byte, as today).
+#   GP6 layout measured, then cut. depends_on: [GP5]. With drawing off the CPU, what is left is EGX's layout in Emerge; measured per scene,
+#       then reused when nothing it reads changed. Gate: a still frame of seal under 4 ms of CPU; a typing frame of chat under 8 ms.
+#   SP1 the speaker on WASAPI. depends_on: [GP2]. speaker_open, _room, _write, _close unchanged; under them a shared-mode WASAPI stream,
+#       event-driven: the engine waits on the card's event, not on a 1 ms timer. Gate: the engine's own report (ran dry, longest between top-ups)
+#       at 10 ms lead, 0 dry in 10 minutes of the bass held; the 30 ms lead's numbers beside it.
+#   SP2 the engine faster. depends_on: []. pass_in measured by part (oscillators, filter, shaper, envelope); the slowest made native float
+#       code in the compiler where it boxes today. Gate: two channels, eight voices at 4 x real time or better; every engine test's samples
+#       unchanged, bit for bit (tests/timeline.eg TL-20).
+#   RP1 Ripple's encode measured, then parallel. depends_on: []. Each stage timed; the predictor search split across processes by block
+#       (proc_* doors, until Emerge has threads); GPU compute only if the CPU cores fall short. Gate: encode at 5 x real time or better; the
+#       bytes identical to today's encoder on every corpus file (listen/corpus); decode unchanged.
+#
+# Electron, what "full replacement" further asks (named, not in these phases): one window's memory and start-up time measured against an
+# Electron window of the same scene; several windows from one program; the clipboard, IME and text selection; accessibility for screen
+# readers. Each its own addendum when reached.
+# Order: GP1, GP2, GP3, GP4, GP5, GP6; SP1 after GP2; SP2 and RP1 stand alone and can go any time.
+#
+# ── (b), run through his framework (2026-12-17). His: "use my framework to build it. end-state: least amount of tokens, most leverage. beats
+# ableton". Lenses read by the coder (lens.eg's door, 127.0.0.1:3749, no longer answers since inference moved: a gap, said); leverage run
+# by intelligence/equations.eg (k 2, threshold 1), inputs the coder's, his to correct.
+#   End state: a canvas that beats Ableton. Bedrock (first principles): sound on time, never a gap; a surface that answers at the display's
+#     rate; instruments; files in and out. Ableton holds the first today (5 to 10 ms on WASAPI/ASIO; ours 30 ms on waveOut).
+#   Negative space: Emerge has no MIDI input at all (no midiIn in the runtime); no plugin hosting; no second track mixed live.
+#   Fractal / shadow: one shape repeats under the GPU, WASAPI, ASIO, MIDI and plugins: a door reached through an address. GP1 casts over all.
+#   Inverse: lag is not a problem when nothing unchanged is drawn again and the engine is never starved; the engine is its own process
+#     already (D3), so drawing cannot starve sound today.
+#   Counterfactual / hostile: if seal's 111 ms is layout, not drawing, the GPU does not fix it. Measured before GP3 (M0: --bench split).
+#   Contrast with Ableton (what it cannot do): a sound described in words becomes a patch on this machine; every take renders bit for bit
+#     what was heard (TL-20); every edit a link in a hashed ledger; songs in Ripple, smaller than FLAC.
+#   Leverage (run): H words become a patch 31.5 · V host VST3 (borrowed) 28 · GP1 call an address 19 · GPU drawing 13.6 · SP1 WASAPI
+#     10.24 · SP2 engine 7.65 · M0 measure 7.56 · RP1 Ripple 2.4.
+#   Read: H leads and is his ground (no other DAW owns it); V is borrowed, named, never the default. GP1 is the keystone joint: least code,
+#     deterministic, and the GPU, WASAPI, MIDI and any plugin door stand on it. Build order: GP1 now; M0 before GP3; H beside them (the
+#     mapping deterministic, the 3b only fills what the vocabulary lacks); RP1 last.
+#   GP1 and GP2 BUILT 2026-12-17. codegen.eg: win_call_at(addr, a1 … a12), the address loaded into rax last and called (FF D0), the same
+#   convention as win_call. rt_win.eg: gpu_open() and gpu_close() (builtins in codegen's table). d3d11.dll is not imported: every Emerge
+#   program imports each DLL its runtime names (found: lev.exe imports ADVAPI32, DWMAPI, GDI32, KERNEL32, SHELL32, USER32, WINMM), so the door
+#   is reached by LoadLibraryA, GetProcAddress and win_call_at, and only a program that opens the GPU loads Direct3D.
+#   Proof: gp1.eg (scratch): gpu_open "hardware" in 269 ms; again "hardware" (kept); gpu_close count 0 (the context released, then the
+#   device's last Release returns 0); again 0. The compiler a fixed point built from the repository's root: windows 0f40b1d9 (c2 = c3 = c4),
+#   installed as bin/emerge.exe with its sha256 and lineage; pixel_copy.test 4/4; a program built by it runs as before (equations).
+#   Not proven: the WARP fallback (this machine has a hardware device). Next: GP3 (a swap chain on the surface), M0 before GP5.
+#   PREDICTIONS, registered 2026-12-17 before any result (his: "what is the prediction"). The coder's, each with its confidence; judged
+#   against what is measured, misses kept.
+#     M0  seal's 111 ms is about 70 % drawing (shadows, glows, gradients per pixel), 30 % layout (about 35 ms); chat about 60 % drawing;
+#         world and cos mostly drawing. Confidence 0.5.
+#     GP3 a swap chain in place of GDI saves 1 to 3 ms a frame, little else: the frame is made on the CPU before it is shown. Confidence 0.7.
+#     GP4 the felt lag drops most here: frames at the monitor's rate while moving, none while still, a still window near 0 % CPU. 0.6.
+#     GP5 drawing under 1 ms a frame on the GPU; the frame is then layout alone, so seal reaches about 28 fps, not 60. The GPU alone does
+#         not beat the lag; GP6 (layout reused) does. Confidence 0.6.
+#     SP1 shared-mode WASAPI holds a 10 ms lead with 0 dry. Matching Ableton's 3 to 5 ms needs WASAPI's low-latency shared periods
+#         (IAudioClient3) or exclusive mode, a later step. Confidence 0.6.
+#     SP2 boxed floats are most of the engine's cost; native float code makes it 3 to 5 x faster, so eight stereo voices run at about 1.5 to
+#         2.5 x real time: SP2's gate (4 x) is missed on the first pass. Confidence 0.4.
+#     RP1 the predictor search is about 80 % of Ripple's encode; split over 8 cores it reaches 5 to 6 x real time, bytes identical. 0.5.
+#     Beats Ableton: not on latency or plugins this year; yes on a sound described in words, exported samples identical to those heard,
+#         every edit in a hashed ledger, songs smaller than FLAC. Confidence 0.7.
+#   THE CONSTRAINT (his: "what ois the constraint?", 2026-12-17). Bedrock: the sound's deadline, 256 frames = 5.8 ms a buffer, every buffer,
+#   never missed (a dropped frame of the canvas is a stutter; a missed buffer is a click). Measured: one mono voice of the bass at 6.3 x real
+#   time is about 0.9 ms a buffer, so eight stereo voices (16 x the work) are about 14.7 ms: 2.5 x over the deadline. Under it: the code
+#   Emerge's compiler writes boxes every fractional number on the heap (rt.eg rt_fnum; rt.eg's own note: "a list keeps a box per fractional
+#   number"), on one thread (the only CreateThread is the service's). The GPU is not the constraint; it lifts the canvas's, not this one.
+#   Read: after GP1, the joint with most reach is native unboxed float arithmetic in the compiler (SP2 at its deepest layer): it moves the
+#   engine, and the canvas's layout and Ripple as far as they compute in fractions (not yet measured how far).

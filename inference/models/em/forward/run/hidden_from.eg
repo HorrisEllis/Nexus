@@ -1,0 +1,53 @@
+// hidden_from(path, g, ids, s, layers, past)  { hs, cache }: the last hidden state of each token after the first P, through the first `layers`
+// layers (all when -1) and the output norm. past { buf, count, use } holds `count` tokens' k and v, of which the first `use` begin ids too: those
+// are not gone through again (EM SPEED (2), Nexus docs 2026-11-25-cos-pages-the-models-phasemap.spec, 2026-12-17; his "okay fix the speed").
+// The cache is one float buffer, [layer][k, v][token][kv head][number]: a region never walks it. past null: every token, from nothing.
+// ms (EM SPEED L1): { cache_in, embed, attention, ffn, norm }, each part's time; attention and ffn summed over the layers.
+use "./shape.eg" as Sh
+use "../tensors/row.eg" as Rw
+use "../tensors/vector.eg" as V
+use "../layer/block.eg" as B
+use "../ops/rms_norm.eg" as N
+fn hidden_from(path, g, ids, s, layers, past) {
+  let m = Sh.shape(g, s)
+  let w = m.kv_heads * m.head
+  let T = len(ids)
+  var P = 0
+  if past != null { P = past.use }
+  // the last token is always gone through: its state is what the next word is read from
+  if P > T - 1 { P = T - 1 }
+  if P < 0 { P = 0 }
+  let c0 = now_ms()
+  let buf = floats(m.layers * 2 * T * w)
+  if P > 0 {
+    for l in 0..m.layers {
+      for kind in 0..2 {
+        let from = (l * 2 + kind) * past.count * w
+        let to = (l * 2 + kind) * T * w
+        for i in 0..P * w { float_set(buf, to + i, float_get(past.buf, from + i)) }
+      }
+    }
+  }
+  var ms = { cache_in: now_ms() - c0, embed: 0, attention: 0, ffn: 0, norm: 0 }
+  let e0 = now_ms()
+  var xs = []
+  for t in P..T { xs[t - P] = Rw.row(path, g, "token_embd.weight", ids[t], s) }
+  var n = m.layers
+  if layers >= 0 and layers < n { n = layers }
+  ms.embed = now_ms() - e0
+  let kv = { buf: buf, count: T, at: P, width: w }
+  // a region per layer: all it made is freed but the tokens' new states (the cache is written in place, raw)
+  for l in 0..n {
+    let mark = region_begin()
+    let r = region_end(mark, B.block(path, g, l, xs, m, s, kv))
+    xs = r.out
+    ms.attention = ms.attention + r.attention_ms
+    ms.ffn = ms.ffn + r.ffn_ms
+  }
+  let n0 = now_ms()
+  let onw = V.vector(path, g, "output_norm.weight")
+  var out = []
+  for t in 0..len(xs) { out[t] = N.rms_norm(xs[t], onw, m.eps) }
+  ms.norm = now_ms() - n0
+  return { hs: out, cache: { ids: ids, buf: buf, count: T }, from: P, ms: ms }
+}

@@ -1,0 +1,13 @@
+// cache_of(key, ids)  the kept cache, as hidden_from takes it, when its key is this one; use: how many of its first ids begin ids too. null when
+// none is kept, its key differs, or not one id begins the same
+use "./kept_dir.eg" as KD
+fn cache_of(key, ids) {
+  let d = KD.kept_dir()
+  if not path_exists(d + "/kept.ids") or not path_exists(d + "/kept.kv") { return null }
+  let k = parse_json(read_file(d + "/kept.ids"))
+  if k.key != key { return null }
+  var same = 0
+  while same < len(k.ids) and same < len(ids) and k.ids[same] == ids[same] { same = same + 1 }
+  if same == 0 { return null }
+  return { buf: read_bytes(d + "/kept.kv"), count: len(k.ids), use: same }
+}

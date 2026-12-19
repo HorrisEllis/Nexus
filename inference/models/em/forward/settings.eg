@@ -1,0 +1,15 @@
+// settings()  the forward pass's own numbers: which of the file's settings it reads its shape from (the model says its own sizes; nothing here is a
+// model's number), the bytes of a Q8_0 block and how many numbers it holds, and how many rows of a big matrix are read from the file at once
+fn settings() = {
+  keys: { layers: "block_count", width: "embedding_length", ffn: "feed_forward_length", heads: "attention.head_count", kv_heads: "attention.head_count_kv",
+          head: "attention.key_length", rope_base: "rope.freq_base", eps: "attention.layer_norm_rms_epsilon" },
+  architectures: ["qwen3"],
+  q8_0: { numbers: 32, bytes: 34 },
+  rows_at_once: 4096,
+  // how many of the highest the component hands on: the sampler's steps keep at most top_k of them, so more than top_k is enough; all is the
+  // whole vocabulary written into the chain at every step
+  candidates: 1000,
+  // how the numbers are held as they go: "f64" exact; "q8_0" and "f16" as llama's processor path holds them (borrowed behaviour, matched on
+  // purpose while llama is the oracle): each activation put into Q8_0 blocks before a Q8_0 multiply, and q, k and v rounded to 16 bits in attention
+  numerics: { activations: "q8_0", attention: "f16" }
+}

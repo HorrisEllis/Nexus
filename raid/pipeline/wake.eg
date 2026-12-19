@@ -29,3 +29,37 @@ fn call(args: list, system: string, wait_ms: num): map {
   }
   return r
 }
+
+// 2026-12-18 (PL26), his: "fix it." Every ask of the pipeline went to :3749, a bridge that is gone, so no step could reach a model. Each model is
+// a system of its own under COS (model-<its name>), with its own port; the port is COS's to say, never written here.
+//   slug(model)     → the model's name as COS names its system
+//   engine(model)   → { door, why }   awake and answering, or why not
+fn slug(model: string): string {
+  var out = ""
+  for c in split(lower(model), "") {
+    if find_text("abcdefghijklmnopqrstuvwxyz0123456789", c) >= 0 { out = out + c }
+    else if out != "" and not (out ends_with "-") { out = out + "-" }
+  }
+  if out ends_with "-" { out = slice(out, 0, len(out) - 1) }
+  return out
+}
+
+fn engine(model: string): map {
+  let name = "model-" + slug(model)
+  let t = proc_run("curl", ["-s", "-m", "20", "-X", "POST", COS + "/api/cos/systems/" + name + "/touch", "-H", "content-type: application/json", "--data-binary", json({ by: "raid-pipeline" })])
+  if t.code != 0 { return { door: "", why: "COS did not answer at " + COS + " to wake " + name } }
+  let port = get(get(parse_json(t.out), "system", {}), "port", null)
+  if port == null { return { door: "", why: "COS knows no model named " + model + " (" + name + ")" } }
+  let door = "http://127.0.0.1:" + str(port)
+  let until = now_ms() + 180000
+  while now_ms() < until {
+    let h = proc_run("curl", ["-s", "-m", "3", "-f", "-o", "-", door + "/health"])
+    if h.code == 0 { return { door: door, why: null } }
+    sleep_ms(1000)
+  }
+  return { door: "", why: name + " was woken through COS and did not answer on " + door + " in 3 minutes" }
+}
+
+test "a model's name as COS names its system" {
+  expect slug("huihui_ai/qwen2.5-coder-abliterate:3b") == "huihui-ai-qwen2-5-coder-abliterate-3b"
+}

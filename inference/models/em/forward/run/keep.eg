@@ -1,0 +1,8 @@
+// keep(key, cache)  the cache hidden_from made, kept for the next ask: its numbers as they are, its ids and key beside them
+use "./kept_dir.eg" as KD
+fn keep(key, c) {
+  let d = KD.kept_dir()
+  if not path_exists(d) { make_dir(d) }
+  write_bytes(d + "/kept.kv", c.buf)
+  write_file(d + "/kept.ids", json({ key: key, ids: c.ids }))
+}

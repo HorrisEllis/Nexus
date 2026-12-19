@@ -8,7 +8,7 @@
 //              id, row: { field: path }, add: { field: path or number }, push: { field: path }, least: { field: path }, lay: { field: path } }
 //   a path   "a.b" in the entry's body · "@kind" "@seq" of the entry · "each" "each.key" "each.b" of what is gone through · "=x" the word x · a
 //            list of paths: joined by a dot · a number: itself. A path to nothing leaves the field out.
-let EVENTS = ["came", "left", "changed", "transition", "rejected", "gap", "unrouted", "aborted", "whatif", "promote", "promotion_refused"]
+let EVENTS = ["came", "left", "changed", "transition", "rejected", "gap", "unrouted", "aborted", "whatif", "promote", "promotion_refused", "rewind"]
 fn _base() = {
   cores: { of: "core/core", told: true, carried: true, holds: "this core, and the cores in it or that hold it" },
   kinds: { of: "core/database", told: true, holds: "each kind a core can be, what that is, and the cores here that are it" },
@@ -28,6 +28,7 @@ fn _base() = {
     { from: EVENTS, each: "through_layers", known: true, id: "each.id", add: { ran: "each.times", refused: "each.refused" }, row: { last: "id" } }] },
   functions: { of: "cie/primitives", told: true, holds: "each function, one file each: its uuid, its version, its shape, how often it ran and was refused, and why last", rules: [
     { from: EVENTS, each: "through", known: true, id: "each.id", add: { ran: "each.times", refused: "each.refused" }, row: { last: "id", refused_why: "each.why" } }] },
+  bundles: { of: "core/tree", told: true, holds: "every folder of the core on every layer, by its place: a layer, a component or a primitive, the bundle it is in and the bundles in it (NB1)" },
   slots: { of: "core/tree", told: true, holds: "each gap the core leaves for what is put into it: open, or the files that fill it" },
   apart: { of: "core/tree", told: true, holds: "what is in its folder and is not its part yet: left to bring in" },
   encoder: { of: "cie/encoder", told: true, holds: "each file of this core's own CRF-CIE-EG: its version, what it uses, the tables its data is in" },
@@ -52,7 +53,9 @@ fn _base() = {
   processes: { of: "field/process", growing: true, holds: "each ask from its beginning to its end: every event it caused, in order", rules: [
     { from: EVENTS, id: "root", row: { seq: "@seq" }, push: { events: "id", through: ["compartment", "signal"] } }] },
   states: { of: "core/database", holds: "each component as it was left", rules: [
-    { from: ["transition"], id: "compartment", lay: { holds: "changes" } }] },
+    { from: ["transition"], id: "compartment", lay: { holds: "changes" } },
+    // gone back to an event (DC1): each component as it stood then, whole, so a later open resumes it there
+    { from: ["rewind"], each: "states", id: "each.key", row: { holds: "each" } }] },
   deviations: { of: "cie/sigma_delta", growing: true, holds: "sigma and delta of each number at each event", rules: [
     { from: ["transition", "ran"], each: "measure.learned", id: ["id", "each.key"], row: { seq: "@seq", event: "id", number: ["compartment", "each.key"], sigma: "each.sigma", delta: "each.delta", measured: "each.measured" } },
     { from: ["transition"], when: "measure.sigma", id: ["id", "=declared"], row: { seq: "@seq", event: "id", number: "=declared", sigma: "measure.sigma", delta: "measure.delta" } }] },

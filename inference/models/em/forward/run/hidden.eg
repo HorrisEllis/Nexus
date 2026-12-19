@@ -1,0 +1,4 @@
+// hidden(path, g, ids, s, layers)  each token's last hidden state: its embedding row, through the first `layers` layers (all when -1), then the
+// output norm. layers below all is for finding where em and llama part. Every token from nothing: hidden_from with no cache.
+use "./hidden_from.eg" as HF
+fn hidden(path, g, ids, s, layers) = HF.hidden_from(path, g, ids, s, layers, null).hs

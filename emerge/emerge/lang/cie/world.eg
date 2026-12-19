@@ -381,7 +381,7 @@ fn declare(spec) {
   _next_handle += 1
   var c = { name: spec.name, id: spec.id, intent: intent, state: clone(spec.state), constraints: constraints, handlers: handlers, component: false,
     ins: {}, outs: {}, in_names: [], out_names: [], namespace: null, version: null, uuid: null, template: null, kinds: kinds, typed: typed,
-    fns: fns, token: _next_handle }
+    fns: fns, token: _next_handle, begun: clone(spec.state) }
   c.template = tpl
   for other in _comps { if other.id == spec.id { raise("id \"{spec.id}\" is already used by {other.name}") } }
   // the initial state: every hard constraint whose fields are present must hold (lang/runtime.js declare)
@@ -644,6 +644,8 @@ fn _comp(name) {
 
 /** a lens: a copy of the state, so nothing outside a handler writes it */
 fn state_of(name) = freeze(clone(_comp(name).state))
+/** the state a component was declared with, before anything changed it (core.spec.eg ADDENDUM (e): what a rewind lays the past over) */
+fn begun_of(name) = clone(_comp(name).begun)
 // ── components(): the registry as records (CIE-EG §5; lang/components.js graphRecords) ──
 fn _sha24(s) = slice(hex(sha256(s)), 0, 24)
 fn _shape_rec(shape) {

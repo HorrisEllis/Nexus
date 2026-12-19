@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./attention.eg" as _attention
+fn attention(path, g, l, hs, m, s, kv) = _attention.attention(path, g, l, hs, m, s, kv)
+use "./block.eg" as _block
+fn block(path, g, l, xs, m, s, kv) = _block.block(path, g, l, xs, m, s, kv)
+use "./ffn.eg" as _ffn
+fn ffn(path, g, l, hs, s) = _ffn.ffn(path, g, l, hs, s)
+// -- end

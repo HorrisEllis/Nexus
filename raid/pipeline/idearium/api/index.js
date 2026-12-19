@@ -291,7 +291,7 @@ function _storedFor(chunk, { prompt = null } = {}) {
 let IDEARIUM_COMPONENTS = []; import('../registry-components.js').then((m) => { IDEARIUM_COMPONENTS = m.COMPONENTS; }).catch(() => { console.log('[idearium] registry-components.js is gone (deleted 2026-12-17): its component list is empty'); });
 import path from 'path';
 import fs from 'fs';
-import { loadTable, appendRow as _appendRowRaw, deleteRow, syncTable } from '../lib/db.js';
+import { loadTable, appendRow as _appendRowRaw, deleteRow, syncTable, flushTables } from '../lib/db.js';
 import { interruptedRows as _interruptedRows } from '../repo/run-reconcile.js';   // §HP2 0.52.0
 // §0.39.361 AR2 — James: "Failure modes and faults are still first class data." Every phase-run row that is a fault
 // (no snapshot, failed and why, wrote nothing, missed files, blocked, tool errors, unproven, every rung tried) is also
@@ -3933,6 +3933,7 @@ function _matchRoute(method, url) {
   const routes = [
     ['GET',    [],                        'health'],
     ['GET',    ['health'],                 'health'],     // alias: GET /health → same as GET /
+    ['POST',   ['stop'],                   'system.stop'], // PL26 2026-12-18: COS asks this before it stops or restarts Idearium (supervisor.js _askStopHook)
     ['GET',    ['api','contract'],        'contract.get'],
     ['GET',    ['api','contract','live'], 'contract.live'],
     // §MCO-F 2026-09-15 — idearium.config.get/.set (chunk_cap et al),
@@ -4666,6 +4667,13 @@ async function handle(req, res, route, query, body) {
 
     case 'health':
       return ok(res, { version: VERSION, snr: os.snr, uptime: process.uptime() });
+
+    // PL26 2026-12-18 - COS could not restart Idearium when Windows had started it under another account ("Access is denied"), so no fix reached the screen. Asked, it writes what it
+    // holds to disk and ends itself; COS starts it again
+    case 'system.stop':
+      flushTables();
+      setTimeout(() => process.exit(0), 300);
+      return ok(res, { stopping: true });
 
     case 'contract.get':
       try { return ok(res, { contract: os.contract() }); }

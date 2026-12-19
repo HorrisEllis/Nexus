@@ -1,0 +1,13 @@
+// min_p(c, s)  only those whose probability is at least min_p of the most likely one's kept: a logit at least the highest plus ln(min_p). If fewer than
+// min_keep would stay, all stay. min_p 0 or less keeps all
+use "<emerge>/math.eg" as M
+fn min_p(c, s) {
+  if s.min_p <= 0.0 or len(c) == 0 { return c }
+  var top = c[0].logit
+  for x in c { if x.logit > top { top = x.logit } }
+  let least = top + M.ln(s.min_p)
+  var out = []
+  for x in c { if x.logit >= least { out[len(out)] = x } }
+  if len(out) < s.min_keep { return c }
+  return out
+}

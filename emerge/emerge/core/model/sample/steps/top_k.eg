@@ -1,0 +1,9 @@
+// top_k(c, s)  only the top_k highest kept (never fewer than min_keep); top_k 0 or less keeps all
+use "./sorted.eg" as So
+fn top_k(c, s) {
+  if s.top_k <= 0 { return c }
+  var k = s.top_k
+  if k < s.min_keep { k = s.min_keep }
+  if k > len(c) { k = len(c) }
+  return slice(So.sorted(c), 0, k)
+}

@@ -63,7 +63,7 @@ let _ac;
 // written by every try. What it writes still goes through every check below. EMERGE_RUNG_CORE=0 turns it off.
 function _corePiece(root, { name, params, does, examples, model }) {
   const tmp = path.join(root, 'raid', 'data', 'gates', name + '.ask.json');
-  try { fs.mkdirSync(path.dirname(tmp), { recursive: true }); fs.writeFileSync(tmp, JSON.stringify({ name, params, does, examples, model, door: process.env.NEXUS_INFERENCE_DOOR || 'http://127.0.0.1:3749', tries: 2 })); } catch (e) { return Promise.resolve({ ok: false, why: e.message }); }
+  try { fs.mkdirSync(path.dirname(tmp), { recursive: true }); fs.writeFileSync(tmp, JSON.stringify({ name, params, does, examples, model, door: process.env.NEXUS_INFERENCE_DOOR || '', tries: 2 })); } catch (e) { return Promise.resolve({ ok: false, why: e.message }); }
   // N0 (his, 2026-12-09: "the core for each system needs to replace node completely"): the core loop runs as its own native program, built by
   // emerge.exe when its source is newer (raid/data/build/code-piece.exe); Node only if it cannot be built, and said
   const src = path.join(root, 'raid', 'pipeline', 'code-piece.eg'), exe = path.join(root, 'raid', 'data', 'build', 'code-piece.exe');

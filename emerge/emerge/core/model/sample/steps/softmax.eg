@@ -1,0 +1,17 @@
+// softmax(c)  each candidate with its probability p: e to its logit over the sum of all, the highest taken away first so nothing overflows
+use "<emerge>/math.eg" as M
+fn softmax(c) {
+  if len(c) == 0 { return c }
+  var top = c[0].logit
+  for x in c { if x.logit > top { top = x.logit } }
+  var sum = 0.0
+  var e = []
+  for x in c {
+    let v = M.exp(x.logit - top)
+    sum = sum + v
+    e[len(e)] = v
+  }
+  var out = []
+  for i in 0..len(c) { out[len(out)] = { id: c[i].id, logit: c[i].logit, p: e[i] / sum } }
+  return out
+}

@@ -1,0 +1,14 @@
+// longest(xs)  the special tokens longest first, so of two that begin at the same place the longer is taken
+fn longest(xs) {
+  var out = []
+  for x in xs {
+    var i = len(out)
+    out[len(out)] = x
+    while i > 0 and out[i - 1].size < x.size {
+      out[i] = out[i - 1]
+      i = i - 1
+    }
+    out[i] = x
+  }
+  return out
+}

@@ -1,0 +1,5 @@
+// tensor(g, name)  a tensor of the weight table by its name: its type, its dims, where its bytes begin in the file; refused when the file has none
+fn tensor(g, name) {
+  for t in g.tensors { if t.name == name { return t } }
+  raise("forward: the model has no tensor " + name)
+}

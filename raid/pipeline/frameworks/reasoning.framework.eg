@@ -1,0 +1,92 @@
+// raid/pipeline/frameworks/reasoning.framework.eg — how James Brooks reasons, kept as a framework. 2026-12-18: "keep core specs the core. em, em. maybe
+// reasoning, reasoning? llike reasoning saved as a framework?" · "I use the same structure for most things." · "this is how i see the world."
+// The said lines are his, word for word, with the day. The asks are the coder's reading of them, his to correct: nothing is asked by the run until he names this
+// framework on a step ("framework": "reasoning"). Same shape and roles as decompose.framework.eg, whose questions are his own.
+field framework : framework id "framework.reasoning-framework-eg" uuid "7fa5fc91-4b65-ce34-79e0-750edd71775a" {
+  name = "reasoning"
+  claims_for = ["pieces", "prerequisites"]
+  field questions-1 : questions id "framework.reasoning-framework-eg.questions-1" uuid "8f231a8e-3831-7264-8935-928b13826765" {
+    id = "before"
+    role = "prerequisites"
+    ask = "What has to be true before the cause can happen?"
+    said = "pre-requisites are what create the cause and come before the cause."
+    when = "2026-12-18"
+  }
+  field questions-2 : questions id "framework.reasoning-framework-eg.questions-2" uuid "066cf9da-475c-6b8f-17e1-6fcd1997f396" {
+    id = "cause"
+    role = "knowledge"
+    ask = "What causes it, and what are its effects?"
+    said = "like each cause and its effects and each event like steps in the workflow."
+    when = "2026-12-18"
+  }
+  field questions-3 : questions id "framework.reasoning-framework-eg.questions-3" uuid "f08dc33a-3071-a76f-93c3-302a6fcefdb8" {
+    id = "relation"
+    role = "knowledge"
+    ask = "What is it in relation to the end state and to the pieces around it?"
+    said = "what are each piece in relation to the intent and whats needed from the end state."
+    when = "2026-12-18"
+  }
+  field questions-4 : questions id "framework.reasoning-framework-eg.questions-4" uuid "da08ede5-522f-e44f-1ebc-6823e12bc5ec" {
+    id = "gap"
+    role = "constraints"
+    ask = "What is missing: context, the map, knowledge, understanding, a constraint or a capability?"
+    said = "gaps for each missing piece. whether its missing context, or in the map, its knowledge, or understanding, a constraint or capability."
+    when = "2026-12-18"
+  }
+  field questions-5 : questions id "framework.reasoning-framework-eg.questions-5" uuid "7367ca71-a317-a94f-6015-03a287f5a2e4" {
+    id = "have"
+    role = "knowledge"
+    ask = "What is already here that can be combined or used as fuel?"
+    said = "always make effective use of what you have. combine resources, integrate, use as fuel to create solutions, or possibility."
+    when = "2026-12-18"
+  }
+  field questions-6 : questions id "framework.reasoning-framework-eg.questions-6" uuid "dc0e765c-ae8e-7a01-00dd-0a41776653b8" {
+    id = "bedrock"
+    role = "pieces"
+    ask = "What is the next piece down, until there is nothing smaller?"
+    said = "full analysis, until we hit bottom. recusive or fractal analysis"
+    when = "2026-12-18"
+  }
+  field questions-7 : questions id "framework.reasoning-framework-eg.questions-7" uuid "ac19f762-3b11-a201-53a0-02560bfdb1de" {
+    id = "evidence"
+    role = "claims"
+    ask = "What backs this, and where did it come from?"
+    said = "it relies on the reliability of its information and the knowledge accumulated from it."
+    when = "2026-12-18"
+  }
+  field questions-8 : questions id "framework.reasoning-framework-eg.questions-8" uuid "081f87e0-617e-f421-bf5f-db4b9c542e3e" {
+    id = "downstream"
+    role = "attack"
+    ask = "If this changed, would anything downstream change?"
+    said = "the map updates the terrain, the terrain the map. but only when it changes the downstream effects,, the leverage."
+    when = "2026-12-18"
+  }
+  field questions-9 : questions id "framework.reasoning-framework-eg.questions-9" uuid "b15ff1ab-abac-9c05-e231-31cffe727b1b" {
+    id = "slope"
+    role = "attack"
+    ask = "Is this the most improvement for the least change?"
+    said = "the slope. highest leveraage, least change. or most improvement. least amount of resources."
+    when = "2026-12-18"
+  }
+  field questions-10 : questions id "framework.reasoning-framework-eg.questions-10" uuid "fba2076c-a743-f794-9520-fb799ec8446a" {
+    id = "both-ways"
+    role = "pieces"
+    ask = "What does the end state ask of this piece, and what does this piece change about the end state?"
+    said = "The end state defines the shape, but so does its components. Bidirectional."
+    when = "2026-12-18"
+  }
+  field questions-11 : questions id "framework.reasoning-framework-eg.questions-11" uuid "2be86bef-3a87-49d6-59f2-104ebff4c2ee" {
+    id = "reliable"
+    role = "attack"
+    ask = "Is the information this rests on reliable enough to build on?"
+    said = "The framework is only as good as the knowledge or information being provided."
+    when = "2026-12-18"
+  }
+  field questions-12 : questions id "framework.reasoning-framework-eg.questions-12" uuid "b71422c3-1c41-c217-24e4-ea95f9ea7ee4" {
+    id = "least"
+    role = "constraints"
+    ask = "What is the least it needs, and what here is more than that?"
+    said = "Each core always uses the least amount of code for its foundation recursively. Only uses what's needed from any request or process."
+    when = "2026-12-18"
+  }
+}

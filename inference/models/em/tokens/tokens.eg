@@ -1,0 +1,52 @@
+// -- in it (written from this folder)
+use "./bpe/bpe.eg" as bpe
+use "./bytemap/bytemap.eg" as bytemap
+use "./chars/chars.eg" as chars
+use "./split/split.eg" as split
+use "./text/text.eg" as text
+use "./vocab/vocab.eg" as vocab
+// -- end
+// the model file's header, read by piece 1: a use of another component's primitive, kept outside the block the core writes from this folder
+use "../weights/header/header.eg" as header
+// em/tokens/tokens.eg (was em/token/token.eg; moved into the model core's tokens slot 2026-12-17) — the component: piece 2 of em, our engine (PG14 path D). Text into token ids and ids back into text, exactly as llama does on the same
+// model file, from the file's own vocabulary and merges (piece 1 reads them). A bundle of its primitives: chars (a character's number and kind), bytemap
+// (each byte as a character), vocab (the tables from the header), split (llama's "qwen2" cut into words), bpe (merge by rank), text (encode, decode).
+// The names are the coder's, his to rename. James Brooks, 2026-12-17: "can we continue replacing the next piece of llama.exe" · his order, 2026-12-16:
+// "2 tokenizer — text <-> tokens (BPE). Deterministic." Spec: Nexus docs/2026-11-25-cos-pages-the-models-phasemap.spec PG14 D piece 2.
+component Token {
+  id = "em.token"
+  namespace = "em"
+  version = "1.0.0"
+  state { last: "", encoded: 0, decoded: 0, refused: "" }
+  constraint the_file_has_a_tokenizer_em_reads hard { state.refused != "tokenizer" }
+  constraint every_id_is_a_token hard { state.refused != "id" }
+  in encode(x: { path: string, text: string }) {
+    state.refused = ""
+    var ids = []
+    try {
+      let v = vocab.load(header.read(x.path))
+      ids = text.encode(v, bytemap.table(), chars.settings(), x.text)
+    } else e { state.refused = "tokenizer" }
+    if state.refused == "" {
+      state.last = x.path
+      state.encoded += 1
+      emit out ids { path: x.path, ids: ids }
+    }
+  }
+  in decode(x: { path: string, ids: list }) {
+    state.refused = ""
+    var b = bytes("")
+    var v = null
+    try { v = vocab.load(header.read(x.path)) } else e { state.refused = "tokenizer" }
+    if state.refused == "" {
+      try { b = text.decode(v, bytemap.table(), x.ids) } else e { state.refused = "id" }
+    }
+    if state.refused == "" {
+      state.last = x.path
+      state.decoded += 1
+      emit out text_of { path: x.path, text: utf8(b), size: byte_len(b) }
+    }
+  }
+  out ids: { path: string, ids: list }
+  out text_of: { path: string, text: string, size: num }
+}

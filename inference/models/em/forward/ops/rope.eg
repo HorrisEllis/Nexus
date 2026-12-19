@@ -1,0 +1,17 @@
+// rope(v, pos, base)  one head's vector turned by its position: the first half paired with the second (neox order, as llama runs qwen3), pair i by
+// pos x base^(-2i/n)
+use "<emerge>/math.eg" as M
+fn rope(v, pos, base) {
+  let n = len(v)
+  let half = idiv(n, 2)
+  var out = []
+  for i in 0..n { out[i] = v[i] }
+  for i in 0..half {
+    let a = pos * M.pow(base, -2.0 * i / n)
+    let c = M.cos(a)
+    let s = M.sin(a)
+    out[i] = v[i] * c - v[i + half] * s
+    out[i + half] = v[i] * s + v[i + half] * c
+  }
+  return out
+}

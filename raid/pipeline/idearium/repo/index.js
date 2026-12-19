@@ -463,7 +463,16 @@ export class RepoLayer {
     catch { /* no legacy file, or unreadable — nothing to migrate */ }
     const mig = migrateOnce(REPOS_TABLE, legacy ? (legacy.repos || []) : [], 'uuid');
     if (mig.migrated) console.log(`[idearium/repo] migrated ${mig.count} legacy repo rows -> cortex table '${REPOS_TABLE}'`);
-    return { _version: 2, repos: loadTable(REPOS_TABLE) };
+    const repos = loadTable(REPOS_TABLE);
+    // PL26 2026-12-18: Nexus moved and every system repo still named its old folder. A row whose folder is gone is looked for at the same
+    // place under the data folder there is now, and kept only when it is there.
+    for (const r of repos) {
+      const d = r.materializeDir && String(r.materializeDir).replace(/\\/g, '/');
+      if (!d || fs.existsSync(d)) continue;
+      const at = d.lastIndexOf('/data/'), now = at < 0 ? null : path.join(this.dataDir, d.slice(at + 6));
+      if (now && fs.existsSync(now)) r.materializeDir = now;
+    }
+    return { _version: 2, repos };
   }
   _save() {
     try { syncTable(REPOS_TABLE, this.repos.repos, 'uuid'); }

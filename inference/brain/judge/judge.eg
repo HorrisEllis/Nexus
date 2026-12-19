@@ -28,8 +28,8 @@ component Judge {
       emit out judged { id: x.id, standing: r.standing }
     }
   }
-  in worked(x: { ids: string, helped: bool }) {
-    state.refused = standing.worked(x.ids, x.helped)
+  in worked(x: { ids: string, helped: bool, gain: num?, context: string? }) {
+    state.refused = standing.worked(x.ids, x.helped, x.gain, x.context)
     if state.refused == "" { emit out judged { id: x.ids, standing: "used" } }
   }
   in meant(x: { question: string, id: string }) {

@@ -1,0 +1,14 @@
+// to_half(x)  x rounded to the nearest 16-bit float, ties to even (as a processor turns 32 bits into 16): the step is 2^(exponent - 10), and 2^-24
+// below the smallest normal
+fn to_half(x) {
+  if x == 0.0 { return 0.0 }
+  let e = ((f64_hi(x) >> 20) & 2047) - 1023
+  var k = e - 10
+  if e < -14 { k = -24 }
+  let step = f64_make((k + 1023) << 20, 0)
+  let v = x / step
+  var r = floor(v)
+  let f = v - r
+  if f > 0.5 or (f == 0.5 and r - floor(r / 2) * 2 == 1) { r = r + 1 }
+  return r * step
+}

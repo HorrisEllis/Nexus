@@ -1,0 +1,8 @@
+// -- in it (written from this folder)
+use "./load.eg" as _load
+fn load(g) = _load.load(g)
+use "./longest.eg" as _longest
+fn longest(xs) = _longest.longest(xs)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+// -- end

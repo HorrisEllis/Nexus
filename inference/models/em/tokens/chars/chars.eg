@@ -1,0 +1,10 @@
+// -- in it (written from this folder)
+use "./char.eg" as _char
+fn char(n) = _char.char(n)
+use "./code.eg" as _code
+fn code(c) = _code.code(c)
+use "./kind.eg" as _kind
+fn kind(n, s) = _kind.kind(n, s)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+// -- end

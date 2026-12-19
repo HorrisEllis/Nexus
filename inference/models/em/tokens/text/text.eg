@@ -1,0 +1,6 @@
+// -- in it (written from this folder)
+use "./decode.eg" as _decode
+fn decode(v, map, ids) = _decode.decode(v, map, ids)
+use "./encode.eg" as _encode
+fn encode(v, map, kinds, text) = _encode.encode(v, map, kinds, text)
+// -- end

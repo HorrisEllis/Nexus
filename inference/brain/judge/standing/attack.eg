@@ -7,6 +7,15 @@ use "../../know/model/fold.eg" as F
 use "../../know/model/shake.eg" as Sh
 use "../../know/model/settings.eg" as S
 use "../../know/model/words.eg" as Wo
+use "../../know/model/weigh.eg" as G
+// BR14: after every attack the gate weighs it again: an integrated lesson that is bent or broken goes back, and says why
+fn _weighed(m) {
+  var n = m
+  let w = G.weigh(n)
+  n.standing = w.standing
+  n.signal = w.signal
+  return n
+}
 fn _same(a, b) = join(sort(Wo.words(a, "")), " ") == join(sort(Wo.words(b, "")), " ")
 fn attack(x) {
   let no = fn(why) = { why: why, standing: "", shaken: 0 }
@@ -21,9 +30,10 @@ fn attack(x) {
   if x.end == "held" {
     m.attacks[len(m.attacks)] = line
     m.held = m.held + 1
-    if m.standing != "broke" { m.standing = "held" }
+    if m.standing != "broke" and m.standing != "integrated" { m.standing = "held" }
     // each attack in it is a different one: the same one is refused above
-    if m.held >= S.settings().crystal and m.bent == 0 { m.standing = "crystallized" }
+    if m.held >= S.settings().crystal and m.bent == 0 and m.standing != "integrated" { m.standing = "crystallized" }
+    if m.standing == "integrated" { m = _weighed(m) }
     m.check = ""
     F.fold([W.write(m, "attacked: held")])
     return { why: "", standing: m.standing, shaken: 0 }
@@ -31,7 +41,13 @@ fn attack(x) {
   if x.end == "bent" {
     m.attacks[len(m.attacks)] = line
     m.bent = m.bent + 1
+    let was = m.standing
     m.standing = "bent"
+    if was == "integrated" {
+      m.standing = "integrated"
+      m = _weighed(m)
+      m.standing = "bent"
+    }
     m.says = m.says + "\nNot where: " + trim(x.instead)
     F.fold([W.write(m, "attacked: bent")])
     shaken = Sh.shake(m.id, m.id + " was bent")
@@ -40,6 +56,7 @@ fn attack(x) {
   // broke: kept with what broke it. With something true in its place it goes on as that, only said; with nothing, it is reached for no more
   m.attacks[len(m.attacks)] = line
   m.broke = m.broke + 1
+  if m.standing == "integrated" { m.signal = "demoted: broke by an attack: " + trim(x.how) }
   m.standing = "broke"
   m.wrong = trim(x.evidence)
   m = W.write(m, "attacked: broke")
@@ -47,6 +64,8 @@ fn attack(x) {
     m.says = trim(x.instead)
     m.standing = "only said"
     m.held = 0
+    m.gains = ""
+    m.contexts = ""
     m.bent = 0
     m.by = x.by
     m = W.write(m, "in the place of what broke")

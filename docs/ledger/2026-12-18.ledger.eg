@@ -1,0 +1,136 @@
+// The ledger for 2026-12-18. One file a day, only added to. Earlier that day, and before: docs/SESSION-LEDGER.jsonl.
+field e1 : entry id "ledger.2026-12-18.1" uuid "2026-12-18-1" {
+  at = "2026-12-18 19:30"
+  what = "a new CLAUDE.md: the procedure, mapping, the index; a ledger a day"
+  words = ["no unddeeded repition. always use my framework before each build to reduce tokens and repitition", "we need a new claude.md with a proceedure.", "create a new ledger for today or update the current one if it exists.", "then we have instructrutions for mapping nexus and a index."]
+  done = ["CLAUDE.md written new; the one before kept whole in docs/_archive/CLAUDE.root.before-2026-12-18.md", "the PC restarted 19:07: Idearium runs the fixes of PL26"]
+  broke = []
+  open = ["PL26: sync on the Repos screen, every tab, one phase built", "then the core for each layer, the word counter's two pieces first", "the evidence ledger, from what is already kept"]
+  read_next = ["docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-18 PL26", "docs/2026-12-17-the-field-and-em-phasemap.spec 11 CORRECTED to 14"]
+}
+field e2 : entry id "ledger.2026-12-18.2" uuid "2026-12-18-2" {
+  at = "2026-12-18 20:00"
+  what = "his ideas into Idearium, his reasoning into the framework; the sync measured"
+  words = ["I am trying to get idearium to get 3bs building like you do. Emerge to build in structure.", "All my ideas should be saved to idearium none of yours ever as it's been established.", "My framework should be used before each spec to reduce unneeded repetition and wasted tokens. And then gaps run through the lenses.", "can you update my framework when I explain how I reason.", "This is what the canvas is for so I can see things happening.", "What core? Core isn't a broad variable.", "Last night. Build a map of it one by one. The end state defines the shape. The core defines the foundation. The code defines"]
+  done = ["16 of his ideas of the day kept in Idearium, word for word", "reasoning.framework.eg: three questions from his words (both-ways, reliable, least)", "CLAUDE.md: ideas, lenses, the canvas", "lib/nexus-self/systems.js: build/, <name>.database and .kv left out of the Nexus repo"]
+  measured = ["first sync: 11 of 12 systems in about 4 minutes, the 12th (nexus/core) never finished in 20", "nexus/core 7,384 MB to 90.5 MB; it held the models, the engines and the coder's backups", "COS restarted Idearium by itself for the first time (it answers /stop)", "Architect tab of nexus/idearium answers: was NO_INDEX"]
+  broke = ["the sync ran with nothing shown on his canvas: he could not see what was happening, and stopped it"]
+  open = ["the second sync: he stopped the coder's wait for it; whether it finished is not checked", "PL26: the tabs Living spec and Phases, one phase built on the screen", "his sentence left open: The code defines"]
+  read_next = ["docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-18 PL26", "docs/2026-12-17-the-field-and-em-phasemap.spec 14", "CLAUDE.md section 1"]
+}
+field e3 : entry id "ledger.2026-12-18.3" uuid "2026-12-18-3" {
+  at = "2026-12-18 20:20"
+  what = "how the system maps a project both ways: what is already there, measured"
+  words = ["thats how the system should map each project. the end state defines the structure and the components the relationships. like i want the system to map as good as you. or me.", "birectional spec and code generation. they inform each other but need revision and tests. expanding and contracting"]
+  done = ["2 ideas kept in Idearium", "the-field-and-em 15 mapped: MS1 to MS4"]
+  measured = ["to_spec on a JavaScript file: 8 of 8 functions, 2 of 2 relations inside it, 0 of 1 outside, 0.5 s, no model", "to_spec on an Emerge file: 0 functions", "the second sync of nexus finished"]
+  broke = []
+  open = ["MS1 to MS4, his go-ahead", "the 3b runs on llama's engine; em's parts are in Emerge, 0.6b, on the processor"]
+  read_next = ["docs/2026-12-17-the-field-and-em-phasemap.spec 15"]
+}
+field e4 : entry id "ledger.2026-12-18.4" uuid "2026-12-18-4" {
+  at = "2026-12-18 20:25"
+  what = "correction of entry 3: the second sync did not finish"
+  words = []
+  done = []
+  measured = ["Idearium holds no finished sync since it last started, and the Nexus page's counts are still those of 2026-12-06", "Phases tab of nexus/idearium: 12.7 MB to 3.75 MB, 3.7 s; Living spec answers"]
+  broke = ["entry 3 said the second sync finished: the coder read 'not syncing' as 'finished' before checking"]
+  open = ["the sync, run again only on his word, shown to him"]
+  read_next = ["docs/2026-12-17-the-field-and-em-phasemap.spec 15"]
+}
+field e5 : entry id "ledger.2026-12-18.5" uuid "2026-12-18-5" {
+  at = "2026-12-18 20:06"
+  what = "correction: the times on entries 2, 3 and 4 were the coder's guesses, not read from the clock; this one is. Why the second sync ended"
+  words = []
+  done = []
+  measured = ["COS restarted Idearium at 19:59:18, as asked; the sync was cut off there"]
+  broke = ["a restart during a sync loses the sync, and nothing on the screen says so"]
+  open = ["the sync, run again only on his word"]
+  read_next = ["docs/2026-12-17-the-field-and-em-phasemap.spec 15"]
+}
+field e6 : entry id "ledger.2026-12-18.6" uuid "2026-12-18-6" {
+  at = "2026-12-18 20:07"
+  what = "Emerge's two-way sync read, tested, and put in the map"
+  words = ["emerge has the two way sync also. that way it makes room for mistakes. like all of emerge it to account for the complexity at each scale"]
+  done = ["the idea kept in Idearium", "the-field-and-em 15 CORRECTED: MS4 uses sigma_delta.eg and change.eg, MS5 is W7"]
+  measured = ["sigma_delta.test.eg 9 of 9, change.test.eg 6 of 6, built with emerge.exe"]
+  broke = ["the coder left the two-way sync out of what exists", "the same two tests do not start in the interpreter (eg.js): crf.eg:256 and the <field> path"]
+  open = ["MS1: to_spec reads Emerge, his go-ahead"]
+  read_next = ["docs/2026-12-17-the-field-and-em-phasemap.spec 15 CORRECTED"]
+}
+field e7 : entry id "ledger.2026-12-18.7" uuid "2026-12-18-7" {
+  at = "2026-12-18 20:11"
+  what = "does the compiler map around errors: measured in both compilers"
+  words = ["like the compiler is huge. maps around errors and reports them as gaps. what if we made it non-linear.", "ems way of thinking and relating, means good at understanding. so hes a jack of all trades. like quantisized by more integrated"]
+  done = ["2 ideas kept in Idearium", "the-field-and-em 16 mapped: NL1 to NL3"]
+  measured = ["from_js: 3 of 3 files kept the good pieces on both sides of a bad one and named the gap", "emerge.exe: stopped at the first of two bad pieces, nothing made"]
+  broke = []
+  open = ["NL1 with MS1, one change in front.eg, his go-ahead"]
+  read_next = ["docs/2026-12-17-the-field-and-em-phasemap.spec 16"]
+}
+field e8 : entry id "ledger.2026-12-18.8" uuid "2026-12-18-8" {
+  at = "2026-12-18 20:12"
+  what = "em: his personality, his brain and his core, read side by side"
+  words = ["his personality matches his brain and the core"]
+  done = ["the idea kept in Idearium"]
+  measured = ["em's hat (inference/inference.database/hats/em.hat) and the brain's spec (AB32, BR1 to BR11) say the same of him", "em's core (inference/models/em/em.eg) has slots for idea, spec, ui, weights, tokens, forward: none for his hat or his brain; the hat says model = null"]
+  broke = []
+  open = ["em's core holding his hat and his brain"]
+  read_next = ["inference/spec/adaptive-brain-mental-model.spec ADDENDUM 2026-12-16 (h), 2026-12-17 (k)"]
+}
+field e9 : entry id "ledger.2026-12-18.9" uuid "2026-12-18-9" {
+  at = "2026-12-18 20:21"
+  what = "is it all down: spirals, compounding, evidence"
+  words = ["yes. its me. see the alignment? with how i think?", "why would he agree without evidence? all this compounds, speed up intelligence. the spec right? spirals. you got all that down right?"]
+  done = ["4 ideas kept in Idearium; spirals was in the spec (core.spec.eg CH11, CJ7) and in no idea until now"]
+  measured = []
+  broke = ["the coder said em will tend to agree with him; his spec already answers that (AB28, AB29, H9, H17)"]
+  open = ["that compounding makes em faster or better: said, not measured"]
+  read_next = ["emerge/emerge/spec/core.spec.eg CH11, CH15, CJ7"]
+}
+field e10 : entry id "ledger.2026-12-18.10" uuid "2026-12-18-10" {
+  at = "2026-12-18 20:51"
+  what = "the 3b's real limit measured; the constraint that moved it; placed in the brain core"
+  words = ["i want to use the models size a working constraint until we hit a real wall.", "no im saying in the brain core", "like contraints are a generative space for innovation.", "then we use that. each step has a defined limit. look at axioms 3.2", "trying to keep this agnostic is hard. and things are getting scattered. I almost feel like starting nexus 4."]
+  done = ["his ideas of the evening kept in Idearium", "adaptive-brain-mental-model.spec ADDENDUM 2026-12-18 (l): BR12 to BR15"]
+  measured = ["one sentence, same numbers: 11 of 24 without, 24 of 24 with", "the wall: 24 rules 8 of 8, 48 rules 2 of 5, 96 rules 0 of 5", "96 rules in pieces of 12: 4 of 5; of 24: 2 of 5"]
+  broke = ["the coder's prediction (fails by 12)", "not on the new core: cortex, diagnostic, versionium, clear-glass, pillar, components"]
+  open = ["BR12 to BR15", "MS1 with NL1 (the-field-and-em 15, 16)", "the Repos screen's sync (PL26)"]
+  read_next = ["inference/spec/adaptive-brain-mental-model.spec ADDENDUM 2026-12-18 (l)"]
+}
+field e11 : entry id "ledger.2026-12-18.11" uuid "2026-12-18-11" {
+  at = "2026-12-18 20:58"
+  what = "the pulse as the link between cores, tried on two small cores"
+  words = ["the link is using the pulse to connect them automatically i feel like, sharing each others resources and fingerrpint and the link creates a relatoinal field.", "the cores basically are my nexus 4. i think the operating system would be good to start soon.", "do you think? that would unluck so much potential/."]
+  done = ["4 ideas kept in Idearium", "adaptive-brain-mental-model.spec ADDENDUM 2026-12-18 (m); BR14 corrected: no wiring"]
+  measured = ["two cores joined with nothing told: asked, answered, taught, remembered after a stop, joined again", "3 relations in relationships.eg, made by crossing"]
+  broke = ["one ask to a stopped core came back ok with no answer, 1 of 2 tries; kept only as unrouted"]
+  open = ["BR12 to BR15 on the real brain and pipeline, joined by the pulse", "the operating system: his, soon"]
+  read_next = ["inference/spec/adaptive-brain-mental-model.spec ADDENDUM 2026-12-18 (l) and (m)"]
+}
+field e12 : entry id "ledger.2026-12-18.12" uuid "2026-12-18-12" {
+  at = "2026-12-18 21:02"
+  what = "the last week counted; the ledger goes before the build from now on"
+  words = ["i mean litterally how me and you build things. ive been working on getting the 3bs to do everything you can step by step, piece by piece...", "how much have we gotten done in the last week. like check the change log. we need you to hold the ledger and update before building anything. if i could build you a core i would so you could be consistent."]
+  done = ["CLAUDE.md, the procedure: the ledger is written before a build, then closed after"]
+  measured = ["2026-12-11 to 18: 102 entries in SESSION-LEDGER.jsonl; commits: Nexus 144, Emerge 124, Emergence 62, the last on 2026-12-17", "nothing of 2026-12-18 is committed"]
+  broke = ["docs/CHANGELOG.md has no heading dated in that week; the count is from the ledger and git"]
+  open = ["the way he and the coder work, as the pipeline's own steps for the 3b", "NORTH-STAR.md names as next a step that was done 2026-12-15 (0.60.910)", "a commit of today, his word"]
+  read_next = ["CLAUDE.md 1", "inference/spec/adaptive-brain-mental-model.spec ADDENDUM 2026-12-18 (l) and (m)"]
+}
+field e13 : entry id "ledger.2026-12-18.13" uuid "2026-12-18-13" {
+  at = "2026-12-18 21:05"
+  what = "ABOUT TO: commit the work of Nexus, Emerge and Emergence, no data folders; count what is in Pillar"
+  words = ["yes like i want the system building like you do. this is to replace you.", "commit all of it. also pillar should be filled with components by now"]
+  proof = ["each commit holds no data/, no database, no key, no file over 5 MB; git says what is left out"]
+}
+field e14 : entry id "ledger.2026-12-18.14" uuid "2026-12-18-14" {
+  at = "2026-12-18 21:06"
+  what = "the work committed in three repositories (this line is in Nexus's commit); Pillar counted"
+  words = ["commit all of it. also pillar should be filled with components by now"]
+  done = ["Nexus, Emerge, Emergence: a commit each, on main, not pushed"]
+  measured = ["Pillar holds 15 contracts, what a thing must do, and no component that does it", "most of the 15 name a JavaScript file as where they are carried out", "looked for keys and passwords in what was committed: none new"]
+  broke = ["Pillar is not filled: his to expect, and it is not so"]
+  open = ["left out: every data/ folder, .pulse, .kv, clearup lists, his local settings", "erosmancer/ shows as deleted: 26 files are in clear-glass/erosmancer, 2 have no other copy (PATCH-NOTES.md, archive/hostile-index.pre-patch.ts.txt); not committed, still in git", "Pillar filled, most used first"]
+  read_next = ["pillar/spec/2026-11-06-pillar-phasemap.spec expanded_2026_11_29_genesis_components_in_pillar", "pillar/phases/2026-11-20-pipeline-components-to-pillar"]
+}

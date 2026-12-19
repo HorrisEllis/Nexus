@@ -1,0 +1,22 @@
+// load(g)  the tokenizer's tables, from a model file's header read by piece 1 (gguf/header): { tokens, ids: token -> id, ranks: "a b" -> its merge's place,
+// special: [{ text, id }] longest first (token types 3 control and 4 user-defined, found whole in the text before it is cut, as llama does by default) }
+use "../../weights/header/setting.eg" as S
+use "./longest.eg" as Lo
+use "./settings.eg" as St
+fn load(g) {
+  let model = S.setting(g, "tokenizer.ggml.model")
+  let st = St.settings()
+  if not (st.models contains model) { raise("token: this file's tokenizer is " + str(model) + "; em reads " + join(st.models, ", ") + " (vocab/settings.eg)") }
+  let tokens = S.setting(g, "tokenizer.ggml.tokens").items
+  let types = S.setting(g, "tokenizer.ggml.token_type").items
+  let merges = S.setting(g, "tokenizer.ggml.merges").items
+  var ids = {}
+  var special = []
+  for i in 0..len(tokens) {
+    ids[tokens[i]] = i
+    if st.special_types contains types[i] { special[len(special)] = { text: tokens[i], id: i, size: len(tokens[i]) } }
+  }
+  var ranks = {}
+  for i in 0..len(merges) { if not has(ranks, merges[i]) { ranks[merges[i]] = i } }
+  return { tokens: tokens, ids: ids, ranks: ranks, special: Lo.longest(special), pre: S.setting(g, "tokenizer.ggml.pre") }
+}

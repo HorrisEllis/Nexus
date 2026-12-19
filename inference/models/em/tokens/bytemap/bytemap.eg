@@ -1,0 +1,6 @@
+// -- in it (written from this folder)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+use "./table.eg" as _table
+fn table() = _table.table()
+// -- end

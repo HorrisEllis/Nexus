@@ -1,0 +1,15 @@
+// ffn(path, g, l, hs, s)  layer l's feed-forward for each token: silu(gate) times up, then down
+use "../tensors/matmul.eg" as MM
+use "../ops/silu.eg" as Si
+fn ffn(path, g, l, hs, s) {
+  let p = "blk." + str(l) + "."
+  let gs = MM.matmul(path, g, p + "ffn_gate.weight", hs, s)
+  let us = MM.matmul(path, g, p + "ffn_up.weight", hs, s)
+  var acts = []
+  for t in 0..len(hs) {
+    var a = []
+    for i in 0..len(gs[t]) { a[i] = Si.silu(gs[t][i]) * us[t][i] }
+    acts[t] = a
+  }
+  return MM.matmul(path, g, p + "ffn_down.weight", acts, s)
+}

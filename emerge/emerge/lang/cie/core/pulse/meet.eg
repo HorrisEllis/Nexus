@@ -20,7 +20,7 @@ fn beat(place, f) = _packet.put(place + "/" + f, "beat", "beat", { at: now_ms() 
 fn claim(place, f) {
   leave(place, f)
   if not path_exists(place) { make_dir(place) }
-  make_dir(place + "/" + f)
+  if not path_exists(place + "/" + f) { make_dir(place + "/" + f) }
   beat(place, f)
 }
 fn alive(place, f, pulse) {
@@ -35,10 +35,11 @@ fn others(place, f, pulse) {
   for n in list_dir(place) { if n != f and _is_fingerprint(n) { if alive(place, n, pulse) { l[len(l)] = n } } }
   return l
 }
+// a packet somebody is writing just now cannot be taken away: it stays, and the folder with it. Who runs is said by what is held (OA2), not by a folder
 fn leave(place, f) {
   let d = place + "/" + f
   if path_exists(d) {
-    for n in list_dir(d) { remove_path(d + "/" + n) }
-    remove_path(d)
+    for n in list_dir(d) { try { remove_path(d + "/" + n) } else e { } }
+    try { remove_path(d) } else e { }
   }
 }

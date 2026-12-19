@@ -19,7 +19,10 @@ fn teach(x) {
   }
   if x.under != "" and not has(taken, x.under) { return { why: "no_parent", id: "", closed: 0 } }
   for r in split(x.rests, " ") { if r != "" and not has(taken, r) { return { why: "rests_on_nothing", id: "", closed: 0 } } }
-  let m = W.write({ id: N.next_id(x.under, taken), kind: x.kind, name: trim(x.name), says: trim(x.says), source: x.source, by: x.by, rests: x.rests, attacks: [] }, "taught")
+  // BR13: a lesson may declare the band its gains should hold ("lo hi"); the gate reads drift against it
+  var band = ""
+  if has(x, "band") and x.band != null { band = trim(x.band) }
+  let m = W.write({ id: N.next_id(x.under, taken), kind: x.kind, name: trim(x.name), says: trim(x.says), source: x.source, by: x.by, rests: x.rests, band: band, attacks: [] }, "taught")
   Fo.fold([m])
   return { why: "", id: m.id, closed: C.close(m), again: false }
 }

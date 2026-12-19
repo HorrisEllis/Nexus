@@ -1,0 +1,4 @@
+fn need(question) {
+  let q = " " + lower(question) + " "
+  for w in split(S.settings().needs, ",") { return w }
+}

@@ -1,0 +1,55 @@
+// frame(path) — { id, name, steps: [{ id, section, does, takes, gives }], why }: his .framework's steps, in its own order (each after what it waits on) (spec ADDENDUM (k) BR8).
+// Read from the framework's own ```eg framework-steps block with Emerge's box reader, the shape raid/pipeline/framework.eg reads (block_of); that reader is not
+// used here because its closures are not in the native subset yet. why: "" read, else what is wrong, said in the thought
+use "../../../../emerge/kinds/core/box.eg" as B
+use "../../../../emerge/kinds/convert/box-value.eg" as BV
+use "./find.eg" as Fi
+let OPEN_EG = "```eg framework-steps"
+fn _none(why) = { id: "", name: "", steps: [], why: why }
+fn _list(v) {
+  if v == null { return [] }
+  if type_of(v) == "list" { return v }
+  return [v]
+}
+fn frame(path) {
+  if trim(path) == "" { return _none("no framework on this hat") }
+  let p = Fi.find(path)
+  if p == "" { return _none("no framework at " + path) }
+  let text = read_file(p)
+  let at = find_text(text, OPEN_EG)
+  if at < 0 { return _none(path + " only describes: it has no steps") }
+  let rest = slice(text, at + len(OPEN_EG), len(text))
+  let stop = find_text(rest, "```")
+  if stop < 0 { return _none(path + ": its steps are not closed") }
+  let parsed = B.parse(slice(rest, 0, stop), ["section"])
+  if not parsed.ok { return _none(path + ": its steps do not parse: " + str(parsed.why)) }
+  var fid = ""
+  var fname = ""
+  var all = []
+  for b in parsed.boxes {
+    let v = BV.as_value(b)
+    if b.kind == "framework" { fid = str(get(v, "id", b.name)); fname = str(get(v, "name", "")) }
+    else if b.kind == "step" { all[len(all)] = { id: str(b.name), section: str(get(v, "section", "")), does: str(get(v, "does", "")), takes: join(_list(get(v, "takes", [])), ", "), gives: join(_list(get(v, "gives", [])), ", "), after: _list(get(v, "after", [])) } }
+  }
+  if len(all) == 0 { return _none(path + " only describes: it has no steps") }
+  // its order: a step goes after the ones it waits on (after), else where it is written
+  var done = []
+  var out = []
+  var left = all
+  var turns = 0
+  while len(left) > 0 and turns <= len(all) {
+    var still = []
+    for s in left {
+      var ready = true
+      for a in s.after { if not (done contains str(a)) { ready = false } }
+      if ready {
+        out[len(out)] = { id: s.id, section: s.section, does: s.does, takes: s.takes, gives: s.gives }
+        done[len(done)] = s.id
+      } else { still[len(still)] = s }
+    }
+    left = still
+    turns = turns + 1
+  }
+  if len(left) > 0 { return _none(path + ": a step waits on one that never comes") }
+  return { id: fid, name: fname, steps: out, why: "" }
+}

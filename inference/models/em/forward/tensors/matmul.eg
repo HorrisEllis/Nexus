@@ -1,0 +1,74 @@
+// matmul(path, g, name, xs, s)  a Q8_0 matrix times each vector of xs: rows of dims[0] numbers, dims[1] rows; each block's scale and 32 signed bytes
+// read once and used for every vector (the prompt's tokens go through a weight together). Rows are read rows_at_once at a time.
+// EM SPEED 2026-12-17 (Nexus docs 2026-11-25-cos-pages-the-models-phasemap.spec; his "okay fix the speed. if you can?"): with activations in Q8_0
+// each vector is put in bytes once (its signed bytes, and its block scales in a float buffer) and each row is Emerge's q8_dot: the same sum in
+// the same order, every number the same to the last bit (measured on ffn_up, 1 and 16 tokens), 10-18x faster. The f64 path is as it was.
+use "./tensor.eg" as T
+use "../ops/half.eg" as H
+use "../ops/quantize.eg" as Qz
+fn _in_bytes(x, per, blocks) {
+  let q = Qz.quantize(x, per)
+  var u = []
+  for i in 0..len(q.q) { if q.q[i] < 0 { u[i] = q.q[i] + 256 } else { u[i] = q.q[i] } }
+  let d = floats(blocks)
+  for j in 0..blocks { float_set(d, j, q.d[j]) }
+  return { q: bytes(u), d: d }
+}
+fn matmul(path, g, name, xs, s) {
+  let t = T.tensor(g, name)
+  if t.type_name != "q8_0" { raise("forward: " + name + " is " + t.type_name + ", not q8_0") }
+  let cols = t.dims[0]
+  let rows = t.dims[1]
+  let per = s.q8_0.numbers
+  let bb = s.q8_0.bytes
+  let blocks = idiv(cols, per)
+  let row_bytes = blocks * bb
+  let n = len(xs)
+  var ys = []
+  for k in 0..n { ys[k] = [] }
+  var r0 = 0
+  var q = []
+  for i in 0..per { q[i] = 0 }
+  let qa = s.numerics.activations == "q8_0"
+  var qx = []
+  if qa { for k in 0..n { qx[k] = _in_bytes(xs[k], per, blocks) } }
+  while r0 < rows {
+    var r1 = r0 + s.rows_at_once
+    if r1 > rows { r1 = rows }
+    let b = read_bytes(path, g.data_start + t.offset + r0 * row_bytes, (r1 - r0) * row_bytes)
+    if qa {
+      for r in r0..r1 {
+        let base = (r - r0) * row_bytes
+        for k in 0..n { ys[k][r] = q8_dot(b, base, qx[k].q, qx[k].d, blocks, per) }
+      }
+    } else {
+      for r in r0..r1 {
+        // a region per row (Emerge's regions per gate, rt.eg 2026-12-02): every number made for this row is freed but its sums
+        let mark = region_begin()
+        var acc = []
+        for k in 0..n { acc[k] = 0.0 }
+        let base = (r - r0) * row_bytes
+        for j in 0..blocks {
+          let at = base + j * bb
+          let d = H.half(b[at], b[at + 1])
+          for i in 0..per {
+            var v = b[at + 2 + i]
+            if v > 127 { v = v - 256 }
+            q[i] = v
+          }
+          let c0 = j * per
+          for k in 0..n {
+            let x = xs[k]
+            var sum = 0.0
+            for i in 0..per { sum = sum + q[i] * x[c0 + i] }
+            acc[k] = acc[k] + d * sum
+          }
+        }
+        acc = region_end(mark, acc)
+        for k in 0..n { ys[k][r] = acc[k] }
+      }
+    }
+    r0 = r1
+  }
+  return ys
+}

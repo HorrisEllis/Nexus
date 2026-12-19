@@ -15,7 +15,7 @@ component Know {
   constraint the_document_is_there hard { state.refused != "no_file" }
   constraint a_correction_changes_something hard { state.refused != "same" }
   constraint there_is_a_version_before hard { state.refused != "nothing_before" }
-  in teach(x: { under: string, kind: string, name: string, says: string, source: string, by: string, rests: string }) {
+  in teach(x: { under: string, kind: string, name: string, says: string, source: string, by: string, rests: string, band: string? }) {
     let r = model.teach(x)
     state.refused = r.why
     if state.refused == "" {

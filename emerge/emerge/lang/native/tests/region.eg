@@ -40,4 +40,36 @@ for i in 0..2000 {
   s2 = region_end(g2, s2)
 }
 check("R-06 2000 passes ended", s2.n == 1999)
+// what a kept function holds (CL1, 2026-12-17; his: "also crashed"): a variable a function value captured, whatever it is, outlives the pass
+fn holds(v) {
+  var c = v
+  return { get: fn() = c, put: fn(x) { c = x } }
+}
+var made = {}
+let early = { zero: holds(0), none: holds(null), shared: holds(0) }
+let g3 = region_begin()
+for i in 0..50 {
+  if i == 0 { made = { zero: holds(0), none: holds(null), list: holds([1, 2, 3]), text: holds("kept " + str(i)) } }
+  early.shared.put("turn " + str(i))
+  var junk = []
+  for j in 0..200 { junk[len(junk)] = "garbage {i} {j}" }
+  region_end(g3, null)
+}
+check("R-07 a 0 and a null captured before the mark", early.zero.get() == 0 and early.none.get() == null)
+check("R-08 a 0 and a null captured in the pass", made.zero.get() == 0 and made.none.get() == null)
+check("R-09 a list captured in the pass", len(made.list.get()) == 3 and made.list.get()[2] == 3)
+check("R-10 a text captured in the pass", made.text.get() == "kept 0")
+check("R-11 two functions still share what they captured, given a value made in a pass", early.shared.get() == "turn 49")
+// a pass that uses far more than is kept hands it back, and what comes after reads as new (CL3, 2026-12-17)
+let g4 = region_begin()
+var big = { all: 0 }
+for i in 0..6 {
+  var l = []
+  for j in 0..600000 { l[len(l)] = [j, "n"] }
+  let kept_one = l[599999]
+  var m = {}
+  for j in 0..40 { m["k{j}"] = j }
+  big = region_end(g4, { all: big.all + len(l), last: kept_one, m: m })
+}
+check("R-12 six large passes, what is kept is whole", big.all == 3600000 and big.last[0] == 599999 and big.m.k39 == 39 and len(keys(big.m)) == 40)
 print("checks passed: " + str(passed))

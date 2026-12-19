@@ -52,6 +52,7 @@ let K_BYTES = 4
 let K_INT = 5
 let K_FN = 6
 let K_FLT = 7          // a fractional num: [K_FLT][64-bit IEEE pattern]
+let K_CELL = 8         // a variable a function value captured: [K_CELL][its value] (CL1, 2026-12-17: it was one bare word, read as a kind by region_end)
 let NUM_MAX = 9007199254740992
 let SMALL_MAX = 1152921504606846976i      // 2^60: an int literal, so the value is exact everywhere
 
@@ -73,7 +74,8 @@ fn rt_init() {
   // mmap(0, size, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE, -1, 0)
   rt_hp = sys6(9, 0, size, 3, 16418, -1)
   if rt_hp < 0 and rt_hp > -4096 { rt_die_lit("cannot reserve memory") }
-  rt_he = rt_hp + size - rt_seen_cap * 16                      // the walk's table and its list of used slots
+  rt_he = rt_hp + size - rt_seen_cap * 24                      // the walk's table, its list of used slots, the list of older values it changed
+  rt_old = rt_he + rt_seen_cap * 16
   rt_seen_base = rt_he                                         // the walk's table (2026-12-05): fresh memory, zero, never allocated from
   return 0
 }
@@ -112,6 +114,8 @@ var rt_seen_base = 0     // where the walk's table lives: the top of the heap, k
 var rt_seen = 0          // the walk's table of old values already walked: rt_seen_cap slots of 8 bytes, zero between walks
 var rt_seen_cap = 262144
 var rt_seen_n = 0
+var rt_old = 0           // the older values the first walk changed, listed (CL2, 2026-12-17): the second goes to these alone
+var rt_old_n = 0
 var rt_seen_top = 0      // the end of the copy's span: a value at or above it was not made in the pass (the kept copy above, the table)
 /** whether old value v was walked already in this copy (and it is marked walked when not) */
 fn rt_seen_add(v) {
@@ -144,8 +148,12 @@ fn rt_seen_clear() {
 }
 /** a value made before the mark: what it holds that was made in the pass is copied out, in place (once per copy) */
 fn rt_fix_old(v, mark) {
-  if rt_seen_add(v) == 1 { return 0 }
+  if rt_seen != 0 { if rt_seen_add(v) == 1 { return 0 } }
   let k = mem_get(v) & 255
+  if k == K_STR or k == K_INT or k == K_FLT or k == K_BYTES { return 0 }
+  var changed = 0
+  var a = 0
+  var b = 0
   if k == K_LIST {
     let n = mem_get(v + 8)
     var items = mem_get(v + 24)
@@ -156,10 +164,18 @@ fn rt_fix_old(v, mark) {
       mem_copy(ni, items, cap * 8)
       mem_set(v + 24, ni)
       items = ni
+      changed = 1
     }
     var i = 0
     while i < n {
-      mem_set(items + i * 8, rt_rcopy(mem_get(items + i * 8), mark))
+      a = mem_get(items + i * 8)
+      if (a & 7) == 0 {
+        b = rt_rcopy(a, mark)
+        if b != a {
+          mem_set(items + i * 8, b)
+          changed = 1
+        }
+      }
       i = i + 1
     }
   } else if k == K_MAP {
@@ -175,27 +191,65 @@ fn rt_fix_old(v, mark) {
       mem_copy(nks, ks, cap * 8)
       mem_set(v + 24, nks)
       ks = nks
+      changed = 1
     }
     if vs >= mark and vs < rt_seen_top {
       let nvs = rt_alloc(cap * 8)
       mem_copy(nvs, vs, cap * 8)
       mem_set(v + 32, nvs)
       vs = nvs
+      changed = 1
     }
     if ix >= mark and ix < rt_seen_top {
       let nix = rt_alloc(ixcap * 8)
       mem_copy(nix, ix, ixcap * 8)
       mem_set(v + 40, nix)
+      changed = 1
     }
     var i = 0
     while i < n {
-      mem_set(ks + i * 8, rt_rcopy(mem_get(ks + i * 8), mark))
-      mem_set(vs + i * 8, rt_rcopy(mem_get(vs + i * 8), mark))
+      a = mem_get(ks + i * 8)                                  // a key is a text: an older one holds nothing
+      if a >= mark {
+        b = rt_rcopy(a, mark)
+        if b != a {
+          mem_set(ks + i * 8, b)
+          changed = 1
+        }
+      }
+      a = mem_get(vs + i * 8)
+      if (a & 7) == 0 {
+        b = rt_rcopy(a, mark)
+        if b != a {
+          mem_set(vs + i * 8, b)
+          changed = 1
+        }
+      }
       i = i + 1
     }
   } else if k == K_FN {
-    mem_set(v + 24, rt_rcopy(mem_get(v + 24), mark))
-    mem_set(v + 32, rt_rcopy(mem_get(v + 32), mark))
+    a = mem_get(v + 24)
+    b = rt_rcopy(a, mark)
+    if b != a {
+      mem_set(v + 24, b)
+      changed = 1
+    }
+    a = mem_get(v + 32)
+    b = rt_rcopy(a, mark)
+    if b != a {
+      mem_set(v + 32, b)
+      changed = 1
+    }
+  } else if k == K_CELL {
+    a = mem_get(v + 8)
+    b = rt_rcopy(a, mark)
+    if b != a {
+      mem_set(v + 8, b)
+      changed = 1
+    }
+  }
+  if changed == 1 and rt_seen != 0 {
+    mem_set(rt_old + rt_old_n * 8, v)
+    rt_old_n = rt_old_n + 1
   }
   return 0
 }
@@ -281,6 +335,14 @@ fn rt_rcopy(v, mark) {
     mem_set(v + 8, c)
     mem_set(c + 24, rt_rcopy(mem_get(c + 24), mark))
     mem_set(c + 32, rt_rcopy(mem_get(c + 32), mark))
+    return c
+  } else if k == K_CELL {
+    let held = mem_get(v + 8)
+    c = rt_alloc(16)
+    mem_set(c, K_CELL)
+    mem_set(v, K_FWD)
+    mem_set(v + 8, c)
+    mem_set(c + 8, rt_rcopy(held, mark))
     return c
   } else {
     return v                                                   // a kind this copy does not know is left where it is (never moved)
@@ -623,6 +685,45 @@ fn rt_b_pixel_shadow(b, fwv, xv, yv, wv, hv, r16v, dxv, dyv, blv, cv, av, opv) {
   }
   return NULL
 }
+// PX1 (2026-12-17): w by h pixels of picture s, from (sxv, syv), laid into picture d at (dxv, dyv); what is outside either is left out
+fn rt_b_pixel_copy(d, dwv, dxv, dyv, s, swv, sxv, syv, wv, hv) {
+  let dn = rt_pix_buf(d, "pixel_copy: what is written")
+  let sn = rt_pix_buf(s, "pixel_copy: what is read")
+  let dw = rt_pix_num(dwv, "pixel_copy: the written one's width")
+  let sw = rt_pix_num(swv, "pixel_copy: the read one's width")
+  if dw < 1 or sw < 1 { rt_fail("pixel_copy: a picture is at least 1 wide") }
+  var dx = rt_pix_num(dxv, "pixel_copy: x written")
+  var dy = rt_pix_num(dyv, "pixel_copy: y written")
+  var sx = rt_pix_num(sxv, "pixel_copy: x read")
+  var sy = rt_pix_num(syv, "pixel_copy: y read")
+  var w = rt_pix_num(wv, "pixel_copy: the width")
+  var h = rt_pix_num(hv, "pixel_copy: the height")
+  let dh = dn / dw
+  let sh = sn / sw
+  var cut = 0
+  if dx < 0 { cut = 0 - dx }
+  if sx + cut < 0 { cut = 0 - sx }
+  dx = dx + cut
+  sx = sx + cut
+  w = w - cut
+  cut = 0
+  if dy < 0 { cut = 0 - dy }
+  if sy + cut < 0 { cut = 0 - sy }
+  dy = dy + cut
+  sy = sy + cut
+  h = h - cut
+  if dx + w > dw { w = dw - dx }
+  if sx + w > sw { w = sw - sx }
+  if dy + h > dh { h = dh - dy }
+  if sy + h > sh { h = sh - sy }
+  if w <= 0 or h <= 0 { return NULL }
+  var i = 0
+  while i < h {
+    mem_copy(d + 16 + ((dy + i) * dw + dx) * 4, s + 16 + ((sy + i) * sw + sx) * 4, w * 4)
+    i = i + 1
+  }
+  return NULL
+}
 fn rt_b_pixel_get(b, iv) {
   let total = rt_pix_buf(b, "pixel_get")
   let i = rt_pix_num(iv, "pixel_get: the pixel")
@@ -652,6 +753,7 @@ fn rt_b_region_end(mv, kept) {
   // 1. what is handed on, and everything a module variable reaches, copied above the region (values made before the mark walked, 2026-12-05)
   rt_seen = rt_seen_base
   rt_seen_top = top
+  rt_old_n = 0
   let up = rt_rcopy(kept, mark)
   rt_roots_copy(mark)
   rt_seen_clear()
@@ -664,10 +766,14 @@ fn rt_b_region_end(mv, kept) {
   let high = rt_hp                                             // the highest byte the pass and the copy touched
   rt_hp = mark
   rt_seen_top = high
-  let kept_now = rt_rcopy(up, mark)                            // 2. down to the mark; everything else made in the pass is gone
+  rt_seen = 0                                                  // 2. down to the mark; everything else made in the pass is gone
+  let kept_now = rt_rcopy(up, mark)
   rt_roots_copy(mark)
-  rt_seen_clear()
-  rt_seen = 0
+  var o = 0
+  while o < rt_old_n {
+    rt_fix_old(mem_get(rt_old + o * 8), mark)
+    o = o + 1
+  }
   rt_seen_top = 0
   // what the runtime itself holds from the pass goes with it (2026-12-16: the buffer a number with a point is written in was made inside a pass, given
   // back, and written into again when it was another value: a core that ran ended after some 400 asks)
@@ -676,8 +782,16 @@ fn rt_b_region_end(mv, kept) {
   // 3. the runtime's own rule kept true: memory above the allocator is zero (it never zeroes a new allocation, because a bump allocator only
   // ever handed out fresh pages, which the OS gives zeroed; a map's empty index is that zero). Found 2026-12-02: without this, the third
   // back-to-back pass built a map on the last pass's bytes and its index was garbage.
+  // CL3 (2026-12-17): whole 16 MiB pieces well above what is kept go back to the system, which gives them again zeroed (madvise DONTNEED; rt_win.eg)
+  var end = high
+  let back = (rt_hp + 33554431) & -16777216
+  let past = (high + 16777215) & -16777216
+  if back < high and past <= rt_he {
+    sys6(28, back, past - back, 4, 0, 0)
+    end = back
+  }
   var z = rt_hp
-  while z < high {
+  while z < end {
     mem_set(z, 0)
     z = z + 8
   }
@@ -851,8 +965,9 @@ fn rt_str_from(p, n) {
   mem_copy(s + 24, p, n)
   return rt_str_finish(s)
 }
-// upper / lower natively (CIE15), for ASCII text: the interpreter's are JavaScript's full Unicode case mapping, so text outside ASCII is
-// refused by name natively rather than changed differently (the Unicode tables come with the text work, CIE-EG D5)
+// upper / lower natively (CIE15; CS1, 2026-12-17): the interpreter's are JavaScript's full Unicode case mapping. Here: ASCII, Latin, Greek and Cyrillic are
+// changed as it changes them; what has no case (a dash, a dot, an arrow, a box, Hebrew, Chinese, a face) stays as it is; what has a case that is not
+// in here yet is refused by name, never changed differently. tests/case.test.eg holds it to JavaScript's
 fn rt_case(v, up, who) {
   if rt_kind(v) != K_STR { rt_fail3(who, " needs a string, got ", rt_type_name(v)) }
   let n = mem_get(v + 8)
@@ -860,13 +975,108 @@ fn rt_case(v, up, who) {
   var i = 0
   while i < n {
     var c = mem_get8(v + 24 + i)
-    if c >= 128 { rt_fail2(who, " on text outside ASCII is not in the native subset yet (CIE15; the Unicode case tables come with CIE-EG D5)") }
-    if up and c >= 97 and c <= 122 { c = c - 32 }
-    if not up and c >= 65 and c <= 90 { c = c + 32 }
-    mem_set8(s + 24 + i, c)
-    i = i + 1
+    if c < 128 {
+      if up and c >= 97 and c <= 122 { c = c - 32 }
+      if not up and c >= 65 and c <= 90 { c = c + 32 }
+      mem_set8(s + 24 + i, c)
+      i = i + 1
+    } else if c < 224 and i + 1 < n {
+      let p = rt_case2((c & 31) * 64 + (mem_get8(v + 25 + i) & 63), up)
+      if p < 0 { rt_fail2(who, " on a letter whose other case is not in here yet (CS1)") }
+      mem_set8(s + 24 + i, 192 + p / 64)
+      mem_set8(s + 25 + i, 128 + (p & 63))
+      i = i + 2
+    } else {
+      var k = 3
+      if c >= 240 { k = 4 }
+      if i + k > n { k = n - i }
+      var p = 0
+      if k == 3 { p = (c & 15) * 4096 + (mem_get8(v + 25 + i) & 63) * 64 + (mem_get8(v + 26 + i) & 63) }
+      if k == 4 { p = (c & 7) * 262144 + (mem_get8(v + 25 + i) & 63) * 4096 + (mem_get8(v + 26 + i) & 63) * 64 + (mem_get8(v + 27 + i) & 63) }
+      if rt_cased(p) == 1 { rt_fail2(who, " on a letter whose other case is not in here yet (CS1)") }
+      mem_copy(s + 24 + i, v + 24 + i, k)
+      i = i + k
+    }
   }
   return rt_str_finish(s)
+}
+// a letter of two bytes in its other case, also of two bytes; itself when it has none; -1 when it has one that is not in here
+fn rt_case2(p, up) {
+  if p < 192 {
+    if p == 181 and up { return 924 }
+    return p
+  }
+  if p < 256 {
+    if p == 215 or p == 247 { return p }
+    if p == 223 and up { return 0 - 1 }
+    if p == 223 { return p }
+    if p == 255 and up { return 376 }
+    if p == 255 { return p }
+    if up and p >= 224 { return p - 32 }
+    if not up and p < 224 { return p + 32 }
+    return p
+  }
+  if p < 384 {
+    if p == 304 or p == 305 or p == 329 or p == 383 {
+      if p == 304 and up { return p }
+      if p != 304 and not up { return p }
+      return 0 - 1
+    }
+    if p == 312 { return p }
+    if p == 376 {
+      if up { return p }
+      return 255
+    }
+    var odd = p & 1
+    if (p > 312 and p < 329) or p > 376 { odd = 1 - odd }
+    if up and odd == 1 { return p - 1 }
+    if not up and odd == 0 { return p + 1 }
+    return p
+  }
+  if p >= 688 and p < 837 { return p }
+  if p > 837 and p < 880 { return p }
+  if p >= 913 and p <= 974 and p != 930 and p != 944 {
+    if p <= 939 {
+      if up { return p }
+      if p == 931 { return 0 - 1 }
+      return p + 32
+    }
+    if not up { return p }
+    if p == 940 { return 902 }
+    if p <= 943 { return p - 37 }
+    if p == 962 { return 931 }
+    if p == 972 { return 908 }
+    if p >= 973 { return p - 63 }
+    return p - 32
+  }
+  if p >= 1024 and p < 1120 {
+    if up and p >= 1104 { return p - 80 }
+    if up and p >= 1072 { return p - 32 }
+    if not up and p < 1040 { return p + 80 }
+    if not up and p < 1072 { return p + 32 }
+    return p
+  }
+  if p >= 1424 { return p }
+  return 0 - 1
+}
+// whether a letter of three or four bytes is of an alphabet that has a case
+fn rt_cased(p) {
+  if p < 4256 { return 0 }
+  if p <= 4351 { return 1 }
+  if p >= 5024 and p <= 5119 { return 1 }
+  if p >= 7296 and p <= 8191 { return 1 }
+  if p == 8486 or p == 8490 or p == 8491 or p == 8498 or p == 8526 { return 1 }
+  if p >= 8544 and p <= 8584 { return 1 }
+  if p >= 9398 and p <= 9449 { return 1 }
+  if p >= 11264 and p <= 11565 { return 1 }
+  if p >= 42560 and p <= 43007 { return 1 }
+  if p >= 43824 and p <= 43967 { return 1 }
+  if p >= 64256 and p <= 64279 { return 1 }
+  if p >= 65313 and p <= 65370 { return 1 }
+  if p >= 66560 and p <= 73727 { return 1 }
+  if p >= 93760 and p <= 93951 { return 1 }
+  if p >= 125184 and p <= 125279 { return 1 }
+  return 0
 }
 fn rt_b_upper(v) { return rt_case(v, 1, "upper") }
 fn rt_b_lower(v) { return rt_case(v, 0, "lower") }
@@ -1974,7 +2184,7 @@ fn rt_range_check(a, b) {
 
 // ── functions as values ──────────────────────────────────────────────────────
 // K_FN [kind][code address][most arguments][environment: a list of cells, or 0][name][fewest arguments]. A compiled
-// function receives its closure as a hidden last argument; a captured variable lives in a cell (one heap word) shared
+// function receives its closure as a hidden last argument; a captured variable lives in a cell (K_CELL) shared
 // by reference. Builtins used as values may take a range of arguments; they read how many from rt_nargs.
 fn rt_closure_new(code, nparams, env, name) {
   let f = rt_alloc(48)
@@ -1987,8 +2197,9 @@ fn rt_closure_new(code, nparams, env, name) {
   return f
 }
 fn rt_cell_new(v) {
-  let c = rt_alloc(8)
-  mem_set(c, v)
+  let c = rt_alloc(16)
+  mem_set(c, K_CELL)
+  mem_set(c + 8, v)
   return c
 }
 // before calling a value: it must be a fn that takes nargs arguments; gives its code address
@@ -2462,6 +2673,60 @@ fn rt_b_float_set(b, iv, x) {
   return NULL
 }
 fn rt_b_float_len(b) { return rt_mknum(rt_fbuf(b, "float_len")) }
+// 2026-12-17 — q8_dot(w, at, xq, xd, blocks, per): a row of a Q8_0 matrix times an activation already in Q8_0, as one number (Nexus docs
+// 2026-11-25-cos-pages-the-models-phasemap.spec, EM SPEED; his "okay fix the speed. if you can?"). The gap the float buffer named, "which every
+// kernel will want": em's matmul paid a tagged list read, a bounds check and an overflow check for each multiply (160 ns each, measured).
+// w: bytes, from byte at: `blocks` blocks, each a 16-bit float scale (low byte first) then `per` signed bytes. xq: bytes, the activation's signed
+// bytes, per a block. xd: a float buffer (floats()), the activation's scale for each block. The sum, from 0, block by block:
+// acc + (scale_w x xd[j]) x whole_sum_j, the order em's own loop adds in, so the number is the one it made, to the last bit.
+fn rt_q8_half(lo, hi) {
+  let h = lo | (hi << 8)
+  let s = (h >> 15) & 1
+  let e = (h >> 10) & 31
+  let m = h & 1023
+  if e == 0 {
+    let v = f_mul(f_of_int(m), 999 << 52)         // m x 2^-24, exactly
+    if s == 1 { return f_sub(0, v) }
+    return v
+  }
+  return (s << 63) | ((e - 15 + 1023) << 52) | (m << 42)
+}
+fn rt_b_q8_dot(w, atv, xq, xd, bv, pv) {
+  if rt_kind(w) != K_BYTES { return rt_fail2("q8_dot needs the weights as bytes, got ", rt_type_name(w)) }
+  if rt_kind(xq) != K_BYTES { return rt_fail2("q8_dot needs the activation as bytes, got ", rt_type_name(xq)) }
+  let nd = rt_fbuf(xd, "q8_dot (the activation's scales)")
+  let at = rt_index_num(atv)
+  let blocks = rt_index_num(bv)
+  let per = rt_index_num(pv)
+  if per < 1 or blocks < 0 { return rt_fail("q8_dot: blocks 0 or more, per 1 or more") }
+  let bb = per + 2
+  if at < 0 or at + blocks * bb > mem_get(w + 8) { return rt_fail("q8_dot: the blocks run past the weights' bytes") }
+  if blocks * per > mem_get(xq + 8) or blocks > nd { return rt_fail("q8_dot: the activation is shorter than the blocks") }
+  var acc = 0
+  var wp = w + 16 + at
+  var qp = xq + 16
+  var dp = xd + 16
+  var j = 0
+  while j < blocks {
+    let d = rt_q8_half(mem_get8(wp), mem_get8(wp + 1))
+    var si = 0
+    var i = 0
+    while i < per {
+      var a = mem_get8(wp + 2 + i)
+      if a > 127 { a = a - 256 }
+      var b = mem_get8(qp + i)
+      if b > 127 { b = b - 256 }
+      si = si + a * b
+      i = i + 1
+    }
+    acc = f_add(acc, f_mul(f_mul(d, mem_get(dp)), f_of_int(si)))
+    wp = wp + bb
+    qp = qp + per
+    dp = dp + 8
+    j = j + 1
+  }
+  return rt_fnum(acc)
+}
 // 2026-12-12 — fround(x): x rounded to the nearest float32 (ties to even, subnormals, overflow to Infinity), as JavaScript's Math.fround: the
 // CPU's own conversion (cvtsd2ss, cvtss2sd), emitted in place by codegen; this is its slow path (a value not a num raises by name).
 fn rt_b_fround(x) {
@@ -3220,6 +3485,34 @@ fn rt_rm_c(p, n) {
 fn rt_b_remove_path(path) {
   let r = rt_rm_c(rt_cpath(path), mem_get(path + 8))
   if r != 0 and r != 0 - 2 { rt_fail2("remove_path: cannot remove ", rt_tostr(path)) }
+  return NULL
+}
+// OA2 (2026-12-18, his "Fix the split"): a file one program holds, others may read. hold_file(path, text) → a number, or null when another program holds
+// it: made or written over with text (CRF-CIE-EG, as write_file) and left open under flock. The system lets go when the program ends, however it ends.
+// drop_file(path, number): taken away, then let go, so nobody is left holding a file that is gone: one locked after its name went (no name left) is made again.
+fn rt_b_hold_file(path, text) {
+  let sb = rt_crf_encode(rt_tostr(text))
+  let p = rt_cpath(path)
+  let st = rt_alloc(144)
+  var held = -1
+  while held < 0 {
+    let fd = sys6(2, p, 524353, 420, 0, 0)                  // O_WRONLY|O_CREAT|O_CLOEXEC
+    if fd < 0 { rt_fail2("hold_file: cannot write ", rt_tostr(path)) }
+    if sys6(73, fd, 6, 0, 0, 0) != 0 {                      // flock LOCK_EX|LOCK_NB
+      sys6(3, fd, 0, 0, 0, 0)
+      return NULL
+    }
+    sys6(5, fd, st, 0, 0, 0)                                // fstat: st_nlink at 16
+    if mem_get(st + 16) != 0 { held = fd } else { sys6(3, fd, 0, 0, 0, 0) }
+  }
+  sys6(77, held, 0, 0, 0, 0)                                // ftruncate
+  rt_write(held, mem_get(sb), mem_get(sb + 8))
+  return rt_mknum(held)
+}
+fn rt_b_drop_file(path, n) {
+  if not rt_is_num(n) { rt_fail("drop_file needs the number hold_file gave") }
+  sys6(87, rt_cpath(path), 0, 0, 0, 0)
+  sys6(3, n >> 3, 0, 0, 0, 0)
   return NULL
 }
 fn rt_b_list_dir(path) {

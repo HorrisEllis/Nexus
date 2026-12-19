@@ -1,0 +1,13 @@
+// roll(seed, step, s)  the dice for one step, looked up, never stepped through: the first roll_bytes bytes of the named hash over "<seed>\n<step>", high byte
+// first, over 256 to the roll_bytes: at least 0, below 1. The same seed and step give the same roll for ever (spec RW1)
+fn roll(seed, step, s) {
+  if s.draw_hash != "sha256" { raise("sample: no hash " + s.draw_hash + " (chain/settings.eg draw_hash)") }
+  let h = sha256(bytes(str(seed) + "\n" + str(step)))
+  var n = 0
+  var whole = 1
+  for i in 0..s.roll_bytes {
+    n = n * 256 + h[i]
+    whole = whole * 256
+  }
+  return n / whole
+}

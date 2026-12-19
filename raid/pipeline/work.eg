@@ -8,6 +8,7 @@
 use "./questions.eg" as Q
 use "./store.eg" as S
 use "./overlap.eg" as T
+use "./wake.eg" as WK
 use "../../emerge/kinds/core/box.eg" as box
 use "../../emerge/kinds/convert/box-value.eg" as bv
 
@@ -34,27 +35,36 @@ fn ascii(s: string): string {
   return out
 }
 
-/** one prompt to the model door, its words back: { text, why } (why set when the door did not answer) */
-fn say(door: string, model: string, dir: string, words: string): map {
-  // the door speaks HTTP; the body goes over the wire only, never into a file (his: "never use json")
-  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", json({ model: model, prompt: ascii(words), stream: false, options: { temperature: 0 } })])
-  if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", why: model + " could not be loaded or did not reply (curl " + str(r.code) + ": " + slice(trim(r.out + " " + str(get(r, "err", ""))), 0, 200) + ")" } }
-  return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
+/** one ask to a model, its words back: { text, why }. door "" (the usual): the model's own, woken through COS (wake.eg engine); one given is
+ *  used as it is. The ask goes to curl as a file, not an argument: Windows refuses a command line past 32,767 characters, and a grammar is
+ *  longer (2026-12-09, the first native run: "proc_run: cannot start curl"); plain bytes: a native write_file keeps text encoded, and the
+ *  door reads plain JSON (2026-12-16). 2026-12-18 (PL26): the engine's own route; /api/generate was the bridge's, which is gone. */
+fn _send(door: string, model: string, body: map): map {
+  var at = door
+  if at == "" {
+    let e = WK.engine(model)
+    if e.why != null { return { text: "", why: e.why } }
+    at = e.door
+  }
+  for d in ["raid/data", "raid/data/build"] { if not path_exists(d) { make_dir(d) } }
+  let ask = "raid/data/build/ask-" + uid() + ".json"
+  write_bytes(ask, bytes(json(body)))
+  let r = proc_run("curl", ["-s", "-m", "300", at + "/v1/chat/completions", "-H", "content-type: application/json", "--data-binary", "@" + ask])
+  remove_path(ask)
+  if r.code != 0 or find_text(r.out, "\"choices\"") < 0 { return { text: "", why: model + " could not be loaded or did not reply (curl " + str(r.code) + ": " + slice(trim(r.out + " " + str(get(r, "err", ""))), 0, 200) + ")" } }
+  let cs = get(parse_json(r.out), "choices", [])
+  if len(cs) == 0 { return { text: "", why: model + " replied with no answer" } }
+  return { text: trim(str(get(get(cs[0], "message", {}), "content", ""))), why: null }
 }
+
+/** one prompt to the model, its words back: { text, why } (why set when it did not answer) */
+fn say(door: string, model: string, dir: string, words: string): map =
+  _send(door, model, { model: model, messages: [{ role: "user", content: ascii(words) }], temperature: 0 })
 
 /** say, held to a grammar (GBNF) at a temperature: the model server blocks, word by word, what the grammar does not allow to follow.
  *  James, 2026-12-06: "with autocorrect it blocks incorrect syntax. like two words that cant go together" · "like enforce syntax" */
-fn say_held(door: string, model: string, words: string, grammar: string, temperature: num): map {
-  // the ask goes to curl as a file, not an argument: Windows refuses a command line past 32,767 characters, and a grammar is longer
-  // (2026-12-09, the first native run: "proc_run: cannot start curl")
-  for d in ["raid/data", "raid/data/build"] { if not path_exists(d) { make_dir(d) } }
-  let ask = "raid/data/build/ask-" + uid() + ".json"
-  write_bytes(ask, bytes(json({ model: model, prompt: ascii(words), stream: false, grammar: grammar, options: { temperature: temperature } })))   // plain bytes: a native write_file keeps text encoded, and the door reads plain JSON (2026-12-16)
-  let r = proc_run("curl", ["-s", "-m", "300", door + "/api/generate", "-H", "content-type: application/json", "--data-binary", "@" + ask])
-  remove_path(ask)
-  if r.code != 0 or find_text(r.out, "\"response\"") < 0 { return { text: "", why: model + " could not be loaded or did not reply (curl " + str(r.code) + ": " + slice(trim(r.out + " " + str(get(r, "err", ""))), 0, 200) + ")" } }
-  return { text: trim(str(get(parse_json(r.out), "response", ""))), why: null }
-}
+fn say_held(door: string, model: string, words: string, grammar: string, temperature: num): map =
+  _send(door, model, { model: model, messages: [{ role: "user", content: ascii(words) }], grammar: grammar, temperature: temperature })
 
 // 2026-12-09, his: "it is meant to spec it out first, where is all of the questions" · "i want to use copilot to build my ideas. thats the
 // point". A model's answer is a gap, asked of him, when it does not know: UNKNOWN, or a choice or words that say so (genesis offers "not

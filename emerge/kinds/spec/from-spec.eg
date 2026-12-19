@@ -1,0 +1,199 @@
+// emerge/kinds/spec/from-spec.eg  a spec to a working core, the whole way, with no model: what reads, asks, answers and builds is here, and whoever shows it
+// (Emergence's workshop, Idearium) only shows it. Map: docs/2026-12-17-the-field-and-em-phasemap.spec, 10. James Brooks, 2026-12-17: "Build it"  "have nexus do
+// as much as it can"  "have it built without ai".
+// Emerge's since 2026-12-17 (SP1, emerge/spec/core.spec.eg); it was Nexus's raid/pipeline/from-spec.eg.
+//   from-spec read <spec>                      { ok, why, name, title, about, kind, keeps, happens, rules, records, told, questions: [{ id, ask, choices, here }], notes }
+//   from-spec answer <spec> <id> <value>       the answer written in the spec under "## Answers"  { ok, why }
+//   from-spec new <spec>                       a first spec, small and whole, written where none is
+//   from-spec build <spec> <folder> <emerge>   <folder>/<name>-core holds the core folded, <folder>/<name>/ui/shape.eg its shape. Each step is one line; the last is "done <name>" or "no <why>"
+//                                              a folder of the one in use, after it: what that one keeps goes on into the new one
+//                                              <emerge>: the folder of core.exe, emerge.exe's bin, and core/default (Nexus's emerge/emerge)
+use "./written.eg" as W
+use "./slotted.eg" as S
+use "./fielded.eg" as E
+
+// the first spec, in fields (SE23): .eg all the way
+let FIRST = "// what is inside \" \" is yours to change. a field's type: string, num, int 0..10, UUID, timestamp, or the choices it has: 'idea' | 'done'\nfield my_tool : spec \{\n  title = \"My tool\"\n  purpose = \"Say in a line what it is for.\"\n\n  field Thing : record \{\n    id = \"UUID\"\n    title = \"string\"\n    stage = \"'idea' | 'doing' | 'done'\"\n  \}\n\n  field happens : events \{\n    thing.added = \"fired when a thing is put down.\"\n    thing.moved_on = \"fired when its stage is changed.\"\n  \}\n\}\n"
+let OWN = ["core", "spec", "ui", "idea", "home", "con", "nul", "prn", "aux"]
+
+fn _text(path) = replace(utf8(read_bytes(path)), "\r", "")
+fn _say(m) {
+  print(json(m))
+  return null
+}
+fn _made(path) {
+  let w = W.read(_text(path))
+  return { w: w, r: S.files(w, get(w, "answers", {})) }
+}
+/** why it cannot be built, or "" */
+fn _why(m) {
+  if has(m.w, "why") { return "it cannot be read: " + m.w.why }
+  if len(m.w.records) == 0 { return "it does not say yet what it keeps: a name, then its fields in \{ \}" }
+  if OWN contains W.named(m.w.name) { return "it needs another name than " + m.w.name }
+  return ""
+}
+fn read(path) {
+  let m = _made(path)
+  // a question is answered here when its answer is one of its choices; any other is said in the words themselves
+  var ours = {}
+  for s in m.r.settled { for g in s.gaps { ours[g.id] = true } }
+  return _say({ ok: _why(m) == "", why: _why(m), name: W.named(m.w.name), title: m.r.shape.title, about: m.w.purpose, kind: m.r.kind, rules: len(m.w.rules), notes: m.r.notes,
+    keeps: map(m.w.records, fn(r) = { name: r.name, fields: map(filter(r.fields, fn(f) = f.name != "id"), fn(f) = f.name) }),
+    happens: map(m.w.events, fn(e) = { name: e.name, says: e.says }),
+    records: m.r.shape.records, told: map(m.w.rules, fn(x) = x.says),
+    questions: map(m.r.gaps, fn(q) = { id: q.id, ask: q.ask, choices: q.choices, here: has(ours, q.id) and len(q.choices) > 0 }) })
+}
+fn answer(path, id, value) {
+  if E.is(_text(path)) {
+    write_bytes(path, bytes(E.answered(_text(path), id, value)))
+    return _say({ ok: true, why: "" })
+  }
+  var lines = split(_text(path), "\n")
+  let mine = "- " + id + ": " + value + " (answered on the canvas)"
+  var head = 0 - 1
+  for i in 0..len(lines) {
+    if W._low(trim(lines[i])) == "## answers" { head = i }
+    if head >= 0 and lines[i] starts_with "- " + id + ": " {
+      lines[i] = mine
+      write_bytes(path, bytes(join(lines, "\n")))
+      return _say({ ok: true, why: "" })
+    }
+  }
+  if head >= 0 { lines = slice(lines, 0, head + 2) + [mine] + slice(lines, head + 2, len(lines)) }
+  else { lines = lines + ["", "## Answers", "", mine, ""] }
+  write_bytes(path, bytes(join(lines, "\n")))
+  return _say({ ok: true, why: "" })
+}
+
+fn _bs(p) = replace(p, "/", "\\")
+fn _asked(exe, words, dir) {
+  let f = dir + "/said.txt"
+  let code = proc_wait(proc_start_io(_bs(exe), words, dir, f))
+  var t = ""
+  if path_exists(f) { t = trim(read_file(f)) }
+  return { code: code, says: t }
+}
+fn _no(why) {
+  print("no " + replace(why, "\n", " "))
+  exit(1)
+}
+/** started, and whether it answered; the handle to wait on */
+fn _up(exe, dir, out) {
+  let h = proc_start_io(_bs(exe), ["run"], dir, out + "/run.txt")
+  for i in 0..40 {
+    sleep_ms(250)
+    if _asked(exe, ["is"], out).code == 0 { return { h: h, up: true } }
+  }
+  return { h: h, up: false }
+}
+fn _copy(from, to) {
+  if not path_exists(to) { make_dir(to) }
+  for n in list_dir(from) { if is_dir(from + "/" + n) { _copy(from + "/" + n, to + "/" + n) } else { write_bytes(to + "/" + n, read_bytes(from + "/" + n)) } }
+  return null
+}
+fn _folded(dir, name) {
+  for i in 0..80 {
+    if path_exists(dir + "/" + name + ".world.eg") and not path_exists(dir + "/crf-cie-eg") { return true }
+    sleep_ms(250)
+  }
+  return false
+}
+/** what the one in use keeps, given to the new one, which must start with it and hold as much of each thing; then the new one takes its place and the old is kept
+ *  beside it (<live>-before). Anything wrong, and the one in use is as it was. { ok, why } */
+fn carry(dir, name, live, out, maker) {
+  let exe = live + "/" + name + ".exe"
+  if not path_exists(exe) { return { ok: true, why: "" } }
+  print("keeping what the one before it holds")
+  _asked(exe, ["stop"], out)
+  if not _folded(live, name) { return { ok: false, why: "the one in use did not stop" } }
+  // worked on in a copy: the one in use is not touched until the new one holds
+  let old = out + "/before"
+  if path_exists(old) { remove_path(old) }
+  _copy(live, old)
+  let shown = _asked(maker, ["expand", old], out)
+  let data = old + "/" + name + ".database"
+  if not path_exists(data + ".eg") { return { ok: false, why: "what it keeps was not found: " + shown.says } }
+  _asked(maker, ["expand", dir], out)
+  if path_exists(data) { _copy(data, dir + "/" + name + ".database") }
+  write_bytes(dir + "/" + name + ".database.eg", read_bytes(data + ".eg"))
+  let r = _up(dir + "/" + name + ".exe", dir, out)
+  if not r.up { return { ok: false, why: "the new one does not start with what the one before it kept" } }
+  print("stopping and folding it, with what was kept")
+  _asked(dir + "/" + name + ".exe", ["stop"], out)
+  if proc_wait_ms(r.h, 40000) == null or not _folded(dir, name) { return { ok: false, why: "it was not folded with what was kept" } }
+  if path_exists(live + "-before") { remove_path(live + "-before") }
+  _copy(live, live + "-before")
+  for n in [name + ".exe", name + ".world.eg"] { write_bytes(live + "/" + n, read_bytes(dir + "/" + n)) }
+  return { ok: true, why: "" }
+}
+fn build(path, out, emerge, live) {
+  let m = _made(path)
+  if _why(m) != "" { return _no(_why(m)) }
+  let name = W.named(m.w.name)
+  let maker = emerge + "/lang/native/bin/core.exe"
+  for p in [maker, emerge + "/lang/native/bin/emerge.exe", emerge + "/core/default"] { if not path_exists(p) { return _no("Emerge is not at " + p) } }
+  if not path_exists(out) { make_dir(out) }
+  let dir = out + "/" + name
+  // what was made before from the same spec is made again from it: only this program writes there
+  if path_exists(dir) {
+    if not path_exists(dir + ".made") { return _no(dir + " is not something made here") }
+    remove_path(dir)
+  }
+  print("laying its core")
+  let laid = _asked(maker, ["new", emerge + "/core/default", dir, name, m.r.kind], out)
+  if not path_exists(dir + "/" + name + ".eg") { return _no("its core was not laid: " + laid.says) }
+  write_file(dir + ".made", path)
+  print("writing " + str(len(m.r.files)) + " files from the spec")
+  S.put(dir, m.r.files)
+  print("building it")
+  var b = _asked(maker, ["build", emerge + "/lang/native/bin/emerge.exe", dir], out)
+  // seen 2026-12-17: the compiler stopped with nothing said, and built the same files when asked again
+  if b.code != 0 and b.says ends_with "did not build:" { b = _asked(maker, ["build", emerge + "/lang/native/bin/emerge.exe", dir], out) }
+  let exe = dir + "/" + name + ".exe"
+  if not path_exists(exe) { return _no("it did not build: " + slice(b.says, max(0, len(b.says) - 300), len(b.says))) }
+  print("starting it, to see that it runs")
+  let first = _up(exe, dir, out)
+  if not first.up { return _no("it was built and does not start") }
+  print("stopping and folding it")
+  _asked(exe, ["stop"], out)
+  if proc_wait_ms(first.h, 40000) == null { return _no("it runs and does not stop") }
+  if not path_exists(dir + "/" + name + ".world.eg") { return _no("it was not folded") }
+  // what is put in the zip is the new one with nothing in it; what was kept goes to the one in use
+  let empty = out + "/" + name + "-core"
+  if not path_exists(empty) { make_dir(empty) }
+  for n in [name + ".exe", name + ".world.eg"] { write_bytes(empty + "/" + n, read_bytes(dir + "/" + n)) }
+  if live != "" {
+    let k = carry(dir, name, live, out, maker)
+    if not k.ok {
+      if path_exists(live + "/" + name + ".exe") { proc_start_io(_bs(live + "/" + name + ".exe"), ["run"], out, out + "/again.txt") }
+      return _no(k.why + ". The one before it is as it was")
+    }
+  }
+  // folded, its shape is in its world: the face needs it beside it
+  for f in m.r.files { if f.path == "ui/shape.eg" { S.put(dir, [f]) } }
+  print("done " + name)
+  return null
+}
+
+let a = args()
+if len(a) == 2 and a[0] == "read" { read(a[1]) }
+else if len(a) == 4 and a[0] == "answer" { answer(a[1], a[2], a[3]) }
+else if len(a) == 2 and a[0] == "new" {
+  if path_exists(a[1]) { _say({ ok: false, why: "there is one there already" }) }
+  else {
+    write_bytes(a[1], bytes(FIRST))
+    _say({ ok: true, why: "" })
+  }
+}
+else if len(a) == 3 and a[0] == "turn" {
+  // written in words, written again in fields at a[2], when it reads the same there
+  let t = W.turned(utf8(read_bytes(a[1])))
+  if t.ok { write_bytes(a[2], bytes(t.text)) }
+  _say({ ok: t.ok, why: t.why })
+}
+else if len(a) == 4 and a[0] == "build" { build(a[1], a[2], a[3], "") }
+else if len(a) == 5 and a[0] == "build" { build(a[1], a[2], a[3], a[4]) }
+else {
+  print("from-spec read <spec> | answer <spec> <id> <value> | new <spec> | turn <spec in words> <spec in fields> | build <spec> <folder> <emerge> [<the folder of the one in use>]")
+  exit(2)
+}

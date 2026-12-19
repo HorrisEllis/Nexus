@@ -1,0 +1,20 @@
+// -- in it (written from this folder)
+use "./draw.eg" as _draw
+fn draw(kept, r) = _draw.draw(kept, r)
+use "./min_p.eg" as _min_p
+fn min_p(c, s) = _min_p.min_p(c, s)
+use "./penalties.eg" as _penalties
+fn penalties(c, history, s) = _penalties.penalties(c, history, s)
+use "./roll.eg" as _roll
+fn roll(seed, step, s) = _roll.roll(seed, step, s)
+use "./softmax.eg" as _softmax
+fn softmax(c) = _softmax.softmax(c)
+use "./sorted.eg" as _sorted
+fn sorted(c) = _sorted.sorted(c)
+use "./temperature.eg" as _temperature
+fn temperature(c, s) = _temperature.temperature(c, s)
+use "./top_k.eg" as _top_k
+fn top_k(c, s) = _top_k.top_k(c, s)
+use "./top_p.eg" as _top_p
+fn top_p(c, s) = _top_p.top_p(c, s)
+// -- end

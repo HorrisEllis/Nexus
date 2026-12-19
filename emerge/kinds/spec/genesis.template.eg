@@ -25,7 +25,7 @@
 //                Axiom check; the shape check, shape.eg, is Emerge's), ONE_PRODUCER_PER_SIGNAL ("SISO law 1")
 //   dropped (b): FOUNDATION_IMMUTABLE (kernel/engine/runtime), NODE_INDEX_IS_JAA (A_DATABASE_FOR_THE_NODES carries it), KERNEL_NEVER_CHUNKED
 //   dropped (c): MANIFEST_BEFORE_CHUNK, NO_UNDECLARED_RESIDUE, CONTEXT_IS_NEIGHBOURS_ONLY, NO_SILENT_SKIP, ROUTE_IS_PROVENANCE
-//   not carried by name: THE_CORE_IS_THE_COMPARTMENT (1.7.0), superseded by his 2026-12-10 "the system.eg file is meant to be the core"; the
+//   (until 2026-12-16, below) not carried by name: THE_CORE_IS_THE_COMPARTMENT (1.7.0), superseded by his 2026-12-10 "the system.eg file is meant to be the core"; the
 //                core block says it
 // 2026-12-15, his, for every new build: "Basically the core is everything that holds up the rest. The smallest representable unit for the
 // projects needs. Okay so update the genesis spec. I want all this a template. Like complete agnostic and empty for new builds." · and what
@@ -34,14 +34,38 @@
 // each component built from the core." So genesis adds components: a build starts with none (empty, agnostic), and each component it gains
 // states its interface, its identity (defined by its behaviour), its file tree, its primitives and its axioms. The core (its kind: kernel,
 // engine, runtime or a mix) is the smallest representable unit for the build's needs, everything that holds up the rest.
+// 2026-12-16, his: "make a spec for it. replace the old genesis with the new information. the core is built, as a bundle of its primitives, and
+// their primitives, one by one from the bottom up." (the one before: emerge/_archive/superseded-2026-12-16/genesis.template.eg). What is new, and
+// where in his words of that day:
+//   primitives   "the core is built, as a bundle of its primitives, and their primitives, one by one from the bottom up": each primitive says what
+//                it does and what it is made of (made_of: primitives named before it; [] for the smallest)
+//   core         "each systemis its core which would be a world file in emerge" · "the core is the compartment/ world in emerge": so
+//                THE_CORE_IS_THE_COMPARTMENT (1.7.0), left out on 2026-12-11, is carried again
+//   database     "the database has a table for events. component registry, relationships between the entire module, and the larger system (if
+//                connected)": every core has registry, relationships, events and state; what a system keeps besides is its own index
+//   crossing     "each causes mapped to effects on every layer using the crwf" · "sigmas and deltas" · "regression gate": the core says how its
+//                crossings behave (cause, measure, regression) and when it takes a snapshot (his 2026-11-06, "Snapshot + ledger")
+//   axioms       five more laws from the same words; their names are the coder's, his to rename (§16.8): BUILT_FROM_THE_BOTTOM_UP,
+//                CAUSE_TO_EVERY_EFFECT, THE_FOLDER_IS_ALL_OF_IT, NESTS_WHEN_CONNECTED, THE_PACKET_IS_THE_FINGERPRINT
+// The same day, his file tree: "systemname.world.eg is the nested compressed compartment/world for when its not running ... <systemname>.database.eg"
+// · "include all the files the encoder needs i said. that way each core is built the same. it can be a kernal engine or a runtime. or a module."
+// So the core names its file, its world, its database and its encoder, and one law more: THE_ENCODER_IS_IN_EVERY_CORE (the coder's name).
+// The core itself, part by part: emerge/spec/core.spec.eg.
 // Test: emerge/kinds/spec/tests/genesis_template.eg.
 
 field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d523dd9ea1e" {
   of = "spec"
-  boxes = ["core", "compartment", "drawbridge", "database", "ledger", "components", "axioms"]
+  boxes = ["core", "primitives", "compartment", "drawbridge", "database", "crossing", "ledger", "components", "axioms"]
 
   field core : schema id "template.genesis.core" uuid "be695ccd-78a1-4d74-8183-62cf6304958e" {
-    needs = ["file", "kind", "primitives"]
+    needs = ["file", "kind", "primitives", "world", "database", "encoder"]
+  }
+  field primitives : schema id "template.genesis.primitives" uuid "0f2e7be8-4a61-4c5d-8dd5-466ef6bb1baf" {
+    at_least = 1
+    each = "primitive"
+  }
+  field primitive : schema id "template.genesis.primitive" uuid "6992b58c-bfa5-4f2c-8386-8d92511c6922" {
+    needs = ["does", "made_of"]
   }
   field compartment : schema id "template.genesis.compartment" uuid "b1ca3341-4565-4224-b9e3-e6f885b04c5a" {
     needs = ["file"]
@@ -54,11 +78,15 @@ field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d5
     needs = ["does", "needs"]
   }
   field database : schema id "template.genesis.database" uuid "4c65ddd0-2663-4cbf-82c4-98fc26777248" {
+    needs = ["registry", "relationships", "events", "state"]
     at_least = 1
     each = "index"
   }
   field index : schema id "template.genesis.index" uuid "6efe6956-5b09-4f13-b5c4-5d7d92ae0be3" {
     needs = ["tables"]
+  }
+  field crossing : schema id "template.genesis.crossing" uuid "7558086b-38f7-4d56-8904-96114b0b0f7a" {
+    needs = ["cause", "measure", "regression", "snapshot"]
   }
   field ledger : schema id "template.genesis.ledger" uuid "bb044a99-4de0-483f-86b0-d6ffac1d1ddb" {
     at_least = 1
@@ -72,6 +100,6 @@ field genesis : template id "template.genesis" uuid "c3159d5a-a124-4a4e-aaa6-0d5
     needs = ["interface", "identity", "file_tree", "primitives", "axioms"]
   }
   field axioms : schema id "template.genesis.axioms" uuid "545ab255-1fb0-4eee-a708-6cd11407cb4a" {
-    needs = ["SOVEREIGN", "AGNOSTIC", "NOTHING_INLINE", "UUID_PER_FILE", "SMALLEST_UNIT", "HOT_SWAPPABLE", "CONFIG_OUTSIDE_CODE", "LEDGER_IS_TRUTH", "GATE_BEFORE_CROSS", "REGISTRY_IS_THE_DOORWAY", "COMPONENT_SHAPE", "COMPONENT_BUNDLE", "NODE_TYPE_IN_TAXONOMY", "SYSTEM_OWNS_ITS_OWN", "ALL_DATA_ARE_NODES", "REGISTRY_IS_THE_DRAWBRIDGE", "SOVEREIGN_FOLDER", "FILES_WITH_THEIR_SYSTEM", "NODES_IN_RELATION", "TOASTS_IN_THE_REGISTRY", "ONE_WRITER_PER_STORE", "SEAM_IS_DUMB", "SHARED_CHUNKS", "ACTIVATED_WHEN_RELEVANT", "TRACED_TO_THE_ORIGIN", "PHASED_ONLY", "BEHAVIOR_IS_THE_COMPONENT", "THE_CONTRACT_JOINS_THEM", "DATA_IS_GATED_LIKE_CODE", "HOOKED_INTO_RAID", "CRF_CIE_EG_IS_THE_CONTRACT", "ADAPTIVE_AND_FLUID", "ONE_FILE_MANY_FACES", "CONTRACTS_WHEN_IDLE", "A_DATABASE_FOR_THE_NODES", "IT_DEBUGS_ITSELF", "EMERGE_RUNS_IT"]
+    needs = ["SOVEREIGN", "AGNOSTIC", "NOTHING_INLINE", "UUID_PER_FILE", "SMALLEST_UNIT", "HOT_SWAPPABLE", "CONFIG_OUTSIDE_CODE", "LEDGER_IS_TRUTH", "GATE_BEFORE_CROSS", "REGISTRY_IS_THE_DOORWAY", "COMPONENT_SHAPE", "COMPONENT_BUNDLE", "NODE_TYPE_IN_TAXONOMY", "SYSTEM_OWNS_ITS_OWN", "ALL_DATA_ARE_NODES", "REGISTRY_IS_THE_DRAWBRIDGE", "SOVEREIGN_FOLDER", "FILES_WITH_THEIR_SYSTEM", "NODES_IN_RELATION", "TOASTS_IN_THE_REGISTRY", "ONE_WRITER_PER_STORE", "SEAM_IS_DUMB", "SHARED_CHUNKS", "ACTIVATED_WHEN_RELEVANT", "TRACED_TO_THE_ORIGIN", "PHASED_ONLY", "BEHAVIOR_IS_THE_COMPONENT", "THE_CONTRACT_JOINS_THEM", "DATA_IS_GATED_LIKE_CODE", "HOOKED_INTO_RAID", "CRF_CIE_EG_IS_THE_CONTRACT", "ADAPTIVE_AND_FLUID", "ONE_FILE_MANY_FACES", "CONTRACTS_WHEN_IDLE", "A_DATABASE_FOR_THE_NODES", "IT_DEBUGS_ITSELF", "EMERGE_RUNS_IT", "THE_CORE_IS_THE_COMPARTMENT", "BUILT_FROM_THE_BOTTOM_UP", "CAUSE_TO_EVERY_EFFECT", "THE_FOLDER_IS_ALL_OF_IT", "NESTS_WHEN_CONNECTED", "THE_PACKET_IS_THE_FINGERPRINT", "THE_ENCODER_IS_IN_EVERY_CORE"]
   }
 }

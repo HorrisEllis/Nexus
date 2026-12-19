@@ -1,0 +1,43 @@
+// encode(v, map, kinds, text)  the token ids of a text, as llama gives them for the same model file: the special tokens found whole first, then each plain
+// piece cut into words (split/), each word's bytes as characters (bytemap/), merged (bpe/), and each part its id (vocab/). No BOS is added: the file says not.
+use "../split/cut.eg" as Cu
+use "../bpe/merge.eg" as M
+use "../split/rules.eg" as R
+fn _plain(v, map, kinds, r, text, out) {
+  var o = out
+  for w in Cu.cut(text, kinds, r) {
+    let b = bytes(w)
+    var parts = []
+    for i in 0..byte_len(b) { parts[len(parts)] = map.to_char[b[i]] }
+    for p in M.merge(parts, v.ranks) {
+      if not has(v.ids, p) { raise("token: " + p + " is in no token of this file") }
+      o[len(o)] = v.ids[p]
+    }
+  }
+  return o
+}
+fn encode(v, map, kinds, text) {
+  let r = R.rules(v.pre)
+  var out = []
+  var rest = text
+  while len(rest) > 0 {
+    var at = -1
+    var hit = null
+    for s in v.special {
+      let p = find_text(rest, s.text)
+      if p >= 0 and (at < 0 or p < at) {
+        at = p
+        hit = s
+      }
+    }
+    if at < 0 {
+      out = _plain(v, map, kinds, r, rest, out)
+      rest = ""
+    } else {
+      if at > 0 { out = _plain(v, map, kinds, r, slice(rest, 0, at), out) }
+      out[len(out)] = hit.id
+      rest = slice(rest, at + len(hit.text), len(rest))
+    }
+  }
+  return out
+}

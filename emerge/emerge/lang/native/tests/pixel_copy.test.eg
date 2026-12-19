@@ -1,0 +1,18 @@
+// pixel_copy.test.eg — PX1: a rectangle of one picture laid into another, what is outside either left out. Run it compiled.
+fn check(name, ok) {
+  if not ok { raise("FAILED " + name) }
+  return null
+}
+let a = pixels(4, 3, 0)
+for i in 0..12 { pixel_set(a, i, i + 1) }
+let b = pixels(5, 4, 99)
+pixel_copy(b, 5, 1, 1, a, 4, 0, 0, 4, 3)
+check("PX-01 whole", pixel_get(b, 6) == 1 and pixel_get(b, 9) == 4 and pixel_get(b, 19) == 12 and pixel_get(b, 5) == 99)
+let c = pixels(5, 4, 99)
+pixel_copy(c, 5, -2, -1, a, 4, 0, 0, 4, 3)
+check("PX-02 off the left and the top", pixel_get(c, 0) == 7 and pixel_get(c, 1) == 8 and pixel_get(c, 2) == 99 and pixel_get(c, 5) == 11)
+let d = pixels(5, 4, 99)
+pixel_copy(d, 5, 3, 3, a, 4, 1, 1, 9, 9)
+check("PX-03 off the right and the bottom", pixel_get(d, 18) == 6 and pixel_get(d, 19) == 7 and pixel_get(d, 13) == 99)
+pixel_copy(d, 5, 50, 50, a, 4, 0, 0, 4, 3)
+print("checks passed: 4")

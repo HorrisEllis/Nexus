@@ -1,0 +1,6 @@
+// kept_dir()  where em keeps its cache between asks: .kv beside em's own program (a dot folder: no part of em)
+// (EM SPEED (2), 2026-12-17: <em>/.kv/kept.kv the numbers, kept.ids its ids and key)
+fn kept_dir() {
+  let p = split(replace(program_path(), "\\", "/"), "/")
+  return join(slice(p, 0, len(p) - 1), "/") + "/.kv"
+}

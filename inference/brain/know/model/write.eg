@@ -4,7 +4,7 @@ use "./path.eg" as P
 use "./put.eg" as Put
 use "./read.eg" as R
 use "./said.eg" as S
-let FIELDS = ["kind", "name", "says", "source", "by", "rests", "check", "wrong", "meant", "standing", "version", "held", "bent", "broke", "used", "helped", "asked", "made_at", "changed_at", "why"]
+let FIELDS = ["kind", "name", "says", "source", "by", "rests", "check", "wrong", "meant", "standing", "version", "held", "bent", "broke", "used", "helped", "asked", "made_at", "changed_at", "why", "lenses", "gains", "contexts", "band", "signal"]
 fn _uuid(h) = slice(h, 0, 8) + "-" + slice(h, 8, 12) + "-4" + slice(h, 13, 16) + "-8" + slice(h, 17, 20) + "-" + slice(h, 20, 32)
 fn _text(m) {
   var t = "field " + replace(m.id, ".", "_") + " : model id \"brain." + m.id + "\" uuid \"" + m.uuid + "\" \{\n"

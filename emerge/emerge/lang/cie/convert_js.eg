@@ -1,0 +1,18 @@
+// emerge/emerge/lang/cie/convert.eg — one JS file -> Emerge (.eg), written beside it, and the gaps reported. The deterministic converter only
+// (from_js); no net, no model. James Brooks, 2026-12-14: "finish converting idearium to eg". Run: convert <file.js> [out.eg]
+// With out.eg given, the Emerge text is written there (whole, or nothing). Always prints a JSON line: { ok, in, out, bytes, gaps:[...] }.
+use "./from_js.eg" as JS
+let a = args()
+if len(a) < 1 {
+  print(json({ ok: false, why: "convert <file.js> [out.eg]" }))
+  exit(2)
+}
+let src_file = a[0]
+let e = JS.translate(read_file(src_file), src_file, "js/js.eg")
+var out = null
+if len(a) >= 2 {
+  out = a[1]
+  write_file(out, e.text)
+}
+print(json({ ok: e.ok, in: src_file, out: out, bytes: byte_len(e.text), gaps: e.refused, why: e.why }))
+exit(0)

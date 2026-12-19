@@ -8,6 +8,15 @@
 // Fields: does, needs (condition ids: its .dag), gives (condition ids it meets), method (a .framework path, or empty), from (phase, spec,
 // framework, workflow, test, command, macro, job…), ref (the phase key, spec module or file it came from), files, run (the command that does
 // it; empty when a person or a model does it), status (open, running, done, failed). Opening a task runs its run: exit 0 is done.
+// James Brooks, 2026-12-16: "the ability to add a run for .tasks, with a add method for .frameworks, .macros, .pipelines, then a section for
+// lenses. intent per task." · "each step they should executable, are one step each." So a task may also carry:
+//   intent  — what this step is: analyzing, hostile-attacking, mapping (speccing), compiling, or gap-finding (his five). One per task.
+//   model   — the model for this step, or "raid" (RAID routes it) or "model" (the model chooses). Empty for eg say (no model).
+//   method  — the .framework, .macro or .pipeline that runs it. The task is executed by its method; its run is the fallback.
+//   lenses  — the lenses applied to fill the step's gaps (his five of the eleven in raid/pipeline/lenses). A list; empty is none.
+//   feeds   — "the crwf field in between each task": the step reads the pipeline field (feed.eg) as its context and crosses what it gives
+//             back into it, caused by this task (WARP 2). Its needs the field does not hold yet are its gaps, to fill, never guessed.
+// These are the field's own settings, declared, so a step is reprogrammed by editing its .task, not code (crf.eg, his "nothing static").
 
 field task : kind id "kind.task" uuid "7a5e2c91-0d3b-4f68-b2e4-9c1a6d8f0b57" {
   body = "fields"

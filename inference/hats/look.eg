@@ -1,0 +1,66 @@
+// inference/hats/look.eg — look at him: the hat worn, its framework's steps, its lenses, the brain under it and his last thoughts, in one read
+// (inference/spec/adaptive-brain-mental-model.spec ADDENDUM 2026-12-17 (k) BR10). James Brooks, 2026-12-17: "like look at him. i want to be able to see his
+// brain, his personality, like edit his reasoning and thinking." It only reads. Each part is edited where it is: the hat by change (a version), the brain by
+// Know (teach, correct, undo), the framework and the lenses by their own files, a thought by its file.
+//   look(hat, versions, last) — { ok, look: { hat, versions, framework, lenses, brain, thoughts }, why }
+use "../brain/know/model/home.eg" as H
+use "../brain/know/model/folded.eg" as F
+use "../brain/know/model/unsaid.eg" as U
+use "../brain/think/thought/frame.eg" as Fr
+use "../brain/think/thought/lenses.eg" as Le
+
+/** a thought file as its fields, its steps in order */
+fn thought_of(f) {
+  var t = { id: "", question: "", who: "", need: "", framework: "", gap: "", steps: [], framework_steps: [], lens_steps: [], answer: "" }
+  for line in split(utf8(read_bytes(f)), "\n") {
+    let at = find_text(line, " = ")
+    if at > 0 and line starts_with "  " {
+      let k = trim(slice(line, 0, at))
+      let v = U.unsaid(slice(line, at + 3, len(line)))
+      if k starts_with "step_" { t.steps = push(t.steps, v) }
+      else if (k starts_with "do_") and not (k ends_with "_prompt") { t.framework_steps = push(t.framework_steps, v) }
+      else if (k starts_with "lens_") and not (k ends_with "_prompt") { t.lens_steps = push(t.lens_steps, v) }
+      else if ["question", "who", "need", "framework", "gap", "answer"] contains k { t[k] = v }
+    }
+  }
+  let parts = split(replace(f, "\\", "/"), "/")
+  let name = parts[len(parts) - 1]
+  t.id = slice(name, 0, len(name) - 8)
+  return t
+}
+
+fn look(hat, versions, last) {
+  let fw = Fr.frame(if_text(hat.framework))
+  var steps = []
+  for s in fw.steps { steps = push(steps, s.id + " · " + s.section) }
+  let ls = Le.lenses(join(hat.lenses, " "))
+  var lenses = []
+  for l in ls.lenses { lenses = push(lenses, l.id + " · " + l.asks) }
+  var models = []
+  var gaps = []
+  for r in F.folded() {
+    if r.kind == "gap" { if r.standing == "open" { gaps = push(gaps, r.id + " · " + r.name + " (asked " + str(r.asked) + ")") } }
+    else { models = push(models, r.id + " · " + r.name + " · " + r.standing) }
+  }
+  var thoughts = []
+  let dir = H.home() + "/thoughts"
+  if is_dir(dir) {
+    var names = []
+    for n in sort(list_dir(dir)) { if n ends_with ".thought" { names = push(names, n) } }
+    var from = len(names) - last
+    if from < 0 { from = 0 }
+    for i in from..len(names) { thoughts = push(thoughts, thought_of(dir + "/" + names[i])) }
+  }
+  return { ok: true, why: null, look: {
+    hat: hat, versions: versions,
+    framework: { id: fw.id, name: fw.name, steps: steps, why: fw.why },
+    lenses: { lenses: lenses, unknown: ls.unknown },
+    brain: { home: H.home(), models: models, gaps: gaps },
+    thoughts: thoughts
+  } }
+}
+
+fn if_text(v) {
+  if v == null { return "" }
+  return str(v)
+}

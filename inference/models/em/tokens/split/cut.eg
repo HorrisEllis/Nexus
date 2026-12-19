@@ -1,0 +1,20 @@
+// cut(text, kinds, r)  the text cut into words as llama's pre-tokenizer cuts it (at.eg), before any merge. kinds: chars/settings; r: the cut's rules (rules.eg)
+use "../chars/code.eg" as C
+use "../chars/kind.eg" as K
+use "./at.eg" as A
+fn cut(text, kinds, r) {
+  var k = []
+  for i in 0..len(text) {
+    let c = slice(text, i, i + 1)
+    k[len(k)] = { c: c, kind: K.kind(C.code(c), kinds) }
+  }
+  var words = []
+  var i = 0
+  while i < len(k) {
+    var t = A.at(k, i, r)
+    if t < 1 { t = 1 }
+    words[len(words)] = slice(text, i, i + t)
+    i = i + t
+  }
+  return words
+}

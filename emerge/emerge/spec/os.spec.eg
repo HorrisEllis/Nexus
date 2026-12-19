@@ -1,0 +1,178 @@
+// emerge/emerge/spec/os.spec.eg — Emerge, the OS: one core, made from Emerge's default core, that runs every other core, on any machine.
+// Spec only, nothing built (his rule: spec first). Run through his framework (docs/innovation-toolkit.framework) on 2026-12-17; the readings
+// and the leverage inputs are the coder's, his to correct.
+// James Brooks, 2026-12-17: "I want to make a os build on emerge. Called Emerge. The main core, uses crwf-hash chained ledger, crf-cie-eg,
+// database for managing the relationships, folders and data, resource management and balancing, sigmas and deltas, look at the default core"
+// · (where it runs) "agnostic. we create all of it bottom up, using my framework, smallest representable unit per file. we use emergence as the
+// desktop. emerge a sdk. pillar sdk hooked into the core." · (COS) "maybe c but answered this" (c: COS becomes Emerge OS, rebuilt from the
+// default core, its history kept).
+//
+// Framework, briefly:
+//   End state: the same core runs on a host (Windows, Linux) or on the bare machine; Emergence is what a person sees; every core on it is
+//     made from the default core; every change is a link in the CRWF hash-chained ledger; its database holds what relates to what.
+//   Invariants: one core shape (core.spec.eg); one smallest unit per file, the folders giving place, so no part says an id or uuid (NB1); text on
+//     disk is CRF-CIE-EG; every event names its cause; nothing hardcoded (every number in core.begin); no model inside the core.
+//   Bedrock (first principles): an OS does six things: runs work (time on the CPU), gives memory, keeps data, reaches devices (screen, input,
+//     sound, network, disk), keeps work apart, and starts the machine. Everything else is a core on top.
+//   Agnostic is already Emerge's shape: a program speaks door words (surface_*, speaker_*, net_*, files, clock), and each machine answers
+//     them in its own runtime (rt.eg: Linux system calls; rt_win.eg: kernel32). The bare machine is one more runtime answering the same words.
+//   Reframe (a living cell): cores are cells, resources their metabolism, balancing is homeostasis: each core's numbers kept within bands, a
+//     deviation in sigmas moving its share back. The default core already measures sigma and delta of every number (measure: true) and its
+//     cores already meet and beat (pulse: meet, every_ms, misses).
+//   Negative space: no threads (one CPU core used, the only CreateThread is the service's); no share or limit per core (time, memory); no
+//     boot target; no drivers of its own; no rule for what a core may reach beyond the crossing's gates.
+//   Leverage (intelligence/equations.eg, k 2, threshold 1, run 2026-12-17): OS3 the metal 31.5 · OS5 threads 28.5 · OS1 balancing 27 ·
+//     OS2 Emergence the desktop 10.24 · OS4 COS rebuilt 9.18 · OS0 the os core laid 4.16. OS0 scores lowest and goes first anyway: every
+//     other part stands in it (a joint, not a lever).
+//   The find that lifts OS3: UEFI (the firmware every PC since about 2012 starts with) loads an x64 PE file, subsystem 10, and gives it the
+//     screen (GOP: a framebuffer, as fb.eg's), keys, files and a clock through tables of addresses. Emerge's pe.eg already writes x64 PE with
+//     the subsystem as a value, and since GP1 (crf-cie-eg.spec ADDENDUM 2026-12-17 (b)) the runtime can call an address. A UEFI runtime
+//     (rt_efi.eg) answering the same door words is the bare machine, with no other OS under it. UEFI is the firmware's door, borrowed and named.
+//
+// NO EXE (his, 2026-12-17, after this spec's first draft: "no exe. we use .eg"). Every core, part and program on the OS is a .eg file and
+//   nothing else; no .exe is written. Found: the only interpreter is JavaScript (lang/runtime.js), which his rules rule out, so a .eg runs by
+//   Emerge compiling it in memory and calling into that memory (OS-R below): pages made executable, the entry called at its address (GP1's
+//   win_call_at). The bedrock line, said once: a machine starts machine code first (Windows starts an .exe; UEFI loads the file it names,
+//   \EFI\BOOT\BOOTX64.EFI). That one first program is Emerge itself, its compiler and runtime, carried from the default core; everything it
+//   starts after is a .eg. OPEN, his: compiling at every start costs time (the chat core built in 1.5 s, the compiler in 3.8 s); the made code
+//   may be kept in the os core's database by the .eg's hash, or made again each time.
+//
+// ONE SHAPE, EVERY LAYER (his, 2026-12-17: "its the same each layer, each core, bottom to top, all the cores integrate automatically. we can
+//   also convert using the compiler any of the raid and cos"). The OS is a core; what runs on it is cores; what is in each is cores, down to
+//   one function a file. A core set in another's folder is joined by where it is (NB1: the folders keep them from needing ids, the core tracks
+//   the relationships); running cores meet through the pulse (core/pulse: meet, offers, reach). So integrating is placing: nothing is wired by
+//   hand. RAID and COS (Nexus raid/, cos/, JavaScript) come in through Emerge's compiler (the converter that is a debugger, js-to-eg; from_js),
+//   each part converted into the folder it belongs to; what does not convert is marked in place, a gap read through the lenses, never guessed.
+//
+// EACH CORE IS A MINI OS (his, 2026-12-17). The deepest place for the OS is not an os core beside the others: it is the default core, which
+//   every core is made from. So run (OS-R), threads (OS5), balance (OS1), the pulse, the database and the CRWF ledger are the default core's
+//   parts, and every core made after carries them: each runs, measures and balances what is inside it, and is itself run, measured and
+//   balanced by the core it sits in. The OS is the top core only by where it sits (the folder at the root of the machine); nothing makes it
+//   other. Changing the default core changes every core made after (core.eg: "changing it here changes every core made after"). The mind
+//   reads the same way: a slot each core has, as idea, spec and ui are slots (core.begin slots); em fills it at the top, and any core may
+//   fill its own. The parts below are built into emerge/core/default; emerge/os/ is the first core made from it to sit at the root.
+//
+// THE OS IS AN LLM (his, 2026-12-17: "imagine it being em" · "like the os is a llm"). em is a model made from the model core (Nexus
+//   inference/models/em: weights, tokens, forward, sample; each pick a link in its hash-chained ledger with its logit, p, seed and step). So
+//   em already has the OS's shape: a core, its ledger CRWF, its database the map. Read through the lenses (the coder's):
+//   What-if: the OS is em. Programs are what it is asked; its context is the os core's database (what runs, what relates, every number's
+//     sigma and delta); its picks are the OS's decisions, each one in the ledger, replayable from its seed: an OS whose every decision can be
+//     proven and played back.
+//   Contrast (the neighbour, named so the claim is honest): Karpathy's "LLM OS" (2023) casts a model as the kernel, its context as memory,
+//     tools as devices. What is his and not that: the model is made from the same core as every core it runs (one shape, every layer); every
+//     pick is a hashed, seeded link; every number measured in sigmas and deltas; the model runs on his own maths, on his machine.
+//   Constraint (bedrock, measured): em took 8 min 24 s for a 5-word prompt, about 100 s a token; the sound's deadline is 5.8 ms. The same
+//     constraint as the engine's: Emerge boxes every fractional number (crf-cie-eg.spec ADDENDUM 2026-12-17 (b), THE CONSTRAINT), and em's
+//     forward is fractional maths. Unboxed floats lift em, the sound and the canvas at once.
+//   If-then: until em answers in time, the core runs the machine (doors, pulse, balancing: deterministic, no model, his "core controls it
+//     all ... free from ai") and em is the OS's mind over it: what to start, how to arrange, what was meant, read from the database and
+//     written back as asks the core judges. As em gets faster, more of the OS's choices move to it, each still a link the core can refuse.
+//   OPEN, his: whether em is the mind over the core (above) or the core itself.
+//
+// PREDICTIONS, registered before any result (the coder's, with confidence):
+//   OS-E em asked through the os core what runs (the database as its context) answers one true sentence of it; 0.4 at today's speed.
+//   Size, counted 2026-12-17 (outside node_modules and _archive): raid 7457 JavaScript files, 1 397 860 lines, 1713 .eg already; cos 526
+//       files, 87 093 lines, 148 .eg already. COS first: a sixteenth of RAID's size, and his lean is that COS becomes this OS.
+//   OS-C a RAID or COS part converted by the compiler builds and answers as a core in its folder on the first pass, for a part with no
+//       Node-only calls; 0.5.
+//   OS-R a .eg compiled in memory and run, no file written, prints the same as the same program built: first try fails on what the code
+//       expects of where it sits (addresses fixed at build); 0.5.
+//   OS0 laid by core.exe new, run as .eg in under 5 s, asked state, answers; 0.8.
+//   OS1 a core held at a set share (CPU ms a second) within one sigma after 10 s of a second core flooding; 0.5.
+//   OS3 an Emerge program boots in QEMU with OVMF (UEFI on a PC emulator) and fills the screen with one colour, first attempt failing on the
+//       PE header (UEFI wants relocations Emerge's PE may not write); 0.5. Boots on this PC from a USB stick after that; 0.4.
+//   OS5 threads: the runtime's heap and regions are not safe to share, so the first form is one core per thread, nothing shared but packets; 0.6.
+
+field emerge_os : spec id "spec.emerge.os" uuid "17ed6974-304d-41b5-9c29-1ed21688d6a9" {
+  field identity : identity id "spec.emerge.os.identity" uuid "19b80f4f-51b9-4faa-9cc3-c0bb6229f2c7" {
+    name = "emerge"
+    kind = "os"
+    file = "emerge/os/emerge.eg"
+  }
+  field context : context id "spec.emerge.os.context" uuid "4419e565-245d-4027-a199-8fd1e8ef7c6f" {
+    sources = ["emerge/core/default/core.eg","emerge/spec/core.spec.eg", "emerge/spec/crwf.spec", "emerge/lang/native/rt.eg", "emerge/lang/native/rt_win.eg", "emerge/lang/native/pe.eg", "Nexus cos/"]
+    history = "COS (Compartment OS, Nexus cos/) is the OS that came before: a core with cos.exe, its database and crf-cie-eg. His lean (maybe c): COS becomes this OS, rebuilt from the default core, its history kept."
+    relationships = ["Emerge SDK: the language, compiler and default core every core is made from", "Pillar SDK: reusable parts, hooked into the os core by name", "Emergence: the desktop, a system core on top", "every other core: run, measured and balanced by this one"]
+    his = ["I want to make a os build on emerge. Called Emerge", "agnostic. we create all of it bottom up, using my framework, smallest representable unit per file", "we use emergence as the desktop. emerge a sdk. pillar sdk hooked into the core."]
+  }
+  field intent : intent id "spec.emerge.os.intent" uuid "d789c11d-ea92-4eb0-9607-92885496eab8" {
+    functions = ["start", "run", "measure", "balance", "stop", "boot"]
+    capabilities = ["starts and stops cores, each made from the default core", "keeps every change in the CRWF hash-chained ledger", "its database holds the relationships between cores, folders and data", "measures each core's time, memory and rate in sigmas and deltas and moves its share", "runs on a host or on the bare machine through the same door words", "Emergence shows it; Emerge and Pillar hook into it as SDKs"]
+    purpose = "one core that runs every other core, on any machine, provable change by change"
+  }
+  field contract : contract id "spec.emerge.os.contract" uuid "09ad00eb-9110-4eee-8120-9c05ca6bd547" {
+    holds = ["each core is a mini OS: run, threads, balance, pulse, database and ledger are the default core's parts, so every core made from it carries them", "no .exe is written: every core, part and program is .eg, run by Emerge compiling it in memory", "the os core is made by core.exe new from emerge/core/default, never drawn fresh", "one smallest unit per file; folders give place; no part says an id or uuid", "every event it keeps names its cause and links to the last by hash", "a core's share moves only when its number leaves its band, said in sigmas, and the move is in the ledger", "the door words are the same on every machine; only the runtime under them differs", "no model runs inside it"]
+  }
+  field end_state : end_state id "spec.emerge.os.end_state" uuid "c2ef9cb5-d1d4-4b12-954d-7b6a06292ca2" {
+    field hosted : expectation id "spec.emerge.os.end_state.hosted" uuid "eba24bd5-935b-471a-abb6-c7d66c09c8a7" {
+      needs = ["desktop"]
+    }
+    field bare : expectation id "spec.emerge.os.end_state.bare" uuid "894b1af9-510b-46f4-9d1e-477597cdfbe1" {
+      needs = ["booted"]
+    }
+  }
+  field parts : parts id "spec.emerge.os.parts" uuid "12af8f97-9a7b-4f58-866f-d24102d7c3dd" {
+    handed = ["machine"]
+    // OS-R: Emerge compiles a .eg in memory and calls into it; no .exe written (his: "no exe. we use .eg")
+    field run : part id "spec.emerge.os.parts.run" uuid "8d752b4e-5b4a-42cd-b908-6dcb17d76585" {
+      takes = ["machine"]
+      gives = ["eg running"]
+      fails = "a file written that is not .eg, or a program that runs differently in memory than built"
+      level = 0
+    }
+    // OS0: laid by core.exe new emerge/core/default emerge/os emerge os, run as .eg; its pulse is the table of what runs
+    field core : part id "spec.emerge.os.parts.core" uuid "d1857f64-026a-4b07-a03e-a5f4cbc05ff0" {
+      takes = ["eg running"]
+      gives = ["os core"]
+      fails = "a core not made from the default core, or one that does not answer state"
+      level = 0
+    }
+    // OS5: one core per thread, nothing shared but packets
+    field threads : part id "spec.emerge.os.parts.threads" uuid "6a898c20-a6c0-4469-bac4-c57ac707567c" {
+      takes = ["os core"]
+      gives = ["cores running"]
+      fails = "two cores touching one heap"
+      level = 1
+    }
+    // OS1: bands, sigmas and deltas on each core's time, memory and rate; a share moved, in the ledger
+    field balance : part id "spec.emerge.os.parts.balance" uuid "f68814b2-ce6e-4847-8e73-e4117ba5a4fa" {
+      takes = ["cores running"]
+      gives = ["cores balanced"]
+      fails = "a core held outside its band past its window, or a move not in the ledger"
+      level = 2
+    }
+    // OS2: Emergence, a system core, sees the cores the pulse sees and opens and closes them; Emerge and Pillar hooked by name
+    field desktop : part id "spec.emerge.os.parts.desktop" uuid "5213136f-f472-4529-ada5-ffedd0045334" {
+      takes = ["cores balanced"]
+      gives = ["desktop"]
+      fails = "a core running that the desktop does not show"
+      level = 3
+    }
+    // OS3: rt_efi.eg answers the door words on UEFI; pe.eg writes subsystem 10; boots in QEMU with OVMF, then from a USB stick
+    field metal : part id "spec.emerge.os.parts.metal" uuid "3879e05a-3192-4ece-bde7-3d48e7be9707" {
+      takes = ["os core"]
+      gives = ["booted"]
+      fails = "a door word with no answer on the bare machine"
+      level = 1
+    }
+  field brought : part id "spec.emerge.os.parts.brought" uuid "1a4044aa-64b9-4a72-82c1-5b3b2a4c2e8c" {
+    // OS-C: RAID and COS converted by Emerge's compiler, each part into its folder; joined by place
+    takes = ["os core"]
+    gives = ["raid and cos as cores"]
+    fails = "a part guessed where it did not convert, or wired by hand"
+    level = 1
+  }
+  field mind : part id "spec.emerge.os.parts.mind" uuid "3f6d2f62-1e16-4efa-a2b0-53bd4ee64352" {
+    // OS-E: em asked with the os core's database as its context; its answers are asks the core judges
+    takes = ["cores balanced"]
+    gives = ["em the mind"]
+    fails = "a choice of em's acted on that is not in the ledger, or one the core did not judge"
+    level = 3
+  }
+  }
+  field axioms : axioms id "spec.emerge.os.axioms" uuid "26a7a4fe-6009-4da2-bf27-5540ad03c1c8" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded"]
+  }
+}
+// Order to build: OS-R, then OS0, then OS3 and OS5 beside each other (each stands on OS0 alone), OS1 on OS5, OS2 on OS1, OS4 (COS folded in) when his
+// lean is settled. OPEN, his: whether COS becomes this (his "maybe c"); where the OS's folder lives (here taken as emerge/os/).

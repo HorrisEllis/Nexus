@@ -1,7 +1,11 @@
 // home()  the folder of the brain: its own (inference/brain/known.database, apart from its code), found by walking up from where the program is, so every core that holds it learns into the one
-// brain; a brain alone, away from Nexus, keeps what it knows beside its program
+// brain; a brain alone, away from Nexus, keeps what it knows beside its program.
+// 2026-12-17 (spec ADDENDUM (k), found while proving it): a brain copied anywhere but inference/brain (a test copy, a backup) is a brain alone, even under Nexus. Its program's own folder holds
+// know/know.eg, so it keeps beside itself and never walks up into the real one. Before, only a program started by a relative path stayed apart; one started by its whole path learned into his brain.
 fn home() {
   let parts = split(replace(program_path(), "\\", "/"), "/")
+  let own = join(slice(parts, 0, len(parts) - 1), "/")
+  if path_exists(own + "/know/know.eg") and not (own ends_with "/inference/brain") and own != "inference/brain" { return own }
   var l = parts
   while len(l) > 1 {
     l = slice(l, 0, len(l) - 1)
@@ -11,5 +15,5 @@ fn home() {
       return d + "/known.database"
     }
   }
-  return join(slice(parts, 0, len(parts) - 1), "/")
+  return own
 }

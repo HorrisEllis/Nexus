@@ -1,0 +1,31 @@
+// merge(parts, ranks)  byte-level BPE: the pair of neighbours whose merge comes first in the file's merges is joined, everywhere in the word, until no pair is a merge
+fn merge(parts, ranks) {
+  var p = parts
+  while len(p) > 1 {
+    var best = -1
+    var at = -1
+    for i in 0..(len(p) - 1) {
+      let r = get(ranks, p[i] + " " + p[i + 1], -1)
+      if r >= 0 and (best < 0 or r < best) {
+        best = r
+        at = i
+      }
+    }
+    if best < 0 { return p }
+    let a = p[at]
+    let b = p[at + 1]
+    var q = []
+    var i = 0
+    while i < len(p) {
+      if i + 1 < len(p) and p[i] == a and p[i + 1] == b {
+        q[len(q)] = a + b
+        i = i + 2
+      } else {
+        q[len(q)] = p[i]
+        i = i + 1
+      }
+    }
+    p = q
+  }
+  return p
+}

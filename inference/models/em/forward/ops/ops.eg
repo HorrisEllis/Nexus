@@ -1,0 +1,12 @@
+// -- in it (written from this folder)
+use "./half.eg" as _half
+fn half(lo, hi) = _half.half(lo, hi)
+use "./f32.eg" as _f32
+fn f32(b, i) = _f32.f32(b, i)
+use "./rms_norm.eg" as _rms_norm
+fn rms_norm(x, w, eps) = _rms_norm.rms_norm(x, w, eps)
+use "./rope.eg" as _rope
+fn rope(v, pos, base) = _rope.rope(v, pos, base)
+use "./silu.eg" as _silu
+fn silu(x) = _silu.silu(x)
+// -- end

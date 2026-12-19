@@ -4,5 +4,5 @@ fn attack(x) = _attack.attack(x)
 use "./meant.eg" as _meant
 fn meant(question, id) = _meant.meant(question, id)
 use "./worked.eg" as _worked
-fn worked(ids, yes) = _worked.worked(ids, yes)
+fn worked(ids, yes, gain, context) = _worked.worked(ids, yes, gain, context)
 // -- end

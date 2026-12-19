@@ -12,6 +12,8 @@
 //                                   what crosses; stopped, it is its one world file again
 //   <Component.takes> [<ask.eg>]    asked; a core that is running is asked by one packet, one that is not is opened for it, and left as it was
 //   whatif <C.takes> [<ask.eg>] ... each tried in the world as it is and put back; the best is then asked for real, if nothing is worse and something better
+//   rewind <core>.<n>               gone back to that event: each component as it stood right after it; what came after stays in the ledger, and
+//                                   what is asked next with the rewind as its cause forks there (core.spec.eg ADDENDUM (e), DC1)
 //   tables                          its database written whole, every table made from its ledger, as it is when the core rests
 //   live                            as run, kept by lang/native/bin/core.exe live: a .eg file put in its folder, taken out or changed, and it is built again
 //   state · is · stop               what it holds now · whether it runs · it writes what it holds, says it leaves, and ends
@@ -184,10 +186,126 @@ fn _answer(before, said) {
 fn _print(m) { print(database.said("answer", "answer", "core.answer", m)) }
 fn _fail(why) {
   _print({ ok: false, why: why })
+  // what it held is let go and it leaves the pulse, as on a clean end: a refusal never leaves a mark or a beat behind (OA1)
+  _let_go()
   exit(1)
 }
 fn _flush() { for k in keys(_dbs) { _dbs[k] = database.flush(_dbs[k]) } }
 fn _settle() { for k in keys(_dbs) { _dbs[k] = database.settle(database.flush(_dbs[k])) } }
+
+// ── one appender for a database, whoever holds it (core.spec ADDENDUM OA1, 2026-12-17; his "Find the fork cause" · "Yes, build OA1") ──
+// What says a program has a core is what it holds (OA2, 2026-12-18; his "Fix the split"): a file only one program can have, let go by the system when
+// that program ends, however it ends. Two are held: the core's own, beside where running cores meet, taken before anything is unfolded or read; and the mark
+// in every database the program opens. Started at the same instant, one gets it; the other asks that one, as a running core is asked.
+var _own = null
+var _marked = []
+var _took = []
+fn _mark_of(dir, name) = dir + "/" + name + ".database/owner.eg"
+/** what a mark says, or null: none there, or it is just being written or taken away */
+fn _holder(file) {
+  if not path_exists(file) { return null }
+  var text = ""
+  try { text = read_file(file) } else e { return null }
+  let r = bx.parse(text, [])
+  if not r.ok or len(r.boxes) == 0 { return null }
+  var m = {}
+  for k in r.boxes[0].order { m[k] = r.boxes[0].fields[k] }
+  if not has(m, "by") or not has(m, "fingerprint") or not has(m, "place") { return null }
+  return m
+}
+/** a mark somebody holds now; one nobody holds is of a program that has ended, whatever it says */
+fn _held_now(file) {
+  if not path_exists(file) { return false }
+  var n = null
+  try { n = hold_file(file, "") } else e { return false }
+  if n == null { return true }
+  drop_file(file, n)
+  return false
+}
+fn _until(p) = now_ms() + p.every_ms * p.misses
+/** this core's own hold. The program that has it is asked instead → its answer; null: it is ours */
+fn _claim(p, word, kind, ask) {
+  let home = _home()
+  let parts = split(program_path(), "/")
+  let here = join(slice(parts, 0, len(parts) - 1), "/")
+  let place = pulse.place(home, p)
+  if not path_exists(place) { make_dir(place) }
+  let file = place + "/" + _top + "-" + slice(hex(sha256(bytes(lower(here)))), 0, 16) + ".hold"
+  let says = database.said("hold", "hold", _top + ".hold", { by: _top, program: program_path() })
+  let until = _until(p)
+  var n = hold_file(file, says)
+  while n == null {
+    let mark = _mark_of(_home(), _top)
+    if _held_now(mark) {
+      let h = _holder(mark)
+      // what is said to the core itself (is it there, its tables, stop) is not said to another that holds it
+      if h != null and (ask != null or h.by == _top) {
+        var r = null
+        if ask != null { r = pulse.reach(h.place, h.fingerprint, p, kind, ask) }
+        else if word == "run" or word == "rewind" { r = pulse.reach(h.place, h.fingerprint, p, "is", {}) }
+        else { r = pulse.reach(h.place, h.fingerprint, p, word, {}) }
+        if r.running {
+          // it has stopped when it has let go
+          if word == "stop" { while hold_file(file, says) == null { sleep_ms(1) } }
+          return r.answer
+        }
+        if r.busy { _fail(_top + " is running and did not answer in time") }
+      }
+    }
+    if now_ms() > until { _fail(_top + " is running and did not answer in time") }
+    sleep_ms(1)
+    n = hold_file(file, says)
+  }
+  _own = { file: file, n: n }
+  return null
+}
+/** every database this program opens: held by another program → that one is asked, or the ask refused; else marked and held as this one's */
+fn _hold(at, place, f, p, kind, ask) {
+  let until = _until(p)
+  for s in _said {
+    let d = at[s.uuid].dir + "/" + s.name + ".database"
+    if not path_exists(d) { make_dir(d) }
+    let file = _mark_of(at[s.uuid].dir, s.name)
+    let says = database.said("owner", "owner", s.name + ".owner", { by: _top, fingerprint: f, place: place })
+    var before = _holder(file)
+    var n = hold_file(file, says)
+    while n == null {
+      let h = _holder(file)
+      if h != null {
+        before = h
+        var r = null
+        if ask != null { r = pulse.reach(h.place, h.fingerprint, p, kind, ask) }
+        if r != null and r.running {
+          _print(r.answer)
+          _let_go()
+          if not r.answer.ok { exit(1) }
+          exit(0)
+        }
+        if (r != null and r.busy) or now_ms() > until {
+          _fail(s.name + "'s database is held by " + str(h.by) + " (" + h.place + "/" + h.fingerprint + "), which did not answer: ask " + str(h.by) +
+            ", or end it. Two programs never write one database")
+        }
+      }
+      if now_ms() > until { _fail(s.name + "'s database is held by another program, which does not say who it is") }
+      sleep_ms(1)
+      n = hold_file(file, says)
+    }
+    _marked[len(_marked)] = { file: file, n: n }
+    if before != null and before.fingerprint != f { _took[len(_took)] = s.name + "'s database was marked by " + str(before.by) + ", which has ended: taken over" }
+  }
+}
+/** the marks this program holds, let go and taken away: those databases are no longer its */
+fn _unhold() {
+  for m in _marked { drop_file(m.file, m.n) }
+  _marked = []
+}
+/** all of it, the core's own hold last: the marks, its place in the pulse, the hold */
+fn _let_go() {
+  _unhold()
+  if _net != null { pulse.leave(_net.place, _net.fingerprint) }
+  if _own != null { drop_file(_own.file, _own.n) }
+  _own = null
+}
 
 /** a component's name without its core's */
 fn _bare(name) {
@@ -319,7 +437,25 @@ fn _under(at, uuid) {
   if name == "" { for k in keys(at) { if tree.held(at[k].dir) contains at[uuid].dir { name = at[k].name } } }
   return name
 }
+/** what one core is to another, by the layers between them (IC1): the core directly above, directly below, further up, further down, or beside */
+fn _is_to(ups, me, o) {
+  if ups[me] == o { return "holds it" }
+  if ups[o] == me { return "in it" }
+  var u = ups[me]
+  while u != "" {
+    if u == o { return "above it" }
+    u = get(ups, u, "")
+  }
+  u = ups[o]
+  while u != "" {
+    if u == me { return "below it" }
+    u = get(ups, u, "")
+  }
+  return "beside it"
+}
 fn _tell_all(g, at) {
+  var ups = {}
+  for s in _said { ups[s.name] = _under(at, s.uuid) }
   for s in _said {
     var mine = {}
     for c in g.components { if _owner[c.name] == s.name { mine[c.name] = true } }
@@ -330,18 +466,18 @@ fn _tell_all(g, at) {
     var parts = []
     for c in in_it.components {
       var x = c
-      let f = get(files, _bare(c.id), { file: "", made_of: [] })
+      let f = get(files, _bare(c.id), { file: "", made_of: [], in: "" })
       x.file = f.file
       x.made_of = f.made_of
+      x.in = get(f, "in", "")
       parts[len(parts)] = x
     }
     let reg = relational.registries(g, mine, fn(c) = W.state_of(c), W.axioms(), s, _dbs[s.name].rules)
     let line = tree.lineage(dir)
     var cores = [{ id: s.name, title: get(s, "title", s.name), dir: at[s.uuid].dir, is: "this", under: _under(at, s.uuid), kind: s.kind, uuid: s.uuid, fingerprint: tree.fingerprint(at[s.uuid].text), here: true }]
     for o in _said {
-      if o.name != s.name and (s.name == _top or o.name == _top) {
-        var is = "in it"
-        if o.name == _top { is = "holds it" }
+      if o.name != s.name {
+        let is = _is_to(ups, s.name, o.name)
         cores = push(cores, { id: o.name, title: get(o, "title", o.name), dir: at[o.uuid].dir, is: is, under: _under(at, o.uuid), kind: o.kind, uuid: o.uuid, fingerprint: tree.fingerprint(at[o.uuid].text), here: true })
       }
     }
@@ -356,6 +492,7 @@ fn _tell_all(g, at) {
     db = database.tell(db, "constraints", in_it.constraints)
     db = database.tell(db, "primitives", units.primitives)
     db = database.tell(db, "functions", units.functions)
+    db = database.tell(db, "bundles", units.bundles)
     db = database.tell(db, "slots", tree.slots(dir, get(s, "slots", [])))
     db = database.tell(db, "apart", map(tree.apart(dir), fn(n) = { id: n, here: true }))
     let changed = _changed(db, line)
@@ -695,6 +832,30 @@ fn ready(graph) {
   }
   let top = _said[len(_said) - 1]
   _top = top.name
+  let p = get(top, "pulse", null)
+  var ask = null
+  var kind = "ask"
+  if word == "whatif" {
+    kind = word
+    ask = _asked_if(slice(a, 1, len(a)))
+  }
+  else if word == "rewind" {
+    kind = word
+    if len(a) < 2 { _fail("rewind needs the event to go back to: rewind <core>.<n>") }
+  }
+  else if not (["run", "state", "is", "stop", "tables", "rewind"] contains word) { ask = _asked(a) }
+  // one that runs already is asked, and answers; else this one has it, before a file of it is unfolded or read (OA2)
+  if p != null {
+    let answer = _claim(p, word, kind, ask)
+    if answer != null {
+      if word == "rewind" { _fail(_top + " is running: rewind it when it rests") }
+      if word == "run" { _fail(_top + " is running already") }
+      _print(answer)
+      if not answer.ok { exit(1) }
+      return null
+    }
+    if word == "is" or word == "stop" { _fail(_top + " is not running") }
+  }
   let home = _home()
   let was_folded = folded.contracted(home) != null
   if was_folded and (word == "is" or word == "stop") { _fail(_top + " is not running") }
@@ -711,52 +872,35 @@ fn ready(graph) {
     at[c.uuid] = c
   }
   for s in _said { if not has(at, s.uuid) { _fail(s.name + " is in the program but not in this folder") } }
-  let p = get(top, "pulse", null)
   let f = tree.fingerprint(at[top.uuid].text)
-  var ask = null
-  var kind = "ask"
-  if word == "whatif" {
-    kind = word
-    ask = _asked_if(slice(a, 1, len(a)))
-  }
-  else if not (["run", "state", "is", "stop", "tables"] contains word) { ask = _asked(a) }
-  // one that runs already is asked, and answers: two programs never hold one database
   if p != null {
     let place = pulse.place(home, p)
-    var r = null
-    if ask != null { r = pulse.reach(place, f, p, kind, ask) }
-    else if word == "run" { r = pulse.reach(place, f, p, "is", {}) }
-    else { r = pulse.reach(place, f, p, word, {}) }
-    if r.busy { _fail(_top + " is running and did not answer in time") }
-    if r.running {
-      if word == "run" { _fail(_top + " is running already") }
-      if word == "stop" { while path_exists(place + "/" + f) { sleep_ms(1) } }
-      _print(r.answer)
-      if not r.answer.ok { exit(1) }
-      return null
-    }
-    if word == "is" or word == "stop" { _fail(_top + " is not running") }
     pulse.claim(place, f)
     _net = { place: place, fingerprint: f, uuid: top.uuid, pulse: p, offers: pulse.offers(graph), peers: {}, waits: {}, going: true, at: at, seen: {}, live: live, changed: false }
+    _hold(at, place, f, p, kind, ask)
   }
   _open(graph, at)
+  for t in _took { _gap(t, FOLDER, null) }
   _tell_all(W.components_graph(), at)
   var r = { ok: true }
   if unbuilt != "" { _gap("not built: " + unbuilt, FOLDER, null) }
   if word == "run" and p != null { _stay() }
   else {
     if kind == "whatif" { r = _whatif(ask.asks, ask.cause) }
+    else if kind == "rewind" { r = _rewind(a[1]) }
     else if ask != null { r = _ask(ask.comp, ask.hook, ask.payload, ask.cause) } else { r = _answer(_places(), "") }
     _flush()
   }
   if _net != null {
     if _net.changed {
       _flush()
-      pulse.leave(_net.place, _net.fingerprint)
+      _let_go()
       exit(tree.changed_code())
     }
   }
   if was_folded or word == "run" or word == "tables" { _settle() }
+  // nothing is written to a database after this: the mark goes before the folder is folded, so it is never folded in with it (CM1c)
+  _unhold()
   // one with anything apart is not all in its folder's parts, so it rests as it is (DP4)
   if was_folded or (word == "run" and len(tree.apart(home)) + len(tree.held(home)) == 0) {
     let c = folded.contract(home)
@@ -766,7 +910,7 @@ fn ready(graph) {
     let c = folded.fold(opened)
     if not c.ok { _fail(c.why) }
   }
-  if p != null { pulse.leave(_net.place, _net.fingerprint) }
+  _let_go()
   if word != "run" { _print(r) }
   if not r.ok { exit(1) }
   return null
@@ -800,4 +944,48 @@ fn effects(id) {
     }
   }
   return all
+}
+
+// ── rewind (core.spec.eg ADDENDUM (e), DC1): go back to an event of its own; what came after stays in the ledger, and what is asked next forks there ──
+/** each component of a core as it stood right after entry seq: what it was declared with, laid with what the states table held then */
+fn _stood(core, seq) {
+  let u = database.until(_dbs[core].path, _dbs[core].says, seq)
+  if not u.ok { return { ok: false, why: u.why, states: {} } }
+  let held = u.db.tables.states
+  var states = {}
+  for c in keys(_owner) {
+    if _owner[c] == core {
+      var s = W.begun_of(c)
+      var was = c
+      if not has(held, was) { was = _bare(was) }
+      if has(held, was) { for k in keys(held[was].holds) { s[k] = held[was].holds[k] } }
+      states[c] = s
+    }
+  }
+  return { ok: true, why: null, states: states }
+}
+fn _rewind(to) {
+  let before = _places()
+  let at = split(to, ".")
+  let core = join(slice(at, 0, len(at) - 1), ".")
+  if len(at) < 2 or not has(_dbs, core) { return _with_rewind(_answer(before, "rewind: no core " + core + " here for " + to), null) }
+  var seq = -1
+  try { seq = num(at[len(at) - 1]) } else e { seq = -1 }
+  if seq < 1 or seq > _dbs[core].seq { return _with_rewind(_answer(before, "rewind: " + core + " has no event " + to), null) }
+  let s = _stood(core, seq)
+  if not s.ok { return _with_rewind(_answer(before, "rewind: " + s.why), null) }
+  var put_back = []
+  for c in sort(keys(s.states)) {
+    if json(W.state_of(c)) != json(s.states[c]) { put_back[len(put_back)] = c }
+    let why = W.resume(c, s.states[c])
+    if why != null { return _with_rewind(_answer(before, "rewind: " + c + " cannot stand as it did at " + to + ": " + why), null) }
+  }
+  let e = _stamp_in(core, "rewind", { compartment: "", to: to, states: s.states, put_back: put_back }, to, null)
+  return _with_rewind(_answer(before, ""), { to: to, event: get(e, "id", ""), put_back: put_back,
+    outside: "what its components did outside it after " + to + " (files written, other cores asked) is not undone" })
+}
+fn _with_rewind(answer, r) {
+  var a = answer
+  if r != null { a.rewound = r }
+  return a
 }

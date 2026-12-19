@@ -293,6 +293,10 @@ fn rw(n) {
 /** a wire end as data: { signal } or { comp, hook } */
 fn end_(at, e) {
   if has(e, "signal") { return map_(at, [ent("signal", str_(at, e.signal))]) }
+  // <module>.<Component>.<hook>: a component in a file this one uses is the same as one in this file, by its name (his 2026-12-17, "Connect them")
+  if has(e, "expr") and e.expr.type == "Member" and e.expr.obj.type == "Ident" and has(MODULES, e.expr.obj.name) {
+    return map_(at, [ent("comp", str_(at, e.expr.name)), ent("hook", str_(at, e.hook))])
+  }
   if has(e, "expr") { return wcall(at, "end_of", [rw(e.expr), str_(at, e.hook)]) }
   if not has(comps, e.comp) { return wcall(at, "end_of", [ident(at, e.comp), str_(at, e.hook)]) }
   return map_(at, [ent("comp", str_(at, known_as(e.comp))), ent("hook", str_(at, e.hook))])

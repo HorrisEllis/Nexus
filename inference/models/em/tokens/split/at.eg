@@ -1,0 +1,47 @@
+// at(k, i, r)  how many characters the cut takes at i, k the kinds of the characters (each { c, kind }), r the cut's rules (settings.eg): llama's words, its
+// alternatives in its order:  contractions  |  [^\r\n\p{L}\p{N}]?\p{L}+  |  \p{N}{1,numbers}  |   ?[^\s\p{L}\p{N}]+[\r\n]*  |  \s*[\r\n]+  |  \s+(?!\S)  |  \s+
+fn _nl(x) = x.c == "\r" or x.c == "\n"
+fn _other(x) = x.kind == "o"
+fn at(k, i, r) {
+  let n = len(k)
+  // contractions: the quote, then one of them in any case, longest first as written
+  if k[i].c == r.quote {
+    for w in r.contractions {
+      if i + len(w) < n {
+        var said = ""
+        for j in 1..(len(w) + 1) { said = said + lower(k[i + j].c) }
+        if said == w { return len(w) + 1 }
+      }
+    }
+  }
+  // [^\r\n\p{L}\p{N}]?\p{L}+
+  var j = i
+  if k[j].kind != "L" and k[j].kind != "N" and not _nl(k[j]) and j + 1 < n and k[j + 1].kind == "L" { j = j + 1 }
+  if k[j].kind == "L" {
+    while j < n and k[j].kind == "L" { j = j + 1 }
+    return j - i
+  }
+  // \p{N}{1,numbers}
+  if k[i].kind == "N" {
+    j = i
+    while j < n and j - i < r.numbers and k[j].kind == "N" { j = j + 1 }
+    return j - i
+  }
+  // " ?[^\s\p{L}\p{N}]+[\r\n]*"
+  j = i
+  if k[j].c == " " and j + 1 < n and _other(k[j + 1]) { j = j + 1 }
+  if _other(k[j]) {
+    while j < n and _other(k[j]) { j = j + 1 }
+    while j < n and _nl(k[j]) { j = j + 1 }
+    return j - i
+  }
+  // the spaces: \s*[\r\n]+  |  \s+(?!\S)  |  \s+
+  var end = i
+  while end < n and k[end].kind == "s" { end = end + 1 }
+  var last = -1
+  for p in i..end { if _nl(k[p]) { last = p } }
+  if last >= 0 { return last + 1 - i }
+  if end == n { return end - i }
+  if end - i >= 2 { return end - 1 - i }
+  return end - i
+}

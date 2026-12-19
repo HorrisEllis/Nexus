@@ -9,11 +9,12 @@
 //   put_away(id, why, now) · bring_back(id, now)      each answers { ok, hat | hats | versions, why }
 use "../../emerge/kinds/convert/box-value.eg" as BV
 use "../../emerge/kinds/core/box.eg" as B
+use "./look.eg" as LK
 
 let HOME = "inference/inference.database/hats"
 let OLD = HOME + "/versions"
 // what he may set, and what a new hat has when he does not say
-let EMPTY = { name: "", who: "", purpose: "", voice: "", rules: [], examples: [], tools: [], framework: null, model: null, settings: {}, brain: "on top" }
+let EMPTY = { name: "", who: "", purpose: "", voice: "", rules: [], examples: [], tools: [], framework: null, lenses: [], model: null, settings: {}, brain: "on top" }
 let BRAINS = ["on top", "its own"]
 let LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789"
 
@@ -52,7 +53,7 @@ fn wrong(what) {
     if not has(EMPTY, k) { return "a hat has no " + k + "; it has " + join(keys(EMPTY), ", ") }
     if ["name", "who", "purpose", "voice"] contains k and type_of(v) != "string" { return k + " is words" }
     if ["framework", "model"] contains k and not text_or_null(v) { return k + " is a name, or nothing for any" }
-    if ["rules", "tools"] contains k and not all_text(v) { return k + " is a list of words" }
+    if ["rules", "tools", "lenses"] contains k and not all_text(v) { return k + " is a list of words" }
     if k == "brain" and not (BRAINS contains v) { return "brain is one of: " + join(BRAINS, ", ") }
     if k == "settings" {
       if type_of(v) != "map" { return "settings are names with a value each" }
@@ -236,5 +237,11 @@ fn ask(q, now) {
   if d == "back_to" { return back_to(id, get(q, "version", 0), now) }
   if d == "put_away" { return put_away(id, why, now) }
   if d == "bring_back" { return bring_back(id, now) }
-  return no("no " + str(d) + " here: list, read, make, change, copy, versions, back_to, put_away, bring_back")
+  // look at him (spec ADDENDUM 2026-12-17 (k) BR10): the hat, its framework, its lenses, the brain under it, his last thoughts
+  if d == "look" {
+    let r = read(id)
+    if not r.ok { return r }
+    return LK.look(r.hat, versions(id).versions, get(q, "last", 5))
+  }
+  return no("no " + str(d) + " here: list, read, make, change, copy, versions, back_to, put_away, bring_back, look")
 }

@@ -1,0 +1,10 @@
+// -- in it (written from this folder)
+use "./at.eg" as _at
+fn at(k, i, r) = _at.at(k, i, r)
+use "./cut.eg" as _cut
+fn cut(text, kinds, r) = _cut.cut(text, kinds, r)
+use "./rules.eg" as _rules
+fn rules(pre) = _rules.rules(pre)
+use "./settings.eg" as _settings
+fn settings() = _settings.settings()
+// -- end

@@ -86,6 +86,26 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     as = "<cie>/convert.eg"
     from = "emerge/lang/cie/convert.eg"
   }
+  field cie.from_js : module id "core.emerge.cie.from_js" uuid "50d868fe-0e83-a0a6-c85a-52f7dde20bfd" {
+    as = "<cie>/from_js.eg"
+    from = "emerge/lang/cie/from_js.eg"
+  }
+  field cie.js.parse : module id "core.emerge.cie.js.parse" uuid "147a8359-8c3e-1e10-60ac-473003980387" {
+    as = "<cie>/js/parse.eg"
+    from = "emerge/lang/cie/js/parse.eg"
+  }
+  field cie.js.emit : module id "core.emerge.cie.js.emit" uuid "92159daa-004d-dfc5-77b4-0472bed258ee" {
+    as = "<cie>/js/emit.eg"
+    from = "emerge/lang/cie/js/emit.eg"
+  }
+  field cie.js.lex : module id "core.emerge.cie.js.lex" uuid "4d51e659-132f-4b51-63f1-b574f0e62447" {
+    as = "<cie>/js/lex.eg"
+    from = "emerge/lang/cie/js/lex.eg"
+  }
+  field cie.js.mappings : module id "core.emerge.cie.js.mappings" uuid "6015accf-41cf-827e-4559-d60c56bcadaa" {
+    as = "<cie>/js/mappings.eg"
+    from = "emerge/lang/cie/js/mappings.eg"
+  }
   field cie.synth : module id "core.emerge.cie.synth" uuid "6c41e2a4-6cd6-4291-8245-68bcf81bc630" {
     as = "<cie>/synth.eg"
     from = "emerge/lang/cie/synth.eg"
@@ -245,6 +265,10 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
   field core.database.fold : module id "core.emerge.core.database.fold" uuid "669e48af-d745-42a4-877a-254b2d293c37" {
     as = "<core>/database/fold.eg"
     from = "emerge/lang/cie/core/database/fold.eg"
+  }
+  field core.database.until : module id "core.emerge.core.database.until" uuid "ac482bb8-9f25-ae03-e262-63d2702c1b77" {
+    as = "<core>/database/until.eg"
+    from = "emerge/lang/cie/core/database/until.eg"
   }
   field core.database.write : module id "core.emerge.core.database.write" uuid "440fe188-36d7-4925-8279-0fcfe8db4785" {
     as = "<core>/database/write.eg"
