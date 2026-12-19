@@ -1210,3 +1210,9 @@ field e102 : entry id "ledger.2026-12-19.102" uuid "2026-12-19-102" {
   open = ["cores built before (inference, cos, em, brain, pillar) have it once they are built again"]
   read_next = ["Emerge emerge/spec/core.spec.eg RF and UF"]
 }
+field e85 : entry id "ledger.2026-12-19.85" uuid "2026-12-19-85" {
+  at = "2026-12-19"
+  what = "ABOUT TO make Pillar its own repo (HorrisEllis/Pillar, private) where it stands, Nexus/pillar: its own git there, Nexus stops tracking it (.gitignore /pillar/), so every path that loads it stays the same"
+  words = ["can you commit and push again. emergentgraphics. emerge. pillar. emergence. and nexus", "it needs to be its own repi"]
+  proof = ["HorrisEllis/Pillar holds pillar's files", "Nexus no longer tracks pillar/; the folder is still on disk"]
+}

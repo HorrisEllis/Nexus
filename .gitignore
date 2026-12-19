@@ -114,3 +114,6 @@ _archive/retired-2026-12-17/copilot/data/
 # built from its folder, as raid.exe and cos.exe are
 inference/inference.exe
 inference/inference.exe.made_of
+
+# Pillar is its own repo (HorrisEllis/Pillar, 2026-12-19, his "it needs to be its own repi"): its folder stays here, held by its own git
+/pillar/
