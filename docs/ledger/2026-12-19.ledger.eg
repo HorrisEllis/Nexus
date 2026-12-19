@@ -589,3 +589,48 @@ field e53 : entry id "ledger.2026-12-19.53" uuid "2026-12-19-53" {
   open = ["NEXT: many.eg, ops.eg, snap.eg, strip.eg (selection loop, layers, invert, snap, golden ratio)", "then spotlight.eg, scenes/letter, floating TV, a film written out"]
   read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg made_by_hand"]
 }
+field e54 : entry id "ledger.2026-12-19.54" uuid "2026-12-19-54" {
+  at = "2026-12-19"
+  what = "recompile of Emerge, EmergentGraphics, Emergence and Nexus on the newest compiler; ABOUT TO build EMG95, Emergence Setup: the package as one animated program that installs itself, made with Emerge and EGX"
+  words = ["can you look for uncommited changes for nexus, emerge, emergentgraphics, emergence? also they need recompiling.", "Emergence package: the downloadable zip gets remade after the tests. can you make it beautiful and animated. like this image. like i want it not identicle but build using itself."]
+  proof = ["installed into an empty folder, every file's hash the package's", "installed again: home/ and zips/ as they were", "a damaged setup refused by name", "the window opened on his screen"]
+  read_next = ["Emergence/spec/emergence.map.spec EMG95"]
+}
+field e55 : entry id "ledger.2026-12-19.55" uuid "2026-12-19-55" {
+  at = "2026-12-19 07:39"
+  what = "one relation, two end points, shown on one computer: three cores from core/default, none naming another, joined by the pulse; the roadmap built on it"
+  words = ["Yes it's the relation", "Only sends what's requested.", "using my framework, build me a roadmap with the smallest amount of steps"]
+  measured = ["Kicker.hit 60: Basser.level 100 -> 40, Lighter.brightness 255 -> 102", "Bridge OS full-project-5, its own tests: mesh 29 pass and 3 fail, core 25, identity 25, contracts 23"]
+  done = ["D:/Emergence/ROADMAP.eg", "build/relation: the three cores and the ask"]
+  open = ["the demo with real sound and light: his go, spec first", "not shown: two computers, each end proving the relation held", "Nexus is public, 268 idea files in it: his to decide"]
+  read_next = ["D:/Emergence/ROADMAP.eg", "Emerge core.spec.eg IC"]
+}
+field e56 : entry id "ledger.2026-12-19.56" uuid "2026-12-19-56" {
+  at = "2026-12-19 07:51"
+  what = "ABOUT TO make one Idearium repo holding his checked facts, his framework and every project from the start; and the Rabbithole toolbox opened from its folder"
+  words = ["also give me all the facts", "also look at idearium. create a repo", "all of my projects from start to now"]
+  proof = ["each .eg reads back the same as what was written", "Idearium lists the repo and its files are on disk", "nothing in it is tracked by git"]
+  read_next = ["docs/PROOF-OF-COMPETENCY.md", "docs/EVIDENCE-MATRIX.md"]
+}
+field e57 : entry id "ledger.2026-12-19.57" uuid "2026-12-19-57" {
+  at = "2026-12-19 07:55"
+  what = "DONE: the Idearium repo of his facts, framework and projects (e56); the Rabbithole toolbox unpacked with a starter; the alarm checked"
+  words = ["here is another project"]
+  measured = ["five files in the repo, each whole but for its last line break; the folder is ignored by git", "toolbox kernel 10 of 10, open loops 12 of 12; a note kept across pages", "alarm 3, its page alone: idk refused, real answers released"]
+  open = ["the alarm is not installed: its scheduled task EmbodimentTimerGuard points at a program that is gone; installing is his go", "not tested: the real full-screen lock", "Ledgers-and-proof is public though its readme says private: his to decide"]
+  read_next = ["Projects/2-Products/Embodiment Alarm/_versions/Embodiement_alarm-3.zip README.txt"]
+}
+field e58 : entry id "ledger.2026-12-19.58" uuid "2026-12-19-58" {
+  at = "2026-12-19 07:58"
+  what = "ABOUT TO merge Open Loops v0.2 and the Embodiment Alarm into the Rabbithole toolbox; the roadmap updated first"
+  words = ["no i wanted to merge it with the toolbox. same with open loops", "did you update the roadmap?", "do that first."]
+  proof = ["one kernel, its tests and new ones pass", "the alarm window opens by itself, refuses filler, lets him out"]
+  read_next = ["Open Loops/Rabbithole-main/specs/toolbox-merge.spec.eg"]
+}
+field e59 : entry id "ledger.2026-12-19.59" uuid "2026-12-19-59" {
+  at = "2026-12-19 08:02"
+  what = "DONE: Open Loops v0.2 and the Embodiment Alarm are inside the Rabbithole toolbox; the roadmap updated and copied to his Idearium repo"
+  measured = ["kernel tests 17 of 17 on scratch data", "the real window: in front, 1920 by 1080, closed when let out", "the check-in: empty and filler refused, real words released"]
+  open = ["it only fires while the toolbox is running: starting with Windows is his go", "the old task EmbodimentTimerGuard still fails every minute", "written in the toolbox's JavaScript, not Emerge yet"]
+  read_next = ["Open Loops/Rabbithole-main/specs/toolbox-merge.spec.eg"]
+}
