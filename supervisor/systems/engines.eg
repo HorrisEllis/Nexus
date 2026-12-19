@@ -1,0 +1,23 @@
+// engines(dir, name, cores)  the engines a system declares to be started on demand (<dir>/<name>.cos, runtime.processes with onDemand), each a
+// system the supervisor leaves idle until COS asks: [{ name, cmd, args, idle }]. {{threads}} is decided here (cos/manager/allocate.eg); one whose
+// program is not here is left out. None declared: [].
+// docs/2026-11-02-cos-the-application-phasemap.spec, THE GAP 2026-12-19. James Brooks: "stuck on cos?"
+use "../../manager/allocate.eg" as _allocate
+fn _said(x, n) {
+  if x == "{{{{threads}}}}" { return n }
+  return x
+}
+fn engines(dir, name, cores) {
+  let f = dir + "/" + name + ".cos"
+  if not path_exists(f) { return [] }
+  let d = get(parse_json(read_file(f)), "payload", {})
+  var out = []
+  for p in get(get(d, "runtime", {}), "processes", []) {
+    if get(p, "onDemand", false) and path_exists(get(p, "cmd", "")) {
+      let a = get(p, "args", [])
+      let n = str(_allocate.threads(cores, 0, a contains "-ngl"))
+      out = push(out, { name: p.name, cmd: p.cmd, args: map(a, fn(x) = _said(x, n)), idle: true })
+    }
+  }
+  return out
+}

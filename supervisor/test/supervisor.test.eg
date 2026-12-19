@@ -69,3 +69,17 @@ test "a real process: started on COS's ask, seen ending with its code, started a
   expect kept.state == "running" and kept.by == "cos/supervisor", str(kept)
   sleep_ms(1500)
 }
+
+// docs/2026-11-02-cos-the-application-phasemap.spec, THE GAP 2026-12-19
+use "../systems/systems.eg" as Sy
+test "the engines a system declares are in what the service runs, idle, their threads a number; the rest are as they were" {
+  let d = Sy.from_compartments(".").systems
+  let idle = filter(d, fn(s) = s.idle)
+  expect len(idle) > 0, "no engine declared here"
+  for s in idle {
+    let t = s.args[index_of(s.args, "-t") + 1]
+    expect str(num(t)) == t and num(t) >= 1, s.name + ": " + t
+    expect path_exists(s.cmd), s.cmd
+  }
+  expect len(filter(d, fn(s) = not s.idle)) > 0, "the systems themselves are gone"
+}

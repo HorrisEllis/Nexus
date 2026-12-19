@@ -21,8 +21,8 @@ if len(decl.systems) == 0 {
   eprint("cos-core: no compartment names a system to run under " + root)
   exit(1)
 }
-// COS is in charge (his, 2026-12-16): at its start it asks every system it runs to start
-for s in decl.systems { write_file(dir + "/" + s.name + ".ask", "start") }
+// COS is in charge (his, 2026-12-16): at its start it asks every system it runs to start, except the idle ones (the models: asked for when used)
+for s in decl.systems { if not s.idle { write_file(dir + "/" + s.name + ".ask", "start") } }
 print("cos-core: " + str(len(decl.systems)) + " systems: " + join(map(decl.systems, fn(s) = s.name), ", ") + " · left: " + join(decl.skipped, "; "))
 var w = { recs: {}, ids: {} }
 var n = 0
