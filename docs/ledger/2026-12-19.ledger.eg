@@ -563,6 +563,14 @@ field e52 : entry id "ledger.2026-12-19.52" uuid "2026-12-19-52" {
   open = ["GET COS UP: restart the COS Windows service (services.msc -> COS -> Restart, admin; or elevated: sc stop COS then sc start COS). :7799 is free, so a clean service restart should rebind it. His, needs admin", "DURABLE FIX (his instinct): rebuild the COS service/manager as a core (server.js -> a core): a real build, its own focused session", "carry from_js into core/default: scope set; the exact carry-into-core MECHANISM still unresolved (carry.exe reads kinds/core/emerge.eg, not core/default) - a toolchain-context session", "NOT STARTED: beautiful EGX installer for Emerge (replace Electron); git push; Projects folder cleanup (Bridge Mesh ~28, Eravos 243, Mastermind 121 zips)"]
   read_next = ["docs/2026-11-02-cos-the-application-phasemap.spec (service as a core)", "cos/manager/server.js", "this ledger e49-e51"]
 }
+field e53 : entry id "ledger.2026-12-19.53" uuid "2026-12-19-53" {
+  at = "2026-12-19"
+  what = "committed + pushed the session's work; PINNED his idea (an auto commit+push command). The idea belongs in Idearium ideas.eg (his law), kept there when COS/Idearium is up: keep() cannot run now (down), and a .idea is a box file, not hand-writable"
+  words = ["push and commit", "i would love to have the ability to do this automatically with a command. but pin in that.", "do it"]
+  done = ["Nexus committed + pushed to origin/main 43dca3ba4: docs/ledger/2026-12-19.ledger.eg + inference/spec/adaptive-brain-mental-model.spec ADDENDUM (n)"]
+  open = ["keep his idea in Idearium (raid/pipeline/idearium/ideas.eg keep(): an auto commit+push command) once COS/Idearium is up", "NORTH-STAR.md + 2-Products copies are in D:/Emergence (not a repo): not pushed"]
+  read_next = ["raid/pipeline/idearium/ideas.eg keep()"]
+}
 field e51 : entry id "ledger.2026-12-19.51" uuid "2026-12-19-51" {
   what = "L8 BUILT and in egx.exe (closes e48): the right button opens a shape in edit mode; twelve words along the bottom, each done by hand on the shape; states morph one outline into the other; relations act; undo byte for byte"
   measured = ["all 24 EGX tests pass, shaping 43", "58.5 frames a second while pulled, 93 MB", "shapes, world, cos, showcase, seal painted byte for byte as before"]
@@ -573,5 +581,11 @@ field e52 : entry id "ledger.2026-12-19.52" uuid "2026-12-19-52" {
   what = "ABOUT TO build L9 in EGX: selection by a drawn loop, layers, inversion, snapping, golden ratio, reactive colour field, letters, spotlight, moving textures, the synthwave world as editable parts"
   words = ["layers, inversion, selection tool. the reactive colors", "synthewave scene broken down into its editable parts. it all interacts with the rest", "snap to size, or shape", "each piece its own file. nothing hardcoded"]
   proof = ["a test file for it, every old test and golden", "the synthwave scene driven by mouse in the window, with its frame rate", "old scenes byte for byte"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg made_by_hand"]
+}
+field e53 : entry id "ledger.2026-12-19.53" uuid "2026-12-19-53" {
+  what = "L9 HALF BUILT, in egx.exe (e52): synthwave as editable parts, reactive colour field, letters, moving textures, enter state, negative and faded values"
+  measured = ["synthwave scene 58.8 frames a second in the window, 114 MB", "every older EGX test passes", "shapes, world, cos byte for byte"]
+  open = ["NEXT: many.eg, ops.eg, snap.eg, strip.eg (selection loop, layers, invert, snap, golden ratio)", "then spotlight.eg, scenes/letter, floating TV, a film written out"]
   read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg made_by_hand"]
 }
