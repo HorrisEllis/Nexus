@@ -1216,3 +1216,8 @@ field e85 : entry id "ledger.2026-12-19.85" uuid "2026-12-19-85" {
   words = ["can you commit and push again. emergentgraphics. emerge. pillar. emergence. and nexus", "it needs to be its own repi"]
   proof = ["HorrisEllis/Pillar holds pillar's files", "Nexus no longer tracks pillar/; the folder is still on disk"]
 }
+field e86 : entry id "ledger.2026-12-19.86" uuid "2026-12-19-86" {
+  at = "2026-12-19"
+  what = "purge (his: 'can we clear out anything commited? just do a purge'): to the Recycle Bin, 12 code and compiler backups in Nexus/build (before-*, compiler-before*, inference-before-merged-core, folded, em.eg.before-model-core), Emerge's two downloaded zips, js-to-eg.exe, loop.exe and their lineages, the OptimFROG zip. The old Nexus worktree removed, its commit kept as branch worktree/agitated-hermann (pushed). Kept: em.database.before*, inference.database.before*, em-before-merged-core (data not in git); the Notion export zip in D:/Emergence (his own data)"
+  words = ["can we clean out some of this garbage.", "can we clear out anything commited? just do a purge"]
+}
