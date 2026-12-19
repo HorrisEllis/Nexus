@@ -2358,3 +2358,112 @@ spec:
 #   number"), on one thread (the only CreateThread is the service's). The GPU is not the constraint; it lifts the canvas's, not this one.
 #   Read: after GP1, the joint with most reach is native unboxed float arithmetic in the compiler (SP2 at its deepest layer): it moves the
 #   engine, and the canvas's layout and Ripple as far as they compute in fractions (not yet measured how far).
+# ADDENDUM 2026-12-19 (SP1 BUILDING), the speaker on WASAPI. James Brooks, 2026-12-19, of EGX's sound engine: "speed it up. use ripple. WASAPI or
+# ASIO (D1, EN4). yeah we invented that also find it." FOUND: what we invented is EMG29a (Emergence spec/emergence.map.spec, 2026-12-10, his
+# "virtual driver, a replacent ti asio4all"): our own user-mode ASIO driver, any DAW sees it as an ASIO device with the engine behind it, many
+# programs at once, several devices as one. MAPPED, not built; it needs a DLL target in Emerge and the ASIO SDK's licence read. WASAPI needs
+# neither: GP1 and GP2 (BUILT 2026-12-17) are the COM call it stands on. So SP1 now, EMG29a stays mapped with what it waits on.
+# SP1 as built here (the coder's reading, his to correct): speaker_open, _room, _write, _close unchanged, so no program changes. Under them:
+#   rt_win.eg opens the default render device by COM (ole32 by LoadLibraryA as the GPU door does, so no program imports it): CoInitializeEx,
+#   CoCreateInstance(MMDeviceEnumerator), GetDefaultAudioEndpoint(render, console), Activate(IAudioClient), Initialize(shared,
+#   AUTOCONVERTPCM | SRC_DEFAULT_QUALITY, a 20 ms buffer, the program's 16-bit PCM at its own rate: Windows converts to the mix), GetService
+#   (IAudioRenderClient), Start. room = the buffer's frames - GetCurrentPadding; write = GetBuffer, copy, ReleaseBuffer. waveOut stays the
+#   fallback: a card or a Windows that refuses any step opens as before. speaker_kind() says which ("wasapi" | "waveout").
+#   Not in this slice: event-driven (the engine still waits 1 ms; it needs a wait word), exclusive mode, IAudioClient3's small periods.
+# Gate: EGX tests/sound.eg as before; egx/sound/play.eg heard on WASAPI with its report (dry, longest between top-ups) at a 20 ms lead beside
+# waveOut's at 60 ms; the compiler the same from itself (c2 = c3); then the same hunk in Nexus.
+# SP1 BUILT (shared mode, polled) 2026-12-19: rt_win.eg wa_open/wa_room/wa_write/wa_close under the four words, speaker_kind() (codegen's
+#   table); the 1 ms timer for WASAPI too (found: without it a 1 ms wait slept 15.6 ms and a 20 ms lead ran dry 76 times); a 40 ms buffer.
+#   Carried (99 pieces), the compiler from itself: c3 = c4; installed in Emerge; the same rt_win.eg and codegen.eg in Nexus, carried, its own
+#   n3 = n4, installed (Nexus's compiler still differs from Emerge's elsewhere, as before: README.eg e33).
+#   MEASURED (EGX egx/sound/play.eg, 8 s, 8 nodes): on wasapi at a 20 ms lead 0 dry, longest between top-ups 13 ms; at 10 ms 799 dry.
+#   waveOut at 60 ms: 0 dry, 25 ms. Checks: EGX tests/sound.eg 30/30 on both compilers, tests/edit.eg 30/30, audio/ kernels as before
+#   (filter-svf 32/32, delay-line 16/16, lfo, osc-va, env-adsr exact). NOT YET: the waveOut fallback not forced and seen this time; the event
+#   (SP1's gate is 10 ms); exclusive mode; the Linux binary (bin/emerge) not rebuilt.
+# ADDENDUM 2026-12-19 (KD, OUR OWN DRIVER). James Brooks, 2026-12-19: "ASIO device. WASAPI. are not our own engine." · "cleardriver?" · "start
+# with the audio driver like i said". CORRECTION to SP1 above: WASAPI is Windows' engine and ASIO is Steinberg's; neither is ours. SP1 stays only
+# as the fallback door. What he invented is in Emergence spec/emergence.map.spec ADDENDUM 2026-12-10 (f), his: "we make the encoding, the file
+# extension, and the audio engine, and the druve'" (the encoding is Ripple, the engine EGX egx/sound, the driver this). The map found how the
+# baseline works: ASIO4ALL is a user-mode driver that talks to the card through Windows' kernel streaming (WDM-KS), under WASAPI's engine, not
+# through it. So ours is the same road, written in Emerge, with our engine behind it: user mode, no kernel code, nothing to sign (D1 kept).
+# ASIO is only a door at the edge, for other people's DAWs (EMG29a), never the driver. ("cleardriver": Clear Glass's page driver, not sound.)
+# KD1 THE CARD FOUND: card_list() → the render filters kernel streaming offers (SetupDi on KSCATEGORY_RENDER), each a path; card_pins(path)
+#     → how many kinds of pin the filter has (IOCTL_KS_PROPERTY, KSPROPERTY_PIN_CTYPES). Gate: his machine's cards listed, each answering.
+# KD2 A PIN OPENED: the render pin that takes PCM found (pin data ranges, its dataflow), KsCreatePin with our format; its state RUN.
+# KD3 SOUND THROUGH IT: the card's own buffer (WaveRT: KSPROPERTY_RTAUDIO_BUFFER mapped, its position read) or streamed headers
+#     (IOCTL_KS_WRITE_STREAM) on older cards; under the same speaker words (speaker_kind "ours"), WASAPI then waveOut when it refuses.
+# KD4 MEASURED against WASAPI and ASIO4ALL on his card: the lead held with 0 dry, the round trip.
+# KD5 MANY PROGRAMS AT ONCE: a pin takes the card alone (ASIO4ALL's failing, his "a disappointment"), so the engine is the one mixer: other
+#     programs reach it as devices (EMG29 B), and the card hears one stream.
+# KD1 MEASURED 2026-12-19: card_list() (SetupDi, KSCATEGORY_RENDER) finds 5 render filters on his machine: Steam streaming speakers and microphone,
+#   NVIDIA HDMI (ven_10de, wave09), Realtek (ven_10ec) secondary line out and S/PDIF. Each opens (read and write, overlapped). card_pins asks
+#   KSPROPERTY_PIN_CTYPES and every filter answers 122 (STATUS_BUFFER_TOO_SMALL): the request's 24 bytes checked one by one (the set's GUID, id 0,
+#   GET), the 32-byte KSP_PIN form too, by address and by the direct call: the same. OPEN, not guessed: why the filters refuse it.
+#   card_list, card_pins, card_why in codegen's table; carried, k3 = k4, installed in Emerge; Nexus the same, n3 = n4. EGX sound 30/30, edit 30/30.
+# ADDENDUM 2026-12-19 (KD REBUILT: THE AUDIO CORE). James Brooks, 2026-12-19: "yes all the way down to the bottom. use my framework rebuild it" ·
+# "try to make it agnostic. we are making our own os at some pooint" · "make sure its adaptive. dynamic" · "maybe its a audio core?" · "yes
+# slots into the slots".
+# HIS FRAMEWORK (Nexus CLAUDE.md 2):
+#   end state    sound reaches any card on any OS, ours included, from one audio core: the engine, the format (Ripple) and the driver are its parts;
+#                what is above it (EGX's engine, Emergence, any app) says the same words everywhere; it adapts while it plays.
+#   have         the default core and its slots (SL1: a slot is a folder a core names; filled by its files); Emerge's doors on Windows (speaker on
+#                WASAPI and waveOut, card_list); EGX egx/sound (the graph); Ripple; the kernels (audio/).
+#   gap          the driver is runtime words that name Windows; nothing is a core; nothing adapts (the lead is a number typed by hand).
+#   before cause the speaker was made as a door of the runtime first (2026-12-11), before cores had slots (2026-12-16).
+#   downstream   live.eg asks the core, not the speaker; Emergence's music engine the same; a new OS fills a slot and nothing above changes.
+#   slope        the core laid from the default core with an OS slot each; Windows' slot first, holding the doors there are.
+#   smallest     one word through one slot: Card.find answered by the Windows slot from card_list.
+# LENSES: inverse (worse: every program names its OS: that is today's speaker_kind); negative space (no slot for our OS, no word for "the card
+#   went away", no measure the lead is chosen from); tension (a kernel-streaming pin takes the card alone, so the core must be the one mixer: KD5).
+# THE AUDIO CORE (emerge/core/audio, laid by core.exe new from emerge/core/default, nothing hand-copied):
+#   SLOTS (SL1), the core's own: idea · spec · ui (the default's) · windows · linux · metal (our own OS: HD Audio's registers and its DMA ring,
+#     no OS under it). Each OS slot answers the same words with that OS's doors; the core opens the slot of the OS it runs on; a slot left
+#     empty is an OS not reached yet, said by the core's open_slots, never hidden.
+#   WORDS (its components): Card.find (the cards, each with what it takes) · Card.open (one, at a rate, channels, a lead) · Card.give (frames)
+#     · Card.where (how far the card has played) · Card.lost / Card.back (a card gone and returned: the stream moves and comes back, EMG31).
+#   ADAPTIVE, DYNAMIC: the lead is not typed: the core keeps the measured gaps between top-ups and the times it ran dry, and moves the lead (up
+#     at once on a dry, down slowly while it holds), within what the card allows; a card that changes rate or goes away is picked up, not crashed.
+#   ORDER: A1 the core laid, its slots seen in its own table · A2 Card.find through windows/ (card_list) · A3 Card.open/give/where through
+#     windows/ (kernel streaming when the pin answers; until then the speaker door as the fallback, said as such) · A4 the adaptive lead · A5 lost
+#     and back · A6 EGX live.eg asks the core · A7 linux/ (ALSA) · A8 metal/ with our OS.
+#   Proof: each word asked of the core by ask.eg, its answer and its ledger; the lead moving on its own under load, measured.
+# A1 and A2 BUILT 2026-12-19: emerge/core/audio laid by core.exe new from emerge/core/default (uuid 2712122f-f0e4-4fc7-8020-a0a1e9034cac); its slots
+#   idea, spec, ui, windows, linux, metal; windows/cards.eg (card_list, card_pins, card_why); Card/Card.eg (find). core.exe build: built. Asked
+#   Card.find by ask.eg: found = 5, the five paths kept in the core's state; open_slots = idea, linux, metal, spec, ui (windows filled). The same
+#   folder in Nexus, built there. FOUND: Emerge has no word that names the OS a program is made for, so Card names windows/ itself (said in
+#   Card.eg); an "<os>" use, or the target choosing the slot, is the Emerge piece A7 stands on. NEXT: A3 Card.open/give/where (the pin's refusal
+#   122 found first, else the speaker door as the slot's fallback), A4 the adaptive lead, A5 lost and back, A6 EGX live.eg asks the core.
+# A3 MEASURED 2026-12-19 (his: "okay get it working end to end"). The 122 was the coder's: KSPROPERTY_PIN_CTYPES is 1, not 0 (0 is CINSTANCES).
+#   With 1 every filter answers (Realtek and NVIDIA 2 pin kinds, Steam 4); pin 0 of each hdaudio filter takes sound (dataflow in, sink); each
+#   says 1 possible instance, 0 in use. card_open (rt_win.eg, KD3: KsCreatePin by address, WaveRT looped interface, WAVEFORMATEXTENSIBLE,
+#   KSPROPERTY_RTAUDIO_BUFFER, CONNECTION_STATE, AUDIO_POSITION; card_size, card_where, card_put, card_close) written. The request's shape is
+#   proven: Steam's virtual pin is made by it and stops only at the WaveRT buffer (1170, it is no WaveRT pin). The real cards refuse the pin:
+#   22 on 16-bit stereo (48 and 44.1 kHz), 87 on what they do not take; the plain streaming interface 1169 (no match: WaveRT only). PortAudio's
+#   WDM-KS (pa_win_wdmks.c, PinInstantiate) reads 22 as "pin is occupied (by another application)": Windows' audio engine (audiodg) holds the
+#   card's one WaveRT stream while that output is open in Windows, as ASIO4ALL meets it. NOT YET TRIED: the card opened with Windows' engine
+#   let go (the Windows Audio service stopped, his say: it silences every program while stopped). The probe words (card_raw, the variants in
+#   card_open) are in rt_win.eg's source and carried.eg, not installed: the installed compilers hold KD1 only.
+# A3 TRIED WITH WINDOWS' ENGINE LET GO 2026-12-19 (his: "yes you can stop it"; his UAC yes): Windows Audio stopped, audiodg gone, the test run as
+#   administrator: NVIDIA wave09, Realtek line out and S/PDIF each refuse the pin with 22 as before; Windows Audio started again by the same script
+#   (running after). So 22 is not Windows' engine holding the card: the reading taken from PortAudio's comment does not hold here. Still open,
+#   to read before trying again: PortAudio's whole WaveRT road word for word (its file was only read in part); the pin's own mediums
+#   (KSPROPERTY_PIN_MEDIUMS) and data ranges (DATARANGES) in place of the standard medium and a format of ours; whether the vendor's own
+#   service (Realtek's) or AudioEndpointBuilder holds the stream.
+#
+# ADDENDUM 2026-12-19 (GP3, GP4, GP5 BUILDING), the window and the drawing on the graphics card. James Brooks, 2026-12-19: "make the edit.zip and
+# build it into egx.exe. also there is an audio driver, and we were working on graphics card support. its laggy as hell".
+#   M0 MEASURED (EGX apps/play.eg --bench, its own parts): shapes 107 ms a frame (layout 0.8, painting 100.9) · seal 91 (0.5, 89.9) · chat 54
+#     (0.2, 50.1) · showcase 36 (4.9, 24) · world 22 (0.5, 17.3) · cos 10 (2.1, 6.4). The prediction (70 % drawing, 0.5) was low: painting is 83 to 99 % on
+#     five of the six, 64 % on cos. So the card lifts it, and GP6 (layout reused) is not the lever.
+#   Words in rt_win.eg, knowing nothing of what is drawn (what an item is is the caller's shader's):
+#     gpu_shade(text)                        the program the card runs, HLSL (vs, ps), made by Windows' d3dcompiler_47 → true, or why not
+#     gpu_put(which, x, y, w, h, bytes, step) a rectangle into the card's picture sheet (which 0: 4 bytes a pixel) or mask sheet (1: one byte, every
+#                                            step bytes of what is given)
+#     gpu_draw(items, n, data, m, w, h)      n items of 24 words drawn in order, in one call, with m words beside them, into the window, shown at
+#                                            the display's next beat → false when the card said no (the caller draws as before)
+#     gpu_picture(items, n, data, m, w, h)   the same into a picture of its own, handed back as BGRX bytes (the gate's comparison)
+#   GP4: after a frame is shown, surface_next answers "tick" at once while the rate asked is 16 ms or less; the display's beat is the pace.
+#   Borrowed, named: HLSL is Direct3D's own language and d3dcompiler_47 is Windows'; an OS of ours answers these words its own way.
+# BUILT (2026-12-19): GP3 gpu_shade and gpu_put, GP4 the tick after a shown frame, GP5 gpu_draw and gpu_picture, in rt_win.eg. MEASURED in
+#   EmergentGraphics' shapes scene in its window: 58.8 frames a second, where the processor took 1,950 ms a frame. The compiler builds itself
+#   identically with them, here and in Nexus. GP6 stays open. Where the card says no, the words answer false and the program draws as before.

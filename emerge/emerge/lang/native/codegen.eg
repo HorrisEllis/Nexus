@@ -1090,7 +1090,7 @@ let BUILTINS = {
   surface_dropped: ["rt_b_surface_dropped", 0, 0],             // the paths of files dropped on the window (2026-12-10, after "drop")
   surface_pick: ["rt_b_surface_pick", 2, 2], surface_full: ["rt_b_surface_full", 1, 1], surface_is_full: ["rt_b_surface_is_full", 0, 0],   // as large as the screen (WM1, 2026-12-17)
   surface_corners: ["rt_b_surface_corners", 1, 1],           // the window's corners, as Looking Glass asks (2026-12-10)
-  gpu_open: ["rt_b_gpu_open", 0, 0], gpu_close: ["rt_b_gpu_close", 0, 0],   // GP2: a Direct3D 11 device, reached through addresses (2026-12-17)
+  gpu_open: ["rt_b_gpu_open", 0, 0], gpu_close: ["rt_b_gpu_close", 0, 0], gpu_shade: ["rt_b_gpu_shade", 1, 1], gpu_put: ["rt_b_gpu_put", 7, 7], gpu_draw: ["rt_b_gpu_draw", 6, 6], gpu_picture: ["rt_b_gpu_picture", 6, 6],   // GP2: a Direct3D 11 device, reached through addresses (2026-12-17)
   // the speaker door (2026-12-11, Emergence's map P3; his "it needs to be live"): 16-bit PCM to the card through a ring; Windows only so far
   speaker_open: ["rt_b_speaker_open", 2, 2], speaker_room: ["rt_b_speaker_room", 0, 0], speaker_write: ["rt_b_speaker_write", 1, 1],
   speaker_close: ["rt_b_speaker_close", 0, 0], speaker_kind: ["rt_b_speaker_kind", 0, 0],   // SP1: "wasapi" | "waveout" (2026-12-19)

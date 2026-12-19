@@ -492,3 +492,31 @@ field e43 : entry id "ledger.2026-12-19.43" uuid "2026-12-19-43" {
   open = ["live frame time not measured", "a part file changed while playing is not seen until the scene file changes", "morph between two shapes", "the kinds core (egx_kinds) not rebuilt from the changed spec", "L6i the audio engine moving shapes", "L6j the GPU: Emerge GP3-GP5"]
   read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L6 BUILT", "EmergentGraphics scenes/shapes/shapes.eg"]
 }
+field e44 : entry id "ledger.2026-12-19.44" uuid "2026-12-19-44" {
+  at = "2026-12-19"
+  what = "EGX L7 mapped (Field for shapes: person and 3b, like Photoshop, opened in Emergence); ABOUT TO build L7a (the panel from the kinds), L7d (parts seen live), L7b (a new shape)"
+  words = ["alright. then 3bs should be able to create and edit them. like in emergence i want to open them in fields. like fully graphics editing. like photoshio"]
+  measured = ["--select star --set corners = 8 on a copy: saved and drawn", "COS 127.0.0.1:7799 not listening: no 3b today"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L7"]
+}
+field e45 : entry id "ledger.2026-12-19.45" uuid "2026-12-19-45" {
+  at = "2026-12-19"
+  what = "EGX L7a built, not yet seen in a window: the builder's panel offers a shape every value the kinds core gives it (unsaid ones at the rule's value) and a shape's choices from the kinds; built as build/egx-next.exe (the live window holds build/egx.exe). Stopped at his usage limit"
+  words = ["like they can edit the field live?"]
+  open = ["L7a seen in build mode on his screen", "L7d parts read again live", "L7b a new shape", "L7c part or this one", "L7e a 3b (COS not running)", "L7f in Emergence", "L6i sound, L6j GPU"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L7"]
+}
+field e46 : entry id "ledger.2026-12-19.46" uuid "2026-12-19-46" {
+  at = "2026-12-19"
+  what = "ABOUT TO build edit.zip's edit mode into egx.exe (L5b: the thing itself taken hold of, in any scene it plays, each change written into the scene's file); then the lag: measured by part first, then what the measure names, the card with it (GP3 on)"
+  words = ["make the edit.zip and build it into egx.exe.", "also there is an audio driver, and we were working on graphics card support. its laggy as hell"]
+  proof = ["a scene edited in egx.exe's own window: pulled, carried, coloured, typed on, taken out, put back; its file changed and read back", "frame times by part before and after, in the live window", "EGX's tests and goldens"]
+  read_next = ["Emerge crf-cie-eg.spec GP3 to GP6", "EmergentGraphics egx/host/edit.eg"]
+}
+
+field e47 : entry id "ledger.2026-12-19.47" uuid "2026-12-19-47" {
+  what = "BUILT (closes e46): edit.zip is in egx.exe (EDIT bottom right, Ctrl+E), and the window is drawn by the graphics card (Emerge GP3 to GP5). Shapes scene, live: 58.8 frames a second, was 1,950 ms a frame; 87 MB, was up to 2,386. The new compiler is in Emerge and Nexus, each the same from itself"
+  proof = ["egx.exe's own window driven by mouse and keys: carried, recoloured, sized, undone; the file changed and the undo exact", "EGX's tests pass; six scenes painted the old way byte for byte as before"]
+  open = ["Emergence pins the older EGX: no card drawing there yet", "the processor's painter drops slivers of the seal's ring (the card is right)", "our own audio driver still opens no real card (code 22); EGX's sound plays through Windows' own"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg edit_in_player", "Emerge crf-cie-eg.spec GP3 to GP6"]
+}

@@ -496,7 +496,15 @@ fn rt_b_surface_next() {
       if e == 7 { return "right" }
       return "wheel"
     }
-    let r = win_dw(win_call("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0))
+    // GP4 (2026-12-19): after a frame on the card the next one is asked for at once while the program wants them every 16 ms or less; the
+    // card has already waited for the display's beat, so a timer (15 to 32 ms, as Windows likes) is not what paces it
+    var r = 1
+    if s_shown == 1 and s_rate <= 16 {
+      if win_dw(win_call("USER32.dll:PeekMessageA", w_scr + 384, 0, 0, 0, 1, 0, 0)) == 0 {
+        s_shown = 0
+        return "tick"
+      }
+    } else { r = win_dw(win_call("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)) }
     if r == 0 or r == 4294967295 {
       s_closed = 1
     } else if (mem_get(w_scr + 392) & 4294967295) == 275 {
@@ -517,6 +525,7 @@ fn rt_b_surface_rate(mv) {
   let ms = win_need_num(mv, "surface_rate: the milliseconds")
   if ms < 10 or ms > 10000 { rt_fail("surface_rate: the milliseconds are 10 to 10000") }
   win_call("USER32.dll:SetTimer", s_hwnd, 1, ms, 0, 0, 0, 0)
+  s_rate = ms
   return NULL
 }
 
@@ -583,6 +592,366 @@ fn rt_b_gpu_close() {
   g_ctx = 0
   g_kind = 0
   return rt_mknum(left)
+}
+
+// ── GP3 to GP5 (crf-cie-eg.spec ADDENDUM 2026-12-19): the window and the drawing on the card. James Brooks, 2026-12-19: "we were working on
+// graphics card support. its laggy as hell". Nothing here knows what an item looks like: that is the caller's shader (gpu_shade).
+// gp_mem, 4 KB: +0 descriptions · +128 GUIDs · +192 answers · +256 a box · +320 a viewport · +384 pointers handed in
+var gp_mem = 0
+var gp_vs = 0
+var gp_ps = 0
+var gp_blend = 0
+var gp_chain = 0          // the window's two pictures, swapped at the display's beat
+var gp_win = 0            // the view of the one being drawn
+var gp_ww = 0
+var gp_wh = 0
+var gp_own = 0            // a picture of our own (gpu_picture), its view, and one the program can read
+var gp_own_v = 0
+var gp_read = 0
+var gp_ow = 0
+var gp_oh = 0
+var gp_bufs = 0           // +0 items, +8 its view, +16 its words · +32 the data, the same
+var gp_sheets = 0         // +0 pictures, +8 its view · +16 masks, +24 its view
+var gp_squeeze = 0        // a mask given every 4 bytes, made every 1
+var gp_squeeze_n = 0
+var s_rate = 250          // what the program asked of surface_rate
+var s_shown = 0           // GP4: a frame was just shown on the card
+let GP_SIDE = 4096        // a sheet's side
+
+fn gp_need() {
+  if gp_mem == 0 { gp_mem = win_call("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0) }
+  return gp_mem
+}
+fn gp_clear(p, n) {
+  var i = 0
+  while i < n {
+    mem_set(p + i, 0)
+    i = i + 8
+  }
+  return p
+}
+fn gp_d(slot, a2, a3, a4, a5) = win_dw(win_call_at(wa_m(g_dev, slot), g_dev, a2, a3, a4, a5, 0, 0, 0, 0, 0, 0, 0))
+fn gp_c(slot, a2, a3, a4, a5, a6, a7) { return win_call_at(wa_m(g_ctx, slot), g_ctx, a2, a3, a4, a5, a6, a7, 0, 0, 0, 0, 0) }
+
+/** one kind of program made from the text: name its entry, what its model; 0 and the reason in gp_mem + 200 when refused */
+fn gp_compile(make, text, name, what) {
+  let p = gp_mem + 192
+  mem_set(p, 0)
+  mem_set(p + 8, 0)
+  let hr = win_dw(win_call_at(make, text + 24, mem_get(text + 8), 0, 0, 0, rt_cpath(name), rt_cpath(what), 0, 0, p, p + 8, 0))
+  if hr != 0 { return 0 }
+  return mem_get(p)
+}
+fn gp_why(blob, otherwise) {
+  if blob == 0 { return otherwise }
+  let at = win_call_at(wa_m(blob, 3), blob, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+  var n = 0
+  while mem_get8(at + n) != 0 and n < 2000 { n = n + 1 }
+  return rt_str_from(at, n)
+}
+
+fn rt_b_gpu_shade(text) {
+  if rt_kind(text) != K_STR { rt_fail("gpu_shade: the program, as text") }
+  if rt_b_gpu_open() == FALSE { return "no graphics card answers (Direct3D 11)" }
+  if gp_vs != 0 { return TRUE }
+  gp_need()
+  let lib = win_call("LoadLibraryA", rt_cpath("d3dcompiler_47.dll"), 0, 0, 0, 0, 0, 0)
+  if lib == 0 { return "Windows has no d3dcompiler_47" }
+  let make = win_call("GetProcAddress", lib, rt_cpath("D3DCompile"), 0, 0, 0, 0, 0)
+  if make == 0 { return "d3dcompiler_47 has no D3DCompile" }
+  let vb = gp_compile(make, text, "vs", "vs_5_0")
+  if vb == 0 { return gp_why(mem_get(gp_mem + 200), "the card's program was refused (vs)") }
+  let pb = gp_compile(make, text, "ps", "ps_5_0")
+  if pb == 0 { return gp_why(mem_get(gp_mem + 200), "the card's program was refused (ps)") }
+  let a = gp_mem + 208
+  mem_set(a, 0)
+  mem_set(a + 8, 0)
+  gp_d(12, win_call_at(wa_m(vb, 3), vb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), win_call_at(wa_m(vb, 4), vb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0, a)
+  gp_d(15, win_call_at(wa_m(pb, 3), pb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), win_call_at(wa_m(pb, 4), pb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0, a + 8)
+  gpu_release(vb)
+  gpu_release(pb)
+  let vs = mem_get(a)                                       // kept here: the next description is written over where they are
+  let ps = mem_get(a + 8)
+  if vs == 0 or ps == 0 { return "the card refused the program" }
+  // D3D11_BLEND_DESC: what is drawn is already times its alpha (1, 1 - alpha), colour and alpha the same; written whole
+  let d = gp_clear(gp_mem, 272)
+  sp_put(d + 8, 1, 4)
+  sp_put(d + 12, 2, 4)
+  sp_put(d + 16, 6, 4)
+  sp_put(d + 20, 1, 4)
+  sp_put(d + 24, 2, 4)
+  sp_put(d + 28, 6, 4)
+  sp_put(d + 32, 1, 4)
+  sp_put(d + 36, 15, 4)
+  var blend = gp_mem + 400
+  mem_set(blend, 0)
+  gp_d(20, d, blend, 0, 0)
+  gp_blend = mem_get(blend)
+  if gp_blend == 0 { return "the card refused the blend" }
+  gp_bufs = win_call("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0)
+  gp_sheets = gp_bufs + 128
+  if gp_sheet(0, 87) == 0 or gp_sheet(1, 61) == 0 { return "the card has no room for the sheets" }
+  gp_vs = vs
+  gp_ps = ps
+  return TRUE
+}
+
+/** D3D11_TEXTURE2D_DESC at gp_mem: w x h, one level, the format, how it is used, bound and reached */
+fn gp_tex(w, h, format, usage, bind, cpu, out) {
+  let d = gp_clear(gp_mem, 48)
+  sp_put(d, w, 4)
+  sp_put(d + 4, h, 4)
+  sp_put(d + 8, 1, 4)
+  sp_put(d + 12, 1, 4)
+  sp_put(d + 16, format, 4)
+  sp_put(d + 20, 1, 4)
+  sp_put(d + 28, usage, 4)
+  sp_put(d + 32, bind, 4)
+  sp_put(d + 36, cpu, 4)
+  mem_set(out, 0)
+  return gp_d(5, d, 0, out, 0)
+}
+fn gp_sheet(which, format) {
+  let s = gp_sheets + which * 16
+  if gp_tex(GP_SIDE, GP_SIDE, format, 0, 8, 0, s) != 0 { return 0 }
+  mem_set(s + 8, 0)
+  if gp_d(7, mem_get(s), 0, s + 8, 0) != 0 { return 0 }
+  return 1
+}
+
+fn rt_b_gpu_put(whichv, xv, yv, wv, hv, b, stepv) {
+  if gp_vs == 0 { rt_fail("gpu_put: no program on the card (gpu_shade first)") }
+  let which = rt_pix_num(whichv, "gpu_put: which sheet")
+  let x = rt_pix_num(xv, "gpu_put: x")
+  let y = rt_pix_num(yv, "gpu_put: y")
+  let w = rt_pix_num(wv, "gpu_put: the width")
+  let h = rt_pix_num(hv, "gpu_put: the height")
+  let step = rt_pix_num(stepv, "gpu_put: the step")
+  if rt_kind(b) != K_BYTES { rt_fail("gpu_put: the picture, as bytes") }
+  if which < 0 or which > 1 or x < 0 or y < 0 or w < 1 or h < 1 or x + w > GP_SIDE or y + h > GP_SIDE { rt_fail("gpu_put: outside the sheet") }
+  var each = 4
+  if which == 1 { each = step }
+  if each < 1 or mem_get(b + 8) < w * h * each { rt_fail("gpu_put: fewer bytes than the picture has") }
+  var from = b + 16
+  var row = w * 4
+  if which == 1 {
+    row = w
+    if step != 1 {
+      if gp_squeeze_n < w * h {
+        gp_squeeze_n = w * h
+        gp_squeeze = win_call("VirtualAlloc", 0, gp_squeeze_n, 12288, 4, 0, 0, 0)
+      }
+      var i = 0
+      while i < w * h {
+        mem_set8(gp_squeeze + i, mem_get8(from + i * step))
+        i = i + 1
+      }
+      from = gp_squeeze
+    }
+  }
+  let box = gp_mem + 256
+  sp_put(box, x, 4)
+  sp_put(box + 4, y, 4)
+  sp_put(box + 8, 0, 4)
+  sp_put(box + 12, x + w, 4)
+  sp_put(box + 16, y + h, 4)
+  sp_put(box + 20, 1, 4)
+  gp_c(48, mem_get(gp_sheets + which * 16), 0, box, from, row, 0)
+  return NULL
+}
+
+/** the words of b on the card: a buffer the shader reads, made larger when they outgrow it */
+fn gp_fill(at, b, words) {
+  let k = gp_bufs + at * 32
+  if mem_get(k + 16) < words or mem_get(k) == 0 {
+    if mem_get(k) != 0 {
+      gpu_release(mem_get(k + 8))
+      gpu_release(mem_get(k))
+    }
+    let room = words * 2 + 4096
+    let d = gp_clear(gp_mem, 24)
+    sp_put(d, room * 4, 4)
+    sp_put(d + 4, 2, 4)
+    sp_put(d + 8, 8, 4)
+    sp_put(d + 12, 65536, 4)
+    sp_put(d + 16, 64, 4)
+    sp_put(d + 20, 4, 4)
+    mem_set(k, 0)
+    mem_set(k + 8, 0)
+    if gp_d(3, d, 0, k, 0) != 0 { return 0 }
+    if gp_d(7, mem_get(k), 0, k + 8, 0) != 0 { return 0 }
+    mem_set(k + 16, room)
+  }
+  let m = gp_mem + 224
+  mem_set(m, 0)
+  if win_dw(gp_c(14, mem_get(k), 0, 4, 0, m, 0)) != 0 { return 0 }
+  mem_copy(mem_get(m), b + 16, words * 4)
+  gp_c(15, mem_get(k), 0, 0, 0, 0, 0)
+  return 1
+}
+
+fn gp_let_window() {
+  if gp_win != 0 { gpu_release(gp_win) }
+  gp_win = 0
+  return 0
+}
+/** the window's chain at w x h and the view of the picture to draw; 0 when refused */
+fn gp_window(w, h) {
+  let p = gp_mem + 192
+  if gp_chain == 0 {
+    let g = gp_mem + 128
+    wa_guid(g, 1424783354, 4983, 17638, 4253561484, 1288193119)        // IID_IDXGIDevice
+    wa_guid(g + 16, 2071029484, 8647, 17582, 2932415154, 1776491058)   // IID_IDXGIFactory
+    mem_set(p, 0)
+    mem_set(p + 8, 0)
+    mem_set(p + 16, 0)
+    if wa_call(g_dev, 0, g, p, 0, 0, 0, 0) != 0 { return 0 }
+    wa_call(mem_get(p), 7, p + 8, 0, 0, 0, 0, 0)
+    if mem_get(p + 8) == 0 { return 0 }
+    wa_call(mem_get(p + 8), 6, g + 16, p + 16, 0, 0, 0, 0)
+    if mem_get(p + 16) == 0 { return 0 }
+    // DXGI_SWAP_CHAIN_DESC: BGRA, two pictures, flip discard
+    let d = gp_clear(gp_mem, 72)
+    sp_put(d, w, 4)
+    sp_put(d + 4, h, 4)
+    sp_put(d + 16, 87, 4)
+    sp_put(d + 28, 1, 4)
+    sp_put(d + 36, 32, 4)
+    sp_put(d + 40, 2, 4)
+    mem_set(d + 48, s_hwnd)
+    sp_put(d + 56, 1, 4)
+    sp_put(d + 60, 4, 4)
+    mem_set(p + 24, 0)
+    let hr = wa_call(mem_get(p + 16), 10, g_dev, d, p + 24, 0, 0, 0)
+    gpu_release(mem_get(p + 16))
+    gpu_release(mem_get(p + 8))
+    gpu_release(mem_get(p))
+    if hr != 0 { return 0 }
+    gp_chain = mem_get(p + 24)
+    gp_ww = w
+    gp_wh = h
+  }
+  if gp_ww != w or gp_wh != h {
+    gp_let_window()
+    gp_c(33, 0, 0, 0, 0, 0, 0)
+    if wa_call(gp_chain, 13, 0, w, h, 0, 0, 0) != 0 { return 0 }
+    gp_ww = w
+    gp_wh = h
+  }
+  if gp_win == 0 {
+    let g = gp_mem + 160
+    wa_guid(g, 1863690994, 53768, 20105, 2504570010, 2622477109)       // IID_ID3D11Texture2D
+    mem_set(p, 0)
+    if wa_call(gp_chain, 9, 0, g, p, 0, 0, 0) != 0 { return 0 }
+    mem_set(p + 8, 0)
+    let hr = gp_d(9, mem_get(p), 0, p + 8, 0)
+    gpu_release(mem_get(p))
+    if hr != 0 { return 0 }
+    gp_win = mem_get(p + 8)
+  }
+  return gp_win
+}
+
+/** the items drawn in order into the view, in one call */
+fn gp_go(view, n, w, h) {
+  let p = gp_mem + 384
+  // the viewport's six numbers are 32-bit floats: x, y, w, h, 0, 1
+  let v = gp_mem + 320
+  mem_set(v, 0)
+  sp_put(v + 8, gp_f32(w), 4)
+  sp_put(v + 12, gp_f32(h), 4)
+  sp_put(v + 16, 0, 4)
+  sp_put(v + 20, 1065353216, 4)
+  mem_set(p, view)
+  gp_c(33, 1, p, 0, 0, 0, 0)
+  gp_c(44, 1, v, 0, 0, 0, 0)
+  gp_c(35, gp_blend, 0, 4294967295, 0, 0, 0)
+  gp_c(17, 0, 0, 0, 0, 0, 0)
+  gp_c(24, 5, 0, 0, 0, 0, 0)
+  gp_c(11, gp_vs, 0, 0, 0, 0, 0)
+  gp_c(9, gp_ps, 0, 0, 0, 0, 0)
+  mem_set(p + 8, mem_get(gp_bufs + 8))
+  mem_set(p + 16, mem_get(gp_bufs + 40))
+  mem_set(p + 24, mem_get(gp_sheets + 8))
+  mem_set(p + 32, mem_get(gp_sheets + 24))
+  gp_c(25, 0, 2, p + 8, 0, 0, 0)
+  gp_c(8, 0, 4, p + 8, 0, 0, 0)
+  gp_c(21, 4, n, 0, 0, 0, 0)
+  return 0
+}
+/** a whole number 0 to 16777215 as the bits of a 32-bit float */
+fn gp_f32(v) {
+  if v <= 0 { return 0 }
+  var e = 0
+  while (v >> (e + 1)) != 0 { e = e + 1 }
+  return ((e + 127) << 23) | ((v << (23 - e)) & 8388607)
+}
+
+fn gp_take(items, nv, data, mv, wv, hv, who) {
+  if gp_vs == 0 { rt_fail2(who, ": no program on the card (gpu_shade first)") }
+  let n = rt_pix_num(nv, who)
+  let m = rt_pix_num(mv, who)
+  let w = rt_pix_num(wv, who)
+  let h = rt_pix_num(hv, who)
+  if rt_kind(items) != K_BYTES or rt_kind(data) != K_BYTES { rt_fail2(who, ": the items and the data, as bytes") }
+  if n < 0 or m < 1 or mem_get(items + 8) < n * 96 or mem_get(data + 8) < m * 4 { rt_fail2(who, ": fewer bytes than the count says") }
+  if w < 1 or h < 1 or w > 16384 or h > 16384 { rt_fail2(who, ": a size from 1 to 16384 on each side") }
+  var words = n * 24
+  if words < 24 { words = 24 }
+  if mem_get(items + 8) < words * 4 { rt_fail2(who, ": room for one item at the least") }
+  if gp_fill(0, items, words) == 0 { return 0 }
+  return gp_fill(1, data, m)
+}
+
+fn rt_b_gpu_draw(items, nv, data, mv, wv, hv) {
+  if s_hwnd == 0 or s_closed == 1 { rt_fail("gpu_draw: no open surface (surface_open first)") }
+  if gp_take(items, nv, data, mv, wv, hv, "gpu_draw") == 0 { return FALSE }
+  let w = wv >> 3
+  let h = hv >> 3
+  let view = gp_window(w, h)
+  if view == 0 { return FALSE }
+  gp_go(view, nv >> 3, w, h)
+  if wa_call(gp_chain, 8, 1, 0, 0, 0, 0, 0) >= 2147483648 { return FALSE }
+  s_shown = 1
+  return TRUE
+}
+
+fn rt_b_gpu_picture(items, nv, data, mv, wv, hv) {
+  if gp_take(items, nv, data, mv, wv, hv, "gpu_picture") == 0 { return FALSE }
+  let w = wv >> 3
+  let h = hv >> 3
+  let p = gp_mem + 192
+  if gp_ow != w or gp_oh != h {
+    if gp_own != 0 {
+      gpu_release(gp_own_v)
+      gpu_release(gp_own)
+      gpu_release(gp_read)
+    }
+    gp_own = 0
+    if gp_tex(w, h, 87, 0, 32, 0, p) != 0 { return FALSE }
+    gp_own = mem_get(p)
+    if gp_tex(w, h, 87, 3, 0, 131072, p) != 0 { return FALSE }
+    gp_read = mem_get(p)
+    mem_set(p, 0)
+    if gp_d(9, gp_own, 0, p, 0) != 0 { return FALSE }
+    gp_own_v = mem_get(p)
+    gp_ow = w
+    gp_oh = h
+  }
+  gp_go(gp_own_v, nv >> 3, w, h)
+  gp_c(47, gp_read, gp_own, 0, 0, 0, 0)
+  let m = gp_mem + 224
+  mem_set(m, 0)
+  if win_dw(gp_c(14, gp_read, 0, 1, 0, m, 0)) != 0 { return FALSE }
+  let pitch = win_dw(mem_get(m + 8))
+  let out = rt_bytes_new(w * h * 4)
+  var y = 0
+  while y < h {
+    mem_copy(out + 16 + y * w * 4, mem_get(m) + y * pitch, w * 4)
+    y = y + 1
+  }
+  gp_c(15, gp_read, 0, 0, 0, 0, 0)
+  return out
 }
 
 // WM1: surface_full(1) fills the screen, surface_full(0) goes back; surface_is_full() says which
