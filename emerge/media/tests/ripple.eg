@@ -1,0 +1,157 @@
+// emerge/media/tests/ripple.eg — Ripple, our own lossless format (emerge/media/ripple.eg; EMG33 until 2026-12-13):
+//   E-01 round trips: every case decoded is the input, sample for sample (8, 16, 24 bits; 1, 2, 5 channels; silence; the extremes; a
+//        24-bit file carrying 16 bits (the shared zero bits removed); lengths of 1, one block, and a block plus 7)
+//   E-02 the header is a CRF-CIE-EG text that proves itself, names its cause and holds the fields; the PCM's SHA-256 is the input's
+//   E-03 a changed byte in the body, in the header, or a cut file is refused with its cause (never silent, never wrong samples)
+//   E-04 the WAV edge: a WAV encoded and decoded back to WAV gives the same PCM bytes
+// James Brooks, 2026-12-12: "okay but im saying our own audio file, our own encoder."   (from emerge/media) emerge tests/ripple.eg -o build/t-ripple && build/t-ripple
+use "../ripple.eg" as E
+use "<cie>/form_crf.eg" as CRF
+
+fn mark_of(name, ok) = [name, ok]
+
+// a deterministic generator (a 32-bit LCG on whole numbers), so the cases are the same on every machine
+fn lcg() {
+  let g = floats(1)
+  float_set(g, 0, 12345)
+  return g
+}
+fn rnd(g) {
+  let s = (float_get(g, 0) * 1103515245 + 12345) % 2147483648
+  float_set(g, 0, s)
+  return s
+}
+fn signal(kind, nc, n, bits, g) {
+  var chans = []
+  let top = E.pow2(bits - 1)
+  var c = 0
+  while c < nc {
+    let f = floats(n)
+    var i = 0
+    while i < n {
+      var v = 0
+      if kind == "tone" {
+        // a saw with a slow wobble and a little noise, each channel its own phase
+        let ph = (i * (37 + c * 3) + idiv(i * i, 40000)) % 1000
+        v = idiv((ph - 500) * (top - 1), 600) + rnd(g) % 64 - 32
+      } else if kind == "noise" {
+        v = rnd(g) % (2 * top) - top
+      } else if kind == "extremes" {
+        if (i + c) % 2 == 0 { v = top - 1 } else { v = 0 - top }
+      } else if kind == "shifted" {
+        v = (rnd(g) % 65536 - 32768) * 256
+      }
+      if v > top - 1 { v = top - 1 }
+      if v < 0 - top { v = 0 - top }
+      float_set(f, i, v)
+      i += 1
+    }
+    chans = chans + [f]
+    c += 1
+  }
+  return chans
+}
+fn differ(a, b, nc, n) {
+  var d = 0
+  var c = 0
+  while c < nc {
+    var i = 0
+    while i < n {
+      if float_get(a[c], i) != float_get(b[c], i) { d += 1 }
+      i += 1
+    }
+    c += 1
+  }
+  return d
+}
+
+let CASES = [["tone", 2, 20000, 16], ["tone", 1, 20000, 16], ["noise", 2, 9000, 16], ["tone", 2, 9000, 24], ["noise", 1, 6000, 24],
+  ["tone", 1, 8000, 8], ["noise", 2, 5000, 8], ["silence", 2, 7000, 16], ["extremes", 2, 4000, 16], ["extremes", 1, 3000, 24],
+  ["shifted", 2, 6000, 24], ["tone", 5, 6000, 16], ["tone", 2, 1, 16], ["tone", 1, 16384, 16], ["tone", 2, 16391, 16]]
+
+var passed = 0
+var failed = 0
+fn report(g) {
+  if g[1] {
+    passed += 1
+    print("  " + g[0])
+  } else {
+    failed += 1
+    print("FAIL " + g[0])
+  }
+  return null
+}
+
+let g = lcg()
+var keep = null
+for cs in CASES {
+  let kind = cs[0]
+  let nc = cs[1]
+  let n = cs[2]
+  let bits = cs[3]
+  let chans = signal(kind, nc, n, bits, g)
+  let file = E.encode_ints(chans, n, 44100, bits)
+  let d = E.read(file)
+  var dif = -1
+  if d.ok { dif = differ(chans, d.samples, nc, n) }
+  let raw = n * nc * idiv(bits, 8)
+  report(mark_of("E-01 {kind} {nc} ch x {n} at {bits} bits: {len(file)} B (PCM {raw} B), {dif} samples differ, shift {get(get(d, "header", {}), "shift", "?")}",
+    d.ok and dif == 0 and d.n == n and d.channels == nc and d.bits == bits))
+  if kind == "tone" and nc == 2 and n == 20000 { keep = { file: file, chans: chans, n: n } }
+}
+
+// E-02: the header
+let f = keep.file
+let hl = f[0] * 16777216 + f[1] * 65536 + f[2] * 256 + f[3]
+let hd = CRF.decode(slice(f, 4, 4 + hl))
+let d0 = E.decode(f)
+report(mark_of("E-02 the header is CRF-CIE-EG and proves itself ({hl} B), its cause {get(get(hd, "relations", [{}])[0], "value", "?")}",
+  hd.ok and len(hd.relations) == 1 and hd.relations[0].kind == "cause"))
+report(mark_of("E-02 the header's fields: format {d0.header.format} version {d0.header.version} rate {d0.header.rate} stages {d0.header.stages} zoom {d0.header.zoom}",
+  d0.header.format == "RIPPLE" and d0.header.version == "3" and (d0.header.zoom == "8,32,6" or d0.header.zoom == "off") and d0.header.rate == "44100" and d0.header.samples == "20000"))
+report(mark_of("E-02 pcm_sha256 is the input's PCM hash", d0.header.pcm_sha256 == hex(sha256(E.pcm_bytes(keep.chans, 2, 20000, 16)))))
+
+// E-03: tampering is refused with its cause
+fn flipped(b, at) {
+  var l = []
+  var i = 0
+  while i < len(b) {
+    var v = b[i]
+    if i == at { v = (v + 1) % 256 }
+    l[len(l)] = v
+    i += 1
+  }
+  return bytes(l)
+}
+let body_at = 4 + hl + idiv(len(f) - 4 - hl, 2)
+let t1 = E.read(flipped(f, body_at))
+report(mark_of("E-03 a changed body byte is refused: {get(t1, "why", "not refused")}", not t1.ok))
+let t2 = E.read(flipped(f, 4 + idiv(hl, 2)))
+report(mark_of("E-03 a changed header byte is refused: {get(t2, "why", "not refused")}", not t2.ok))
+let t3 = E.read(slice(f, 0, len(f) - 40))
+report(mark_of("E-03 a cut file is refused: {get(t3, "why", "not refused")}", not t3.ok))
+let t4 = E.read(slice(f, 0, 3))
+report(mark_of("E-03 three bytes are refused: {get(t4, "why", "not refused")}", not t4.ok))
+
+// E-03 (fuzz): 40 single-byte changes spread over a whole file (header and body): every one refused, none crashes, none decodes wrong
+let small = signal("tone", 2, 3000, 16, g)
+let sf = E.encode_ints(small, 3000, 44100, 16)
+var refused = 0
+var wrong = 0
+var k = 0
+while k < 40 {
+  let at = idiv(k * (len(sf) - 1), 39)
+  let t = E.read(flipped(sf, at))
+  if not t.ok { refused += 1 } else if differ(small, t.samples, 2, 3000) != 0 { wrong += 1 }
+  k += 1
+}
+report(mark_of("E-03 40 single-byte changes over a {len(sf)} B file: {refused} refused, {wrong} decoded wrong", refused == 40 and wrong == 0))
+
+// E-04: the WAV edge
+let wav = E.to_wav(d0)
+let back = E.decode(E.encode_wav(wav))
+let wav2 = E.to_wav(back)
+report(mark_of("E-04 WAV → Ripple → WAV: {len(wav)} B in, {len(wav2)} B out, the same bytes", hex(sha256(wav)) == hex(sha256(wav2))))
+
+print("ripple: {passed} passed, {failed} failed")
+if failed > 0 { exit(1) }

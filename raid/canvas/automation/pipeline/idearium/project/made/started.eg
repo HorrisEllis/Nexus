@@ -1,0 +1,4 @@
+// started(dir, name)  { ok, said }: a laid project's core built once and asked its tables, so its line begins at his words (EMB24 (b) iii)
+use "../../build/work/core.eg" as C
+use "../../build/work/root.eg" as Ro
+fn started(dir, name) = C.ran(dir, name, Ro.root())

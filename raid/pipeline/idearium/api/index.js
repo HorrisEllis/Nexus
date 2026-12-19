@@ -2922,12 +2922,16 @@ function _pipelineDeps() {
   const root = path.resolve(path.dirname(_fileURLToPath(import.meta.url)), '../../../..'), door = 9942;
   const up = async () => { try { return (await fetch(`http://127.0.0.1:${door}/health`, { signal: AbortSignal.timeout(2000) })).ok; } catch (_) { return false; } };
   return { root, door, emergence: process.env.EMERGENCE_DIR || path.resolve(root, '../Projects/1-Active/Emergence'), dataDir: path.join(root, 'raid/pipeline/idearium/data'), layer: getRepoLayer(), wordsOf: _wordsOf,
+    specs: (uuid) => { const L = getRepoLayer(); return (L.get(uuid)?.files || []).map((f) => { const p = String(f.path || f.relPath || f.realPath || f).replace(/\\/g, '/'); return { path: p, text: () => { const x = L.readTextFile(uuid, p); return typeof x === 'string' ? x : (x && (x.content ?? x.text)) || ''; } }; }); },   // EMB23
     uuid: () => crypto.randomUUID(), sum: (t) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16), emit: (type, p) => { try { getIdeaOS().emit(type, p); } catch (_) {} },
     modelUp: async () => {
-      let why = 'COS did not answer';   // COS is asked each time, running or not: an ask is a use, so it is not put to sleep in the middle of a build
-      try { const r = await fetch('http://127.0.0.1:7799/api/cos/systems/model-huihui-ai-qwen2-5-coder-abliterate-3b/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ by: 'idearium' }), signal: AbortSignal.timeout(20000) }); why = (await r.text()).slice(0, 300); } catch (e) { why = e.message; }
-      for (let i = 0; i < 60; i++) { if (await up()) return { ok: true }; await new Promise((z) => setTimeout(z, 1000)); }
-      return { ok: false, why };
+      // EMB25 (James, 2026-12-19: "stuck on cos?"): COS's supervisor is asked by its own file; an ask it does not take in 10 s is said at once
+      if (await up()) return { ok: true };
+      const ask = path.join(root, 'cos', 'data', 'supervisor', 'model-huihui-ai-qwen2-5-coder-abliterate-3b.ask');
+      try { fs.writeFileSync(ask, 'start'); } catch (e) { return { ok: false, why: `COS could not be asked to wake it: ${e.message}` }; }
+      const taken = () => { try { return !fs.readFileSync(ask).includes('start'); } catch (_) { return false; } };
+      for (let i = 0; i < 180; i++) { if (await up()) return { ok: true }; if (i >= 10 && !taken()) return { ok: false, why: 'COS is not answering, so it cannot be woken. Restart COS, then press Build again' }; await new Promise((z) => setTimeout(z, 1000)); }
+      return { ok: false, why: 'COS was asked to wake it, and it was not ready in 3 minutes' };
     } };
 }
 /** the words a project came from: its idea, else what its spec says it is */
@@ -4487,6 +4491,7 @@ function _matchRoute(method, url) {
     ['GET',    ['api','repos',    ':uuid','pipeline','picture'],    'repo.pipeline.picture'],
     ['GET',    ['api','repos',    ':uuid','pipeline','frame'],      'repo.pipeline.frame'],     // PL21 ?w&h&x&y&held&click&cx&cy, the EGX canvas
     ['GET',    ['api','repos',    ':uuid','pipeline','zip'],        'repo.pipeline.zip'],
+    ['GET',    ['api','repos',    ':uuid','line'],                  'repo.line'],             // EMB24 (b) iv the repo's cores and their line (core.exe line), ?again=1
     ['POST',   ['api','repos',    ':uuid','prove'],                 'repo.prove'],
     ['GET',    ['api','repos',    ':uuid','prove'],                 'repo.prove.status'],
     ['POST',   ['api','repos',    ':uuid','prove','cancel'],        'repo.prove.cancel'],
@@ -5713,6 +5718,8 @@ async function handle(req, res, route, query, body) {
           || (ensureCompartment ? _ensureCompartment(`idearium-repo-${String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24)}`, name) : null),
       });
       if (result.error) return err(res, 400, result.error);
+      // EMB24 (b) ii: a project made here is laid at once, its core and his words in its folder; the answer does not wait for it
+      if (bare && result.repo && !result.deduped) { import('../repo/build-plan.js').then((BP) => BP.pipelineLay(_pipelineDeps(), result.repo, body.description || name)).then((r) => { if (r && r.error) console.warn(`[idearium/repo] EMB24 not laid at once, Build lays it: ${r.error}`); }).catch((e) => console.warn(`[idearium/repo] EMB24 lay: ${e.message}`)); }
       return ok(res, result);
     }
 
@@ -7794,8 +7801,13 @@ async function handle(req, res, route, query, body) {
     // 0.60.335 AC5 — James: "so i can change the agemnts for the spacial void and spec workshop"
     case 'settings.page-agents': case 'settings.page-agents.set': {
       const PA = await import('../lib/page-agents.js');
-      if (action === 'settings.page-agents') return ok(res, { pages: PA.PAGES, agents: PA.get() });
+      // AC5 addendum 2026-12-19: his Clear Glass logins listed beside the providers (inference's web_models: Lite's own list), with why when there are none
+      if (action === 'settings.page-agents') {
+        let web = { ok: false, logins: [], why: null }; try { web = await _require('../../../../inference/lifeline/lifeline.js').webModels(); } catch (e) { web.why = e.message; }
+        return ok(res, { pages: PA.PAGES, agents: PA.get(), web });
+      }
       let providers = null; try { providers = (_require('../../../../inference/agent-system/agent-providers.js').all() || []).map(p => p.id || p.name || p); } catch (_) {}
+      if (Array.isArray(providers) && providers.length) providers = [...providers, 'copilot', 'web'];
       const r = PA.set((body && body.agents) || {}, { by: (body && body.by) || 'person', providers });
       if (r.error) return err(res, 400, r.error);
       return ok(res, { pages: PA.PAGES, agents: r });
@@ -8329,6 +8341,13 @@ async function handle(req, res, route, query, body) {
     // §0.39.291 PV3 — the proof run: build every pending file, verify, send each failing file back with its exact
     // failure, again — until proven, the round bound, or a build that stalls. Background; follow it with GET.
     // PL20 2026-12-17 - the Build button: the real pipeline (raid/canvas), its steps in repo/build-plan.js
+    // EMB24 (b) iv 2026-12-19 - the Ideas tab reads the repo's cores: their slots, files and versions, and their events with causes
+    case 'repo.line': {
+      const repo = getRepoLayer().get(params.uuid);
+      if (!repo) return err(res, 404, `repo not found: ${params.uuid}`);
+      const BP = await import('../repo/build-plan.js');
+      return ok(res, await BP.lineOf(_pipelineDeps(), repo, query.again === '1'));
+    }
     case 'repo.pipeline': case 'repo.pipeline.build': case 'repo.pipeline.picture': case 'repo.pipeline.zip': case 'repo.pipeline.frame': {
       const repo = getRepoLayer().get(params.uuid);
       if (!repo) return err(res, 404, `repo not found: ${params.uuid}`);
@@ -8336,7 +8355,9 @@ async function handle(req, res, route, query, body) {
       if (action === 'repo.pipeline.build') {
         if (body.stop) { const r = BP.pipelineStop(repo.uuid); return r ? ok(res, { run: BP.pipelineView(r), stopping: true }) : err(res, 404, 'nothing is being built here'); }
         if (repo.nexusSelf) return err(res, 400, 'this is a system of Nexus, not a project: the pipeline builds projects');
-        const r = BP.pipelineBuild(d, repo, body.words, !!body.again);
+        const its = body.itsSpec ? BP.specOf(d, repo.uuid) : '';   // EMB23: an imported project builds from the spec it came with
+        if (body.itsSpec && !its) return err(res, 404, 'it came with no spec that says what it keeps: say in Ideas what it should do');
+        const r = BP.pipelineBuild(d, repo, its || body.words, !!body.again);
         return r.error ? err(res, 400, r.error) : ok(res, { run: BP.pipelineView(r) });
       }
       if (action === 'repo.pipeline.frame') {
@@ -9043,12 +9064,15 @@ async function handle(req, res, route, query, body) {
     }
     case 'repo.notes': case 'repo.notes.add': case 'notes.list': case 'notes.add': case 'notes.update': {
       const RN = _require('../../../../lib/repo-notes.js');
+      // EMB24 (b) iii: a note on a project with a core is written in its idea slot and chained there, as his words are; the list still reads this store
+      const chain = (n) => { if (!n || !n.repoUuid) return; const repo = getRepoLayer().get(n.repoUuid); if (!repo) return; const h = crypto.createHash('sha256').update(String(n.id)).digest('hex'); const q = (v) => JSON.stringify(v == null ? '' : v);
+        import('../repo/build-plan.js').then((BP) => BP.chainInto(_pipelineDeps(), repo, `idea/notes/${n.id}.eg`, `// ${n.id}.eg  a note on this project, kept by its Ideas tab\nfield ${n.id} : note id "${n.id}" uuid "${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}" {\n  kind = ${q(n.kind)}\n  title = ${q(n.title)}\n  body = ${q(n.body)}\n  tags = ${JSON.stringify(n.tags || [])}\n  status = ${q(n.status)}\n  by = ${q(n.source)}\n${n.about ? `  about = ${q(n.about)}\n` : ''}${n.cause ? `  cause = ${q(n.cause)}\n` : ''}  at = ${Number(n.updatedAt || n.createdAt || 0)}\n}\n`)).catch((e) => console.warn(`[idearium/notes] EMB24 not chained: ${e.message}`)); };
       try {
         if (action === 'repo.notes' || action === 'repo.notes.add') {
           const repo = getRepoLayer().get(params.uuid);
           if (!repo) return err(res, 404, `repo not found: ${params.uuid}`);
           if (action === 'repo.notes') return ok(res, { repoUuid: params.uuid, notes: RN.list({ repoUuid: params.uuid, q: query.q || null, kind: query.kind || null, status: query.status || null, tag: query.tag || null }), counts: RN.counts(params.uuid) });
-          const n = RN.add({ ...body, repoUuid: params.uuid, source: body.source || 'james' });
+          const n = RN.add({ ...body, repoUuid: params.uuid, source: body.source || 'james' }); chain(n);
           os.emit('idearium.note.added', { id: n.id, repoUuid: n.repoUuid, kind: n.kind, title: n.title, source: n.source });
           return ok(res, { note: n });
         }
@@ -9060,11 +9084,11 @@ async function handle(req, res, route, query, body) {
         }
         if (action === 'notes.add') {
           if (body.repoUuid && !getRepoLayer().get(body.repoUuid)) return err(res, 404, `repo not found: ${body.repoUuid}`);
-          const n = RN.add({ ...body, source: body.source || 'james' });
+          const n = RN.add({ ...body, source: body.source || 'james' }); chain(n);
           os.emit('idearium.note.added', { id: n.id, repoUuid: n.repoUuid, kind: n.kind, title: n.title, source: n.source });
           return ok(res, { note: n });
         }
-        const n = RN.update(decodeURIComponent(params.id), body || {});
+        const n = RN.update(decodeURIComponent(params.id), body || {}); chain(n);
         os.emit('idearium.note.updated', { id: n.id, repoUuid: n.repoUuid, kind: n.kind, status: n.status });
         return ok(res, { note: n });
       } catch (e) { return err(res, e.status || 500, e.message); }

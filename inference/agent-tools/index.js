@@ -174,6 +174,14 @@ async function executeTool(name, args, opts = {}) {
       });
     }
   } catch (_) { /* §1.2 — the real tool result itself is unaffected either way */ }
+  // PG16b (a) 2026-12-19, his "make sure they are available and working for the agents": each tool's record, one row, kept here where every call passes
+  try {
+    const jaa = require('../../cortex/memory/jaa-db.js').jaaDB;
+    try { jaa.reloadTable('tool_record'); } catch (_) {}   // three tool threads write it: read theirs first, so no count is lost
+    const was = jaa.get('tool_record', { name }) || { ok: 0, failed: 0 };
+    jaa.upsert('tool_record', { name, ok: was.ok + (outcome === 'executed' ? 1 : 0), failed: was.failed + (outcome === 'executed' ? 0 : 1),
+      last: outcome === 'executed' ? 'ok' : 'failed', at: Date.now(), why: outcome === 'executed' ? null : String(errMsg || '').slice(0, 300) }, 'name');
+  } catch (_) { /* the record is additive: the tool's result is unaffected */ }
   // §BUILT 2026-09-08 — James: "the listener for the tools... reusing
   // outputs." Confirmed directly: the real, existing TOOL_INPUT/OUTPUT
   // event pipeline right above already covers every tool call from

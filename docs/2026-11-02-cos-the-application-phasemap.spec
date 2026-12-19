@@ -853,3 +853,107 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #   CA17 BUILT 2026-12-16: raid/raid.eg from the slotted default, with tasks, canvas, automation, pipeline and idearium in it and 8 names apart;
 #       raid.test.eg 6/6, cores.eg 5/5, tasks.test.eg 12/12. raid/ keeps no program (his: "what is the program for?" · "does it need that?"): the test
 #       builds one in build/ and takes it away. Nothing that runs asks this core yet: cos.eg above it is the next join.
+# FOUND LIVE 2026-12-19 (after his restart of the service; his: "the service is meant to connect to the superviser cos core, then raids core which connects to
+#   the rest. cos ui floats on top. just get idearium working, please."). CA12 (c)'s cost, as said: no :7799. The old JavaScript manager had stayed alive from
+#   before the switch and served :7799 until the restart ended it. Then: cos-core started idearium and cortex ten times each, every start exiting 1 (the
+#   orphans the old manager had started held :4800 and :3748: Idearium's "Port 4800 already in use"), and gave up. FIXED for idearium: the orphan asked to
+#   stop itself (POST :4800/stop), "start" written in cos/data/supervisor/idearium.ask; cos-core started it in 5 s (pid 15536, its parent cos-core). Cortex
+#   left as it is (its orphan still serves :3748). The three COS.exe under his account are the COS app (Electron), not supervisors.
+#   GAP, not built: models. inference's drawbridge declares each model's engine as an on-demand process (llama-server, its port, its /health);
+#   from_compartments reads one process per system and leaves on-demand ones out, so nothing starts a model, and raid/pipeline/wake.eg engine() still
+#   asks :7799 to wake it. Build's first 3b step stops there (read from the code; no build was run to show it). The step machine already has "idle:
+#   started only when COS asks". Smallest: from_compartments keeps each declared on-demand process as an idle system; wake.eg, when :7799 does not
+#   answer, writes "start" in cos/data/supervisor/<model>.ask and waits for the declared /health. cos-core.exe rebuilt; the service restarted to load it (his).
+#   THE GAP, SPEC 2026-12-19 (James: "stuck on cos?" · "why is it stuck? what is stuck?"). SEEN, not only read: Cake orders, made on Idearium's page, stopped after 112 s at step 0, "the local model did not start:
+#   fetch failed". End: Build is pressed and the 3b wakes. Have: the step machine's idle, the .ask files, each engine declared in inference/inference.cos (runtime.processes, onDemand). Cause: the supervisor never reads
+#   that file. Smallest, as written above:
+#   (a) cos/supervisor/systems/engines.eg  engines(dir, name): the on-demand processes <dir>/<name>.cos declares, each { name, cmd, args, idle: true }, {{threads}} decided by cos/manager/allocate.eg. from_compartments
+#       adds them; cos-core asks every system to start at its own start except the idle ones.
+#   (b) who wakes a model asks the supervisor: "start" in cos/data/supervisor/<name>.ask, then its declared /health. raid/pipeline/wake.eg touch and Idearium's modelUp. :7799 is asked first while anything serves it.
+#       An ask nobody picks up is said as that, at once and in plain words, not after 112 s.
+#   proof: the engine started by the supervisor's own tick from an .ask, answering on its port; Cake orders built from the page. The service restarted to load it is James's.
+# THE CHAIN, MAPPED 2026-12-19, not built (his: "neither? only one superviser." · "fix that. make it em." · "or plan to. but should be inference.core.eg. hooks
+#   into raid using the automatic pulse system to integrate. and raid to cos superviser, then the service. might need to rebuild the service," · on
+#   COPILOT_URL = http://inference: "seriously? nexus://inference. also does not just a redirect but the actual domain in clearglass.").
+#   End state: the service runs cos-core; cos-core supervises RAID's core and nothing else; inference's core (holding em, copilot and the Clear Glass logins)
+#     and every other system's core join RAID through the pulse; the COS app floats on top and starts nothing; nexus://inference is a real address,
+#     opened in Clear Glass as itself.
+#   Have: the service runs cos-core (CA12 c); RAID's core (CA17, raid/raid.eg); raid, inference and cos all declare the same pulse (meet .pulse, up 16, a beat
+#     a second, gone after 3 misses); the link through the pulse joins two running cores naming nothing (IC, Emerge core.spec.eg, built and measured
+#     2026-12-19); inference holds em (OA1, 2026-12-18); em's parts (weights, tokens.encode/decode, forward.next, sample.pick); the nexus:// resolver
+#     (raid/reasoning/resolve.eg) and Clear Glass's nexus:// handler (clear-glass/src/main/nexus-system-uri.js).
+#   Found: (1) two supervisors: the COS app (cos/app/runtime.js start) asks only :7799 whether Nexus runs; cos-core has no :7799, so at each logon the app
+#     starts autopilot.js beside it (07:20 today), against his 2026-11-17 words written there: "not make another copy period ... a projection ontop of
+#     the service". (2) cos-core starts nine systems itself (raid/core/systems.eg), not RAID's core; RAID's core runs as no program (CA17: "raid/ keeps no
+#     program"; his newer word: "raid to cos superviser"). (3) inference, em and the brain still hold the core they were built with, before IC (IC's own
+#     NOT YET); inference.exe 7376 is held and hung (IC2: a hung program is waited for until a person ends it). (4) em is declared as llama-server.exe on
+#     em's weights (drawbridge declare gives every model the one engine); nothing in inference asks em's own parts for a reply. (5) Idearium reaches
+#     inference by loading inference's JavaScript into its own process under the name http://inference: not an address. (6) Clear Glass opens nexus://<x>
+#     by asking RAID for a loopback http address and going there: a redirect.
+#   Pieces, deepest first, each proven before the next:
+#     C1 one supervisor: the app attaches when cos-core is beating (its cos/data/supervisor/*.state written in the last few seconds: a file, no port) and
+#        never starts autopilot; autopilot stopped once (his "only one superviser"); the systems it started stopped by their own doors and started by cos-core
+#        (.ask). Cost, as CA12 (c) said: the app's windows read :7799 and go empty until they read cos-core's files (C1b).
+#     C2 inference rebuilt on the core with IC, after the held copy is ended (a person's); em's asks answered inside it by em's own parts (a job naming em:
+#        encode, next until the end token or max, pick, decode), and em left out of the llama-server processes. The 3bs stay on llama-server until em's
+#        engine can read their weights (said, not done).
+#     C3 RAID's core runs as a program; cos-core supervises it alone; inference and the rest join it through the pulse (IC), each its own program.
+#     C4 nexus://inference: the address of inference's core, resolved by RAID; Idearium asks it there (no inference code inside Idearium); Clear Glass serves
+#        nexus:// as its own scheme, the address bar keeping nexus://inference.
+#     C5 the service rebuilt only if C3 changes what it starts (measured first: today it starts cos-core, which may be all it needs).
+#   Open, his: "inference.core.eg" read as inference's core (today inference/inference.eg); whether the file is renamed to inference.core.eg is asked.
+#   C3 SHAPE, his, 2026-12-19: "like i want the cores to connect to each other. fingerprint keeps them soveriegn. maybe only interconnect when needed?" ·
+#     "creates a relational field for the handshake?" · "should tjeu?" (should they). Read in the code: today every beat says hello to every running core not
+#     yet met (core.eg _beat), each side matches hooks by name and shape (pulse/offers.eg between) and keeps a peers row (who, the join ids): always on,
+#     every core with every other, and no relational field; a name that two systems share joins them whether either needed it.
+#     The coder's answer, his call: yes to both, split in two. Finding stays always on and passive: each core's offers kept as a file in its own fingerprint
+#     folder, read by anyone, no hello. Joining is only on need: a core reaches out only through its open ends (a take or a give with no partner inside
+#     itself, known when it is built); everything else stays inside, so it stays sovereign. The handshake makes a relational field of that one join (both
+#     sides' hooks and shapes, both cores' constraints, hard ones refused), so a crossing is checked as a step inside a core is, measured (sigma, delta of
+#     its time and failures), and kept in both chains with the ask that caused it: rung once, the ledger is the map (CJ7). Cost: the first ask of a join
+#     waits one beat for the handshake.
+#   C3 SHAPE CORRECTED, his, 2026-12-19: "they all have a interaction contract and component registry". Checked: every core is made with core.ready(components())
+#     (its registry), pulse/offers.eg reads its offers from that graph, every hook declares its shape, every core its constraints; AXIOMS §5: "Communication
+#     happens only through declared interaction contracts." So: no offers file (the coder's, withdrawn): finding is the registry, read before a handshake
+#     rather than only inside the hello. Two cores offering one hook: the contracts decide (one's take meets the other's give in shape, both cores'
+#     constraints hold); a core is named (nexus://<name>) only when two contracts both fit. The handshake's relational field is the two contracts met: the
+#     joined hooks and both sides' constraints, nothing new to declare.
+#   C1 SPEC 2026-12-19, before code. His: "after that consolidate the supervisers." · "autopilot was meant to be merged into the superviser, and recycled." ·
+#     "core is build alread". Read: cos-core is that supervisor, built (CA13, N2). The COS app starts autopilot.js at logon because its own settings say
+#     runAsService false and its service name is NexusCOS, while the service that runs is COS (the rename at CA9 c line 256 never reached cos/app). autopilot
+#     starts cos/manager/server.js, whose supervisor (supervisor.js) starts and adopts systems beside cos-core: two supervisors, each giving up on what the
+#     other holds. The manager also carries what nothing else does yet: the tunnel (cloudflared, its child), the COS window's data (:7799), proposals.
+#   End state: one supervisor: every system cos-core holds is started, restarted and adopted by cos-core alone; the manager keeps only its door (tunnel,
+#     window data, proposals) until N2 moves them; nothing of his goes down.
+#   Smallest, deepest: the old supervisor yields. In supervisor.js, spawnNow, _adopt and the stray sweep leave alone every system cos-core holds while
+#     cos-core beats (its cos/data/supervisor/*.state written in the last 10 s; held = cos-core's systems.json names it, or names the script its command
+#     runs). Nothing named by hand. wake.eg asks cos-core's file first for a system cos-core holds, COS's door only for one it does not. The handover:
+#     the manager restarted once to load it (its door back in seconds; the tunnel with it); each system it started stopped by its own door and started by
+#     cos-core's .ask (Idearium only when the session "GPU support for performance" says its build is done); the held inference.exe ended (a person's, IC2:
+#     his "consolidate the supervisers").
+#   Attack: a system cos-core does not hold (Lite, copilot-chat, guardian, clear-glass) stays the manager's, as today; if cos-core stops beating the manager
+#     supervises again (no system left with no one).
+#   Proof: each system's one parent is cos-core; the manager's ledger says "held by cos-core" for each; the tunnel and the COS window answer.
+#   FOUND LIVE 09:23-09:30 (C1): the PC rebooted 09:23; the service (5232) started cos-core 1600 (Idearium 1180, cortex 2800, inference 7700); at 09:26 the
+#     service process itself started again (5504) and its cos-core (14532, then 17772 at 09:29) runs beside 1600, whose parent is gone: two cos-cores over one
+#     cos/data/supervisor; each write the other holds ends the service's ("keep.eg:4: cannot write ./cos/data/supervisor/raid.state") and the service starts
+#     it again. The old manager's C1 guard read nothing: cos-core's systems.json opens with Emerge's own header bytes, so JSON.parse failed and the guard was
+#     off (fixed: read from the first brace). Why the service restarted at 09:26 is not known: its ledger (cos/data/service/COS.ledger) stops 12-06.
+#   C1b, his, 2026-12-19: "what is versionium or rfr2 for then?" · "state files should be broken up, like the cores are". Each system's record (state, pid,
+#     restarts, why) kept in that system's own core database, not one folder all supervisors write; the supervisor only asks. A database has one appender
+#     (OA1) and an owner mark (OA2): a second supervisor cannot write over a record, it waits while the mark is held or takes over when it is not, and a
+#     supervisor that starts again reads each core's record and adopts its program by pid instead of leaving it with no one. Versionium versions the
+#     records as it versions a core (a handover, a restart, a stop: each a version with its cause), so who started what and why is read there, not guessed.
+#     C3's handshake: CFR (his: "constraint field runtime") runs both contracts' constraints; RFR2 ("relational field reader") reads what crossed, its
+#     sigma and delta and its cause; both moving down into Emerge's primitives (wave.eg, lang/cie/observe.eg).
+# C1 BUILT 2026-12-19 09:49 (his "after that consolidate the supervisers" · "autopilot was meant to be merged into the superviser, and recycled" ·
+#   "stopped them"): one supervisor. He ended the orphan cos-core 1600 (left from the 09:23 boot, running as SYSTEM, which the coder could not end);
+#   the service's cos-core (1960 under the service 5504) runs raid, inference and diagnostic. Idearium's orphan copy was stopped by its own door
+#   (POST :4800/stop); the supervised one took :4800 in 6 s (6104, parent 1960). The old manager (autopilot's heir, :7799) no longer starts, adopts or
+#   ends what cos-core holds: its ledger shows "refused ... cos-core supervises it" each minute and no "adopted" since 09:36 (guard in
+#   cos/manager/supervisor.js; it reads cos-core's systems.json between Emerge's frame bytes, the cause of the first two misses).
+#   Still open: cortex's orphan copy (2800, SYSTEM, no stop door) holds :3748 and answers; the supervised cortex fails on the port until it is ended.
+#   The old manager still asks every minute (noise, refused); it should stop asking for what cos-core holds. cos-core holds no owner mark and does
+#   not adopt by pid (a second cos-core can still run beside it); the service host does not end its cos-core when it stops; the COS app's settings
+#   (runAsService false, service name NexusCOS) still start autopilot at logon. C1b (each system's record in its own core) next by his word.
+#   diagnostic exits on start: it loads Loom's schema (archived 12-16, a break he accepted); PG16a (models map) lets it start without Loom.

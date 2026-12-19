@@ -1,0 +1,42 @@
+// ends(words, typed)  the end point: each thing a person says it tells them, read from their own words by a rule and no model: [{ name, label }]; empty when they do not
+// say it. EMB16a, docs/2026-10-17-pieces-not-order-phasemap.spec. James Brooks, 2026-12-18: "each build needs a start and end point. to map towards. and build from."
+use "../../build/work/named.eg" as N
+use "./told.eg" as T
+let OPENS = ["it tells me ", "tells me ", "it shows me ", "shows me ", "it shows ", "it says ", "it gives me ", "gives me ", "it works out ", "i want to know "]
+let NEXT = [", and ", ", ", " and what ", " and how ", " and the "]
+fn _cut(t) {
+  var l = [t]
+  for s in NEXT {
+    var out = []
+    for x in l {
+      let ps = split(x, s)
+      for i in 0..len(ps) {
+        // the word that begins the next thing is that thing's
+        if i > 0 and s starts_with " and " { out[len(out)] = trim(slice(s, 5, len(s))) + " " + ps[i] } else { out[len(out)] = ps[i] }
+      }
+    }
+    l = out
+  }
+  return l
+}
+fn ends(words, typed) {
+  let flat = replace(replace(words, "\r", ""), "\n", " ") + ". "
+  let low = lower(flat)
+  var from = -1
+  for w in OPENS { if from < 0 and find_text(low, w) >= 0 { from = find_text(low, w) + len(w) } }
+  if from < 0 { return [] }
+  let rest = slice(flat, from, len(flat))
+  var there = map(typed, fn(v) = v.name)
+  var l = []
+  for p in _cut(slice(rest, 0, find_text(rest, ". "))) {
+    let s = T._bare(p)
+    if s != "" {
+      var n = T._name(s)
+      if there contains n { n = n + "_in_all" }
+      if n == "" or there contains n { return [] }
+      there[len(there)] = n
+      l[len(l)] = { name: n, label: upper(slice(s, 0, 1)) + slice(s, 1, len(s)) }
+    }
+  }
+  return l
+}

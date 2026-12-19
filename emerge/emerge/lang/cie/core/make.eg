@@ -7,8 +7,11 @@
 //   core live <emerge.exe> <dir>          built and kept running: what is put in its folder is built into it, and it goes on from what it held
 //   core encoder <dir>                    its crf-cie-eg/ written again from the encoder this Emerge builds with
 //   core contract <dir>  core expand <dir>   any folder in it, on any layer, folded into one file and opened again
+//   core line <dir> ... [last <n>]       each core in the folders, its database read and checked: slots, files and versions, builds, its last events with their causes
 use "./tree/tree.eg" as tree
 use "./world/world.eg" as world
+use "./line.eg" as line
+use "./database/database.eg" as database
 use "../../native/carried.eg" as carried
 fn refuse(why) { raise("core: " + why) }
 fn folders(path) {
@@ -222,8 +225,27 @@ fn contract(dir) {
 }
 fn main() {
   let a = args()
-  if len(a) < 2 { refuse("new | adopt <from> <dir> <name> <kind> | build <emerge.exe> <dir> | live <emerge.exe> <dir> | encoder <dir> | contract <dir> | expand <dir>") }
+  if len(a) < 2 { refuse("new | adopt <from> <dir> <name> <kind> | build <emerge.exe> <dir> | live <emerge.exe> <dir> | encoder <dir> | contract <dir> | expand <dir> | line <dir> ... [last <n>]") }
   let word = a[0]
+  // core line <dir> ... [last <n>]: each folder's cores and their line, read only (core.spec.eg ADDENDUM 2026-12-19 LN1)
+  if word == "line" {
+    var dirs = []
+    var n = 200
+    var i = 1
+    while i < len(a) {
+      if a[i] == "last" and i + 1 < len(a) {
+        n = num(a[i + 1])
+        i = i + 2
+      } else {
+        dirs[len(dirs)] = plain(a[i])
+        i = i + 1
+      }
+    }
+    let r = line.line(dirs, n)
+    print(database.said("answer", "answer", "core.line", r))
+    if not r.ok { exit(1) }
+    return null
+  }
   if word == "new" and len(a) == 5 { return make(plain(a[1]), plain(a[2]), a[3], a[4]) }
   if word == "adopt" and len(a) == 5 { return adopt(plain(a[1]), plain(a[2]), a[3], a[4]) }
   if word == "build" and len(a) == 3 {
@@ -240,10 +262,19 @@ fn main() {
     expand(dir)
     return live(plain(a[1]), dir)
   }
-  if word == "encoder" { return print("the encoder: " + str(encoder(plain(a[1]), true)) + " files") }
+  // a core that rests folded is opened first and folded again after, as build does (core.spec IC4)
+  if word == "encoder" {
+    let dir = plain(a[1])
+    let e = world.expand(dir)
+    if not e.ok { refuse(e.why) }
+    let n = encoder(dir, true)
+    let r = world.fold(e.opened)
+    if not r.ok { refuse(r.why) }
+    return print("the encoder: " + str(n) + " files")
+  }
   if word == "expand" { return print("expanded: " + str(expand(plain(a[1]))) + " files") }
   if word == "contract" { return contract(plain(a[1])) }
-  refuse("not one of: new, adopt, build, live, encoder, contract, expand")
+  refuse("not one of: new, adopt, build, live, encoder, contract, expand, line")
 }
 try { main() } else e {
   eprint(e.message)

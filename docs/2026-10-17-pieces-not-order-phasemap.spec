@@ -1055,3 +1055,325 @@ addendum_2026_11_29_method_ladder:
 # ── ADDENDUM 2026-12-09 — EMB2: Emerge's coding runs through the pipeline, explicit on the canvas (his) ──
 # James, 2026-12-09: "same with emerge with its coding. like ther canvas can make all of this explicit". Each piece, attempt, gate and verdict a
 # step of a run on the canvas. Mapped with RAID's in docs/2026-11-08-pipeline-canvas-phasemap.spec ADDENDUM 2026-12-09.
+
+# ── ADDENDUM 2026-12-18 — EMB15 widened: what compiles and passes goes to Pillar (his); NOT BUILT ──
+# James, 2026-12-18: "what if any code that compiles copies to the pillar sdk. since emerge is supposed to learn, what ever that means. idearium also has learning, and raid. the pipeline,
+# automation and canvas should have been one or at least integrated into idearium fully." · 2026-11-29: "should be writting to pillar when it passes or crystalizes."
+# READ: EMB15 was mapped 2026-11-29 and never built: no code writes to Pillar (15 contracts, no component). Not only the 3b's pieces now: anything the compiler builds.
+# MEASURED: raid/data/gates, the 3b writing Emerge itself one function at a time: 64 functions, 334 tries, 1 passed (format_string). The same day, writing JavaScript turned to Emerge, it was
+#   right 24 of 24 on work it had failed (inference/spec/adaptive-brain-mental-model.spec (l)). So Pillar stayed empty for two causes: no writer, and almost nothing to write.
+# The gate is the test, not the compile: "if" written as "while" compiled, and was wrong (36 times, the same day).
+#   EMB15a  emerge.exe, after --test passes: each component or function with its test goes to Pillar through its in hook: the code, the test, its takes and gives (to_spec), its words, what made it.
+#   EMB15b  one already there with the same takes and gives is not copied again: the two are tried on each other's tests; the one that holds both stays, the other is kept in its history.
+#   EMB15c  before a piece is asked of a model, Pillar is asked by takes and gives: found, it is used, and no model is called.
+#   LENSES  negative space: code with no test is not copied, and that is said, as a gap. inverse: a piece that only fits where it was born is noise there: what it uses from outside is named,
+#           and one that uses its system's own files stays home. fractal: a component of passed pieces passes the same way.
+# LEARNING is kept in five places that do not read each other: Emerge's autocomplete (lang/core/coding.eg), the gates (raid/data/gates), RAID (reasoning, calibration), Idearium (its gaps and
+#   run states), the brain (lessons with their gain). One meaning for all: what passed is used again, what failed is not tried again the same way. The brain holds it; the others give to it.
+#   MEASURED before building (raid/data/gates, the 64 asks read): more than 20 are one function under other names (two texts joined with "_" or "!_"), each asked of the model again.
+#   EMB15d  the order in raid/pipeline/code-piece.eg, where every function of the pipeline is asked for: Pillar (no model) → the 3b in JavaScript, turned by from_js, tested by the native
+#           compiler, told what failed → Emerge's own loop, as before. What the 3b is told beside his words is constraints, each with the mistake it stops (raid/pipeline/constraints.eg).
+#   EMB15c  a piece under another name is taken only when it holds two examples or more, or the words asked are the same: one example can be met by chance.
+#   PROOF   the same 64 asks, the new way: how many pass, how many come from Pillar with no model. Then pieces that are agnostic kept in Pillar itself.
+#   FOUND (2026-12-18): 64 asks, 42 pass the new way (32 written by the 3b, 10 from the shelf with no model), 1 the old way. Of 12 agnostic pieces 7 pass at the first try; of the 5 that
+#           did not, 3 were right in JavaScript and lost in the turning: from_js drops indexOf's second value without saying so, and lets substring and a Set's has/add through as they are.
+#   EMB15e  from_js (emerge/emerge/lang/cie/js/emit.eg + js.eg): indexOf from a place, substring, substr, charAt, repeat, padStart, padEnd, trimStart, trimEnd, lastIndexOf; a name made
+#           with new Set or new Map keeps has, add, set, get, delete, size. A method of a text or list that is known to be one and has no mapping is REFUSED, never let through.
+#   EMB15f  a failed example is told with what came out, not only that it failed (by_js). A name Emerge keeps for itself is said before a model is asked.
+#   BUILT (2026-12-18) EMB15a, c, d, e, f: pillar/components.eg (find, keep), raid/pipeline/constraints.eg, raid/pipeline/coding.eg by_js, raid/pipeline/code-piece.eg; from_js's methods with a
+#           test of their own (js/test/text_methods.test.eg 5 of 5; the 18 failures of the older js tests are the same before and after). The same 64 asks: 46 pass (it was 1). Of the 18 that
+#           do not, most are asked for what their own examples contradict (replace_char: "if char is in s, return s; otherwise, return s"): the splitting is at fault there, not the coding.
+#   EMB15g  a program of a small model is stopped after 10 seconds (core/coding.eg run_for): count_of went round for ever and held the pipeline with it.
+#   EMB15h  CORRECTED: "every function of the pipeline is asked for in code-piece.eg" was wrong. Idearium's Build button has a coding step of its own (raid/canvas/automation/pipeline/idearium/
+#           build/work/rule.eg) and never passed there. Pillar is now looked in, and kept to, there as well. The two steps are still two: one road is open work.
+#   LIMIT   examples that are too few let a wrong piece through: unquote and between passed theirs and failed ones they were not shown, so both were taken out of Pillar again
+#           (build/emb15-pillar/known-wrong). A piece is as right as its examples. pillar.eg has no hook for components yet: the file is used straight.
+#   EMB15i  (measured on job-take, a whole app from words, 2026-12-18: its spec was right and its first rule, "total cost of materials (spent_materials)", stopped it after four tries and the
+#           framework's questions) a sum the spec says in brackets is tried as it is, on every example, before a model is asked: Pillar → what is said → the 3b. AI fills only the gap.
+#   EMB15j  in a rule every value is a number, so += is Emerge's own +: right code was refused for leaning on js.add.
+
+# ── ADDENDUM 2026-12-18 (b) — EMB16: the understanding is tasks too, mapped from the end, built from the start ──
+# James, 2026-12-18: "each build needs a start and end point. to map towards. and build from. the middle expands as each step is mapped non-linearly. each core and its pre-requisits and dependancies for
+# each part. like its all .tasks one by one. even the understanding, logic, building, coding, everything is a .task, each piece is built before the current one executes also." · "mapping from the top
+# down layer by layer. build brick by brick from the bottom. noting all gaps."
+# READ: the building was tasks already (build/work/tasks.eg: core, a rule each, values, part, face, piece). The understanding was one task (project/made/draft.eg): the whole working-out asked for at
+#   once, five times, and of those that agreed the one in the most steps taken. MEASURED the same day: the same words agreed 5 of 5 once and 1 of 5 the next time (job-take, job-take-2), and a step that
+#   nothing asked for came through (van-day-2, net_amount).
+# FRAMEWORK  end state: an app from words, each thing it tells right on every example. start: what he says he types, read by a rule (told.eg). end: what he says it tells, read by a rule (ends.eg); the
+#   model is asked only when his words do not say. Constraint: a value is there because he said it, or because one he said needs it. inverse: a step the end does not need is taken out.
+#   EMB16a  typed.<app>: what is typed, with a usual number and its limits. ends.<app>: what it tells, each a name. Both before any working-out.
+#   EMB16b  value.<app>.<name>: one thing it tells, worked out from what is known before it (what is typed, and what the tasks before it gave): five small answers, three alike, the fewest steps.
+#   EMB16c  gap.<app>.<name>.<n>: a value that does not agree is a gap, a task before it: his questions first; the second time what must be known first is found and becomes a value, a task of its own.
+#           So the middle grows only where it is needed.
+#   EMB16d  spec.<app>: written from the values; then the building, as before. Each task leaves a file, spec/tasks/<id>.task: what it needs, what it gives, what came, its gap.
+#   PROOF   three ideas from his kind of words, each built twice: the same values both times, none that nothing asked for; whole to a packed app; the gaps named where it stops.
+# EMB16 AS BUILT, and what was measured on the way (2026-12-18, night). The lines above say what was planned; this is what stands.
+#   James, the same night: "okay what ever questions you can get working. we had a lot of success with asking field based questions" · "need to map out each layer fully before moving onto the next, like a printer from
+#   the top down." · "each new project. like the idea that creates the spec. not a repo per spec." · "stop and think, stop agreeing with everything i say"
+#   TRIED AND TAKEN OUT: the 16 first questions of end-state.framework asked of the 3b, each with his own words as its evidence: 9 gaps, and of the 7 kept several were wrong (what it is for: "is the fee"). None fed a
+#     step after it. They are questions for a person; the 3b cannot answer them for him. Taken out too: the whole working-out as one function (guard.eg, steps.eg), five times alike.
+#   MEASURED, twelve sums asked 7 times each: in free words 26, 11, 45 and 24 of 84 (four ways); as one field under a grammar (two names that exist and + - * /) 67 of 84, 10 of 12 by the most said (counting one the
+#     trial's own number was wrong for). With his words read first (left after, for each, the first 5 are free) and each thing counted once: 22 of 22 on eleven ideas, then 16 of 18 on nine ideas written after the rule.
+#     Both misses are closed since (an hour, and a count times what already holds it); not measured again on a third set.
+#   STANDS  project/made: first, start, ends, sum, before, does, written, task_file. start -> end -> each thing told as one sum, proven in Emerge before the next -> the whole map checked -> the spec -> the build.
+#   LIMITS  a thing told is one sum of two things; what needs more must be told as two, or is found by the gap task. No dates, words or lists yet: an app of numbers.
+#   EMB17  a project is a repo: Create repo in Idearium, the words in its Build, every task of the understanding on the same picture and in the log with what came of it (repo/build-plan.js _read).
+#   NEXT, only when a measure asks for it: EMB18 each task's own .dag beside it · EMB19 the repo's code tools given to a task that has a gap · EMB20 what a task is told is what its relations carry · EMB21 the SDKs.
+#   EMB22  Home is the atlas; Ideas is one tab. James, 2026-12-18: "home is meant to be the atlas for the project or the spec. ideas and notes tab were meant to merge to make a much better build area and idea tracker
+#     for ideas and mapping it to the repo. like maybe that can also be the mapping tool. create new project or importing a spec or zip is what builds a new project. i dont know what the build tab is"
+#     READ: Build in the top bar opened the Build card of Home and the workshop, both there already: a second door to one room.
+#     a  Home: what it is in his words, what is typed, what it tells and how each is worked out, what is missing, its files. Read from the project, nothing written for it.
+#     b  Ideas: the Build card, what he writes down (the notes, any of them given to Build with one press), and the idea's own lanes. The Notes tab and the Build menu leave the bars; old links to them land in Ideas.
+#     c  New project: its name and its words; with words, it is created and Build starts. OPEN: an imported spec or zip starting the same Build (its spec has to be read into what is typed and what it tells).
+#     BUILT AND SEEN 2026-12-18, on Idearium's own page: Job take (185 s), the same again from its words (160 s, the same two sums), Late bill (about 100 s of its own; three sums, the free days read from the words),
+#     Loan payoff by New project with its words (99 s). Four builds of four whole, 8 of 8 sums right the first time, none that nothing asked for. EMB22 a, b, c stand; imported specs and zips are still OPEN.
+#   EMB23  A project builds from a spec, or from an idea about things it keeps, and fills its own gaps. James, 2026-12-18: "this is meant to be autonomous. why does it need me to answer them?" · "in as small of units
+#     as possible, using my framework, and raid if needed" · "were creating the conditions, look at raid first and copilot" · "each core is meant to be portable. im sick of having to refactor."
+#     READ FIRST: RAID's run.framework and tasks.eg (a task takes conditions and gives them; whatever is ready runs) are the shape Build's tasks have already: nothing new runs them. Copilot's build was RAID's run shown in
+#     a chat; what is left of it is inference's tools, in JavaScript: not used here. emerge/kinds/spec (written, meaning, slotted) takes a spec to a core with no model and was never joined to Idearium. A core that stops
+#     folds with every core in it into one file (core/world/close.eg), so a project is portable as it is: built in its own folder, folded for its zip.
+#     a  ROADS, told from the words by a rule: a spec (it reads as one that keeps things) · numbers (what is typed, what it tells: EMB16, unchanged) · things (an idea that keeps things). A spec already in the folder goes on.
+#     b  THINGS: a task for what is kept, one for what is kept of each, then the spec, in Emerge's fields. The words first; the 3b only names a kind from three, or what the words leave out, and that is marked its own.
+#     c  Then one road for both: read · one task for each gap · the whole · the core, built and folded in the project's own folder · its face (EGX's one face, coreface.eg) · the piece, opened and used by its own buttons.
+#     d  A GAP is filled, in this order: the words (the compiler does that) · the 3b picking from the compiler's own choices, asked 7 times, kept at 4 alike · else the first choice, said as a default. Each is written in
+#        the spec as an answer, with who gave it in its task. Nothing waits for him; anything can be changed after and built again.
+#     e  PROOF: every way a person has of making and changing each thing is pressed, in Emergence, with no window, and the core must hold what was said; closed and opened, it is still there.
+#     EMB23 BUILT AND SEEN 2026-12-18, by Idearium's own server and page: Gig book, one sentence (1 made, 5 changed, kept after closing) · Client jobs, two things, the second belonging to the first (2 made, 7 changed) ·
+#     Open Loops, James's own spec, its words given whole, and again from a zip (8 things, 7 made, 5 changed) · Van log, written vague on purpose: 4 gaps, one of them found only when another was filled; 3 the local model's
+#     (4 of 4 alike each), 1 the only one it could be · Loan payoff, numbers, written again and right. One to two minutes of its own each, no question asked of anyone. The spec compiler's tests fielded, written, slotted, turned pass.
+#     BROKE ON THE WAY, all fixed: three task names shared with Build's · a check that waited for ever on a core it had started · the fold of the last build found as a second core · the check making a thing before
+#     what it points at · two functions of one name in a bundle, the second hiding the first (nothing said so: Emerge could).
+#     MEASURED: of 682 spec files read, 13 say what they keep in a shape the compiler reads. The rest tell it in prose.
+#     OPEN: rules told in words are kept and NOT enforced (64 in Open Loops) · an app of things cannot add its numbers up yet (the two roads are not one) · a project whose words change is built beside the old one, and what
+#     was kept in the old one is not carried over (from-spec's carry does this; not joined) · the side tabs, Ideas with specs and phasemaps in one, EGX building the face · RAID's framework questions are not asked in this road.
+#   EMB24  One project, one core, one line from the idea to its last event. James, 2026-12-18: "look at idearium. the idea tab was meant to be built into something powerful but it was sloppaliy combined.
+#     like it needs to connect and treck each project. like each new project uses a slotted core which also the default core. then the rest of the tabs can hook into the cores database. and build from it.
+#     crf-cie-=eg. warp field. track the entire lineage from the idea to its last event"
+#     READ FROM THE CODE, 2026-12-18 (the coder's reading): the Ideas tab (ui/index.html #repo-subtab-idea) is three boxes stacked, each its own store, joined only by the repo's uuid:
+#       Build      repo/build-plan.js       data/pipeline-runs/<repo>.json (JSON, beside the core, not in it)
+#       notes      lib/repo-notes.js        Cortex's jaa-db
+#       the idea + improve/iterate/expand   api/index.js repo.idea.*   IdeaOS os.db.ideas, the iterations found by the tag repo:<uuid>
+#       the lanes  lib/idea-workbench.js    its own table
+#     "Lineage" today (repo/index.js lineage) is only which repo was forked from which. A compile writes <out>.lineage (emerge/lang/native/lineage.eg), the build only.
+#     ideas.eg already has became(dir, uuid, what): what came from an idea, appended. Nothing calls it from Build, notes or the lanes.
+#     HAVE: every project Build makes already holds the default core whole (zips-src/<name>/crf-cie-eg: core/database, field/warp.eg, cie/ledger_warp.eg). WARP 2's link(cause, effect, values) is the lineage:
+#       nothing exists without its cause but a root marked as one. The core is made only when Build runs, so an idea, its notes and its lanes come before any core and never enter it.
+#     FRAMEWORK: end state: open a project, one Ideas tab shows one line from his first words to the last thing that happened, each event caused by the one before, read from the project's own core ·
+#       have: the core, its database, WARP link, became · gap: map (no step writes to the core before Build; four stores) · before the cause: the core is made too late · downstream: Home, Spec, Phases, Code
+#       and Versionium read one database instead of five; EMB23's OPEN "what was kept in the old one is not carried over" closes, the next build is caused by the last · slope: make the core at New project.
+#     LENSES: negative space: no event has a cause today · inverse: the tabs do not feed the core, the core feeds the tabs · interstitial: between "idea saved" and "Build pressed" nothing is recorded ·
+#       tension: the core folder is load-bearing for every tab and is the last thing made.
+#     a  NEW PROJECT MAKES THE CORE. Create repo / New project / import lay down the default core in the project's folder at once (the slots empty), the same one Build lays down now. Build finds it there.
+#     b  THE IDEA IS THE ROOT. His first words are WARP link(null, "idea", { root: true, words, said_on }) in that core's field. The .idea file keeps its uuid; the core keeps the idea's uuid.
+#     c  EVERY EVENT IS A LINK. A note, an improve/iterate/expand, a lane, a spec change, each Build task, each build, each release: link(cause, effect, values), cause the event it came from (a note
+#        given to Build: the note; a build: the words or spec it read; the next build: the last build). Written by the tab that made it, into the core's database, through Emerge. ideas.eg became() is
+#        called with the same, so the idea file says what came of it.
+#     d  THE TABS READ THE CORE. The Ideas tab is one line: the root at the top, each link under its cause, newest last, any one opened to what it made. Home, Spec, Phases and Versionium read the same
+#        database. The four old stores are read once into the core (kept, not thrown away) and then only written through it.
+#     e  PROOF, on his screen with real data: a new project from words: the root; a note; the note given to Build; the build; a change of words and a second build. The line shows six events, each with its
+#        cause, the second build caused by the first. Closed and opened, the same line. One project's core copied to an empty folder opens with its whole line.
+#     SMALLEST FIRST: a (the core at New project) and b (the root). Attack: a core per project is ~ the default core's size on disk, each time (gig-book: crf-cie-eg copied whole); if that is too much,
+#       the core holds a reference to the shared one and only its own database: decided by measuring, not guessed. OPEN until built.
+#     EMB24 ADDENDUM 2026-12-18, later. James: "There is 800 ideas in idearium. I'm talking about the idea tab in the repos. That's what needs to build everything. Using a default core as the slotted core. Can you make sure
+#       those are the same." · "The image is what I want architect to look like. This is what emerge would look like. Not flat though. This is my brain. Big nodes are systems, then the small ones are its cores." ·
+#       "This is agnostic. Network, music file, os, mobile app ... Rearrange. Non linear. Each core shares its resources with the rest so it isn't limited to a single point or system. Once idearium can build any
+#       project. Build from the spec compiler or imported zip, then I want to be build an os." (kept: Idearium ideas 6cc19574, 54b9889b with his drawing, data/ideas/54b9889b-...drawing.jpg)
+#     MEASURED, the slotted core and the default core: ONE folder, emerge/core/default (SL1 2026-12-16 made the default a template with slots). Both roads of the repo's Ideas tab lay it: Build
+#       (raid/canvas/automation/pipeline/idearium/build/work/core.eg: core.exe adopt emerge/core/default) and the spec compiler (kinds/spec/from-spec.eg: core.exe new emerge/core/default).
+#       Laid projects against it, 95 files each: gig-book, client-jobs, loan-payoff, late-bill: 95 of 95 the same bytes. emerge/core/model: 95 of 95. raid/canvas: 95 + tree/bundle.eg.
+#       open-loops (the zip, the older road): no crf-cie-eg folder, only its exe and world file. Emerge and Nexus copies of core/default and lang/cie: the same (Emerge has a core.database folder more).
+#     DRIFT FOUND: the default core is behind the language it is carried from. Read as code (strings, comments and the carry's seal set aside): field 7 of 7, core 49 of 49, cie 25 of 28. Behind by today's
+#       from_js work (ledger e17, lang/cie 21:32, the default carried 15:02): regex.eg split_by, js/js.eg index_from, js/emit.eg. So a project laid tonight converts JS with the older from_js.
+#       The way they meet is Emerge's own: kinds/core/emerge.eg, carry.exe, the compiler and core.exe rebuilt (core.spec ADDENDUM 2026-12-17 g). NOT done: it rebuilds the compiler; his to say go.
+#     f  ARCHITECT IS THE MAP OF CORES, as his drawing: a system a big node, its cores the small ones on it, a line where one core uses another's resource; in depth, not flat; read from the cores
+#        (core.eg _tell_all writes each core's cores, made_of, hooks and lineage), rearranged by hand on the canvas. OPEN, after a to e.
+#     g  THE END THIS SERVES (his): any project built from the repo's Ideas tab, by words, the spec compiler or a zip; then an OS. Every road lays core/default, so the OS is cores like any project.
+#     EMB24 ADDENDUM 2026-12-19. James: "the spec and core should update each other, we have that feature. should we add all geometry principles to egx." · "what is needed to get this building systems
+#       from the core? then the idea is ran through analsys, and slotted into what gaps it can fill. then ask the user with a list of ideas. using my framework if possible to give multiple ideas. no static
+#       boxes or rigid garbage, open" (kept: Idearium idea, 2026-12-19)
+#     READ: spec <-> core is MOD-SIGMA-DELTA (crf-cie-eg.spec ADDENDUM 2026-12-13, his "changing the spec is meant to change the core and vise versa"): drift is measured on every crossing; the core
+#       changing the spec (W7) is written there as NOT YET. Spec -> core is the spec compiler (kinds/spec). So: half built.
+#     READ: EGX geometry is GM1 (egx/core/geometry.eg, his "all geometry principles", 2026-12-18): flat shapes as a distance field. EGX has no depth (no 3D point, no projection) and no layout by forces.
+#     HAVE for idea -> gaps -> ideas: the core's slots (lang/cie/core/tree/slots.eg: open while empty) · the spec compiler's gaps { id, ask, choices } (kinds/spec/slotted.eg) · every lens asked of one gap
+#       (raid/pipeline/lenses/fill.eg, SE21) · one lens read freely of any end-state (lenses/lens.eg) · each core telling what it takes and gives (core.eg _tell_all) · ideas.eg became().
+#     GAPS (the coder's reading, his to correct):
+#       h1 fill.eg CONVERGES: each lens picks one of the compiler's fixed choices and more than half wins; the rest are thrown away. His ask DIVERGES: each lens gives its own idea, open, kept with
+#          the lens that gave it; where lenses disagree is tension, shown. Not wired into Build either: Build fills gaps its own way (project/made/system.eg, asked 7 times).
+#       h2 lenses/lens.eg still calls :3749 (retired); it must go through the inference door like fill.eg.
+#       h3 nothing reads an idea against the open slots of every core there is (not only the new project's): which gap of which core it could fill. Deterministic, from _tell_all and the slots.
+#       h4 the list on his screen: the repo's Ideas tab, each offer with its lens, the slot it fills, its tension; he takes one, several, or writes his own. What he takes is a WARP link (EMB24 c) and an
+#          answer in the spec; the rest kept in Idearium (became), never lost.
+#       h5 W7, the core writing back to its spec when drift says it moved.
+#       TENSION, said: his "builds never stop to ask" against "ask the user with a list". Read as: the build never waits (it fills by the lenses' most-said and goes on); the list is offered beside it,
+#          and what he takes later changes the spec, which changes the core (h5 and the spec compiler). OPEN until he says.
+#     GEOMETRY, the coder's view: not "all" (no end to it); the three his drawing needs: depth (a point in 3D, turned and seen), links pulling and nodes pushing (so the map arranges itself, any shape, moved
+#       by hand), and curved links. Anything else when a core asks for it, as a gap like any other.
+#     EMB24 CORRECTION 2026-12-19. James: "egx is for building applications in emerge. like from scratch. look at synthwave scene." The coder's GEOMETRY line above read EGX as the face of Architect only:
+#       wrong. EGX builds any application from scratch; its geometry is owned by EmergentGraphics ADDENDUM-2026-12-19.eg (GM5, GM6): the principles synthwave and the other components each make again
+#       (wrap 6 times, mix 4, wave 3, isqrt 3, depth by hand) into one core of EGX. Architect's map (f) is one application of it.
+#     EMB24 CORRECTION 2026-12-19 (second). James: "what. synthwave is a scene. use your head when im talking. follow the thread". The line above (GM5: one geometry core) was off the thread too.
+#       The thread: what the repo's Ideas tab builds comes out today with one form face (Emergence coreface.eg) for every project. The synthwave scene (Emergence home/synthwave) is an application made
+#       in EGX from scratch, edited on the element, sharing on the board. So: a built project's face is its own EGX scene in its bundle: EmergentGraphics ADDENDUM-2026-12-19.eg FS1 to FS3 (rewritten).
+#     EMB24 CORRECTION 2026-12-19 (third). James: "a scene can be anything. egx makes anything. webpage. electron replacements. apk. desktop. unity competitor. makes it all from scratch. smallest peice.
+#       that way tiny llms are capable, but optoinal. thats what it should be doing. fields and shapes." EGX's own Phase 11L (2026-12-05) holds it, mapped, not built. EmergentGraphics
+#       ADDENDUM-2026-12-19.eg (rewritten): L1 kinds as data, fields and shapes the smallest · L2 one piece at a time, rule first, 3B optional · L3 what it is shown as a kind · L4 Build asks EGX.
+#     EMB24 ADDENDUM 2026-12-19 (b), the tabs hook into the project's core. James: "let do the interconnection. look at the ideas in idearium. everything about emerge,
+#       and the cores is meant to make all of coding easier. complexity reduces as much as possible." · "the fucking tabs in idearium!" (the coder had read the 800
+#       ideas instead of the Repos tabs; corrected).
+#     MEASURED (copies in Nexus build/emb24, made by Build in Emergence zips-src):
+#       HAVE, more than a to e assumed: a project's core already chains every file in its folder. late-bill run: idea/idea.eg and spec/late-bill.spec.eg in its
+#         lineage; its words changed and run again: event late-bill.27 "changed", file idea/idea.eg, versions idea/idea.eg@2 { was, hash, after: late-bill.27 }.
+#         So a tab needs no store of its own: what it makes is a file in a slot of the project's core (idea/, spec/, ui/), and the core makes it a link of its chain.
+#       FOUND: gig-book and client-jobs cannot run at all: "two cores with one uuid: gig-book and gig-book/core". Build's system road (project/made/system.eg _core)
+#         writes the folded copy for the zip into <dir>/core/ (<name>.exe and <name>.world.eg); a folder that holds one world file and nothing else is a folded
+#         core under any name (world/contract.eg contracted), so the copy is the project twice. late-bill and loan-payoff, made by the numbers road, have no core/.
+#       FOUND: a project's folder is chosen only when Build is pressed (repo/build-plan.js _dirFor, zips-src/<name>); Create repo makes none (a, as said).
+#     ORDER, smallest and deepest first:
+#       i   the packed copy is not a core: system.eg writes beside it a line saying what it is (core/packed.txt), so the folder is not one world file alone and is
+#           never taken for a core; the zip carries core/<name>.exe and core/<name>.world.eg as before. Proof: gig-book's copy, rebuilt, runs.
+#       ii  a: Create repo / New project lays the core at once (work/core.eg laid and idea, the same as Build: core.exe adopt core/default, idea/idea.eg his words)
+#           and keeps the folder on the repo; Build finds it there ("it was there").
+#       iii c: each tab writes what it makes as a file in the core's slot (a note: idea/notes/<n>.eg with its cause; a Build task's piece where it is now), and
+#           runs the project's core once after (tables), so the core chains it. A cause beyond "the folder": a file that says cause = "..." is chained with it
+#           (core.eg _noticed), the core's change, Emerge first.
+#       iv  d: the Ideas tab shows one line read from the core's events and versions: the idea at the top, each change under the one before.
+#     Attack: running the project's core after each tab write is one process each time (late-bill: well under a second here); a tab that writes often may wait for
+#       it. Measure it on ii before iii.
+#     EMB24 (b) i BUILT 2026-12-19: project/made/system.eg writes core/packed.txt beside the packed copy; canvas.exe rebuilt. Proof: a copy of gig-book with the note runs
+#       (tables ok; refused "two cores with one uuid" before). gig-book and client-jobs in zips-src given the same note (a file added, nothing else changed).
+#     EMB24 (b) ii BUILT, NOT YET SHOWN 2026-12-19: Project.lay (project/project.eg), made.begun alone, the project being built untouched; work/core.eg idea() writes new
+#       words over the old (a version in the core's chain). Idearium: repo/build-plan.js pipelineLay (its own ask file), called in the background by the create route
+#       for a bare repo (api/index.js); pipelineBuild keeps a laid project's folder whatever words Build is given. MEASURED: Project.lay of tip-split into Nexus
+#       build/emb24: ok, laid = 1, 10.5 s: crf-cie-eg, idea/idea.eg his words, tip-split.eg. NOT YET: Idearium restarted (COS, his), and Create repo on his screen.
+#       The coder ran node --check on the two edited JavaScript files: a JavaScript tool, against his law; said.
+#     EMB24 (b) ii SHOWN 2026-12-19 on his screen: Idearium restarted (his take of p-mxu83qa23); New project "tip-jar", no words: repo nexus-id-repo-a84b0285, its
+#       folder zips-src/tip-jar laid within 20 s (crf-cie-eg, idea, tip-jar.eg), its Ideas tab's Build card says "laid". First press failed: the page waits 6 s for
+#       the create and Idearium was still loading after the restart (ERR_ABORTED, no repo); second press made it. Its notes answered in 4.1 s (Cortex's store).
+#     FOUND, fixed before he uses it: New project with words presses Build at once, while the lay runs; Build picked the folder again (the same one, or tip-jar-2)
+#       and ran the pipeline beside the lay. Now: Build takes the folder being laid, and the queue waits for any lay to end before it runs a build. A lay that
+#       begins while another project is building runs beside it; if it fails, Build lays it, as before (said in Idearium's log).
+#       Built: repo/build-plan.js _laying (Build takes the folder being laid; _pump waits for every lay before a build); ui/js/app.js New project sends his words
+#       with the create (the lay's idea holds them from its first version) and waits 30 s for it, not 6. NOT YET: Idearium restarted to load build-plan.js (his,
+#       in COS); New project with words shown. Until then, the one that runs makes New project without words safe; with words it can still race.
+#     NEXT (iii, iv): a laid core has no chain until it runs: Project.lay runs it once (tables), so the line starts at his words; the Ideas tab reads that line.
+#     EMB24 (b) iv REBUILT AS ONE AREA 2026-12-19. James: "rebuild the idea tabs. make it fucking useful, stop being fucking lazy." · "not like a child from 1992. like a
+#       competent ui designer. yeah it was lazilily stacked, instead of rebuilt. like it should be showing the idea, look at the pipeline, automation engine, and fucking canvas."
+#     READ FROM THE CODE: the canvas core (raid/canvas/canvas.eg) holds automation (Run: one step at a time, doing/held/done/failed) and view (picked, eye); automation holds
+#       pipeline: flow (Flow: steps with does/needs/gives; a wire is a name one gives and another needs; gaps = names needed that nothing gives) and idearium (Project, Build,
+#       Ideas, Gate, Refactor, Words). Idearium's server asks canvas.exe (repo/build-plan.js _ask, Project.lay); a run's tasks, log and words are kept in pipeline-runs/<repo>.json.
+#       NEXUS/CORE is every folder of Nexus no other system owns: raid/ and its six cores are in it.
+#     THE TAB, one area, not three boxes: (1) the idea: his words (the root), state, counts read from the core; (2) the line: the core's events newest first, each with its
+#       cause and file, the idea at the root (core line, Emerge core.spec LN1); (3) the pipeline: the run's tasks as the Flow lays them (columns by what each waits on), each
+#       with what it gave, and the EGX-drawn canvas of it as before (PL21); (4) the cores: each core in the repo's folder, its slots open or filled, its files and versions;
+#       (5) writing: a note, an idea, a decision or a todo kept, any given to Build; (6) for a system repo, its specs with plan + build, as before. Old functions kept, laid anew.
+#     PROOF: on his screen, late-bill or a project like it, and NEXUS/CORE: the idea, the line with causes, the pipeline's tasks, the cores. Measured: how long the line takes.
+#     EMB24 (b) iv BUILT AND SEEN 2026-12-19 (ledger e17): late-bill and NEXUS/CORE on Idearium's own page. Line read by core.exe line: 73 ms a project, 8.5 s for NEXUS/CORE's 20 cores, kept after.
+#       OPEN: iii (notes and lanes as files in the core's idea slot); a system repo's words; a folded core shows no events until it runs.
+#     EMB24 (b) iii, 2026-12-19, after iv (e17, another session). James: "Taken, go on". MEASURED on tip-jar (laid at New project): its line had 0 entries, a laid
+#       core has no database until it runs; built once (core.exe build) 1.7 s and asked tables 0.14 s: 8 entries, idea/idea.eg at version 1, his words the
+#       baseline; changes after it are events. Idearium's line (lineOf) saw it on the next ask.
+#     iii, the smallest pieces: (1) Project.lay builds the laid core and asks it tables once (work/core.eg ran), so every project's line starts at his words.
+#       (2) A note saved on a project with a core is written in its idea slot, idea/notes/<id>.eg, and the core is asked tables once after (in the background), so
+#       the note is an event of its line ("came", cause "the folder"). The note list still reads lib/repo-notes.js (shared by the all-notes view and COS's
+#       projects); it reads the core next. A cause beyond "the folder" (core.eg _noticed) is Emerge's change: later.
+#     Attack: a project being built has its exe held; tables asked then may fail; nothing is lost, the core notices the file on its next run.
+#     EMB24 (b) iii (1) BUILT AND MEASURED 2026-12-19: work/core.eg ran, project/made/started.eg (new, one function), Project.lay calls it; canvas.exe rebuilt (the first
+#       build said "canvas did not build" with no reason; the second built: not understood, said). Project.lay of tip-split: ok in 9.5 s; its line 8 entries at once.
+#     (2) BUILT, NOT YET LOADED: repo/build-plan.js chainInto; api/index.js notes route: a note added or changed on a project with a core is written to
+#       idea/notes/<id>.eg (a field, as idea.eg is) and its core asked tables in the background. MEASURED by hand on tip-split: tables 132 ms, the note "came",
+#       cause "the folder", 8 -> 12 entries; the core still builds with it. NOT YET: Idearium restarted (his), a note on tip-jar seen in its line on his screen.
+#       node --check used again on two JavaScript files: against his law, said.
+#     EMB24 (b) iii (2) SEEN 2026-12-19: Idearium run again by cos-core (see the COS map, FOUND LIVE 2026-12-19); a note written in tip-jar's Ideas tab became
+#       idea/notes/note-12de469c18.eg in its core and an event ("came", cause "the folder"): 8 -> 12 entries. The Cores card showed 8 until its next read.
+#       (1), a cause beyond the folder, taken by the session "GPU support for performance" (Emerge core.eg); the list reading the core: still open.
+# EMB25  WHAT WAS SAID IS WHAT IS MADE, SPEC 2026-12-19. James: "act like you know nothing about code and create a new repo. see if you can get a full project from it". Before code.
+#     SEEN: Cake orders, typed as a person would ("...keep track of my customers, their name and phone number. And their orders, what cake they want, the day they need it, the price, and if they paid me yet. An order can be
+#     new, baked or picked up. I want to see how much money people still owe me."): 10 of 10 tasks, "built and checked", and it kept Customer, Name and Phone number, with fields the 3b made up; no order, no price, no paid.
+#     End: what is kept is what was said, and what was asked and is not in it is said on the page. Cause: things.eg reads one list and stops at the first full stop; "their name" is taken for a thing. The check proves
+#     that the buttons work, never that it is the app asked for. The 3b is asked for what the words do say, and it makes it up.
+#     a. made/heard.eg, rules only, no model. A sentence that keeps, and the ones after it that go on ("And their orders, ..."), read an item at a time: "their <more than one>" is a thing that belongs to the one before it;
+#        "their <one>", "the <one>", "what ...", "if ..." are kept of it. "An order can be new, baked or picked up" is its stage. What a thing belongs to is asked of the 3b only when the words do not say it.
+#     b. a task, "heard": each sentence that asks for something, against what was made from it. One that nothing was made from is said word for word: not in it yet. Home and Ideas say "built, 1 thing you asked for is
+#        not in it yet" instead of "built and checked".
+#     c. a total over what is kept (how much they still owe) is the next piece: things and sums in one app, open since EMB23.
+#     proof: the words of every project built so far read by the tests, and Cake orders again from the page: customers with name and phone number, orders of a customer with cake, day, price, paid and stage, and the total said as not in it.
+# EMB25 d  THE CHECK IS HIS GAP, SPEC 2026-12-19. James: "really? look at the intelligence system." "look at liminal space, gap hunter, ase, and gap, and my framework, and the lenses. anything the intelligence system has." Before code.
+#     READ: intelligence/gap/hunter.js and liminal/index.js, run on five ideas typed as a beginner would: 0 gaps in all five; their patterns are for conversation and for code. ASE is not in Nexus: Repos/Ideas/src/spatial-ase and
+#       ase-persistent-scanner.html, a fingerprint of how a person writes. What fits is their form, not their word lists:
+#       negative space (liminal 6, negative-space.lens): a thing approached whose expected part is absent. ASE: the value-enactment gap, what is stated against what is shown. gap/predicate.js: a gap has a check, and is
+#       closed only when the check is false AND an artifact exists. liminal space L3/L0: a chain that ends nowhere hangs, and is said.
+#     WRONG IN (b) AS BUILT: heard_left looked for "want", "remind" in the sentences it had not read, and never at what was made; it could say "all that was asked for is in it" with a thing missing.
+#     d. heard_gaps(words, made): made is read from the spec that was written (its records, their fields and choices). An item said to be kept is closed only by a name in made that carries one of its words; an ask is open
+#       until something is made from it. "All of it is in" is said only when none is open. One road: heard_left goes.
+#     e. his lenses on an open gap (raid/pipeline/lenses/fill.eg, SE21) only after fill.trial.eg is run: SE21 says "first measured" and no measure is written there.
+#     d SEEN 2026-12-19: Cake orders from the page: customers (name, phone number), orders of a customer (cake, day, price, paid, stage), used by its own buttons, kept after closing. But "Go on" takes the road "there", which had
+#       no "heard": the page said "built and checked", 0 gaps, with the total not in it. So "heard" is on every road that starts from a person's words; words that are a spec themselves are read by the spec's own gaps.
+#       Also seen: Idearium ended at 03:17 while building, in a shortage of memory, its cause not known; its page said so, and Go on went on from there.
+#     d AS BUILT AND SEEN 2026-12-19: heard.eg heard_gaps(words, made), system.eg "heard" on every road but a spec's own; tests 3 of 3; canvas.exe rebuilt. Cake orders on its page: "Built, 1 thing you asked for not in it yet",
+#       "not in it yet: I want to see how much money people still owe me." 6 of 6 tasks, 141 s. e: the trial was run, see SE21 MEASURED: the lenses are not joined here.
+#     New project, from the page: "making it..." at once, the project open and building in 17 s (27 s of nothing and then lost, before).
+#     Lent tools, a new project from the page, 2026-12-19: right on its first build, 10 of 10 tasks, 234 s: tools (name, cost, lent out), friends (name, phone number); "They must bring a tool back within 14 days." named as not in it.
+#       WRONG: the 3b said a friend belongs to a tool. It is only asked whether a later thing belongs to an earlier one, never the other way round, so the right answer was not one of its choices. Open.
+# EMB26  ANY KIND OF APP, SEEN WELL, ITS HISTORY KEPT, SPEC 2026-12-19. James: "It should show the build history. Like this needs to work for all projects. So fixed specific to cake app isn't useful. It has to build agnstically.
+#     Using different domains, apps. Beautiful UIs. Like get it to make ui. All of emerge and egx. Like I want to be able to make anything fiverr needs. Look at the spec workshop." Before code. It is GN's path (the pipeline map, 2026-12-19).
+#     MEASURED: 12 kinds of job in a person's words through road() and heard.eg: 11 of 12 wrong: booking, landing page, game, quiz, dashboard, timer, logo, converter, task board, portfolio and drum machine all go the numbers' way
+#       with nothing typed; only a budget is read right. A build writes over the one before (pipeline-runs/<uuid>.json): no history. Every app has one look, coreface.eg 880 x 560, which uses no gradient, shadow, typeface or mood of EGX's.
+#     FRAMEWORK. End: he says any job; a page for it is on his screen, looking made for it, with every build it had. Have: EGX (gradient, shadow, layouts, typefaces, mood, shapes as fields), one face for every core, the end-state
+#       framework's look questions (lettering, background, words, accent, motion), the workshop's templates and parts, every core's rules and what-ifs. Gap: the kinds are not told apart (knowledge); the look is asked and goes nowhere
+#       (capability); the runs are not kept (capability). Before the cause: Build knows two roads and the second takes whatever the first refuses. Downstream: every project, built or not. Slope: the one face and the one reader, not an app.
+#     a. HISTORY: a run put by when the next begins, in the project's own run file: what was said, what was made, what was missing, how long. On Ideas and Home of every project. The last run of those built before is their first.
+#     b. THE LOOK: coreface.eg, for every core: a typeface, depth, an accent and a ground taken from the words when they say one, else from the project's own name (the same each time); and a VIEW chosen by the shape of what is kept,
+#       never by the app: stages are a board, a date a diary, words alone cards, numbers a list with its totals. He can change it on the thing.
+#     c. THE KINDS: a block for each, GN's: things, numbers, page (what is only shown), steps (states and moves, time, score). Told by rules; asked of the 3b, as a choice, only when the rules say nothing. A kind with no block is said to have
+#       none: it is never built as another.
+#     proof: the same 12 jobs, and others not used while making it: told right, or said plainly as not yet; those that can be built, built from the page and seen.
+#     b. AS BUILT 2026-12-19: coreface.eg. Colours from a colour the words say, else from the name; views board, list, cards and chart, the first by the shape of what is kept, the others a press away and kept; totals over what is
+#       kept, worked out by rule; one open beside its list. A page drawn in 46 to 73 ms. The ten apps and tests that use it pass, nothing in them changed. Not done: a typeface each, a diary for dates.
+#     c. MEASURED before building: the 3b alone, one choice asked the same way: 19 of 27, and sure of itself when wrong. A kind their words name is that kind; else the 3b, an example for each kind and the kinds in another order each
+#       time: 26 of 27, and 13 of 14 not used while making it (the miss was a rule: "save" money read as keeping; the rule is gone).
+# EMB26 d  A PAGE, the third block (GN4's page), before code. The road "page": its first task says the kind and who said so; "what is on it": the parts the words name, in their order (a headline, n of something, a picture, a
+#       button, a passage), by rule, the 3b naming them only when the words do not; then one task a part, the 3b writing its words, held to a length. A FACT (a price, an address, a phone, hours, a date, a name) is never made up:
+#       it stands as a place for the person to fill, and is named as a gap. Its face: pageface.eg, EGX, the colours coreface.eg works out, scrolled; each word changed on itself in edit mode.
+#       Proven as the others are: packed, opened with no window, every part seen, its button pressed, put away and back.
+#       A game, a picture and a sound have no block yet: their build stops at its first task and says so plainly.
+#     attack: a page in Emergence is not a page on the web: a Fiverr job wants one a visitor can open. Said as open; not claimed.
+# EMB26 e  FOUND by building four jobs from the page, 2026-12-19, before code:
+#     the pipeline's core was started twice at once when a project was made while another was building; the build stopped and gave no reason. Each start now waits for the one before it (build-plan.js _runCore).
+#     "what would a person fill it with: text, number, yes or no" was close to a guess: 15 of 40 at most over three runs. Asked as two small questions, is it a tick, is it only a number: 42 of 52, 12 of them kept back to the end.
+#     a thing with nothing to call it by (a product with a price and a count) is given a name, first; said in what came of the step.
+#     the numbers' face takes its colours from coreface.eg as the others do; its scene stays the app's own file, changed on itself.
+
+EMB24 (b) iii FS — THE CORE SEES ITS BUILD, AS A STEP (2026-12-19)
+  His words: "this should all be showing in the automation engine canvas pipeline, as steps." · "yes. fix it. do it right"
+  READ: a build ends when every step is done (build-plan.js _read: tasks.every done). Every road's last step is the piece: the page road (made/page.eg page()), the
+    system road (made/system.eg system(), whose system.core step builds the core before its face and piece are written) and the numbers road (build/work/tasks.eg).
+    After the piece nothing builds or opens the project's core, so what the build wrote into its slots is not in its line: 17 of the built projects have files
+    their core never saw (muddy-paws 12: spec/tasks/*.task, ui/page.eg, ui/muddy-paws.eg; its line empty, "2 files, 1/3 slots"). The one piece that builds a core
+    and opens it, build/work/core.eg ran(), is used only when a project is laid (made/started.eg).
+  FS1 every road ends with one more step, seen: "Its core, built again with all it was given, and opened: each file in its line". It needs what the piece gives
+    and gives "core seen". It is a step like the others: on the map, in the Ideas tab's pipeline, in the canvas, with what came of it.
+  FS2 one unit does it, build/work/seen.eg: ran() (core build, then <name> tables), then the core's own database read, as core line reads it: came = how many files
+    it holds and how many entries its line has. A core that does not build or open is the step failed, with why.
+  FS3 nothing else moves: the system road's system.core step stays (it folds the core for the zip); a run laid before this has no seen step until it is laid again.
+  PREDICTION: a page project built again shows 11 steps, the last "seen" done, and its Ideas tab's core shows every file the build wrote (ui/, spec/tasks/) and a line
+    with them as came events; canvas tests as before.
+
+EMB24 (b) v — THE TABS FEED EACH OTHER (2026-12-19)
+  His words: "need to be able to give feedback on any of it. also like in the code tab. the menu per file for history, maybe hook that into the database" ·
+    "yes, the tabs inform each other. can you make it all integrated. then can you make the ideas and spec numbers accurate." · "ignore the: have the spec libraruy" ·
+    "for now" · "but not the spec tab"
+  READ (measured on his screen, 09:30): the header says ideas 693, specs 257. Of the 257 specs 233 are RAID's contracts, made automatically (their repos are kept apart
+    in the library as "RAID contracts"); 24 are his projects'. Of the 693 ideas, 652 are said once and not made by a RAID run: 23 are "track how much water i drink"
+    typed by test runs, 27 came from raid-run. A note is { body, title, kind, tags }: it cannot say what it is about. The Code tab's history is Idearium's commits
+    (lib/repo-history.js), never the core's line; the core's line (core line, LN1) is read by the Ideas tab only.
+  V1 the two numbers say what they count: ideas = his open ideas not yet a project, each said once, none made by a RAID run; specs = the specs his projects hold
+    (RAID's contracts and Nexus's own left out). Each names that in its hover.
+  V2 feedback on any of it: every step in the pipeline, every event in the line, the open file in the Code tab and the Spec tab's spec carry "say something about this".
+    What is said is a note about that thing: the note keeps about (what it is: a step, a file, an event, the spec) and cause (the event it answers, when there is one).
+    Its file in the core's idea slot says cause = "<that event>", so the line shows it with its cause (core.spec FC1), and the Ideas tab's Written down shows what it is about.
+  V3 the Code tab's file history reads the core: beside the commits, the open file's own events in its core's line (came, changed, left, with cause) and the notes about it.
+  PREDICTION: header 652 and 24; a word said on Muddy Paws's page.piece step shows in Written down "about page.piece" and in the line as came idea/notes/… ;
+    one said on ui/page.eg in the Code tab shows in the line with cause the file's last event, and in that file's history.
+
+EMB24 (b) vi — A CORE TAKES OVER ITS SYSTEM (2026-12-19): spec only, in Emerge's core.spec.eg ADDENDUM 2026-12-19 (MG), the same in Nexus's copy. His words there.
+  The first piece: one bottom job of Idearium moved into its core end to end (MG1 seams, MG3 the compiler as the gate, MG4 the one line rewired). His call: which job.

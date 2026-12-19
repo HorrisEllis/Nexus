@@ -4346,3 +4346,68 @@ FIX 3     Idearium answers POST /stop: its tables written to disk, then it ends 
 FOUND 3   every step of RAID's run asked :3749 (the bridge, gone) on /api/generate (the bridge's own route).
 FIX 4     wake.eg engine(model): COS wakes the model's own system and says its port; work.eg _send is the one place a model is asked, on the engine's route. Measured: the 3b answers.
 OPEN      the 3b's first try at a piece in Emerge itself is poor (count_words: 0 of 2, it repeats "return 0 ; iflower"); PL24's way (it writes JS, from_js turns it to Emerge) did 18 of 18.
+
+# ═══ ADDENDUM 2026-12-19 (GN): the genesis set, every kind of application, the highest-leverage path. SPEC, nothing built. ═══
+# James Brooks, 2026-12-19: "CAN YOU try something complex end to end. we could have the 3bs making the highest leverage cores/components. like genesis. like the
+#   most cross domain components. like for each layer. ui shapes/ what ifs, and if thens." · then: "look at every platform, service, reddit thread, find all ways to
+#   spec every kind of application. everything each would need and break it down from the end state and get it so 3bs can code anything piece by piece. like i want
+#   to be able to code anything from what i want. like compare what nexus can do now with others. find the most valuable things about mine. find the highest leverage
+#   path." Both kept in Idearium, his words (ideas 8dbe17a6, 2657c4d3). Genesis is his (genesis.spec, the ontology of a valid system); CJ1 is his: "a core grows from
+#   a seed, the smallest unit of its primitives". The research below is the coder's, from the web on 2026-12-19; every number in it is a source's, not measured here.
+# FRAMEWORK
+#   end state   he says what he wants; Idearium builds it piece by piece on the 3b, any kind of application, each piece checked by its core; he sees it on his screen.
+#   have        Build's roads, chosen by rule, no model (project/made/road.eg): numbers (typed -> worked: late-bill, loan-payoff) and things (a system that keeps
+#               records: gig-book, client-jobs); "there" and "spec" take a spec already written. Every core: state, constraints (if-thens, hard ones refused),
+#               on-handlers, whatif (each ask tried in the world and put back; the best asked for real: core.eg), a hash-chained ledger of every file from the idea
+#               (EMB24), slots idea/spec/ui, pulse between cores. RAID's Flow (steps that need and give; gaps = needed, not given). EGX faces from fields and shapes.
+#               part.eg checks a piece by asking the built core the whole example and breaking each constraint once. experiment.eg grows what-ifs through a model.
+#   gap         knowledge (which blocks every kind of application needs) and capability (roads for the blocks not built). Before both: the ground (below).
+#   before      MEASURED today: COS stopped serving for over 40 minutes: two COS.exe (the Windows service and the one run as him) write cos/data/supervisor/*.state at
+#               once, "cannot write ... cortex.state" again and again, nothing listens on :7799 (FOUND 2 above, the same two). Every model step goes through COS.
+#               MEASURED 2026-12-18 (above): the 3b writing Emerge got 0 of 2; writing JavaScript that from_js turns into Emerge, 18 of 18.
+#   downstream  each block built once serves every kind that needs it; each new road is a kind of application Nexus can build without him.
+#   slope       a block that exists in the core already becomes a road; the 3b fills values with examples, never structure; the core checks it.
+#   smallest    one road that uses parts already here: steps (RAID's Flow), with his if-thens as its moves and whatif as its tries.
+# WHAT OTHERS DO (sources' words, 2026; not measured here)
+#   Lovable, Bolt, v0, Replit Agent: a frontier model writes a whole app in the cloud; Lovable a prototype in 9 min, Bolt 12, Replit 28 (one test, May 2026);
+#     Bolt Node only, Lovable Supabase only, v0 UI only, Replit 50+ languages; paid credits.
+#   Spec Kit (GitHub), Kiro (AWS), Tessl, BMAD: spec -> plan -> tasks -> code. Kiro writes acceptance as WHEN ... SHALL (EARS, a borrowed standard: said so);
+#     Tessl regenerates the code from the spec. Practitioners: models skip parts of a spec unless they can check themselves against it; specs become ceremony.
+#   Small local models: they work only when each step has few decisions and a deterministic check accepts or rejects it (SmallCode, little-coder, app.build:
+#     "a single-shot build on a local laptop model is a gamble"); 3b tool calls are weak; whole apps from a 3b: no evidence found.
+#   Research 2025-26 (iEcoreGen, Busch TU Dortmund, Cabot): templates or models for the structure, the LLM only for what the spec leaves open.
+# WHAT IS HIS, and others do not have (the coder's reading of the above against what is here)
+#   1 the check is the core: it refuses what breaks a constraint, is asked the whole example, has each constraint broken once. The model never grades itself.
+#   2 every project carries its own line, hash-chained, from his first words to its last event. Others keep git or markdown.
+#   3 AI fills gaps only: the hybrid the research is reaching for, here already, with a deterministic spec compiler and roads chosen by rule.
+#   4 a 3b, on his machine, offline, no credits.
+#   5 whatif in every core: counterfactuals built in, not a feature.
+#   6 one shape for everything, the core, nested, so a block made once is a block everywhere.
+# THE BLOCKS, a layer each, counted by his rule (Part 3: one an anomaly, two a coincidence, three an invariant) over ten kinds: web, mobile, desktop, game, tool/CLI,
+#   service/API, data pipeline, automation/agent, device, calculator. The count is the coder's reading of what each kind needs.
+#   face    shape: what a person sees and touches (EGX fields and shapes)            8 of 10   HAVE (ui slot, EGX)
+#   logic   numbers: typed -> worked, if-thens hold it                                 7          HAVE (road numbers)
+#   logic   what-if: tries put back, the best taken                                    4          HAVE in every core, no road
+#   data    things: records kept, changed, listed, found                              8          HAVE (road things)
+#   data    history: every change chained, rewind                                     10         HAVE (every core)
+#   process steps: states and moves, who does what next (if-then moves)               7          HAVE as RAID's Flow, no road
+#   process time: when (due, every, tick, remind)                                     6          MISSING
+#   edge    exchange: in and out (files, another core, a service)                     8          PART (pulse between cores)
+#   edge    who: people, roles, what each may do                                       4          MISSING (OA1 owner mark is a start)
+#   data    find: filter, sort, rank, match                                           6          PART (unmeasured in road things)
+#   Every block reaches three: each is an invariant, so each is a genesis core.
+# THE SPEC OF ANY APPLICATION, from the end state: what a person sees, does and gets; what must always be true (if-thens); what may be tried (what-ifs); what is kept;
+#   when; with whom; in and out. The road rule reads it into blocks; each block's empty slots are the gaps; the 3b fills a value with its example; the block's core
+#   checks it (whole example, each constraint broken once, a whatif for each try). A kind of application is a set of blocks, never its own road.
+# THE PATH, highest leverage first
+#   GN0  the ground: one COS. Which one stays is his (the service or his own). Nothing below runs a model without it.
+#   GN1  the keystone already named (NORTH-STAR): the 3b writes JavaScript, from_js makes it Emerge (18 of 18 against 0 of 2), in every road.
+#   GN2  road steps: a project of states and moves (RAID's Flow, if-thens as moves, whatif as tries). Proof: one project of each, built by the 3b, on his screen.
+#   GN3  road time, then exchange, then who, then find: each the same way, one at a time, each proven on his screen before the next.
+#   GN4  a project names more than one block (things + steps + time: a booking system); the road rule lays a core per block, nested (CA14), joined by pulse.
+#   GN5  the same ten briefs, one per kind, through Idearium: built or not, minutes, where it stopped. That is the comparison, measured, not read.
+# Attack: the counts are a reading, not a measure, until GN5. A block with no road is not a capability, however much of it the core has. The 3b may not
+#   manage a block's values even with examples (the 0 of 2): GN1 comes first for that reason.
+# Sources: github.com/github/spec-kit (via its reviews) · martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html · dev.to/techsifted/best-ai-app-builders-in-2026-i-tested-
+#   v0-boltnew-lovable-and-replit-agent-45f4 · github.com/Zireael/smallcode · neon.com/blog/app-build-supports-open-source-models-locally · arxiv.org/abs/2512.05498 ·
+#   arxiv.org/html/2604.10645 · oreilly.com/radar/how-to-write-a-good-spec-for-ai-agents · endorlabs.com/learn/spec-driven-development

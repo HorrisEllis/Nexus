@@ -1,24 +1,32 @@
 // reach(place, f, pulse, kind, m) → { running, busy, answer }: one thing said to a running core by its fingerprint, and what it answers. Not there:
 // not running, and nothing was waited for. There and no answer in its time: busy.
+// reach_while(place, f, pulse, kind, m, mark): the same, and it waits for as long as mark (the owner mark of the program asked) is held, not only the
+// pulse's time: an ask longer than every_ms x misses is answered, and one asked that ends is let go of at once (core.spec IC2, 2026-12-19).
 use "./meet.eg" as _meet
 use "./packet.eg" as _packet
-fn reach(place, f, pulse, kind, m) {
-  if not path_exists(place + "/" + f) or not _meet.alive(place, f, pulse) { return { running: false, busy: false, answer: null } }
+fn reach(place, f, pulse, kind, m) = reach_while(place, f, pulse, kind, m, "")
+fn reach_while(place, f, pulse, kind, m, mark) {
+  let lives = fn() = _meet.held(mark)
+  if not path_exists(place + "/" + f) or not (_meet.alive(place, f, pulse) or lives()) { return { running: false, busy: false, answer: null } }
   var said = m
   let back = "ask-" + slice(hex(sha256(bytes(f + kind + json(m) + str(now_ms())))), 0, 16)
   make_dir(place + "/" + back)
   said.back = back
-  if not _packet.say(place, f, kind, said) {
-    _meet.leave(place, back)
-    return { running: false, busy: false, answer: null }
-  }
+  _packet.say(place, f, kind, said)
   let until = now_ms() + pulse.every_ms * pulse.misses
   var answer = null
   var there = true
-  while answer == null and there and now_ms() < until {
+  var looked = now_ms()
+  var held = mark != ""
+  while answer == null and there and (now_ms() < until or held) {
     for a in _packet.heard(place, back) { if a.is == "answer" { answer = a } }
     if answer == null {
       there = path_exists(place + "/" + f)
+      // the mark is looked at once a beat, not every millisecond: taking a hold to test it is a call to the system
+      if mark != "" and now_ms() - looked >= pulse.every_ms {
+        held = lives()
+        looked = now_ms()
+      }
       sleep_ms(1)
     }
   }

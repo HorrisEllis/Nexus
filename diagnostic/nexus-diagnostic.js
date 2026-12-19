@@ -46,7 +46,7 @@ const { sigma, mean }    = require('../lib/baseline');
 // all, which the axiom can't catch because it only fires when a wire is
 // actually being declared. This diagnostic makes that check periodic and
 // automatic instead of something someone has to think to run by hand.
-const { LoomDriver } = require('../loom/schema/index.js');
+// PG16a 2026-12-19: Loom was archived 12-16; its driver is loaded where its one use is (the wire scan), so diagnostic starts without it
 const WireIntegrity = require('./lib/wire-integrity');
 // ── Meta layer: telemetry codec replaces hand-rolled stats where available ────
 let _metaTelemetry = null;
@@ -488,7 +488,7 @@ function startService() {
   // does, not a second, separate reporting surface nobody thinks to check.
   function _wireIntegrityScan() {
     let driver;
-    try { driver = new LoomDriver({}); }
+    try { const { LoomDriver } = require('../loom/schema/index.js'); driver = new LoomDriver({}); }
     catch (e) { console.warn('[diag] wire-integrity scan: loom unavailable —', e.message); return; }
 
     const graph = driver.graph();

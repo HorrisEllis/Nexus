@@ -1,0 +1,78 @@
+// lang/core/compile.eg — the compiler as a part of Emerge's SDK: what is wrong with a text, and where, with nothing built; and a build whose answer is
+// places, not printed words. It holds no rule of its own: the parser is native/front.eg, the checker cie/check.eg, the names codegen.eg's, the compiler
+// emerge.exe's. James Brooks, 2026-12-19: "the compiler, should the compiler have an sdk?"
+//   check(text, name)                          → [{ line, col, message }]   from 1, as the compiler says them; [] when nothing is wrong
+//   names()                                    → every word the language answers to: name → [fewest, most] arguments (-1: any number)
+//   start(compiler, main, out, target, log)    → the build begun, not waited for
+//   done(build)                                → null while it works, then { ok, said, errors: [{ file, line, col, message }] }
+// Native subset: yes.
+use "../native/front.eg" as front
+use "../native/codegen.eg" as cg
+use "../native/json.eg" as json
+use "../native/check_env_text.eg" as env_text
+use "../cie/check.eg" as checker
+
+var env = null
+fn _env() {
+  if env != null { return env }
+  env = json.parse(env_text.TEXT)
+  // the names only the native compiler answers, as native/emerge.eg adds them
+  for k in keys(cg.BUILTINS) {
+    if not has(env.arity, k) { env.arity[k] = [cg.BUILTINS[k][1], cg.BUILTINS[k][2]] }
+    else if type_of(env.arity[k]) == "list" and env.arity[k][1] < cg.BUILTINS[k][2] { env.arity[k] = [env.arity[k][0], cg.BUILTINS[k][2]] }
+  }
+  return env
+}
+fn names() {
+  var out = {}
+  let a = _env().arity
+  for k in keys(a) { if type_of(a[k]) == "list" { out[k] = a[k] } else { out[k] = [a[k], a[k]] } }
+  return out
+}
+fn _whole(s) {
+  if len(s) == 0 { return false }
+  for b in bytes(s) { if b < 48 or b > 57 { return false } }
+  return true
+}
+/** the places a compiler's words name: …file.eg:line:col: error: message */
+fn errors_in(said) {
+  var out = []
+  for l in split(replace(said, "\r", ""), "\n") {
+    let at = find_text(l, ": error: ")
+    if at >= 0 {
+      let p = split(slice(l, 0, at), ":")
+      let n = len(p)
+      if n >= 3 and _whole(p[n - 1]) and _whole(p[n - 2]) {
+        let w = split(trim(p[n - 3]), "/")
+        out[len(out)] = { file: w[len(w) - 1], line: num(p[n - 2]), col: num(p[n - 1]), message: slice(l, at + 9, len(l)) }
+      }
+    }
+  }
+  return out
+}
+fn check(text, name) {
+  var ast = null
+  try { ast = front.parse(text, name) } else e {
+    let found = errors_in(e.message)
+    if len(found) > 0 { return map(found, fn(x) = { line: x.line, col: x.col, message: x.message }) }
+    return [{ line: 1, col: 1, message: e.message }]
+  }
+  var out = []
+  for d in checker.check(ast, _env()).errors { out[len(out)] = { line: d.line, col: d.col, message: d.message } }
+  return out
+}
+fn start(compiler, main, out, target, log) {
+  if path_exists(log) { remove_path(log) }
+  if path_exists(out) { remove_path(out) }
+  var dir = "."
+  let p = split(replace(out, "\\", "/"), "/")
+  if len(p) > 1 { dir = join(slice(p, 0, len(p) - 1), "/") }
+  return { pid: proc_start_io(compiler, [main, "-o", out, "--target", target], dir, log), out: out, log: log }
+}
+fn done(build) {
+  let code = proc_wait_ms(build.pid, 0)
+  if code == null { return null }
+  var said = ""
+  if path_exists(build.log) { said = utf8(read_bytes(build.log)) }
+  return { ok: code == 0 and path_exists(build.out), said: said, errors: errors_in(said) }
+}

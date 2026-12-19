@@ -92,3 +92,34 @@ order: >-
 # with AC6 (the Void's rebuild). AC5: idearium/lib/page-agents.js; GET/POST /api/settings/page-agents; _agentAsk puts his choice first,
 # the router's next after it; the "Page agents" card on Settings › Routing & fallback; rows page-agents, workshop skip.
 # Proof: tests/modules/test-skip-and-page-agents.test.js 4/4. Not yet driven in Clear Glass (said): the screens are checked by PA-02's wiring.
+
+# AC5 ADDENDUM 2026-12-19: copilot and the Clear Glass logins as his page agents. His words: "can you make it a hat, or brain core. or an engine for inference?
+#   like the chat in raid. it had a sign in for clearglass light that added them as models" · "yes and link it to idearium to be able to utilize copilot and
+#   the clearglass models".
+#   End state: Settings › Page agents offers copilot and each Clear Glass login by name; the Spatial Void and the Spec Workshop are answered by the one he picks,
+#     through inference, and the reply says which.
+#   Have: the engine (CGE5, inference/web/web.eg: each Lite login is web:<id>; inference/tasks/tasks.eg sends a web job to Lite and wakes Lite through COS);
+#     copilot in Idearium's own process (CR2: http://inference → inference/tool-runtime → lifeline.askInference → the drawbridge's ask); this card (AC5);
+#     the site words (PL13, raid/sites/sites.eg).
+#   Gap: (1) constraint, an old rule: lib/repo-agent.js routeFor sends "copilot" and any provider it does not know to Guardian, so a page set to copilot
+#     never reaches inference, and a login has no road at all. (2) map: the card's list is seven names written in the page; the logins are never read.
+#     (3) capability, found live: inference's core is held by an inference.exe started 07:15 whose parent is gone; 0 ms of CPU in 10 s; a second start says
+#     "inference is running already" and exits 1, so both supervisors gave up on it. No job is answered by anyone. (4) his: raid/data/sites.txt does not
+#     exist, so every site is off and a web ask is refused by name.
+#   Before the cause: (3) first: nothing answers until that copy is stopped (his: the coder stops only what it started). Then (1).
+#   Downstream: whatever names copilot (a page, a dispatch) asks inference's own model, as "auto" does; "web" asks inference with the login as the model.
+#   Smallest: (a) routeFor: copilot → inference's default (as auto); web → inference, the model being web:<id>. (b) lifeline.webModels(): the drawbridge's
+#     web_models hook (Lite's GET /models). (c) GET /api/settings/page-agents also gives the logins and why there are none; POST takes "web".
+#     (d) the card lists each login as "Clear Glass · <provider> · <label>", saved as { provider: web, model: web:<id> }.
+#   Attack: Lite down: no logins listed, the card says why, a saved login is kept by its id. A site off: the reply says "every web login is off" with the
+#     words that turn it on. Guardian's own providers stay where they were for anything that is not a page set to a login.
+#   Proof: the card on his screen listing the logins; the Spec Workshop answered by the login he chose (after (3) and (4), his).
+#   BUILT 2026-12-19 (a), (c), (d); (b) written and not able to run. routeFor: copilot asks inference's own model, web asks inference with the login as the model
+#     (lib/repo-agent.js). GET /api/settings/page-agents gives web { ok, logins, why }; POST takes copilot and web. The card lists each login as a choice and saves
+#     it as { provider: web, model: web:<id> }; with none, it says why. Seen on his screen (Settings › Routing & fallback › Page agents), Idearium restarted 09:01.
+#   FOUND building (b): no caller outside inference's own core can run a drawbridge hook that opens a socket. lifeline runs cli.eg under the interpreter
+#     ("net_open: sockets are native only (emerge.exe); this program was run by the interpreter"); the native compiler refuses cli.eg ("send to an instance's
+#     hook is not in the native subset yet"); inference.exe Inference.web_models answers but its out goes unrouted. So web_models, web_login, web_logout,
+#     web_events and web_jobs cannot be asked from Idearium or COS today; ask and job can (they only write and read files).
+#   Smallest next, not built: the core keeps Lite's list as data (its beat, when Lite answers, writes the logins into inference.database), read by any caller.
+#     That needs inference.exe rebuilt, which waits on the held copy (gap 3) being stopped.

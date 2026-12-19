@@ -1,0 +1,53 @@
+// kind.eg  which kind of thing a person asks for (EMB26 c). Their words first: a kind they name themselves is that kind. Only when they name none is the local model asked, as a choice, each time with the kinds in another order,
+// so that what it picks is not where it stood. James Brooks, 2026-12-19: "It has to build agnstically. Using different domains, apps."
+//   kind(words, door) → { off, name, by }   name is one of KINDS'; a kind with no block says so in none, and is never built as another
+use "../../build/work/ask.eg" as Q
+use "./told.eg" as To
+let KINDS = [
+  { name: "things", says: "a list of things to add, change and look up", own: ["list", "inventory", "tracker", "log", "board", "booking", "bookings", "planner", "directory", "catalogue", "catalog", "diary"], like: "the bikes I rent out, who has each one and when it is due back", none: "" },
+  { name: "numbers", says: "a calculator where numbers go in and an answer comes out", own: ["calculator", "converter", "estimator"], like: "how many tiles a floor needs from its length and width", none: "" },
+  { name: "page", says: "a page that visitors read", own: ["page", "website", "site", "portfolio", "brochure", "flyer", "leaflet", "resume"], like: "tell people about my bakery, our bread and our opening hours", none: "" },
+  { name: "steps", says: "a game, quiz, timer or guided exercise that runs", own: ["game", "quiz", "timer", "countdown", "stopwatch", "puzzle"], like: "guess the capital city and win points", none: "something that runs by itself: a game, a quiz or a timer" },
+  { name: "picture", says: "a picture, drawing or logo", own: ["logo", "banner", "poster", "icon", "drawing", "thumbnail", "illustration"], like: "a red fox under a tree for my shirts", none: "a picture: a logo, a banner or a drawing" },
+  { name: "sound", says: "music or sounds to play", own: ["synth", "synthesizer", "sequencer", "metronome", "drum"], like: "soft piano notes when I press a key", none: "music or sound" }
+]
+let ASKED = 9
+let ALIKE = 5
+fn of(name) = filter(KINDS, fn(k) = k.name == name)[0]
+/** the kind their words name first, "" when they name none */
+fn named_kind(words) {
+  var low = lower(words)
+  for c in [".", ",", ":", ";", "?", "!", "(", ")", "-", "\"", "\n", "'"] { low = replace(low, c, " ") }
+  for w in split(low, " ") { for k in KINDS { if k.own contains w { return k.name } } }
+  return ""
+}
+fn kind(words, door) {
+  if len(To.told(words)) > 0 { return { off: false, name: "numbers", by: "the words say what is typed" } }
+  // "keep track of" says so plainly; a lone word does not: "save" money keeps nothing
+  for w in ["keep track of ", "keep a list of ", "keep a log of "] { if find_text(lower(words), w) >= 0 { return { off: false, name: "things", by: "the words say what is kept" } } }
+  let own = named_kind(words)
+  if own != "" { return { off: false, name: own, by: "the words name it" } }
+  let held = "root ::= " + join(map(KINDS, fn(k) = json(k.says)), " | ")
+  var said = {}
+  for i in 0..ASKED {
+    var l = []
+    for j in 0..len(KINDS) { l[len(l)] = KINDS[(i * 5 + j) % len(KINDS)] }
+    let ask = "What kind of thing does each person ask for? It is always one of: " + join(map(l, fn(k) = k.says), "; ") + ".\n\n" + join(map(l, fn(k) = "\"" + k.like + "\"\nKind: " + k.says), "\n\n") + "\n\n\"" + replace(words, "\n", " ") + "\"\nKind:"
+    let r = Q.held(door, ask, held, 0.2)
+    if r == null { return { off: true, name: "", by: "" } }
+    for k in KINDS { if trim(r) == k.says {
+      said[k.name] = get(said, k.name, 0) + 1
+      if said[k.name] >= ALIKE { return { off: false, name: k.name, by: "the local model, " + str(said[k.name]) + " of " + str(i + 1) + " alike" } }
+    } }
+  }
+  var best = "things"
+  for n in keys(said) { if said[n] > get(said, best, 0) { best = n } }
+  return { off: false, name: best, by: "a guess: the local model did not agree with itself" }
+}
+test "a kind the words name is that kind, and what they type or keep is read first" {
+  expect named_kind("A focus timer. 25 minutes of work.") == "steps"
+  expect named_kind("A soundtrack for listening") == "", named_kind("A soundtrack for listening")
+  expect kind("Keep track of my games and who has them", 0).name == "things"
+  expect kind("I type the bill and the tip. It tells me the total.", 0).name == "numbers"
+  expect kind("A logo for my list of bands", 0).name == "picture"
+}

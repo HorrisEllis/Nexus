@@ -1,6 +1,8 @@
 // raid/pipeline/code-piece.eg — one function of a build, written by Emerge's own core first: the autocomplete (what it has read of Nexus's
 // Emerge, WARP 2 links, it learns), then the model held to the grammar of what can follow, the autocorrect, Emerge's parser, and his examples
 // built and run by the native compiler (raid/pipeline/coding.eg → emerge/emerge/lang/core/coding.eg). The build (raid/pipeline/build/rung.cjs)
+// 2026-12-18 (EMB15): Pillar is looked in first, and what is there is used with no model; then the model writes JavaScript and from_js makes it Emerge; then the loop
+// above, as before. What passes is kept in Pillar (pillar/components). pillar: another folder to keep it in; "" keeps nothing and looks nowhere.
 // asks this before the model's free answer; what passes here still goes through every check the build has.
 // James Brooks, 2026-12-09: "like using the autocomplete also. like no reason it can't figure it out." · "keep going. get it building end to
 // end. you need to have it use say."
@@ -13,6 +15,8 @@
 //     "i want each pipeline to use the automation engine" · "the steps are agnostic"; this stays one function, any function)
 //     → one line: { ok, text, by_autocomplete, by_model, tries, remembered, why }
 use "./coding.eg" as CO
+use "../../pillar/components.eg" as PC
+use "../../emerge/emerge/lang/cie/ledger_eg.eg" as LE
 use "../../emerge/kinds/core/box.eg" as bx
 
 fn start_of(name: string, params: list): string = "fn " + name + "(" + join(params, ", ") + ") \{\n"
@@ -68,10 +72,40 @@ test "a question reads as JSON or as an Emerge field" {
   expect question_of("field slug : ask id \"ask.slug\" uuid \"u\" \{\n  name = \"slug\"\n  params = [\"t\"]\n\}\n").params == ["t"]
 }
 
+fn if_passed(check: string): string { if check == "" { return "passed" } else { return "try" } }
+
+/** the answer, one line, and the piece written where it was asked for */
+fn done(q: map, r: map) {
+  var o = clone(r)
+  o.into = null
+  if r.ok and str(get(q, "into", "")) != "" { o.into = str(q.into); write_file(o.into, r.text + "\n") }
+  print(json(o))
+  exit(0)
+}
+
 let a = args()
 if len(a) > 0 {
   var q = question_of(read_file(a[0]))
   if len(a) > 1 and trim(a[1]) != "" { q.model = trim(a[1]) }   // the step's model: the engine's agent ladder hands each attempt one ({{vars.agent}})
+  let native = "./emerge/emerge/lang/native/bin/emerge.exe"
+  let holds = CO.holds_by(native)
+  let shelf = str(get(q, "pillar", "pillar/components"))
+  if shelf != "" {
+    let found = PC.find(shelf, q, holds)
+    if found != null { done(q, { ok: true, text: found.named, by_autocomplete: 0, by_model: 0, tries: 0, remembered: true, from: "pillar:" + found.name, why: null }) }
+  }
+  let js = CO.by_js(".", str(get(q, "door", "")), str(get(q, "model", "")), q)
+  for t in js.tries { LE.write(gate_of(".", str(q.name)), if_passed(t.check), { ask: ask_of(q), said: t.said, text: t.text, check: t.check, by_autocomplete: 0, by_model: 1, ms: t.ms }) }
+  if js.passed {
+    var kept = ""
+    if shelf != "" {
+      let k = PC.keep(shelf, { name: q.name, does: str(get(q, "does", "")), params: q.params, examples: map(get(q, "examples", []), fn(x) = str(x)), from: str(get(q, "model", "")) + ", in JavaScript, by from_js", code: replace(js.text, "\"../emerge/", "\"../../emerge/") }, holds)
+      kept = k.why
+      if k.ok { kept = "pillar:" + k.name }
+    }
+    done(q, { ok: true, text: js.text, by_autocomplete: 0, by_model: len(js.tries), tries: len(js.tries), remembered: false, from: "javascript", kept: kept, why: null })
+  }
+  if get(q, "only_js", false) { done(q, { ok: false, text: "", by_autocomplete: 0, by_model: len(js.tries), tries: len(js.tries), remembered: false, from: "javascript", why: str(js.tries[len(js.tries) - 1].check) }) }
   let r = CO.code(".", str(get(q, "door", "")), str(get(q, "model", "")), ask_of(q), start_of(q.name, get(q, "params", [])),
     { tested: map(get(q, "examples", []), fn(x) = str(x)), tries: num(get(q, "tries", 2)), ledger: gate_of(".", str(q.name)) })
   var by_ac = 0

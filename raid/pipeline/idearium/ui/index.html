@@ -740,6 +740,8 @@ button.tb-conn:hover{border-color:var(--b2);color:var(--text)}
 #dock-col .dk-sec:first-child{margin-top:0}
 #dock-col .dk-empty{color:var(--text3);font-size:11px;padding:4px 0}
 #dock-col .dk-bad{color:var(--coral,#f87171)}
+#dock-col .dk-good{color:var(--green,#4ade80)}
+#dock-col .dk-tool.dk-failed{border-color:rgba(248,113,113,.45)}
 #dock-col .dk-dim{color:var(--text3)}
 #dock-col .dk-row{padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.05);word-break:break-all}
 #dock-col .dk-row a{color:var(--text)}
@@ -1098,21 +1100,11 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
         <!-- 0.60.18 — James: "can you delete this architecture afrom idearium?" The Architect page left the pipeline (archived: ui/_archive/architect-0.60.18.html). Each repo's Architect tab (its component registry, which the planner reads) stays. -->
       </div>
     </div>
-    <div class="tab-group" data-group="build">
-      <button class="tab-btn tab-group-btn" data-views="" onclick="toggleTabGroup(event,this)"><span class="tab-icon">▦</span>Build<span class="tab-caret">▾</span></button>
-      <div class="tab-dropdown tab-dropdown-deep">
-        <button class="tab-sub tab-sub-lead" onclick="openBuildFlow()"><span class="tab-icon">▶</span><span>Build this repo<small>plan the spec → its phases → the agent codes them, one at a time</small></span></button>
-        <div class="tab-sub-sep"></div>
-        <!-- §0.60.83 — James: "can you remove eravos?" · "Delete it outright." The Eravos canvas is gone with the system. -->
-        <!-- §0.39.300 WS3 — the retired Spec Builder (spec-wizard) left Build ▾ (UI12: retired from every surface; its view
-             stays below, §0.3). The spec is made in the workshop. -->
-        <button class="tab-sub" onclick="openWorkshop()"><span class="tab-icon">✎</span>Spec workshop</button>
-      </div>
-    </div>
+    <!-- EMB22 — James, 2026-12-18: "i dont know what the build tab is". It only opened the Build card and the workshop; Build is in each project's Ideas tab, the workshop in Create. -->
 
     <div class="tab-spacer"></div>
     <div class="tb-stat nest-only" style="cursor:pointer" title="the Idea Hub: your ideas and notes, newest said first (IH1)" onclick="setView('ideas'); const b=document.querySelector('#view-ideas .mode-btn[onclick^=hubOn]'); if (typeof HUB!=='undefined' && !HUB) hubOn(b)">ideas <span class="v sky" id="stat-ideas">—</span></div>
-    <div class="tb-stat nest-only">specs <span class="v" id="stat-specs">—</span></div>
+    <div class="tb-stat nest-only" style="cursor:pointer" title="the specs your projects hold — RAID's automatic contracts and Nexus's own are not counted; opens your projects" onclick="setView('repos')">specs <span class="v" id="stat-specs">—</span></div>
     <button class="tab-btn tab-icon-btn" id="tab-tree-toggle" title="EXPAND ALL — every tab as one navigator tree" onclick="toggleTabTree()"><span class="tab-icon">⊞</span></button>
     <button class="tab-btn tab-icon-btn" id="tab-fullscreen" title="FULL SCREEN (SHIFT+F)" onclick="toggleFullscreen()"><span class="tab-icon">⛶</span></button>
   <div class="tb-right tab-right">
@@ -1295,8 +1287,8 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
              button, the rail collapse, the view title) rather than a second,
              parallel notion of "am I in a repo". -->
         <span class="repo-tb-group" id="repo-tb-library" style="margin-left:auto">
-          <button class="tb-btn" onclick="openUploadProjectModal()">Import repo</button>
-          <button class="tb-btn" style="margin-left:6px" onclick="openCreateRepoModal()">Create repo</button>
+          <button class="tb-btn" onclick="openUploadProjectModal()">Import a spec or zip</button>
+          <button class="tb-btn" style="margin-left:6px" onclick="openCreateRepoModal()">New project</button>
         </span>
         <span class="repo-tb-group" id="repo-tb-detail" style="margin-left:auto;display:none">
           <!-- §RUN 2026-09-21 — Run executes in a COS test environment
@@ -1323,8 +1315,7 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
         <div class="repo-detail-body" id="repo-detail-body">
           <nav class="repo-subnav" id="repo-subnav">
             <button class="repo-subtab-btn active" data-subtab="home" onclick="setRepoSubtab('home')">Home</button>
-            <button class="repo-subtab-btn" data-subtab="idea" onclick="setRepoSubtab('idea')">Idea</button>
-            <button class="repo-subtab-btn" data-subtab="notes" onclick="setRepoSubtab('notes')" title="write it down: notes, ideas, decisions, todos, questions, quotes (0.60.6)">Notes</button>
+            <button class="repo-subtab-btn" data-subtab="idea" onclick="setRepoSubtab('idea')" title="build it, write down what comes to mind, and map it to this project">Ideas</button>
             <!-- §CE6 0.60.82 — James: "the file and code tab merge." The Files button is gone; setRepoSubtab('files') opens Code.
                  The Files panel (#repo-subtab-files) stays below, archived (§0.3): renderApiRepoPanel still draws into it. -->
             <button class="repo-subtab-btn" data-subtab="code" onclick="setRepoSubtab('code')" title="the files and the work surface: the tree (uncommitted greyed; add, delete, filter), the code with its chunk cards (edit, manage, history), the agent's changes as diffs, the agent docked, and the runs, responses and activity below (0.60.81: Files merged in)">Code</button>
@@ -1346,8 +1337,6 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
                  from the repos and moved back to the main navbar"). They still act on the open repo. -->
           </nav>
 
-          <!-- NOTES — §0.60.6 js/repo-notes.js: write it down before it is lost -->
-          <div class="repo-subtab-panel" id="repo-subtab-notes"></div>
           <!-- HOME — the repo's own README/.spec, or basic identity if neither exists -->
           <div class="repo-subtab-panel active" id="repo-subtab-home">
             <div class="detail-empty">← select a repo</div>
@@ -1357,7 +1346,7 @@ body.tab-tree-open #tab-tree-toggle{color:var(--sky)}
                (improve · iterate · expand). Iterations are real IdeaOS ideas linked to
                it; each can go to the agent or onto the roadmap. js/app.js §IDEA TAB. -->
           <div class="repo-subtab-panel" id="repo-subtab-idea">
-            <div class="detail-empty">← select a repo</div>
+            <div id="ri" class="ri"></div>   <!-- EMB24 (b) iv 2026-12-19: one area, js/repo-ideas.js -->
           </div>
 
           <!-- FILES — unchanged tree + IDE, same open/save/dirty logic as before -->
@@ -2473,6 +2462,7 @@ async function saveToIdearium(){
   :is(#ver-index,#rel-index) .vx-files{max-height:320px;overflow:auto} :is(#ver-index,#rel-index) .vx-frow{display:flex;gap:8px;align-items:center;font:10.5px var(--mono);padding:2px 0} :is(#ver-index,#rel-index) .vx-frow span:first-child{flex:1}
   :is(#ver-index,#rel-index) .vx-warn{color:var(--amber);white-space:pre-wrap}
   /* §0.60.6 the Notes tab (js/repo-notes.js) */
+  #repo-build-start{margin:14px 14px 0} .atlas{display:grid;gap:18px;padding:16px;max-width:1000px;color:var(--text)} .atlas h2{font-size:20px;margin:0} .atlas h3{font-size:13px;margin:0 0 8px;color:#e2e8f0;font-weight:600} .atlas p{margin:0;font-size:14px;line-height:1.55;color:var(--text)} .atlas .at-row{display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:14px;padding:7px 0;border-top:1px solid var(--b1);font-size:13px} .atlas .at-row span:last-child{color:#b6c2d4} .atlas .at-gap{color:#fca5a5}
   #repo-subtab-notes .nt-wrap{display:grid;gap:12px;padding:14px;max-width:960px}
   #repo-subtab-notes .nt-capture{display:grid;gap:8px;padding:12px;border:1px solid var(--b1);border-radius:10px;background:var(--b0)}
   #repo-subtab-notes textarea{width:100%;box-sizing:border-box;resize:vertical;background:transparent;border:1px solid var(--b1);border-radius:6px;padding:8px 10px;color:var(--text);font:13px/1.45 var(--sans,system-ui)}
@@ -2533,7 +2523,7 @@ async function saveToIdearium(){
     <div id="up-step-prompt">
       <div class="field-group">
         <div class="field-label">name <span class="req">*</span></div>
-        <input class="field-input" id="up-name" placeholder="e.g. checkout-service">
+        <input class="field-input" id="up-name" placeholder="e.g. Job take">
       </div>
       <div class="field-group">
         <div class="field-label">goal <span class="req">*</span></div>
@@ -2569,15 +2559,21 @@ async function saveToIdearium(){
      above: no source content, POSTs bare:true to /api/repos. -->
 <div class="modal-overlay" id="create-repo-modal">
   <div class="modal-box">
-    <div class="modal-title">Create repo</div>
+    <div class="modal-title">New project</div>
     <div class="field-group">
       <div class="field-label">name <span class="req">*</span></div>
       <input class="field-input" id="cr-name" placeholder="e.g. checkout-service" onkeydown="if(event.key==='Enter')submitCreateRepo()">
-      <div class="field-hint" style="font-size:10px;color:var(--text3);margin-top:4px">starts empty — a real repo with nothing built yet, not a template or placeholder content</div>
+      </div>
+    <div class="field-group">
+      <div class="field-label">what it should do</div>
+      <textarea class="field-input" id="cr-words" rows="4" style="resize:vertical" placeholder="I type the price, what I have saved and what I save each week. It tells me how many weeks until I can buy it."></textarea>
+      <div class="field-hint" style="font-size:12px;color:var(--text2);margin-top:4px">A sentence, or a whole spec. With words, it starts building. Without, it is created empty.</div>
+      <input type="file" id="cr-file" accept=".spec,.eg,.md,.txt,.zip" style="display:none" onchange="newProjectFile(this.files[0]); this.value=''">
+      <button class="modal-btn" type="button" style="margin-top:8px" onclick="document.getElementById('cr-file').click()">choose a spec or a zip</button>
     </div>
     <div class="modal-actions">
       <button class="modal-btn" onclick="closeCreateRepoModal()">cancel</button>
-      <button class="modal-btn confirm" id="cr-create-btn" onclick="submitCreateRepo()">create repo</button>
+      <button class="modal-btn confirm" id="cr-create-btn" onclick="submitCreateRepo()">create</button>
     </div>
   </div>
 </div>
@@ -2655,6 +2651,7 @@ async function saveToIdearium(){
 
 <div class="toast-area" id="toast-area"></div>
 
+<link rel="stylesheet" href="css/repo-ideas.css">
 <link rel="stylesheet" href="css/agent-blocks.css">
 <link rel="stylesheet" href="css/file-manage.css">
 <link rel="stylesheet" href="css/work-surface.css">
@@ -2672,6 +2669,7 @@ async function saveToIdearium(){
 <link rel="stylesheet" href="css/desktop-setup.css">   <!-- §0.39.340 DK2 — the desktop setup popup, scoped (.dsu-*) -->
 <script src="js/arch-canvas.js"></script>   <!-- §0.39.299 AR3 — the one canvas both Architects use -->
 <script src="js/repo-card-time.js"></script>   <!-- §SD1 0.56.0 versions and rewind on the repo card (before app.js: its card renderer reads RC_TIME) -->
+<script src="js/say-about.js"></script>   <!-- EMB24 (b) v V2 feedback on any of it: a note about a step, event, file or the spec; before every tab that offers it -->
 <script src="js/app.js"></script>
 <script src="js/compartment.js"></script>
 <script src="js/agent-blocks.js"></script>
@@ -2702,6 +2700,7 @@ async function saveToIdearium(){
 <script src="js/repo-intent.js"></script>   <!-- 0.60.286 FA10 the Do box: intent → context → DAG → gaps → contract -->
 <script src="js/repo-spine.js"></script>   <!-- 0.60.286 FA7 the Finish tab: spine, convert, split, refactor -->
 <script src="js/repo-releases.js"></script>   <!-- §0.60.72 RN3 the Versionium tab's Releases: what landed in each -->   <!-- §0.60.7 the Versionium tab: every version, compare, import history -->
+<script src="js/repo-ideas.js"></script>   <!-- EMB24 (b) iv the Ideas tab, one area read from the cores -->
 <script src="js/repo-notes.js"></script>   <!-- §0.60.6 a repo's Notes tab -->   <!-- §0.60.5 decompose projects into the component store; bundles with their dependencies -->
 <script>
 // 0.60.34 VR1 — James: "i also want versions in idearium, github, and each zip, needs to match." The Nexus release beside

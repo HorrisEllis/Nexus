@@ -1,44 +1,97 @@
-// project.eg  a project begun, from a person's words: the slotted core laid, the words in its idea slot, its spec drafted as a task of the run, then given to Build
-// (PL19). door 0: laid only, its spec slot left open. James Brooks, 2026-12-17: "every project starts with the slotted core and spec"  "you write nothing"
+// project.eg  a project begun, from a person's words: the slotted core laid, the words in its idea slot, what they mean worked out a task at a time (EMB16: the start, the end, each thing it tells, the
+// whole map, the spec), then given to Build (PL19). door 0: laid only, its spec slot left open. James Brooks, 2026-12-17: "every project starts with the slotted core and spec"  "you write nothing"
+// 2026-12-18: "even the understanding, logic, building, coding, everything is a .task, each piece is built before the current one executes also."
 component Project {
-  state { dir: "", name: "", door: 0, file: "", drafts: 0, stopped: "" }
+  id = "idearium.project"
+  namespace = "idearium"
+  version = "2.1.0"
+  state { dir: "", name: "", door: 0, file: "", drafts: 0, stopped: "", tasks: {}, done: {}, came: {}, gaps: {}, knows: {}, road: "", laid: 0 }
+  // a project laid when it is made, before anything is built (EMB24 (b) ii): its core and his words in its folder, and nothing of the one being built is touched
+  in lay(x: { dir: string, name: string, words: string }) {
+    let r = made.begun(x.dir, x.name, x.words)
+    if not r.ok { raise(r.why) }
+    let s = made.started(r.dir, r.name)
+    if not s.ok { raise(s.said) }
+    state.laid += 1
+  }
   in begin(x: { dir: string, name: string, words: string, door: num }) {
     let r = made.begun(x.dir, x.name, x.words)
     if not r.ok { raise(r.why) }
+    // the last project leaves the map, what it stopped at too
+    for id in keys(state.tasks) { emit out take_out { id: id } }
+    emit out clear {}
     state.dir = r.dir
     state.name = r.name
     state.door = x.door
     state.file = r.file
     state.drafts = 0
     state.stopped = ""
+    state.tasks = {}
+    state.done = {}
+    state.came = {}
+    state.gaps = {}
+    state.knows = made.blank()
+    // with no door nothing is built: the kind is not asked for
+    var way = { road: "", says: "", by: "", none: "" }
+    if x.door > 0 { way = made.road(x.words, r.file, x.door) }
+    if way.road == "off" { raise("the model is not answering on " + str(x.door)) }
+    state.road = way.road
     if x.door > 0 {
-      if r.has_spec { emit out app { file: r.file, door: x.door } }
+      if r.has_spec and state.road == "numbers" { emit out app { file: r.file, door: x.door } }
       else {
-        emit out put { id: "spec." + r.name, does: "what must hold of " + r.name + ", from his words", kind: "make", needs: [], gives: ["spec " + r.name] }
-        emit out want { name: "spec " + r.name }
+        for t in made.first(r.name, way) {
+          state.tasks[t.id] = t
+          emit out put { id: t.id, does: t.does, kind: "make", needs: t.needs, gives: t.gives }
+        }
+        if state.road == "numbers" { emit out want { name: "spec " + r.name } } else { emit out want { name: "system piece" } }
       }
     }
   }
-  // a finished project's spec asked for again: what is there is put by, and it is drafted anew from the words
+  // a finished project's spec asked for again: what is there is put by, and it is understood anew from the words
   in redraft(x: {}) {
     if state.name == "" { raise("no project is begun") }
     made.put_by(state.file)
-    emit out put { id: "spec." + state.name, does: "what must hold of " + state.name + ", from his words, again", kind: "make", needs: [], gives: ["spec " + state.name] }
-    emit out want { name: "spec " + state.name }
-    emit out again { id: "spec." + state.name }
+    emit out clear {}
+    state.stopped = ""
+    state.tasks = {}
+    state.done = {}
+    state.came = {}
+    state.gaps = {}
+    state.knows = made.blank()
+    let way = made.road(made.words_of(state.dir), state.file, state.door)
+    if way.road == "off" { raise("the model is not answering on " + str(state.door)) }
+    state.road = way.road
+    for t in made.first(state.name, way) {
+      state.tasks[t.id] = t
+      emit out put { id: t.id, does: t.does, kind: "make", needs: t.needs, gives: t.gives }
+      emit out again { id: t.id }
+    }
+    if state.road == "numbers" { emit out want { name: "spec " + state.name } } else { emit out want { name: "system piece" } }
   }
   in tried(x: { id: string, is: string, came: string }) {
-    if x.is == "held" and state.name != "" and x.id == "spec." + state.name {
-      let d = made.draft(state.dir, state.name, state.door)
-      state.drafts = d.tries
-      if d.ok {
-        state.stopped = ""
-        emit out go { id: x.id, words: d.came }
-        emit out app { file: state.file, door: state.door }
-      } else { state.stopped = d.why }
+    if x.is == "held" and has(state.tasks, x.id) {
+      let t = state.tasks[x.id]
+      let r = made.does({ dir: state.dir, name: state.name, file: state.file, door: state.door, road: state.road }, state.knows, t, state.tasks)
+      state.knows = r.s
+      state.drafts += 1
+      if r.gap != "" { state.gaps[x.id] = r.gap }
+      state.stopped = r.why
+      for n in r.put {
+        state.tasks[n.id] = n
+        emit out put { id: n.id, does: n.does, kind: "make", needs: n.needs, gives: n.gives }
+      }
+      made.task_file(state.dir, { id: x.id, does: t.does, needs: state.tasks[x.id].needs, gives: t.gives, is: r.ok, came: r.came, gap: r.gap })
+      if r.ok {
+        state.done[x.id] = true
+        state.came[x.id] = r.came
+        emit out go { id: x.id, words: r.came }
+        if t.of.kind == "spec" and state.road == "numbers" { emit out app { file: state.file, door: state.door } }
+      } else if len(r.put) > 0 { emit out again { id: x.id } }
     }
   }
   out put: { id: string, does: string, kind: string, needs: list, gives: list }
+  out take_out: { id: string }
+  out clear: {}
   out want: { name: string }
   out go: { id: string, words: string }
   out again: { id: string }

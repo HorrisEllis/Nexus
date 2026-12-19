@@ -1,0 +1,30 @@
+// said_spec(name, title, purpose, things)  the spec of what is kept, in Emerge's own fields (emerge/kinds/spec/fielded.eg): each thing, what is kept of it, that one is added, and that each part of it can be set.
+// things: [{ name, parts: [{ name, kind, choices }], of: [name] }]. EMB23b
+fn _q(s) = json(replace(s, "\n", " "))
+fn _rec(n) = join(map(split(n, "_"), fn(p) = upper(slice(p, 0, 1)) + slice(p, 1, len(p))), "")
+fn _noun(n) = replace(n, "_", "")
+fn _type(p) {
+  if p.kind == "number" { return "number" }
+  if p.kind == "yes or no" { return "boolean" }
+  if p.kind == "choices" { return join(map(p.choices, fn(c) = "'" + c + "'"), " | ") }
+  return "string"
+}
+fn said_spec(name, title, purpose, things) {
+  var o = ["// " + name + ".spec.eg  made from the words; what is inside \" \" can be changed, and Build makes it again", "field " + replace(name, "-", "_") + " : spec \{", "  title = " + _q(title), "  purpose = " + _q(purpose)]
+  var happens = []
+  var answers = []
+  for t in things {
+    o = o + ["  field " + _rec(t.name) + " : record \{", "    id = \"UUID\""]
+    for b in t.of { o = o + ["    " + _noun(b) + "_id = \"" + _rec(b) + ".id\""] }
+    happens = happens + ["    " + _noun(t.name) + ".added = " + _q("fired when a " + replace(t.name, "_", " ") + " is put down")]
+    for p in t.parts {
+      o = o + ["    " + p.name + " = " + _q(_type(p))]
+      let e = _noun(t.name) + ".set_" + p.name
+      happens = happens + ["    " + e + " = " + _q("fired when its " + p.name + " is changed")]
+      answers = answers + ["    a" + str(len(answers) + 1) + " = [" + _q(e + " changes") + ", " + _q(p.name) + "]"]
+    }
+    o = o + ["  \}"]
+  }
+  o = o + ["  field happens : events \{"] + happens + ["  \}", "  field answers : answers \{"] + answers + ["  \}", "\}"]
+  return join(o, "\n") + "\n"
+}

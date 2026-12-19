@@ -1,0 +1,65 @@
+// line.eg — a core's line, read from outside it (core.spec.eg ADDENDUM 2026-12-19 LN1). Every core in a folder, itself first, each one's database read
+// as it is read when the core opens (every hash and link checked), and what it holds of its own history: its slots, its files and their versions, its
+// builds, its last events newest first, each with what caused it. Read only: nothing is written, nothing is held, a running core is not asked.
+// James Brooks, 2026-12-19: "it tracks the entire progress, timeline, phases, changes, lineage, each piece of each core" · "cores only."
+use "./tree/tree.eg" as tree
+use "./database/database.eg" as database
+let SAID = ["seq", "is", "component", "by", "cause", "root", "build", "file"]
+/** a table's rows as a list, each with its id */
+fn _rows(t) {
+  var l = []
+  for k in sort(keys(t)) {
+    var r = {}
+    let row = t[k]
+    if type_of(row) == "map" { for f in keys(row) { if type_of(row[f]) != "map" { r[f] = row[f] } } }
+    r.id = k
+    l[len(l)] = r
+  }
+  return l
+}
+/** the core whose folder is nearest above this one's; "" for the first */
+fn _under(all, c) {
+  var name = ""
+  var long = 0
+  for o in all { if o.dir != c.dir and c.dir starts_with o.dir + "/" and len(o.dir) > long {
+    name = o.name
+    long = len(o.dir)
+  } }
+  return name
+}
+fn _one(c, under, n) {
+  var r = { name: c.name, kind: c.kind, uuid: c.uuid, dir: c.dir, under: under, ok: true, why: "", entries: 0, slots: [], files: [], versions: [], builds: [], events: [] }
+  let db = database.read(c.dir + "/" + c.name + ".database.eg", { name: c.name, tables: {} })
+  if not db.ok {
+    r.ok = false
+    r.why = db.why
+    return r
+  }
+  r.entries = db.seq
+  r.slots = _rows(get(db.tables, "slots", {}))
+  r.files = _rows(get(db.tables, "lineage", {}))
+  r.builds = _rows(get(db.tables, "builds", {}))
+  let vs = sort_by(_rows(get(db.tables, "versions", {})), fn(v) = 0 - num(get(v, "seq", 0)))
+  r.versions = slice(vs, 0, min(n, len(vs)))
+  var es = []
+  let t = get(db.tables, "events", {})
+  for id in keys(t) {
+    var e = { id: id }
+    for f in SAID { if has(t[id], f) and type_of(t[id][f]) != "map" { e[f] = t[id][f] } }
+    es[len(es)] = e
+  }
+  es = sort_by(es, fn(e) = 0 - num(get(e, "seq", 0)))
+  r.events = slice(es, 0, min(n, len(es)))
+  return r
+}
+/** line(dirs, n) → { ok, cores }: each folder's cores, and the last n events of each */
+fn line(dirs, n) {
+  var all = []
+  for d in dirs {
+    if not path_exists(d) { return { ok: false, why: "nothing at " + d, cores: [] } }
+    for c in tree.find(d) { all[len(all)] = c }
+  }
+  var out = []
+  for c in all { out[len(out)] = _one(c, _under(all, c), n) }
+  return { ok: true, why: "", cores: out }
+}

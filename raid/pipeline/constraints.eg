@@ -1,0 +1,18 @@
+// raid/pipeline/constraints.eg — what a small model is told beside his words when it codes: each a constraint that stopped a mistake that was seen, with what was measured.
+// James Brooks, 2026-12-18: "like contraints are a generative space for innovation." Edit freely: says is sent as it is written. Read by raid/pipeline/coding.eg by_js.
+// They belong to the brain (BR13, inference/spec/adaptive-brain-mental-model.spec), one set for each model and kind of work; until it is built they are here.
+field once : constraint id "raid.constraint.once" uuid "5a0d8c1e-2b7f-4d36-9c41-e7f20b6a9d11" {
+  says = "\"If\" means once: use if. Use a loop only to go through a list or a text."
+  stops = "\"if\" written as \"while\""
+  measured = "2026-12-18, the 3b, the same 24 asks: 11 right without it, 24 with it (worded then: Each step is done once: use if, never a loop)"
+}
+field exact : constraint id "raid.constraint.exact" uuid "c1b7e2f4-90ad-4c58-8e13-4b6d7a52f038" {
+  says = "The examples are exact: every letter, sign and space in them counts."
+  stops = "an answer near the example and not it"
+  measured = "not yet"
+}
+field plain_split : constraint id "raid.constraint.plain_split" uuid "7be03a94-1d5c-4f62-b0a8-93c2e6d1f475" {
+  says = "Split a text by a plain text in quotes, never by a pattern between slashes."
+  stops = "split(/\\s+/), which from_js does not read yet (count_words, 2026-12-18)"
+  measured = "not yet"
+}

@@ -69,7 +69,13 @@ fn words(text: string): map {
   if len(p.boxes) != 1 { return { ok: false, why: "a spec is one field of kind spec", text: "" } }
   let s = p.boxes[0]
   // one whose words say more than fields hold (written.eg turned): its own lines
-  if get(s.fields, "read", "") == "its words" { return { ok: true, why: "", text: _under(text) } }
+  if get(s.fields, "read", "") == "its words" {
+    var mine = []
+    for a in _kind(s, "answers") { for k in keys(a.fields) { mine = mine + ["- " + str(a.fields[k][0]) + ": " + str(a.fields[k][1])] } }
+    if len(mine) == 0 { return { ok: true, why: "", text: _under(text) } }
+    // what was answered since is under them (Nexus docs/2026-10-17-pieces-not-order-phasemap.spec EMB23d)
+    return { ok: true, why: "", text: _under(text) + "\n\n## Answers\n\n" + join(mine, "\n") + "\n" }
+  }
   var o = ["# " + str(get(s.fields, "title", replace(s.name, "_", " "))), "", "## Purpose", "", str(get(s.fields, "purpose", "")), "", "## What it keeps", "", "```"]
   for r in _kind(s, "record") {
     o = o + [r.name + " \{"]

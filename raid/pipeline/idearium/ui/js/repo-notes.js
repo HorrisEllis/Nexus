@@ -74,10 +74,12 @@
           <span class="nt-acts">
             <button data-a="pin" title="${n.pinned ? 'unpin' : 'pin to the top'}">${n.pinned ? '★' : '☆'}</button>
             <button data-a="done" title="${n.status === 'done' ? 'reopen' : 'done'}">${n.status === 'done' ? '↺' : '✓'}</button>
+            <button data-a="build" title="build this: its words go to Build above">▶</button>
             <button data-a="edit" title="edit">✎</button>
             <button data-a="archive" title="${n.status === 'archived' ? 'bring back' : 'archive (kept, hidden)'}">${n.status === 'archived' ? '⤒' : '⌫'}</button>
           </span>
         </div>
+        ${n.about ? `<div class="nt-about" title="${n.cause ? `the event it answers: ${esc(n.cause)}` : 'what it was said about'}">about ${esc(n.about)}${n.cause ? ` <span>← ${esc(n.cause)}</span>` : ''}</div>` : ''}
         ${n.body && n.body !== n.title ? `<div class="nt-body">${esc(n.body)}</div>` : ''}
         ${(n.tags || []).length ? `<div class="nt-tags">${n.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>` : ''}
       </div>`).join('') : `<div class="nt-dim">${S.q || S.filter ? 'nothing matches' : 'no notes yet — write the first one above'}</div>`;
@@ -89,6 +91,7 @@
         else if (a === 'done') patch(id, { status: n.status === 'done' ? 'open' : 'done' });
         else if (a === 'archive') patch(id, { status: n.status === 'archived' ? 'open' : 'archived' });
         else if (a === 'edit') edit(el, n);
+        else if (a === 'build' && typeof pipeWords === 'function') pipeWords(n.body || n.title);
       }));
     });
   }

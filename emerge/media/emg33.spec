@@ -85,3 +85,6 @@ encoder and written in the header: keep the graph or not (size, decode cost, the
 kinds; what edit does with the residual. Invariants, never fluid: decoded audio exact; the render identical everywhere (the kernels a file used
 pinned by hash, never changed once a file depends on them); a broken or newer file refused with its cause. A decoder never re-runs the field.
 Constraints open for him: edit is not lossless; stems carry a residual stem; decode cost weighs in, a tie keeps lossless; "auto" is the search.
+
+# 2026-12-13 — named Ripple (his: "emg33 call it ripple?"). It depends on nothing but Emerge: the FLAC listed in depends_on above was removed
+# from Emerge the same day (his: "i want nothing to do with flac. its ours for everything"); Ripple never used it.

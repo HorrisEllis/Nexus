@@ -1,0 +1,181 @@
+// heard.eg  what a person's words say is kept, read a sentence at a time, by rules alone: what it keeps, what is kept of each, what belongs to what, and what was asked for and is none of these. EMB25
+//   heard_things(words) → [name] · heard_parts(words, name, all) → as things.eg's parts · heard_of(words, name) → the one it belongs to, "" when the words do not say · heard_gaps(words, made) → [what was said and is not in made]
+// heard_gaps is his negative space (liminal, negative-space.lens) with the gap's own check (intelligence/gap/predicate.js): what was said, against what was made. It is closed only by something made. EMB25 d
+// James Brooks, 2026-12-19: "act like you know nothing about code and create a new repo. see if you can get a full project from it"
+use "../../build/work/named.eg" as N
+use "./things.eg" as T
+let ENDS = [". ", "! ", "? ", "; ", "\n"]
+let GOES_ON = ["and ", "also ", "plus ", "as well as "]
+let CLAUSE = ["what ", "when ", "where ", "who ", "how ", "if ", "whether "]
+let THEIRS = ["their ", "its ", "his ", "her "]
+let MINE = ["my ", "our ", "all my ", "all our ", "every ", "all the "]
+let ONE_OF = [" can be ", " could be ", " is either ", " are either ", " is one of "]
+let SAID_OF = ["each ", "every ", "for each ", "with ", "it has ", "they have "]
+let WANTS = ["want", "need to", "show me", "tell me", "tells me", "shows me", "let me", "lets me", "remind", "should", "must", "be able to", "can i", "send", "warn", "add up", "work out", "total"]
+fn _h_starts(t, l) {
+  for x in l { if t starts_with x { return x } }
+  return ""
+}
+fn _h_sentences(words) {
+  var t = words
+  for e in ENDS { t = replace(t, e, "\n") }
+  return filter(map(split(t, "\n"), fn(s) = trim(s)), fn(s) = s != "" and s != ".")
+}
+/** where what is kept begins in a sentence, or -1 */
+fn _h_keeps(low) {
+  var from = -1
+  var long = 0
+  for k in T.KEEP {
+    let a = find_text(low, k)
+    if a >= 0 and (from < 0 or a < from or (a == from and len(k) > long)) {
+      from = a
+      long = len(k)
+    }
+  }
+  if from < 0 { return -1 }
+  return from + long
+}
+fn _h_named(x) {
+  let ws = filter(split(lower(T.bare(T.cut(x, T.STOP))), " "), fn(w) = w != "")
+  if len(ws) == 0 { return "" }
+  return N.named(join(slice(ws, max(0, len(ws) - 2), len(ws) - 1) + [T.one(ws[len(ws) - 1])], " "), "_")
+}
+/** thing, part or none: what an item of a list is, beside what came before it */
+fn _h_is(x, last) {
+  let low = lower(trim(x))
+  let clause = _h_starts(low, CLAUSE) != ""
+  if last == null {
+    if clause { return "none" }
+    return "thing"
+  }
+  if clause { return "part" }
+  if _h_starts(low, MINE) != "" { return "thing" }
+  let ws = split(lower(T.bare(x)), " ")
+  let end = ws[len(ws) - 1]
+  let many = T.one(end) != end
+  if T.kinded(T.bare(x)) != "" or T.kinded(T.one(end)) != "" { return "part" }
+  if many { return "thing" }
+  if _h_starts(low, THEIRS) != "" or low starts_with "the " or low starts_with "a " or len(last.parts) > 0 { return "part" }
+  return "thing"
+}
+fn _h_read(words) {
+  var things = []
+  var left = []
+  var said = []
+  var going = false
+  for s in _h_sentences(words) {
+    let low = lower(s)
+    var tail = ""
+    let a = _h_keeps(low)
+    let more = _h_starts(low, GOES_ON)
+    var took = false
+    // "An order can be new, baked or picked up": its stage
+    for k in ONE_OF {
+      let b = find_text(low, k)
+      if not took and b > 0 and find_text(low, " or ") > b {
+        let who = _h_named(slice(s, 0, b))
+        for i in 0..len(things) { if things[i].name == who or (i == len(things) - 1 and ["it", "they"] contains who) {
+          things[i].choices = map(T.items_of(replace(slice(s, b + len(k), len(s)), " or ", ", ")), fn(x) = N.named(x, "_"))
+          took = true
+        } }
+      }
+    }
+    if not took and a >= 0 and (len(things) == 0 or more != "" or _h_starts(low, SAID_OF) == "") { tail = slice(s, a, len(s)) }
+    else if not took and going and more != "" { tail = slice(s, len(more), len(s)) }
+    if tail != "" {
+      for x in T.items_raw(replace(tail, ": ", ", ")) {
+        var last = null
+        if len(things) > 0 { last = things[len(things) - 1] }
+        let is = _h_is(x, last)
+        if is == "thing" {
+          let n = _h_named(x)
+          if n != "" and len(filter(things, fn(t) = t.name == n)) == 0 and len(things) < 4 {
+            var of = ""
+            if last != null and _h_starts(lower(trim(x)), THEIRS) != "" { of = last.name }
+            things[len(things)] = { name: n, parts: [], of: of, choices: [] }
+            said[len(said)] = x
+            took = true
+          }
+        }
+        if is == "part" {
+          said[len(said)] = x
+          things[len(things) - 1].parts = last.parts + [T.cut(T.bare(x), [" so ", " because ", " for each"])]
+          took = true
+        }
+      }
+    }
+    if not took and len(things) > 0 and _h_starts(low, SAID_OF) != "" { took = true }
+    going = took
+    if not took { if len(filter(WANTS, fn(w) = find_text(low, w) >= 0)) > 0 { left = left + [s] } }
+  }
+  return { things: things, left: left, said: said }
+}
+fn heard_things(words) = map(_h_read(words).things, fn(t) = t.name)
+/** made: every name in what was made. An item is in it when a name carries one of its words; an ask is open until something is made from it, and nothing that only keeps is */
+fn heard_gaps(words, made) {
+  let r = _h_read(words)
+  let names = " " + join(map(made, fn(m) = join(map(split(replace(lower(m), "_", " "), " "), fn(w) = T.one(w)), " ")), " ") + " "
+  var out = []
+  for x in r.said {
+    let ws = filter(split(lower(T.bare(x)), " "), fn(w) = len(w) > 2 and not (T.NOISE contains w))
+    if len(ws) > 0 and len(filter(ws, fn(w) = find_text(names, " " + T.one(w) + " ") >= 0)) == 0 and not (out contains trim(x)) { out[len(out)] = trim(x) }
+  }
+  return out + r.left
+}
+fn heard_of(words, name) {
+  for t in _h_read(words).things { if t.name == name { return t.of } }
+  return ""
+}
+fn heard_parts(words, name, all) {
+  var ps = T.parts(words, name, all)
+  for t in _h_read(words).things { if t.name == name {
+    if len(ps) == 0 and len(t.parts) > 0 { ps = T.parts("Each " + replace(name, "_", " ") + " has " + join(t.parts, ", "), name, [name]) }
+    if len(t.choices) > 1 {
+      var at = -1
+      for i in 0..len(ps) { if ["stage", "status"] contains ps[i].name { at = i } }
+      if at < 0 {
+        at = len(ps)
+        ps[at] = { name: "stage", label: "stage", kind: "", choices: [] }
+      }
+      ps[at].kind = "choices"
+      ps[at].choices = t.choices
+    }
+  } }
+  return ps
+}
+
+fn _h_told(words, name) = join(map(heard_parts(words, name, heard_things(words)), fn(p) = p.name + ":" + p.kind), " ")
+let CAKES = "I bake cakes at home and sell them. I want to keep track of my customers, their name and phone number. And their orders, what cake they want, the day they need it, the price, and if they paid me yet. An order can be new, baked or picked up. I want to see how much money people still owe me."
+test "a person's own way of saying it: two things, one of them the other's, and what was asked that is none of them" {
+  expect heard_things(CAKES) == ["customer", "order"], str(heard_things(CAKES))
+  expect _h_told(CAKES, "customer") == "name:text phone_number:text", _h_told(CAKES, "customer")
+  expect _h_told(CAKES, "order") == "cake:text day:text price:number paid:yes or no stage:choices", _h_told(CAKES, "order")
+  expect heard_parts(CAKES, "order", ["customer", "order"])[4].choices == ["new", "baked", "picked_up"]
+  expect heard_of(CAKES, "order") == "customer" and heard_of(CAKES, "customer") == ""
+  let made = ["customer", "name", "phone_number", "order", "cake", "day", "price", "paid", "stage", "new", "baked", "picked_up"]
+  expect heard_gaps(CAKES, made) == ["I want to see how much money people still owe me."], str(heard_gaps(CAKES, made))
+  // the app the 3b made up the first time: what was said is named as missing
+  let wrong = heard_gaps(CAKES, ["customer", "app_name", "customer_management", "order_tracking", "name", "phone_number"])
+  expect len(wrong) > 4, str(wrong)
+}
+test "the projects built before are read as they were" {
+  let g = "Keep track of my gigs: the venue, the date, the fee, whether I was paid, and the stage (booked, played or cancelled)."
+  expect heard_things(g) == ["gig"], str(heard_things(g))
+  expect _h_told(g, "gig") == "venue:text date:text fee:number paid:yes or no stage:choices", _h_told(g, "gig")
+  let c = "I want to keep track of my clients and their jobs. Each client has a name, a phone and an email. Each job has a title, the price, the hours and whether it is done."
+  expect heard_things(c) == ["client", "job"], str(heard_things(c))
+  expect _h_told(c, "client") == "name:text phone:text email:text", _h_told(c, "client")
+  expect _h_told(c, "job") == "title:text price:number hours:number done:yes or no", _h_told(c, "job")
+  expect heard_of(c, "job") == "client"
+  expect len(heard_gaps(g, ["gig", "venue", "date", "fee", "paid", "stage", "booked or played or cancelled"])) == 0, str(heard_gaps(g, ["gig", "venue", "date", "fee", "paid", "stage", "booked or played or cancelled"]))
+  expect len(heard_gaps(c, ["client", "job"])) == 0, str(heard_gaps(c, ["client", "job"]))
+}
+test "other ways people say it" {
+  let p = "I have lots of plants. Help me remember my plants, when I watered them and where they are. Remind me when one is dry."
+  expect heard_things(p) == ["plant"], str(heard_things(p))
+  expect len(heard_parts(p, "plant", ["plant"])) == 2, _h_told(p, "plant")
+  let seen = heard_gaps(p, ["plant", "watered", "where"])
+  expect seen contains "Remind me when one is dry.", str(seen)
+  let b = "Keep a list of my books and my records. Each book has a title and an author."
+  expect heard_things(b) == ["book", "record"], str(heard_things(b))
+}

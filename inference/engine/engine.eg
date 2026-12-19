@@ -7,8 +7,18 @@ use "../route/route.eg" as R
 /** the engine answers /health with 200 once its model is loaded (503 while loading) */
 fn up(port) = R.call(port, "GET", "/health", null).status == 200
 
+// C1 (docs/2026-11-02-cos-the-application-phasemap.spec, his "consolidate the supervisers"): one supervisor. An engine cos-core holds (it keeps
+// cos/data/supervisor/<process>.state) is asked of its file, start or stop; COS's door only for one it does not hold
+let ASKS = "cos/data/supervisor"
+fn _held(process) = path_exists(ASKS + "/" + process + ".state")
+fn _ask(process, what) {
+  write_file(ASKS + "/" + process + ".ask", what)
+  return { ok: true, why: null }
+}
+
 /** COS wakes the engine (POST …/touch): { ok, why } */
 fn wake(cos, process) {
+  if _held(process) { return _ask(process, "start") }
   let a = R.call(cos, "POST", "/api/cos/systems/" + process + "/touch", { by: "inference" })
   if a.status == 200 { return { ok: true, why: null } }
   if a.status == 0 { return { ok: false, why: "COS does not answer on :" + str(cos) } }
@@ -19,6 +29,7 @@ fn wake(cos, process) {
  *  sat "Loading model" ten minutes beside the qwen 3b, "failed to fit params to free device memory"), so the engine woken first asks COS to
  *  stop the others that are up. James, 2026-12-06: "i need copilot working for the chat tunnel end point and the models working." */
 fn sleep(cos, process) {
+  if _held(process) { return _ask(process, "stop") }
   let a = R.call(cos, "POST", "/api/cos/systems/" + process + "/stop", { by: "inference: one model on the card at a time (PG4)" })
   if a.status == 200 { return { ok: true, why: null } }
   return { ok: false, why: "COS answered " + str(a.status) + ": " + slice(a.body, 0, 200) }

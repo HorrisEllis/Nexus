@@ -1,0 +1,103 @@
+// things.eg  an idea that keeps things, read from a person's words: what is kept of each (what it keeps: heard.eg). The words first; what they leave out the local model says, and it is marked. EMB23b
+//   parts(words, name, all) → [{ name, label, kind, choices }]   kind "" when the words do not say it
+use "../../build/work/named.eg" as N
+let KEEP = ["keep track of ", "keeps track of ", "keep a list of ", "keeps a list of ", "keep a log of ", "a list of ", "a log of ", "track of ", "track ", "keeps ", "keep ", "log ", "save ", "store ", "remember ", "collect ", "organise ", "organize ", "record "]
+let LEAD = ["all ", "my ", "the ", "every ", "their ", "our ", "a ", "an ", "any ", "of ", "and ", "also "]
+let STOP = [". ", "; ", ": ", "\n", " with ", " that ", " i ", " so ", " for each", " for every", " to ", " who ", " which ", " in ", " on ", " at ", " from "]
+let OF = ["for each one i want ", "for each one ", "each one has ", "each has ", "for each i want ", "i want to keep ", "with its ", "with the ", "with their ", "with ", "it has ", "they have "]
+let NOISE = ["whether", "if", "i", "it", "is", "was", "were", "been", "has", "have", "had", "the", "a", "an", "my", "its", "their", "of", "how", "much", "many", "what", "when", "where", "who", "got", "am", "are", "they", "he", "she", "to", "in", "for", "on", "that", "this", "we", "did", "do", "keep", "each", "one", "me", "us", "you", "them", "yet", "still", "want", "wants", "need", "needs"]
+let COUNTED = ["how many", "how much", "number of", "price", "cost", "fee", "amount", "hours", "minutes", "miles", "total", "rating", "score", "age", "year", "weight", "pay"]
+let SPOKEN = ["name", "title", "notes", "note", "address", "email", "phone", "date", "day", "place", "venue", "who", "where", "when", "description", "link"]
+fn cut(t, stops) {
+  var at = len(t)
+  for s in stops {
+    let a = find_text(lower(t), s)
+    if a >= 0 and a < at { at = a }
+  }
+  return slice(t, 0, at)
+}
+fn bare(t) {
+  var s = trim(t)
+  var more = true
+  while more {
+    more = false
+    for w in LEAD { if not more and lower(s) starts_with w {
+      s = trim(slice(s, len(w), len(s)))
+      more = true
+    } }
+  }
+  while s != "" and (s ends_with "." or s ends_with "," or s ends_with ":") { s = trim(slice(s, 0, len(s) - 1)) }
+  return s
+}
+/** a name for one of them: gigs is gig */
+fn one(w) {
+  if w ends_with "ies" and len(w) > 4 { return slice(w, 0, len(w) - 3) + "y" }
+  for e in ["ches", "shes", "sses", "xes"] { if w ends_with e { return slice(w, 0, len(w) - 2) } }
+  if w ends_with "s" and not (w ends_with "ss") and len(w) > 3 { return slice(w, 0, len(w) - 1) }
+  return w
+}
+/** the items of a list as they were said, "their" and "my" still on them */
+fn items_raw(t) = filter(map(split(replace(replace(t, ", and ", ", "), " and ", ", "), ","), fn(x) = trim(x)), fn(x) = bare(x) != "")
+fn items_of(t) = map(items_raw(t), fn(x) = bare(x))
+/** what a part is, by its own words; "" when they do not say */
+fn kinded(label) {
+  let low = lower(label)
+  let ws = split(low, " ")
+  if ws[0] == "whether" or ws[0] == "if" { return "yes or no" }
+  for w in COUNTED { if find_text(" " + low + " ", " " + w + " ") >= 0 { return "number" } }
+  for w in SPOKEN { if ws contains w { return "text" } }
+  if ws[0] == "what" { return "text" }
+  return ""
+}
+fn _named(label) {
+  var l = filter(split(replace(replace(lower(label), "-", " "), "'", ""), " "), fn(w) = w != "" and not (NOISE contains w))
+  if len(l) == 0 { l = split(lower(label), " ") }
+  return N.named(join(slice(l, 0, 3), " "), "_")
+}
+/** the part of the words that says what is kept of it */
+fn _says(words, name, all) {
+  let flat = replace(words, "\n", ". ") + ". "
+  let low = lower(flat)
+  let plain = replace(name, "_", " ")
+  for k in ["each " + plain + " has ", "every " + plain + " has ", "for each " + plain + ", i want ", "for each " + plain + " i want ", "for each " + plain + ", ", "for each " + plain + " ", "a " + plain + " has "] {
+    let a = find_text(low, k)
+    if a >= 0 { return cut(slice(flat, a + len(k), len(flat)), [". ", "; "]) }
+  }
+  if len(all) > 1 { return "" }
+  let c = find_text(flat, ": ")
+  if c >= 0 { return cut(slice(flat, c + 2, len(flat)), [". ", "; "]) }
+  for k in OF {
+    let a = find_text(low, k)
+    if a >= 0 { return cut(slice(flat, a + len(k), len(flat)), [". ", "; "]) }
+  }
+  return ""
+}
+/** "its stage (idea, demo or done)": the choices in brackets are taken out first, so their commas part nothing */
+fn parts(words, name, all) {
+  var t = _says(words, name, all)
+  var picks = {}
+  var n = 0
+  while find_text(t, "(") >= 0 and find_text(t, ")") > find_text(t, "(") {
+    let a = find_text(t, "(")
+    let b = find_text(t, ")")
+    picks["pick" + str(n)] = map(items_of(replace(slice(t, a + 1, b), " or ", ", ")), fn(x) = N.named(x, "_"))
+    t = trim(slice(t, 0, a)) + " pick" + str(n) + slice(t, b + 1, len(t))
+    n = n + 1
+  }
+  var out = []
+  for x in items_of(t) {
+    var label = x
+    var choices = []
+    for k in keys(picks) { if label ends_with " " + k {
+      label = slice(label, 0, len(label) - len(k) - 1)
+      choices = picks[k]
+    } }
+    let nm = _named(label)
+    if nm != "" and len(filter(out, fn(o) = o.name == nm)) == 0 and len(out) < 10 {
+      var kind = kinded(label)
+      if len(choices) > 1 { kind = "choices" } else { choices = [] }
+      out[len(out)] = { name: nm, label: label, kind: kind, choices: choices }
+    }
+  }
+  return out
+}

@@ -1,0 +1,50 @@
+// inference/hats/test/wear.test.eg — PG6c (a): a hat worn on an ask, any model (docs/2026-11-25-cos-pages-the-models-phasemap.spec, ADDENDUM 2026-12-19).
+// It writes under inference/inference.database of the folder it RUNS IN, so it runs from an empty folder (it refuses in Nexus's).
+use "../hats.eg" as H
+
+if path_exists("_archive/retired-2026-12-16/inference/door.eg") {
+  print("run this from an empty folder: it writes under inference/inference.database")
+  exit(2)
+}
+var passed = 0
+var failed = 0
+fn check(id, ok, what) {
+  if ok { print(id + " PASS " + what) } else { print(id + " FAIL " + what) }
+  return ok
+}
+
+let hat = { name: "The Builder", who: "someone who builds what he asked and proves it", purpose: "build his ideas piece by piece", voice: "Short and plain",
+  tasks: ["build the smallest piece", "prove it on his screen"], responsibilities: ["his words kept as said"], rules: ["never claim what was not measured"],
+  examples: [{ asked: "done?", answered: "Built and measured: 3 of 3." }], settings: { temperature: 0.3, max_tokens: 400, top_k: 20 }, model: "em-0.6b" }
+let m = H.make(hat, 10)
+let asked = [{ role: "user", content: "what next?" }]
+
+let w = H.ask({ do: "wear", id: "the-builder", messages: asked, ask: {} }, 11)
+let sys = w.messages[0].content
+if check("WR-01", w.ok and len(w.messages) == 2 and w.messages[0].role == "system" and w.messages[1].content == "what next?", "worn: its words first, the ask after") { passed = passed + 1 } else { failed = failed + 1 }
+if check("WR-02", find_text(sys, "You are The Builder: someone who builds") == 0 and find_text(sys, "Your tasks: build the smallest piece; prove it on his screen") > 0
+  and find_text(sys, "What you answer for: his words kept as said") > 0 and find_text(sys, "Your rules: never claim") > 0 and find_text(sys, "You answered: Built and measured") > 0,
+  "its personality, tasks, responsibilities, rules and examples said") { passed = passed + 1 } else { failed = failed + 1 }
+if check("WR-03", w.temperature == 0.3 and w.max_tokens == 400 and w.model == "em-0.6b" and w.settings.top_k == 20 and w.size == len(sys),
+  "his values: its settings fill what the ask left open; its model; the size of its words") { passed = passed + 1 } else { failed = failed + 1 }
+
+let own = H.ask({ do: "wear", id: "the-builder", messages: [{ role: "system", content: "Answer in one line." }, { role: "user", content: "hi" }], ask: { temperature: 0.9, model: "huihui-3b" } }, 12)
+if check("WR-04", own.ok and len(own.messages) == 2 and find_text(own.messages[0].content, "You are The Builder") == 0 and find_text(own.messages[0].content, "\n\nAnswer in one line.") > 0,
+  "a system message the ask has is kept, after the hat's words") { passed = passed + 1 } else { failed = failed + 1 }
+if check("WR-05", own.temperature == 0.9 and own.model == "huihui-3b" and own.max_tokens == 400, "the ask's own values win; the hat fills the rest") { passed = passed + 1 } else { failed = failed + 1 }
+
+let bare = H.make({ name: "" + "Bare" }, 13)
+let b = H.ask({ do: "wear", id: "bare", messages: asked, ask: {} }, 14)
+if check("WR-06", b.ok and b.messages[0].content == "You are Bare" and b.temperature == null and b.model == null, "a hat with only a name says only that; nothing added") { passed = passed + 1 } else { failed = failed + 1 }
+
+write_file("inference/inference.database/hats/wear.settings", "tasks = What you do:\nbetween = ,\n")
+let said = H.ask({ do: "wear", id: "the-builder", messages: asked, ask: {} }, 15).messages[0].content
+if check("WR-07", find_text(said, "What you do: build the smallest piece, prove it on his screen") > 0, "the words it says are his to change in wear.settings") { passed = passed + 1 } else { failed = failed + 1 }
+remove_path("inference/inference.database/hats/wear.settings")
+
+H.put_away("the-builder", "test", 16)
+if check("WR-08", not H.ask({ do: "wear", id: "the-builder", messages: asked, ask: {} }, 17).ok and not H.ask({ do: "wear", id: "nobody", messages: asked, ask: {} }, 18).ok,
+  "a hat put away, or not there, is not worn") { passed = passed + 1 } else { failed = failed + 1 }
+
+print(str(passed) + " passed, " + str(failed) + " failed")
+if failed > 0 { exit(1) }

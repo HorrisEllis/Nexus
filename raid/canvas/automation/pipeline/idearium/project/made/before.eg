@@ -1,0 +1,15 @@
+// before(dir, door, s, v)  { off, first }: the gap before a thing it tells that is no one sum of what is known: what must be known first, to be a task of its own (EMB16c). first: { name, label } or null
+use "../../build/work/ask.eg" as Q
+use "../../build/work/named.eg" as N
+use "./draft.eg" as D
+fn before(dir, door, s, v) {
+  let r = Q.ask(door, "Someone wants: \"" + D.words_of(dir) + "\"\nKnown already: " + join(map(s.known, fn(k) = k.label), ", ") + ".\nIt is not clear yet how this is worked out: " + v.label + ".\n\nWhich one number must be worked out first, from what is known, before that? One line, exactly in this form: FIRST name | label\nWrite only the line.", 0.2)
+  if r == null { return { off: true, first: null } }
+  let at = find_text(r, "FIRST")
+  if at >= 0 {
+    let ps = split(split(slice(r, at + 5, len(r)), "\n")[0], "|")
+    let name = N.named(ps[0], "_")
+    if name != "" and len(ps) >= 2 and not ((map(s.known, fn(k) = k.name) + map(s.ends, fn(k) = k.name)) contains name) { return { off: false, first: { name: name, label: D._tidy(ps[1]) } } }
+  }
+  return { off: false, first: null }
+}

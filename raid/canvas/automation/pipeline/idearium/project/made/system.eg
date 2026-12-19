@@ -1,0 +1,276 @@
+// system.eg  a system that keeps things, built a task at a time (EMB23): what is kept and what is kept of each (an idea), the spec, what the spec says, each gap filled, the whole, the core, its face, the piece used.
+// system(road, name) the tasks it begins with · system_does(p, s, t, tasks) one of them done, as does.eg's. James Brooks, 2026-12-18: "this is meant to be autonomous. why does it need me to answer them?"
+use "../../../../../../../emerge/kinds/spec/written.eg" as W
+use "../../../../../../../emerge/kinds/spec/slotted.eg" as S
+use "../../../../../../../emerge/kinds/spec/fielded.eg" as E
+use "../../build/work/ask.eg" as Q
+use "../../build/work/core.eg" as C
+use "../../build/work/piece.eg" as Pi
+use "../../build/work/root.eg" as Ro
+use "../../build/work/uuid.eg" as U
+use "../../build/work/seen.eg" as Se
+use "./draft.eg" as D
+use "./picked.eg" as K
+use "./said_spec.eg" as Sp
+use "./things.eg" as T
+use "./heard.eg" as H
+use "./road.eg" as Rd
+let FORMS = "/raid/canvas/automation/pipeline/idearium/build/forms"
+fn _t(id, does, needs, gives, of) = { id: id, does: does, needs: needs, gives: gives, of: of }
+fn _whole(needs) = _t("whole", "The whole map: every gap filled", needs, ["whole"], { kind: "whole" })
+fn system(road, name) {
+  let spec = "spec " + name
+  var l = []
+  if road == "things" { l = [_t("things", "The start: what it keeps", ["kind"], ["things"], { kind: "things" }), _t("spec." + name, "Its spec, from the map", ["things"], [spec], { kind: "drawn" })] }
+  if road == "spec" { l = [_t("spec." + name, "Its spec, in Emerge's fields", [], [spec], { kind: "turned" })] }
+  var needs = []
+  if road != "there" { needs = [spec] }
+  if road != "spec" { l = l + [_t("heard", "What was asked for, against what is in it", ["whole"], ["heard"], { kind: "heard" })] }
+  return l + [_t("read", "What the spec says, and every gap in it", needs, ["read"], { kind: "read" }), _whole(["read"]),
+    _t("system.core", "Its core, built in its own folder and folded", ["whole"], ["system core"], { kind: "core" }), _t("system.face", "What is seen: its face, from what it keeps", ["system core"], ["system face"], { kind: "face" }),
+    _t("system.piece", "The piece: packed, opened in Emergence and used by its own buttons", ["system face"], ["system piece"], { kind: "piece" }),
+    _t("seen", "Its core, built again with all it was given, and opened: each file in its line", ["system piece"], ["core seen"], { kind: "seen" })]
+}
+fn _spec(p) {
+  var w = W.read(utf8(read_bytes(p.file)))
+  // a part that is set is set on itself: its value is what is pressed
+  let said = get(w, "answers", {})
+  for i in 0..len(w.events) {
+    let v = split(w.events[i].name + ".", ".")[1]
+    if v starts_with "set_" and has(said, w.events[i].name + " changes") { w.events[i]["sets"] = slice(v, 4, len(v)) }
+  }
+  return w
+}
+fn _made(p) {
+  let w = _spec(p)
+  return { w: w, r: S.files(w, get(w, "answers", {})) }
+}
+fn _gap_id(q) {
+  var o = ""
+  for c in split(lower(q.id), "") { if c matches "^[a-z0-9]$" { o = o + c } else if o != "" and not (o ends_with "_") { o = o + "_" } }
+  return "gap." + o
+}
+/** the gaps not on the map yet that have something to be picked from */
+fn _gaps(m, tasks) = filter(m.r.gaps, fn(q) = len(get(q, "choices", [])) > 0 and not has(tasks, _gap_id(q)))
+fn _of_gaps(qs) = map(qs, fn(q) = _t(_gap_id(q), q.ask, ["read"], [_gap_id(q)], { kind: "gap", q: q }))
+fn _why(w) {
+  if get(w, "why", "") != "" { return "the spec cannot be read: " + w.why }
+  if len(w.records) == 0 { return "the spec does not say what it keeps: a name, then its fields" }
+  return ""
+}
+fn _lines(l) = join(filter(l, fn(x) = x != ""), "; ")
+/** the files a spec made here before, gone before it is made again: only what is listed */
+fn _clear(dir) {
+  let f = dir + "/spec/made.txt"
+  if not path_exists(f) { return null }
+  for x in split(utf8(read_bytes(f)), "\n") { if x != "" and find_text(x, "..") < 0 and path_exists(dir + "/" + x) { remove_path(dir + "/" + x) } }
+  return null
+}
+/** a folder copied, but not what was folded from it before */
+fn _copy(from, to) {
+  if not path_exists(to) { make_dir(to) }
+  for n in list_dir(from) {
+    let a = from + "/" + n
+    if not is_dir(a) { write_bytes(to + "/" + n, read_bytes(a)) }
+    else if n != "core" or path_exists(a + "/core.eg") { _copy(a, to + "/" + n) }
+  }
+  return null
+}
+fn _no(s, why) = { ok: false, off: false, why: why, came: "", gap: "", s: s, put: [] }
+fn _off(s, door) = { ok: false, off: true, why: "the model is not answering on " + str(door), came: "", gap: "", s: s, put: [] }
+fn _things(p, s, tasks, words) {
+  var l = H.heard_things(words)
+  var by = "the words"
+  if len(l) == 0 {
+    var seen = []
+    for w in split(lower(words), " ") {
+      let n = T.one(join(filter(split(w, ""), fn(c) = c matches "^[a-z]$"), ""))
+      if len(n) > 2 and not (seen contains n) and not (T.NOISE contains n) { seen[len(seen)] = n }
+    }
+    let a = K.picked(p.door, "Someone wants an app. In their words: \"" + words + "\"\nIt keeps a list of one kind of thing. That thing is a:", seen)
+    if a.off { return _off(s, p.door) }
+    l = [a.value]
+    by = a.by
+  }
+  var now = s
+  now.things = map(l, fn(n) = { name: n, parts: [], of: [] })
+  var put = map(l, fn(n) = _t("kept." + n, "What is kept of each " + replace(n, "_", " "), ["things"], ["kept " + n], { kind: "kept", name: n }))
+  var again = clone(tasks["spec." + p.name])
+  again.needs = map(l, fn(n) = "kept " + n)
+  return { ok: true, off: false, why: "", came: join(map(l, fn(n) = replace(n, "_", " ")), ", ") + " (" + by + ")", gap: "", s: now, put: put + [again] }
+}
+fn _kept(p, s, nm, words) {
+  let all = map(s.things, fn(x) = x.name)
+  let plain = replace(nm, "_", " ")
+  var ps = H.heard_parts(words, nm, all)
+  var miss = ""
+  if len(ps) == 0 {
+    let item = "[a-z]+ (\" \" [a-z]+)?"
+    let a = Q.held(p.door, "Someone wants an app. In their words: \"" + words + "\"\nFor each " + plain + " it keeps these details, the name first, short words:", "root ::= " + item + " \", \" " + item + " \", \" " + item + " (\", \" " + item + ")?", 0.2)
+    if a == null { return _off(s, p.door) }
+    ps = T.parts("Each " + plain + " has " + a, nm, [nm])
+    miss = "the words do not say what is kept of each " + plain + ": the local model said it"
+  }
+  var told = []
+  // counted or ticked before it is called anything, it has nothing to be told apart by: it is given a name
+  if len(filter(ps, fn(x) = ["name", "title"] contains x.name)) == 0 and (T.kinded(ps[0].label) == "number" or ["number", "yes or no"] contains ps[0].kind) {
+    ps = [{ name: "name", label: "name", kind: "text", choices: [] }] + ps
+    told = ["a name added, to tell one from another"]
+  }
+  for i in 0..len(ps) {
+    var by = ""
+    if ps[i].kind == "" {
+      let a = K.holds(p.door, plain, ps[i].label)
+      if a.off { return _off(s, p.door) }
+      ps[i].kind = a.value
+      by = ", " + a.by
+    }
+    var k = ps[i].kind
+    if k == "choices" { k = join(ps[i].choices, " or ") }
+    told[len(told)] = replace(ps[i].name, "_", " ") + " (" + k + by + ")"
+  }
+  var at = 0
+  for i in 0..len(all) { if all[i] == nm { at = i } }
+  var of = []
+  // what it belongs to: the words say it ("their orders"), or it is one that comes before it in them
+  let theirs = H.heard_of(words, nm)
+  if theirs != "" and all contains theirs {
+    of = [theirs]
+    told[len(told)] = "belongs to a " + replace(theirs, "_", " ")
+  }
+  else if at > 0 {
+    let a = K.picked(p.door, "Someone wants an app. In their words: \"" + words + "\"\nEach " + plain + " belongs to one:", map(slice(all, 0, at), fn(x) = replace(x, "_", " ")) + ["nothing"])
+    if a.off { return _off(s, p.door) }
+    if a.value != "nothing" {
+      of = [replace(a.value, " ", "_")]
+      told[len(told)] = "belongs to a " + a.value + " (" + a.by + ")"
+    }
+  }
+  var now = s
+  now.things[at].parts = filter(ps, fn(x) = not (of contains x.name))
+  now.things[at].of = of
+  return { ok: true, off: false, why: "", came: join(told, ", "), gap: miss, s: now, put: [] }
+}
+fn _core(p, s) {
+  let m = _made(p)
+  let root = Ro.root()
+  let fs = filter(m.r.files, fn(f) = not (f.path starts_with "idea/") and not (f.path starts_with "spec/"))
+  _clear(p.dir)
+  // the fold of the last build is a copy of this core: two of one uuid are not built
+  if path_exists(p.dir + "/core") and not path_exists(p.dir + "/core/core.eg") { remove_path(p.dir + "/core") }
+  S.put(p.dir, fs)
+  write_bytes(p.dir + "/spec/made.txt", bytes(join(map(fs, fn(f) = f.path), "\n")))
+  let asks = ["build", root + "/emerge/emerge/lang/native/bin/emerge.exe", p.dir]
+  var b = C.maker(root, asks)
+  if not b.ok { b = C.maker(root, asks) }
+  if not b.ok { return _no(s, "the core did not build: " + slice(b.said, max(0, len(b.said) - 700), len(b.said))) }
+  // folded, all that is in it as one file beside its program: what the zip carries, and what can be put anywhere
+  let f = root + "/build/folded/" + p.name
+  if path_exists(f) { remove_path(f) }
+  for d in [root + "/build", root + "/build/folded"] { if not path_exists(d) { make_dir(d) } }
+  _copy(p.dir, f)
+  let c = C.maker(root, ["contract", f])
+  let one = f + "/" + p.name
+  if not path_exists(one + ".world.eg") or not path_exists(one + ".exe") { return _no(s, "the core did not fold: " + slice(c.said, 0, 400)) }
+  if not path_exists(p.dir + "/core") { make_dir(p.dir + "/core") }
+  for n in [p.name + ".exe", p.name + ".world.eg"] { write_bytes(p.dir + "/core/" + n, read_bytes(f + "/" + n)) }
+  // a copy of this project packed for its zip, said so beside it: a folder with one world file alone is a folded core, and this one is the project twice (EMB24 (b) i)
+  write_bytes(p.dir + "/core/packed.txt", bytes("The folded copy of " + p.name + " that its zip carries: " + p.name + ".exe and " + p.name + ".world.eg. Not a core of this folder; the project is the folder above.\n"))
+  remove_path(f)
+  return { ok: true, off: false, why: "", came: str(len(fs)) + " files, built, and folded to " + str(round(len(read_bytes(p.dir + "/core/" + p.name + ".world.eg")) / 1024)) + " KB", gap: "", s: s, put: [] }
+}
+fn _face(p, s) {
+  let w = _spec(p)
+  let n = p.name
+  write_bytes(p.dir + "/ui/" + n + ".eg", bytes("// " + n + ".eg  its face: EGX's one face for any core, given the shape its spec made (ui/shape.eg)\nuse \"../../../coreface.eg\" as F\nuse \"./shape.eg\" as S\nfn expand() = F.expand(\"" + n + "\", S.shape(), 63)\n"))
+  var t = "// " + n + ".zip  " + replace(slice(w.purpose, 0, 200), "\n", " ") + "\nfield " + n + "-bundle : bundle id \"emergence.bundle." + n + "\" uuid \"" + U.uuid(n + ".bundle") + "\" \{\n  version = \"0.1.0\"\n  brings = []\n"
+  t = t + "  code = [\"ui/" + n + ".eg\"]\n  uses = [\"ui/shape.eg\", \"core/" + n + ".exe\", \"core/" + n + ".world.eg\"]\n  needs = []\n\}\n"
+  write_bytes(p.dir + "/manifest.eg", bytes(t))
+  return { ok: true, off: false, why: "", came: "a page for each thing it keeps, a button for each thing that can happen", gap: "", s: s, put: [] }
+}
+fn system_does(p, old, t, tasks) {
+  var s = clone(old)
+  var r = { ok: true, off: false, why: "", came: "", gap: "", s: s, put: [] }
+  let kind = t.of.kind
+  let words = D.words_of(p.dir)
+  if kind == "things" { return _things(p, s, tasks, words) }
+  if kind == "kept" { return _kept(p, s, t.of.name, words) }
+  if kind == "core" { return _core(p, s) }
+  if kind == "heard" {
+    // against what the written spec keeps, never against the words alone; words that are a spec themselves are read by the spec's own gaps
+    if Rd.is_spec(words) {
+      r.came = "its words are its spec: the gaps are the spec's own"
+      return r
+    }
+    var made = []
+    for x in _spec(p).records {
+      made[len(made)] = x.name
+      for f in x.fields { made = made + [f.name, str(get(f, "type", "")), str(get(f, "says", ""))] }
+    }
+    let left = H.heard_gaps(words, made)
+    r.came = "all that was asked for is in it"
+    if len(left) > 0 {
+      r.came = str(len(left)) + " asked for and not in it yet"
+      r.gap = "not in it yet: " + join(left, " | ")
+    }
+    return r
+  }
+  if kind == "face" { return _face(p, s) }
+  if kind == "drawn" or kind == "turned" {
+    var text = ""
+    if kind == "drawn" { text = Sp.said_spec(p.name, replace(p.name, "-", " "), words, s.things) }
+    else {
+      let a = W.turned(words)
+      if not a.ok { return _no(s, "the spec was not put in fields: " + a.why) }
+      text = a.text
+    }
+    if not path_exists(p.dir + "/spec") { make_dir(p.dir + "/spec") }
+    write_bytes(p.file, bytes(text))
+    let w = _spec(p)
+    r.why = _why(w)
+    r.ok = r.why == ""
+    r.came = str(len(w.records)) + " kept, " + str(len(w.events)) + " can happen"
+  }
+  if kind == "read" {
+    let w = _spec(p)
+    if _why(w) != "" { return _no(s, _why(w)) }
+    let m = _made(p)
+    let g = _gaps(m, tasks)
+    r.put = _of_gaps(g)
+    if len(g) > 0 { r.put = r.put + [_whole(["read"] + map(g, fn(q) = _gap_id(q)))] }
+    r.came = "keeps " + join(map(m.w.records, fn(x) = x.name), ", ") + ". " + str(len(m.w.events)) + " things can happen, " + str(len(m.w.rules)) + " rules, " + str(len(g)) + " gaps"
+    r.gap = _lines(m.r.notes)
+  }
+  if kind == "gap" {
+    let q = t.of.q
+    let a = K.picked(p.door, "A system: " + _spec(p).purpose + "\n" + q.ask + "\nOne of: " + join(q.choices, ", ") + "\nAnswer:", q.choices)
+    if a.off { return _off(s, p.door) }
+    write_bytes(p.file, bytes(E.answered(utf8(read_bytes(p.file)), q.id, a.value)))
+    r.came = a.value + " (" + a.by + ")"
+  }
+  if kind == "whole" {
+    let m = _made(p)
+    // an answer can open another question: it goes on the map, and the whole is looked at again after it
+    let g = _gaps(m, tasks)
+    if len(g) > 0 {
+      r.ok = false
+      r.put = _of_gaps(g) + [_whole(t.needs + map(g, fn(q) = _gap_id(q)))]
+      return r
+    }
+    r.came = str(len(m.w.records)) + " kept, " + str(len(m.w.events)) + " can happen, " + str(len(keys(get(m.w, "answers", {})))) + " answered"
+    r.gap = _lines(map(m.r.gaps, fn(q) = q.ask))
+  }
+  if kind == "piece" {
+    let a = Pi.proven(p.dir, p.name, replace(utf8(read_bytes(Ro.root() + FORMS + "/kept.form")), "@NAME@", p.name))
+    r.ok = a.ok
+    r.why = a.why
+    r.came = a.came
+  }
+  if kind == "seen" {
+    let a = Se.seen(p.dir, p.name)
+    r.ok = a.ok
+    r.why = a.why
+    r.came = a.came
+  }
+  return r
+}

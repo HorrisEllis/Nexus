@@ -268,6 +268,7 @@ fn win_entry() {
 //   | "move" | "down" | "up" | "key" | "wheel" (EGX-M1, 2026-12-02) | "right" (the right button pressed, 2026-12-14) · surface_width() · surface_height() · surface_x() · surface_y() · surface_key()
 //   | "drop" (2026-12-10: files let go on the window, SHELL32 DragAcceptFiles) · surface_dropped() → their paths (surface_x(), surface_y(): where)
 //   | surface_pick(title, endings) → the path of a file the person chose in the system's own window, or null (PK1, 2026-12-17)
+//   | "arrow" (KY1, 2026-12-19: a key that makes no character) · surface_arrow() → left, right, up, down, home, end, pageup, pagedown or delete, "shift+" and "ctrl+" before it
 // The window is borderless (WS_POPUP) and draws nothing of its own; its own hit-testing: 8 px edges resize, the top 28 px drag (the title band)
 // but for its right 92 px (where a program draws its boxes: WM1, 2026-12-17), the rest is the program's (EGX-M1): clicks and keys arrive as events. surface_key() is the character after "key", the wheel's notches after "wheel".
 // Scratch: the heap's first page (w_scr): 256 WNDCLASSEXA · 384 MSG · 448 RECT · 512 PAINTSTRUCT · 640 BITMAPINFOHEADER.
@@ -283,10 +284,12 @@ var s_wy = 0
 var s_ww = 0
 var s_wh = 0
 // EGX-M1 input (2026-12-02; his: "okay i need a demonstation. nothing exists until proven. like need the electron replacement.")
-var s_ev = 0            // pending input: 1 move · 2 down · 3 up · 4 key (a character) · 5 wheel · 6 drop
+var s_ev = 0            // pending input: 1 move · 2 down · 3 up · 4 key (a character) · 5 wheel · 6 drop · 7 right · 8 arrow
 var s_mx = 0
 var s_my = 0
 var s_key = 0
+var s_arrow = 0         // the key that made no character (Windows' number), and what was down with it: 1 shift, 2 ctrl
+var s_with = 0
 // 2026-12-10 — files dropped on the window (WM_DROPFILES): the drop's handle, kept until surface_dropped() reads it or the next drop comes.
 // James Brooks: "Drag and drop zips onto the window." (Emergence's README, "Not yet": the window had no file drop)
 var s_drop = 0
@@ -410,6 +413,12 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     win_call("USER32.dll:DestroyWindow", hwnd, 0, 0, 0, 0, 0, 0)
     return 0
   }
+  if msg == 256 and ((wp >= 33 and wp <= 40) or wp == 46) {  // KY1: Page Up, Page Down, End, Home, the arrows, Delete
+    s_arrow = wp
+    s_with = ((win_call("USER32.dll:GetKeyState", 16, 0, 0, 0, 0, 0, 0) >> 15) & 1) + ((win_call("USER32.dll:GetKeyState", 17, 0, 0, 0, 0, 0, 0) >> 15) & 1) * 2
+    s_ev = 8
+    return 0
+  }
   if msg == 2 {                                             // WM_DESTROY
     s_closed = 1
     win_call("USER32.dll:PostQuitMessage", 0, 0, 0, 0, 0, 0, 0)
@@ -494,6 +503,7 @@ fn rt_b_surface_next() {
       if e == 4 { return "key" }
       if e == 6 { return "drop" }
       if e == 7 { return "right" }
+      if e == 8 { return "arrow" }
       return "wheel"
     }
     // GP4 (2026-12-19): after a frame on the card the next one is asked for at once while the program wants them every 16 ms or less; the
@@ -972,6 +982,24 @@ fn rt_b_surface_height() { return rt_mknum(s_h) }
 fn rt_b_surface_x() { return rt_mknum(s_mx) }
 fn rt_b_surface_y() { return rt_mknum(s_my) }
 fn rt_b_surface_key() { return rt_mknum(s_key) }
+// KY1: the key last heard as "arrow", by name; "" before any
+fn rt_b_surface_arrow() {
+  if s_arrow == 0 { return "" }
+  let sb = rt_sb_new()
+  if s_with & 2 { rt_sb_str(sb, "ctrl+") }
+  if s_with & 1 { rt_sb_str(sb, "shift+") }
+  var n = "left"
+  if s_arrow == 33 { n = "pageup" }
+  if s_arrow == 34 { n = "pagedown" }
+  if s_arrow == 35 { n = "end" }
+  if s_arrow == 36 { n = "home" }
+  if s_arrow == 38 { n = "up" }
+  if s_arrow == 39 { n = "right" }
+  if s_arrow == 40 { n = "down" }
+  if s_arrow == 46 { n = "delete" }
+  rt_sb_str(sb, n)
+  return rt_sb_done(sb)
+}
 // the paths of the files last dropped on the window (after "drop"), as Windows gives them (DragQueryFileA, the same code page as every path
 // this runtime opens); [] when none. Read once: the drop is finished (DragFinish) here. Scratch +2400 holds each path in turn.
 fn rt_b_surface_dropped() {

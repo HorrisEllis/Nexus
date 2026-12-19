@@ -926,3 +926,6 @@ spec:
 #   new writes one; an answer is written into it. Tests: tests/fielded.eg, 4.
 # SE24 ADDENDUM 2026-12-17 (no words left over). James Brooks, 2026-12-17: "no md files period". written.eg turned(text): a spec in words written again in fields, given only when it reads the same; one that
 #   says more than fields hold is read from its own words, kept under it. from-spec turn <words> <fields>. Tried on 60 of the specs in the projects: 60 turned, each reading the same. Tests: tests/turned.eg, 3.
+# SE21 MEASURED 2026-12-19 (fill.trial.eg, the 3b, one run, 100 s, 12 gaps of the coder's: 8 whose answer is known, 4 that cannot be known). Filled right, of 8: asked plainly 3, through his 11 lenses 2, his systems
+#   thinking (related) 3. Filled wrong: 0 in all three. Left open when it cannot be known: 4 of 4 in all three. Plain and related fill different ones: together 5 of 8 (height, borrower, price, strength, tempo).
+#   So the lenses are not joined to this kind of gap (which field an event changes); related beside plain is the better source. Small and one run: a reading, not a proof.

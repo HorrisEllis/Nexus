@@ -9,6 +9,10 @@
 use "../../emerge/emerge/lang/core/coding.eg" as CO
 use "../../emerge/emerge/lang/core/autocomplete.eg" as AC
 use "./work.eg" as WK
+use "./wake.eg" as EN
+use "../../emerge/emerge/lang/cie/from_js.eg" as FJ
+use "../../emerge/emerge/lang/cie/js/emit.eg" as EM
+use "../../emerge/kinds/core/box.eg" as bx
 
 let KEEP = "emerge/data/autocomplete/known.crf"
 
@@ -51,4 +55,113 @@ fn known_of_nexus(root: string): map {
   }
   AC.save(a, keep)
   return { files: read, refused: refused, words: a.words, added: a.words - before, keep: keep }
+}
+
+// ── the 3b writes what it knows best, the compiler makes it Emerge (EMB15d, docs/2026-10-17-pieces-not-order-phasemap.spec ADDENDUM 2026-12-18) ──
+// James Brooks, 2026-12-18: "the 3bs were asked to code what they-re best at then we can use the compiler to translate."
+//   constraints(root)                 → what the model is told beside his words (raid/pipeline/constraints.eg)
+//   holds_by(native)                  → fn(code, examples) → "" when every example holds, built and run by the native compiler
+//   by_js(root, door, model, q)       → { passed, text, tries: [{ said, text, check, ms }] }   q: { name, params, does, examples, tries }
+let JS_SHIM = "../emerge/emerge/lang/cie/js/js.eg"
+
+fn constraints(root: string): list {
+  let f = root + "/raid/pipeline/constraints.eg"
+  if not path_exists(f) { return [] }
+  let r = bx.parse(read_file(f), [])
+  if not r.ok { return [] }
+  return map(r.boxes, fn(b) = str(b.fields.says))
+}
+
+// a piece kept in Pillar names Emerge's js from its own folder; it is tried one folder nearer
+fn holds_by(native: string): any = fn(code, examples) = CO._tested(native, replace(code, "\"../../emerge/", "\"../emerge/"), examples)
+
+fn js_ask(q: map, told: list, failed: string): string {
+  var t = "Write one JavaScript function, " + q.name + "(" + join(q.params, ", ") + ").\nWhat it does: " + str(get(q, "does", "")) + "\nThese must hold:\n" + join(map(get(q, "examples", []), fn(x) = str(x)), "\n") + "\n"
+  if len(told) > 0 { t = t + join(told, "\n") + "\n" }
+  if failed != "" { t = t + "This was tried and failed, write it differently:\n" + failed + "\n" }
+  return t + "Give only the code."
+}
+
+/** the code in a reply: what is in its first fence, or all of it */
+fn js_of(reply: string): string {
+  let a = find_text(reply, "```")
+  if a < 0 { return trim(reply) }
+  var rest = slice(reply, a + 3, len(reply))
+  let nl = find_text(rest, "\n")
+  if nl >= 0 { rest = slice(rest, nl + 1, len(rest)) }
+  let b = find_text(rest, "```")
+  if b >= 0 { rest = slice(rest, 0, b) }
+  return trim(rest)
+}
+
+/** what each example gave and what it must give, for the ones that do not hold (EMB15f): "expectation failed" alone tells a model nothing */
+fn came_out(native: string, text: string, examples: list): string {
+  var body = text + "\n"
+  for x in examples {
+    let at = find_text(str(x), ") == ")
+    if at >= 0 {
+      let left = slice(x, 0, at + 1)
+      let right = slice(x, at + 5, len(x))
+      body = body + "if repr(" + left + ") != repr(" + right + ") \{ print(" + bx.quote(replace(replace(left, "\{", "("), "\}", ")") + " gave ") + " + repr(" + left + ") + \", it must give \" + repr(" + right + ")) \}\n"
+    }
+  }
+  let f = "data/coding-out-" + str(now_ms())
+  write_file(f + ".eg", body)
+  let b = proc_run(native, [f + ".eg", "-o", f + ".exe", "--target", "windows", "--no-changes"])
+  var out = ""
+  if b.code == 0 { out = trim(CO.run_for(f + ".exe", CO.RUN_MS).out) }
+  if path_exists(f + ".eg") { remove_path(f + ".eg") }
+  if path_exists(f + ".exe") { remove_path(f + ".exe") }
+  return out
+}
+
+fn by_js(root: string, door: string, model: string, q: map): map {
+  let native = root + "/emerge/emerge/lang/native/bin/emerge.exe"
+  let holds = holds_by(native)
+  if EM.name_(q.name) != q.name { return { passed: false, text: "", tries: [{ said: "", text: "", check: "Emerge keeps the word " + q.name + " for itself: give the piece another name", ms: 0 }] } }
+  let told = constraints(root)
+  // the door is asked for once, and again when COS does not answer at once: that is not a try of the model's (2026-12-18, 2 of 64 asks were lost to it)
+  var at = door
+  var asked = 0
+  while at == "" and asked < 4 {
+    let e = EN.engine(model)
+    at = e.door
+    asked = asked + 1
+    if at == "" and asked == 4 { return { passed: false, text: "", tries: [{ said: "", text: "", check: str(e.why), ms: 0 }] } }
+    if at == "" { sleep_ms(1500) }
+  }
+  var tries = []
+  var failed = ""
+  var i = 0
+  while i < num(get(q, "tries", 3)) {
+    let t0 = now_ms()
+    let r = WK._send(at, model, { model: model, messages: [{ role: "user", content: WK.ascii(js_ask(q, told, failed)) }], temperature: 0.3 * i, max_tokens: 900 })
+    if r.why != null { return { passed: false, text: "", tries: push(tries, { said: "", text: "", check: r.why, ms: now_ms() - t0 }) } }
+    let js = js_of(r.text)
+    var text = ""
+    var check = ""
+    try {
+      let e = FJ.translate(js, q.name + ".js", JS_SHIM)
+      text = e.text
+      if not e.ok { check = "could not be read as JavaScript: " + join(map(e.refused, fn(x) = str(x)), "; ") + " " + str(e.why) }
+      else if find_text(text, "fn " + q.name + "(") < 0 { check = "there is no function named " + q.name }
+      else {
+        check = holds(text, get(q, "examples", []))
+        if find_text(check, "expectation failed") >= 0 {
+          let gave = came_out(native, text, get(q, "examples", []))
+          if gave != "" { check = gave }
+        }
+      }
+    } else x { check = "stopped: " + str(get(x, "message", x)) }
+    tries = push(tries, { said: js, text: text, check: check, ms: now_ms() - t0 })
+    if check == "" { return { passed: true, text: text, tries: tries } }
+    failed = js + "\n(" + slice(check, 0, 300) + ")"
+    i = i + 1
+  }
+  return { passed: false, text: "", tries: tries }
+}
+
+test "the code is what is in the fence" {
+  expect js_of("Here:\n```javascript\nfunction a(b) \{ return b \}\n```\nDone") == "function a(b) \{ return b \}"
+  expect js_of("function a() \{\}") == "function a() \{\}"
 }

@@ -634,3 +634,392 @@ field e59 : entry id "ledger.2026-12-19.59" uuid "2026-12-19-59" {
   open = ["it only fires while the toolbox is running: starting with Windows is his go", "the old task EmbodimentTimerGuard still fails every minute", "written in the toolbox's JavaScript, not Emerge yet"]
   read_next = ["Open Loops/Rabbithole-main/specs/toolbox-merge.spec.eg"]
 }
+field e60 : entry id "ledger.2026-12-19.60" uuid "2026-12-19-60" {
+  at = "2026-12-19"
+  what = "ABOUT TO build a tiny EGX window that opens a .eg, edits it, builds it and runs it, causes and hash kept for a CRF-CIE-EG file"
+  words = ["i need a tiny egx build ide for crf-cie-eg so i can open it."]
+  proof = ["its text checks pass", "a broken line is shown at its line", "a CRF-CIE-EG file saved reads back whole with its cause", "open on his screen"]
+  read_next = ["EmergentGraphics/spec/ide.spec.eg"]
+}
+field e61 : entry id "ledger.2026-12-19.61" uuid "2026-12-19-61" {
+  at = "2026-12-19"
+  what = "DONE: the tiny build window on EGX (e60): open, edit, save as CRF-CIE-EG, build, run"
+  words = ["why does it say utf-8?"]
+  measured = ["text checks 19 of 19", "the real window: typed, saved (first bytes C0 C1 01), built, run, output shown; drag, copy, paste; unsaved text back after closing", "990 KB; 57 MB before and after 600 pointer moves"]
+  open = ["arrow keys and Delete: Emerge's window door passes letters only (rt_win.eg); one change there gives them to every program", "not committed"]
+  read_next = ["EmergentGraphics/spec/ide.spec.eg"]
+}
+field e62 : entry id "ledger.2026-12-19.62" uuid "2026-12-19-62" {
+  at = "2026-12-19"
+  what = "ABOUT TO add to the build window: autocorrect (Emerge's own rules), a shelf of the Emerge, EGX and Pillar SDKs, a second pane with the screen the code makes, and the compiler as a part of Emerge's SDK (check, build, where the error is)"
+  words = ["can you add the autocorrect? the sdks for emerge, emergentgraphics, and pillar. also duel pane and the compiler, should the compiler have an sdk?"]
+  proof = ["a slip put right and taken back", "a part of each SDK put into a file and the file builds", "a scene redrawn as it is typed", "an error lit at its line before BUILD is pressed"]
+  read_next = ["EmergentGraphics/spec/ide.spec.eg", "Emerge/emerge/lang/core/compile.eg"]
+}
+field e63 : entry id "ledger.2026-12-19.63" uuid "2026-12-19-63" {
+  at = "2026-12-19"
+  what = "DONE: autocorrect, the Emerge, EGX and Pillar shelf, the second pane and the compiler's part (lang/core/compile.eg, in both places) in the build window (e62)"
+  measured = ["44 checks pass", "the real window: 49 MB in use and level through 600 ms apart redraws, 1500 lines checked 10 times in 0.25 s of the window's own time", "with the graphics card the same window took 1.8 GB and 6 s for two frames, the first version too; it is painted without it now"]
+  open = ["why the card path costs that (egx/host/card.eg, gpu_shade): every EGX app drawn by the card may pay it", "arrow keys and Delete (rt_win.eg)", "not committed"]
+  read_next = ["EmergentGraphics/spec/ide.spec.eg", "Emerge/emerge/lang/core/compile.eg"]
+}
+field e64 : entry id "ledger.2026-12-19.64" uuid "2026-12-19-64" {
+  at = "2026-12-19 08:36"
+  what = "ABOUT TO give every Emerge window the arrow keys, Delete, Home, End, Page Up and Page Down (Emerge KY1), then use them in the build window"
+  words = ["The arrow keys and Delete don't work, because Emerge's windows only receive typed characters. Fixing that in Emerge would fix it for every app."]
+  proof = ["the compiler the same from itself", "each key heard in a real window, with Shift and Ctrl", "typed letters as before", "the same compiler in Emerge and Nexus"]
+  read_next = ["Emerge/emerge/spec/core.spec.eg KY", "emerge/lang/native/rt_win.eg"]
+}
+field e65 : entry id "ledger.2026-12-19.65" uuid "2026-12-19-65" {
+  at = "2026-12-19 08:40"
+  what = "DONE: every Emerge window can hear the arrows, Home, End, Page Up, Page Down and Delete, with Shift and Ctrl (KY1, e64); the build window uses them"
+  measured = ["the compiler the same from itself, and the same in Emerge and Nexus", "nine keys heard by name, with Shift and Ctrl by real presses; letters and Backspace as before", "nine EGX tests answer as with the compiler before", "the build window's 55 checks pass"]
+  open = ["an app made before hears them once it is built again and says what they do in it", "EmergentGraphics tests/become.eg does not compile, with the compiler before either: parts.conf_c_tool_core", "core.exe, change.exe and the like not rebuilt: they open no window", "not committed"]
+  read_next = ["Emerge/emerge/spec/core.spec.eg KY"]
+}
+field e66 : entry id "ledger.2026-12-19.66" uuid "2026-12-19-66" {
+  at = "2026-12-19"
+  what = "ABOUT TO move the three SDKs of the build window out of sight, into settings behind a gear"
+  words = ["i want you to move the buttons for the sdks in the settings. emerge, pillar and egx. like not explicit"]
+  proof = ["nothing of them is seen until the gear is pressed", "a part is still put in from there"]
+  read_next = ["EmergentGraphics/spec/ide.spec.eg"]
+}
+field e67 : entry id "ledger.2026-12-19.67" uuid "2026-12-19-67" {
+  at = "2026-12-19"
+  what = "DONE: the build window's SDKs are in settings, behind a gear (e66)"
+  measured = ["in the real window: nothing of them seen, the gear, PILLAR, fee put into the text, back, the screen again"]
+  open = ["not committed"]
+  read_next = ["EmergentGraphics/spec/ide.spec.eg"]
+}
+field e68 : entry id "ledger.2026-12-19.68" uuid "2026-12-19-68" {
+  at = "2026-12-19"
+  what = "DONE (closes e23): a file says what caused it (Emerge core.spec FC). core.eg _noticed and _looked take a top-level cause = \"x\" from a .eg field file; left and files without it keep the folder. Same hunk in Nexus core.eg (diffed, identical)"
+  proof = ["carried 99 pieces; compiler c1 = c2 = c3 (7a745bf7); core tests apart 5, through 5, core 13, connected 4, effects 3, change 6, none failed", "default and model cores given the piece (core encoder, 94 files)", "later rebuilds by others (core.exe 1561a9d3, emerge.exe 98a2ff2e, same in both places) hold it", "a copy of late-bill rebuilt with Nexus's binaries: note-fc2.eg with cause late-bill.22 became late-bill.37, came, cause late-bill.22, root late-bill.22"]
+  open = ["notes carry no cause yet, on purpose: a notes row names no event, and guessing one would be the coder's cause, not his (EGX Copilot Chat); the line goes in once a note is written from an event opened in the line", "real projects get it by core encoder then core build", "emerge-lock.js not run (JS tool)"]
+}
+field e23 : entry id "ledger.2026-12-19.23" uuid "2026-12-19-23" {
+  at = "2026-12-19"
+  what = "the old copilot read from the code: its web sign-ins are already an engine of inference (inference/web/web.eg, CGE5: each Clear Glass Lite login a model web:<account>); its chat is inference/chat; nothing of it runs under cos-core"
+  words = ["all done? the old copilot system", "can you make it a hat, or brain core, or an engine for inference? like the chat in raid. it had a sign in for clearglass light that added them as models"]
+  measured = ["Clear Glass Lite not running; its providers: claude, chatgpt, gemini, perplexity", "copilot-chat :47160 not listening", "a test, tests/copilot-bridge-direct-dispatch.test.js, started again and again by another session"]
+  open = ["the one COS change (on-demand processes started through the .ask file) brings back both the 3b engine and Lite's web models: his yes"]
+  read_next = ["docs/2026-11-02-cos-the-application-phasemap.spec FOUND LIVE 2026-12-19", "inference/web/web.eg"]
+}
+field e56 : entry id "ledger.2026-12-19.56" uuid "2026-12-19-56" {
+  at = "2026-12-19 09:05"
+  what = "ABOUT TO build AC5 addendum 2026-12-19: copilot and the Clear Glass logins as Idearium's page agents (routeFor, lifeline.webModels, the settings route, the card)"
+  words = ["yes and link it to idearium to be able to utilize copilot and the clearglass models"]
+  measured = ["the COS half (models idle, woken through an .ask) was built by e25 at 03:06, not by the coder", "since 07:19: cos-core gave up on raid (Idearium), cortex, diagnostic, inference; the COS app (COS.exe --hidden, at his logon 07:20) started autopilot.js on :7799, which runs Idearium (pid 19124) and cortex", "inference.exe 7376 (07:15, parent gone): 0 ms CPU in 10 s; a second start: 'inference is running already', exit 1; inference.database last moved 07:22", "raid/data/sites.txt missing: every site off", "Lite keeps accounts for claude and chatgpt (login-state.json, 12-11)"]
+  broke = ["the coder read Lite's login-state.json with node -e: against his no-JavaScript law"]
+  proof = ["the card lists the logins", "a page answered by the login he chose"]
+  read_next = ["raid/spec/2026-10-31-agent-control-phasemap.spec AC5 ADDENDUM 2026-12-19"]
+}
+field e57 : entry id "ledger.2026-12-19.57" uuid "2026-12-19-57" {
+  at = "2026-12-19 09:10"
+  what = "closes e56: copilot and the Clear Glass logins routed to inference for Idearium's page agents; the card lists the logins when given and says why when not; the listing itself cannot run yet"
+  words = ["yes and link it to idearium to be able to utilize copilot and the clearglass models"]
+  done = ["lib/repo-agent.js routeFor: copilot -> inference (as auto), web -> inference with web:<id>", "inference/lifeline/lifeline.js webModels()", "Idearium GET/POST /api/settings/page-agents: web logins, copilot and web allowed", "ui/settings.html Page agents card: Clear Glass logins as choices, the reason when none", "Idearium restarted through the manager that holds it (pid 16072, 09:01)", "his words kept in Idearium"]
+  measured = ["Idearium back in 6 s after each restart", "the native core answered Inference.web_models in 2 s, its answer unrouted", "inference.exe 7376: 0 ms CPU in 10 s"]
+  broke = ["the coder read Lite's login-state.json with node -e (no-JavaScript law)", "an inference.exe trial run by the coder exited at once ('running already'); nothing left running"]
+  open = ["his: stop the held inference.exe 7376, so a supervisor can start inference again", "his: a word for each site (claude, chatgpt: off, review or auto) in raid/data/sites.txt", "the core keeps Lite's logins as data (inference.exe rebuilt after 7376 goes)", "two supervisors since his logon: the COS app starts autopilot.js on :7799 beside cos-core"]
+  read_next = ["raid/spec/2026-10-31-agent-control-phasemap.spec AC5 ADDENDUM 2026-12-19, BUILT and FOUND"]
+}
+field e58 : entry id "ledger.2026-12-19.58" uuid "2026-12-19-58" {
+  at = "2026-12-19 09:25"
+  what = "MAPPED, not built: the chain (service -> cos-core -> RAID's core -> inference's core and the rest by the pulse), one supervisor, em as inference's own engine for em, nexus://inference as a real address"
+  words = ["neither? only one superviser.", "seriously? nexus://inference. also does not just a redirect but the actual domain in clearglass.", "is inference.exe the replaced llama.exe?", "fix that. make it em.", "or plan to. but should be inference.core.eg. hooks into raid using the automatic pulse system to integrate. and raid to cos superviser, then the service. might need to rebuild the service,"]
+  measured = ["the COS app starts autopilot.js at logon because it asks only :7799 (cos/app/runtime.js start)", "inference.cos: all five models, em too, run llama-server.exe", "em has encode, next, pick, decode and no reply hook; nothing in inference asks them", "IC built in Nexus's core 2026-12-19; inference, em and the brain built before it"]
+  open = ["C1 one supervisor (the app attaches to cos-core), his go", "C2 inference rebuilt with em answering em; the held inference.exe ended by a person", "C3 RAID's core under cos-core, the rest by the pulse", "C4 nexus://inference", "C5 the service, if C3 needs it", "his: inference.core.eg as a file name"]
+  read_next = ["docs/2026-11-02-cos-the-application-phasemap.spec THE CHAIN, MAPPED 2026-12-19"]
+}
+field e69 : entry id "ledger.2026-12-19.69" uuid "2026-12-19-69" {
+  at = "2026-12-19"
+  what = "ABOUT TO build EMB24 (b) iii FS: a last step on every road, seen (the core built again and opened), so what a build writes is in its core's line; build/work/seen.eg; page.eg, system.eg, tasks.eg, doit.eg; canvas.exe rebuilt"
+  words = ["this should all be showing in the automation engine canvas pipeline, as steps.", "yes. fix it. do it right"]
+  why = "muddy-paws: 10 of 10 done, but its core holds 2 files and an empty line; 17 built projects have files their core never saw"
+  proof = ["canvas tests", "a page project built again in Idearium: the seen step on the map and done, its core and line full"]
+}
+field e59 : entry id "ledger.2026-12-19.59" uuid "2026-12-19-59" {
+  at = "2026-12-19 09:35"
+  what = "C3's shape mapped from his words: cores join on need through their open ends, a relational field made by the handshake; read in the code that today every running core shakes hands with every other and keeps only a peers row"
+  words = ["like i want the cores to connect to each other. fingerprint keeps them soveriegn. maybe only interconnect when needed?", "creates a relational field for the handshake?", "should tjeu?"]
+  done = ["his two ideas kept in Idearium", "C3 SHAPE in the COS map, the coder's answer named as the coder's"]
+  open = ["his call on C3's shape", "C1 first, his go"]
+  read_next = ["docs/2026-11-02-cos-the-application-phasemap.spec C3 SHAPE"]
+}
+field e60 : entry id "ledger.2026-12-19.60" uuid "2026-12-19-60" {
+  at = "2026-12-19 09:20"
+  what = "ABOUT TO build C1: the old supervisor yields every system cos-core holds; wake.eg asks cos-core's file first; the handover one system at a time"
+  words = ["after that consolidate the supervisers.", "autopilot was meant to be merged into the superviser, and recycled.", "core is build alread", "they all have a interaction contract and component registry", "need feedbakc", "no more questions", "good idea or noi"]
+  measured = ["the COS app's settings: runAsService false; its service name NexusCOS; the running service is COS", "the manager's children: cloudflared (the tunnel); it also holds Idearium's restarts and cortex", "Idearium restarted 09:12 by neither the coder nor the manager (parent 2324)"]
+  proof = ["one parent, cos-core, for each system it holds", "the tunnel and the COS window still answer"]
+  read_next = ["docs/2026-11-02-cos-the-application-phasemap.spec C1 SPEC 2026-12-19"]
+}
+field e70 : entry id "ledger.2026-12-19.70" uuid "2026-12-19-70" {
+  at = "2026-12-19"
+  what = "DONE (closes e69): every road ends with the step seen (EMB24 (b) iii FS): build/work/seen.eg (core.eg ran(), then the core's database read); made/page.eg, made/system.eg, build/work/tasks.eg, doit.eg; canvas.exe rebuilt (29 s)"
+  words = ["this should all be showing in the automation engine canvas pipeline, as steps.", "yes. fix it. do it right"]
+  proof = ["page.eg test 1 passed; system.eg and doit.eg build", "Muddy Paws built again in Idearium 09:14-09:16: 11 of 11, the last card seen done: 5 files in its core, 3 events in its line; Cores: 5 files, 3/3 slots, build 2 (was 2 files, 1/3, build 1); the line: came ui/page.eg, ui/muddy-paws.eg, manifest.eg"]
+  broke = ["a build again asks the local model again: Muddy Paws's headline and what-we-do words came out different; the folder and run before it are kept in the coder's scratchpad (fs/muddy-paws.before)", "the first press was stopped by a restart of Idearium at 09:12 (pid 8784, parent 2324) that neither session made"]
+  open = ["a core sees only .eg files: the build's .task files (spec/tasks/) are not in its line; his call whether a core sees .task", "16 other built projects still have files their core never saw, until each is built again", "his new words: feedback on any of it, and the Code tab's per-file history menu from the database"]
+  read_next = ["docs/2026-10-17-pieces-not-order-phasemap.spec EMB24 (b) iii FS"]
+}
+field e71 : entry id "ledger.2026-12-19.71" uuid "2026-12-19-71" {
+  at = "2026-12-19"
+  what = "ABOUT TO build EMB24 (b) v: the header numbers counted right (V1), feedback on any step, event, file or spec (V2: a note with about and cause), the Code tab's file history from the core (V3)"
+  words = ["need to be able to give feedback on any of it. also like in the code tab. the menu per file for history, maybe hook that into the database", "yes, the tabs inform each other. can you make it all integrated. then can you make the ideas and spec numbers accurate.", "but not the spec tab"]
+  why = "ideas 693 (652 said once, not RAID's), specs 257 (233 RAID contracts, 24 his); a note cannot say what it is about; the Code tab never reads the core"
+  proof = ["the header shows 652 and 24", "a word on a step and on a file: in Written down with what it is about, in the line with its cause, in the file's history"]
+}
+field e72 : entry id "ledger.2026-12-19.72" uuid "2026-12-19-72" {
+  at = "2026-12-19"
+  what = "DONE (closes e71): EMB24 (b) v. V1 the header counts: ideas each said once, none a RAID run's; specs only his projects'. V2 say-about.js: a box on a picked step, a picked event, the open file (Code tab) and the Spec tab; a note keeps about and cause (lib/repo-notes.js add, the chain(n) template in api/index.js). V3 the Code tab's open file as its core keeps it (code-surface.js, from core line)"
+  words = ["need to be able to give feedback on any of it. also like in the code tab. the menu per file for history, maybe hook that into the database", "yes, the tabs inform each other. can you make it all integrated. then can you make the ideas and spec numbers accurate.", "but not the spec tab"]
+  proof = ["header: ideas 653 then 655 as ideas came, specs 24 (were 693 and 257)", "Code tab, Muddy Paws ui/page.eg: its core muddy-paws, version 1, 1 event (11 came); said 'the address goes under the prices, not above': note about file ui/page.eg, cause muddy-paws.11; its file idea/notes/note-192d30dcb7.eg says cause; the line: muddy-paws.24 came, cause muddy-paws.11, root muddy-paws.11; the file's history: 1 said about it", "Ideas tab, step says.head: said 'the headline should say muddy paws, not a website's': Written down shows about step says.head; the line: muddy-paws.28 came, cause step says.head", "Idearium restarted 09:37:15 by the other session, after the server edits"]
+  broke = ["a perl edit put text at the top of api/index.js for seconds; restored byte for byte from the copy before any restart", "the first read after saying failed while the core wrote: the Code tab keeps the last good reading and asks again (3 tries)"]
+  open = ["the Code tab's own commit history (/history) and snapshots answer 502: Versionium is not reachable on :3754", "the Spec tab's box not yet proven on his screen", "his question: Idearium as a core with no port; and the root's JS turned into the .eg already there by the compiler, mapped into the database as it goes"]
+  read_next = ["docs/2026-10-17-pieces-not-order-phasemap.spec EMB24 (b) v"]
+}
+field e73 : entry id "ledger.2026-12-19.73" uuid "2026-12-19-73" {
+  at = "2026-12-19"
+  what = "ABOUT TO build PG6d: the hat in inference holds tasks and responsibilities (his). The agent tools measured first."
+  words = ["can you look at all the agent tools and make sure they are available and working for the agents. maybe in inference add a tool forge, hat forge which would be a personality, tasks and responsibilities, editor. like i want all models able to use the brain core", "it should not take that long"]
+  done = ["docs/2026-11-25-cos-pages-the-models-phasemap.spec ADDENDUM 2026-12-19 (PG6d, PG6c, PG16, PG17, PG6b/HT4, PG7a)", "his words kept in Idearium"]
+  measured = ["134 tools listed for a repo agent; 82 ran ok at least once; 35 only failed, mostly on retired or unstarted systems (Ollama, UI :3000, orchestrator, Loom, Guardian, Versionium, Clear Glass, diagnostic)"]
+  broke = []
+  open = ["PG6d build and test", "PG6c, PG16, PG17, PG6b, PG7a", "C1: the orphan cos-core 1600 runs as SYSTEM; ending it needs his yes"]
+  read_next = ["docs/2026-11-25-cos-pages-the-models-phasemap.spec ADDENDUM 2026-12-19"]
+}
+field e74 : entry id "ledger.2026-12-19.74" uuid "2026-12-19-74" {
+  at = "2026-12-19"
+  what = "PG6d built: the hat in inference holds tasks and responsibilities (his: a personality, tasks and responsibilities)."
+  words = ["maybe in inference add a tool forge, hat forge which would be a personality, tasks and responsibilities, editor"]
+  done = ["inference/hats/hats.eg: tasks, responsibilities", "inference/hats/test/hats.test.eg: HS-27, HS-28", "COS-pages map PG6d BUILT"]
+  measured = ["hats.test.eg 23 of 23, then 3 of 3 as the restart, by the interpreter in an empty folder; the-coach.hat read back with both lists"]
+  broke = ["a first draft of the test edit ran two lines together; removed before use, written again"]
+  open = ["not on his screen: PG7a editor", "PG6c wearing (every model on the brain core), live after inference is rebuilt (C2)", "PG16 the tools' targets and records", "PG17 tool forge in Emerge", "C1: ending the orphan cos-core 1600 needs his yes (it runs as SYSTEM)", "copy of hats.eg before: scratchpad hats.before-pg6d.eg"]
+  read_next = ["docs/2026-11-25-cos-pages-the-models-phasemap.spec PG6c", "docs/2026-11-02-cos-the-application-phasemap.spec C1"]
+}
+field e75 : entry id "ledger.2026-12-19.75" uuid "2026-12-19-75" {
+  at = "2026-12-19"
+  what = "MEASURED, nothing changed: how much of Nexus's JS Emerge's converter (Emerge project: lang/cie/js_survey.eg, convert_js.eg over from_js.eg) turns into Emerge whole"
+  words = ["migrate the js in the root to the eg already there. compiler should do that automatically i feel like. and it could map as it converts to migrate it to the database like for the interaction contract, component registry, etc", "i need pushback not empty agreement. also with the compiler, it would refactor automatically, rename .js to .eg as it compiles and converts. thats high leverage as  hell"]
+  proof = ["lib: 291 files, 53 whole, 8740 of 64490 lines in whole files, 1508 refusals", "cos: 255 files, 88 whole, 1 unparsed, 8165 of 40776 lines, 945 refusals", "idearium (178 files): the survey crashed (segmentation fault after 89 s)", "the most refused: regular expressions with flags, spreads (138 in cos), new Date, crypto.randomBytes, ++ and .pop inside an expression", "lib/repo-notes.js: 1 gap (crypto.randomBytes), its .eg uses ../cortex/memory/jaa-db.js.eg, and it does not compile: 4 errors, Error is not defined"]
+  open = ["his call: the converter's most refused forms first, in Emerge, then measured again; no rename until a file converts whole, compiles and does the same"]
+}
+field e75 : entry id "ledger.2026-12-19.75" uuid "2026-12-19-75" {
+  at = "2026-12-19"
+  what = "C1 closed: one supervisor (the service's cos-core). He ended the orphan; Idearium handed over by its own stop door."
+  words = ["stopped them. all that should hook into em. nothing is hardcoded so its easy to adjust", "but get the rest done first", "like his values should hook into the settings, personality and hat forge"]
+  done = ["COS map C1 BUILT 2026-12-19 09:49", "his words kept in Idearium"]
+  measured = ["one cos-core (1960, parent the service 5504)", "Idearium 6104 parent 1960, :4800 200 in 6 s", "old manager: refused each minute, no adopted since 09:36"]
+  broke = ["the coder's start asks at 09:37 made the service's cos-core start second copies that failed on the ports and gave up (nothing went down)"]
+  open = ["cortex orphan 2800 (SYSTEM, no stop door) holds :3748", "old manager still asks each minute", "cos-core owner mark and adopt by pid", "service host ends its child", "COS app settings start autopilot", "C1b records per core"]
+  read_next = ["docs/2026-11-25-cos-pages-the-models-phasemap.spec PG16"]
+}
+field e76 : entry id "ledger.2026-12-19.76" uuid "2026-12-19-76" {
+  at = "2026-12-19"
+  what = "PG16a diagnostic starts without Loom; PG6c (a) a hat worn by any model's ask (wear.eg), em's own hat worn through the live hook."
+  words = ["like his values should hook into the settings, personality and hat forge", "nothing is hardcoded so its easy to adjust", "but get the rest done first"]
+  done = ["diagnostic/nexus-diagnostic.js (Loom loaded in the wire scan)", "inference/hats/wear.eg, hats.eg do wear, drawbridge.eg ask.hat", "inference/hats/test/wear.test.eg", "models map PG16a, PG6c (a) BUILT"]
+  measured = ["diagnostic under cos-core 1960, :7825 answers; diagnose and nexus_heal ran ok through the agent's door", "wear.test 8/8, hats.test 23/23, drawbridge.eg check ok", "em's hat worn live: his who, purpose, voice, rules said first"]
+  broke = []
+  open = ["inference rebuilt (C2) for ask.hat to be live", "em's values (sampler settings) into his hat's settings; every value through engine.ask", "PG6c (b) the brain under the hat", "PG16b, PG16c, PG17, PG6b, PG7a", "the interpreter says core/primitives.eg changed since build 18 (eg bootstrap): not the coder's"]
+  read_next = ["docs/2026-11-25-cos-pages-the-models-phasemap.spec PG6c (a) BUILT"]
+}
+field e77 : entry id "ledger.2026-12-19.77" uuid "2026-12-19-77" {
+  at = "2026-12-19"
+  what = "SPEC ONLY, nothing built: a core takes over its own system from the bottom up (Emerge core.spec.eg ADDENDUM 2026-12-19 MG, the same in Nexus's copy; pointer EMB24 (b) vi)"
+  words = ["i meant renaming the files in the code. like it was a solution to the idearium problem like it slowly removes the lines that connect them together and the the core manages it. thats probably better", "im saying thats what it would do. like i want a core to be able to convert their system overtime, from the bottom up", "spe first. since 93%"]
+  proof = ["the bottom measured: lib 277 of 591, cos 272 of 468, idearium 115 of 165 files need no other file of theirs", "Idearium already asks cores as programs (build-plan.js: canvas.exe, core.exe line)"]
+  open = ["his call: which Idearium job moves first", "the SDKs and the compiler (lang/core/compile.eg) are in the EGX build window, not in Idearium; the compiler check in the pipeline and the Code tab not built"]
+  read_next = ["emerge/emerge/spec/core.spec.eg ADDENDUM 2026-12-19 (MG)"]
+}
+field e46 : entry id "ledger.2026-12-19.46" uuid "2026-12-19-46" {
+  at = "2026-12-19"
+  what = "L7a taken out (a panel of values, boxes he refused; the editor is edit.zip and L8). EGX L9 mapped; ABOUT TO build L9a-L9d: a floating menu button, a catalog in categories, a context menu (change, add one like it, delete, close), one unit per file in egx/host/shaping/"
+  words = ["look at the fucking edit.zip", "okay i love it. execpt for the buttom navigation. i want a floating menu button with catagories , listing each like a catalog. context menu to add or change, delete, etc", "also editors... soulds like a monolith. one unit per file"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L9", "egx/host/shaping.eg", "egx/zips/edit/edit.eg"]
+}
+field e47 : entry id "ledger.2026-12-19.47" uuid "2026-12-19-47" {
+  at = "2026-12-19"
+  what = "EGX L9 BUILT: the floating menu button, the catalog in categories, the context menu (change, add one like it, delete, close), one unit per file in egx/host/shaping/; opened live. L10 mapped (toolbar like Photoshop's, Ctrl+Z/R/C/V, edit as an SDK), not built"
+  words = ["then we have a whole toolbar for selection, paint fill, magic  wand, swatches with lasso underneath it. like photoshop. paint brush tool. control z and control r and control c and control v. everything is editable. also maybe edit should be a sdk?", "like needs to be editable im emergence' field, i feel like"]
+  measured = ["tests/shaping.eg 50 passed (7 checks new)", "hands 18", "edit 30"]
+  found = ["the button on the corner covered a small shape: moved just outside the corner", "on is a reserved word in Emerge"]
+  open = ["L10a toolbar", "L10b keys", "L10c edit as an SDK", "L7f editable in Emergence's Field (pin EGX into it)", "editors.eg split (L9e)", "L6i sound, L6j GPU"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L9 BUILT, L10"]
+}
+field e48 : entry id "ledger.2026-12-19.48" uuid "2026-12-19-48" {
+  at = "2026-12-19"
+  what = "L9 shown live (menu and catalog captured). EGX L11 mapped; ABOUT TO build L11a (motion in the catalog) and L11b (the menu button on EDIT makes things: shapes from the parts, text, box, button)"
+  words = ["show me", "edit its animation also when you click edit the floating menu button. this means you can edit the ui, thats creating a ui"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L11"]
+}
+field e49 : entry id "ledger.2026-12-19.49" uuid "2026-12-19-49" {
+  at = "2026-12-19"
+  what = "EGX L11 BUILT: MOTION in the catalog (a shape's animation pulled: how long, how far), the floating button on EDIT makes things (the scene's parts, text, box, button), FREEZE checkbox (it keeps moving while edited), the button clear glass; opened live"
+  words = ["like i want it to stay moving in real time, with a check box to freeze it", "remember on unit per file", "nope i didnt say sanwhich menu. i said floatin menu button like clearglass or tv ui"]
+  measured = ["tests/shaping.eg 57 passed", "hands 18", "edit 30", "seen live: make catalog with nine parts and three pieces, FREEZE"]
+  found = ["a module's var read from another module is its first value: asked through a function (sf.parts_dir())", "a perl script that fails leaves its redirect empty: write to a copy, then put it in place"]
+  open = ["the glass button not yet seen by him", "placing a made thing not yet seen live (tested)", "L10 toolbar and keys", "L10c edit as an SDK, L7f Emergence's Field"]
+}
+field e50 : entry id "ledger.2026-12-19.50" uuid "2026-12-19-50" {
+  at = "2026-12-19"
+  what = "EGX L12 mapped: the add button is Emergence's plus (round, low right, card grows out, add:<name> while editing); ABOUT TO build L12a (EGX's MAKE becomes that plus); L12b Field as the full editor next"
+  words = ["okay and this need to use emergence field as a full editor", "plus it already has the add button i want"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L12", "Emergence home/menu/menu.eg"]
+}
+field e51 : entry id "ledger.2026-12-19.51" uuid "2026-12-19-51" {
+  at = "2026-12-19"
+  what = "EGX: the synthwave made a scene of parts (scenes/synthwave/: sky, sun, ridge, floor, star, each its own file; bands slide, grid rolls, glow and stars breathe; near and loop states its reactive colours), opened live. Idearium: modifying a project mapped (idearium-on-egx.spec.eg ADDENDUM 2026-12-19 (b), MP1..MP7), nothing built"
+  words = ["like the synthwave. i want to be able to edit. have in animation, reactive colors, shapes, yes on emergence. update it and compile. build it using the updated egx. make sure the edit sdk makes it into the emergenceeverything,", "show me when you can. or do it in real time in the canvas so i can see", "nope. one unit per file. what did i say? broken down as possible. see i want idearium to be able to do all of this. what your doing, from the idea tab from the repo", "no i just mean the synthewave", "im saying what your doing right now. i want idearium to be able to do. expanding and modifying porejects'"]
+  found = ["the grid texture draws its lines in the shape's outline colour", "Idearium's build road only makes new apps of typed and worked numbers; it has no step that reads an existing project or changes a file in place"]
+  open = ["Emergence: pin the edit units (hands, shaping, making, edit/freeze) and the synthwave scene; the open layer uses them", "the edit SDK broken into units, one per file", "Idearium MP1..MP7", "EGX L12a: its MAKE becomes Emergence's plus"]
+  read_next = ["Nexus raid/pipeline/idearium/spec/idearium-on-egx.spec.eg ADDENDUM 2026-12-19 (b)", "EmergentGraphics scenes/synthwave/"]
+}
+field e52 : entry id "ledger.2026-12-19.52" uuid "2026-12-19-52" {
+  at = "2026-12-19"
+  what = "Idearium (b) corrected as (c): the agent suite (map, files, specs, ideas, editRepositoryFile) and the Code tab (diff Apply/Reject, the Plan, procedures) already do most of modifying a project; what is new is MP3 units, MP4 part, MP6 proof, MP8 the road as a procedure. Nothing built"
+  words = ["look at the agent tools and code tab, it should have been integrated"]
+  found = ["the coder mapped (b) without reading the agent suite and the Code tab: read the tools there are before naming a gap"]
+  read_next = ["Nexus raid/pipeline/idearium/spec/idearium-on-egx.spec.eg ADDENDUM 2026-12-19 (c)"]
+}
+field e78 : entry id "ledger.2026-12-19.78" uuid "2026-12-19-78" {
+  at = "2026-12-19"
+  what = "SPEC ONLY, nothing built: EGX L14 (shapes in time, the sound engine's at and moves on shapes, one clock, edited in the field L13), L15 (out to any slot: window, video file, phone, desktop), L16 (our own 3D: xyz, camera, depth, meshes, light, shadows, relations). Renumbered from L13-L15: another session mapped L13 (the field) the same hour"
+  words = ["it can build anything graphics wise. want ot make our own 3d rendering at some point", "think, game engine, app builder, mobile apps, desktop, animated video, movies, easy transitions, like at a certain time you add a shape or prop and set it to move the way you want, thats dead simple animated", "it agnostic, and yes", "emergence is the test surface and demo"]
+  done = ["EmergentGraphics ADDENDUM-2026-12-19.eg box in_time_and_depth"]
+  open = ["L14a first, his go", "the video file's picture format: ours, borrowed only as an edge door"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg in_time_and_depth"]
+}
+field e53 : entry id "ledger.2026-12-19.53" uuid "2026-12-19-53" {
+  at = "2026-12-19"
+  what = "EGX L13 mapped: the field is the editor (full screen, toolbar and pieces floating over it, each isolated); L12b withdrawn (nothing goes into Emergence). ABOUT TO build L13a-L13d"
+  words = ["when did i say to add it in emergence. im saying the field would be like a full photoshop style editor, wheich can full screen and have the toolbar and other parts rendered over it each as isolated pieces visually"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L13"]
+}
+field e79 : entry id "ledger.2026-12-19.79" uuid "2026-12-19-79" {
+  at = "2026-12-19"
+  what = "SPEC ONLY: EGX L14d the clock first (the picture follows the sound engine's sample-exact clock), and L17 relations to surroundings (shapes and pieces know their near ones on need; pixels their neighbours on the graphics card, as a field)"
+  words = ["needs to prioritize timing and clock. also what if each shape or piece or pixrel eeven knows its relation to its surroundings?"]
+  done = ["EmergentGraphics ADDENDUM-2026-12-19.eg in_time_and_depth: REORDERED, L17"]
+  open = ["L14d first, his go", "measure: shape and sound events at the same t under one frame apart; relations on against off at 10, 100, 1,000 shapes"]
+}
+field e54 : entry id "ledger.2026-12-19.54" uuid "2026-12-19-54" {
+  at = "2026-12-19"
+  what = "EGX L13a-L13d BUILT: the field as the editor: full screen piece, toolbar (select, fill), swatches (the scene's own colours first), each a floating glass piece, one unit per file; seen live over the synthwave"
+  measured = ["tests/shaping.eg 59", "hands 18", "edit 30"]
+  open = ["full screen pressed live", "Ctrl+Z for a box's or text's fill", "LASSO, WAND, BRUSH", "Ctrl+R/C/V", "the menu, catalog, MAKE in the piece look", "Idearium MP8, MP3, MP6, MP4"]
+}
+field e55 : entry id "ledger.2026-12-19.55" uuid "2026-12-19-55" {
+  at = "2026-12-19"
+  what = "EGX L14 mapped; ABOUT TO build L14a (MAKE becomes the plus) and L14b (the toolbar empty by default, tools added from the plus, kept in egx.tools)"
+  words = ["wow the make button looks bad. also you can link the ui elements to anything, a toast, another elements movement, an action, a response, a animation, a scene transition", "tool bar is empty right by default then we can create more tools overtime"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L14"]
+}
+field e56 : entry id "ledger.2026-12-19.56" uuid "2026-12-19-56" {
+  at = "2026-12-19"
+  what = "EGX L14a/b/d BUILT (the plus, the toolbar empty by default, tools added from the plus, one style file); he: 'i like the ui now'. L15 mapped: the editor's pieces as a scene of elements, styles per element, actions, every interaction point a relation that can be opened"
+  measured = ["shaping 59", "hands 18", "edit 30"]
+  words = ["also needs to be proffessional, not like a little kids toy. or maybe add a style, remember you can edit everything", "i want styles of each element. like you click and you can swap it out, change the background, drag the shape, add a action like adding a tool. like relational fields generate on each interaction point and can be changed also"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L15"]
+}
+field e57 : entry id "ledger.2026-12-19.57" uuid "2026-12-19-57" {
+  at = "2026-12-19"
+  what = "EGX L16 mapped: moved live on the scene is kept as transitions in Emerge's relational field with their time (REC), relations with a when, the scene plays them, frames written in a run, a video through Emerge's encoder. No timeline. Relations belong to Emerge's field.eg, not EGX's own list"
+  words = ["should that be in emerge, i am trying to think about why you would need the canvas in the field since it can already edit", "yeah but i want real time, on the scene, imagine you move things around or tell it how to move at a certain time or relational field, then you can easily animated video."]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L16"]
+}
+field e58 : entry id "ledger.2026-12-19.58" uuid "2026-12-19-58" {
+  at = "2026-12-19"
+  what = "EGX L16e BUILT: the CONTOUR button on an opened shape taken away; its catalog opens from CHANGE in the right-press menu"
+  measured = ["shaping 59", "edit 30"]
+  words = ["also remove the contour button."]
+}
+field e59 : entry id "ledger.2026-12-19.59" uuid "2026-12-19-59" {
+  at = "2026-12-19"
+  what = "EGX L17 mapped: a scene opened in Emergence's field is in edit mode there with EGX's edit units (pinned, one per file); DETACH starts egx.exe on the same file (proc_start); the file is the one source, both read it again on change"
+  words = ["maybe when opening in field it clicks into the editor and uses the fields. then we have a detach from the field. and it pops out in a new window with its own editor"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L17"]
+}
+field e60 : entry id "ledger.2026-12-19.60" uuid "2026-12-19-60" {
+  at = "2026-12-19"
+  what = "EGX L18 BUILT: tools are folders of values found by reading (select, fill, swatches); a folder-only tool works with no code. L17a begun: Emergence's core pins EGX's edit units (82 files checked); open.eg not joined yet"
+  measured = ["shaping 61", "edit 30", "hands 18", "emergence.core.eg 82 files ok"]
+  words = ["egx builds apps. yeah exactly. thats another use of emerge is reusing across the entire architecture", "think infinate mods, tools, shapes, everything, no end to this really. its infinite"]
+  open = ["a tool that computes needs Emerge to compile .eg while running", "open.eg joins the edit units (L17a)", "DETACH (L17b)", "the field reads the file again (L17c)"]
+}
+field e61 : entry id "ledger.2026-12-19.61" uuid "2026-12-19-61" {
+  at = "2026-12-19"
+  what = "EGX L19 mapped from Emerge's default core (read): the editor made as a slotted core (slots tools, shapes, pieces, styles, links found by tree.slots), shared components, a computing tool built live by core.exe live, exploded on the canvas by Emergence's field through the tree, one file shown many ways. L18 found.eg named a surface patch of what the core does"
+  words = ["the slotted core, we could use that for the exploding in the canvas. all the tools integrate automatically in the canvas, they dont have to be used together, but they share components so its optimized significantly. also different representations of the same file."]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L19", "Emerge emerge/core/default/core.eg, crf-cie-eg/core/tree/slots.eg, components.eg, primitives.eg"]
+}
+field e62 : entry id "ledger.2026-12-19.62" uuid "2026-12-19-62" {
+  at = "2026-12-19"
+  what = "EGX L20 mapped: copies measured (mine: plus, card, ease, finder, two catalogs, style; before: rect_item x4, inside x6, ease x3); each to be folded into one file every layer uses. Memory nothing-repeated saved"
+  words = ["nothing is repetitive in terms of components. its all resused across the whole architectuere. different representations of the same fikes"]
+  found = ["the coder copied Emergence's plus and card into EGX instead of moving them down to EGX for both to use"]
+}
+field e63 : entry id "ledger.2026-12-19.63" uuid "2026-12-19-63" {
+  at = "2026-12-19"
+  what = "EGX L21 mapped: an interconnected game engine made of what is there (scenes, states, relations with a when, the relational field's history and rewind, slots, the audio engine), all Emerge, .eg, reused; fast by keeping per-frame values off the field; missing: frame loop, keys held, collision, sound on events, the card"
+  words = ["just want to keep it fast and optimised, a game engine thats interconnected, imagine that. good idea?", "yeah it means reusing, and its all the same architecture and file type. like its all emerge"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L21"]
+}
+field e64 : entry id "ledger.2026-12-19.64" uuid "2026-12-19-64" {
+  at = "2026-12-19"
+  what = "EGX L20 first fold BUILT (panel, inside in items.eg; smooth in motion.eg; 8 files across EGX and Emergence use them); Emergence pins motion.eg and builds. L22 mapped: the field as a full core editor and lab (whatif, worlds, particles, if-thens as relations)"
+  measured = ["EGX shaping 61, edit 30, hands 18, builder 33", "emergence.core.eg 83 files ok", "Emergence windows build ok"]
+  words = ["the editor edits the slotted core. then when a tool like wobble bass is exploxed its already got the defined boundaried", "the field could also be a full core editor. also particles. worlds, what ifs for the synthesis, if thens, a giant lab or playground"]
+  open = ["Emergence tests after the fold", "the catalogs, the plus and card, the finder, the style folds"]
+}
+field e65 : entry id "ledger.2026-12-19.65" uuid "2026-12-19-65" {
+  at = "2026-12-19"
+  what = "EGX L23 mapped: replicate the running app (scene and parts) as a new app, editable at once; saved as it is (already: the file is the app); a gate is a constraint on the relational field; a script a code unit in a slot; authentication held by the core that keeps the data, never the face alone"
+  words = ["Like the point is everything can also replicate itself. Like you edit the ui in realtime, then save it as is. That way you get real data, you can skip the extra steps. It's always editable. You can add a authentication system or script or a gate in general"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L23"]
+}
+field e80 : entry id "ledger.2026-12-19.80" uuid "2026-12-19-80" {
+  at = "2026-12-19"
+  what = "MEASURED, nothing built: Idearium's next step MP8 (modify-project.procedure, idearium-on-egx.spec.eg (c)) cannot be laid from the procedure runner as it is: a step's args are fixed (no place for his words) and no step reads an earlier step's answer (only a check does). Both are changes to lib/repo-procedures.js, JS, which his law forbids; the other road is Idearium's job moving into a core (e77 MG, his call which job first)"
+  words = ["Continue idearium."]
+  measured = ["lib/repo-procedures.js _cleanSteps: { tool, args } fixed, { confirm }, { check: { of } }; runSteps passes outs only to checks"]
+  open = ["his call: MP8 in the JS runner (against no-JS) or as the first Idearium job moved into a core (MG)"]
+  read_next = ["Nexus raid/pipeline/idearium/spec/idearium-on-egx.spec.eg (c)", "Emerge core.spec.eg ADDENDUM 2026-12-19 MG"]
+}
+field e66 : entry id "ledger.2026-12-19.66" uuid "2026-12-19-66" {
+  at = "2026-12-19"
+  what = "EGX L20 second fold BUILT: one catalog (field/catalog.eg) for a shape and the plus's card; shaping/catalog.eg removed; Emergence repinned and builds. Emergence tests after the first fold pass except flow FL-01 (watch.eg read as fields; not from the folds)"
+  measured = ["EGX shaping 61, edit 30, hands 18", "Emergence: all to flow pass; job-quote, proof, workshop pass alone; flow FL-01 fails"]
+  open = ["see both catalogs on screen", "flow FL-01's cause", "plus and card with Emergence's menu", "finder with L19a", "style with looks"]
+}
+field e67 : entry id "ledger.2026-12-19.67" uuid "2026-12-19-67" {
+  at = "2026-12-19"
+  what = "EGX L20 third fold BUILT: one plus and one card (making/plus.eg, field/catalog.eg grown, motion.eg toward) drawn by EGX's edit mode and Emergence's menu; morph.eg gone; the first fold's Emergence edits moved from home/ (unpacked) to zips-src/ (the source)"
+  measured = ["EGX shaping 61, edit 30, hands 18", "Emergence zips, windows build, 19 test programs pass; flow FL-01 as before"]
+  words = ["Yes", "I just mean if irs like a website or something"]
+  found = ["the coder edited Emergence's unpacked home/ copies first; zips-src/ is the source"]
+  open = ["see Emergence's plus and card on screen", "flow FL-01", "the finder with L19a", "the style with looks"]
+}
+field e81 : entry id "ledger.2026-12-19.81" uuid "2026-12-19-81" {
+  at = "2026-12-19"
+  what = "ABOUT TO build EGX L18a (the clock's start offset) and L18b (a particles piece, seeded copies of a part) with an ember part from Eravos's sparks; L19 (every scene and face in pieces) mapped. Emergence rebuilt (build/Emergence.exe) and opened; its root folders not moved: egx, home and the test homes must sit one folder down while the engine reaches its core by going up one"
+  words = ["can you consolidate these? move them to their right home? they need to migrate somewhere else i feel like also emergence needs to compile so i can use it", "particles. like i love these styles. also all of the scenes and faces in egx. break them down into pieces and move them to their correct folders."]
+  proof = ["the same seed, the same picture", "embers seen rising on his screen", "tests/shaping, edit and sound unchanged"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg particles_and_pieces"]
+}
+field e68 : entry id "ledger.2026-12-19.68" uuid "2026-12-19-68" {
+  at = "2026-12-19"
+  what = "EGX L24 (styles as folders of values; cobalt from the love letter, eravos from eravos-kernel.css; chosen from the plus) and L25 (each scene its folder, its leaves parts, ids kept, same leaves one part) mapped; ABOUT TO build L24"
+  words = ["remember its agnostic. also particles colors, all you can generate from the style of these. my projects so dont worry about replicating. like i love these styles. also all of the scenes and faces in egx. break them down into pieces and move them to their correct folders.", "maybe skip the particles another session hsa tje,m"]
+  read_next = ["EmergentGraphics ADDENDUM-2026-12-19.eg L24, L25"]
+}
+field e82 : entry id "ledger.2026-12-19.82" uuid "2026-12-19-82" {
+  at = "2026-12-19"
+  what = "closes e81: EGX L18a (the clock's start) and L18b (particles: seeded copies of a part) BUILT, embers from Eravos's sparks over the night, opened live; L20 sound on anything mapped (spec only)"
+  words = ["particles. like i love these styles.", "like since we have a sound engine, ripple. and gpu support, we can  add sounds to the whole thing, or when interacting, or for any reason"]
+  measured = ["45 copies, the same twice from one seed", "frame build/particles.bmp", "shaping 61, edit 30, hands 18, sound 30"]
+  open = ["L18c bird", "L19 every scene and face in pieces", "builds and outputs out of each project (his)", "commit and push each repo (his)"]
+}

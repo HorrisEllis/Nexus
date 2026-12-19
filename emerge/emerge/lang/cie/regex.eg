@@ -376,3 +376,21 @@ fn replace(text, pattern, by, all) {
   if i < len(chars) { out = push(out, join(slice(chars, i, len(chars)), "")) }
   return join(out, "")
 }
+
+/** the text cut at every match of pattern: JavaScript's text.split(/p/), for a pattern that always takes a letter (2026-12-18, EMB15e) */
+fn split_by(text, pattern) {
+  let node = compile(pattern)
+  let chars = split(text, "")
+  var cps = []
+  for ch in chars { cps = push(cps, _cp(ch)) }
+  _s = cps
+  var out = []
+  var i = 0
+  while true {
+    let m = _first(node, i)
+    if m == null { return push(out, join(slice(chars, i, len(chars)), "")) }
+    if m.end == m.at { raise("split by a pattern that can match nothing: {pattern}") }
+    out = push(out, join(slice(chars, i, m.at), ""))
+    i = m.end
+  }
+}

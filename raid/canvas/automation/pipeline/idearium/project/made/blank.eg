@@ -1,0 +1,2 @@
+// blank()  what is known of an idea before any of its tasks is done
+fn blank() = { typed: [], ins: [], none: [], zeros: [], known: [], worked: [], ends: [], sums: {}, tries: {} }

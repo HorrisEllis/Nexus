@@ -128,6 +128,27 @@ fn _parses(t: string): string {
   return ""
 }
 
+// how long one function's examples may take: a small model writes loops that never end (count_of, 2026-12-18: it hung the whole pipeline)
+let RUN_MS = 10000
+
+/** a built program run for at most ms → { code, out }; code null when it had to be stopped */
+fn run_for(prog: string, ms: num): map {
+  let log = prog + ".out"
+  if path_exists(log) { remove_path(log) }
+  let id = proc_start_io(prog, [], ".", log)
+  let code = proc_wait_ms(id, ms)
+  if code == null {
+    proc_signal(id, 9)
+    proc_wait_ms(id, 5000)
+  }
+  var out = ""
+  if path_exists(log) {
+    out = read_file(log)
+    remove_path(log)
+  }
+  return { code: code, out: out }
+}
+
 /** his expectations, built and run by the native compiler (no Node): "" when they pass, else what failed */
 fn _tested(native: string, text: string, tested: list): string {
   if len(tested) == 0 { return "" }
@@ -138,8 +159,9 @@ fn _tested(native: string, text: string, tested: list): string {
   var why = ""
   if b.code != 0 { why = "the native build refused it: " + trim(b.out + " " + str(get(b, "err", ""))) }
   else {
-    let r = proc_run(f + ".exe", [])
-    if r.code != 0 { why = trim(r.out + " " + str(get(r, "err", ""))) }
+    let r = run_for(f + ".exe", RUN_MS)
+    if r.code == null { why = "it did not stop: it ran longer than " + str(idiv(RUN_MS, 1000)) + " seconds, a loop in it never ends" }
+    else if r.code != 0 { why = trim(r.out) }
   }
   if path_exists(f + ".eg") { remove_path(f + ".eg") }
   if path_exists(f + ".exe") { remove_path(f + ".exe") }

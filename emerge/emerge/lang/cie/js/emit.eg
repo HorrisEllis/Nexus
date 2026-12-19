@@ -326,8 +326,35 @@ fn _method(e, ind) {
   }
   // native Emerge where the receiver's type proves it, else the js-compat shim (2026-12-14, his FC3: no shims where native is equivalent)
   if m == "concat" and rx.k == "list" { return { s: "(" + r + " + " + arg(0, "[]") + ")", k: "list" } }
-  if m == "includes" and rx.k == "list" { return { s: "has(" + r + ", " + arg(0, "null") + ")", k: "bool" } }
+  if m == "includes" and rx.k == "list" { return { s: "(" + r + " contains " + arg(0, "null") + ")", k: "bool" } }   // 2026-12-18: was has(list, x), which only a map takes
   if m == "includes" and rx.k == "str" { return { s: "(find_text(" + r + ", " + arg(0, "\"\"") + ") >= 0)", k: "bool" } }
+  // 2026-12-18 (EMB15e, docs/2026-10-17-pieces-not-order-phasemap.spec): a name made with new Set is a list with each value once, one made with new Map a map
+  if rx.k == "set" {
+    if m == "has" { return { s: "(" + r + " contains " + arg(0, "null") + ")", k: "bool" } }
+    if m == "values" or m == "keys" { return { s: r, k: "list" } }
+  }
+  if rx.k == "jsmap" {
+    if m == "has" { return { s: "has(" + r + ", " + arg(0, "null") + ")", k: "bool" } }
+    if m == "get" { return { s: "get(" + r + ", " + arg(0, "null") + ", null)", k: "any" } }
+    if m == "keys" { return { s: "keys(" + r + ")", k: "list" } }
+    if m == "values" { return { s: "values(" + r + ")", k: "list" } }
+    if m == "entries" { return { s: _js("entries(" + r + ")"), k: "list" } }
+  }
+  if rx.k == "set" or rx.k == "jsmap" { return _refuse(e.line, "." + m + "(…) of a " + rx.k + " inside an expression") }
+  if m == "substring" { return { s: _js("substring(" + r + ", " + arg(0, "0") + ", " + arg(1, "null") + ")"), k: "str" } }
+  if m == "substr" { return { s: _js("substr(" + r + ", " + arg(0, "0") + ", " + arg(1, "null") + ")"), k: "str" } }
+  if m == "charAt" { return { s: _js("char_at(" + r + ", " + arg(0, "0") + ")"), k: "str" } }
+  if m == "padStart" { return { s: _js("pad_start(" + r + ", " + arg(0, "0") + ", " + arg(1, "\" \"") + ")"), k: "str" } }
+  if m == "padEnd" { return { s: _js("pad_end(" + r + ", " + arg(0, "0") + ", " + arg(1, "\" \"") + ")"), k: "str" } }
+  if m == "trimStart" { return { s: _js("trim_start(" + r + ")"), k: "str" } }
+  if m == "trimEnd" { return { s: _js("trim_end(" + r + ")"), k: "str" } }
+  if m == "repeat" and len(a) == 1 { return { s: _js("repeat(" + r + ", " + xs[0] + ")"), k: "str" } }
+  if m == "lastIndexOf" and len(a) == 1 { return { s: _js("last_index_of(" + r + ", " + xs[0] + ")"), k: "num" } }
+  if (m == "indexOf" or m == "includes") and len(a) == 2 {
+    let from_at = _js("index_from(" + r + ", " + xs[0] + ", " + xs[1] + ")")
+    if m == "indexOf" { return { s: from_at, k: "num" } }
+    return { s: "(" + from_at + " >= 0)", k: "bool" }
+  }
   if m == "slice" { return { s: _js("slice_(" + r + ", " + arg(0, "0") + ", " + arg(1, "null") + ")"), k: "any" } }
   if m == "indexOf" { return { s: _js("index_of(" + r + ", " + arg(0, "null") + ")"), k: "num" } }
   if m == "includes" { return { s: _js("includes(" + r + ", " + arg(0, "null") + ")"), k: "bool" } }
@@ -338,7 +365,10 @@ fn _method(e, ind) {
   if m == "toUpperCase" { return { s: "upper(" + r + ")", k: "str" } }
   if m == "toString" and len(a) == 0 { return { s: "str(" + r + ")", k: "str" } }
   if m == "split" {
-    if len(a) > 0 and a[0].k == "re" { return _refuse(e.line, "split by a regular expression") }
+    if len(a) > 0 and a[0].k == "re" {
+      if find_text(replace(replace(a[0].body, "\\(", ""), "(?:", ""), "(") >= 0 { return _refuse(e.line, "split by a regular expression with a group in it") }
+      return { s: _js("split_re(" + r + ", " + xs[0] + ")"), k: "list" }
+    }
     return { s: "split(" + r + ", " + arg(0, "null") + ")", k: "list" }
   }
   if m == "join" { return { s: "join(" + r + ", " + arg(0, "\",\"") + ")", k: "str" } }
@@ -383,6 +413,7 @@ fn _method(e, ind) {
   if m == "push" or m == "forEach" or m == "unshift" or m == "pop" or m == "shift" or m == "splice" {
     return _refuse(e.line, "." + m + "(…) inside an expression (as a statement it is re-encoded)")
   }
+  if rx.k == "str" or rx.k == "list" or ["charCodeAt", "codePointAt", "localeCompare", "matchAll"] contains m { return _refuse(e.line, "." + m + "(…) (no Emerge mapping yet)") }
   return { s: r + "." + m + "(" + join(xs, ", ") + ")", k: "any" }
 }
 
@@ -467,6 +498,7 @@ fn ex(e, ind) {
   let k = e.k
   if k == "num" { return { s: e.v, k: "num" } }
   if k == "str" { return { s: q(e.v), k: "str" } }
+  if k == "re" and (find_text(e.flags, "i") >= 0 or find_text(e.flags, "m") >= 0) { return _refuse(e.line, "a regular expression with the flag i or m") }   // it was dropped without a word (2026-12-18, EMB15e)
   if k == "re" { return { s: _js("re(" + q(e.body) + ", " + q(e.flags) + ")"), k: "any" } }
   if k == "tpl" {
     var parts = []
@@ -610,6 +642,7 @@ fn ex(e, ind) {
   if k == "call" { return _call(e, ind) }
   if k == "member" {
     if e.name == "length" { return { s: "len(" + ex(e.o, ind).s + ")", k: "num" } }
+    if e.name == "size" and e.o.k == "name" and (get(_types, e.o.v, "") == "set" or get(_types, e.o.v, "") == "jsmap") { return { s: "len(" + ex(e.o, ind).s + ")", k: "num" } }
     // Math's constants, as V8 has them (2026-12-14)
     if e.o.k == "name" and e.o.v == "Math" and has(MATH_K, e.name) { return { s: MATH_K[e.name], k: "num" } }
     let o = ex(e.o, ind).s
@@ -804,6 +837,20 @@ fn _expr_stmt(s, ind) {
       return first + _expr_stmt({ e: then, line: s.line, notes: [] }, ind)
     }
     let m = e.f.name
+    // a name made with new Set or new Map, changed as a statement (2026-12-18, EMB15e)
+    if e.f.o.k == "name" and (get(_types, e.f.o.v, "") == "set" or get(_types, e.f.o.v, "") == "jsmap") {
+      let r = name_(e.f.o.v)
+      let kind_ = _types[e.f.o.v]
+      if m == "add" and kind_ == "set" and len(e.args) == 1 {
+        let v = ex(e.args[0], ind).s
+        return ind + r + " = " + _js("with_(" + r + ", " + v + ")") + "\n"
+      }
+      if m == "set" and kind_ == "jsmap" and len(e.args) == 2 { return ind + r + "[" + ex(e.args[0], ind).s + "] = " + ex(e.args[1], ind).s + "\n" }
+      if m == "clear" and kind_ == "set" { return ind + r + " = []\n" }
+      if m == "clear" and kind_ == "jsmap" { return ind + r + " = \{\}\n" }
+      if m == "delete" and kind_ == "set" { return ind + r + " = " + _js("without(" + r + ", " + ex(e.args[0], ind).s + ")") + "\n" }
+      if m == "delete" and kind_ == "jsmap" { return ind + r + " = " + _js("omit(" + r + ", [" + ex(e.args[0], ind).s + "])") + "\n" }
+    }
     if m == "push" {
       let r = _lhs(e.f.o, ind)
       var out = ""
@@ -915,6 +962,8 @@ fn _stmt1(s, ind) {
         if d.init.k == "obj" { _types[d.name] = "map" }
         if d.init.k == "str" or d.init.k == "tpl" { _types[d.name] = "str" }
         if d.init.k == "num" { _types[d.name] = "num" }
+        if d.init.k == "new" and d.init.f.k == "name" and d.init.f.v == "Set" { _types[d.name] = "set" }
+        if d.init.k == "new" and d.init.f.k == "name" and d.init.f.v == "Map" and len(d.init.args) == 0 { _types[d.name] = "jsmap" }
       }
       if d.init != null and d.init.k == "call" and d.init.f.k == "name" and d.init.f.v == "require" and len(d.init.args) == 1 and d.init.args[0].k == "str" and d.init.args[0].v == "fs" and d.name == "fs" {
         out = out + ind + "// require('fs'): the core's own primitives (read_file, write_file, list_dir …)\n"

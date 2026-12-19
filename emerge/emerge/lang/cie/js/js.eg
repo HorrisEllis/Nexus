@@ -346,3 +346,71 @@ fn parse_int(x) {
 }
 /** Array(n) / new Array(n): n empty places */
 fn array_n(n) = from_({ length: n })
+
+// ── 2026-12-18 (EMB15e): the text methods a small model writes most, each as JavaScript has it ──
+/** x.indexOf(y, from) */
+fn index_from(x, y, from) {
+  let at = max(0, min(from, len(x)))
+  let i = index_of(slice(x, at, len(x)), y)
+  if i < 0 { return -1 }
+  return i + at
+}
+/** x.lastIndexOf(y) */
+fn last_index_of(x, y) {
+  var step = 1
+  if type_of(x) == "string" { step = len(y) }
+  var i = len(x) - step
+  while i >= 0 {
+    if type_of(x) == "string" { if slice(x, i, i + step) == y { return i } }
+    else if x[i] == y { return i }
+    i = i - 1
+  }
+  return -1
+}
+/** x.substring(a, b): below 0 is 0, and the smaller of the two comes first */
+fn substring(x, a, b) {
+  let n = len(x)
+  let i = max(0, min(a, n))
+  var j = n
+  if b != null { j = max(0, min(b, n)) }
+  return slice(x, min(i, j), max(i, j))
+}
+/** x.substr(a, n) */
+fn substr(x, a, n) {
+  let i = _at(a, len(x))
+  if n == null { return slice(x, i, len(x)) }
+  return slice(x, i, min(len(x), i + max(0, n)))
+}
+fn char_at(x, i) {
+  if i < 0 or i >= len(x) { return "" }
+  return slice(x, i, i + 1)
+}
+fn repeat(x, n) {
+  if n < 0 { raise("repeat: fewer than 0 times") }
+  var out = []
+  for i in 0..floor(n) { out = push(out, x) }
+  return join(out, "")
+}
+fn _fill(x, n, by) {
+  let more = n - len(x)
+  if more <= 0 or by == "" { return "" }
+  return slice(repeat(by, ceil(more / len(by))), 0, more)
+}
+fn pad_start(x, n, by) = _fill(x, n, by) + x
+fn pad_end(x, n, by) = x + _fill(x, n, by)
+fn trim_start(x) {
+  let t = trim(x + ".")
+  return slice(t, 0, len(t) - 1)
+}
+fn trim_end(x) {
+  let t = trim("." + x)
+  return slice(t, 1, len(t))
+}
+/** x.split(/p/) */
+fn split_re(x, p) = R.split_by(x, p.body)
+/** a Set: s.add(v), s.delete(v) */
+fn with_(s, v) {
+  if s contains v { return s }
+  return push(s, v)
+}
+fn without(s, v) = filter(s, fn(x) = x != v)

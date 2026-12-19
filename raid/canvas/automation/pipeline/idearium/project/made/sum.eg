@@ -1,0 +1,137 @@
+// sum(door, words, known, v, prev)  { off, a, op, b, n, by, why }: one thing it tells, as one sum of two things that are known. Read from the person's own words where they say it ("left after", "for
+// each", "the first 5 are free"); what they leave open is a field the local model fills, held by a grammar to names that are there, asked seven times, kept when at least four are alike (EMB16b).
+// known: [{ name, label }]; v: { name, label }; prev: the name of the thing told before it, or "". op: - + * / or "past the first", and then b is a number
+// Measured 2026-12-18 on twelve sums: asked for a function 1 of 5, for a sum in free words 26 to 45 of 84, as a field 67 of 84 (docs/2026-10-17-pieces-not-order-phasemap.spec EMB16)
+use "../../build/work/ask.eg" as Q
+let ASKED = 7
+let ALIKE = 4
+// what a word of his says about the sum; what comes after it names the second thing
+let SAYS = [
+  { op: ["-"], words: [" left after ", " left over after ", " remains after ", " still have after ", " keep after "], names: true },
+  { op: ["/"], words: [" for each ", " per ", " for every ", " for one ", " of a ", " of an ", " of one ", " of each "], names: true },
+  { op: ["-"], words: [" left", " remain", " still have ", " still owe ", " still need "], names: false },
+  { op: ["+", "*"], words: [" in all ", " altogether ", " in total ", " total "], names: false }
+]
+let RATE = [" each ", " per ", " of a ", " of an ", " for a ", " for an ", " for one ", " of one ", " every "]
+let SMALL = ["what", "that", "this", "with", "many", "much", "each", "have", "from", "comes", "after", "left", "does", "will"]
+let SHOWN = "Someone wants: \"What a party costs. I type the room price, how many people come, and the food for each person. It tells me the food in all, the party in all, and what each person pays.\"\nroom_price | Room price\npeople_come | How many people come\nfood_person | Food for each person\nFood in all = people_come * food_person\nfood_all | Food in all\nThe party in all = room_price + food_all\nparty_all | The party in all\nWhat each person pays = party_all / people_come\n\nSomeone wants: \"What is in my purse. I type what I had, and what I gave away. It tells me what is still there after that.\"\nhad | What I had\ngave_away | What I gave away\nWhat is still there after that = had - gave_away\n\n"
+fn _flat(t) {
+  var s = lower(t)
+  for c in [".", ",", ":", ";", "?", "!", "(", ")", "\"", "'", "\n", "-", "_"] { s = replace(s, c, " ") }
+  return " " + join(filter(split(s, " "), fn(w) = w != ""), " ") + " "
+}
+/** the beginnings of the words that mean something, so hour and hours are one */
+fn _stems(t) = unique(map(filter(split(trim(_flat(t)), " "), fn(w) = len(w) > 2 and not (SMALL contains w)), fn(w) = slice(w, 0, 4)))
+fn _share(a, b) = len(filter(_stems(a), fn(s) = _stems(b) contains s)) > 0
+fn _rate(label) = len(filter(RATE, fn(w) = _flat(label) contains w)) > 0
+/** what is still to be counted: each thing counts once, so what went into a sum, a difference or a free part is not taken again, nor a price once it was multiplied. sums: those before, by name */
+fn still(known, sums) {
+  var used = []
+  for n in keys(sums) {
+    let s = sums[n]
+    if s.op == "past the first" { used = used + [s.a] }
+    if s.op == "+" or s.op == "-" { used = used + [s.a, s.b] }
+    if s.op == "*" { used = used + map(filter(known, fn(k) = (k.name == s.a or k.name == s.b) and _rate(k.label)), fn(k) = k.name) }
+  }
+  return filter(known, fn(k) = not (used contains k.name))
+}
+/** "the first 5 days are free": { n, about } */
+fn _free(words) {
+  for s in split(replace(words, "\n", " ") + " ", ". ") {
+    let w = split(trim(_flat(s)), " ")
+    for i in 0..len(w) {
+      if w[i] == "first" and i + 1 < len(w) {
+        var k = null
+        try { k = num(w[i + 1]) } else bad { k = null }
+        if k != null and (w contains "free" or w contains "nothing") { return { n: k, about: get(w, i + 2, "") } }
+      }
+    }
+  }
+  return null
+}
+fn _grammar(ways) {
+  var l = []
+  for w in ways { for o in w.ops {
+    // only a share is taken of a thing by what is already in it: the party, for each of the kids it was worked out from
+    let b = filter(w.b, fn(x) = o == "/" or not (get(w.of, x, []) contains w.a or get(w.of, w.a, []) contains x))
+    if len(b) > 0 { l[len(l)] = "\"" + w.a + " " + o + " \" (" + join(map(b, fn(x) = "\"" + x + "\""), " | ") + ")" }
+  } }
+  if len(l) == 0 { return "" }
+  return "root ::= " + join(l, " | ")
+}
+fn _one(t) {
+  let w = split(trim(t), " ")
+  if len(w) != 3 { return null }
+  // a + b and b + a are one sum
+  if (w[1] == "+" or w[1] == "*") and w[2] < w[0] { return { a: w[2], op: w[1], b: w[0] } }
+  return { a: w[0], op: w[1], b: w[2] }
+}
+/** the sum, from what is still to be counted; when nothing there fits or agrees, from all that is known */
+fn sum(door, words, known, v, prev, sums) {
+  let l = still(known, sums)
+  var r = _sum(door, words, l, v, prev, sums)
+  if r.a == "" and not r.off and len(l) < len(known) { r = _sum(door, words, known, v, prev, sums) }
+  return r
+}
+fn _sum(door, words, known, v, prev, sums) {
+  let label = _flat(v.label)
+  let names = map(known, fn(k) = k.name)
+  // the first so many are free: what counts of that thing
+  let f = _free(words)
+  if f != null {
+    if f.about != "" and _share(f.about, v.label) {
+      let l = filter(known, fn(k) = _stems(k.label) contains slice(f.about, 0, 4) and not _rate(k.label))
+      if len(l) == 1 { return { off: false, a: l[0].name, op: "past the first", b: f.n, n: 0, by: "the words", why: "" } }
+    }
+  }
+  var ops = ["-", "+", "*", "/"]
+  var seconds = names
+  for s in SAYS { for w in s.words { if len(ops) == 4 {
+    let at = find_text(label, w)
+    if at >= 0 {
+      ops = s.op
+      if s.names {
+        let about = slice(label, at + len(w) - 1, len(label))
+        let l = filter(known, fn(k) = _share(about, k.label) and k.name != prev)
+        // it is divided by how many there are, not by a price for one
+        let many = filter(l, fn(k) = not _rate(k.label))
+        if len(many) > 0 { seconds = map(many, fn(k) = k.name) } else if len(l) > 0 { seconds = map(l, fn(k) = k.name) }
+      }
+    }
+  } } }
+  var firsts = names
+  if prev != "" and label contains " that " { firsts = [prev] }
+  var of = {}
+  for n in keys(sums) { of[n] = [sums[n].a, str(sums[n].b)] }
+  let ways = map(firsts, fn(a) = { a: a, of: of, ops: ops, b: filter(seconds, fn(b) = b != a) })
+  var said = {}
+  let open = filter(ways, fn(w) = len(w.b) > 0)
+  if len(open) == 0 { return { off: false, a: "", op: "", b: "", n: 0, by: "", why: "nothing that is known fits" } }
+  if len(open) == 1 and len(open[0].b) == 1 and len(ops) == 1 { return { off: false, a: open[0].a, op: ops[0], b: open[0].b[0], n: 0, by: "the words", why: "" } }
+  let held = _grammar(open)
+  if held == "" { return { off: false, a: "", op: "", b: "", n: 0, by: "", why: "nothing that is known fits" } }
+  let ask = SHOWN + "Someone wants: \"" + words + "\"\n" + join(map(known, fn(k) = k.name + " | " + k.label), "\n") + "\n" + v.label + " ="
+  var best = null
+  var most = 0
+  for i in 0..ASKED {
+    let r = Q.held(door, ask, held, 0.1 + 0.1 * i)
+    if r == null { return { off: true, a: "", op: "", b: "", n: 0, by: "", why: "" } }
+    let o = _one(r)
+    if o != null {
+      let k = o.a + " " + o.op + " " + o.b
+      said[k] = get(said, k, 0) + 1
+      if said[k] > most {
+        most = said[k]
+        best = o
+      }
+    }
+  }
+  if most < ALIKE { return { off: false, a: "", op: "", b: "", n: most, by: "", why: "asked " + str(ASKED) + " times, at most " + str(most) + " said the same sum: " + join(keys(said), "; ") } }
+  return { off: false, a: best.a, op: best.op, b: best.b, n: most, by: str(most) + " of " + str(ASKED) + " alike", why: "" }
+}
+/** the sum as code; zeros: the names his words say may be nothing ("No hours means zero"), so nothing is divided by them then */
+fn code(s, zeros) {
+  if s.op == "past the first" { return "Math.max(0, " + s.a + " - " + str(s.b) + ")" }
+  if s.op == "/" and zeros contains s.b { return s.b + " === 0 ? 0 : (" + s.a + " / " + s.b + ")" }
+  return s.a + " " + s.op + " " + s.b
+}

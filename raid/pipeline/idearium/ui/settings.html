@@ -547,13 +547,18 @@ async function renderPageAgents() {
   const card = $('pa-card'); if (!card) return;
   let d; try { d = await api('/api/settings/page-agents'); d = d.data || d; } catch (e) { card.querySelector('.kv').textContent = `Could not read the page agents: ${e.message}`; return; }
   const PROV = ['copilot', 'ollama', 'chatgpt', 'claude', 'deepseek', 'gemini', 'perplexity'];
+  // AC5 addendum 2026-12-19, his: "link it to idearium to be able to utilize copilot and the clearglass models": each Clear Glass login is a choice (inference's web:<id>)
+  const WEB = (d.web && d.web.logins) || [];
+  const webOpts = (c) => { const saved = c.provider === 'web' && c.model && !WEB.some(l => l.model === c.model) ? [{ model: c.model, provider: 'saved login', label: '(Clear Glass Lite not reached)' }] : [];
+    const all = [...WEB, ...saved]; return all.length ? `<optgroup label="Clear Glass logins">${all.map(l => `<option value="${esc(l.model)}"${c.provider === 'web' && c.model === l.model ? ' selected' : ''}>${esc(l.provider)} · ${esc(l.label)}</option>`).join('')}</optgroup>` : ''; };
   const row = (page) => { const c = d.agents[page] || { mode: 'learned' };
     return `<div class="row"><div><div class="k">${esc(d.pages[page])}</div><div class="d">learned = Copilot's router picks (as before); a provider is tried first, its fallback said on the reply</div></div>
-      <div class="ctl"><select data-pa="${page}"><option value="learned"${c.provider ? '' : ' selected'}>learned</option>${PROV.map(p => `<option value="${p}"${c.provider === p ? ' selected' : ''}>${p}</option>`).join('')}</select>
-      <input data-pam="${page}" placeholder="model (optional)" value="${esc(c.model || '')}" style="width:12em"></div><div class="ctl"></div></div>`; };
-  card.querySelector('.kv').outerHTML = `<div>${Object.keys(d.pages).map(row).join('')}<div class="row"><div></div><div class="ctl"><button class="btn" id="pa-save">Save page agents</button></div></div></div>`;
+      <div class="ctl"><select data-pa="${page}"><option value="learned"${c.provider ? '' : ' selected'}>learned</option>${PROV.map(p => `<option value="${p}"${c.provider === p ? ' selected' : ''}>${p}</option>`).join('')}${webOpts(c)}</select>
+      <input data-pam="${page}" placeholder="model (optional)" value="${esc(c.provider === 'web' ? '' : (c.model || ''))}" style="width:12em"></div><div class="ctl"></div></div>`; };
+  const webLine = WEB.length ? `${WEB.length} Clear Glass login${WEB.length === 1 ? '' : 's'}, asked through inference` : `No Clear Glass logins listed: ${esc((d.web && d.web.why) || 'inference did not say why')}`;
+  card.querySelector('.kv').outerHTML = `<div>${Object.keys(d.pages).map(row).join('')}<div class="row"><div><div class="d">${webLine}</div></div><div class="ctl"><button class="btn" id="pa-save">Save page agents</button></div></div></div>`;
   $('pa-save').onclick = async () => {
-    const agents = {}; for (const sel of card.querySelectorAll('[data-pa]')) { const m = card.querySelector(`[data-pam="${sel.dataset.pa}"]`).value.trim(); agents[sel.dataset.pa] = sel.value === 'learned' ? 'learned' : (m ? `${sel.value}:${m}` : sel.value); }
+    const agents = {}; for (const sel of card.querySelectorAll('[data-pa]')) { const m = card.querySelector(`[data-pam="${sel.dataset.pa}"]`).value.trim(); agents[sel.dataset.pa] = sel.value === 'learned' ? 'learned' : sel.value.startsWith('web:') ? { provider: 'web', model: sel.value } : (m ? `${sel.value}:${m}` : sel.value); }
     try { await api('/api/settings/page-agents', { method: 'POST', body: JSON.stringify({ agents, by: 'person' }) }); renderPageAgents(); } catch (e) { alert(`Not saved: ${e.message}`); }
   };
 }

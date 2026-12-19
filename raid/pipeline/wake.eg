@@ -11,9 +11,21 @@ let COS = "http://127.0.0.1:7799"
 
 fn refused(r: map): bool = r.code == 7
 
+// EMB25 (docs/2026-11-02-cos-the-application-phasemap.spec, THE GAP 2026-12-19): COS's supervisor has no address; it is asked by its own file, when
+// nothing answers at COS's. ask(system) -> whether the supervisor is there to be asked (it keeps a state for every system it runs)
+let ASKS = "cos/data/supervisor"
+fn ask(system: string): bool {
+  if not path_exists(ASKS + "/" + system + ".state") { return false }
+  write_file(ASKS + "/" + system + ".ask", "start")
+  return true
+}
+
 fn touch(system: string): map {
+  // C1 (docs/2026-11-02-cos-the-application-phasemap.spec, his "consolidate the supervisers"): one supervisor. What cos-core holds is asked of its file,
+  // first; COS's door only for what it does not hold
+  if ask(system) { return { ok: true, why: "" } }
   let r = proc_run("curl", ["-s", "-m", "5", "-X", "POST", COS + "/api/cos/systems/" + system + "/touch", "-H", "content-type: application/json", "--data-binary", json({ by: "raid-pipeline" })])
-  if r.code != 0 { return { ok: false, why: "COS did not answer at " + COS + " to wake " + system } }
+  if r.code != 0 and not ask(system) { return { ok: false, why: "COS did not answer to wake " + system } }
   return { ok: true, why: "" }
 }
 

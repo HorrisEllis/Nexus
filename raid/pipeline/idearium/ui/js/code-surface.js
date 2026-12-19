@@ -269,8 +269,52 @@ async function csReadOpen(repo) {
     api(`/api/repos/${repo.uuid}/code/outline?path=${encodeURIComponent(p)}`, {}, 30000).then(r => { if (CS.open === p) { CS.outline = r; CS.outlineError = null; } }, e => { if (CS.open === p) { CS.outline = null; CS.outlineError = e.message; } }),
     // §0.47.0 OS3 — James: "also hooked into the code tab". The commits that touched this file (VR1: who and why)
     api(`/api/repos/${repo.uuid}/history?path=${encodeURIComponent(p)}`, {}, 20000).then(r => { if (CS.open === p) CS.hist = r; }, () => { if (CS.open === p) CS.hist = null; }),
+    _csCoreRead(repo, p),
   ]);
 }
+// ── EMB24 (b) v V3 — James, 2026-12-19: "also like in the code tab. the menu per file for history, maybe hook that into the database". The open file as its
+// core keeps it (core line, LN1: the core's own database, read link by link): its version, its events with what caused each, its versions by build, and what was
+// said about it (V2). Idearium's commits stay above it; this is the core's word.
+async function _csCoreRead(repo, p) {
+  const [line, notes] = await Promise.all([
+    api(`/api/repos/${repo.uuid}/line`, {}, 130000).catch(() => null),
+    api(`/api/repos/${repo.uuid}/notes`, {}, 20000).catch(() => null),
+  ]);
+  if (CS.open !== p) return;
+  // read while the core is still writing what was just said: the last good reading stays, and it is asked again
+  const had = CS.core && CS.core.path === p && CS.core.line && CS.core.line.ok ? CS.core.line : null;
+  if ((!line || !line.ok) && had && (CS.coreTries = (CS.coreTries || 0) + 1) <= 3) { setTimeout(() => _csCoreRead(repo, p).then(() => { if (CS.open === p) csPaint(); }), 3000); return; }
+  CS.coreTries = 0;
+  CS.core = { path: p, line: line && line.ok ? line : had || line, notes: ((notes && notes.notes) || []).filter(n => n.about === 'file ' + p) };
+}
+function _csCoreOf(p) {
+  const L = CS.core && CS.core.path === p && CS.core.line; if (!L || !L.ok) return null;
+  const low = String(p).replace(/\\/g, '/').toLowerCase();
+  const mine = (c, f) => { const rel = String(f || '').toLowerCase(), abs = `${String(c.dir).replace(/\\/g, '/').toLowerCase()}/${rel}`; return rel && (rel === low || abs.endsWith('/' + low)); };
+  for (const c of L.cores || []) {
+    const file = (c.files || []).find(f => mine(c, f.id));
+    const events = (c.events || []).filter(e => mine(c, e.file));
+    const versions = (c.versions || []).filter(v => mine(c, v.file));
+    if (file || events.length || versions.length) return { c, file, events, versions };
+  }
+  return { c: null, file: null, events: [], versions: [] };
+}
+function _csCoreHist() {
+  if (!CS.open) return '';
+  const k = CS.core && CS.core.path === CS.open ? CS.core : null;
+  if (!k) return `<div class="cs-hist cs-dim">asking its core…</div>`;
+  const h = _csCoreOf(CS.open), notes = k.notes || [];
+  if (!h) return `<div class="cs-hist cs-dim">its core could not be read${k.line && k.line.why ? `: ${escapeHtml(k.line.why)}` : ''}</div>`;
+  const last = h.events[0], cause = last ? last.id : '';
+  const sum = h.c ? `its core <b>${escapeHtml(h.c.name)}</b>${h.file ? ` · version ${h.file.version}` : ' · not in it yet'} · ${h.events.length} event${h.events.length === 1 ? '' : 's'}${notes.length ? ` · ${notes.length} said about it` : ''}`
+    : `no core holds it yet${notes.length ? ` · ${notes.length} said about it` : ''}`;
+  return `<details class="cs-core"${CS.coreOpen ? ' open' : ''} ontoggle="CS.coreOpen=this.open"><summary>${sum}</summary>
+    ${h.events.length ? `<ol class="cs-core-l">${h.events.map(e => `<li><span class="cs-dim">${escapeHtml(e.seq)}</span> <b>${escapeHtml(e.is)}</b> <span class="cs-dim">← ${escapeHtml(e.cause && e.cause !== e.id ? e.cause : 'root')}</span></li>`).join('')}</ol>` : ''}
+    ${h.versions.length ? `<div class="cs-dim">versions: ${h.versions.map(v => `v${escapeHtml(v.version)} in build ${escapeHtml(v.build)}`).join(' · ')}</div>` : ''}
+    ${notes.map(n => `<div class="cs-core-n">“${escapeHtml(n.body)}” <span class="cs-dim">${escapeHtml(n.source || '')}${n.cause ? ` · ← ${escapeHtml(n.cause)}` : ''}</span></div>`).join('')}
+    ${typeof sayAboutBox === 'function' ? sayAboutBox('file ' + CS.open, cause) : ''}</details>`;
+}
+if (typeof onSaidAbout === 'function') onSaidAbout((uuid) => { const repo = typeof CURRENT_API_REPO !== 'undefined' && CURRENT_API_REPO; if (repo && repo.uuid === uuid && CS.open) { const p = CS.open; setTimeout(() => api(`/api/repos/${uuid}/line?again=1`, {}, 130000).catch(() => null).then(() => _csCoreRead(repo, p)).then(() => { if (CS.open === p) csPaint(); }), 1500); } });
 /** _csHistLine() — one quiet line under the open file: how many versions, the last change, by whom — opening the Plan
  *  panel's versions view on this file */
 function _csHistLine() {
@@ -459,6 +503,7 @@ function csPaint() {
   const keep = document.getElementById('cs-code'); const scroll = keep ? keep.scrollTop : 0;
   const ed = document.getElementById('cs-editor'); const edState = ed ? { a: ed.selectionStart, b: ed.selectionEnd, top: ed.scrollTop, focus: document.activeElement === ed } : null;   // §CE6
   const talk = document.getElementById('cs-talk');
+  const sayEl = document.querySelector('.cs-core .say-about textarea'), say = sayEl ? { v: sayEl.value, f: document.activeElement === sayEl } : null;   // what is being said survives a repaint
   const o = CS.overview;
   const head = o ? `${o.files} files · ${o.chunks} chunks · ${o.lines} lines · writes: ${escapeHtml(o.repo.writeMode)}${o.repo.pendingProposals ? ` · <span class="cs-warn">${o.repo.pendingProposals} pending proposal(s)</span>` : ''}`
     : CS.overviewError ? `<span class="cs-bad">the index could not be read: ${escapeHtml(CS.overviewError)}</span>` : 'reading the index…';
@@ -473,6 +518,7 @@ function csPaint() {
           ${/\.html?$/i.test(CS.open) ? `<button class="cs-chip-btn" title="open this page in the UI editor (layers, styles, blocks, devices, undo); save writes it back as a version" onclick="window.open('/ui-editor.html?repo=${encodeURIComponent(repo.uuid)}&path=${encodeURIComponent(CS.open)}','_blank')">edit UI</button>` : ''}
           <button class="cs-chip-btn" onclick="if(!cxDirty()||confirm('discard unsaved changes?')){CS.open=null;CS.sel=null;CX.editing=false;csPaint()}">close</button></div>
         ${_csHistLine()}
+        ${_csCoreHist()}
         <div data-ws-forming-file="${escapeHtml(repo.uuid)}" data-path="${escapeHtml(CS.open)}">${typeof wsFormingFileHtml === 'function' ? wsFormingFileHtml(repo.uuid, CS.open) : ''}</div>
         ${mine.length ? `<div class="cs-diffs">${mine.map((f, i) => _wsCard(f, i)).join('')}</div>` : ''}
         ${typeof CX !== 'undefined' && CX.editing ? _cxEditorHtml() : `<div class="cs-code" id="cs-code">${_csCode()}</div>`}`
@@ -510,6 +556,7 @@ function csPaint() {
       <select id="cs-mode" class="field-input cs-mode"><option value="search"${CS.mode === 'search' ? ' selected' : ''}>by meaning</option><option value="grep"${CS.mode === 'grep' ? ' selected' : ''}>exact text</option></select>
       <button class="action-btn" onclick="csSearch()">search</button>` : ''}${CS.view === 'files' ? agentBtn : ''}</div>
     ${body}</div>`;
+  if (typeof sayAboutWire === 'function' && repo) { sayAboutWire(el, repo.uuid); const ta = el.querySelector('.cs-core .say-about textarea'); if (ta && say) { ta.value = say.v; if (say.f) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } } }
   const code = document.getElementById('cs-code'); if (code && scroll) code.scrollTop = scroll;
   const ed2 = document.getElementById('cs-editor'); if (ed2 && edState) { ed2.scrollTop = edState.top; if (edState.focus) { ed2.focus(); ed2.setSelectionRange(edState.a, edState.b); } }
   if (typeof cxAfterPaint === 'function') cxAfterPaint();

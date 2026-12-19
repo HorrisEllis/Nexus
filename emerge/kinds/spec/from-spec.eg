@@ -68,7 +68,8 @@ fn answer(path, id, value) {
 fn _bs(p) = replace(p, "/", "\\")
 fn _asked(exe, words, dir) {
   let f = dir + "/said.txt"
-  let code = proc_wait(proc_start_io(_bs(exe), words, dir, f))
+  // run where the paths in words were written from (2026-12-19: run inside dir, a relative dir was laid twice: out/out/<name>)
+  let code = proc_wait(proc_start_io(_bs(exe), words, ".", f))
   var t = ""
   if path_exists(f) { t = trim(read_file(f)) }
   return { code: code, says: t }

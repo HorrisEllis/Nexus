@@ -528,6 +528,30 @@ async function renderBuildStart(repo) {
 }
 // PL20 2026-12-17 — a project's Build: his words, one button, and every step as it is done (GET/POST /api/repos/:uuid/pipeline)
 const PIPE = { uuid: null, t: null, words: null };
+// EMB25 — an app that is built but lacks something that was asked for says so, in the words it was asked in
+function pipeLeft(r) { const g = ((r && r.tasks || []).find(t => t.id === 'heard') || {}).gap || ''; return g ? g.replace(/^not in it yet: /, '').split(' | ') : []; }
+function pipeBuilt(r) { const n = pipeLeft(r).length; return n ? `built, ${n} thing${n > 1 ? 's' : ''} you asked for not in it yet` : 'built and checked'; }
+// EMB26 a — every build this project had, newest first, the one now at the top; read from its run file, the same for every project
+const _HIST = new Set();
+function _histTold(r) {
+  const e = escapeHtml, ts = r.tasks || [], done = ts.filter(t => t.is === 'done').length, left = pipeLeft(r), ok = r.state === 'done';
+  const s = r.endedAt && r.startedAt ? Math.round((r.endedAt - r.startedAt) / 1000) : 0, long = !s ? '' : s < 90 ? `${s} s` : `${Math.round(s / 60)} min`;
+  const kept = ts.filter(t => t.id.startsWith('kept.')).map(t => t.id.slice(5).replace(/_/g, ' ')), told = ts.filter(t => t.id.startsWith('sum.')).map(t => t.does);
+  const made = kept.length ? `keeps ${kept.join(', ')}` : told.length ? `tells ${told.join(', ')}` : ((ts.find(t => t.id === 'read') || {}).came || '');
+  return { e, ts, done, left, ok, long, made, st: ok ? (left.length ? [pipeBuilt(r), '#fbbf24'] : ['built and checked', '#34d399']) : _PIPE_STATE[r.state] || [r.state, '#cbd5e1'] };
+}
+function pipeHistory(r) {
+  if (!r || !(r.tasks || []).length) return '<div class="hb-none">no build yet</div>';
+  const all = [...(r.past || []), r];
+  return `<ol class="hb">${all.map((x, i) => ({ x, n: i + 1 })).reverse().map(({ x, n }) => {
+    const t = _histTold(x), e = t.e, key = x.startedAt + ':' + n, before = all[n - 2], on = _HIST.has(key);
+    return `<li><button class="hb-row" aria-expanded="${on}" onclick="pipeHistOpen('${key}', this)"><b>${n}</b><span class="hb-dot" style="background:${t.st[1]}"></span>
+        <span class="hb-st" style="color:${t.st[1]}">${e(t.st[0])}</span><span class="hb-made">${e(t.made)}</span><span class="hb-when">${new Date(x.startedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${t.long ? ' · ' + t.long : ''}</span></button>
+      <div class="hb-more"${on ? '' : ' hidden'}>${before && before.words !== x.words ? `<p class="hb-words">the words changed: ${e(x.words)}</p>` : !before ? `<p class="hb-words">${e(String(x.words || '').slice(0, 600))}</p>` : ''}
+        ${x.why ? `<p class="hb-gap">${e(x.why)}</p>` : ''}${t.left.map(g => `<p class="hb-gap">not in it: ${e(g)}</p>`).join('')}
+        ${t.ts.map(k => `<div class="hb-task"><span>${k.is === 'done' ? '✓' : k.is === 'failed' ? '✕' : '○'} ${e(k.does || k.id)}</span><span>${e(String(k.came || '').split('\n')[0].slice(0, 220))}</span></div>`).join('')}</div></li>`; }).join('')}</ol>`;
+}
+function pipeHistOpen(key, b) { _HIST.has(key) ? _HIST.delete(key) : _HIST.add(key); const on = _HIST.has(key); b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; }
 const _PIPE_STATE = { waiting: ['waiting its turn', '#fbbf24'], running: ['building', '#38bdf8'], done: ['built and checked', '#34d399'], stopped: ['stopped', '#f87171'] };
 // PL21 2026-12-17 — the tasks on a canvas drawn by EGX, the model's words coming into the one being worked on as they are written ("using egx"). The page
 // only shows the frames and passes on the hand: drag moves it, a press opens or closes a task's thoughts, double-press goes back to following the work.
@@ -586,6 +610,38 @@ async function pipeGo(stop, again) {
   try { await api(`/api/repos/${repo.uuid}/pipeline`, { method: 'POST', body: JSON.stringify(stop ? { stop: true } : { words: PIPE.words || '', again: !!again }) }, 20000); }
   catch (e) { toast(e.message, 'err'); }
   pipeCard(repo);
+}
+// EMB22 — something written down is given to Build: its words go in the box, he presses Build
+function pipeWords(text) {
+  const box = document.getElementById('pipe-words'); if (!box || box.disabled) return toast('it is building: wait for it, or stop it first', 'err');
+  PIPE.words = String(text || '').trim(); box.value = PIPE.words; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); box.focus();
+}
+// EMB22 — Home is the project's atlas, read from the project itself: his words, what is typed, what it tells and how, what is missing, its files
+async function renderAtlas(repo, el) {
+  let d = null; try { d = await api(`/api/repos/${repo.uuid}/pipeline`, {}, 15000); } catch (_) {}
+  if (!d || !d.run) return false;
+  let files = []; try { files = (await api(`/api/repos/${repo.uuid}/code/tree?all=1`, {}, 15000)).entries || []; } catch (_) {}
+  if (CURRENT_API_REPO?.uuid !== repo.uuid || CURRENT_REPO_SUBTAB !== 'home') return true;
+  const r = d.run, ts = r.tasks || [], by = (id) => ts.find(t => t.id === id), e = escapeHtml, done = ts.filter(t => t.is === 'done').length;
+  const typed = ((by('typed') || {}).came || '').split(/, (?=[A-Z])/).filter(Boolean), told = ts.filter(t => t.id.startsWith('sum.')), gaps = ts.filter(t => t.gap && t.is !== 'done').map(t => t.gap), kept = ts.filter(t => t.id.startsWith('kept.')), filled = ts.filter(t => t.id.startsWith('gap.') && t.came), says = by('read');
+  const words = String(r.words || ''), short = words.length > 420 ? (/##[^\n]*purpose[^\n]*\n+([^\n#]+)/i.exec(words) || [0, words.slice(0, 420) + ' …'])[1] : words;
+  if (r.why) gaps.unshift(r.why);
+  const left = pipeLeft(r), st = r.state === 'done' && left.length ? [pipeBuilt(r), '#fbbf24'] : _PIPE_STATE[r.state] || [r.state, '#cbd5e1'], own = files.filter(f => !/^\d\d-[a-z_]+\.md/.test(f));
+  const row = (a, b) => `<div class="at-row"><span>${e(a)}</span><span>${e(b)}</span></div>`;
+  el.innerHTML = `<div class="atlas"><div><h2>${e(repo.name)}</h2><p style="margin-top:6px">${e(short)}</p>
+      <p style="margin-top:10px"><span style="color:${st[1]};font-weight:700">${e(st[0])}</span> · ${done} of ${ts.length} tasks <button class="ls-mini" style="margin-left:8px" onclick="setRepoSubtab('idea')">open Ideas to build or change it</button></p></div>
+    ${left.length ? `<section><h3>You asked for this, and it is not in it yet</h3>${left.map(g => `<p class="at-gap">${e(g)}</p>`).join('')}</section>` : ''}
+    ${typed.length ? `<section><h3>What is typed</h3>${typed.map(t => { const m = /^(.*) \(like (.*)\)$/.exec(t); return m ? row(m[1], `for example ${m[2]}`) : row(t, ''); }).join('')}</section>` : ''}
+    ${told.length ? `<section><h3>What it tells, and how</h3>${told.map(t => row(t.does, t.came || (t.is === 'done' ? 'done' : 'not worked out yet'))).join('')}</section>` : ''}
+    ${says && says.came ? `<section><h3>What its spec says</h3>${row('in all', says.came)}${/ ([1-9]\d*) rules/.test(says.came) ? row('not built yet', RegExp.$1 + ' rules told in words: kept in the spec, not enforced by the app') : ''}${says.gap ? row('worth knowing', says.gap) : ''}</section>` : ''}
+    ${kept.length ? `<section><h3>What it keeps</h3>${kept.map(t => row(t.does.replace('What is kept of each ', ''), t.came + (t.gap ? ' · ' + t.gap : ''))).join('')}</section>` : ''}
+    ${filled.length ? `<section><h3>Gaps it filled by itself</h3>${filled.map(t => row(t.does, t.came)).join('')}</section>` : ''}
+    ${gaps.length ? `<section><h3>What is missing</h3>${gaps.map(g => `<p class="at-gap">${e(g)}</p>`).join('')}</section>` : ''}
+    <section><h3>Every build it had</h3>${pipeHistory(r)}</section>
+    ${r.picture ? `<section><h3>How it looks</h3><img src="/api/repos/${repo.uuid}/pipeline/picture?at=${r.endedAt || 0}" alt="the app as it opens" style="max-width:100%;border:1px solid #334155;border-radius:6px"></section>` : ''}
+    ${own.length ? `<section><h3>Its files</h3>${own.map(f => { const m = /^(\S+)\s+(.*)$/.exec(f); return m ? row(m[1], m[2]) : row(f, ''); }).join('')}</section>` : ''}</div>`;
+  if (r.state === 'running' || r.state === 'waiting') setTimeout(() => { if (CURRENT_API_REPO?.uuid === repo.uuid && CURRENT_REPO_SUBTAB === 'home') renderAtlas(repo, el); }, 4000);
+  return true;
 }
 async function buildStartGo(specPath) {
   // the Spec tab is where a spec is built: open it on that spec, then press its build button

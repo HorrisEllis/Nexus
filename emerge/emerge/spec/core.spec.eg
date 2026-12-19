@@ -1065,3 +1065,104 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 // CJ7  the loop is branches for potential and spirals for understanding (CG, CH); a lattice of relations, where what is touched rings what it is joined to, less
 //      each time. "it only needs to happen once. then the hash chain can be used as a map": rung once, the ledger holds where it reached.
 // Risk, to be measured before more: what a whole core costs for a small piece. The word counter's two pieces first.
+
+// ── ADDENDUM 2026-12-19 (IC, revised before building, and measured first). James Brooks: "Fix those" · "let do the interconnection. look at the ideas
+// in idearium. everything about emerge, and the cores is meant to make all of coding easier. complexity reduces as much as possible". His ideas, 2026-12-18:
+// "the link is using the pulse to connect them automatically, sharing each others resources and fingerrpint and the link creates a relatoinal field" ·
+// "this could make each core compatable without needing to change anything" · "I just want to make this as simple as possible, the least overwhelm."
+// MEASURED 2026-12-19 (Nexus build/ic2, two cores made from the default core, Files and Code from Emergence's slice 0, run apart, neither naming the other):
+//   the running link works as built: each core's peers table holds the join ("Files.opened -> code:Code.opened"), Files.pick asked of the running files was
+//   carried out by code, and the cause crosses: "the measure" -> files.18 -> code.18 in both ledgers. Nothing to build for it.
+//   IC2 fails as found: Slow.wait of 8000 ms asked of the running code: "code is running and did not answer in time" after 3073 ms; code carried it out anyway.
+// IC2 REVISED: no busy_ms and no busy beat. OA2 already knows exactly whether a program lives: its owner mark is held while it lives, and let go by the
+//   system when it ends, killed too. So whoever asks a running core waits for its answer as long as the mark of the program that holds it is held, and
+//   no longer: reach takes the mark (pulse.reach_while; reach is reach_while with none, as before). _held_now moves into the pulse as pulse.held, one of it.
+//   A core's own hold is the same: one that asks while another program holds it (unfolding takes em 8.8 s, OA2's FOUND) waits while that is held, not
+//   the pulse's time. A program that hangs is waited for until a person ends it; then the one waiting goes on at once. Said, not hidden.
+// Proof: the 8000 ms ask answered, ok, in about 8 s; one asked while the other is folded and unfolding answered; the one asked killed in the middle of an
+//   ask: the asker refused at once by name; the link measure above as before; IC1 and IC3 as written; the compiler the same from itself; the tests as before.
+// IC4 FOUND while proving IC2: core.exe encoder on a core that rests folded writes crf-cie-eg/ beside its world file, and the world is then never opened
+//   over it ("holds files"): the core cannot be built or run until the folder is cleared by hand. build opens what is folded first and folds it after;
+//   encoder does the same now (lang/cie/core/make.eg), one shape for both.
+// IC BUILT 2026-12-19 (IC1 in CM1, measured now; IC2 revised; IC3; IC4). lang/cie/core/pulse/meet.eg held(file) (from core.eg's _held_now, one of it);
+//   pulse/reach.eg reach_while(..., mark), reach = reach_while with none; core.eg: _claim and _hold ask with the holder's mark, wait while it is held, refuse
+//   only while it is still held, and take over at once when it is not; lang/cie/core/make.eg encoder opens and folds as build does. The compiler the same
+//   from itself three times (ee361334...); core.exe db1f946e...; core/default and core/model given the new pieces (encoder 94 files each).
+// MEASURED (Nexus build/ic2 and build/ic3, made from the default core):
+//   the link through the pulse, two cores apart naming nothing: the join in both peers tables, "the measure" -> files.18 -> code.18 (unchanged, needed nothing)
+//   IC2 Slow.wait 8000 asked of the running code: before "code is running and did not answer in time" at 3073 ms; now ok at 8092 ms
+//   IC2 code killed 2 s into that ask: the asker took over and ran it itself, ok at 11183 ms, waited 2 -> 3, its database opened whole
+//   IC1 a holds b holds c: a "b in it, c below it"; b "a holds it, c in it"; c "b holds it, a above it"
+//   IC3 c moved from a/b/c to a/b/d/c, a built again: a gives c at a/b/d/c, below it; c's own database came with it; no file edited by hand
+//   IC4 encoder on the folded code: opened, written, folded again; built and ran
+//   tests: apart 5/5, through 5/5, core 13/13, connected 4/4, effects 3/3
+// NOT SHOWN: an ask made while the asked core is unfolding (the small cores here unfold too fast to catch); a hung program (waited for until ended, as said).
+// NOT YET: em, inference and the brain hold the core they were built with until built again (OA's ripple; inference runs under COS, its stop is a person's).
+// ADDENDUM 2026-12-19 (LN), a core's line, asked from outside it. James Brooks, 2026-12-19: "it tracks the entire progress, timeline, phases, changes,
+//   lineage, each piece of each core" · "cores only. oif something isnt using a core, its not workingf" · "LOOK AT THE FUCKING CODE ALL OF IT AND THE SPECS."
+// READ: every core keeps its line already: its ledger (hash-chained) folds into events (is, file, cause, root, build), versions, lineage, causes (WARP 2),
+//   slots and builds (database/tables.eg). core.eg has events(), trace(id), effects(id) inside it, but no word of its program answers them: state answers what
+//   it holds, tables settles. So no tab, no Idearium and no other core can see a core's line without opening its files by hand (EMB24 (b) iv's gap).
+// LN1 core line <dir> [<dir> ...] [last <n>]: every core in each folder (tree.find: itself, then the cores in it), each read with database.read (every hash
+//   and link checked as read; a broken one is said by name, not shown) → one answer: for each core its name, kind, uuid, folder, the core it is in, entries,
+//   its slots (open or the files that fill them), its files (lineage: versions of each), its builds, and its last n events newest first (n: 200 when not said),
+//   each with what caused it. Read only: nothing is written, nothing is held, a running core is not asked and not stopped.
+//   In make.eg (core.exe), the one program that already reads any core's folder, so no core is built again for it.
+// LN2 Idearium's repo Ideas tab reads it (Nexus docs/2026-10-17-pieces-not-order-phasemap.spec EMB24 (b) iv).
+// PREDICTION: late-bill (a project made by Build) answers its idea/idea.eg and spec as files with versions, and its events with causes, in under a second;
+//   Nexus raid's six cores (raid, tasks, canvas, automation, pipeline, idearium) in a few seconds, its pipeline data folders walked too.
+// ADDENDUM 2026-12-19 (FC), a file says what caused it. James Brooks, 2026-12-18: "track the entire lineage from the idea to its last event" (EMB24); 2026-12-19: "yes"
+//   (to EMB24 (b) iii: "each tab writes what it makes as a file in the core's slot ... a cause beyond the folder: a file that says cause = "..." is chained with it").
+// READ: _noticed (a file found came or changed when the core opens) and _looked (the same while it runs) stamp every such event with the cause "the folder". A note
+//   an Ideas tab writes into idea/notes/ is therefore a root of its own: nothing links it to the idea, the build or the note it answers.
+// FC1 a field file that has a line `  cause = "<x>"` at its top level is stamped with x as its cause when it comes or changes; a file that left, a file with no such
+//   line, and anything not .eg keep "the folder". When x is an event of a core here, the event joins that event's root and an effect is written to it, as any
+//   other cause (_stamp_in). Nothing else changes: by is still "the folder", the hash and file as before.
+// FC2 the change rides Emerge's own road: carried, the compiler the same from itself, core.exe, core/default and core/model given the piece; a project gets it
+//   by core encoder and its next build. The same hunk in Nexus (its IC difference left as it is, his OK pending).
+// PREDICTION: a copy of a project with a note naming its idea's event shows that note in core line with that cause and the idea's root; the tests as before.
+// ADDENDUM 2026-12-19 (KY), the keys that are not letters. James Brooks, 2026-12-19: "The arrow keys and Delete don't work, because Emerge's windows only
+//   receive typed characters. Fixing that in Emerge would fix it for every app."
+// READ: rt_win.eg hears WM_CHAR (a character) and of WM_KEYDOWN only Escape, so a key that makes no character never reaches a program.
+// KY1 surface_next() → "arrow" when one of left, right, up, down, home, end, pageup, pagedown, delete is pressed (and again while it is held, as Windows repeats it);
+//   surface_arrow() → its name, with "shift+" and "ctrl+" before it when they are down ("ctrl+shift+left"). Programs never see Windows' numbers.
+// KY2 an event of its own, not "key": surface_key() stays a number, so a program that does not know the word does as it did.
+// PREDICTION: each key heard once by name; letters, Backspace and Escape as before; the compiler the same from itself.
+// ADDENDUM 2026-12-19 (MG), a core takes over its own system, from the bottom up. James Brooks, 2026-12-19: "migrate the js in the root to the eg already there.
+//   compiler should do that automatically i feel like. and it could map as it converts to migrate it to the database like for the interaction contract, component
+//   registry, etc" · "i meant renaming the files in the code. like it was a solution to the idearium problem like it slowly removes the lines that connect them
+//   together and the the core manages it. thats probably better" · "im saying thats what it would do. like i want a core to be able to convert their system
+//   overtime, from the bottom up" · "spe first."
+// (Outside Emerge this way of replacing a system a piece at a time is called a strangler fig: a borrowed name, said so. What is his: the core's database is
+//   the map of every seam, and the core is what each moved piece answers through.)
+// HIS FRAMEWORK
+//   end state: Idearium (then COS, lib) answers the same on his screen while its JavaScript shrinks; each moved piece is a word its core answers; the count
+//     of JS seams left is shown, and falls.
+//   have: from_js.eg + convert_js.eg + convert_tree.eg + mappings.eg (JS to Emerge, gaps named, mappings as data); js_survey.eg (how much is whole);
+//     lang/core/compile.eg (check: what is wrong and where, nothing built); core.exe and canvas.exe already called from Idearium's JS (build-plan.js _ask, lineOf).
+//   gap (capability): nothing decides what moves, nothing checks a moved piece gives the same, nothing rewrites the line that used it, nothing keeps the seams.
+//   before the cause: the converter is measured (2026-12-19): lib 291 files, 53 whole; cos 255, 88 whole; idearium crashes it (segmentation fault). The
+//     nearest whole file (lib/repo-notes.js, 1 gap) does not compile (4 errors: Error is not defined) and needs the converted jaa-db.js.eg.
+//   downstream: Idearium's port goes only when its screen is EGX; the core's registry and contract fill from what moved, never from what did not run.
+//   slope: the bottom first: 277 of 591 lib files, 272 of 468 cos, 115 of 165 idearium need no other file of theirs.
+// MG1 THE SEAMS. The core reads its system's JavaScript once: every file, and every line that ties one to another (require / import, its target). Each is a row
+//   of a table seams in the core's database: { from, to, is: "js-js" | "js-core" | "core-core", uses } (uses: how often it is crossed, when that is known).
+//   Every change to a seam is an event in the core's line, with its cause. The count of js-js seams is the one measure.
+// MG2 WHAT MOVES. A piece is a group of files that does one whole job (one word the core can answer), never a single helper: a call through the core starts a
+//   program (core line: 73 ms), so a seam crossed thousands of times stays inside one side. It moves when every file it uses has moved, or is outside it: the
+//   bottom first.
+// MG3 THE GATE (the compiler as debugger). A piece moves only when: from_js turns it whole; compile.eg check finds nothing wrong; and its word gives the same
+//   answers as the JavaScript did on the same asks (kept as examples in the core). Anything short of that stays JavaScript, and what stopped it is a gap: a step
+//   of the pipeline (a mapping row, a fix), and the piece is tried again. Nothing is renamed or rewired on a hope.
+// MG4 THE REWIRE. When a piece passes, the line in each JavaScript file that used it is rewritten to ask the core's word instead (as build-plan.js asks
+//   canvas.exe); the seam becomes js-core; the piece's .js is kept beside its .eg until its seams are all core-core, then put by (never deleted). Each rewrite is
+//   a version of that file, with its cause.
+// MG5 THE MAP. What moved is written into the core's database as it moves: the component registry (what it is, what it answers), the interaction contract
+//   (what it needs and gives: its seams). Never what has not passed MG3.
+// MG6 SEEN. The Ideas tab shows the seams left and each piece's state (js, checking, failed and why, moved); the Code tab shows a file's seams and its check.
+// THE FIRST PIECE: one bottom job of Idearium, end to end: seams read, converted, checked, the same answers, its word in the core, the one line rewired,
+//   the seams table and the line show it, Idearium answers the same on his screen.
+// OPEN, his: which job first; the convert gaps most refused (flagged regular expressions, spreads, new Date, crypto.randomBytes, ++ and .pop in an
+//   expression, throw new Error) fixed in from_js before or as the first piece needs them.
+// PREDICTION: the first piece moves with js-js seams falling by its count and Idearium's answer unchanged; most bottom pieces stop at MG3 at first, each with
+//   its gap named.

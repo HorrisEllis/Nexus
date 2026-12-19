@@ -81,5 +81,11 @@ if check("HS-25", lk.ok and lk.look.hat.voice == "Warm" and len(lk.look.versions
   and lk.look.framework.id == "innovation-toolkit" and len(lk.look.framework.steps) == 9 and len(lk.look.lenses.lenses) == 2, "look: the hat, every version, the brain and the thoughts, in one read") { passed = passed + 1 } else { failed = failed + 1 }
 if check("HS-26", not H.ask({ do: "look", id: "nobody" }, 111).ok, "look at a hat that is not there is refused") { passed = passed + 1 } else { failed = failed + 1 }
 
+// spec ADDENDUM 2026-12-19 PG6d (his "a personality, tasks and responsibilities"): two lists of words on the hat, kept, refused when not words, read back
+let tk = H.change("the-coach", { tasks: ["review a build before it ships", "say the next step"], responsibilities: ["the build holds", "his words kept as said"] }, "his tasks and responsibilities", 120)
+if check("HS-27", tk.ok and H.read("the-coach").hat.tasks == ["review a build before it ships", "say the next step"] and H.read("the-coach").hat.responsibilities == ["the build holds", "his words kept as said"]
+  and H.read("the-critic").hat.tasks == [] and H.read("the-critic").hat.responsibilities == [], "a hat carries tasks and responsibilities; one that names none has the empty list") { passed = passed + 1 } else { failed = failed + 1 }
+if check("HS-28", not H.change("the-coach", { tasks: "review" }, "", 121).ok and not H.change("the-coach", { responsibilities: [1] }, "", 122).ok, "tasks and responsibilities are lists of words") { passed = passed + 1 } else { failed = failed + 1 }
+
 print(str(passed) + " passed, " + str(failed) + " failed")
 tail()

@@ -134,3 +134,92 @@ field e14 : entry id "ledger.2026-12-18.14" uuid "2026-12-18-14" {
   open = ["left out: every data/ folder, .pulse, .kv, clearup lists, his local settings", "erosmancer/ shows as deleted: 26 files are in clear-glass/erosmancer, 2 have no other copy (PATCH-NOTES.md, archive/hostile-index.pre-patch.ts.txt); not committed, still in git", "Pillar filled, most used first"]
   read_next = ["pillar/spec/2026-11-06-pillar-phasemap.spec expanded_2026_11_29_genesis_components_in_pillar", "pillar/phases/2026-11-20-pipeline-components-to-pillar"]
 }
+field e15 : entry id "ledger.2026-12-18.15" uuid "2026-12-18-15" {
+  at = "2026-12-18 21:10"
+  what = "why Pillar is empty; his idea joined to his own phase of 2026-11-29 (EMB15)"
+  words = ["thats crazy. what if any code that compiles copies to the pillar sdk. since emerge is supposed to learn, what ever that means. idearium also has learning, and raid. the pipeline, automation and canvas should have been one or at least integrated into idearium fully."]
+  done = ["the idea kept in Idearium", "docs/2026-10-17-pieces-not-order-phasemap.spec ADDENDUM 2026-12-18: EMB15a to c"]
+  measured = ["raid/data/gates: 64 functions, 334 tries, 1 passed, the 3b writing Emerge itself"]
+  broke = ["EMB15 mapped 2026-11-29, never built"]
+  open = ["EMB15a to c", "the pipeline, automation and canvas one with Idearium: today Idearium starts raid/canvas/canvas.exe and shows its picture"]
+  read_next = ["docs/2026-10-17-pieces-not-order-phasemap.spec ADDENDUM 2026-12-18"]
+}
+field e16 : entry id "ledger.2026-12-18.16" uuid "2026-12-18-16" {
+  at = "2026-12-18 21:11"
+  what = "ABOUT TO: count every phase and idea, group what is open; then the 3b writes a piece, it is tested, and it goes in Pillar (EMB15a, c)"
+  words = ["like look at all the phases. ideas. we need consolidation and integration. i need the 3bs building. or something. idearium should be doing this. look how many features it has. all of nexus. all the pieces are here,"]
+  proof = ["a piece the 3b wrote is in Pillar with its test; asked for again, it comes from Pillar with no model called"]
+}
+field e17 : entry id "ledger.2026-12-18.17" uuid "2026-12-18-17" {
+  at = "2026-12-18 22:10"
+  what = "what the 3b writes goes to Pillar and is used again; the Build button built a whole app from his words. ABOUT TO: the understanding of an idea becomes tasks, one by one"
+  words = ["focus on getting it building code that compiles in emerge and uses tasks in a step by step pipeline. like each build needs a start and end point.", "its all .tasks one by one. even the understanding, logic, building, coding, everything is a .task, each piece is built before the current one executes also.", "mapping from the top down layer by layer. build brick by brick from the bottom. noting all gaps."]
+  done = ["EMB15a, c to j (docs/2026-10-17-pieces-not-order-phasemap.spec)", "from_js: text methods, Set, Map", "his words of the one install in Emerge docs/the-core.eg", "EGX egx/core/geometry.eg and swatch.eg, tested; zips-src/shapes begun and not compiling yet: PAUSED by him"]
+  measured = ["the same 64 asks: 46 pass, it was 1", "van-day-2, from words to a packed app: 130 s, 5 rules, 3 with no model", "geometry and colour: 25 of 25"]
+  broke = ["job-take: stopped on its simplest rule, twice", "late-fee: the model had gone to sleep in the middle", "the drafted spec of van-day-2 holds a value nobody asked for (net_amount, the smaller of two)", "said that every function goes through code-piece.eg: it did not"]
+  proof = ["the understanding of an idea is tasks on the same map as the building; the same words drafted five times give the same values; a value nobody asked for is refused and named"]
+}
+field e18 : entry id "ledger.2026-12-18.18" uuid "2026-12-18-18" {
+  at = "2026-12-18 22:40"
+  what = "a project made in Idearium builds from his words to a finished app on its own page; Home is its atlas, Ideas holds Build and the notes"
+  words = ["just get it working. im stressed as hell and im channeling. i need results. in idearium that i can see. i can control. i can use.", "new builds need to be repos though. and idearium needs to be able to do everything.", "home is meant to be the atlas for the project or the spec. ideas and notes tab were meant to merge"]
+  done = ["EMB16: the understanding as tasks: the start, the end, each thing told as one sum, the whole map, the spec (idearium/project/made)", "EMB17: a project is a repo; its tasks on the picture and in the log", "EMB22: Home the atlas, Ideas and Notes one tab, New project with words, the Build menu taken out of the top bar", "a new project no longer shows what the last one stopped at (Build clear)", "five trial apps of the afternoon removed from Emergence"]
+  measured = ["four builds of four whole, 99 to 185 s, 8 of 8 sums right", "twelve sums: 26 to 45 of 84 asked freely, 67 of 84 as a field under a grammar", "ideas not used to write the rule: 22 of 22, then 16 of 18"]
+  broke = ["16 framework questions asked of the 3b: 9 gaps, several wrong answers: taken out", "the whole sum as a function: 1 of 5 right", "one measure run on a sleeping model, thrown away"]
+  open = ["an imported spec or zip starting the same Build", "apps of words, lists and dates: today only numbers, each thing told one sum of two", "zips-src/shapes: begun, does not compile, paused by him", "EMB18 to EMB21: .dag beside each task, the repo's code tools for a gap, relations, SDKs", "the canvas core held 1.8 GB while building: not looked into"]
+}
+field e19 : entry id "ledger.2026-12-18.19" uuid "2026-12-18-19" {
+  at = "2026-12-18 23:00"
+  what = "ABOUT TO: Emerge's spec compiler joined to Idearium's Build, so a project builds from a spec, not only from a sentence about numbers; its gaps filled by itself"
+  words = ["this is meant to be autonomous. why does it need me to answer them?", "keep us moving towards a system that can build any project, using 3bs for code, and nexus for the complexity and memory.", "everything has to create a tagible artifact."]
+  proof = ["specs of his, put in a project in Idearium and built by the one button to something that opens; each gap shown with what filled it"]
+}
+field e20 : entry id "ledger.2026-12-18.20" uuid "2026-12-18-20" {
+  at = "2026-12-18 23:19"
+  what = "looked at Emerge for core based data packets: what is there, and one real core sent and opened elsewhere. Nothing built, no spec changed"
+  words = ["look at emerge. imagine core based datapackets. imagine what this could do."]
+  done = ["his words kept in Idearium", "found: his 2026-12-11 'imagine EG is one data packet' is in emerge.spec, marked 'The packet has no phase'; three packets exist (pulse ask, update, world file), none of them a live core sent to another"]
+  measured = ["a copy of raid/tasks as one file (world/connected.eg): its own part 12168 bytes, packet 7639; with its database 106114, packet 45166; with the shared core 571501, packet 273994", "every file the same at the other end; one letter changed: refused, no file written", "opened in an empty folder, built there in 2.1 s, answered in 0.18 s, its history went on from entry 30 to 58, no number twice"]
+  broke = ["core.exe build with the folder given as '.' fails (database.write: no such function); the full path builds"]
+  open = ["a core packet as a phase: his to say", "nothing signs a packet: its proof shows it was not damaged, not who sent it (AP1 to AP6 not built)", "two copies of one core grow two histories after it is sent: which goes on is not decided"]
+  read_next = ["emerge/emerge/spec/crf-cie-eg.spec ADDENDUM 2026-12-17 (the adaptive data packet)", "emerge/emerge/lang/cie/core/world/connected.eg"]
+}
+field e20 : entry id "ledger.2026-12-18.20" uuid "2026-12-18-20" {
+  at = "2026-12-18 23:45"
+  what = "Emerge's spec compiler joined to Idearium's Build: a project builds from a sentence about things, a whole spec, or an imported zip, and fills its own gaps"
+  words = ["this is meant to be autonomous. why does it need me to answer them?", "were creating the conditions, look at raid first and copilot", "each core is meant to be portable. im sick of having to refactor. like when it isn't being used, it needs to compress down into the bundle/core for the layer above it?"]
+  done = ["EMB23: project/made road, things, picked, said_spec, system; build/forms/kept.form; piece.eg proven", "New project takes a spec file; an imported zip builds from the spec in it", "Home shows what it keeps and the gaps filled, with who filled them", "fielded.eg: an answer in a spec kept in its own words is read (both copies of Emerge)"]
+  measured = ["six builds of six whole at the end: Gig book, Client jobs, Open Loops as text and as a zip, Van log, Loan payoff", "4 gaps of 4 filled with no one asked", "682 specs read, 13 in a shape that says what they keep", "folding into the layer above was there already: close.eg takes in every core inside"]
+  broke = ["shared task names; a check that never ended; the last fold taken for a second core; order of making; two functions named does. Each fixed, each in EMB23"]
+  open = ["rules in words are not enforced", "things and sums in one app", "carrying what was kept into the next build", "669 specs tell what they keep only in prose", "side tabs; Ideas, specs and phasemaps as one; EGX building the face", "shapes, paused"]
+  read_next = ["docs/2026-10-17-pieces-not-order-phasemap.spec EMB23"]
+}
+field e21 : entry id "ledger.2026-12-18.21" uuid "2026-12-18-21" {
+  at = "2026-12-18 23:59"
+  what = "looked at the Ideas tab: four stores stacked, none in the project's core; EMB24 written, one core per project from New project, the idea as WARP's root, every event a link. Nothing built"
+  words = ["look at idearium. the idea tab was meant to be built into something powerful but it was sloppaliy combined. like it needs to connect and treck each project. like each new project uses a slotted core which also the default core. then the rest of the tabs can hook into the cores database. and build from it. crf-cie-=eg. warp field. track the entire lineage from the idea to its last event"]
+  done = ["docs/2026-10-17-pieces-not-order-phasemap.spec EMB24", "copies before: docs/_archive/2026-10-17-pieces-not-order-phasemap.before-EMB24.spec, docs/_archive/2026-12-18.ledger.before-e21.eg"]
+  measured = ["Ideas tab: Build in data/pipeline-runs JSON, notes in Cortex jaa-db, idea and iterations in IdeaOS by tag, lanes in idea-workbench", "zips-src/gig-book holds the whole default core; its world file has 0 causes", "repo lineage = forks only"]
+  broke = ["ideas-cli.eg log: ideas.eg:28:11 \"hex\" is not defined (run by eg.cmd); his words NOT kept in Idearium this time"]
+  open = ["EMB24 a to e", "ideas-cli.eg hex"]
+  read_next = ["docs/2026-10-17-pieces-not-order-phasemap.spec EMB24"]
+}
+field e22 : entry id "ledger.2026-12-18.22" uuid "2026-12-18-22" {
+  at = "2026-12-19 00:30"
+  what = "the slotted core and the default core checked: one folder, laid by both roads of the repo Ideas tab, projects the same byte for byte; the default is behind lang/cie by today's from_js. His words and drawing kept"
+  words = ["There is 800 ideas in idearium. I'm talking about the idea tab in the repos. That's what needs to build everything. Using a default core as the slotted core. Can you make sure those are the same.", "The image is what I want architect to look like. This is what emerge would look like. Not flat though. This is my brain. Big nodes are systems, then the small ones are its cores.", "This is agnostic. Network, music file, os, mobile app, this is to change the world. Rearrange. Non linear. Each core shares its resources with the rest so it isn't limited to a single point or system.  Once idearium can build any project. Build from the spec compiler or imported zip, then I want to be build an os."]
+  done = ["his two messages kept in Idearium (6cc19574, 54b9889b) through ideas-cli.eg built by Emerge's own compiler; the drawing beside 54b9889b", "EMB24 ADDENDUM: measured, drift, f architect, g the end"]
+  measured = ["4 projects: 95 of 95 files the same as core/default", "default vs lang/cie as code: field 7/7, core 49/49, cie 25/28 (regex, js, emit)", "Emerge and Nexus copies the same"]
+  broke = ["e21's ideas-cli failure was the runner: eg.cmd runs the old JavaScript interpreter (lang/eg.js), not Emerge's own"]
+  open = ["carry today's from_js into core/default (rebuilds the compiler): his go", "open-loops from the zip road has no crf-cie-eg", "eg.cmd still points at lang/eg.js", "EMB24 a to g"]
+  read_next = ["docs/2026-10-17-pieces-not-order-phasemap.spec EMB24 ADDENDUM"]
+}
+field e23 : entry id "ledger.2026-12-18.23" uuid "2026-12-18-23" {
+  at = "2026-12-19 01:00"
+  what = "read what exists for spec<->core, EGX geometry and idea -> gaps -> a list of ideas; EMB24 h1 to h5 written. Nothing built"
+  words = ["the spec and core should update each other, we have that feature. should we add all geometry principles to egx.", "what is needed to get this building systems from the core? then the idea is ran through analsys, and slotted into what gaps it can fill. then ask the user with a list of ideas. using my framework if possible to give multiple ideas. no static boxes or rigid garbage, open"]
+  done = ["his words kept in Idearium", "EMB24 ADDENDUM 2026-12-19: h1 to h5, the tension, geometry"]
+  measured = ["MOD-SIGMA-DELTA: drift measured, W7 (core -> spec) not built", "fill.eg: majority of fixed choices, not used by Build", "lens.eg door 3749", "EGX: no 3D, no force layout"]
+  open = ["h1 to h5", "carry from_js into core/default", "EMB24 a to g"]
+  read_next = ["docs/2026-10-17-pieces-not-order-phasemap.spec EMB24 ADDENDUM 2026-12-19"]
+}

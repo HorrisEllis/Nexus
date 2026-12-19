@@ -1,0 +1,19 @@
+// asked_ends(dir, door, typed)  the end point when his words do not say it plainly: the model names what the app tells, at most three, and only names it. null: no answer
+use "../../build/work/ask.eg" as Q
+use "../../build/work/named.eg" as N
+use "./draft.eg" as D
+fn asked_ends(dir, door, typed) {
+  let reply = Q.ask(door, "Someone wants: \"" + D.words_of(dir) + "\"\nThey type: " + join(map(typed, fn(v) = v.name), ", ") + ".\n\nWhich numbers does it tell them? Only what they asked for, the last one last. One line each, exactly in this form: TELLS name | label\nWrite only the lines.", 0.1)
+  if reply == null { return null }
+  var l = []
+  let there = map(typed, fn(v) = v.name)
+  for x in split(replace(replace(reply, "\r", ""), "`", ""), "\n") {
+    let at = find_text(x, "TELLS")
+    if at >= 0 and len(l) < 3 {
+      let ps = split(slice(x, at + 5, len(x)), "|")
+      let n = N.named(ps[0], "_")
+      if n != "" and not (there contains n) and len(filter(l, fn(o) = o.name == n)) == 0 { l[len(l)] = { name: n, label: D._tidy(ps[len(ps) - 1]) } }
+    }
+  }
+  return l
+}

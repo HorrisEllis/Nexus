@@ -51,6 +51,12 @@ async function jobOfInference(id) {
   const r = await _hook('job', { id }, 20000);
   return r && r.ok ? r.value : null;
 }
+/** webModels() — his Clear Glass logins, each a model of inference (CGE5): { ok, logins: [{ model: "web:<id>", provider, label }], why }. AC5 addendum 2026-12-19. */
+async function webModels() {
+  const r = await _hook('web_models', {}, 20000);
+  const why = String((r && r.why) || "").split("\n").filter(l => /^error:/.test(l.trim())).pop() || (r && r.why) || null;
+  return { ok: !!(r && r.ok), logins: r && Array.isArray(r.value) ? r.value : [], why };
+}
 const GD_URL  = process.env.GUARDIAN_URL  || 'http://127.0.0.1:7820';
 const CX_URL  = process.env.CORTEX_URL    || 'http://127.0.0.1:3748';
 
@@ -769,4 +775,4 @@ async function health() {
   };
 }
 
-module.exports = { askInference, jobOfInference, route, health, MODULE_ID, VERSION, CONFIDENCE_THRESHOLD, extractExplicitAgent, dispatchToNcpAgent: _tryGuardian, dispatchToOllama: _tryOllama, _estimateConfidence };   // §0.39.282 _estimateConfidence exported for its tests
+module.exports = { askInference, jobOfInference, webModels, route, health, MODULE_ID, VERSION, CONFIDENCE_THRESHOLD, extractExplicitAgent, dispatchToNcpAgent: _tryGuardian, dispatchToOllama: _tryOllama, _estimateConfidence };   // §0.39.282 _estimateConfidence exported for its tests

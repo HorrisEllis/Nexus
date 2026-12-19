@@ -229,9 +229,9 @@ export function buildPlan({ phases = [], runs = [], rows = null, order = null, n
 // holds one project at a time, so builds queue. The project's folder is Emergence's zips-src/<name>, where a piece is packed and proven from.
 import fs from 'fs';
 import path from 'path';
-import { execFile, spawn } from 'child_process';
+import { execFile, execFileSync, spawn } from 'child_process';
 
-const MAX_STEPS = 60;
+const MAX_STEPS = 400;
 const _line = [];            // the repos waiting or being built, the first one working
 const _live = new Map();     // repoUuid -> its run
 
@@ -254,7 +254,7 @@ export function answerOf(text) {
 export function pipelineView(r) {
   if (!r) return null;
   return { repoUuid: r.repoUuid, name: r.name, words: r.words, dir: r.dir, state: r.state, why: r.why || null, step: r.step || 0, waiting: Math.max(0, _line.indexOf(r.repoUuid)),
-    startedAt: r.startedAt, endedAt: r.endedAt || null, tasks: r.tasks || [], log: (r.log || []).slice(-40), zip: r.zip || null, picture: !!r.picture, now: r.state === 'running' ? r.now || null : null, thoughts: r.thoughts || {} };
+    startedAt: r.startedAt, endedAt: r.endedAt || null, tasks: r.tasks || [], log: (r.log || []).slice(-40), zip: r.zip || null, picture: !!r.picture, now: r.state === 'running' ? r.now || null : null, thoughts: r.thoughts || {}, past: r.past || [] };
 }
 /** what the model is writing now, thought by thought; the file the pipeline's ask keeps as the words come (work/ask.eg) */
 const _typing = (d) => path.join(d.dataDir, 'pipeline-runs', 'typing.txt');
@@ -269,11 +269,18 @@ export function pipelineOf(d, uuid) {
 }
 function _keep(d, r) { const f = _file(d, r.repoUuid); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(r, null, 1)); if (d.emit) d.emit('idearium.repo.pipeline', { repoUuid: r.repoUuid, state: r.state, step: r.step }); }
 
+/** EMB26 e: the pipeline's core runs one at a time. A project made while another was building started it twice over one database and the build stopped with no reason given; now each start waits for the one before it. */
+let _coreLine = Promise.resolve();
+function _runCore(d, what, f, timeout, then) {
+  const run = () => new Promise((done) => execFile(path.join(d.root, 'raid', 'canvas', 'canvas.exe'), [what, f], { cwd: d.root, windowsHide: true, timeout, maxBuffer: 64e6, encoding: 'latin1' }, (e, out, se) => { try { then(e, out, se); } finally { done(); } }));
+  _coreLine = _coreLine.then(run, run);
+}
+
 function _ask(d, what, fields) {
   const f = path.join(d.dataDir, 'pipeline-runs', 'ask.eg');
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, `field ask : ask id "ask.idearium" uuid "${d.uuid()}" {\n${Object.entries(fields).map(([k, v]) => `  ${k} = ${JSON.stringify(v)}\n`).join('')}}\n`);
-  return new Promise((resolve) => execFile(path.join(d.root, 'raid', 'canvas', 'canvas.exe'), [what, f], { cwd: d.root, windowsHide: true, timeout: 900000, maxBuffer: 64e6, encoding: 'latin1' },
+  return new Promise((resolve) => _runCore(d, what, f, 900000,
     (e, out, se) => { const a = answerOf(out); resolve(a && a.held ? a : { ok: false, why: String((e && e.message) || se || out || 'the pipeline gave no answer').slice(0, 400), held: {} }); }));
 }
 
@@ -292,7 +299,7 @@ function _intoRepo(d, r) {
   const take = (rel) => { for (const e of fs.readdirSync(path.join(r.dir, rel), { withFileTypes: true })) {
     const p = rel ? `${rel}/${e.name}` : e.name;
     if (e.isDirectory()) { if (!/^(crf-cie-eg|.*\.database)$/.test(e.name)) take(p); }
-    else if (/\.(eg|js|md)$/.test(e.name)) { const t = fs.readFileSync(path.join(r.dir, p), 'utf8'); if ((r.sent || (r.sent = {}))[p] !== t.length + ':' + d.sum(t)) { const w = d.layer.writeTextFile(r.repoUuid, p, t, { defer: true, preserveWhitespace: true }); if (w.error) r.log.push({ at: Date.now(), text: `${p} was not put in the repo: ${w.error}` }); else { r.sent[p] = t.length + ':' + d.sum(t); n++; } } }
+    else if (/\.(eg|js|md|task)$/.test(e.name) && !/\.world\.eg$/.test(e.name)) { const t = fs.readFileSync(path.join(r.dir, p), 'utf8'); if ((r.sent || (r.sent = {}))[p] !== t.length + ':' + d.sum(t)) { const w = d.layer.writeTextFile(r.repoUuid, p, t, { defer: true, preserveWhitespace: true }); if (w.error) r.log.push({ at: Date.now(), text: `${p} was not put in the repo: ${w.error}` }); else { r.sent[p] = t.length + ':' + d.sum(t); n++; } } }
   } };
   let n = 0; try { take(''); } catch (e) { r.log.push({ at: Date.now(), text: `the files were not read: ${e.message}` }); }
   if (n) d.layer.refresh(r.repoUuid);
@@ -300,16 +307,26 @@ function _intoRepo(d, r) {
 }
 
 function _read(r, held) {
-  const B = held.Build || {}, P = held.Project || {}, specId = `spec.${r.name}`, mine = String(B.file || '').toLowerCase().includes(`/${r.name.toLowerCase()}/`);
+  const B = held.Build || {}, P = held.Project || {}, specId = `spec.${r.name}`, system = P.name === r.name && !!P.road && P.road !== 'numbers', mine = !system && String(B.file || '').toLowerCase().includes(`/${r.name.toLowerCase()}/`);
   const at = (held.Run && held.Run.at) || {}, isMine = P.name === r.name;
   const drafted = fs.existsSync(path.join(r.dir, 'spec', `${r.name}.spec.eg`));
-  const tasks = [{ id: specId, does: `its spec, from the words`, is: drafted ? 'done' : 'ready', needs: [] }];
+  // EMB16 (James, 2026-12-18: "even the understanding, logic, building, coding, everything is a .task"): what the words mean is tasks too, each shown with what came of it
+  const mineU = isMine && P.tasks && Object.keys(P.tasks).length > 0, U = mineU ? Object.values(P.tasks) : [];
+  const tasks = mineU ? [] : [{ id: specId, does: `its spec, from the words`, is: drafted ? 'done' : 'ready', needs: [] }];
+  for (let left = U, last = -1; left.length; ) {
+    const given = new Set(tasks.flatMap((t) => t.gives || [])), stuck = left.length === last; last = left.length;
+    const now = stuck ? left : left.filter((t) => (t.needs || []).every((x) => given.has(x)));
+    for (const t of now) tasks.push({ id: t.id, does: t.does, gives: t.gives, needs: t.needs || [], came: (P.came || {})[t.id] || '', gap: (P.gaps || {})[t.id] || '', is: (P.done || {})[t.id] === true ? 'done' : at[t.id] === 'failed' ? 'failed' : 'ready' });
+    left = left.filter((t) => !now.includes(t));
+  }
   if (mine && drafted) {
     const have = B.tasks || {}, done = B.done || {}, seen = new Set(); let left = Object.values(have), last = -1;
     while (left.length && left.length !== last) { last = left.length; const given = new Set(tasks.flatMap((t) => t.gives || [])); left = left.filter((t) => { if ((t.needs || []).every((x) => given.has(x)) && !seen.has(t.id)) { seen.add(t.id); tasks.push({ id: t.id, does: t.does, gives: t.gives, needs: t.needs || [], is: done[t.id] === true ? 'done' : at[t.id] === 'failed' ? 'failed' : 'ready' }); return false; } return true; }); }
     for (const t of left) tasks.push({ id: t.id, does: t.does, gives: t.gives, needs: t.needs || [], is: done[t.id] === true ? 'done' : 'ready' });
   }
   r.tasks = tasks;
+  // EMB23: a system that keeps things is the Project's from its spec to its piece; nothing of it is Build's
+  if (system) return { whole: tasks.length > 1 && tasks.every((t) => t.is === 'done'), why: P.stopped || '' };
   return { whole: drafted && mine && tasks.length > 1 && tasks.every((t) => t.is === 'done'), why: (mine && drafted && (B.stopped || B.refused)) || (isMine && !drafted && P.stopped) || '' };
 }
 
@@ -336,7 +353,7 @@ async function _work(d, r) {
     }
     r.step++;
     const fresh = r.tasks.filter((t) => t.is === 'done' && !was.has(t.id));
-    for (const t of fresh) say(`${t.id} done in ${Math.max(1, Math.round((Date.now() - t0) / 1000))} s`);
+    for (const t of fresh) say(`${t.id} done in ${Math.max(1, Math.round((Date.now() - t0) / 1000))} s${t.came ? ': ' + t.came : ''}${t.gap && t.gap !== t.came ? ' · gap: ' + t.gap : ''}`);
     if (!fresh.length) say(now.why ? `not right yet: ${String(now.why).slice(0, 300)}` : `step ${r.step}: ${Math.max(1, Math.round((Date.now() - t0) / 1000))} s`);
     _intoRepo(d, r); _keep(d, r);
   }
@@ -346,19 +363,83 @@ async function _pump(d) {
   if (_pump.on) return; _pump.on = true;
   try { while (_line.length) {
     const r = _live.get(_line[0]);
+    await Promise.allSettled([..._laying.values()].map((x) => x.p));   // EMB24 (b) ii: one pipeline at a time, a lay included
     if (r && !r.cancel) { r.state = 'running'; _keep(d, r); try { await _work(d, r); } catch (e) { r.state = 'stopped'; r.why = e.message; } } else if (r) { r.state = 'stopped'; r.why = 'stopped here by you'; }
     if (r) { r.endedAt = Date.now(); try { _intoRepo(d, r); _keep(d, r); } catch (e) { console.error(`[idearium/pipeline] ${r.name}: ${e.message}`); } }
     _line.shift();
   } } finally { _pump.on = false; }
 }
+/** whether a text is a spec that says what it keeps, as Emerge's spec compiler reads it (EMB23a) */
+function reads(d, text) {
+  if (!/\n/.test(text)) return false;
+  const f = path.join(d.dataDir, 'pipeline-runs', 'reads.spec');
+  try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); return JSON.parse(execFileSync(path.join(d.root, 'emerge/emerge/lang/native/bin/from-spec.exe'), ['read', f], { windowsHide: true, timeout: 20000, maxBuffer: 64e6, encoding: 'latin1' }).replace(/\0/g, '').trim()).ok === true; } catch (_) { return false; }
+}
+/** the spec an imported project came with: of its spec and text files, the shallowest the compiler reads; "" when it has none */
+export function specOf(d, uuid) {
+  let files = []; try { files = d.specs(uuid); } catch (_) { return ''; }
+  const l = files.filter((x) => /\.(spec|spec\.eg|md|txt)$/i.test(x.path) && !/(^|\/)\d\d-[a-z_]+\.md$/.test(x.path)).sort((a, b) => (/spec/i.test(b.path) - /spec/i.test(a.path)) || a.path.split('/').length - b.path.split('/').length).slice(0, 24);
+  for (const x of l) { const t = String(x.text() || ''); if (reads(d, t)) return t; }
+  return '';
+}
+/** pipelineLay(d, repo, words) — EMB24 (b) ii, James 2026-12-18: "each new project uses a slotted core which also the default core. then the rest of the
+ * tabs can hook into the cores database." The project's core and his words laid in its folder when it is made, by the pipeline's own Project.lay; Build
+ * finds them there. Its own ask file, so a build that is running keeps its own. Nothing laid (the pipeline busy or refusing): Build lays it, as before. */
+const _laying = new Map();   // EMB24 (b) ii: the projects being laid, uuid -> { name, dir, p }
+export function pipelineLay(d, repo, words) {
+  if (pipelineOf(d, repo.uuid)) return Promise.resolve(null);
+  const said = String(words || repo.name || '').replace(/\s+/g, ' ').trim();
+  const at = _dirFor(d, repo.uuid, slugOf(repo.name) || 'app');
+  const f = path.join(d.dataDir, 'pipeline-runs', `${repo.uuid}.lay.eg`);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, `field ask : ask id "ask.idearium.lay" uuid "${d.uuid()}" {\n  dir = ${JSON.stringify(at.dir.replace(/\\/g, '/'))}\n  name = ${JSON.stringify(at.name)}\n  words = ${JSON.stringify(said)}\n}\n`);
+  const p = new Promise((resolve) => _runCore(d, 'Project.lay', f, 300000, (e, out, se) => {
+    try { fs.unlinkSync(f); } catch (_) {}
+    const a = answerOf(out);
+    if (!(a && a.ok === true)) return resolve({ error: String((a && a.why) || (e && e.message) || se || 'the pipeline gave no answer').slice(0, 300) });
+    const r = { repoUuid: repo.uuid, name: at.name, dir: at.dir, words: said, state: 'laid', step: 0, startedAt: Date.now(), tasks: [], log: [{ at: Date.now(), text: 'its core and his words, laid when the project was made' }] };
+    if (!_live.has(repo.uuid)) _keep(d, r);   // Build was pressed meanwhile: its run is the one kept, in this same folder
+    resolve(r);
+  }));
+  _laying.set(repo.uuid, { name: at.name, dir: at.dir, p });
+  p.finally(() => _laying.delete(repo.uuid));
+  return p;
+}
+/** chainInto(d, repo, rel, text) — EMB24 (b) iii: what a tab makes, written in the project's core and chained: the file in its slot, then the core asked its
+ * tables once, in the background, so the file is an event of its line. No core yet, or a system of Nexus: nothing, null. The core held (a build running):
+ * it notices the file on its next run. */
+export function chainInto(d, repo, rel, text) {
+  if (repo.nexusSelf) return null;
+  const r = pipelineOf(d, repo.uuid);
+  if (!(r && r.dir && fs.existsSync(r.dir))) return null;
+  const f = path.join(r.dir, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, text);
+  const exe = path.join(r.dir, `${r.name}.exe`);
+  if (fs.existsSync(exe)) execFile(exe, ['tables'], { cwd: r.dir, windowsHide: true, timeout: 60000, maxBuffer: 64e6 }, (e) => { if (e) console.warn(`[idearium/pipeline] ${r.name}: ${rel} written, its core will chain it on its next run (${e.message.slice(0, 120)})`); });
+  return f;
+}
+/** _putBy(was) → every run before this one, oldest first: when, how it ended, what was said, each task with what came of it (EMB26 a). James Brooks, 2026-12-19:
+ * "It should show the build history. Like this needs to work for all projects." A folder only laid, never built, is not a run. */
+function _putBy(was) {
+  const past = (was && was.past) || [];
+  if (!was || was.state === 'laid' || !(was.tasks || []).length) return past;
+  const last = (was.log || [])[(was.log || []).length - 1];
+  return [...past, { startedAt: was.startedAt, endedAt: was.endedAt || (last && last.at) || null, state: was.state, why: was.why || null, words: was.words, step: was.step || 0,
+    tasks: was.tasks.map((t) => ({ id: t.id, does: t.does, is: t.is, came: t.came || '', gap: t.gap || '' })), log: (was.log || []).slice(-60) }];
+}
 /** pipelineBuild(d, repo, words) — begin, or go on with, this project's build; it returns at once */
 export function pipelineBuild(d, repo, words, again = false) {
   const was = pipelineOf(d, repo.uuid);
   if (was && (was.state === 'running' || was.state === 'waiting')) return was;
-  const said = String(words || (was && was.words) || d.wordsOf(repo) || '').replace(/\s+/g, ' ').trim();
+  const told = String(words || (was && was.words) || specOf(d, repo.uuid) || d.wordsOf(repo) || '').replace(/\r/g, '').trim();
+  // a spec is read line by line: its lines are kept; a sentence is one line
+  const said = reads(d, told) ? told : told.replace(/\s+/g, ' ');
   if (said.length < 12) return { error: 'say in a sentence what it should do, and what a person types into it' };
-  const at = was && was.dir && was.words === said ? { name: was.name, dir: was.dir } : _dirFor(d, repo.uuid, slugOf(repo.name) || 'app');
+  const lay = _laying.get(repo.uuid);   // being laid now: Build takes that folder, and the queue waits for the lay
+  const at = was && was.dir && (was.words === said || was.state === 'laid') ? { name: was.name, dir: was.dir } : lay ? { name: lay.name, dir: lay.dir } : _dirFor(d, repo.uuid, slugOf(repo.name) || 'app');   // EMB24 (b) ii: a project laid when made keeps its folder
   const r = { repoUuid: repo.uuid, name: at.name, dir: at.dir, words: said, state: 'waiting', again: !!(again && was && was.words === said && was.dir), step: 0, startedAt: Date.now(), tasks: (was && was.dir === at.dir && was.tasks) || [], log: [], sent: (was && was.dir === at.dir && was.sent) || {}, thoughts: (was && was.dir === at.dir && was.thoughts) || {} };
+  r.past = _putBy(was);   // EMB26 a: the run before is kept, not written over
   _live.set(repo.uuid, r); _line.push(repo.uuid); _keep(d, r); _pump(d);
   return r;
 }
@@ -381,3 +462,56 @@ export function frameOf(d, uuid, hand) {
   return { file: out };
 }
 export function pipelineStop(uuid) { const r = _live.get(uuid); if (!r || !['running', 'waiting'].includes(r.state)) return null; r.cancel = true; return r; }
+
+// ── the repo's line, read from its cores (EMB24 (b) iv, 2026-12-19) ───────────────────────────────────────────────────
+// James Brooks, 2026-12-19: "it tracks the entire progress, timeline, phases, changes, lineage, each piece of each core" · "cores only." The cores
+// themselves answer: core.exe line (Emerge core.spec.eg LN1) reads every core in the repo's folders, its database checked link by link. Read only.
+// Kept until a database of one of those cores changes; while it is read again the last answer is given, said as old.
+const _lines = new Map();   // dirs -> { at, stamp, answer, reading }
+const _lists = (o) => {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+  if ('_list' in o) { const l = []; for (let i = 0; i < o._list; i++) l.push(_lists(o['i' + i])); return l; }
+  const r = {}; for (const k of Object.keys(o)) r[k] = _lists(o[k]); return r;
+};
+/** the folders whose cores are the repo's: a project's own folder; a system's folders in Nexus (core: raid, which holds the rest) */
+export function lineDirs(d, repo) {
+  if (repo.nexusSelf) {
+    const SYS = _req('../../../../lib/nexus-self/systems.js'), name = repo.nexusSelf.system;
+    const s = name && SYS.SYSTEMS.find((x) => x.name === name);
+    const dirs = (s && s.dirs && s.dirs.length ? s.dirs : ['raid']);
+    return dirs.map((x) => path.join(SYS.ROOT, x)).filter((x) => fs.existsSync(x));
+  }
+  const r = pipelineOf(d, repo.uuid);
+  return r && r.dir && fs.existsSync(r.dir) ? [r.dir] : [];
+}
+/** when any of the cores last wrote to its database */
+function _stamp(cores) {
+  let s = 0;
+  for (const c of cores || []) { for (const f of ['', '/ledger.now.eg', '/ledger.eg']) { try { s = Math.max(s, fs.statSync(path.join(c.dir, `${c.name}.database`) + f).mtimeMs); } catch (_) {} } }
+  return s;
+}
+function _readLine(d, dirs, key) {
+  const was = _lines.get(key) || {};
+  if (was.reading) return was.reading;
+  const exe = path.join(d.root, 'emerge', 'emerge', 'lang', 'native', 'bin', 'core.exe'), t0 = Date.now();
+  const p = new Promise((resolve) => execFile(exe, ['line', ...dirs.map((x) => x.replace(/\\/g, '/')), 'last', '120'], { cwd: d.root, windowsHide: true, timeout: 120000, maxBuffer: 256e6, encoding: 'latin1' }, (e, out, se) => {
+    const a = _lists(answerOf(out));
+    const ans = a && a.ok === true ? { ok: true, cores: a.cores || [], ms: Date.now() - t0 } : { ok: false, why: String((a && a.why) || (e && e.message) || se || 'core.exe gave no answer').slice(0, 400), cores: [] };
+    _lines.set(key, { at: Date.now(), stamp: _stamp(ans.cores), answer: ans, reading: null });
+    resolve(ans);
+  }));
+  _lines.set(key, { ...was, reading: p });
+  return p;
+}
+/** lineOf(d, repo) → { ok, dirs, cores, ms, old } */
+export async function lineOf(d, repo, again = false) {
+  const dirs = lineDirs(d, repo);
+  if (!dirs.length) return { ok: true, dirs, cores: [], why: 'no core yet: Build lays it' };
+  const key = dirs.join('|'), was = _lines.get(key);
+  if (was && was.answer && !again) {
+    if (_stamp(was.answer.cores) === was.stamp) return { ...was.answer, dirs, old: false };
+    _readLine(d, dirs, key);
+    return { ...was.answer, dirs, old: true };
+  }
+  return { ...(await _readLine(d, dirs, key)), dirs, old: false };
+}

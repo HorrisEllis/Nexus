@@ -1,0 +1,232 @@
+// page.eg  a page, built a task at a time (EMB26 d): what is on it, the words of each part, the whole against what was asked, its face, the piece opened and scrolled
+//   page(name) the tasks it begins with · page_does(p, s, t, tasks) one of them done, as does.eg's · parts_said(words) → the parts the words name, in their order
+// A fact only the person knows (a price, an address, hours, a name) is never made up: its place is left for them, and it is named as a gap
+use "../../build/work/ask.eg" as Q
+use "../../build/work/named.eg" as N
+use "../../build/work/piece.eg" as Pi
+use "../../build/work/root.eg" as Ro
+use "../../build/work/uuid.eg" as U
+use "../../build/work/seen.eg" as Se
+use "./draft.eg" as D
+use "./things.eg" as T
+let FORMS = "/raid/canvas/automation/pipeline/idearium/build/forms"
+let OPENS = [" with ", " it says ", " it shows ", " says ", " it has ", " has ", " shows ", " show people ", " showing ", " includes ", " including ", " it tells people "]
+let PICTURES = ["photo", "photos", "picture", "pictures", "image", "images", "gallery"]
+let HEADS = ["headline", "heading", "title"]
+let FACTS = ["price", "prices", "cost", "costs", "address", "where", "phone", "call", "hours", "open", "opening", "date", "day", "time", "place", "venue", "name", "names", "email", "contact", "reach", "number", "menu", "map"]
+let COUNT = ["zero", "one", "two", "three", "four", "five", "six"]
+fn _t(id, does, needs, gives, of) = { id: id, does: does, needs: needs, gives: gives, of: of }
+fn page(name) = [
+  _t("parts", "What is on the page", ["kind"], ["parts"], { kind: "parts" }),
+  _whole(["parts"]),
+  _t("page.face", "What is seen: the page, from its parts", ["whole"], ["system face"], { kind: "page_face" }),
+  _t("page.piece", "The piece: packed, opened in Emergence, scrolled and pressed", ["system face"], ["system piece"], { kind: "page_piece" }),
+  _t("seen", "Its core, built again with all it was given, and opened: each file in its line", ["system piece"], ["core seen"], { kind: "seen" })
+]
+fn _whole(needs) = _t("whole", "The whole page, against what was asked", needs, ["whole"], { kind: "page_whole" })
+fn _ws(x) = filter(split(replace(replace(replace(lower(x), ".", " "), ",", " "), "'", ""), " "), fn(w) = w != "")
+fn _any(ws, l) = len(filter(ws, fn(w) = l contains w)) > 0
+fn _big(s) = upper(slice(s, 0, 1)) + slice(s, 1, len(s))
+fn _count(ws) {
+  for w in ws { for i in 2..len(COUNT) { if w == COUNT[i] or w == str(i) { return i } } }
+  return 0
+}
+/** one part from what was said of it, null for the headline (a page always has one) */
+fn _part(x) {
+  let ws = _ws(x)
+  var own = filter(ws, fn(w) = not (T.NOISE contains w))
+  // "what we do" is all small words: then they are its name
+  if len(own) == 0 { own = ws }
+  let id = N.named(join(slice(own, 0, 3), " "), "_")
+  if len(ws) == 0 or id == "" { return null }
+  var p = { id: "p_" + id, kind: "words", title: _big(T.bare(x)), text: "", items: [], yours: false, count: 0, said: x }
+  let n = _count(ws)
+  if ws contains "button" {
+    p.kind = "button"
+    p.title = ""
+    let a = find_text(lower(x), "button to ")
+    if a >= 0 { p.title = _big(T.cut(slice(x, a + 10, len(x)), [". ", ", ", " for ", " that "])) }
+  }
+  else if _any(ws, PICTURES) {
+    p.kind = "picture"
+    if n > 0 or ws contains "gallery" or ws contains "photos" or ws contains "pictures" or ws contains "images" {
+      p.kind = "pictures"
+      p.count = max(3, n)
+    }
+  }
+  else if n > 0 {
+    p.kind = "cards"
+    p.count = n
+  }
+  else if _any(ws, HEADS) { return null }
+  else if _any(ws, FACTS) { p.yours = true }
+  return p
+}
+fn parts_said(words) {
+  var out = []
+  for s in split(replace(words, "\n", ". ") + " ", ". ") {
+    let low = " " + lower(s) + " "
+    var from = -1
+    var long = 0
+    for k in OPENS {
+      let a = find_text(low, k)
+      if a >= 0 and (from < 0 or a < from) {
+        from = a
+        long = len(k)
+      }
+    }
+    // a gallery is said before its "with": "to show my photos in a gallery, with a title"
+    var before = low
+    if from >= 0 { before = slice(low, 0, from) }
+    if _any(_ws(before), PICTURES) and len(out) == 0 { out = [_part("photos in a gallery")] }
+    if from >= 0 { for x in T.items_of(replace(slice(" " + s + " ", from + long, len(s) + 2), " and ", ", ")) {
+      let p = _part(x)
+      // what each picture has (its title, its story) is in the picture
+      let in_pictures = len(out) > 0 and find_text(low, "for each") >= 0 and out[0].kind == "pictures"
+      if p != null and not in_pictures and len(filter(out, fn(o) = o.id == p.id)) == 0 and len(out) < 8 { out[len(out)] = p }
+    } }
+  }
+  return out
+}
+/** words held to a length, and to letters: no number can be made up */
+fn _held(least, most) {
+  var r = "root ::= first"
+  for i in 1..most { if i < least { r = r + " \" \" w" } else { r = r + " (\" \" w" } }
+  for i in least..most { r = r + ")?" }
+  return r + " \".\"\nfirst ::= [A-Z] [a-z]+\nw ::= [a-z] [a-z']* \",\"?"
+}
+fn _write(p, words, what, least, most) {
+  let a = Q.held(p.door, "Someone wants a page. In their words: \"" + words + "\"\nWrite for its visitors, plainly and warmly, and claim nothing the words do not say.\n" + what, _held(least, most), 0.4)
+  if a == null { return null }
+  var t = trim(a)
+  while t != "" and (t ends_with "." or t ends_with ",") { t = slice(t, 0, len(t) - 1) }
+  return t
+}
+fn page_does(p, old, t, tasks) {
+  var s = clone(old)
+  var r = { ok: true, off: false, why: "", came: "", gap: "", s: s, put: [] }
+  let words = D.words_of(p.dir)
+  let kind = t.of.kind
+  let off = { ok: false, off: true, why: "the model is not answering on " + str(p.door), came: "", gap: "", s: s, put: [] }
+  if kind == "parts" {
+    var l = parts_said(words)
+    var by = "the words"
+    if len(l) == 0 {
+      let item = "[a-z]+ (\" \" [a-z]+)? (\" \" [a-z]+)?"
+      let a = Q.held(p.door, "Someone wants a page. In their words: \"" + words + "\"\nThe three things a visitor looks for on it, short names:", "root ::= " + item + " \", \" " + item + " \", \" " + item, 0.2)
+      if a == null { return off }
+      l = filter(map(split(a, ","), fn(x) = _part(trim(x))), fn(x) = x != null)
+      by = "the local model"
+      r.gap = "the words do not say what is on it: the local model said it"
+    }
+    s.page = { title: _big(replace(p.name, "-", " ")), about: words, headline: "", line: "", parts: l }
+    r.s = s
+    r.put = [_t("says.head", "Its headline", ["parts"], ["says head"], { kind: "head" })] + map(l, fn(x) = _t("says." + x.id, "Its words: " + lower(T.bare(x.said)), ["says head"], ["says " + x.id], { kind: "part", id: x.id }))
+    r.put = r.put + [_whole(["says head"] + map(l, fn(x) = "says " + x.id))]
+    r.came = "a headline, " + join(map(l, fn(x) = lower(T.bare(x.said))), ", ") + " (" + by + ")"
+  }
+  if kind == "head" {
+    let a = _write(p, words, "Its headline:", 3, 7)
+    if a == null { return off }
+    let b = _write(p, words, "Its headline is \"" + a + "\". The one sentence under it:", 7, 16)
+    if b == null { return off }
+    s.page.headline = a
+    s.page.line = b + "."
+    r.s = s
+    r.came = a + " / " + b + " (the local model)"
+  }
+  if kind == "part" {
+    for i in 0..len(s.page.parts) { if s.page.parts[i].id == t.of.id {
+      var x = s.page.parts[i]
+      let plain = lower(T.bare(x.said))
+      if x.kind == "button" {
+        if x.title == "" {
+          let a = _write(p, words, "What its button says, what pressing it does:", 2, 3)
+          if a == null { return off }
+          x.title = a
+        }
+        r.came = x.title
+        r.gap = "\"" + x.title + "\" has nowhere to go yet"
+      }
+      else if x.kind == "picture" {
+        x.title = ""
+        x.text = "your photo goes here"
+        r.came = "a place for the photo"
+        r.gap = "a photo from you"
+      }
+      else if x.kind == "cards" or x.kind == "pictures" {
+        var had = []
+        x.items = []
+        for k in 0..x.count {
+          var ask = "It has " + plain + ". Number " + str(k + 1) + ", its name in a few words"
+          if x.kind == "pictures" { ask = "It shows photos. A title for photo " + str(k + 1) }
+          if len(had) > 0 { ask = ask + ", unlike " + join(had, ", ") }
+          let a = _write(p, words, ask + ":", 2, 4)
+          if a == null { return off }
+          let b = _write(p, words, "It has " + plain + ". One is \"" + a + "\". One sentence about it:", 6, 14)
+          if b == null { return off }
+          had[len(had)] = "\"" + a + "\""
+          x.items[k] = { title: a, text: b + "." }
+        }
+        r.came = join(had, ", ") + " (the local model)"
+        if x.kind == "pictures" {
+          x.title = "Gallery"
+          r.gap = str(x.count) + " photos from you, their titles and stories made up until then"
+        }
+      }
+      else if x.yours {
+        x.text = "Put " + replace(replace(" " + plain + " ", " our ", " your "), " my ", " your ") + "here."
+        x.text = replace(x.text, "  ", " ")
+        r.came = "a place for it: only you know it"
+        r.gap = plain + ": from you"
+      }
+      else {
+        let a = _write(p, words, "The part \"" + plain + "\", one sentence:", 8, 22)
+        if a == null { return off }
+        x.text = a + "."
+        r.came = x.text + " (the local model)"
+      }
+      s.page.parts[i] = x
+    } }
+    r.s = s
+  }
+  if kind == "page_whole" {
+    let empty = filter(s.page.parts, fn(x) = x.text == "" and x.title == "" and len(x.items) == 0)
+    r.came = str(len(s.page.parts) + 1) + " parts, every one with its words"
+    if len(empty) > 0 {
+      r.ok = false
+      r.why = "nothing is said in: " + join(map(empty, fn(x) = x.said), ", ")
+    }
+  }
+  if kind == "page_face" {
+    let n = p.name
+    if not path_exists(p.dir + "/ui") { make_dir(p.dir + "/ui") }
+    write_bytes(p.dir + "/ui/page.eg", bytes("// page.eg  what is on " + n + ", made from the words by Idearium, a part at a time\nfn page() = " + replace(replace(json(s.page), "\{", "\{ "), "\}", " \}") + "\n"))
+    write_bytes(p.dir + "/ui/" + n + ".eg", bytes("// " + n + ".eg  its face: the one face of any page, given what is on it (ui/page.eg)\nuse \"../../../pageface.eg\" as G\nuse \"./page.eg\" as P\nfn expand() = G.expand(\"" + n + "\", P.page(), 63)\n"))
+    write_bytes(p.dir + "/manifest.eg", bytes("// " + n + ".zip  " + replace(replace(slice(words, 0, 200), "\n", " "), "\r", "") + "\nfield " + n + "-bundle : bundle id \"emergence.bundle." + n + "\" uuid \"" + U.uuid(n + ".bundle") + "\" \{\n  version = \"0.1.0\"\n  brings = []\n  code = [\"ui/" + n + ".eg\"]\n  uses = [\"ui/page.eg\"]\n  needs = []\n\}\n"))
+    r.came = "a page of " + str(len(s.page.parts) + 1) + " parts, in colours from its words"
+  }
+  if kind == "page_piece" {
+    let a = Pi.proven(p.dir, p.name, replace(utf8(read_bytes(Ro.root() + FORMS + "/page.form")), "@NAME@", p.name))
+    r.ok = a.ok
+    r.why = a.why
+    r.came = a.came
+  }
+  if kind == "seen" {
+    let a = Se.seen(p.dir, p.name)
+    r.ok = a.ok
+    r.why = a.why
+    r.came = a.came
+  }
+  return r
+}
+fn _told(words) = join(map(parts_said(words), fn(p) = p.kind + ":" + p.id + (["", "!"][floor(len(filter([p.yours], fn(y) = y)))])), " ")
+test "what is on a page, as people say it" {
+  let a = _told("A landing page for my coffee brand with a big headline, three reasons to buy, a photo and a button to order.")
+  expect a == "cards:p_three_reasons_buy picture:p_photo button:p_button_order", a
+  let b = _told("A website for my dog grooming business. It says what we do, our prices, where we are and how to call us.")
+  expect len(split(b, " ")) == 4 and b contains "!", b
+  let c = _told("A portfolio to show my photos in a gallery, with a title and a short story for each one.")
+  expect c starts_with "pictures:" and len(split(c, " ")) == 1, c
+  expect _told("I need to introduce my charity to donors.") == "", _told("I need to introduce my charity to donors.")
+}

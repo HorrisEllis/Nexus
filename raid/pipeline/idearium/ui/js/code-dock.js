@@ -248,6 +248,21 @@ function _dockTasks() {
   const bar = settled ? `<div class="dk-taskbar"><span class="dk-dim">${tree.length} shown · ${settled} done</span><span class="dk-grow"></span><button class="dk-mini" title="dismiss finished and failed tasks from this panel — the full history stays in the Log view" onclick="rtClear('${_dockQ(uuid)}')">clear done</button></div>` : '';
   return `${bar}<div class="rt-list">${tree.map(t => _rtRow(t)).join('')}</div>`;
 }
+// PG16b (a) 2026-12-19, his "make sure they are available and working for the agents": each tool marked by its own record (kept where every call
+// passes, inference/agent-tools/index.js): ✓ worked the last time, ✗ failed the last time (the why on hover), ! failed before the record began (the
+// fault log keeps only failures, so whether it works now is not known until it is called again), nothing when not called since the record began.
+function _dockToolMark(t) { const r = t.record; return !r ? '' : r.last === 'failed' ? '<span class="dk-bad">✗ </span>' : r.last === 'ok' ? '<span class="dk-good">✓ </span>' : '<span class="dk-dim">! </span>'; }
+function _dockToolSays(t) {
+  const r = t.record, s = t.summary || t.name;
+  if (!r) return `${s}\n\nnot called since the record began`;
+  const when = r.at ? new Date(r.at).toLocaleString() : 'unknown';
+  if (!r.last) return `${s}\n\nfailed ${r.failed} time${r.failed === 1 ? '' : 's'} before the record began, last ${when}; not called since${r.why ? `\nwhy: ${r.why}` : ''}`;
+  return `${s}\n\n${r.ok} worked · ${r.failed} failed · last ${r.last === 'failed' ? 'failed' : 'worked'} ${when}${r.why ? `\nwhy: ${r.why}` : ''}`;
+}
+function _dockToolsWork(ts) {
+  const n = (k) => ts.filter(t => t.record && t.record.last === k).length, w = n('ok'), f = n('failed'), b = ts.filter(t => t.record && !t.record.last).length;
+  return `${w ? ` · <span class="dk-good">${w} ✓</span>` : ''}${f ? ` · <span class="dk-bad">${f} ✗</span>` : ''}${b ? ` · <span class="dk-dim">${b} !</span>` : ''}`;
+}
 function _dockTools(d) {
   const q = DOCK.toolQ.trim().toLowerCase();
   const tools = d.tools.filter(t => !q || `${t.name} ${t.summary || ''} ${t.groupTitle || ''}`.toLowerCase().includes(q));
@@ -264,7 +279,7 @@ function _dockTools(d) {
         ${last && !last.ok ? `<div class="dk-dim dk-bad">${_dockEsc((last.results || []).slice(-1)[0]?.error || '')}</div>` : ''}</div>`; }).join('') : '<div class="dk-empty">none yet — keep a run\'s tool calls (below) or one tool call (▶ run, then keep)</div>'}
     ${d.runs.length ? `<div class="dk-sec">keep a run as a procedure</div>${d.runs.map(r => `<div class="dk-row"><span class="dk-st st-${_dockEsc(r.status)}">${_dockEsc(r.status)}</span><span class="dk-why">${_dockEsc(String(r.goal || r.runId).slice(0, 80))}</span><span class="dk-dim"> · ${r.stepCount} calls</span> <button class="dk-mini" onclick="dockFromRun('${_dockQ(r.runId)}')">keep</button></div>`).join('')}` : ''}`;
   const list = d.toolsError ? `<div class="dk-empty dk-bad">tools: ${_dockEsc(d.toolsError)}</div>`
-    : [...groups.entries()].map(([g, ts]) => `<div class="dk-sec">${_dockEsc(g)} · ${ts.length}</div><div class="dk-btns">${ts.map(t => `<button class="dk-tool${t.inScope === false ? ' off' : ''}" ${t.inScope === false ? 'disabled title="outside this repo\'s tool scope"' : `title="${_dockEsc(t.summary || t.name)}"`} onclick="dockPickTool('${_dockQ(t.name)}')">${_dockEsc(t.name.replace(/^idearium\./, '').replace(/\.tool$/, ''))}</button>`).join('')}</div>`).join('') || '<div class="dk-empty">no tool matches</div>';
+    : [...groups.entries()].map(([g, ts]) => `<div class="dk-sec">${_dockEsc(g)} · ${ts.length}${_dockToolsWork(ts)}</div><div class="dk-btns">${ts.map(t => `<button class="dk-tool${t.inScope === false ? ' off' : ''}${t.record && t.record.last === 'failed' ? ' dk-failed' : ''}" ${t.inScope === false ? 'disabled title="outside this repo\'s tool scope"' : `title="${_dockEsc(_dockToolSays(t))}"`} onclick="dockPickTool('${_dockQ(t.name)}')">${_dockToolMark(t)}${_dockEsc(t.name.replace(/^idearium\./, '').replace(/\.tool$/, ''))}</button>`).join('')}</div>`).join('') || '<div class="dk-empty">no tool matches</div>';
   return `${runner}${procs}<div class="dk-sec">tools${d.scope ? ` · scope ${_dockEsc(d.scope)}` : ''}</div><input class="field-input dk-q" placeholder="find a tool" value="${_dockEsc(DOCK.toolQ)}" oninput="DOCK.toolQ=this.value;clearTimeout(DOCK.qT);DOCK.qT=setTimeout(()=>{_dockPaintOne('tools');const i=document.querySelector('.dk-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">${list}`;
 }
 

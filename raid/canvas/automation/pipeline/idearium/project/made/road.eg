@@ -1,0 +1,23 @@
+// road(words, file, door)  which way a project is built: { road, says, by, none }. road: "there" (its spec is in its folder), "spec" (its words are a spec that keeps things), "things", "numbers" or "page" (an idea, by its
+// kind: kind.eg), "none" (a kind with no block yet, none says which: it stops there and is never built as another) or "off" (the model did not answer). EMB23a, EMB26 c
+//   is_spec(words)  the words are themselves a spec
+use "../../../../../../../emerge/kinds/spec/written.eg" as W
+use "./kind.eg" as Ki
+fn is_spec(text) {
+  let w = W.read(text)
+  return get(w, "why", "") == "" and len(w.records) > 0
+}
+fn _way(road, says, by) = { road: road, says: says, by: by, none: "" }
+fn road(words, file, door) {
+  if path_exists(file) { if is_spec(utf8(read_bytes(file))) { return _way("there", "its spec is in its folder", "its files") } }
+  if is_spec(words) { return _way("spec", "a spec of what it keeps", "its words") }
+  let k = Ki.kind(words, door)
+  if k.off { return _way("off", "", "") }
+  let of = Ki.of(k.name)
+  var r = _way(k.name, of.says, k.by)
+  if of.none != "" {
+    r.road = "none"
+    r.none = of.none
+  }
+  return r
+}

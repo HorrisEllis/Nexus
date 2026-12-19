@@ -95,3 +95,103 @@ field idearium_on_egx : spec id "spec.idearium.on_egx" uuid "490d82c0-f761-4fba-
     named = ["§1.1 nothing exists until proven", "nothing hardcoded"]
   }
 }
+
+// ADDENDUM 2026-12-19 — the Ideas tab is the hub; a repo is a core; the face is EGX. MAPPED, nothing built.
+// James Brooks, 2026-12-19: "continue on idearium. i was thinking it all builds from the default core. wed also inpliment a ui editor, using
+// egx." · "the ideas tab in the repose build as a idea tracker. like its supposed to be a lot more. like each other tab feeds it, it tracks the
+// entire progress, timeline, phases, changes, lineage, each piece of each core. all interconnects with the rest or idearium. between it, raid,
+// the pipeline, automation engine, and the cos canvas, and emerge sdk, pillar, egx, all the agent tools, etc. all the chunking tools, all of the
+// code tab using all the inference features, like integrate everything that is needed"
+// Framework (Nexus CLAUDE.md section 2, the coder's lines):
+//   End state: the repo's Ideas tab shows its whole life in one timeline (ideas, specs, phases, runs, changes, lineage, every core's pieces),
+//     each row a link in the repo's own ledger, and every other tab's work arrives there as it happens.
+//   Have: this spec's track part ("every project's state read from its core and its ledger, never kept twice"); Emerge's core adopt (DP4,
+//     built: the default core laid on a folder, nothing in it changed), already called by Idearium's Build road (raid/canvas/automation/
+//     pipeline/idearium/build/work/core.eg); the core's CRWF ledger, database (joins, bundles, kinds), pulse and sigma/delta; EGX's builder
+//     (--build: select, drag, resize, each field by its kind's editor) for the UI editor.
+//   Gap (measured 2026-12-19 on NEXUS/CORE, nexus-id-repo-28b347e7): the repo's state is in no one place. 14 JSON stores in data/cortex/memory
+//     (activity_log, chat_log, decision_log, fault_log, gaps, idearium_phase_runs, idearium_repos 201 920 bytes, repo_deviation,
+//     interstitial_spaces, memory_unified, raid_contract_queue, repo_agent_log, repo_hat_memory, forged_hats), 79 files in data/run-state,
+//     ledgers in data/work/<repo>/. A kind: map and constraint. Each tab keeps its own; nothing joins them; so nothing can track it whole.
+//   Lenses: interstitial, the repo's state lives between the tabs, in stores none of them owns; inverse, tracking is a non-problem when
+//     every tab writes to one ledger and the tracker only reads it; negative space, no store has a cause or a hash, so no order and no proof.
+//   Before the cause: the tabs are the cause; the Ideas tab is the effect. Fixing the Ideas tab alone (reading 95 stores) is a surface patch.
+//   Slope: adopt the repo as a core once; each tab, when next touched, writes its event as an ask of that core (a ledger link with its cause);
+//     the Ideas tab reads the ledger. No new store, no new system, one tab at a time.
+//   Attack: NEXUS/CORE is the whole of Nexus (a copy in data/nexus-self/repos); proving on it first is the riskiest place. Prove on a small repo.
+//   Also found: the 6 s timeouts on his screen (GET .../notes and .../idea) answered in 5 ms when asked again: the server busy, not a broken
+//     route; not chased further.
+// Parts this adds, under track (level 4) and view (level 5):
+//   TR1 the repo a core: core adopt on the repo's folder; Gate: nothing in it changed (hash of every file before and after); its core answers.
+//   TR2 one tab writes through it: the Ideas tab's note and idea saved as an ask of the repo's core; Gate: the ledger holds it with its cause,
+//       the old store still written (nothing breaks while tabs move over).
+//   TR3 the timeline: the Ideas tab reads the repo core's ledger, newest first, each row with its tab, cause and hash; Gate: a note saved shows
+//       at the top within one pulse; nothing shown that the ledger does not hold.
+//   TR4.. each other tab moved, by slope (phases and runs first: 79 run-state files): one tab a step, its store retired only when the timeline
+//       shows all it held.
+//   UE1 the face in EGX: the Ideas tab as an EGX scene in the repo core's ui slot, edited live in EGX's builder (the UI editor). Waits on TR3.
+// Predictions (the coder's): TR1 adopt on a small repo lays the core with nothing changed, first try, 0.8; TR2 needs the Idearium server
+//   (JavaScript today) to ask a core, which it has never done: the first try fails on how it reaches the core (a process, the pulse), 0.6.
+
+// ADDENDUM 2026-12-19 (b) — Idearium expands and modifies a project it did not begin. MAPPED, nothing built.
+// James Brooks, 2026-12-19: "im saying what your doing right now. i want idearium to be able to do. expanding and modifying porejects'" ·
+// "nope. one unit per file. what did i say? broken down as possible."
+// What the coder did today, step by step, is the road (EmergentGraphics ADDENDUM-2026-12-19 L6..L12; ledger 2026-12-19 e35..e50):
+//   1 read the map that owns the request (the project's spec addenda, its ledger's read_next, its folder);
+//   2 write the change into the project's spec first, his words word for word, what is measured, the parts it adds;
+//   3 note it in the day's ledger before building;
+//   4 break it into units, one per file, in folders named for what they serve (scenes/synthwave/sun/sun.eg; egx/host/shaping/menu.eg);
+//   5 each unit made: a scene part is values only (the kinds core says what each takes and its range: no model needed); a unit of code is
+//     small functions; an existing file changed in place, only where the change goes;
+//   6 the project's own tests run, a test added for what is new; the goldens the same;
+//   7 built, opened on his screen, a picture kept; what he says next is the next change;
+//   8 the spec and the ledger closed with what was built, measured, found, and left.
+// Have (measured 2026-12-19, build/work/): read.eg reads one app spec (typed and worked values); tasks.eg makes tasks from those values only;
+//   core.eg lays a NEW slotted core; rule.eg has the 3b write one function and judge.eg runs it on examples; face.eg writes a face from fixed
+//   forms; piece.eg packs and opens it in Emergence with no window and keeps its picture; seen.eg reads the core's database. The repo a core,
+//   its ledger read by the Ideas tab: TR1..TR3 above, mapped, not built.
+// Gap: every step above that is not "a new app of typed and worked numbers". Idearium cannot (a) read an existing project's map; (b) write an
+//   addendum to its spec; (c) break a change into units of a project it did not lay; (d) change a file that is there (it only writes new ones);
+//   (e) make a scene part (values from the kinds core), only rules; (f) run the project's own tests and keep its goldens; (g) open a scene and
+//   keep its picture (egx.exe --shot) for a project that is not an Emergence zip.
+// Lenses: inverse, the build road is a modify road whose first change is "nothing yet": a new project is the special case, not the other way
+//   round; negative space, what the coder reads before writing (the map) is the step Idearium has nothing for, and the one that decides all the
+//   rest; first principles, every change to a project is: what is there (read), what it becomes (spec), the smallest parts between them (units),
+//   each proven (tests, picture).
+// Parts this adds (each a file of build/work/, one unit per file, as the rest of it is):
+//   MP1 map.eg: the project's map read: its spec files and their last addendum, its ledger's read_next, its tree (folders and files). Gate: on
+//       EmergentGraphics it names ADDENDUM-2026-12-19.eg L12 as the last part and scenes/synthwave/ as a folder of parts.
+//   MP2 addendum.eg: the change written into the project's spec as an addendum (his words, measured, parts, order). Gate: the file parses as it
+//       did, one box more.
+//   MP3 units.eg: the change broken into units, one per file, each with the folder it goes in and what it takes: a part (values), a function
+//       (a rule), an edit (a file and the place in it). Gate: "make the grid neon" gives one edit of scenes/synthwave/floor/floor.eg.
+//   MP4 values.eg (exists for worked values) and a new part.eg step for a scene part: its values from the kinds core (egx/kinds.spec.eg), each
+//       held in its range; the 3b only where the rule has nothing. Gate: a new part file the scene checker takes.
+//   MP5 change.eg: an edit applied in place to a file that is there, only between the lines it names; refused when the file changed since it
+//       was read. Gate: the rest of the file byte for byte the same.
+//   MP6 proof.eg: the project's own tests run and its picture kept (EGX: egx.exe --shot; Emergence: piece.eg). Gate: a failing test stops it, named.
+//   MP7 the ledger: before and after each change, as the coder writes it (the repo core's ledger, TR1..TR3).
+// First case: the synthwave scene (EmergentGraphics scenes/synthwave/), each part its own file, modified by Idearium from the repo's Ideas tab.
+// Order: MP1, MP3, MP5, MP6 first (read, break down, change, prove: the smallest road that modifies a project), then MP2, MP4, MP7.
+
+// ADDENDUM 2026-12-19 (c) — (b) CORRECTED: the agent tools and the Code tab already do most of it; the road joins them. MAPPED, nothing built.
+// James Brooks, 2026-12-19: "look at the agent tools and code tab, it should have been integrated".
+// Missed in (b), measured now:
+//   agent-suite/index.js (Phase 40.5, the tool surface every agent gets): getRepositoryMap, getRepositorySymbols, getRepositoryChunks,
+//     getRepositoryFile, getExistingSpecs, getIdeas, getGaps; editRepositoryFile and deleteRepositoryFile (deterministic modification, a tool
+//     call, the repo reindexed after it); buildChunkWithAgent (the local model first).
+//   The Code tab (ui/js/code-surface.js CT3, code-dock.js DK2): the files with their state against the last version, search by meaning and text,
+//     the open file's outline, the agent's change as a diff with Apply / Reject (work-surface.js), the agent docked with the open file as its
+//     context; the Plan panel (plan-panel.js, CT5) is the one plan, a "change it" a run on it; the dock's panels for outputs, changes, tasks,
+//     tool calls; replayable procedures (.procedure files: steps of tools run in order, his yes where it changes something; procedures/).
+// So (b)'s parts are mostly there: MP1 (the map) is getRepositoryMap + getExistingSpecs + getIdeas; MP5 (a file changed in place) is
+//   editRepositoryFile, seen and kept through the work surface's diff (Apply / Reject) on the Plan; MP7 (the record) is the Plan's runs and
+//   the dock's activity until the repo core's ledger (TR1..TR3) takes them.
+// What is truly new (each one unit, one file, as small as it goes):
+//   MP3 units: a change broken into units, one per file, in folders named for what they serve; a step the Plan shows, each unit a card.
+//   MP4 part: a scene part made from the kinds core's values (no model); the docked agent only where the rule has nothing.
+//   MP6 proof: a tool the procedure calls: the project's own tests, and its picture kept (egx.exe --shot), shown as an output in the dock.
+//   MP8 the road as a procedure: modify-project.procedure: map, addendum, units, each unit (part, edit, rule), proof, record; started from
+//       the repo's Ideas tab with the change in his words; each step a card on the Plan; his yes on each edit (Apply).
+// First case unchanged: the synthwave (EmergentGraphics scenes/synthwave/). Order: MP8 laid from the tools there are (map, edit, Plan), then
+//   MP3, MP6, MP4.

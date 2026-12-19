@@ -174,6 +174,28 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       let done = false; const w = (v) => { if (done) return; done = true; res(v); }; (s.beatWaiters = s.beatWaiters || []).push(w);
       const t = setTimeout(() => { s.beatWaiters = (s.beatWaiters || []).filter(x => x !== w); w(false); }, ms); if (t.unref) t.unref(); });
   }
+  // C1, docs/2026-11-02-cos-the-application-phasemap.spec (his, 2026-12-19: "after that consolidate the supervisers" · "autopilot was meant to be merged
+  // into the superviser, and recycled" · "core is build alread"). One supervisor: while cos-core beats (a cos/data/supervisor/*.state written in the last
+  // 10 s), what it holds is its alone, never started, adopted or ended here. Held: its systems.json names the system, or the script the system runs.
+  // cos-core stopped beating: this one supervises again, so no system is left with no one.
+  const CORE = path.join(root, 'cos', 'data', 'supervisor');
+  let _coreSeen = { at: 0, held: null };
+  function _coreHeld() {
+    const now = Date.now(); if (now - _coreSeen.at < 2000) return _coreSeen.held;
+    let held = null;
+    try {
+      const fresh = fs.readdirSync(CORE).some((f) => f.endsWith('.state') && now - fs.statSync(path.join(CORE, f)).mtimeMs < 10000);
+      // cos-core's file is framed by Emerge (header bytes before the JSON, a signature after it, each opened by a null): the JSON is what lies between
+      const t = fresh ? fs.readFileSync(path.join(CORE, 'systems.json'), 'utf8') : '', a = t.indexOf('{'), z = t.indexOf('\u0000', a);
+      if (fresh) held = (JSON.parse(t.slice(a, z < 0 ? undefined : z)).systems || []).map((x) => ({ name: x.name, script: String((x.args || [])[0] || '').replace(/\\/g, '/') }));
+    } catch (_) { held = null; }
+    _coreSeen = { at: now, held }; return held;
+  }
+  function coreHolds(s) {
+    const held = _coreHeld(); if (!held || !s) return false;
+    const args = [s.decl.cmd, ...(s.decl.args || [])].map((a) => String(a || '').replace(/\\/g, '/'));
+    return held.some((h) => h.name === s.decl.name || (/\.(js|eg|exe)$/i.test(h.script) && args.some((a) => a.endsWith(h.script))));
+  }
   const S = new Map();   // name → { decl, state, proc, pid, crashes[], restarts, backoffMs, timers, lastActivity, startedAt, by, circuit, lastExit }
   const add = (d) => S.set(d.name, { decl: d, state: 'declared', proc: null, pid: null, crashes: [], restarts: 0, backoffMs: P.restart.backoffMs[0],
     timers: new Set(), lastActivity: null, startedAt: null, by: null, circuit: { open: false, openedAt: null, why: null }, lastExit: null, health: null,
@@ -303,7 +325,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     let node = null; try { node = JSON.parse(fs.readFileSync(path.join(STATE, 'running.node'), 'utf8')); } catch (_) { return []; }
     const got = [];
     for (const [n, r] of Object.entries((node.payload && node.payload.systems) || {})) {
-      const s = S.get(n); if (!s || s.proc || !r || !_alive(r.pid)) continue;
+      const s = S.get(n); if (!s || s.proc || !r || !_alive(r.pid) || coreHolds(s)) continue;   // C1: cos-core's is never adopted here
       const d = eff(s.decl); let ok = true;
       // 2026-11-26: after his reboot Windows gave Idearium's old pid (1292) to csrss; _alive took its EPERM for life, COS adopted a system process
       // as Idearium, held it "degraded" and never started the real one (start: already running; restart: cannot stop csrss). A saved pid is the
@@ -401,6 +423,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
 
   function spawnNow(name, by) {
     const s = S.get(name), d = eff(s.decl);
+    if (coreHolds(s)) { write('refused', name, 'cos-core supervises it (C1, one supervisor): asked of cos/data/supervisor/' + name + '.ask, not started here', { by }); return false; }
     if (s.circuit.open) { write('refused', name, `circuit open since ${require('./when.js').local(s.circuit.openedAt)}: ${s.circuit.why} — reset it to start`, { by }); return false; }
     const floor = d.critical ? P.criticalHaltPct : (d.haltPctOverride != null ? d.haltPctOverride : P.memoryHaltPct);
     const free = freeMemPct(); memoryObserve(free);
@@ -547,7 +570,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   // stop it, idle it out and count its memory. The model server's engines were found so: running, unknown to COS, unstoppable but by hand.
   const _portOf = (d) => { try { return d.healthUrl ? Number(new URL(d.healthUrl).port) || null : null; } catch (_) { return null; } };
   function _claim(name, by, holders = null) {
-    const s = S.get(name); if (!s || running(s)) return false;
+    const s = S.get(name); if (!s || running(s) || coreHolds(s)) return false;   // C1: cos-core's is never claimed by its port here
     const port = _portOf(s.decl); if (!port) return false;
     const pid = holders ? holders.get(port) : _holderOf(port); if (!pid || !_alive(pid)) return false;
     s.proc = _adopted(name, pid); s.pid = pid; s.state = 'up'; s.startedAt = s.startedAt || Date.now(); s.by = by; s.lastActivity = Date.now();
@@ -574,6 +597,8 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     });
   }
   function _sweepStrays(by) {
+    // C1: a program cos-core runs is never a stray here (llama-server.exe and inference.exe are cos-core's while it beats)
+    if (_coreHeld()) { _sweeping = false; return; }
     const exes = [...new Set([...S.values()].map((s) => String(s.decl.cmd || '')).filter((c) => /\.exe$/i.test(c) && !/node|electron/i.test(path.basename(c))))];
     if (!exes.length) { _sweeping = false; return; }
     const held = new Set([...S.values()].map((s) => s.proc && s.proc.pid).filter(Boolean));

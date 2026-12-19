@@ -481,10 +481,14 @@ function _nexusSelfIds() {
   }
   return { specs, ideas };
 }
-function openIdeasCount() { return IDEAS.filter(i => i.phase !== 'archived' && !ideaRepoOf(i.uuid)).length; }
+// EMB24 (b) v V1 — James, 2026-12-19: "can you make the ideas and spec numbers accurate." Ideas: his open ideas not yet a project, each said once
+// (the same words typed again are one idea), none a RAID run made. Specs: the specs his projects hold; RAID's contracts and Nexus's own are not his.
+function _saidOnce(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function openIdeasCount() { return new Set(IDEAS.filter(i => i.phase !== 'archived' && i.source !== 'raid-run' && !ideaRepoOf(i.uuid)).map(i => _saidOnce(i.text)).filter(Boolean)).size; }
 function userSpecsCount() {
-  const nx = _nexusSelfIds();
-  return SPECS.filter(s => !nx.specs.has(s.uuid) && !(s.ideaUuid && nx.ideas.has(s.ideaUuid))).length;
+  const have = new Set(SPECS.map(s => s.uuid));
+  const mine = (typeof API_REPOS !== 'undefined' ? API_REPOS : []).filter(r => !r.nexusSelf && !_isRaidContractRepo(r) && r.status !== 'archived' && r.specUuid && have.has(r.specUuid));
+  return new Set(mine.map(r => r.specUuid)).size;
 }
 
 function updateStats() {
@@ -574,7 +578,7 @@ function openBuildFlow() {
     return;
   }
   backToRepo();
-  setRepoSubtab('home');
+  setRepoSubtab('idea');
   if (typeof renderBuildStart === 'function') renderBuildStart(CURRENT_API_REPO);
   if (typeof openPlanPanel === 'function') openPlanPanel();
   setTimeout(() => { const el = document.getElementById('repo-build-start'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('bs-flash'); setTimeout(() => el.classList.remove('bs-flash'), 1400); } }, 120);
@@ -1512,24 +1516,38 @@ function closeUploadProjectModal() {
 function openCreateRepoModal() {
   if (!CONNECTED) { toast('not connected to nexus', 'err'); return; }
   document.getElementById('cr-name').value = '';
+  document.getElementById('cr-words').value = '';
   document.getElementById('create-repo-modal').classList.add('open');
 }
 function closeCreateRepoModal() {
   document.getElementById('create-repo-modal').classList.remove('open');
 }
+// EMB23 — a spec dropped in New project is its words; a zip goes to Import
+async function newProjectFile(f) {
+  if (!f) return;
+  if (/\.zip$/i.test(f.name)) { document.getElementById('create-repo-modal').classList.remove('open'); openUploadProjectModal(); return; }
+  document.getElementById('cr-words').value = await f.text();
+  const n = document.getElementById('cr-name'); if (!n.value.trim()) n.value = f.name.replace(/(\.spec)?\.(eg|spec|md|txt)$/i, '').replace(/[-_]+/g, ' ');
+}
 async function submitCreateRepo() {
   const name = document.getElementById('cr-name').value.trim();
   if (!name) { toast('name required', 'err'); return; }
-  const btn = document.getElementById('cr-create-btn');
-  btn.disabled = true;
+  const btn = document.getElementById('cr-create-btn'), words = document.getElementById('cr-words').value.trim(), was = btn.textContent;
+  btn.disabled = true; btn.textContent = 'making it…';
+  // EMB25 — making the project keeps Idearium busy for a while, and the page then takes it for offline: what is asked next waits for it, and is not lost
+  const asked = async (path, opts) => { for (let n = 0; ; n++) { try { return await api(path, opts, 60000); } catch (e) { if (n >= 30 || !/not connected|did not answer|fetch/i.test(e.message)) throw e; await new Promise((z) => setTimeout(z, 1000)); } } };
+  let made = null;
   try {
-    const res = await api('/api/repos', { method: 'POST', body: JSON.stringify({ name, bare: true, source: 'create' }) });
-    toast(`created repo "${name}"`, 'ok');
-    closeCreateRepoModal();
-    await loadApiRepos();
-    if (res.repo?.uuid) enterRepoDetail(res.repo.uuid);
-  } catch (e) { toast(`create failed: ${e.message}`, 'err'); }
-  finally { btn.disabled = false; }
+    // EMB24 (b) ii: his words go with it, so the core laid at once holds them as the idea's first version
+    made = (await api('/api/repos', { method: 'POST', body: JSON.stringify({ name, bare: true, source: 'create', description: words }) }, 60000)).repo;
+    if (made?.uuid) {
+      API_REPOS = (await asked('/api/repos?lite=1')).repos || [];
+      closeCreateRepoModal(); renderRepoLibrary(); enterRepoDetail(made.uuid);
+      if (words) { await asked(`/api/repos/${made.uuid}/pipeline`, { method: 'POST', body: JSON.stringify({ words }) }); setRepoSubtab('idea'); }
+    }
+    toast(words ? `${name} is building` : `${name} is made`, 'ok');
+  } catch (e) { if (made) closeCreateRepoModal(); toast(made ? `${name} is made, but its build did not start: open it and press Build in Ideas (${e.message})` : `${name} was not made: ${e.message}`, 'err'); }
+  finally { btn.disabled = false; btn.textContent = was; }
 }
 
 async function cancelUploadProject() {
@@ -1640,6 +1658,8 @@ async function submitUploadProjectImport() {
   await loadApiRepos();
   if (!repo) return;
   openRepoFor(repo.ideaUuid, repo.specUuid, repo.name);
+  // EMB23 — James, 2026-12-18: "create new project or importing a spec or zip is what builds a new project"
+  api(`/api/repos/${repo.uuid}/pipeline`, { method: 'POST', body: JSON.stringify({ itsSpec: true }) }, 60000).then(() => { toast('its spec was read: it is building', 'ok'); setRepoSubtab('idea'); }).catch((e) => toast(e.message, 'err'));
 
   // §RESEQUENCED 2026-09-20 — you are now IN the repo, with its real files,
   // before a single chunk exists. Chunking runs from here and reports as it
@@ -2089,6 +2109,7 @@ let CURRENT_REPO_SUBTAB = null;
 function setRepoSubtab(name) {
   if (name === 'roadmap' || name === 'phasemap') name = 'phases';   // §0.39.271 P4 — one tab now
   if (name === 'agent') name = 'code';   // §0.48.0 OS9 — the agent lives in the Code tab; its settings in Settings → Agents
+  if (name === 'notes') name = 'idea';   // EMB22 — James, 2026-12-18: "ideas and notes tab were meant to merge"
   if (name === 'files') name = 'code';   // §CE6 0.60.82 — James: "the file and code tab merge." One tab; every old link to Files lands in Code
   CURRENT_REPO_SUBTAB = name;
   document.querySelectorAll('.repo-subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.subtab === name));
@@ -2111,7 +2132,6 @@ function renderCurrentRepoSubtab() {
   else if (CURRENT_REPO_SUBTAB === 'intelligence') renderRepoIntelligence(CURRENT_API_REPO);
   else if (CURRENT_REPO_SUBTAB === 'agent') renderRepoAgent(CURRENT_API_REPO);
   else if (CURRENT_REPO_SUBTAB === 'idea') renderRepoIdea(CURRENT_API_REPO);
-  else if (CURRENT_REPO_SUBTAB === 'notes' && typeof renderRepoNotes === 'function') renderRepoNotes(CURRENT_API_REPO);   // §0.60.6
   else if (CURRENT_REPO_SUBTAB === 'debug') renderRepoDebug(CURRENT_API_REPO);
   else if (CURRENT_REPO_SUBTAB === 'versionium') renderRepoVersionium(CURRENT_API_REPO);
   else if (CURRENT_REPO_SUBTAB === 'git') renderRepoGit(CURRENT_API_REPO);
@@ -2132,7 +2152,18 @@ function renderRepoSpec(repo) {
   if (!empty || !mount || !repo) return;
   // §0.39.294 SW1 — the Spec field's way into the spec workshop (it reads this repo's spec/*.spec and saves back here)
   const wsBar = document.getElementById('repo-spec-workshop');
-  if (wsBar) wsBar.innerHTML = repo.nexusSelf ? '' : `<div class="action-row" style="margin:0 0 10px"><button class="action-btn primary" onclick="openWorkshop('repo:${repo.uuid}')" title="open this repo's spec in the spec workshop — write it by hand or with the agent; saving writes it back here">✎ open in the spec workshop</button></div>`;
+  if (wsBar) wsBar.innerHTML = (repo.nexusSelf ? '' : `<div class="action-row" style="margin:0 0 10px"><button class="action-btn primary" onclick="openWorkshop('repo:${repo.uuid}')" title="open this repo's spec in the spec workshop — write it by hand or with the agent; saving writes it back here">✎ open in the spec workshop</button></div>`)
+    // EMB24 (b) v V2 — feedback on the spec too ("but not the spec tab"): a note about it, answering the newest event of its spec slot in the core's line
+    + (typeof sayAboutBox === 'function' ? `<div class="spec-say">${sayAboutBox('the spec', '')}</div>` : '');
+  if (wsBar && typeof sayAboutWire === 'function') {
+    sayAboutWire(wsBar, repo.uuid);
+    api(`/api/repos/${repo.uuid}/line`, {}, 130000).then((L) => {
+      const es = []; for (const c of (L && L.cores) || []) for (const e of c.events || []) if (/^spec\//.test(e.file || '')) es.push(e);
+      es.sort((a, b) => b.seq - a.seq);
+      const box = wsBar.querySelector('.say-about'); if (!box || !es[0]) return;
+      box.dataset.cause = es[0].id; const w = box.querySelector('.say-what'); if (w) w.textContent = `about the spec · answers ${es[0].id} (${es[0].is} ${es[0].file})`;
+    }).catch(() => {});
+  }
   // §0.39.271 S2 — the living spec first (js/living-spec.js); what follows is the build manifest.
   if (typeof renderLivingSpec === 'function') renderLivingSpec(repo);
   const manifest = document.getElementById('repo-build-manifest');
@@ -2170,10 +2201,10 @@ async function renderRepoHome(repo) {
   if (repo && repo.nexusSelf) return renderNexusHome(repo, el);
   const homeFile = (repo.files || []).find(f => /(^|\/)readme\.md$/i.test(f.path))
                  || (repo.files || []).find(f => /\.spec$/i.test(f.path));
+  // EMB22 — James, 2026-12-18: "home is meant to be the atlas for the project or the spec"
+  if (typeof renderAtlas === 'function' && await renderAtlas(repo, el)) return;
   const identity = `
-    <div class="ds"><div class="ds-label">repository</div><div class="ds-mono">${escapeHtml(repo.name)}\nuuid ${repo.uuid}\nsource ${escapeHtml(repo.source || 'unknown')}${repo.createdAt ? '\n' + new Date(repo.createdAt).toLocaleString() : ''}</div></div>
-    <div id="repo-build-start"></div>`;   // §0.39.280 BS11 — the build-start area (plan-panel.js)
-  setTimeout(() => { if (typeof renderBuildStart === 'function') renderBuildStart(repo); }, 0);
+    <div class="ds"><div class="ds-label">repository</div><div class="ds-mono">${escapeHtml(repo.name)}\nuuid ${repo.uuid}\nsource ${escapeHtml(repo.source || 'unknown')}${repo.createdAt ? '\n' + new Date(repo.createdAt).toLocaleString() : ''}</div></div>`;
   if (!homeFile) {
     el.innerHTML = identity + `<div class="detail-empty">no README.md or .spec file in this repo yet</div>`;
     return;
@@ -2255,8 +2286,13 @@ async function renderRepoPhasemap(repo, opts = {}) {
 // · expand (new ground). Each iteration can go to the agent as a task, or onto
 // the roadmap as a real phase in the repo's phasemap.
 const _IDEA_KIND = { improve: { label: 'improve', color: 'var(--mint)' }, iterate: { label: 'iterate', color: 'var(--accent,#7dd3fc)' }, expand: { label: 'expand', color: 'var(--amber,#fbbf24)' } };
-async function renderRepoIdea(repo) {
-  const el = document.getElementById('repo-subtab-idea');
+// EMB24 (b) iv 2026-12-19 — the Ideas tab is one area (js/repo-ideas.js): the idea and its build, the pipeline's tasks and canvas, the cores and their line,
+// what is written down. The idea's lanes and iterations below are one part of it, drawn when it is opened.
+function renderRepoIdea(repo) {
+  if (repo && typeof renderIdeasArea === 'function') renderIdeasArea(repo);
+}
+async function renderRepoIdeaLanes(repo) {
+  const el = document.getElementById('repo-idea-lanes');
   if (!el || !repo) return;
   el.innerHTML = '<div class="detail-empty">loading idea…</div>';
   let r;
@@ -2303,7 +2339,7 @@ async function repoIdeaAdd(send = false) {
   try { r = await api(`/api/repos/${repo.uuid}/idea/iterations`, { method: 'POST', body: JSON.stringify({ kind, text }) }); }
   catch (e) { return toast(e.message, 'err'); }
   if (send) return repoIdeaToAgent(r.iteration.uuid, r.iteration);
-  renderRepoIdea(repo);
+  renderRepoIdeaLanes(repo);
 }
 async function repoIdeaStatus(id, status) {
   const repo = CURRENT_API_REPO; if (!repo) return;
@@ -2312,7 +2348,7 @@ async function repoIdeaStatus(id, status) {
 }
 async function repoIdeaToRoadmap(id) {
   const repo = CURRENT_API_REPO; if (!repo) return;
-  try { const r = await api(`/api/repos/${repo.uuid}/idea/iterations/${id}/roadmap`, { method: 'POST', body: '{}' }); toast(`on the roadmap as ${r.phase} (${r.map})`); renderRepoIdea(repo); }
+  try { const r = await api(`/api/repos/${repo.uuid}/idea/iterations/${id}/roadmap`, { method: 'POST', body: '{}' }); toast(`on the roadmap as ${r.phase} (${r.map})`); renderRepoIdeaLanes(repo); }
   catch (e) { toast(e.message, 'err'); }
 }
 // The agent gets the iteration as a task in its own words, in the Agent tab's

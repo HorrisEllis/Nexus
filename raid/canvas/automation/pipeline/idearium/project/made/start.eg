@@ -1,0 +1,39 @@
+// start(dir, door, n)  { ok, off, why, typed, ins, none, zeros }: the start point: what is typed, a usual number for each, its limits, and the sets of numbers every
+// value is tried on (EMB16a). none: the sets where his words say the answer is nothing; zeros: the names a step must not divide by when they are nothing
+use "../../build/work/ask.eg" as Q
+use "../../build/work/root.eg" as Ro
+use "./draft.eg" as D
+use "./told.eg" as T
+fn start(dir, door, n) {
+  var r = { ok: false, off: false, why: "", typed: [], ins: [], none: [], zeros: [] }
+  let words = D.words_of(dir)
+  let told = T.told(words)
+  var typed = null
+  if len(told) > 0 { typed = D.usual(told, words, door, 0.1 + 0.2 * n) }
+  else {
+    let reply = Q.ask(door, "Someone wants a small app that works a number out. In their words: \"" + words + "\"\n\n" + D.TYPED, 0.1 + 0.2 * n)
+    if reply != null { typed = D.typed_in(reply) }
+  }
+  if typed == null {
+    r.off = true
+    r.why = "the model is not answering on " + str(door)
+    return r
+  }
+  if len(typed) == 0 {
+    r.why = "it named nothing that is typed, or gave no usual number for it"
+    return r
+  }
+  typed = D.limits(typed, words, Ro.root(), door)
+  r.ins = D.sets(typed)
+  for z in T.zeroed(words, told) {
+    typed = map(typed, fn(v) = D._free(v, z.name))
+    if z.zero {
+      r.none[len(r.none)] = len(r.ins)
+      r.zeros[len(r.zeros)] = z.name
+    }
+    r.ins[len(r.ins)] = map(typed, fn(v) = D._at(v, z.name))
+  }
+  r.typed = typed
+  r.ok = true
+  return r
+}

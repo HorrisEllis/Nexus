@@ -2,6 +2,7 @@
 // core. A core that runs has a folder there named by its fingerprint: that name is the whole of its beat. No port, no hub, nothing asked for.
 // James Brooks, 2026-12-16: "just the fingerprint in the packet" · "i don't want ports. the core is the executable."
 //   place(dir, pulse) · claim(place, f) · beat(place, f) · alive(place, f, pulse) · others(place, f, pulse) → fingerprints · leave(place, f)
+//   held(file): the mark of a program that lives (IC2)
 use "./packet.eg" as _packet
 fn place(dir, pulse) {
   var up = dir + "/"
@@ -42,4 +43,13 @@ fn leave(place, f) {
     for n in list_dir(d) { try { remove_path(d + "/" + n) } else e { } }
     try { remove_path(d) } else e { }
   }
+}
+/** held(file): a mark somebody holds now. One nobody holds is of a program that has ended, whatever it says (OA2; IC2: moved here from core.eg) */
+fn held(file) {
+  if file == "" or not path_exists(file) { return false }
+  var n = null
+  try { n = hold_file(file, "") } else e { return false }
+  if n == null { return true }
+  drop_file(file, n)
+  return false
 }

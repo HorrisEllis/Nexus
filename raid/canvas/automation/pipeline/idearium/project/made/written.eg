@@ -1,0 +1,13 @@
+// written(dir, name, file, s)  { ok, why, came }: the spec, from what the values' tasks gave; kept only when Build's reader reads it (EMB16d)
+use "../../build/work/read.eg" as Rd
+use "./draft.eg" as D
+fn written(dir, name, file, s) {
+  if not path_exists(dir + "/spec") { make_dir(dir + "/spec") }
+  let n = len(s.typed)
+  let end = s.ins[1][len(s.ins[1]) - 1]
+  write_bytes(file, bytes(D.text(name, D.words_of(dir), { typed: s.typed, worked: s.worked }, join(map(slice(s.ins[1], 0, n), fn(v) = json(v)), ", ") + " -> " + json(end))))
+  let r = Rd.read(file)
+  if r.ok { return { ok: true, why: "", came: str(n) + " typed and " + str(len(s.worked)) + " worked out" } }
+  remove_path(file)
+  return { ok: false, why: r.why, came: "" }
+}

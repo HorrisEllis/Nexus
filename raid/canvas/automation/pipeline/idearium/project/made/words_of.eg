@@ -1,0 +1,3 @@
+// words_of(dir)  what the person said the project is to be, from its idea slot
+use "./draft.eg" as D
+fn words_of(dir) = D.words_of(dir)

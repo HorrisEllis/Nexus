@@ -17,4 +17,6 @@ fn say(place, to, kind, m) = _packet.say(place, to, kind, m)
 fn heard(place, f) = _packet.heard(place, f)
 use "./reach.eg" as _reach
 fn reach(place, f, pulse, kind, m) = _reach.reach(place, f, pulse, kind, m)
+fn reach_while(place, f, pulse, kind, m, mark) = _reach.reach_while(place, f, pulse, kind, m, mark)
+fn held(file) = _meet.held(file)
 // -- end

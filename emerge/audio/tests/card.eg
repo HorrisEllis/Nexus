@@ -1,0 +1,14 @@
+// emerge/audio/tests/card.eg — our own driver, KD1 (crf-cie-eg.spec ADDENDUM KD): the cards kernel streaming offers on this machine, each asked
+// how many kinds of pin it has. James Brooks, 2026-12-19: "start with the audio driver like i said".
+//   (from emerge/audio) emerge tests/card.eg -o <out> && <out>
+let cards = card_list()
+print("render filters found by kernel streaming: " + str(len(cards)))
+var answered = 0
+for c in cards {
+  let n = card_pins(c)
+  if n != null { answered += 1 }
+  var why = ""
+  if n == null { why = "  (refused, Windows error " + str(card_why()) + ")" }
+  print("  " + str(n) + " kinds of pin  " + c + why)
+}
+print("answered: " + str(answered) + " of " + str(len(cards)))

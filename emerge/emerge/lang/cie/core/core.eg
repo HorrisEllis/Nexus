@@ -214,14 +214,7 @@ fn _holder(file) {
   return m
 }
 /** a mark somebody holds now; one nobody holds is of a program that has ended, whatever it says */
-fn _held_now(file) {
-  if not path_exists(file) { return false }
-  var n = null
-  try { n = hold_file(file, "") } else e { return false }
-  if n == null { return true }
-  drop_file(file, n)
-  return false
-}
+fn _held_now(file) = pulse.held(file)
 fn _until(p) = now_ms() + p.every_ms * p.misses
 /** this core's own hold. The program that has it is asked instead → its answer; null: it is ours */
 fn _claim(p, word, kind, ask) {
@@ -241,18 +234,19 @@ fn _claim(p, word, kind, ask) {
       // what is said to the core itself (is it there, its tables, stop) is not said to another that holds it
       if h != null and (ask != null or h.by == _top) {
         var r = null
-        if ask != null { r = pulse.reach(h.place, h.fingerprint, p, kind, ask) }
-        else if word == "run" or word == "rewind" { r = pulse.reach(h.place, h.fingerprint, p, "is", {}) }
-        else { r = pulse.reach(h.place, h.fingerprint, p, word, {}) }
+        if ask != null { r = pulse.reach_while(h.place, h.fingerprint, p, kind, ask, mark) }
+        else if word == "run" or word == "rewind" { r = pulse.reach_while(h.place, h.fingerprint, p, "is", {}, mark) }
+        else { r = pulse.reach_while(h.place, h.fingerprint, p, word, {}, mark) }
         if r.running {
           // it has stopped when it has let go
           if word == "stop" { while hold_file(file, says) == null { sleep_ms(1) } }
           return r.answer
         }
-        if r.busy { _fail(_top + " is running and did not answer in time") }
+        // busy while its mark is held would be a program that lives and does not answer; one that ended is taken over on the next try
+        if r.busy and _held_now(mark) { _fail(_top + " is running and did not answer in time") }
       }
     }
-    if now_ms() > until { _fail(_top + " is running and did not answer in time") }
+    // held by a program that lives: waited for, however long it unfolds or answers (IC2); it ends, and this goes on at once
     sleep_ms(1)
     n = hold_file(file, says)
   }
@@ -274,14 +268,14 @@ fn _hold(at, place, f, p, kind, ask) {
       if h != null {
         before = h
         var r = null
-        if ask != null { r = pulse.reach(h.place, h.fingerprint, p, kind, ask) }
+        if ask != null { r = pulse.reach_while(h.place, h.fingerprint, p, kind, ask, file) }
         if r != null and r.running {
           _print(r.answer)
           _let_go()
           if not r.answer.ok { exit(1) }
           exit(0)
         }
-        if (r != null and r.busy) or now_ms() > until {
+        if ((r != null and r.busy) or now_ms() > until) and _held_now(file) {
           _fail(s.name + "'s database is held by " + str(h.by) + " (" + h.place + "/" + h.fingerprint + "), which did not answer: ask " + str(h.by) +
             ", or end it. Two programs never write one database")
         }
@@ -371,7 +365,20 @@ let FOLDER = "the folder"
 fn _noticed(me, kind, file, hash) {
   let t = _dbs[me].tables.events
   for id in keys(t) { if get(t[id], "hash", null) == hash and ["came", "left", "changed"] contains t[id].is and (kind != "left" or t[id].file == file) { return null } }
-  _stamp_in(me, kind, { compartment: "", signal: FOLDER, file: file, hash: hash }, FOLDER, null)
+  var cause = FOLDER
+  if kind != "left" { cause = _cause_of(_dirs[me], file) }
+  _stamp_in(me, kind, { compartment: "", signal: FOLDER, file: file, hash: hash }, cause, null)
+}
+/** what a field file says caused it, a top-level line cause = "<x>"; else the folder (core.spec.eg ADDENDUM 2026-12-19 FC1) */
+fn _cause_of(dir, file) {
+  if not (file ends_with ".eg") { return FOLDER }
+  let t = tree.text_of(dir + "/" + file)
+  let at = find_text(t, "\n  cause = \"")
+  if at < 0 { return FOLDER }
+  let rest = slice(t, at + 12, len(t))
+  let c = slice(rest, 0, max(find_text(rest, "\""), 0))
+  if c == "" { return FOLDER }
+  return c
 }
 /** while it was not running: by the hashes it holds. A first start has none to go by */
 fn _came_and_went(me, files) {
@@ -413,7 +420,7 @@ fn _looked() {
         let h = tree.hash_of(dir + "/" + f)
         // touched and the same is no change
         if k[0] == "came" or get(get(_dbs[s.name].tables.lineage, f, {}), "hash", "") != h {
-          _stamp_in(s.name, k[0], { compartment: "", signal: FOLDER, file: f, hash: h }, FOLDER, null)
+          _stamp_in(s.name, k[0], { compartment: "", signal: FOLDER, file: f, hash: h }, _cause_of(dir, f), null)
           built = built or f ends_with ".eg"
         }
       }

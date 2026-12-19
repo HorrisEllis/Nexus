@@ -1085,7 +1085,7 @@ let BUILTINS = {
   surface_open: ["rt_b_surface_open", 2, 2], surface_show: ["rt_b_surface_show", 3, 3], surface_next: ["rt_b_surface_next", 0, 0],
   surface_width: ["rt_b_surface_width", 0, 0], surface_height: ["rt_b_surface_height", 0, 0],
   // EGX-M1 input and localhost sockets (2026-12-02, the demo: cos-ui.exe, COS without Electron); Windows only so far, like the surface door
-  surface_x: ["rt_b_surface_x", 0, 0], surface_y: ["rt_b_surface_y", 0, 0], surface_key: ["rt_b_surface_key", 0, 0],
+  surface_x: ["rt_b_surface_x", 0, 0], surface_y: ["rt_b_surface_y", 0, 0], surface_key: ["rt_b_surface_key", 0, 0], surface_arrow: ["rt_b_surface_arrow", 0, 0],
   surface_rate: ["rt_b_surface_rate", 1, 1],                   // the tick's rate (2026-12-05, EGX motion); Windows only, like the surface door
   surface_dropped: ["rt_b_surface_dropped", 0, 0],             // the paths of files dropped on the window (2026-12-10, after "drop")
   surface_pick: ["rt_b_surface_pick", 2, 2], surface_full: ["rt_b_surface_full", 1, 1], surface_is_full: ["rt_b_surface_is_full", 0, 0],   // as large as the screen (WM1, 2026-12-17)

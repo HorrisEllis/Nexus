@@ -1,0 +1,31 @@
+// picked(door, ask, choices)  { off, value, by }: one of the choices, picked by the local model held to them: asked seven times, kept when four are alike; else the first, said as a default. EMB23d
+use "../../build/work/ask.eg" as Q
+let ASKED = 7
+let ALIKE = 4
+fn picked(door, ask, choices) {
+  if len(choices) == 1 { return { off: false, value: choices[0], by: "the only one it can be" } }
+  let held = "root ::= " + join(map(choices, fn(c) = json(c)), " | ")
+  var said = {}
+  for i in 0..ASKED {
+    let r = Q.held(door, ask, held, 0.1 + 0.1 * i)
+    if r == null { return { off: true, value: "", by: "" } }
+    let v = trim(r)
+    if choices contains v {
+      said[v] = get(said, v, 0) + 1
+      if said[v] >= ALIKE { return { off: false, value: v, by: "the local model, " + str(said[v]) + " of " + str(i + 1) + " alike" } }
+    }
+  }
+  return { off: false, value: choices[0], by: "a default: the local model did not agree with itself" }
+}
+fn _yes(door, ask) = picked(door, ask + " Answer yes or no.", ["yes", "no"])
+/** holds(door, thing, label)  what goes in a box called label on a form about one thing: "yes or no", "number" or "text". Two small questions, not one of three: 42 of 52 right where the one was close to a guess. EMB26 e */
+fn holds(door, thing, label) {
+  let box = "A form about one " + thing + " has a box called \"" + label + "\"."
+  let a = _yes(door, box + " Is it a tick box, something that is either so or not so, like \"paid\" or \"done\"?")
+  if a.off { return a }
+  if a.value == "yes" { return { off: false, value: "yes or no", by: a.by } }
+  let b = _yes(door, box + " Does only a number go in it, like a price or an age?")
+  if b.off { return b }
+  if b.value == "yes" { return { off: false, value: "number", by: b.by } }
+  return { off: false, value: "text", by: b.by }
+}

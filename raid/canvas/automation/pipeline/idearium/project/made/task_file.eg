@@ -1,0 +1,11 @@
+// task_file(dir, t)  one task, left as a file of its own: spec/tasks/<id>.task. t: { id, does, needs, gives, is, came, gap }. EMB16d
+use "../../build/work/uuid.eg" as U
+fn task_file(dir, t) {
+  if not path_exists(dir + "/spec") { make_dir(dir + "/spec") }
+  let d = dir + "/spec/tasks"
+  if not path_exists(d) { make_dir(d) }
+  var s = "field " + t.id + " : task id \"task." + t.id + "\" uuid \"" + U.uuid("task." + t.id) + "\" \{\n"
+  for k in ["does", "needs", "gives", "is", "came", "gap"] { s = s + "  " + k + " = " + json(t[k]) + "\n" }
+  write_bytes(d + "/" + t.id + ".task", bytes(s + "\}\n"))
+  return null
+}

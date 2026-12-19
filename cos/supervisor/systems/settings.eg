@@ -1,3 +1,9 @@
-// settings()  which program runs each command a declaration names; the windowed ones the session hook starts in his session, not the service
+// settings()  which program runs each command a declaration names; the windowed ones the session hook starts in his session, not the service; cores:
+// this PC's real cores, asked of Windows (two threads to a core), for an engine's {{threads}}
 // CA12 (c), docs/2026-11-02-cos-the-application-phasemap.spec; his 2026-12-16: "yes" (the service runs COS's core).
-fn settings() = { commands: { node: "C:/Program Files/nodejs/node.exe" }, windowed: ["electron"] }
+fn settings() = { commands: { node: "C:/Program Files/nodejs/node.exe" }, windowed: ["electron"], cores: _cores() }
+fn _cores() {
+  let r = proc_run("cmd.exe", ["/c", "echo", "%NUMBER_OF_PROCESSORS%"])
+  if r.code != 0 { return 1 }
+  return max(1, floor(num(trim(r.out)) / 2))
+}

@@ -758,3 +758,74 @@ hats_addendum_2026_12_16:
 #                 guardian; a second copy refused ("inference is running already"); no number twice in the three chains. Asked through COS's ask hook: the
 #                 3b coder answered, 44 s from asleep. In the rehearsal: em asked while inference ran went into the one chain (em.337), the brain too.
 #                 Not tried live: an ask of em or the brain (it would write in their chains), and a start of the PC, where the fork came from.
+
+# ── ADDENDUM 2026-12-19 — the agent tools measured; the forges in inference; every model on the brain core (his) ──
+# James Brooks, 2026-12-19, verbatim: "can you look at all the agent tools and make sure they are available and working for the agents. maybe in
+#   inference add a tool forge, hat forge which would be a personality, tasks and responsibilities, editor. like i want all models able to use the
+#   brain core" · "it should not take that long".
+# His framework:
+#   End state: any model (em, the 3bs, a Clear Glass login) wears a hat (who it is, how it speaks, its tasks, its responsibilities, its tools) made and
+#     edited in one place, thinks over the one brain core, and is offered only tools that work; each tool's record shows on his screen.
+#   Have: the hat store in inference (PG6a, inference/hats/hats.eg) and look.eg (BR10); lib/hat-forge.js (2026-08-13, his "a command to make new
+#     hats", the live store every repo agent in Idearium wears, jaa table forged_hats); lib/tool-forge.js (2026-08-09, his "give co-pilot the ability
+#     to make its own tools": composition, not code); 134 tools in inference/agent-tools, one door (index.js executeTool) that records every call's
+#     outcome (event_log tool_output) and every failure (fault_log); the code dock's Tools panel lists them.
+#   Gap: (a) the hat holds no tasks and no responsibilities (capability); (b) no model wears a hat yet: PG6c not built (capability); (c) two hat
+#     stores (HT4: the readers move to inference's, then the old is put away; PG6b brings the 7 and 3 in); (d) the tools are offered whether or not
+#     their system answers (constraint); (e) no editor (PG7a).
+#   Before the cause, measured 2026-12-19 from every event_log and fault_log row (214 files): of 134 tools, 82 ran ok at least once; 35 only ever
+#     failed. The failures' causes: the tool points at a system retired or not started by the one supervisor: Ollama :11434 (ollama_generate; inference
+#     replaced it), the old UI :3000 (ui_nerve, ui_spotlight), the orchestrator :9000 (synthesize), Loom's schema (nexus_map; loom.card, loom.read,
+#     loom.test), Guardian :7820 (account_manage, ncp_status, guardian.build), Versionium :3754 (versionium_history, versionium.history), Clear Glass
+#     :7702 (clear_glass_net and the browser tools' settings), diagnostic :7825 (diagnose, nexus_heal, nexus_intelligence; diagnostic gives up, code 1);
+#     cortex recall timing out (query_recall 31, query_movement); the rest were asked with the wrong arguments (run_chain, rewind_replay, move_data).
+#     So the tools mostly work; what is broken is what they stand on (C1: one supervisor; the systems it does not start).
+#   Downstream: a 3b offered a dead tool spends its steps on it (the fault rows show repeated tries); a hat no model wears changes nothing.
+#   Slope: the hat's tasks and responsibilities (two fields) and wearing it (PG6c) reach every model; the tools' targets are fixed where they stand.
+# Pieces, in order:
+#   PG6d the hat's tasks and responsibilities: two fields, each a list of words, beside who (its personality with voice), purpose, rules, tools.
+#        Proof: hats.test.eg passes with a hat made with both, changed, and read back.
+#   PG6c (mapped) wearing: any model's ask through inference carries the worn hat (who, voice, tasks, responsibilities, rules) and the brain under it;
+#        on top of the one brain by default. This is "all models able to use the brain core". Live once inference is rebuilt (C2).
+#   PG16 each tool is offered only when what it stands on answers; its record (ran ok, failed, the last why, from event_log and fault_log) on its
+#        row in the code dock's Tools panel. Retired targets re-pointed: ollama_generate to inference; synthesize, nexus_map and loom.* to what
+#        replaced the orchestrator and Loom, or put away.
+#   PG17 the tool forge into inference beside the hats: lib/tool-forge.js's composition (a tool names something already callable) in Emerge.
+#   PG6b and HT4: the repo hats (lib/hat-forge.js forged_hats) read from inference's store; then the old store put away.
+#   PG7a the editor: hats edited on the canvas, any model wearing any hat.
+# PG6d BUILT 2026-12-19: inference/hats/hats.eg: tasks and responsibilities, each a list of words, beside who and voice (its personality); a hat kept
+#   before has both as the empty list when read. Proved: hats.test.eg 23 of 23 (HS-27, HS-28 new), then 3 of 3 run again as the restart, by Emerge's
+#   interpreter (emerge/emerge/lang/eg.js, the runner the lifeline's hats hook uses) in an empty folder; no native emerge.exe found on this machine.
+#   NOT on his screen yet: no surface shows inference's hats (PG7a, the editor), and no model wears one (PG6c). Next by slope: PG6c, then PG16.
+# PG16 SPEC 2026-12-19 (his "make sure they are available and working for the agents" · "but get the rest done first"), smallest pieces first:
+#   PG16a diagnostic starts without Loom: Loom's driver loaded where its one use is (the wire scan, which already says "loom unavailable"), not on
+#         start. Downstream: :7825 answers; diagnose, nexus_heal and nexus_intelligence (3 of the 35) have their system. Proof: diagnostic running
+#         under cos-core, :7825 answering, the three tools run through the agent's door.
+#   PG16b the catalog marks each tool with what it stands on and whether that answers now; the agent is offered only tools whose system answers,
+#         the rest listed apart with why (the code dock's Tools panel shows both).
+#   PG16c the tools on retired systems re-pointed or put away: ollama_generate to inference; synthesize (orchestrator), nexus_map and loom.* (Loom),
+#         ui_nerve and ui_spotlight (:3000).
+# PG6c (a) SPEC 2026-12-19 (his "like i want all models able to use the brain core" · "like his values should hook into the settings, personality
+#   and hat forge" · "nothing is hardcoded so its easy to adjust"): inference/hats/wear.eg, wear(hat, messages, ask, home): the hat's own fields said
+#   as the system words (its name and who, what it is for, how it speaks, its tasks, what it answers for, its rules, its examples), merged into a system
+#   message the ask already has, else put first; its settings (his values: temperature, max_tokens, any other) fill what the ask leaves open, the
+#   ask's own win; its model when the ask names none; a hat put away is not worn. The words it says them with are settings (wear.settings in the
+#   hats' home, one line each "name = value", as brain.settings), nothing in the code. Reached two ways: the hats hook (do: "wear"), live now through
+#   cli.eg; and inference's ask (ask.hat = an id), any model, live once inference is rebuilt (C2). Size of the words returned (HT1).
+#   Not in (a): what the brain under the hat adds to the ask (on top: the shared brain's recall) and what it learns marked with the hat: PG6c (b).
+#   Proof: wear.test.eg by the interpreter in an empty folder.
+# PG16a BUILT 2026-12-19: diagnostic/nexus-diagnostic.js loads Loom's driver inside the wire scan only (one line moved). Measured: diagnostic runs
+#   under the one supervisor (cos-core 1960), :7825 answers; through the agent's door diagnose ran ok (3.6 s) and nexus_heal list ran ok; the wire
+#   scan says "loom unavailable", as written. nexus_intelligence still fails: it calls Intelligence on :3753 as a server, and Intelligence is a
+#   module of RAID by his 12-16 word (raid/core/systems.eg): PG16c.
+# PG6c (a) BUILT 2026-12-19: inference/hats/wear.eg; hats.eg ask do "wear"; drawbridge.eg ask takes hat (model, max_tokens, temperature from the
+#   hat where the ask gives none). Proved: wear.test.eg 8 of 8 and hats.test.eg 23 of 23 by the interpreter in empty folders; drawbridge.eg checks
+#   ok; em's own hat (inference/inference.database/hats/em.hat, made 12-17) worn through the live hats hook says his personality first.
+#   Found: em's values are his sampler's numbers (inference/models/em/sample/chain/settings.eg: temperature 0.8, top_k 40, top_p 0.95, min_p 0.05,
+#   penalties); his hat's settings are empty. The ask through inference passes only temperature and max_tokens to a model (engine.ask): the rest of
+#   a hat's values reach no model yet. Live for every model once inference is rebuilt (C2).
+# PG16b (a) SPEC 2026-12-19: each tool's record kept at the one door every call passes (inference/agent-tools/index.js executeTool): one row per tool
+#   in jaa table tool_record (name, ok, failed, last, at, why), upserted after each call; a tool with no row yet takes its failures from fault_log
+#   (232 KB; the event log is 62 MB, too heavy to read per list). The list (inference/tool-runtime /api/tools/list) carries record on each tool; the
+#   code dock's Tools panel marks each button: worked last, failed last with the why, or never called. Offering only the tools whose system answers
+#   is PG16b (b), after each tool names what it stands on.

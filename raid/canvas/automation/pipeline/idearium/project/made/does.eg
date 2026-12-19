@@ -1,0 +1,150 @@
+// does.eg  the understanding, a task at a time and a layer at a time, from the top down (EMB16): what is typed (the start), all that it tells (the end), then each of those as one sum of what is
+// known, proven in Emerge on sets of numbers before the next, then the whole map checked, then the spec. Only then is anything built, from the bottom up (build/work/tasks.eg).
+// does(p, s, t, tasks)  one of them done: { ok, off, why, came, gap, s, put: [task] }
+//   p: { dir, name, file, door }; s: what is known so far. A task: { id, does, needs, gives, of }. What one finds goes on the map as tasks of its own, so the middle grows only where it is needed
+// James Brooks, 2026-12-18: "each build needs a start and end point. to map towards. and build from." · "need to map out each layer fully before moving onto the next, like a printer from the top down."
+use "../../build/work/root.eg" as Ro
+use "./asked_ends.eg" as AE
+use "./before.eg" as Be
+use "./draft.eg" as D
+use "./ends.eg" as E
+use "./start.eg" as S
+use "./sum.eg" as Su
+use "./page.eg" as Pg
+use "./system.eg" as Sy
+use "./written.eg" as W
+let TRIES = 3
+fn _off(r0, door) {
+  var r = clone(r0)
+  r.ok = false
+  r.off = true
+  r.why = "the model is not answering on " + str(door)
+  return r
+}
+fn _task(v, needs) = { id: "sum." + v.name, does: v.label, needs: needs, gives: ["sum " + v.name], of: { kind: "sum", v: v } }
+fn _label(s, n) {
+  for k in s.known { if k.name == n { return lower(slice(k.label, 0, 1)) + slice(k.label, 1, len(k.label)) } }
+  return n
+}
+/** as a person reads it */
+fn _says(s, m) {
+  if m.op == "past the first" { return _label(s, m.a) + ", past the first " + str(m.b) }
+  let how = { "-": " minus ", "+": " plus ", "*": " times ", "/": " divided by " }
+  return _label(s, m.a) + how[m.op] + _label(s, m.b)
+}
+fn does(p, old, t, tasks) {
+  if t.of.kind == "kind" {
+    var k = { ok: t.of.none == "", off: false, why: "", came: t.of.says + " (" + t.of.by + ")", gap: "", s: clone(old), put: [] }
+    if not k.ok { k.why = "this is " + t.of.none + ". Build cannot make one yet: so far it makes lists of things, calculators and pages" }
+    return k
+  }
+  if get(p, "road", "numbers") == "page" { return Pg.page_does(p, old, t, tasks) }
+  if get(p, "road", "numbers") != "numbers" { return Sy.system_does(p, old, t, tasks) }
+  var s = clone(old)
+  var r = { ok: true, off: false, why: "", came: "", gap: "", s: s, put: [] }
+  let words = D.words_of(p.dir)
+  let kind = t.of.kind
+  let tried = get(s.tries, t.id, 0)
+  if kind == "typed" {
+    let a = S.start(p.dir, p.door, tried)
+    if a.off { return _off(r, p.door) }
+    if not a.ok {
+      r.ok = false
+      r.why = a.why
+      s.tries[t.id] = tried + 1
+      if tried + 1 < TRIES { r.put = [t] }
+    } else {
+      s.typed = a.typed
+      s.ins = a.ins
+      s.none = a.none
+      s.zeros = a.zeros
+      s.known = a.typed
+      r.came = join(map(a.typed, fn(v) = v.label + " (like " + json(v.start) + ")"), ", ")
+    }
+  }
+  if kind == "ends" {
+    var l = E.ends(words, s.typed)
+    if len(l) == 0 {
+      l = AE.asked_ends(p.dir, p.door, s.typed)
+      if l == null { return _off(r, p.door) }
+    }
+    if len(l) == 0 {
+      r.ok = false
+      r.why = "the words do not say what it tells: add \"It tells me ...\""
+    } else {
+      s.ends = l
+      r.came = join(map(l, fn(v) = v.label), ", ")
+      var before = "ends"
+      for v in l {
+        r.put[len(r.put)] = _task(v, [before])
+        before = "sum " + v.name
+      }
+      var c = clone(tasks["check"])
+      c.needs = map(l, fn(v) = "sum " + v.name)
+      r.put[len(r.put)] = c
+    }
+  }
+  if kind == "sum" {
+    let v = t.of.v
+    var prev = ""
+    for e in s.ends { if has(s.sums, e.name) { prev = e.name } }
+    let m = Su.sum(p.door, words, s.known, v, prev, s.sums)
+    if m.off { return _off(r, p.door) }
+    if m.a == "" {
+      r.ok = false
+      r.gap = m.why
+      r.why = "\"" + v.label + "\" is not clear: " + m.why + ". Say in the words how it is worked out"
+      s.tries[t.id] = tried + 1
+      if tried == 0 {
+        // the gap is a task before it
+        var again = clone(t)
+        again.needs = t.needs + ["first " + v.name]
+        r.put = [{ id: "first." + v.name, does: "The gap before: " + v.label, needs: ["ends"], gives: ["first " + v.name], of: { kind: "first", v: v } }, again]
+      }
+      return r
+    }
+    let code = Su.code(m, s.zeros)
+    var needs = [m.a]
+    if m.op != "past the first" { needs = needs + [m.b] }
+    // proven in Emerge, by itself, before anything rests on it
+    let w = D.worked_of([{ name: v.name, label: v.label, does: _says(s, m) + " (" + code + ")", code: code, uses: needs, needs: needs }], s.known, s.ins, p.dir, Ro.root(), m.by)
+    if w.why != "" {
+      r.ok = false
+      r.why = w.why
+      return r
+    }
+    s.sums[v.name] = m
+    s.known = s.known + [{ name: v.name, label: v.label, start: w.all[0][v.name] }]
+    for j in 0..len(s.ins) { s.ins[j] = s.ins[j] + [w.all[j][v.name]] }
+    s.worked = s.worked + w.worked
+    r.came = _says(s, m) + ". For the usual numbers: " + json(w.all[0][v.name]) + " (" + m.by + ")"
+  }
+  if kind == "first" {
+    let v = t.of.v
+    let a = Be.before(p.dir, p.door, s, v)
+    if a.off { return _off(r, p.door) }
+    if a.first != null {
+      var again = clone(tasks["sum." + v.name])
+      again.needs = again.needs + ["sum " + a.first.name]
+      r.put = [_task(a.first, ["ends"]), again]
+      r.came = a.first.label
+    } else { r.came = "nothing new was found" }
+  }
+  if kind == "check" {
+    var used = []
+    for w in s.worked { used = used + w.needs }
+    let idle = filter(s.typed, fn(v) = not (used contains v.name))
+    r.came = str(len(s.typed)) + " typed, " + str(len(s.worked)) + " worked out, nothing missing"
+    if len(idle) > 0 {
+      r.gap = "typed and used by nothing: " + join(map(idle, fn(v) = v.label), ", ")
+      r.came = r.gap
+    }
+  }
+  if kind == "spec" {
+    let a = W.written(p.dir, p.name, p.file, s)
+    r.ok = a.ok
+    r.why = a.why
+    r.came = a.came
+  }
+  return r
+}

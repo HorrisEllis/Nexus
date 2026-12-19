@@ -241,9 +241,24 @@ component Inference {
       emit out answer { hook: "ask", ok: false, value: null, why: "an ask with no words: give prompt, or messages with content" }
       return
     }
+    // PG6c (a) 2026-12-19, his "like i want all models able to use the brain core": an ask that names a hat is answered wearing it, any model:
+    // its words first, its settings (his values) where the ask gave none (inference/hats/wear.eg)
+    var model = get(a, "model", null)
+    var most = get(a, "max_tokens", null)
+    var warm = get(a, "temperature", null)
+    if get(a, "hat", null) != null {
+      let w = HT.ask({ do: "wear", id: str(get(a, "hat", "")), messages: msgs, ask: a }, now_ms())
+      if not w.ok {
+        emit out answer { hook: "ask", ok: false, value: null, why: "the hat " + str(get(a, "hat", "")) + ": " + str(w.why) }
+        return
+      }
+      msgs = w.messages
+      model = w.model
+      most = w.max_tokens
+      warm = w.temperature
+    }
     let id = "job-" + str(now_ms()) + "-" + str(len(J.load()))
-    J.keep(J.new_job(id, get(a, "owner", "?"), get(a, "shape", "chat"), msgs, get(a, "model", null), get(a, "intent", null),
-      get(a, "max_tokens", null), get(a, "temperature", null)))
+    J.keep(J.new_job(id, get(a, "owner", "?"), get(a, "shape", "chat"), msgs, model, get(a, "intent", null), most, warm))
     emit out answer { hook: "ask", ok: true, value: { id: id, status: "queued" }, why: null }
   }
   in job(q: { home: string, id: string }) {

@@ -1,0 +1,75 @@
+// emerge/media/recipe.spec.eg — the recipe encoder as a spec the spec compiler reads (kinds/spec.eg; compiled by kinds/spec/compile.eg).
+// James Brooks, 2026-12-13: "like everything has to be specced first using the spec compiler" · "recipe would be a field also?" ·
+// earlier the same day: "sure. everything needs to stay true to its core. nothing hardcoded. i mean where should that go?" · (the formats
+// their own project) "yes, that way their is a clear line of seperation and uses for both."
+// Replaces media/recipe.spec (hand-written the same day, before his rule; kept, superseded, said there). "recipe" is the coder's working name
+// (§16.8: his to give). It moves with the formats to their own project (emerge.spec API4) once he names it. Mapped: no part is built.
+// The recipe is a field (his question, the coder's answer, his to confirm): the audio engine's kernels are its nodes, their wires its
+// relations, and "the render plus the residual equals the recording, bit for bit" its hard constraint. Encoding narrows that field.
+field recipe : spec id "spec.recipe" uuid "5d7f7bac-1bec-4193-baa2-017ea5ffbde0" {
+  field identity : identity id "spec.recipe.identity" uuid "ae6025fe-c043-435c-b17d-a7c3afcff447" {
+    name = "recipe"
+    kind = "program"
+    file = "media/recipe.eg"
+  }
+  field context : context id "spec.recipe.context" uuid "59e84ea4-a415-4caf-804c-207f783e76fd" {
+    sources = []
+    history = "the benchmark (Emergence docs/benchmarks/2026-12-12-eg-vs-every-codec.md; media/emg33.spec, audio/audio.spec, emerge.spec U3 U4 API1-API5 beside it): a recipe is 40x to 1,400x smaller than the best formats, exact, but only for what Emerge made; no encoder turns a recording into a recipe"
+    relationships = ["audio/: the kernels, read as data, the recipe's nodes", "media/emg33.eg: codes the residual exactly", "<field>/field.eg: the recipe is a field", "<field>/warp.eg: each part a link from what caused it"]
+    his = ["everything needs to stay true to its core. nothing hardcoded.", "recipe would be a field also?", "changes should always be the deepest as possible when there is a problem."]
+  }
+  field intent : intent id "spec.recipe.intent" uuid "0ebc2120-8e1e-44f0-aa12-b8186e815311" {
+    functions = ["encode", "decode"]
+    capabilities = ["a recording in, a recipe field plus an exact residual out", "decoded bit for bit", "never bigger than EMG33 by more than its header", "learns which kernels pay from its own history"]
+    purpose = "the recipe's win made to apply to real recordings, exact, with nothing hardcoded"
+  }
+  field contract : contract id "spec.recipe.contract" uuid "18f29e44-ad5c-493f-882c-5090033a8286" {
+    holds = ["exact: recipe render plus residual equals the recording, proven by its sha256", "no kernel, genre or threshold named in the encoder: the kernels are read from audio/", "a part of the recipe is kept only where its measured delta pays", "every part a WARP 2 link from the stretch of recording that caused it", "what nothing explains is a gap, named"]
+  }
+  field end_state : end_state id "spec.recipe.end_state" uuid "5fe78691-c040-4a49-b017-6b1098b7d52d" {
+    field exact : expectation id "spec.recipe.end_state.exact" uuid "d212363e-3a42-4de3-b717-8e2d295069ee" {
+      needs = ["decoded"]
+    }
+    field never_worse : expectation id "spec.recipe.end_state.never_worse" uuid "b2371254-241d-451a-83fe-6caa0a1ccacf" {
+      needs = ["file"]
+    }
+    field learns : expectation id "spec.recipe.end_state.learns" uuid "b53786d4-a339-4ab4-abb6-d62cdfe7661b" {
+      needs = ["history"]
+    }
+  }
+  field parts : parts id "spec.recipe.parts" uuid "45895d09-e4e4-46c0-85d3-9ca8eac1a838" {
+    // handed in by the caller, given by no part: the recording, and the history earlier encodes left (the loop runs across encodes, never inside one)
+    handed = ["recording", "history"]
+    field kernels : part id "spec.recipe.parts.kernels" uuid "90699039-7d00-4d90-9418-310d9a963015" {
+      takes = []
+      gives = ["catalogue"]
+      fails = "no kernel built in audio/ whose test passes"
+      level = 0
+      map = "RE2 (reads audio/ as data)"
+    }
+    field frame : part id "spec.recipe.parts.frame" uuid "1d0e8209-ae5d-4638-82a8-576fd02759ab" {
+      takes = ["recipe field", "residual"]
+      gives = ["file", "decoded"]
+      fails = "a file whose decode does not match its sha256"
+      level = 2
+      map = "RE1: recipe field plus EMG33 residual in one CRF-CIE-EG file"
+    }
+    field fit : part id "spec.recipe.parts.fit" uuid "ea7b89f8-aa22-4a69-b484-8639d7549111" {
+      takes = ["catalogue", "recording", "history"]
+      gives = ["recipe field", "residual"]
+      fails = "a part kept whose delta does not pay"
+      level = 1
+      map = "RE2 one kernel, then RE3 the graph searched backwards from the recording"
+    }
+    field learn : part id "spec.recipe.parts.learn" uuid "bffd3070-0ac4-4b4e-b4be-814bee35fe5f" {
+      takes = ["file"]
+      gives = ["lesson"]
+      fails = "a lesson not written to the field, so the next encode cannot read it"
+      level = 3
+      map = "RE4 (U4 on this)"
+    }
+  }
+  field axioms : axioms id "spec.recipe.axioms" uuid "ccf21e1c-db4e-415c-8daf-fe9fef84475f" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded"]
+  }
+}

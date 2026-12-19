@@ -1,0 +1,18 @@
+// first(name)  the tasks an idea begins with, before any of it is known: the start, the end, the whole map, its spec (EMB16). The ones between are put there as they are found (does.eg)
+use "./page.eg" as Pg
+use "./system.eg" as Sy
+/** way: road.eg's. Only the numbers' way begins with what is typed (EMB23); an idea's first task is what kind of thing it is, and who said so (EMB26 c) */
+fn first(name, way) {
+  let kind = { id: "kind", does: "What kind of thing it is", needs: [], gives: ["kind"], of: { kind: "kind", says: way.says, by: way.by, none: way.none } }
+  if way.road == "none" { return [kind] }
+  if way.road == "page" { return [kind] + Pg.page(name) }
+  if way.road == "things" { return [kind] + Sy.system(way.road, name) }
+  if way.road != "numbers" { return Sy.system(way.road, name) }
+  return [kind] + _numbers(name)
+}
+fn _numbers(name) = [
+  { id: "typed", does: "The start: what is typed", needs: ["kind"], gives: ["typed"], of: { kind: "typed" } },
+  { id: "ends", does: "The end: what it tells", needs: ["typed"], gives: ["ends"], of: { kind: "ends" } },
+  { id: "check", does: "The whole map: everything typed is used, everything told is worked out", needs: ["ends"], gives: ["map"], of: { kind: "check" } },
+  { id: "spec." + name, does: "Its spec, from the map", needs: ["map"], gives: ["spec " + name], of: { kind: "spec" } }
+]
