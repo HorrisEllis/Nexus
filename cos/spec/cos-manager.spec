@@ -1537,3 +1537,25 @@ spec:
 # (rule:restart-unfinished, rule:stop-unfinished).
 # - MV5b a stop Windows refuses is said on the ledger (stop-refused) with its reason. Found the same night: Idearium had been started by the COS service, so the
 #   COS James runs could not stop it, waited on "restarting" for ever and said nothing.
+
+# ── RC1 (2026-12-19) — RELEASE COS: the systems are the cores, from the pulse; no hardcoding, no json ──
+# James Brooks, 2026-12-19: "release cos for me. with the ability to manage nexus data, cores, and connect to them, as the source of truth. like
+# empty would be 0 systems. automatically, from the pulse. can you quickly and effeciently remove the hardcoding of each systme" · "from the
+# superviser" · "each core emits a pulse" · "no json either. its <system>.core.eg and its related compartment.eg"
+# WHAT IS ALREADY TRUE (measured 2026-12-19, not to be rebuilt): readDeclarations(root) already scans the folders and already reads compartment.eg
+#   through Emerge (cos/declaration/read.eg, bin/read.exe), not JavaScript; the pulse already exists (lib/pulse.js and the supervisor's heartbeat
+#   listener, which rescans on an unknown beat, supervisor.js ~156). So this removes fallbacks and makes the core the roster; it does not start over.
+# RC1a THE ROSTER IS THE CORES: a system is a folder that holds <system>.core.eg and its compartment.eg; nothing else is a system. An empty Nexus
+#   (no cores) is 0 systems. The supervisor is the one source of truth; COS shows the cores it holds and what each pulse says of them.
+# RC1b NO JSON, NO YAML NODE: readFolder drops the compartment.json and the <name>.cos/js-yaml fallbacks; a folder with no compartment.eg is not read
+#   (said once, never a silent skip). js-yaml leaves COS. compartment.json files already on disk are left untouched, just not read.
+# RC1c FROM THE PULSE: the live roster is the cores that beat (each core emits its pulse; the supervisor collects them). A core declared but never
+#   beating shows as not-yet-up; a beat from a core not in the roster triggers a rescan (already there). Removing a core's folder removes the system.
+# RC1d THE FORK, James to settle (not yet built): only clear-glass, cortex, diagnostic, pillar, versionium have a <system>.core.eg today; the live
+#   systems cos, guardian, inference, raid have compartment.eg but no core.eg.
+#   - STRICT: the roster is <system>.core.eg only. guardian, inference, raid vanish until each is given a core.eg (COS can write a minimal one for
+#     the live ones from their compartment.eg, so nothing is lost). Matches "empty = 0 systems" and "source of truth is the core" most closely.
+#   - LENIENT: a folder with compartment.eg is a system; <system>.core.eg is its core where present. Nothing vanishes now; cores are filled in over
+#     time. Removes the json/yaml hardcoding at once, with no roster loss.
+# RC1e (either way) pillar and versionium have a core.eg but no compartment.eg: the core alone is enough to be a system; compartment.eg adds its
+#   processes. A core with no compartment.eg is a system that declares no windowed process.
