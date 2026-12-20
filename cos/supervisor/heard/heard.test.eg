@@ -1,0 +1,20 @@
+// cos/supervisor/heard/heard.test.eg  HP1 against the cores running now under Nexus: who beats, by name, and asked only once.
+// From Nexus's folder: emerge.exe cos/supervisor/heard/heard.test.eg -o <exe> --test --target windows
+use "./heard.eg" as H
+use "./pulse_of.eg" as P
+let PULSE = P.pulse_of(read_file("cos/cos.eg"))
+test "every core beating is heard by name, and the second time nobody is asked" {
+  let a = H.heard(".pulse", PULSE, {}, now_ms())
+  print("heard: " + json(a.cores))
+  for c in a.cores { expect len(c.fingerprint) == 64 and c.name != "", str(c) }
+  let t = now_ms()
+  let b = H.heard(".pulse", PULSE, a.known, now_ms())
+  expect now_ms() - t < 200, "asked again: " + str(now_ms() - t) + " ms"
+  expect json(b.cores) == json(a.cores) or len(b.cores) <= len(a.cores)
+}
+test "a folder that is not there: nothing heard" {
+  expect len(H.heard("no-such-pulse", PULSE, {}, now_ms()).cores) == 0
+}
+test "the pulse is read from COS's own core file" {
+  expect PULSE.meet == ".pulse" and PULSE.every_ms == 1000 and PULSE.misses == 3, json(PULSE)
+}

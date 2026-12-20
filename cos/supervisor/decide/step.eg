@@ -16,7 +16,11 @@ fn step(s: map, alive: bool, code: any, ask: string, now: num): map {
     return { s: r, act: "stop", why: "COS asked for a restart: stopped, started again next" }
   }
   if ask == "start" or ask == "restart" {
-    if alive { return { s: s, act: "none", why: "already running" } }
+    // HP2 (2026-12-20): running already, heard by its beat or started before: kept as running, so that if it ends it is restarted like any other
+    if alive {
+      if s.state == "running" { return { s: s, act: "none", why: "already running" } }
+      return { s: with_state(s, "running", "already running: its core beats", now), act: "none", why: "already running" }
+    }
     var t = with_state(s, "running", "started as COS asked", now)
     t.restarts = []
     return { s: t, act: "start", why: "COS asked it to start" }

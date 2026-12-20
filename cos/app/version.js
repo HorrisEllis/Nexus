@@ -55,4 +55,9 @@
 // 0.13.0 (Nexus 0.60.893): James, 2026-12-11: "NEED THE MANUAL UPDATER TO WORK. LIKE THE DRAG AND DROP". A dropped zip, with a Nexus folder
 // linked, now updates that folder when he presses Switch: Nexus stopped, the release copied over it (every data/ folder, node_modules and .git
 // left alone, nothing deleted, each replaced file kept), Nexus started again; Roll back undoes it (store.updateLinked, rollbackLinked).
-module.exports = { version: '0.13.0' };
+// 0.14.0: James, 2026-12-20: "okay so release to the compartment os repo" · "like the installer for cos needs to install the new service. the settings in
+// the cos settings need to be able to install, reinstall." · before it: "just need the supervisor to hear the pulse." The service installer is one file in
+// Nexus (service-host/Install COS service - double-click me.cmd): it builds COS's core from the folder and installs the service COS, no node. Settings ›
+// Startup: "Run COS as a Windows service" uses it, and "Reinstall the COS service" runs it again. COS's core hears the pulse: a core already beating
+// is running and never started twice, wherever it was started from (HP, HR: docs/2026-11-02-cos-the-application-phasemap.spec).
+module.exports = { version: '0.14.0' };

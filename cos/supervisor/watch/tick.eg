@@ -4,7 +4,10 @@
 // Copied from cos/session-hook/hook.eg's loop (CA13 a, docs/2026-11-02-cos-the-application-phasemap.spec); his: "you can copy most of its pieces".
 use "../decide/decide.eg" as decide
 use "../asks/asks.eg" as asks
-fn tick(systems, dir, recs, ids, now) {
+fn tick(systems, dir, recs, ids, now) = tick_heard(systems, dir, recs, ids, now, {})
+// HP2 (2026-12-20): beating, name → true for each core heard in the pulse (heard/heard.eg): such a system is running, whoever started it and from
+// wherever, so it is never started a second time
+fn tick_heard(systems, dir, recs, ids, now, beating) {
   var r = recs
   var d = ids
   for sys in systems {
@@ -20,6 +23,7 @@ fn tick(systems, dir, recs, ids, now) {
         d[sys.name] = null
       }
     }
+    if id == null and has(beating, sys.name) { alive = true }
     let x = decide.step(r[sys.name], alive, code, asks.ask_of(dir, sys.name), now)
     if x.act == "start" { d[sys.name] = proc_start(sys.cmd, sys.args) }
     if x.act == "stop" and id != null {

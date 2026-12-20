@@ -60,7 +60,9 @@ const STARTUP = Object.freeze([
   { key: 'startWithWindows', label: 'Start COS with Windows', about: 'a logon task with admin rights; or the login item, if the approval is declined', kind: 'bool', applies: 'logon' },
   { key: 'startElevated', label: 'Start with admin rights', about: 'the logon task runs with the highest privileges (one approval)', kind: 'bool', applies: 'logon' },
   { key: 'startHidden', label: 'Start in the tray', about: 'started at logon, COS goes to the tray instead of opening its window', kind: 'bool', applies: null },
-  { key: 'runAsService', label: 'Run Nexus as a Windows service', about: 'NexusCOS, through COS\'s own service host (one admin approval): systems stay up with no one signed in; windowed systems start when you sign in', kind: 'bool', applies: 'service' },
+  { key: 'runAsService', label: 'Run COS as a Windows service', about: 'the service COS runs COS\'s core, its supervisor, at boot (one admin approval): systems stay up with no one signed in; windowed systems start when you sign in', kind: 'bool', applies: 'service' },
+  // HR2 (2026-12-20, his: "the settings in the cos settings need to be able to install, reinstall"): an act, not a setting, so nothing is kept
+  { key: 'reinstallService', label: 'Reinstall the COS service', about: 'builds COS\'s core from your Nexus folder and installs the service again (one admin approval); after an update', kind: 'action', act: 'Reinstall', applies: 'service-reinstall' },
   { key: 'onClose', label: 'Closing the window', about: 'the tray keeps every system running; quitting stops what COS started', kind: 'choice', choices: [{ value: 'tray', label: 'hides it to the tray' }, { value: 'quit', label: 'quits COS' }], applies: null },
   { key: 'onMinimize', label: 'Minimizing the window', about: 'where the window goes', kind: 'choice', choices: [{ value: 'taskbar', label: 'the taskbar' }, { value: 'tray', label: 'the tray' }], applies: null },
 ]);

@@ -147,6 +147,10 @@ async function apply({ enable = true, nssm = undefined, node, entry, dir, logDir
   runBatchElevated = runBatchElevatedDefault, statusFn = status, findFn = findNssm, host = undefined, findHostFn = findHost,
   writeConfig = (file, obj) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(obj, null, 2)); } } = {}) {
   if (platform !== 'win32') return { ok: false, via: 'none', error: 'a Windows service is Windows only; on this machine COS starts Nexus itself' };
+  // HR2 (2026-12-20, his: "the settings in the cos settings need to be able to install, reinstall"): a Nexus folder with COS's own service
+  // (cos.service.eg) is installed, reinstalled and removed by its one installer (HR1), which builds COS's core and runs it as the service COS
+  const installer = dir ? path.join(dir, "cos", "app", "service-host", "Install COS service - double-click me.cmd") : null;
+  if (installer && fs.existsSync(installer)) return applyCos({ enable, installer, dir, runBatchElevated });
   // CA8: COS's own host first. A caller that names nssm (or null) itself is asking for the NSSM way, and gets it.
   const own = host !== undefined ? host : (nssm === undefined ? findHostFn() : null);
   const exe = own || (nssm === undefined ? findFn({ where: defaultWhere }) : nssm);
@@ -171,4 +175,21 @@ async function apply({ enable = true, nssm = undefined, node, entry, dir, logDir
   return { ok: true, via: 'service', state: st.state, by, ...(own ? { host: own } : { nssm: exe }), ...(st.state !== 'running' ? { note: `installed; Windows says it is ${st.state}` } : {}) };
 }
 
-module.exports = { NAME, ROTATE_BYTES, findNssm, installCommands, removeCommands, findHost, hostConfig, hostInstallCommands, hostRemoveCommands, batch, parseStatus, status, apply, MODULE_ID: 'cos.app.service', VERSION: '1.1.0' };
+
+/** HR2 — COS's own service through its installer (cos/app/service-host): on installs or reinstalls it, off removes it. One admin approval. */
+async function applyCos({ enable, installer, dir, runBatchElevated = runBatchElevatedDefault, statusFn = cosStatus } = {}) {
+  const text = `@echo off\r\ncall "${installer}" ${enable ? '' : 'remove '}quiet\r\nexit /b %errorlevel%\r\n`;
+  const r = await runBatchElevated(text);
+  const result = path.join(dir, 'cos', 'data', 'service', 'install-result.txt');
+  let said = ''; try { said = fs.readFileSync(result, 'utf8'); } catch (_) {}
+  const failed = /^FAILED: .*$/m.exec(said);
+  if (!r.ok) return { ok: false, via: enable ? 'service' : 'removed', by: 'cos', error: failed ? failed[0] : r.error, result };
+  const st = await statusFn().catch(() => ({ state: 'unknown' }));
+  return { ok: true, via: enable ? 'service' : 'removed', by: 'cos', state: enable ? st.state : 'missing', result };
+}
+/** the service COS as Windows says it: running, stopped, missing ... */
+function cosStatus({ exec = null } = {}) {
+  const run = exec || ((cmd, args) => new Promise((res) => require('child_process').execFile(cmd, args, { windowsHide: true, timeout: 15000 }, (err, so, se) => res({ code: err ? (err.code ?? 1) : 0, out: `${so || ''}${se || ''}` }))));
+  return run('sc.exe', ['query', 'COS']).then(r => ({ ok: true, state: /1060/.test(r.out) ? 'missing' : /RUNNING/.test(r.out) ? 'running' : /STOPPED/.test(r.out) ? 'stopped' : /START_PENDING/.test(r.out) ? 'starting' : 'unknown' }));
+}
+module.exports = { NAME, applyCos, cosStatus, ROTATE_BYTES, findNssm, installCommands, removeCommands, findHost, hostConfig, hostInstallCommands, hostRemoveCommands, batch, parseStatus, status, apply, MODULE_ID: 'cos.app.service', VERSION: '1.1.0' };

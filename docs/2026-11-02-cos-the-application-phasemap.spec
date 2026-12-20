@@ -902,22 +902,8 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #        nexus:// as its own scheme, the address bar keeping nexus://inference.
 #     C5 the service rebuilt only if C3 changes what it starts (measured first: today it starts cos-core, which may be all it needs).
 #   Open, his: "inference.core.eg" read as inference's core (today inference/inference.eg); whether the file is renamed to inference.core.eg is asked.
-#   C3 SHAPE, his, 2026-12-19: "like i want the cores to connect to each other. fingerprint keeps them soveriegn. maybe only interconnect when needed?" ·
-#     "creates a relational field for the handshake?" · "should tjeu?" (should they). Read in the code: today every beat says hello to every running core not
-#     yet met (core.eg _beat), each side matches hooks by name and shape (pulse/offers.eg between) and keeps a peers row (who, the join ids): always on,
-#     every core with every other, and no relational field; a name that two systems share joins them whether either needed it.
-#     The coder's answer, his call: yes to both, split in two. Finding stays always on and passive: each core's offers kept as a file in its own fingerprint
-#     folder, read by anyone, no hello. Joining is only on need: a core reaches out only through its open ends (a take or a give with no partner inside
-#     itself, known when it is built); everything else stays inside, so it stays sovereign. The handshake makes a relational field of that one join (both
-#     sides' hooks and shapes, both cores' constraints, hard ones refused), so a crossing is checked as a step inside a core is, measured (sigma, delta of
-#     its time and failures), and kept in both chains with the ask that caused it: rung once, the ledger is the map (CJ7). Cost: the first ask of a join
-#     waits one beat for the handshake.
-#   C3 SHAPE CORRECTED, his, 2026-12-19: "they all have a interaction contract and component registry". Checked: every core is made with core.ready(components())
-#     (its registry), pulse/offers.eg reads its offers from that graph, every hook declares its shape, every core its constraints; AXIOMS §5: "Communication
-#     happens only through declared interaction contracts." So: no offers file (the coder's, withdrawn): finding is the registry, read before a handshake
-#     rather than only inside the hello. Two cores offering one hook: the contracts decide (one's take meets the other's give in shape, both cores'
-#     constraints hold); a core is named (nexus://<name>) only when two contracts both fit. The handshake's relational field is the two contracts met: the
-#     joined hooks and both sides' constraints, nothing new to declare.
+#   C3 SHAPE and C3 SHAPE CORRECTED (his, 2026-12-19) moved 2026-12-20 to Emerge's core spec, emerge/emerge/spec/core.spec.eg ADDENDUM 2026-12-20 (RF8 to
+#     RF10), with his words: the handshake between cores is every core's, not COS's.
 #   C1 SPEC 2026-12-19, before code. His: "after that consolidate the supervisers." · "autopilot was meant to be merged into the superviser, and recycled." ·
 #     "core is build alread". Read: cos-core is that supervisor, built (CA13, N2). The COS app starts autopilot.js at logon because its own settings say
 #     runAsService false and its service name is NexusCOS, while the service that runs is COS (the rename at CA9 c line 256 never reached cos/app). autopilot
@@ -957,3 +943,91 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #   not adopt by pid (a second cos-core can still run beside it); the service host does not end its cos-core when it stops; the COS app's settings
 #   (runAsService false, service name NexusCOS) still start autopilot at logon. C1b (each system's record in its own core) next by his word.
 #   diagnostic exits on start: it loads Loom's schema (archived 12-16, a break he accepted); PG16a (models map) lets it start without Loom.
+# ── THE CORES' PERFORMANCE 2026-12-20 (his: "yes but they only should have what they need right? i worried about performance optimization. look at
+#   fieldpackat" · "what about field packet. check the perfomarmance of the cores" · "they need a router. they need to use the sigma and deltas to only
+#   scan whats new, and as a regression gate.") ──
+# MEASURED LIVE 10:31-10:36, the programs cos-core runs, 10 s samples (CIM counters; paths hidden, they run as the service; named by their ports):
+#   cos-core   0.0% of one processor, 9 writes/s; memory private 2,968 -> 3,000 -> 3,016 MB at 20 s apart: +1.2 MB a second, about 4 GB an hour, from boot.
+#   inference  11.6% of one processor doing nothing; 116 reads/s (348 KB/s). Each beat (1 s) it looks at 396 files (em's folder 181, agent-tools 115,
+#              the brain 48); every 5 ms (look_ms) it lists its packet folder for packets nobody sent.
+#   diagnostic 10.8% of one processor; 3,352 reads/s, 26 MB/s read, without end (JS; not a core). cortex 0.0%, Idearium 0.9%.
+#   inference.database is 23 GB: models' weights 21 GB and engines 2.1 GB, kept there; the beat passes over *.database, so it costs no time.
+# FieldPacket (Projects/1-Active/FieldPacket, 12-19, his "this all has to be optional. like a binary or library or module"): one program, each command
+#   its own file using only what it uses, 330 KB; and the core's own packet (lang/cie/core/pulse/packet.eg) is the same shape: one micro .eg field,
+#   appears whole, read once, gone. What a packet is costs nothing; looking for one every 5 ms does.
+# PF1 the cause of cos-core's growth: cos/app/service-host/cos-core.eg's loop (hand-written, CA12 (c)) never gives back a tick's memory. The core's own
+#   loop does (core.eg _stay: region_begin once, region_end each beat, "so a core that runs for months holds what it held at first"; native rt.eg
+#   "Regions per gate", his 2026-12-02). Smallest piece: the same two words in cos-core's loop, w handed on. Proof: the program as it is and as
+#   changed, each on a scratch root with one system (ping), private memory at 10 s and 60 s: as it is grows, as changed stays; the supervisor test as before.
+#   Then it goes in place of the running one at COS's next start (the file renamed beside it, the service is not stopped by the coder).
+# PF2 to PF4 (router, only what is new, the gate) moved 2026-12-20 to Emerge's core spec, ADDENDUM 2026-12-20 (PF2 to PF4): every core's beat, not COS's.
+# PF1 BUILT 2026-12-20 10:47: cos/app/service-host/cos-core.eg, region_begin once and w = region_end(mark, watch.tick(...)) each tick. Measured on
+#   scratch roots of nine systems (ping), the two programs side by side, private memory at 15/45/75/105/120 s: as it was 290/162/210/258/290 MB
+#   (+1.7 MB a second after the start); as changed 290/98/98/98/98 MB. One system for 25 s showed neither growing: the runtime asks Windows for
+#   16 MB at a time, and the live one stepped +16 MB every 10 to 20 s. supervisor.test 6/6 (run from Nexus's folder; from another it cannot
+#   read raid/core/systems.eg). The new program is bin/cos-core.exe (built in place, the same bytes as the one measured); the one running is
+#   renamed bin/cos-core.exe.before-pf1 and goes on running until COS next starts. Not done: the running cos-core (6328) is the old one, at
+#   3.5 GB and +4 GB an hour; the machine's commit limit is 49.1 GB with 17.6 GB committed, so about seven hours. A restart of the computer
+#   loads the new one cleanly; a restart of the service alone does not end the old cos-core's systems (C1 open: the service host ends its child),
+#   and the new one would start second copies that fail on their ports, as on 2026-12-19 09:37.
+# ── THE CORES' DATA 2026-12-20 (his: "the point of the cores is to be portable and self contained. is the data writting to the database") ──
+# The rule (a core's data are its own tables; nothing writes into another core's folder) moved 2026-12-20 to Emerge's core spec, ADDENDUM 2026-12-20 (RF8 to RF10).
+# MEASURED 10:55-11:02, each system's <name>.database last written, and where it writes instead:
+#   inference   inference.database 10:22 today: its ledger (transition, ran, changed, gap, 2 unrouted), its jobs (50) and em's hat are inside. Nearest.
+#               brain, em, guardian: written 09:44 (opened by inference's program at boot).
+#   cos         cos.database 12-17 03:59. cos-core writes cos/data/supervisor (19 files: systems.json, <system>.state, <system>.ask) instead.
+#   cortex      cortex.database 12-16 22:53 (the day it was laid), never since. Writes data/cortex/memory: 1.3 GB, 2,311 files, one per table per process
+#               that ever wrote (826 process ids: triggers 368 files, scheduled_tasks 366, event_log 224); read back by joining them all.
+#   diagnostic  diagnostic.database 12-16 22:53, never since. Writes data/ledger/diagnostic (72 MB) and data/nexus-client-buffer.
+#   raid, versionium, clear-glass: 12-16 22:53, never since. Idearium (a module of raid, no core) writes raid/pipeline/idearium/data (26 entries).
+#   The coder's own: tool_record (PG16b, 12-19) writes inference's tool record into cortex's shared store (data/cortex/memory/tool_record.<pid>.jsonl);
+#               the hats (kept/home.eg) are kept at "inference/inference.database/hats", a path from Nexus's folder: the hats core moved elsewhere
+#               would still write into inference.
+# Each system's own piece is in its own spec slot: PD1 inference/hats/spec/hats.spec.eg · PD3 inference/spec/tool-record.spec.eg · PD4 cortex/spec/memory.spec.eg.
+# PD2 C1b (his 12-19 "state files should be broken up, like the cores are"): each system's record in cos's database (cos-core's states and asks).
+# C3 RF (2026-12-20) moved the same day to Emerge's core spec, ADDENDUM 2026-12-20 (RF8 to RF10): RF1 to RF7 there were his already, built 2026-12-19.
+# PF1 LIVE 2026-12-20 11:27: the COS service restarted (from the COS app, 11:26:57; the computer was not restarted). The old cos-core (6328, 5.4 GB) and
+#   its systems ended with it; the new one (17380, the PF1 program) started cortex, diagnostic, Idearium (raid) and inference once each, 0 restarts.
+#   Its private memory 97.9 MB at 11:29:38 and every 10 s to 11:30:39, unchanged. bin/cos-core.exe.before-pf1 removed (a copy kept in the coder's scratchpad).
+# ── HP: THE SUPERVISOR HEARS THE PULSE (2026-12-20). SPEC, then built the same day ──
+# James Brooks, 2026-12-20: "so cos ui needs to be fixed. it needs to be empty. then each system is detected from the core eg file. from the pulse.
+#   then it integrates using the fingerprint." · "its hardcoded in one of the folders that declares the systems." · "just need the supervisor to hear
+#   the pulse. i have been working on making them portable so they don't need to be refactored. or break anything when moved around."
+# READ: cos-core (cos/app/service-host/cos-core.eg) knows a system only from raid/core/systems.eg and each folder's compartment.eg (its port written
+#   in); it knows one runs only if it started it itself (watch/tick.eg: its own process id). A core started elsewhere, or moved, is not seen, and
+#   one already running is started a second time (it fails on its port, 2026-12-19 09:37). Every running core already beats in <root>/.pulse, in a
+#   folder named by its fingerprint (Emerge lang/cie/core/pulse/meet.eg), and answers an "is" asked through pulse/reach.eg with its name.
+# HP1 HEAR. One unit, cos/supervisor/heard/heard.eg: heard(place, pulse, known) → { cores: [{ fingerprint, name }], known }: the fingerprints that
+#   beat, each asked "is" once (reach) and remembered by fingerprint, never asked again while its fingerprint stays (RF9: on need). An "is" writes
+#   nothing in the core asked. Not a hello: a hello would put a peers note in its ledger every time.
+# HP2 UP BY ITS BEAT. In each tick a system whose core is heard is running, whoever started it and wherever it is: it is not started again. What
+#   was heard is kept beside systems.json (heard.json, cos-core's own data). A core heard that no compartment names is said there too, and left.
+# Not in HP: the screen (it still lists the compartments; the empty screen filled from the pulse is next), the handshake (RF8), stopping a core
+#   COS did not start (a "stop" by the pulse is there in core.eg, not used yet).
+# PROOF ASKED: supervisor.test as before; a core running that COS did not start is heard by name and not started again; one that stops beating is
+#   no longer heard; the core asked keeps the same ledger before and after; cos-core built again, the running one left as it is.
+# HP BUILT 2026-12-20, NOT LIVE: cos/supervisor/heard/heard.eg (HP1), heard/pulse_of.eg (the pulse read from cos/cos.eg's core.begin, nothing kept in
+#   the supervisor), watch/tick.eg tick_heard (HP2), decide/step.eg (a system already running is kept as running, so if it ends it is restarted like
+#   any other; before, it stayed idle and was never restarted), cos-core.eg (hears each tick, writes cos/data/supervisor/heard.json when who beats
+#   changes). Tests: heard.test 3/3 (inference heard by name in about a second, the second look asks nobody, inference's database not written),
+#   supervisor.test 7/7 (a heard core not started; started by COS when it stops beating), session-hook decide.test 4/4. cos-core built from it and run
+#   on a test root of two systems (cos/data/tests/hp-root-*), inference (beating) and other: inference heard and not started, other started. The
+#   running COS service is the PF1 program: the new cos-core goes live when COS's service-host is built (build.cmd) and the service restarted, his to do.
+# OPEN: a core COS did not start that stops beating is restarted by COS from its compartment, which is what a supervisor does, but if it was moved on
+#   purpose and comes back elsewhere, two would beat under one fingerprint; the screen still lists the compartments (the empty screen from heard.json
+#   is next); stopping a core COS did not start (the pulse's "stop").
+# ── HR: COS RELEASED WITH THE NEW SERVICE; SETTINGS INSTALL AND REINSTALL (2026-12-20) ──
+# James Brooks, 2026-12-20: "okay so release to the compartment os repo" · "like the installer for cos needs to install the new service. the settings in
+#   the cos settings need to be able to install, reinstall."
+# READ: the last release on Compartment-OS is cos-v0.11.0 (12-03); Nexus built 0.12.0 and 0.13.0 that never went there. Its service installer
+#   (Install-COS-service.cmd, kept only in Compartment-OS, 12-07) checks for node and autopilot.js and asks :7799: the node service. The service
+#   runs cos-core.exe since 2026-12-16 (cos.service.eg), and cos-core.exe is not rebuilt by any installer. Settings › Startup "Run Nexus as a
+#   Windows service" (cos/app/service.js) installs NexusCOS through cos-svc.exe: turned on today it would put the old service beside COS.
+# HR1 ONE INSTALLER, in Nexus: cos/app/service-host/Install COS service - double-click me.cmd. Finds the Nexus folder upward; stops and removes
+#   NexusCOS and COS if there; builds cos-core.exe from cos-core.eg with the folder's emerge.exe (so what runs is what is in the folder: HP with it);
+#   installs COS (emerge.exe cos.service.eg --do install), automatic at boot, started; says the service's status and what the supervisor heard.
+#   "quiet" runs it with no pause (for Settings); "remove" takes COS away. Everything to cos\data\service\install-result.txt. No node needed.
+# HR2 SETTINGS: "Run COS as a Windows service" runs HR1 (on) or HR1 remove (off) through the one admin approval; "Reinstall the COS service" runs
+#   HR1 again. A linked folder without cos.service.eg keeps the old way.
+# HR3 RELEASE: cos/app/version.js 0.14.0; Nexus's cos-app workflow builds it; Compartment-OS gets cos/ (subtree) and its release workflow publishes
+#   cos-v0.14.0 with HR1 attached.

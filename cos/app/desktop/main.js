@@ -101,8 +101,15 @@ async function applyService(force = false) {
   const r = await ctl.applyService(want.enable);
   const rec = { ...want, ok: !!r.ok, via: r.via, state: r.state || null, at: new Date().toISOString(), ...(r.error ? { error: r.error } : {}), ...(r.note ? { note: r.note } : {}) };
   ctl.setSetting('serviceApplied', rec);
-  notify('Nexus as a Windows service', r.ok ? (want.enable ? `NexusCOS is installed (${r.state || 'state unknown'}): Nexus starts at boot, with admin rights. Clear Glass opens in your session.` : 'NexusCOS was removed: COS starts Nexus itself again.') : String(r.error || 'not done').slice(0, 220));
+  const svc = r.by === 'cos' ? 'COS' : 'NexusCOS';   // HR2: the service COS when the linked folder has it, the old NexusCOS otherwise
+  notify('COS as a Windows service', r.ok ? (want.enable ? `${svc} is installed (${r.state || 'state unknown'}): it starts at boot, with admin rights. Clear Glass opens in your session.` : `${svc} was removed: COS starts Nexus itself again.`) : String(r.error || 'not done').slice(0, 220));
   return rec;
+}
+// HR2 (2026-12-20): the service installed again from the linked folder, whatever the switch says; the switch is turned on with it
+async function reinstallService() {
+  ctl.setSetting('runAsService', true);
+  const rec = await applyService(true);
+  return rec.ok ? { ok: true, state: rec.state } : { ok: false, error: rec.error || 'not done' };
 }
 const serviceOn = () => { const S = ctl.settings().settings; return !!(S.runAsService && S.serviceApplied && S.serviceApplied.ok && S.serviceApplied.enable); };
 
@@ -116,7 +123,7 @@ function buildTray() {
       { type: 'separator' }, { label: 'Start COS with Windows', type: 'checkbox', checked: !!S.startWithWindows, click: flip('startWithWindows') },
       { label: 'Start in the tray', type: 'checkbox', checked: !!S.startHidden, click: flip('startHidden') },
       { label: 'Admin rights at startup (one approval)', type: 'checkbox', checked: !!S.startElevated, enabled: !!S.startWithWindows, click: flip('startElevated') },
-      { label: 'Run Nexus as a Windows service (admin, at boot)', type: 'checkbox', checked: !!S.runAsService, click: async () => { ctl.setSetting('runAsService', !S.runAsService); await applyService(true); } },   // CA4
+      { label: 'Run COS as a Windows service (admin, at boot)', type: 'checkbox', checked: !!S.runAsService, click: async () => { ctl.setSetting('runAsService', !S.runAsService); await applyService(true); } },   // CA4
       { type: 'separator' },   // CE1 — what the window's buttons do
       { label: 'Closing the window', submenu: [
         { label: 'Hides COS to the tray (systems keep running)', type: 'radio', checked: S.onClose !== 'quit', click: () => ctl.setSetting('onClose', 'tray') },
@@ -187,6 +194,7 @@ function ipc() {
   // same switches as the tray menu, applied the same way (the logon task, the service). The page names none of them.
   h('startup', () => W.startupOptions(ctl.settings().settings));
   h('setStartup', async (k, v) => { const o = W.startupOptions(ctl.settings().settings).options.find(x => x.key === k); if (!o) return { ok: false, error: `"${k}" is not one of COS's startup options` };
+    if (o.kind === 'action' && o.applies === 'service-reinstall') { const x = await reinstallService(); return { ...x, ...W.startupOptions(ctl.settings().settings) }; }   // HR2
     const r = ctl.setSetting(k, v); if (!r.ok) return r; if (o.applies === 'logon') await applyLogon(true); if (o.applies === 'service') await applyService(true); return { ok: true, ...W.startupOptions(ctl.settings().settings) }; });
   h('getSettings', () => ctl.settings()); h('setSetting', (k, v) => ctl.setSetting(String(k), v));
   h('switchTo', (project, v) => ctl.switchTo(String(project), String(v))); h('rollback', (project, o) => ctl.rollback(String(project), o || {}));

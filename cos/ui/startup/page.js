@@ -19,9 +19,16 @@
     $('self').replaceChildren(...r.options.map(o => {
       let ctl;
       if (o.kind === 'bool') ctl = sw(o.value, { 'data-k': o.key, title: o.label, onclick: () => setSelf(o, !o.value) });
+      else if (o.kind === 'action') ctl = h('button', { class: 'btn', 'data-k': o.key, title: o.about || o.label, onclick: (e) => act(o, e.target) }, o.act || o.label)   // HR2: an act, not a setting
       else ctl = h('select', { 'data-k': o.key, onchange: (e) => setSelf(o, e.target.value) }, ...(o.choices || []).map(c => h('option', { value: c.value, selected: c.value === o.value }, c.label)));
       return h('div', { class: 'su-row' }, h('span', {}, o.label), ctl, h('small', {}, o.about || ''));
     }));
+  }
+  async function act(o, btn) {
+    btn.disabled = true; btn.textContent = 'Working... (approve the admin prompt)';
+    const r = await door.setStartup(o.key, true);
+    if (r && r.ok) COS.notice('ok', `${o.label}: done${r.state ? ' (' + r.state + ')' : ''}`); else COS.notice('err', `${o.label}: ${(r && r.error) || 'refused'}`);
+    loadSelf();
   }
   async function setSelf(o, v) {
     const r = await door.setStartup(o.key, v);

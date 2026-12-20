@@ -83,3 +83,21 @@ test "the engines a system declares are in what the service runs, idle, their th
   }
   expect len(filter(d, fn(s) = not s.idle)) > 0, "the systems themselves are gone"
 }
+
+// HP2 (docs/2026-11-02-cos-the-application-phasemap.spec): a system whose core beats is running, whoever started it
+test "a core heard beating is not started again; when it stops beating, COS starts its own" {
+  let dir = "cos/data/tests/supervisor-heard-" + str(now_ms())
+  make_dir("cos/data")
+  make_dir("cos/data/tests")
+  make_dir(dir)
+  let sys = [{ name: "elsewhere", cmd: "cmd.exe", args: ["/c", "exit", "0"] }]
+  write_file(dir + "/elsewhere.ask", "start")
+  var w = W.tick_heard(sys, dir, {}, {}, 0, { elsewhere: true })
+  expect w.recs.elsewhere.state == "running" and w.ids.elsewhere == null, "started a second one: " + str(w)
+  w = W.tick_heard(sys, dir, w.recs, w.ids, 1000, { elsewhere: true })
+  expect w.ids.elsewhere == null, str(w)
+  w = W.tick_heard(sys, dir, w.recs, w.ids, 2000, {})
+  w = W.tick_heard(sys, dir, w.recs, w.ids, 3500, {})
+  expect w.ids.elsewhere != null, "not started when no core beat: " + str(w.recs)
+  sleep_ms(500)
+}
