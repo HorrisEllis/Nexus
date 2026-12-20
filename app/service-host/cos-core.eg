@@ -7,6 +7,9 @@
 // ("sup.Supervisor: no such name in that module is not in the native subset yet"), recorded in CA12 (c).
 use "../../supervisor/systems/systems.eg" as systems
 use "../../supervisor/watch/watch.eg" as watch
+use "../../supervisor/heard/heard.eg" as heard
+use "../../supervisor/heard/pulse_of.eg" as pulse_of
+use "../../../emerge/emerge/lang/cie/core/pulse/meet.eg" as meet
 let a = args()
 var root = "."
 var ticks = 0
@@ -24,10 +27,26 @@ if len(decl.systems) == 0 {
 // COS is in charge (his, 2026-12-16): at its start it asks every system it runs to start, except the idle ones (the models: asked for when used)
 for s in decl.systems { if not s.idle { write_file(dir + "/" + s.name + ".ask", "start") } }
 print("cos-core: " + str(len(decl.systems)) + " systems: " + join(map(decl.systems, fn(s) = s.name), ", ") + " · left: " + join(decl.skipped, "; "))
-var w = { recs: {}, ids: {} }
+var w = { recs: {}, ids: {}, known: {}, said: "" }
+// HP (2026-12-20): the cores that beat are heard each tick, by fingerprint, wherever they were started from; the pulse as COS's own core says it
+let pulse = pulse_of.pulse_of(read_file(root + "/cos/cos.eg"))
+let place = meet.place(root + "/cos", pulse)
+/** one tick: who beats, then each system watched; heard.json written when who beats changed */
+fn _tick(w) {
+  let h = heard.heard(place, pulse, w.known, now_ms())
+  var beating = {}
+  for c in h.cores { beating[c.name] = true }
+  let said = json(h.cores)
+  if said != w.said { write_file(dir + "/heard.json", said) }
+  let t = watch.tick_heard(decl.systems, dir, w.recs, w.ids, now_ms(), beating)
+  return { recs: t.recs, ids: t.ids, known: h.known, said: said }
+}
 var n = 0
+// each tick's memory given back, all but what the next tick reads (PF1, 2026-12-20: it grew 1.2 MB a second, 3 GB in its first hour), as the core's
+// own loop does (lang/cie/core/core.eg _stay; native rt.eg "Regions per gate", his 2026-12-02)
+let mark = region_begin()
 while ticks == 0 or n < ticks {
-  w = watch.tick(decl.systems, dir, w.recs, w.ids, now_ms())
+  w = region_end(mark, _tick(w))
   sleep_ms(1000)
   n = n + 1
 }

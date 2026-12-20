@@ -1,0 +1,17 @@
+// cos/supervisor/heard/pulse_of.eg  a core's pulse as its own file says it (core.begin's pulse: { meet, up, every_ms, look_ms, misses, ... }), so the
+// supervisor keeps nothing of its own about how often cores beat (HP1). → the map, or null when the file says none.
+fn pulse_of(text) {
+  let at = find_text(text, "\n  pulse: \{")
+  if at < 0 { return null }
+  let rest = slice(text, at + 12, len(text))
+  var p = {}
+  for part in split(slice(rest, 0, find_text(rest, "\}")), ",") {
+    let kv = split(part, ":")
+    if len(kv) == 2 {
+      let k = trim(kv[0])
+      let v = trim(kv[1])
+      if slice(v, 0, 1) == "\"" { p[k] = slice(v, 1, len(v) - 1) } else { p[k] = num(v) }
+    }
+  }
+  return p
+}

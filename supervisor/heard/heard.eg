@@ -1,0 +1,26 @@
+// cos/supervisor/heard/heard.eg  the cores that beat, heard by the supervisor (HP1, docs/2026-11-02-cos-the-application-phasemap.spec).
+// James Brooks, 2026-12-20: "just need the supervisor to hear the pulse. i have been working on making them portable so they don't need to be
+// refactored. or break anything when moved around."
+//   heard(place, pulse, known, now) → { cores: [{ fingerprint, name }], known }
+// place: the folder cores meet in (Emerge pulse/meet.eg place); pulse: their pulse (every_ms, misses). Nothing about where a core lives is used: a core
+// is its fingerprint, wherever it was started from. Each fingerprint is asked "is" once (pulse/reach.eg), which writes nothing in the core asked, and
+// its name is kept in known while it beats; one that did not answer is asked again a minute later, not every tick. One that stops beating is forgotten.
+use "../../../emerge/emerge/lang/cie/core/pulse/meet.eg" as meet
+use "../../../emerge/emerge/lang/cie/core/pulse/reach.eg" as reach
+fn heard(place, pulse, known, now) {
+  var cores = []
+  var k = {}
+  if not path_exists(place) { return { cores: cores, known: k } }
+  for f in meet.others(place, "", pulse) {
+    var e = get(known, f, null)
+    if e == null or (e.name == "" and now - e.at >= 60000) {
+      let r = reach.reach(place, f, pulse, "is", {})
+      var name = ""
+      if r.running and r.answer != null { name = str(get(r.answer, "core", "")) }
+      e = { name: name, at: now }
+    }
+    k[f] = e
+    if e.name != "" { cores = push(cores, { fingerprint: f, name: e.name }) }
+  }
+  return { cores: cores, known: k }
+}

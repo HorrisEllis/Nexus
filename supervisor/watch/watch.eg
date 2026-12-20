@@ -1,4 +1,5 @@
 // -- in it (written from this folder)
 use "./tick.eg" as _tick
 fn tick(systems, dir, recs, ids, now) = _tick.tick(systems, dir, recs, ids, now)
+fn tick_heard(systems, dir, recs, ids, now, beating) = _tick.tick_heard(systems, dir, recs, ids, now, beating)
 // -- end
