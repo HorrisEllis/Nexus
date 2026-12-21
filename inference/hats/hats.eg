@@ -1,255 +1,31 @@
-// inference/hats/hats.eg — the hats in inference: a personality is a hat, kept here to be made, read, changed, copied, undone, put away and
-// brought back. PG6a, docs/2026-11-25-cos-pages-the-models-phasemap.spec ADDENDUM 2026-12-16. James Brooks, 2026-12-16: "i want in inference to
-// be able to edit, manage, create personalities as hats. which could be the brain or the hat goes on top" · "Build the hat store". Earlier, his:
-// "personalities are also hats" (2026-08-23) · "no. hats are agnostic." (2026-11-30): a hat names no model unless he says one.
-// A hat is one .eg box, inference/inference.database/hats/<id>.hat (never committed). Every change is a new version, whole, in inference/inference.database/hats/versions/<id>/,
-// and no version is ever changed or removed. Its id is made from its first name and never changes; its name may. It only keeps hats: wearing one
-// is PG6c. What keeps Em honest is under every hat and is no field of one.
+// inference/hats/hats.eg — the hats in inference: a personality is a hat, kept here to be made, read, changed, copied, undone, put away, brought back
+// and worn. PG6a, docs/2026-11-25-cos-pages-the-models-phasemap.spec ADDENDUM 2026-12-16. James Brooks, 2026-12-16: "i want in inference to be able
+// to edit, manage, create personalities as hats. which could be the brain or the hat goes on top" · "Build the hat store". Earlier, his: "personalities
+// are also hats" (2026-08-23) · "no. hats are agnostic." (2026-11-30): a hat names no model unless he says one. What keeps Em honest is under every hat
+// and is no field of one.
+// One unit a file (his, 2026-12-20: "can you make sure its one file per unit"): this file only says what is in the folder.
+//   hat/ what a hat is · kept/ where and how it is kept · do/ what is done to one · wear/ wearing one (PG6c) · look.eg looking at him (BR10)
 //   make(h, now) · read(id) · list(away) · change(id, what, why, now) · copy(id, name, now) · versions(id) · back_to(id, version, now)
-//   put_away(id, why, now) · bring_back(id, now)      each answers { ok, hat | hats | versions, why }
-use "../../emerge/kinds/convert/box-value.eg" as BV
-use "../../emerge/kinds/core/box.eg" as B
-use "./look.eg" as LK
-use "./wear.eg" as W
-
-let HOME = "inference/inference.database/hats"
-let OLD = HOME + "/versions"
-// what he may set, and what a new hat has when he does not say
-// PG6d, his 2026-12-19 ("a personality, tasks and responsibilities"): its personality is who it is and how it speaks; tasks, what it does; responsibilities, what it answers for
-let EMPTY = { name: "", who: "", purpose: "", voice: "", tasks: [], responsibilities: [], rules: [], examples: [], tools: [], framework: null, lenses: [], model: null, settings: {}, brain: "on top" }
-let BRAINS = ["on top", "its own"]
-let LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789"
-
-fn no(why) = { ok: false, hat: null, why: why }
-
-/** a name as an id: lower case, what is not a letter or a number a dash */
-fn id_of(name) {
-  var out = ""
-  let low = lower(trim(name))
-  for i in 0..len(low) {
-    let c = slice(low, i, i + 1)
-    if find_text(LETTERS, c) >= 0 { out = out + c } else if len(out) > 0 and not (out ends_with "-") { out = out + "-" }
-  }
-  if out ends_with "-" { out = slice(out, 0, len(out) - 1) }
-  return out
-}
-
-fn file_of(id) = HOME + "/" + id + ".hat"
-fn version_file(id, n) = OLD + "/" + id + "/" + str(n) + ".hat"
-
-/** an id is only ever what id_of makes, so no id reaches outside the hats' own folder */
-fn is_id(id) = type_of(id) == "string" and id != "" and id_of(id) == id
-
-fn text_or_null(v) = v == null or type_of(v) == "string"
-
-fn all_text(xs) {
-  if type_of(xs) != "list" { return false }
-  for x in xs { if type_of(x) != "string" { return false } }
-  return true
-}
-
-/** null when what he set can be kept, else what is wrong with it */
-fn wrong(what) {
-  if type_of(what) != "map" { return "a hat is said as fields: " + join(keys(EMPTY), ", ") }
-  for k, v in what {
-    if not has(EMPTY, k) { return "a hat has no " + k + "; it has " + join(keys(EMPTY), ", ") }
-    if ["name", "who", "purpose", "voice"] contains k and type_of(v) != "string" { return k + " is words" }
-    if ["framework", "model"] contains k and not text_or_null(v) { return k + " is a name, or nothing for any" }
-    if ["tasks", "responsibilities", "rules", "tools", "lenses"] contains k and not all_text(v) { return k + " is a list of words" }
-    if k == "brain" and not (BRAINS contains v) { return "brain is one of: " + join(BRAINS, ", ") }
-    if k == "settings" {
-      if type_of(v) != "map" { return "settings are names with a value each" }
-      for s, x in v {
-        if not BV.is_name(s) { return "settings: " + str(s) + " is not a name" }
-        if not BV.is_number(x) and type_of(x) != "string" and type_of(x) != "bool" { return "settings: " + s + " is a number, words, or true or false" }
-      }
-    }
-    if k == "examples" {
-      if type_of(v) != "list" { return "examples is a list, each with asked and answered" }
-      for x in v {
-        if type_of(x) != "map" or len(keys(x)) != 2 or type_of(get(x, "asked", null)) != "string" or type_of(get(x, "answered", null)) != "string" {
-          return "each example has asked and answered, both words, and nothing else"
-        }
-      }
-    }
-  }
-  if has(what, "name") and id_of(what.name) == "" { return "a hat needs a name with a letter or a number in it" }
-  return null
-}
-
-fn load(f) {
-  if not path_exists(f) { return null }
-  let p = B.parse(read_file(f), [])
-  if not p.ok { raise(f + " does not parse: " + str(p.why)) }
-  var h = BV.as_value(p.boxes[0])
-  // an empty list of examples is kept as a plain field; one with examples as boxes: both read back as a list
-  for k, v in EMPTY { if not has(h, k) { h[k] = v } }
-  return h
-}
-
-/** written and read back equal, or it raises: a hat is never half kept */
-fn write(f, h) {
-  write_file(f, B.write([BV.as_box(h.id, "hat", "inference.hat." + h.id, h)]))
-  let d = BV.differ(h, load(f), h.id)
-  if d != "" { raise(f + " did not read back as it was written: " + d) }
-}
-
-fn folders(id) { for d in ["inference", "inference/inference.database", HOME, OLD, OLD + "/" + id] { if not is_dir(d) { make_dir(d) } } }
-
-/** the numbers of the versions kept, oldest first */
-fn numbers(id) {
-  let d = OLD + "/" + id
-  var out = []
-  if not is_dir(d) { return out }
-  var n = 1
-  while path_exists(version_file(id, n)) {
-    out = push(out, n)
-    n = n + 1
-  }
-  return out
-}
-
-/** the next version kept first, then the hat itself: stopped between the two, the hat is the one before and nothing is lost */
-fn keep(h, why, now) {
-  var x = h
-  folders(x.id)
-  x.version = len(numbers(x.id)) + 1
-  x.changed = now
-  x.why = why
-  write(version_file(x.id, x.version), x)
-  write(file_of(x.id), x)
-  return { ok: true, hat: x, why: null }
-}
-
-fn read(id) {
-  if not is_id(id) { return no("that is not a hat's id: " + str(id)) }
-  let h = load(file_of(id))
-  if h == null { return no("no hat " + id) }
-  return { ok: true, hat: h, why: null }
-}
-
-fn make(what, now) {
-  let w = wrong(what)
-  if w != null { return no(w) }
-  if not has(what, "name") { return no("a hat needs a name") }
-  let id = id_of(what.name)
-  if path_exists(file_of(id)) or len(numbers(id)) > 0 { return no("there is already a hat " + id + " (it may be put away)") }
-  var h = { id: id, version: 0, away: false, made: now, changed: now, why: "", copied_from: null }
-  for k, v in EMPTY { h[k] = get(what, k, v) }
-  return keep(h, "made", now)
-}
-
-/** the hats in use, or the ones put away: [hats], by id */
-fn list(away) {
-  var out = []
-  if not is_dir(HOME) { return { ok: true, hats: out, why: null } }
-  var bad = []
-  for f in sort(list_dir(HOME)) {
-    if f ends_with ".hat" {
-      try {
-        let h = load(HOME + "/" + f)
-        if h.away == away { out = push(out, h) }
-      } else e { bad = push(bad, f + ": " + str(get(e, "message", e))) }
-    }
-  }
-  // a hat that cannot be read is said, never left out quietly
-  if len(bad) > 0 { return { ok: false, hats: out, why: join(bad, "; ") } }
-  return { ok: true, hats: out, why: null }
-}
-
-fn change(id, what, why, now) {
-  let r = read(id)
-  if not r.ok { return r }
-  if r.hat.away { return no(id + " is put away; bring it back to change it") }
-  let w = wrong(what)
-  if w != null { return no(w) }
-  var h = r.hat
-  var same = true
-  for k, v in what {
-    if BV.differ(v, h[k], k) != "" { same = false }
-    h[k] = v
-  }
-  if same { return { ok: true, hat: r.hat, why: "nothing changed" } }
-  return keep(h, why, now)
-}
-
-fn copy(id, name, now) {
-  let r = read(id)
-  if not r.ok { return r }
-  var what = {}
-  for k, v in EMPTY { what[k] = r.hat[k] }
-  what.name = name
-  let m = make(what, now)
-  if not m.ok { return m }
-  var h = m.hat
-  h.copied_from = id + " version " + str(r.hat.version)
-  return keep(h, "copied from " + h.copied_from, now)
-}
-
-fn versions(id) {
-  let r = read(id)
-  if not r.ok { return { ok: false, versions: [], why: r.why } }
-  var out = []
-  for n in numbers(id) {
-    let h = load(version_file(id, n))
-    out = push(out, { version: n, changed: h.changed, why: h.why })
-  }
-  return { ok: true, versions: out, why: null }
-}
-
-/** an earlier version worn again, as a new version: the ones between stay, so this can be undone too */
-fn back_to(id, version, now) {
-  let r = read(id)
-  if not r.ok { return r }
-  if r.hat.away { return no(id + " is put away; bring it back first") }
-  if not (numbers(id) contains version) { return no(id + " has no version " + str(version)) }
-  let old = load(version_file(id, version))
-  var h = r.hat
-  for k, v in EMPTY { h[k] = old[k] }
-  return keep(h, "back to version " + str(version), now)
-}
-
-fn put_away(id, why, now) {
-  let r = read(id)
-  if not r.ok or r.hat.away { return r }
-  var h = r.hat
-  h.away = true
-  return keep(h, why, now)
-}
-
-fn bring_back(id, now) {
-  let r = read(id)
-  if not r.ok or not r.hat.away { return r }
-  var h = r.hat
-  h.away = false
-  return keep(h, "brought back", now)
-}
-
-/** one ask of the store, as the drawbridge hands it on: { do, id, hat, name, version, away, why } */
-fn ask(q, now) {
-  let d = get(q, "do", "list")
-  let id = get(q, "id", "")
-  let why = str(get(q, "why", ""))
-  if d == "list" { return list(get(q, "away", false)) }
-  if d == "read" { return read(id) }
-  if d == "make" { return make(get(q, "hat", {}), now) }
-  if d == "change" { return change(id, get(q, "hat", {}), why, now) }
-  if d == "copy" { return copy(id, str(get(q, "name", "")), now) }
-  if d == "versions" { return versions(id) }
-  if d == "back_to" { return back_to(id, get(q, "version", 0), now) }
-  if d == "put_away" { return put_away(id, why, now) }
-  if d == "bring_back" { return bring_back(id, now) }
-  // look at him (spec ADDENDUM 2026-12-17 (k) BR10): the hat, its framework, its lenses, the brain under it, his last thoughts
-  if d == "look" {
-    let r = read(id)
-    if not r.ok { return r }
-    return LK.look(r.hat, versions(id).versions, get(q, "last", 5))
-  }
-  // PG6c (a), his 2026-12-19 "like i want all models able to use the brain core": the hat worn on an ask's messages (wear.eg)
-  if d == "wear" {
-    let r = read(id)
-    if not r.ok { return r }
-    return W.wear(r.hat, get(q, "messages", []), get(q, "ask", {}), HOME)
-  }
-  return no("no " + str(d) + " here: list, read, make, change, copy, versions, back_to, put_away, bring_back, look, wear")
-}
+//   put_away(id, why, now) · bring_back(id, now) · ask(q, now)      each answers { ok, hat | hats | versions, why }
+// -- in it (written from this folder)
+use "./do/make.eg" as _make
+fn make(what, now) = _make.make(what, now)
+use "./do/read.eg" as _read
+fn read(id) = _read.read(id)
+use "./do/list.eg" as _list
+fn list(away) = _list.list(away)
+use "./do/change.eg" as _change
+fn change(id, what, why, now) = _change.change(id, what, why, now)
+use "./do/copy.eg" as _copy
+fn copy(id, name, now) = _copy.copy(id, name, now)
+use "./do/versions.eg" as _versions
+fn versions(id) = _versions.versions(id)
+use "./do/back_to.eg" as _back_to
+fn back_to(id, version, now) = _back_to.back_to(id, version, now)
+use "./do/put_away.eg" as _put_away
+fn put_away(id, why, now) = _put_away.put_away(id, why, now)
+use "./do/bring_back.eg" as _bring_back
+fn bring_back(id, now) = _bring_back.bring_back(id, now)
+use "./do/ask.eg" as _ask
+fn ask(q, now) = _ask.ask(q, now)
+// -- end

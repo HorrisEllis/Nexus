@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/crm/crm.eg — CRM (customers, deals, follow-ups): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.crm" uuid "562f3298-cc45-474f-be69-25d61b4a257f" {
+  name = "CRM (customers, deals, follow-ups)"
+  domain = "web"
+  heart = ["engine"]
+  heart_does = "the pipeline engine: contacts, deals in stages, tasks and reminders"
+  demand = "CRM setup and custom CRMs are steady Upwork work"
+  field map : map id "template.crm.map" uuid "695bb420-83c4-40e5-8f81-1ec600f82c3d" {
+    layers = ["contacts", "companies", "deals and stages", "tasks", "email log", "reports"]
+    cores = ["contact core", "company core", "deal engine", "task core", "mail core", "report core"]
+  }
+  field schema : schema id "template.crm.schema" uuid "5fb8d08a-b737-43e8-bcc4-364bc1220d34" {
+    entities = ["contact", "company", "deal", "stage", "task", "note", "email"]
+  }
+  field parts : parts id "template.crm.parts" uuid "5bad7edf-f453-4dce-9ef0-e2be7c3a49e9" {
+    purpose = "a small team never forgets a customer or a follow-up"
+    axioms = ["every contact has an owner", "nothing is deleted, only archived", "a deal is always in one stage"]
+    api = ["add a contact", "move a deal", "set a task", "log an email", "report"]
+    events = ["contact added", "deal moved", "task due", "deal won", "deal lost"]
+    integration = ["email", "calendars", "forms on the website"]
+    failure_modes = ["duplicates: merged by email", "a missed task: a daily digest"]
+    build_order = ["contacts", "deals in stages", "tasks", "email logging", "reports"]
+    tests = ["a deal moves through every stage", "duplicates merge", "the digest lists what is due"]
+  }
+}

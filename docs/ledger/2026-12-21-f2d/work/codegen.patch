@@ -1,0 +1,48 @@
+--- C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/codegen.eg.before	2026-12-21 03:43:09.484627000 -0800
++++ /d/Emergence/Projects/1-Active/Emerge/emerge/lang/native/codegen.eg	2026-12-21 03:45:39.437417000 -0800
+@@ -19,6 +19,7 @@
+ use "./pe.eg" as pe
+ use "./efi.eg" as efi
+ use "./code.eg" as machine
++use "./unit_bytes.eg" as ub
+ 
+ // CIE12_windows (2026-11-30, his "Yes, CIE12 now"): the target the bundle is written for. "linux" (the default) is untouched, byte for byte;
+ // "windows" writes a PE32+ that talks to KERNEL32 through rt_win.eg (win_sys6, em_command) instead of the Linux kernel.
+@@ -74,6 +75,11 @@
+ var code = []
+ var data = []
+ var lbl = 0
++// F1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (b)): where each kept unit begins in what keep_reached gives back, and each
++// unit's place and size in the code (unit_bytes.eg), for the lineage
++var KEPT_STARTS = []
++var KEPT_CODE = []
++var UNITS = []
+ var strs = {}
+ var locs = {}
+ var mods = {}
+@@ -2507,8 +2513,11 @@
+   cuts = push(cuts, len(code))
+   gen_thunks()
+   var items = keep_reached(code, cuts, data)
++  UNITS = ub.merged(ub.unit_bytes(items, KEPT_STARTS), KEPT_CODE)
+   return FILES[PLATFORM.file](items)
+ }
++// F1: each unit's place and size in the code of the last program compiled (unit_bytes.eg)
++fn units() = UNITS
+ // the files it can write, each from the same items; what a file needs beyond them the platform's core says or the program asked for
+ let FILES = {
+   elf: fn(items) = elf.elf(items, "_start"),
+@@ -2607,9 +2616,13 @@
+     t += 1
+   }
+   var out = []
++  KEPT_STARTS = []
++  KEPT_CODE = []
+   u = 0
+   while u < nu {
+     if kept[u] {
++      KEPT_STARTS = push(KEPT_STARTS, len(out))
++      KEPT_CODE = push(KEPT_CODE, u < len(cut_at))
+       var g = starts[u]
+       let to = ends[u]
+       while g < to {

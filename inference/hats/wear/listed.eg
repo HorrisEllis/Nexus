@@ -1,0 +1,9 @@
+// listed(xs, s)  a list said in one line, its items apart by the words' between
+fn listed(xs, s) {
+  var out = ""
+  for x in xs {
+    if out != "" { out = out + s.between + " " }
+    out = out + x
+  }
+  return out
+}

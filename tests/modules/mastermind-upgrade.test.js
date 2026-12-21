@@ -31,7 +31,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
 // 2026-09-19: the faculties moved from cortex/boot.js to intelligence/routes.js
 // (docs/2026-09-19-cortex-to-intelligence-and-versionium-consolidation-phasemap.spec).
 // Same fake jaaDB, same default field cortex used to hold; every assertion below is unchanged.
-const { createRoutes } = require('../../intelligence/routes.js');
+const { createRoutes } = require('../../raid/intelligence/routes.js');
 const _routes = createRoutes({
   jaaDB: jaaDBFake,
   getField: () => ({ coherence: 0.6, friction: 0.2, resonance: 0.3, entropy: 0.2, tension: 0.1, regime: 'stable', updatedAt: Date.now() }),

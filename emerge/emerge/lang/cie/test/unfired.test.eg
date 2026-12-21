@@ -1,0 +1,46 @@
+// emerge/lang/cie/test/unfired.test.eg — the events that did not fire, each left as a gap by the lens that saw it (emerge/spec/core.spec.eg ADDENDUM 2026-12-19 UF). A core is made, and asked.
+// Run from the repository's root: emerge.exe emerge/lang/cie/test/unfired.test.eg -o build/t-unfired.exe --test --target windows --no-changes, then the exe.
+let T = "build/test-unfired"
+let BIN = "emerge\\lang\\native\\bin\\"
+let JAR = "component Jar \{\n  state \{ held: 0 \}\n  out poured: \{ n: num \}\n  in put(x: \{ n: num \}) \{ state.held += x.n \}\n  in maybe(x: \{ n: num \}) \{ if x.n > 0 \{ emit out poured \{ n: x.n \} \} \}\n\}\n"
+let CUP = "component Cup \{\n  state \{ held: 0 \}\n  in poured(x: \{ n: num \}) \{ state.held += x.n \}\n\}\n"
+fn put(path, text) { write_bytes(T + "/" + path, bytes(text)) }
+fn run(words) = proc_run("build\\test-unfired\\jars.exe", words)
+fn ask(to, n) {
+  put("ask.eg", "field ask : ask id \"a\" uuid \"b7c1d7de-6d0a-4f5e-9a53-2f1c9e84a600\" \{\n  n = " + str(n) + "\n\}\n")
+  return run([to, T + "/ask.eg"])
+}
+/** what is open of one thing, as text, read from outside once the core has rested; "" when nothing is */
+fn row(what) {
+  run(["tables"])
+  for l in split(proc_run(BIN + "core.exe", ["line", T, "last", "1"]).out, " : map id ") { if l contains " id = \"" + what + "\"" and l contains "lens = " { return l } }
+  return ""
+}
+if not path_exists("build") { make_dir("build") }
+if path_exists(T) { remove_path(T) }
+proc_run(BIN + "core.exe", ["new", "emerge/core/default", T, "jars", "system"])
+for d in ["jar", "cup"] { make_dir(T + "/" + d) }
+put("jar/jar.eg", JAR)
+put("cup/cup.eg", CUP)
+let built = proc_run(BIN + "core.exe", ["build", "emerge/lang/native/bin/emerge.exe", T])
+
+test "what nothing ever asked for is a gap, and what its giver never gave is another; what did fire is none" {
+  expect path_exists(T + "/jars.exe"), built.out
+  ask("Jar.put", 1)
+  expect row("Jar.maybe") contains "lens = \"negative-space\"" and row("Jar.maybe") contains "holds_back = [\"Cup.poured\"]"
+  expect row("Cup.poured") contains "lens = \"if-then\"" and row("Cup.poured") contains "tension = 1"
+  expect row("Jar.put") == ""
+}
+test "it is closed by the event that fires it" {
+  ask("Jar.maybe", 1)
+  expect row("Jar.maybe") == "" and row("Cup.poured") == ""
+}
+test "what always followed and this time did not is a gap, after the event it should have followed" {
+  for i in 0..3 { ask("Jar.maybe", 1) }
+  expect row("Jar.maybe -> Cup.poured") == ""
+  ask("Jar.maybe", 0)
+  let r = row("Jar.maybe -> Cup.poured")
+  expect r contains "lens = \"contrast-thinking\"" and r contains "state = \"open\"" and r contains "after = \"jars.", r
+  ask("Jar.maybe", 1)
+  expect row("Jar.maybe -> Cup.poured") == ""
+}

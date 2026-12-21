@@ -19,11 +19,11 @@ const sources = require('./sources.js');
 const engine = require('./engine.js');
 
 const MODULE_ID = 'intelligence.synthesis';
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
 const KEEP_RUNS = 50;
 
 function dataDir(dir) {
-  const d = dir || process.env.INTELLIGENCE_SYNTHESIS_DIR || path.join(process.env.INTELLIGENCE_DATA_DIR || require('../../lib/data-home.js').dir('intelligence'), 'synthesis');
+  const d = dir || process.env.INTELLIGENCE_SYNTHESIS_DIR || path.join(process.env.INTELLIGENCE_DATA_DIR || require('../../../lib/data-home.js').dir('intelligence'), 'synthesis');
   fs.mkdirSync(d, { recursive: true });
   return d;
 }

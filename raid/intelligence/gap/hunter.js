@@ -8,12 +8,12 @@ function _getLiminal() {
   try { _liminal = require('../liminal/index.js'); } catch(_) { _liminal = false; }
   return _liminal;
 }
-const { weakestLink, bottleneck } = require('../../lib/meta/confidence.js');
+const { weakestLink, bottleneck } = require('../../../lib/meta/confidence.js');
 let _hedgeMod = null, _hedgeErr = null;
 function _hedge() {
   if (_hedgeMod || _hedgeErr) return _hedgeMod;
   try {
-    const RT = require('../../emerge/emerge/lang/runtime.js');
+    const RT = require('../../../emerge/emerge/lang/runtime.js');
     const built = require('path').join(__dirname, 'eg-build', 'hedge.js');
     _hedgeMod = require(built)(RT.createRuntime({ file: built.replace(/\.js$/, '.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) }));
   } catch (e) { _hedgeErr = e; console.error('[gap-hunter] pillar/hedge.eg did not load; the hedge check is skipped:', e.message); }

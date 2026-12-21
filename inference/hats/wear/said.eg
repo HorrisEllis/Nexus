@@ -1,0 +1,18 @@
+// said(h, s)  what the hat says of itself, in its own fields only: nothing is added that the hat does not hold
+use "./listed.eg" as Li
+use "./said_as.eg" as Sa
+fn said(h, s) {
+  var t = ""
+  // em's own hat says who he is from its first words ("You are Em, ..."): said as it is, never twice
+  if h.who starts_with s.you_are { t = h.who + "\n" }
+  else if h.name != "" and h.who != "" { t = s.you_are + " " + h.name + s.who + " " + h.who + "\n" }
+  else if h.name != "" { t = s.you_are + " " + h.name + "\n" }
+  else if h.who != "" { t = s.you_are + " " + h.who + "\n" }
+  t = t + Sa.said_as(s.purpose, h.purpose)
+  t = t + Sa.said_as(s.voice, h.voice)
+  t = t + Sa.said_as(s.tasks, Li.listed(h.tasks, s))
+  t = t + Sa.said_as(s.responsibilities, Li.listed(h.responsibilities, s))
+  t = t + Sa.said_as(s.rules, Li.listed(h.rules, s))
+  for e in h.examples { t = t + s.asked + " " + str(get(e, "asked", "")) + "\n" + s.answered + " " + str(get(e, "answered", "")) + "\n" }
+  return trim(t)
+}

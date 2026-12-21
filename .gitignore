@@ -117,3 +117,6 @@ inference/inference.exe.made_of
 
 # Pillar is its own repo (HorrisEllis/Pillar, 2026-12-19, his "it needs to be its own repi"): its folder stays here, held by its own git
 /pillar/
+
+# Each system's change ledger (Emerge architecture.spec.eg LE1-LE7, 2026-12-21): its versions and builds, its own data, never committed
+data/changes/

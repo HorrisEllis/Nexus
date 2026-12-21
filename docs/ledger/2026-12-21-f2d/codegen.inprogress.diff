@@ -1,0 +1,225 @@
+--- C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/g/codegen.eg	2026-12-21 04:55:45.163745700 -0800
++++ codegen.eg	2026-12-21 04:57:17.896693800 -0800
+@@ -86,7 +86,17 @@
+ // (e): the last build's units from the program's lineage (set_last), and how this build was laid (laid)
+ var LAST = {}
+ var LAID = ""
+-var UNITS = []
++// F1-F3: the units of the last program compiled, as the lineage holds them (was a second "var UNITS", the platform's: the coder's F1 bug)
++var LAID_UNITS = []
++// F2d (kernel.spec.eg ADDENDUM 2026-12-21 (f)): who owns each unit of code (CUT_OWNER, one per cut) and each data item (DATA_OWNER),
++// declare_module's data being its face (DATA_FACE); each kept unit's owner (KEPT_OWNER); the labels one owner reaches in another
++// (CROSS); the builtins used as values (BT_USED)
++var CUT_OWNER = []
++var DATA_OWNER = []
++var DATA_FACE = ""
++var KEPT_OWNER = []
++var CROSS = {}
++var BT_USED = {}
+ var strs = {}
+ var locs = {}
+ var mods = {}
+@@ -107,7 +117,16 @@
+ var thunks = {}
+ 
+ fn e(item) { code[len(code)] = item }
+-fn d(item) { data[len(data)] = item }
++fn d(item) {
++  data[len(data)] = item
++  DATA_OWNER[len(DATA_OWNER)] = owner_now()
++}
++/** F2d: who owns what is made now: declare_module's face, the module being compiled, or _ */
++fn owner_now() {
++  if DATA_FACE != "" { return DATA_FACE }
++  if mod == null { return "data:_" }
++  return "data:" + mod.id
++}
+ fn fresh(p) {
+   var m = "_"
+   if mod != null { m = mod.id }
+@@ -157,10 +176,12 @@
+ 
+ // ── static data ──────────────────────────────────────────────────────────────
+ fn str_label(text) {
+-  let have = get(strs, text)
++  // F2d: kept once per owner, so a module's strings are its own
++  let key = owner_now() + "\n" + text
++  let have = get(strs, key)
+   if have != null { return have }
+   let l = fresh("str")
+-  strs[text] = l
++  strs[key] = l
+   d({ align: 8 })
+   d({ label: l })
+   d(le64i(1i))
+@@ -189,7 +210,11 @@
+ // a static closure for a named function: [K_FN][code][most arguments][no environment][name][fewest arguments]
+ fn static_fn(label, nparams, name) { return static_fn_range(label, nparams, nparams, name) }
+ fn static_fn_range(label, fewest, nparams, name) {
+-  let l = "sfn:" + label
++  // F2d: a function record per owner (sfn:<owner>:<label>); the builtins used as values, for gen_thunks
++  if slice(label, 0, 3) == "bt:" { BT_USED[label] = true }
++  var who = "_"
++  if mod != null { who = mod.id }
++  let l = "sfn:" + who + ":" + label
+   if has(thunks, l) { return l }
+   thunks[l] = true
+   let nl = str_label(name)
+@@ -207,7 +232,7 @@
+ // ── source locations: the statement running now, for error messages and try ──
+ fn set_loc(n) {
+   if raw or mod.no_loc or not has(n, "line") { return null }
+-  let key = mod.file + ":" + str(n.line)
++  let key = mod.id + "\n" + mod.file + ":" + str(n.line)
+   var l = get(locs, key)
+   if l == null {
+     l = fresh("loc")
+@@ -1507,7 +1532,7 @@
+ }
+ fn gen_thunks() {
+   for name, b in BUILTINS {
+-    if has(thunks, "sfn:bt:" + name) {
++    if has(BT_USED, "bt:" + name) {
+       // argument i of n is at [rbp+24+8*(n-1-i)], n = rt_nargs; missing optional arguments are null
+       let np = b[2]
+       e({ label: "bt:" + name })
+@@ -2409,6 +2434,7 @@
+ }
+ // names a module declares at its top level
+ fn declare_module(m) {
++  DATA_FACE = "face:" + m.id
+   var globals = {}
+   var fns = {}
+   for it in m.ast.items {
+@@ -2429,6 +2455,7 @@
+   if has(m, "uses") and m.uses != null { uses = m.uses }
+   var file = m.id
+   if has(m.ast, "file") and m.ast.file != null { file = m.ast.file }
++  DATA_FACE = ""
+   mods[m.id] = { id: m.id, raw: m.raw, globals: globals, fns: fns, uses: uses, ast: m.ast, file: file, no_loc: m.id == "prelude" or m.path starts_with "<cie>" }   // the prelude and the embedded world report errors at the caller's line, as the interpreter does
+ }
+ 
+@@ -2454,6 +2481,12 @@
+   mods = {}
+   pending = []
+   thunks = {}
++  CUT_OWNER = []
++  DATA_OWNER = []
++  DATA_FACE = ""
++  CROSS = {}
++  BT_USED = {}
++  mod = null
+   for m in bundle.modules { if m.raw { set_values(m.ast) } }
+   for m in bundle.modules { declare_module(m) }
+   if not has(mods, "rt") { raise("native: the bundle has no runtime module (rt)") }
+@@ -2497,18 +2530,22 @@
+   // RB1: where each unit of code starts (the start block, each thunk, each module's start, each function, each lambda), so only the
+   // units the program reaches are kept (keep_reached, below)
+   var cuts = [0]
++  CUT_OWNER = ["_"]
+   for p in UNITS {
+     cuts = push(cuts, len(code))
++    CUT_OWNER[len(CUT_OWNER)] = "_"
+     put(p)
+   }
+   for m in bundle.modules {
+     mod = mods[m.id]
+     raw = m.raw
+     cuts = push(cuts, len(code))
++    CUT_OWNER[len(CUT_OWNER)] = m.id
+     gen_module_init(mod)
+     for it in m.ast.items {
+       if it.type == "FnDecl" {
+         cuts = push(cuts, len(code))
++        CUT_OWNER[len(CUT_OWNER)] = m.id
+         gen_fn(it)
+       }
+     }
+@@ -2517,21 +2554,25 @@
+   var k = 0
+   while k < len(pending) {
+     cuts = push(cuts, len(code))
++    CUT_OWNER[len(CUT_OWNER)] = pending[k].mod.id
+     gen_lambda_body(pending[k])
+     k += 1
+   }
+   cuts = push(cuts, len(code))
++  CUT_OWNER[len(CUT_OWNER)] = "_"
++  // the thunks are no module's: their labels counted as _
++  mod = null
+   gen_thunks()
+   var items = keep_reached(code, cuts, data)
+   // F2c, F3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (e)): each unit laid where the field holds it
+-  let p = pl.place(items, KEPT_STARTS, KEPT_CODE, LAST)
++  let p = pl.place(items, KEPT_STARTS, KEPT_CODE, KEPT_OWNER, LAST, CROSS)
+   items = p.items
+   LAID = p.laid
+-  UNITS = ub.merged(p.units, KEPT_CODE, KEPT_TO)
++  LAID_UNITS = ub.merged(p.units, KEPT_CODE, KEPT_TO, KEPT_OWNER, p.extra)
+   return FILES[PLATFORM.file](items)
+ }
+ // F1: each unit's place and size in the code of the last program compiled (unit_bytes.eg)
+-fn units() = UNITS
++fn units() = LAID_UNITS
+ fn laid() = LAID
+ fn set_last(us) { LAST = us }
+ // the files it can write, each from the same items; what a file needs beyond them the platform's core says or the program asked for
+@@ -2618,6 +2659,13 @@
+   while u < nu {
+     reach[len(reach)] = []
+     mark[len(mark)] = -1
++  // F2d ((f)): each unit's owner: its cut's for code, its first item's for data
++  var whose = []
++  u = 0
++  while u < nu {
++    if u < len(cut_at) { whose[len(whose)] = CUT_OWNER[u] } else { whose[len(whose)] = DATA_OWNER[starts[u] - nc] }
++    u += 1
++  }
+     pos[len(pos)] = -1
+     u += 1
+   }
+@@ -2630,9 +2678,10 @@
+       let it = ru_item(code_items, nc, data_items, g)
+       if type_of(it) == "map" {
+         var r = null
+-        if has(it, "rel32") { r = it.rel32 } else if has(it, "abs64") { r = it.abs64 }
++        if has(it, "rel32") { r = it.rel32 } else if has(it, "abs64") { r = it.abs64 } else if has(it, "reach") { r = it.reach }
+         if r != null {
+           let o = get(owner, r)
++          if o != null and owner_mod(whose[o]) != owner_mod(whose[w]) { CROSS[r] = true }
+           if o != null and o != w and mark[o] != w {
+             mark[o] = w
+             mine[len(mine)] = o
+@@ -2652,6 +2701,7 @@
+   KEPT_STARTS = []
+   KEPT_CODE = []
+   KEPT_TO = []
++  KEPT_OWNER = []
+   var order = []
+   u = 0
+   while u < nu {
+@@ -2660,10 +2710,13 @@
+       order[len(order)] = u
+       KEPT_STARTS[len(KEPT_STARTS)] = len(out)
+       KEPT_CODE[len(KEPT_CODE)] = u < len(cut_at)
++      KEPT_OWNER[len(KEPT_OWNER)] = whose[u]
+       var g = starts[u]
+       let to = ends[u]
+       while g < to {
+-        out[len(out)] = ru_item(code_items, nc, data_items, g)
++        let kept_it = ru_item(code_items, nc, data_items, g)
++        // a reach item only says what a unit given back as bytes reaches (F2d-3): it is not assembled
++        if not (type_of(kept_it) == "map" and has(kept_it, "reach")) { out[len(out)] = kept_it }
+         g += 1
+       }
+     }
+@@ -2677,3 +2730,9 @@
+   return out
+ }
+ 
++
++/** F2d ((f)): the module an owner names: data:<id>, face:<id>, or the id itself (_ for none) */
++fn owner_mod(t) {
++  if t starts_with "data:" or t starts_with "face:" { return slice(t, 5) }
++  return t
++}

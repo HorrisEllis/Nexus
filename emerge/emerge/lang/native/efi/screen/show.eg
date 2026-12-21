@@ -1,0 +1,15 @@
+// lang/native/efi/screen/show.eg — surface_show: the firmware's graphics protocol copies the pixels in (Blt, its own copy), so a card that gives no memory to write in shows
+// the picture too.
+fn rt_b_surface_show(px, wv, hv) {
+  efi_is_open("surface_show")
+  let w = efi_num(wv, "surface_show: the width")
+  let h = efi_num(hv, "surface_show: the height")
+  if rt_kind(px) != K_BYTES { rt_fail2("surface_show: the pixels must be bytes (BGRX), got ", rt_type_name(px)) }
+  if mem_get(px + 8) != w * h * 4 { rt_fail("surface_show: the pixels are not width x height x 4 bytes") }
+  var cw = w
+  var ch = h
+  if cw > e_w { cw = e_w }
+  if ch > e_h { ch = e_h }
+  em_call_to(mem_get(e_gop + 16), e_gop, px + 16, 2, 0, 0, 0, 0, cw, ch, w * 4, 0, 0)   // Blt, from memory to the screen
+  return NULL
+}

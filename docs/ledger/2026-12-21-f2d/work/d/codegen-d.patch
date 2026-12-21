@@ -1,0 +1,89 @@
+--- C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/c/codegen.eg	2026-12-21 03:54:16.253622500 -0800
++++ /d/Emergence/Projects/1-Active/Emerge/emerge/lang/native/codegen.eg	2026-12-21 04:14:42.766164900 -0800
+@@ -79,6 +79,7 @@
+ // unit's place and size in the code (unit_bytes.eg), for the lineage
+ var KEPT_STARTS = []
+ var KEPT_CODE = []
++var KEPT_TO = []
+ var UNITS = []
+ var strs = {}
+ var locs = {}
+@@ -2513,7 +2514,7 @@
+   cuts = push(cuts, len(code))
+   gen_thunks()
+   var items = keep_reached(code, cuts, data)
+-  UNITS = ub.merged(ub.unit_bytes(items, KEPT_STARTS), KEPT_CODE)
++  UNITS = ub.merged(ub.unit_bytes(items, KEPT_STARTS), KEPT_CODE, KEPT_TO)
+   return FILES[PLATFORM.file](items)
+ }
+ // F1: each unit's place and size in the code of the last program compiled (unit_bytes.eg)
+@@ -2594,10 +2595,22 @@
+   kept[0] = true
+   var todo = [0]
+   var t = 0
++  // units as fields (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (c)): the units each one reaches, kept, not forgotten
++  var reach = []
++  var mark = []
++  var pos = []
++  u = 0
++  while u < nu {
++    reach[len(reach)] = []
++    mark[len(mark)] = -1
++    pos[len(pos)] = -1
++    u += 1
++  }
+   while t < len(todo) {
+     let w = todo[t]
+     var g = starts[w]
+     let to = ends[w]
++    var mine = []
+     while g < to {
+       let it = ru_item(code_items, nc, data_items, g)
+       if type_of(it) == "map" {
+@@ -2605,6 +2618,10 @@
+         if has(it, "rel32") { r = it.rel32 } else if has(it, "abs64") { r = it.abs64 }
+         if r != null {
+           let o = get(owner, r)
++          if o != null and o != w and mark[o] != w {
++            mark[o] = w
++            mine[len(mine)] = o
++          }
+           if o != null and not kept[o] {
+             kept[o] = true
+             todo[len(todo)] = o
+@@ -2613,16 +2630,21 @@
+       }
+       g += 1
+     }
++    reach[w] = mine
+     t += 1
+   }
+   var out = []
+   KEPT_STARTS = []
+   KEPT_CODE = []
++  KEPT_TO = []
++  var order = []
+   u = 0
+   while u < nu {
+     if kept[u] {
+-      KEPT_STARTS = push(KEPT_STARTS, len(out))
+-      KEPT_CODE = push(KEPT_CODE, u < len(cut_at))
++      pos[u] = len(KEPT_STARTS)
++      order[len(order)] = u
++      KEPT_STARTS[len(KEPT_STARTS)] = len(out)
++      KEPT_CODE[len(KEPT_CODE)] = u < len(cut_at)
+       var g = starts[u]
+       let to = ends[u]
+       while g < to {
+@@ -2632,6 +2654,11 @@
+     }
+     u += 1
+   }
++  for k in order {
++    var tos = []
++    for o in reach[k] { tos[len(tos)] = pos[o] }
++    KEPT_TO[len(KEPT_TO)] = tos
++  }
+   return out
+ }
+ 

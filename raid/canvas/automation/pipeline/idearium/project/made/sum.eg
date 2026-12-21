@@ -71,7 +71,45 @@ fn sum(door, words, known, v, prev, sums) {
   let l = still(known, sums)
   var r = _sum(door, words, l, v, prev, sums)
   if r.a == "" and not r.off and len(l) < len(known) { r = _sum(door, words, known, v, prev, sums) }
+  // EMB27 b1: no sum of two known things fits, or the asks did not agree: the gap is filled, not handed back. The thing as known names and numbers
+  // (9 / 5, 32), held to a grammar of those names, asked as the sums are and kept on the same agreement
+  if r.a == "" and not r.off {
+    let e = _expr(door, words, known, v)
+    if e.off or e.a != "" { return e }
+    r.why = r.why + "; as names and numbers: " + e.why
+  }
   return r
+}
+// EMB27 b1: a thing worked out from known names and numbers, as one line. Examples of other jobs, so none of them gives the answer away
+let SHOWN_EXPR = "Someone wants: \"Miles into kilometres. I type the miles. It tells me the kilometres.\"\nmiles | The miles\nThe kilometres = miles * 1.609\n\nSomeone wants: \"A delivery. I type the price of the things. It tells me what I pay with the 5 for delivery and the tax of a fifth.\"\nprice | The price of the things\nWhat I pay = (price + 5) * 1.2\n\n"
+fn _expr(door, words, known, v) {
+  let names = map(known, fn(k) = k.name)
+  if len(names) == 0 { return { off: false, a: "", op: "", b: "", n: 0, by: "", why: "nothing is known yet" } }
+  let held = "root ::= ex\nex ::= tm (\" \" [-+*/] \" \" tm)*\ntm ::= nm | nu | \"(\" ex \")\"\nnm ::= " + join(map(names, fn(x) = "\"" + x + "\""), " | ") + "\nnu ::= [0-9]+ (\".\" [0-9]+)?"
+  let ask = SHOWN_EXPR + "Someone wants: \"" + words + "\"\n" + join(map(known, fn(k) = k.name + " | " + k.label), "\n") + "\n" + v.label + " ="
+  var said = {}
+  var whole = {}
+  var best = ""
+  var most = 0
+  for i in 0..ASKED {
+    let r = Q.held(door, ask, held, 0.1 + 0.1 * i)
+    if r == null { return { off: true, a: "", op: "", b: "", n: 0, by: "", why: "" } }
+    let e = trim(r)
+    let k = replace(e, " ", "")
+    if k != "" {
+      said[k] = get(said, k, 0) + 1
+      whole[k] = e
+      if said[k] > most {
+        most = said[k]
+        best = k
+      }
+    }
+  }
+  if most < ALIKE { return { off: false, a: "", op: "", b: "", n: most, by: "", why: "asked " + str(ASKED) + " times, at most " + str(most) + " said the same: " + join(keys(said), "; ") } }
+  let e = whole[best]
+  let uses = unique(filter(split(replace(replace(e, "(", " "), ")", " "), " "), fn(t) = names contains t))
+  if len(uses) == 0 { return { off: false, a: "", op: "", b: "", n: most, by: "", why: "\"" + e + "\" uses nothing that is typed" } }
+  return { off: false, a: uses[0], op: "expr", b: "", e: e, uses: uses, n: most, by: "the local model, " + str(most) + " of " + str(ASKED) + " alike, as names and numbers", why: "" }
 }
 fn _sum(door, words, known, v, prev, sums) {
   let label = _flat(v.label)
@@ -131,6 +169,7 @@ fn _sum(door, words, known, v, prev, sums) {
 }
 /** the sum as code; zeros: the names his words say may be nothing ("No hours means zero"), so nothing is divided by them then */
 fn code(s, zeros) {
+  if s.op == "expr" { return s.e }
   if s.op == "past the first" { return "Math.max(0, " + s.a + " - " + str(s.b) + ")" }
   if s.op == "/" and zeros contains s.b { return s.b + " === 0 ? 0 : (" + s.a + " / " + s.b + ")" }
   return s.a + " " + s.op + " " + s.b

@@ -1,0 +1,25 @@
+// ADDENDUM 2026-12-21 (b) — F1, EACH UNIT'S BYTES IN THE LINEAGE (building)
+// James Brooks, 2026-12-21: "stop. i want this built the" · "the binary" · "as deep as we can. what you said earlier" · "fields in place of binary?
+//   also the compiler is meant to copy a new iteration automatically that way it doesn't lose versions, but i guess thats warp 2 anyways." ·
+//   "your building in idearium right leaving the core pieces of the original uefi alone?" · "log in idearium. then f1". Idearium: 6631327b,
+//   0e6bd01b. Nexus ledger 2026-12-21 e70 to e79.
+// END STATE (F1 only): every program Emerge writes has, in its lineage, one build.units entry: a line per unit it carries, "<at> <bytes> <label>":
+//   where its bytes start counted from the code's start, how many they are, and its first label (f:<module id>:<name> for a function,
+//   codegen.eg:170, the id the build.module entry beside it names with its hash). One entry, not one per unit: as small as it can be.
+// HAVE (measured 2026-12-21):
+//   the units: codegen.eg keep_reached (RB1) cuts the code at each function, lambda, module start and thunk, the data at each label, and keeps
+//     only those reached from the start; called at codegen.eg:2508, before the file writer.
+//   the sizes: x64.eg:141 item_size and :149 pad_to, the assembler's own rules. The only alignment codegen asks is 8, and every writer's code
+//     starts on a multiple of 8 (efi.eg:31 and pe.eg:122 at IMAGE_BASE + text_rva, a page; elf.eg:5-6 at 0x400000 + 120), so a place counted
+//     from 0 is the place from the code's start.
+//   the lineage: lang/native/lineage.eg:33-59 (build.begin, build.module, build.output), AD15b (emerge.adaptive.spec:328); one caller,
+//     emerge.eg:426.
+// GAP: the writers keep the addresses (x64.eg:196 labels) and the lineage never gets them; no unit's bytes can be found in a program.
+// HOW (the coder's): one new unit, lang/native/unit_bytes.eg, counts each kept unit's place and size from the items codegen gives the
+//   writer; keep_reached says where each kept unit starts; lineage.eg writes build.units before build.output (a list of maps cannot be a
+//   field: ledger_eg.eg:43; so a line each). The writers
+//   (efi.eg, pe.eg, elf.eg), the UEFI door (efi/), x64.eg and the platform cores are not touched: his "leaving the core pieces of the original
+//   uefi alone".
+// PROOF: a program's bytes the same as before F1 (sha256 of first.eg built for UEFI: 89016971d5982d51... with the compiler of 02:30); its
+//   build.units lines end to end, no gap, no overlap; the compiler builds itself to the same bytes twice; unit_bytes.test.eg.
+// NOT IN F1: the place of the code inside the file (a writer's own), a hash per unit's bytes, making one unit's bytes again alone (F2).

@@ -1,0 +1,39 @@
+--- C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/e/codegen.eg	2026-12-21 04:32:56.417599400 -0800
++++ /d/Emergence/Projects/1-Active/Emerge/emerge/lang/native/codegen.eg	2026-12-21 04:34:31.981401200 -0800
+@@ -20,6 +20,7 @@
+ use "./efi.eg" as efi
+ use "./code.eg" as machine
+ use "./unit_bytes.eg" as ub
++use "./place.eg" as pl
+ 
+ // CIE12_windows (2026-11-30, his "Yes, CIE12 now"): the target the bundle is written for. "linux" (the default) is untouched, byte for byte;
+ // "windows" writes a PE32+ that talks to KERNEL32 through rt_win.eg (win_sys6, em_command) instead of the Linux kernel.
+@@ -80,6 +81,9 @@
+ var KEPT_STARTS = []
+ var KEPT_CODE = []
+ var KEPT_TO = []
++// (e): the last build's units from the program's lineage (set_last), and how this build was laid (laid)
++var LAST = {}
++var LAID = ""
+ var UNITS = []
+ var strs = {}
+ var locs = {}
+@@ -2514,11 +2518,17 @@
+   cuts = push(cuts, len(code))
+   gen_thunks()
+   var items = keep_reached(code, cuts, data)
+-  UNITS = ub.merged(ub.unit_bytes(items, KEPT_STARTS), KEPT_CODE, KEPT_TO)
++  // F2c, F3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (e)): each unit laid where the field holds it
++  let p = pl.place(items, KEPT_STARTS, KEPT_CODE, LAST)
++  items = p.items
++  LAID = p.laid
++  UNITS = ub.merged(p.units, KEPT_CODE, KEPT_TO)
+   return FILES[PLATFORM.file](items)
+ }
+ // F1: each unit's place and size in the code of the last program compiled (unit_bytes.eg)
+ fn units() = UNITS
++fn laid() = LAID
++fn set_last(us) { LAST = us }
+ // the files it can write, each from the same items; what a file needs beyond them the platform's core says or the program asked for
+ let FILES = {
+   elf: fn(items) = elf.elf(items, "_start"),

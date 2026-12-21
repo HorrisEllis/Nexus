@@ -176,3 +176,217 @@ field emerge_os : spec id "spec.emerge.os" uuid "17ed6974-304d-41b5-9c29-1ed2168
 }
 // Order to build: OS-R, then OS0, then OS3 and OS5 beside each other (each stands on OS0 alone), OS1 on OS5, OS2 on OS1, OS4 (COS folded in) when his
 // lean is settled. OPEN, his: whether COS becomes this (his "maybe c"); where the OS's folder lives (here taken as emerge/os/).
+
+// ADDENDUM 2026-12-20 — his answers, as said; the coder's measure beside each, his to correct. Nothing built because it is written here.
+// James Brooks, 2026-12-20: "yeah i want bare metal." · "no it would make a virtual disk using emerge and ripple" · "yes its all eg from bottom to
+//   top. adaptive. each layer builds upon the last, and interconnect." · "we build the main core as the kernal. this is going to be a new paradigm.
+//   non linear. constraint field runtime." · "emergeos" · "emergence the desktop interface," · "a lot of cos has this but needs to be rebuilt." ·
+//   "i want to use emerge to replace qumu also at somepoint. thats way down the line." · "the core would have the database with its nodes? units? of
+//   each command with a index table, no uses the same component registry with all the relationships to each layer and files. in the database. like
+//   an application manager. everything would be mapped in a map? basically each command, event, etc. for the terminal. nothing is imported." ·
+//   "hardware core" · "every core is slotted, each scale is another slotted to hold the previous layers cores, each layer a bundle of its layers.
+//   recursive all the way down but none of them own the rest. and none of it is linear. they use the fieldpackets to communicate between cores,
+//   layers, networks, application, devices" · "each core could also have a sdk, event bus no we have this covered right?"
+//
+// DECIDED (his):
+//   EO1 the name is EmergeOS; Emergence is its desktop interface.
+//   EO2 bare metal: OS3 (rt_efi.eg on UEFI) is the door, not a Linux kernel under it. The Debian kernel of 2026-12-19 stays a test door only.
+//   EO3 the main core is the kernel. Not a kernel of the usual kind: a constraint field runtime, non linear: what runs is what the field admits
+//       (the constraints, relationships and causes tables), not a sequence of steps.
+//   EO4 the disk is a virtual disk Emerge makes, its contents kept with Ripple's coding. The coder's reading of why this is strong: on UEFI the
+//       firmware already reads files on the stick it booted from, so the whole world can be one file there and EmergeOS needs no disk driver of
+//       its own. Measure owed: Ripple is lossless audio; how well its coding keeps bytes that are not sound is not measured.
+//   EO5 all .eg, bottom to top; nothing imported: what a core can do is mapped in its database, not brought in.
+//   EO6 every core slotted; each scale a slotted core holding the cores of the layer below, each layer a bundle of its layers; recursive all the
+//       way down, none owning the rest (C5), none linear.
+//   EO7 FieldPacket carries every crossing: cores, layers, networks, applications, devices (FieldPacket spec every_layer).
+//   EO8 a hardware core: the layer that answers the machine (the door words), so devices are cores like the rest.
+//   EO9 COS has much of this and is rebuilt as cores, not carried over as it is (his "maybe c", answered).
+//   EO10 later, his "way down the line": Emerge replaces QEMU (EmergeOS running other systems inside itself).
+//
+// THE MAP HE ASKED FOR, measured against what the default core's database already holds (lang/cie/core/database/tables.eg):
+//   each command:  commands ("each thing that can be asked, what it takes, how often it was asked"), routes, cli    — built
+//   each event:    events, taxonomy ("each kind of event there is"), causes, effects, processes                     — built; only inference writes its own (note C1)
+//   the registry:  components, hooks, wires, relationships, interactions                                            — built; the handshake (RF8) specced, not running
+//   layers, files: bundles ("every folder of the core on every layer, by its place"), slots, functions, lineage     — built
+//   the terminal reading it: nothing yet. The application manager is a reading of these tables, not a new table.
+//
+// SDK AND EVENT BUS (his question), the coder's answer:
+//   event bus — covered in shape (each core's events table and its pulse: note C1), not in use: one core of all of them writes to it.
+//   sdk — not covered: the default core says api: false and has three slots (idea, spec, ui), no sdk. But nothing new is needed: what an sdk is
+//     (what can be asked, what it takes, what it gives) is already the commands and hooks tables. A core's sdk is a reading of its own database.
+//
+// WHERE IT DOES NOT CLOSE YET (measured):
+//   1 the runtime is linear today: one CPU core, steps in order; "constraint field runtime" is a goal, the constraints table its first part.
+//   2 nothing waits (note I1): a kernel that cannot be woken keeps looking, ~200 looks a second.
+//   3 UEFI gives the screen (GOP), keys, the boot stick's files and a clock; most machines a network card (SNP); no sound, one CPU core unless
+//     its MP services are used. Sound and more is the hardware core's to grow.
+//   4 pe.eg writes subsystems 2 and 3 only; UEFI needs 10, and relocations the PE may not have (OS3 prediction, 0.5).
+//
+// FIRST STEP (OS3, the smallest proof): an Emerge program, subsystem 10, boots in QEMU with its UEFI firmware (edk2, here) and fills the screen
+//   with one colour. Then: a key read, a file read from the stick, the virtual disk opened, the kernel core laid.
+//
+// 2026-12-20, later: the whole (goal, vision, layers, laws) is now said once in spec/architecture.spec.eg, and this spec is one of its sources.
+//   His, the same day: "cos is a supervisor. raid a runtime and logic layer." · "the virtual disk is for cos. we use cos to run the smallest
+//   example possible of our kernel". So EO4's disk is COS's first (architecture collision 3); the bare machine stays the end (EO2).
+
+// ADDENDUM 2026-12-20 (c) — each layer and core specced in the spec compiler's shape. James Brooks, 2026-12-20: "okay. so update the specs and docs.
+// get each layer and core specced out in the spec compiler in emerge or idearium" · "one component at a time, layer by layer, build from the bottom up."
+// emerge/spec/os/<core>/<core>.spec.eg, one file each, 14 cores: hardware, kernel, constraint-field, relational-field, memory, intelligence, raid,
+// signal-to-noise, fieldpacket, cos, brain, idearium, egx, emergence. Each part says what breaks it and whether it is BUILT. All 14 compile.
+// emerge/spec/os/emergeos.spec.eg: the 14 as parts of one OS, made by program from their specs; it compiles, and the compiler gives the order:
+// hardware -> kernel -> relational_field -> constraint_field -> cos -> fieldpacket -> memory -> raid -> signal_to_noise -> egx -> emergence ->
+// intelligence -> brain -> idearium. Every input of every core is given by another core; only the machine comes from outside.
+
+// ADDENDUM 2026-12-21 (OS3 expanded: the bare machine, piece by piece). SPEC, nothing built. James Brooks, 2026-12-21, asked whether to spec OS3 next:
+// "Yes. Do it. What will that unlock? Like all the components to make anything for any device.  All agnostic." Earlier the same day: "So hardware
+// core - bios? Or io interaction" · "Os core - kernal". The coder's reading, his to correct: OS3's runtime is his io layer, the hardware core (EO8).
+// His framework, one line each:
+//   end state: an Emerge program boots in QEMU on UEFI firmware and fills the screen with one colour, on his screen; then a key read, a file read.
+//   have: pe.eg writes x64 PE32+ with the subsystem a value, every reference RIP-relative (lang/native/pe.eg:1-3); rt_win.eg turns rt.eg's Linux
+//     calls into Windows calls (win_sys6, rt_win.eg:132-190), the shape a UEFI runtime takes; UEFI is called as COM is, an address read from a
+//     table, the object first, in the Windows x64 convention (win_call_at, rt_win.eg:559, :567; codegen.eg:1790); a platform is one box
+//     (kinds/core/platforms/windows.eg); QEMU and its UEFI firmware are on this PC (C:/Program Files/qemu, share/edk2-x86_64-code.fd).
+//   gap: capability, in six places: the platform box, the code writer, the PE header, the runtime, the screen and key doors, the boot folder.
+//   before the cause: the loader. pe.eg marks its file as one that cannot be moved (COFF flags 0x0023, RELOCS_STRIPPED, pe.eg:135) and imports
+//     one DLL (pe.eg:2); UEFI loads a file where it likes and gives it no DLLs. The prediction stands: the first boot fails there (0.5, :82-83).
+//   downstream: the kernel core on the bare machine (OS0 then OS3, :177); EO2; every door the hardware core grows after.
+//   slope: rt_efi.eg is rt_win.eg's sibling: the same 15 answers and an entry; nothing in rt.eg changes, no program changes.
+//   smallest: one colour from GOP, then exit. Attack: a machine whose GOP has no framebuffer (blt only) shows nothing; QEMU's has one.
+// THE PIECES, bottom up, one unit each (a new file over 200 lines splits by door), each with its proof:
+//   U1 the platform box: kinds/core/platforms/uefi.eg and its field in platforms.spec.eg: bundle ["rt", "rt_efi"], system "uefi", suffix ".efi",
+//      backslashes true, doors ["surface_"] first. Proof: --target uefi names it (lang/native/platforms.eg:56-65); windows and linux build as before.
+//   U2 the code writer takes system "uefi": today it refuses all but linux and kernel32 (codegen.eg:33). uefi goes the kernel32 way at its ten
+//      branches (codegen.eg:1428, :1785-1875 sys6 and calls to an address; :2462-2517 the start) but for two: its own start (the image handle in
+//      rcx and the system table in rdx kept, no memory handler: AllocatePages gives memory whole) and the PE written per U3. Proof: a uefi build
+//      writes an .efi; the Windows .exe of a test program the same bytes as before.
+//   U3 pe.eg, for a platform with no system DLL: no import directory, subsystem 10, COFF flags 0x0022 (movable), DYNAMIC_BASE in DllCharacteristics,
+//      a base relocation directory with one empty block (nothing to fix: every reference is RIP-relative). Proof: the firmware loads it (U8).
+//   U4 rt_efi.eg, the entry: both pointers kept; rt.eg's argc/argv block made from the loaded image's options (empty first). Proof: U8 reaches the
+//      program's first line.
+//   U5 rt_efi.eg answers rt.eg's 15 calls as win_sys6 does: memory (9) AllocatePages, (28) nothing; write (1) to fd 1 and 2 ConOut OutputString
+//      (UCS-2), to a file File.Write; read (0) fd 0 the keys (U7), a file File.Read; open (2) and mkdir (83) File.Open on the boot folder's
+//      SimpleFileSystem; close (3) File.Close; stat (4) and access (21) File.GetInfo; seek (8) File.SetPosition; clock (228) GetTime; sleep (35)
+//      Stall; exit (60) Exit; own path (89) the loaded image's file path; (90) nothing. A call with no answer is refused by number (as win_refuse,
+//      rt_win.eg:33). Proof: a program that writes, reads a file and asks the clock says the same on QEMU as on Windows.
+//   U6 the screen door: rt_b_surface_open and rt_b_surface_show (rt_win.eg:436, :467) answered on GOP: LocateProtocol, the mode's framebuffer, its
+//      width and line length, the pixels copied in. Proof: one colour on QEMU's screen.
+//   U7 keys: ConIn's key event waited on (WaitForEvent), never looked at again and again (his: no polling). Proof: a key on QEMU's window reaches read.
+//   U8 the boot folder: the .efi written to <folder>/EFI/BOOT/BOOTX64.EFI; QEMU given the firmware and the folder as a FAT disk (fat:rw:<folder>),
+//      no disk image made. Proof: the boot, on his screen. Then a USB stick on this PC (0.4, :83).
+// WHAT IT UNLOCKS (the coder's reading; measured where a file is named):
+//   - a program with nothing under it on any x64 PC that starts with UEFI. One box and one runtime more; the program does not change, because
+//     programs say door words and each machine's runtime answers them ("The compiler holds no table of platforms", lang/native/platforms.eg:3).
+//     That is the agnostic part, and it is already Emerge's shape: a new device is a new box and a new runtime, never a new program.
+//   - the OS: the kernel core runs on it (OS0 then OS3, :177); EO2's bare metal.
+//   - firmware-level programs: a UEFI program is what boot loaders, setup and test tools are.
+//   - drivers of its own: each device reached through the firmware's protocols first (screen, keys, files, network SNP), then by its own
+//     registers, each a unit of the hardware core (EO8; emerge/spec/os/hardware/hardware.spec.eg devices, NOT BUILT).
+//   - graphics on the bare machine: pixels in the framebuffer; no GPU there (Windows's d3d11, rt_win.eg:579, has no UEFI twin).
+// WHAT IT DOES NOT (measured, 2026-12-21):
+//   - any device: the code writer writes x86-64 only (codegen.eg:2, lang/native/x64.eg; no arm64 or riscv in lang/native). An ARM machine needs an
+//     arm64 code writer, then the same rt_efi.eg where it starts with UEFI (QEMU here has ARM's firmware too: share/edk2-aarch64-code.fd). Which
+//     devices start with UEFI (phones, boards, microcontrollers mostly do not) is general knowledge, not measured: each other start is its own door.
+//   - sound, more than one CPU core, the GPU: UEFI gives none of them (:222-223); each is a hardware core unit after OS3.
+//   - fb.eg, named at :28, is not in Emerge (searched 2026-12-21): U6 writes the framebuffer itself, unless fb.eg is found first.
+
+// ADDENDUM 2026-12-21 (OS3 U1 to U8 BUILT, in QEMU). James Brooks, 2026-12-21: "Build UEFI". The build is the coder's; the ledger is
+// Nexus docs/ledger/2026-12-21.ledger.eg e29. An Emerge program starts with no OS under it: it writes on the text screen, fills the screen with one
+// colour, hears a key, writes and reads files, knows the time, and says its errors.
+// WHERE EACH PIECE IS (one part a file, lang/native/efi/, in place of the one rt_efi.eg named above):
+//   U1 kinds/core/platforms/uefi.eg, its field in platforms.spec.eg, and the ten runtime parts and the platform in kinds/core/emerge.eg
+//   U2 lang/native/codegen.eg:35 (the system), :1795 (sys6), :2673 (the start), :2479 (the heap's end), :2549 (the file)
+//   U3 lang/native/efi.eg, beside elf.eg and pe.eg; pe.eg is as it was
+//   U4 efi/doors.eg, efi/entry.eg · U5 efi/calls.eg, memory.eg, letters.eg, say.eg, files.eg, clock.eg · U6 efi/screen.eg · U7 efi/hear.eg, screen.eg:107
+//   U8 BOOTX64.EFI in EFI/BOOT; the programs that proved it: lang/test/uefi/first.eg, second.eg, third.eg
+// WHAT THE SPEC ABOVE HAD WRONG, found while building:
+//   - U3, one empty relocation block: not so. The compiler writes whole addresses for the module variables it follows (codegen.eg:2463), so each is
+//     listed for the firmware to correct (x64.eg:176, efi.eg:19). The firmware did put the file elsewhere (its log: loaded at 0x3DE27000).
+//   - U5, (28) nothing: not so. rt.eg hands that memory out again as zero (rt.eg:783), so it is zeroed (efi/calls.eg:23).
+//   - U6, the framebuffer: the pixels go through the firmware's own copy instead (Blt, efi/screen.eg:74), so a card with no framebuffer, the attack
+//     named above, shows the picture too. That case is not measured: QEMU's card has one.
+//   - U5, Stall for a rest: a timer the firmware raises is waited on instead (his: no polling). U5, fd 0: nothing in Emerge reads typed lines.
+//   - U8, fat:rw:<folder>: good for starting, not for keeping files. QEMU's folder disk lost some that the program had written; a disk image made from
+//     the folder (qemu-img convert) kept them, and the next start found them.
+//   - not said above: the firmware's stack is too small, so the program has its own 64 MiB (efi/entry.eg:10); the heap is 1 GiB or the largest half of
+//     that there is, zeroed first (efi/memory.eg:11); the firmware's five-minute restart is turned off (efi/entry.eg:22).
+//   - the prediction, the first boot fails at the loader (0.5): it did not. The first program loaded and ran at the first start, and stopped at SHA-256.
+// MEASURED, 2026-12-21, QEMU with share/edk2-x86_64-code.fd, 1 GiB, a processor with SHA-256 (-cpu max): the three programs' lines, all as they should be;
+//   the clock within seconds of this PC's; a rest of 2 s; sixty passes with their memory handed back; two keys, two colours on. Programs for Windows
+//   and Linux built by the compiler before and after: the same bytes (four compared in Emerge, the largest 473088 bytes, and four in Nexus). The new compiler,
+//   built by itself, is itself.
+// OPEN: no real PC has started it yet · a processor with no SHA-256 instructions stops at the first text file written (CIE-004 is his rule: the CPU or
+//   the OS only) · no mouse, no folder's list, no other programs, no network, no words given at the start · code and data share one section, which a
+//   firmware that forbids that would refuse · bin/emerge.exe is still the one before, so --target uefi is in the source and not in the installed compiler.
+
+// ADDENDUM 2026-12-21 (b) (PA: no platform's name in the compiler). James Brooks, 2026-12-21, on the first UEFI program: "its blue. these are supposed
+// to be agnostic." · to the coder's question whether to take the platform names out of the compiler: "yes. uuids?". Before it, his 2026-12-13: "Nothing should be hard
+// coded." The ledger: Nexus docs/ledger/2026-12-21.ledger.eg e33.
+//   end state: a new device is files: its platform file, its runtime parts, its machine code. Nothing in codegen.eg changes for it.
+//   have: a platform is one box already, but it says too little, so codegen.eg asks for platforms by name on 16 lines and holds Windows' and
+//     UEFI's machine code as its own. A piece has its uuid in Emerge's own core (kinds/core/emerge.eg), and nothing finds it by that.
+//   gap: constraint. What a platform must say is not asked of it.
+//   smallest: the platform's file says seven things more; each piece it names, it names by uuid, so a piece may be renamed or moved.
+//   PA1 machine code is a file, one unit each, with its uuid (kind code): native/linux/end.eg; native/win/start.eg, end.eg, memory.eg, window.eg,
+//       service.eg; native/efi/start.eg, end.eg. Its text is the bytes, and @name for what is reached: @fn.<a runtime function>, @var.<a runtime
+//       variable>, @<library>:<its function>, @<a place in the code>; a place is <name>:
+//   PA2 lang/native/code.eg reads one. It is the only way machine code of a platform comes into the compiler.
+//   PA3 a platform's file says, each required: bundle, start, end, code (its pieces, by uuid) · system, suffix, backslashes, doors (as before) ·
+//       file (what the machine loads: elf, pe, efi) · calls (the runtime function that answers rt.eg's system calls, "" for the processor's own) ·
+//       ready (the runtime function asked once memory is there, "" for none) · answers (words this platform answers with a function of its own) ·
+//       library (where a function named alone is found, "" for none) · stack (bytes asked of the machine, 0 for what it gives)
+//   PA4 platforms.eg finds a piece by its uuid in Emerge's own core, which the compiler now carries as a piece too.
+//   PA5 codegen.eg and emerge.eg say no platform's name. What stays in the compiler is what a file format is (elf, pe, efi) and x86-64.
+//   PA6 the new files are in modules.eg, the project's files by uuid.
+//   proof: the same bytes for Windows, Linux and UEFI programs before and after; a platform the compiler has never heard of, made from files only.
+//   attack: a device with another processor still needs a code writer for it (arm64 is not there). The compiler is built again for a new platform, for it
+//     carries its pieces inside; its code is not touched.
+
+// ADDENDUM 2026-12-21 (c) (PA1 to PA6 BUILT). The build is the coder's; the ledger is Nexus docs/ledger/2026-12-21.ledger.eg, the entry that closes e33.
+//   PA1 lang/native/win/start.eg, end.eg, memory.eg, window.eg, service.eg · linux/end.eg · efi/start.eg, end.eg, each with its uuid; the bytes were
+//       printed by the compiler that held them, not typed again
+//   PA2 lang/native/code.eg · PA3 kinds/core/platforms/linux.eg, windows.eg, uefi.eg and platforms.spec.eg · PA4 platforms.eg, listed() and named()
+//   PA5 codegen.eg:55 (the file), :1448 (answers), :1805 (calls), :1815 (library), :2472 (start), :2479 (ready), :2484 (end), :2488 (code), :2517
+//       (the three files). The lines of codegen.eg said in the addendum of U1 to U8 above are those before this.
+//   PA6 modules.eg, written by emerge --modules: 403 files to 480, 15 of them these; none moved or lost. A platform file or a piece of machine code is a
+//       field, not code, so its uuid is in itself and in kinds/core/emerge.eg. Nexus has no such list.
+// MEASURED, 2026-12-21: 13 programs for Windows, Linux and UEFI (8 in Emerge, 5 in Nexus), built before and after, the same bytes; both compilers build
+//   themselves to the same bytes; both UEFI programs start in QEMU as before; a build takes 445 ms, 440 before.
+//   A platform it had never heard of (in scratch: one platform file, one piece of machine code, two entries in the core's list): built, listed by
+//   --target, and its program is Linux's but for the one byte that was meant to differ. No file of the compiler was changed for it. A uuid the core does not
+//   hold, and a kind of file it cannot write, are each refused by name.
+// OPEN: four instruction words of the runtime still begin with win_ (win_call, win_call12, win_call_at, win_code_addr), used by rt_win.eg and efi/doors.eg;
+//   what they do is any library's or address's, and their names are his to say · x86-64 only · bin/emerge.exe is still the one before.
+
+// ADDENDUM 2026-12-21 (d) (NH1 to NH5, BUILT). James Brooks, 2026-12-21, on the four words left open in (c): "some ideas? em_command em_bigcommand these
+// could hook into the commands for the application. also em could hook into this seemlessly" · "em_call_to em_call_us" · "remember this is a whole new
+// paradigm we are build. non linear. all adaptive os." · "okay but keep them seperate and maybe update the specs with the results." · "drop bigcommand" ·
+// "nothing hardcoded" · "on unit per file." · "that way we can change them if needed right". The names are his; the build is the coder's. The ledger: Nexus
+// docs/ledger/2026-12-21.ledger.eg e40, e41, e42. This was written after the code, not before it as the order is: the plan stood in e40.
+//   NH1 the words a runtime speaks to the machine with are files, one each, with a uuid (kind word): lang/native/words/em_command.eg (a function by its
+//       name; was win_call and win_call12), em_call_to.eg (a function at an address; was win_call_at), em_call_us.eg (the address of a place of ours, for
+//       the machine to call; was win_code_addr). A word's file says its name and which of the three it does. platforms.eg:58 reads them, codegen.eg:1464
+//       does them. em_command and em_call_to take as many values as they are given.
+//   NH2 a platform's file says three things more, each required: hands (which value goes in which register, in the order they are set), room (the bytes left
+//       free below the rest on the stack), sets (a variable of the runtime and its value). codegen.eg:1794, :2420; the registers, x64.eg:128.
+//   NH3 uefi.eg sets the stack (64 MiB), the most and the least of the heap (1 GiB, 16 MiB) and the beat (250 ms); they were numbers in the parts.
+//   NH4 the UEFI runtime parts are one unit a file, by Emerge's own measure (lang/cie/one_unit/measure.eg): 10 files to 45, in native/efi and
+//       native/efi/screen, each with its uuid. (b)'s and U4 to U8's doors.eg, entry.eg, letters.eg, hear.eg, files.eg and screen.eg are those.
+//   NH5 modules.eg written again: 480 files to 515; the six parted files gone from it, nothing else.
+//   HIS IDEA, said and not built: the commands of an application, and em, through these. A word here is settled when a program is built; the commands of a
+//       core are a table that changes while it runs (core.spec.eg). The coder's reading: an application and em ask through each core's commands table, and
+//       a command there may end in one of these words. How, and em's consent, are his to say.
+// WHAT IS IN A PROGRAM, measured from the build ledger of each (his question: "so we have the crf-cie-eg, warp 2, crwfield, sigmas and deltas, and all that
+// baked into the code?"):
+//   every program             CRF-CIE-EG, in the runtime itself (rt.eg): five letters written on a bare UEFI machine are 42 bytes there, C0 C1 01 … and proof
+//   one with a compartment    and the relational field (field.eg through world.eg), a cause on each entry, the ledger
+//   one that is a core        and sigma and delta (sigma_delta.eg through core/crossing), the core's relations (relational/)
+//   the compiler              CRF-CIE-EG, the field, WARP 2 (field/warp.eg, in encoder.eg); not sigma_delta.eg or crf.eg, which it only carries to give
+//   WARP 2's own file is in none of the three programs built for this: their entries say their cause, by world.eg.
+//   A program carries only what it reaches, so what it does not use is not in it.
+// MEASURED, 2026-12-21: 6 programs for Windows and 3 for Linux, Emerge and Nexus, the same bytes before and after; both compilers build themselves to the
+//   same bytes; the UEFI programs differ in bytes, as they must, and run in QEMU as before; em_command renamed in a scratch copy: codegen.eg untouched, the
+//   same program.
+// OPEN: still in the compiler: x86-64, the three files a machine loads (elf, pe, efi), the words it speaks to memory with (mem_get and the rest) ·
+//   UEFI's own places and numbers are in the parts that use them · rt_win.eg, linux's and the shared runtime are not parted, one file each · a real PC ·
+//   bin/emerge.exe is still the one before.

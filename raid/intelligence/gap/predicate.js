@@ -67,8 +67,8 @@ const SEVERITY_RANK = { low: 0, medium: 1, high: 2, critical: 3 };
 
 // ── Lazy deps ─────────────────────────────────────────────────────────────────
 let _jaa, _uid, _bus;
-function _getJAA()  { if (!_jaa)  try { ({ jaaDB: _jaa, uid: _uid } = require('../../cortex/memory/jaa-db')); } catch(_) {} return _jaa; }
-function _getBus()  { if (!_bus)  try { _bus = require('../../lib/nexus/nexus-bus'); } catch(_) {} return _bus; }
+function _getJAA()  { if (!_jaa)  try { ({ jaaDB: _jaa, uid: _uid } = require('../../../cortex/memory/jaa-db')); } catch(_) {} return _jaa; }
+function _getBus()  { if (!_bus)  try { _bus = require('../../../lib/nexus/nexus-bus'); } catch(_) {} return _bus; }
 function uid()      { return _uid?.() ?? crypto.randomUUID(); }
 
 // ── Predicate operations ───────────────────────────────────────────────────────
@@ -459,7 +459,7 @@ function escalateTension(gap) {
   // just to normalize that into 0-1 and decide whether severity escalates.
   let rawTension;
   try {
-    rawTension = require('../../cortex/self-heal/fault-taxonomy').scoreTension(gap);
+    rawTension = require('../../../cortex/self-heal/fault-taxonomy').scoreTension(gap);
   } catch (_) {
     // §DYNAMIC-TENSION 2026-08-23 — James: "no hardcoded. dynamic updating
     // over time." This was a flat 0.5 — the one genuinely hardcoded
@@ -473,7 +473,7 @@ function escalateTension(gap) {
     // and dynamic rather than a guess. Only if THAT also has no real data
     // yet (a genuinely new system with no CFR history) does this fall to
     // a stated, honest neutral midpoint — not silently.
-    const gp = require('../../lib/gap-priority.js');
+    const gp = require('../../../lib/gap-priority.js');
     const delta = gp.tensionFromDelta(gap.system || gap.source);
     rawTension = (delta ?? 0.5) * TENSION_CEILING;
   }
@@ -536,7 +536,7 @@ function verifyClosure(gap, { strategy = 'unknown', jobId = null } = {}) {
       console.warn(`[${MODULE_ID}] ⚠ TENSION ESCALATED · gap ${gap.uuid.slice(0,8)} · ${gap.type} · ` +
         `${gap.severity || 'low'} → ${escalation.severity} · open ${escalation.ageMin}min · composite ${escalation.composite}`);
       try {
-        require('../../lib/component-ledger').write({
+        require('../../../lib/component-ledger').write({
           system: 'gap-lifecycle', component: COMP_ID, action: 'tension_escalated', status: escalation.severity,
           tags: [gap.type], detail: `open ${escalation.ageMin}min, composite ${escalation.composite}`,
           causedBy: gap.uuid,
@@ -649,7 +649,7 @@ function _logEvent(type, payload) {
 // via the grammar engine, RAID, and the topology view.
 function registerComponent() {
   try {
-    const reg = require('../../lib/component-registry');
+    const reg = require('../../../lib/component-registry');
     reg.register({
       id:          COMP_ID,
       namespace:   'gap-lifecycle',

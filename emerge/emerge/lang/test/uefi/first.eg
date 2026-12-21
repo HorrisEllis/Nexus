@@ -1,0 +1,42 @@
+// the first Emerge program on a machine with no OS (OS3, spec/os.spec.eg)
+print("Emerge, on {built_for()}")
+var sum = 0
+for i in 0..1000 { sum += i }
+print("a sum: {sum}, a point: {1.5 * 2.25}")
+write_file("made.txt", "written by Emerge\n")
+append_file("made.txt", "and added to\n")
+print("a file, read back: {split(read_file("made.txt"), "\n")}")
+print("there: {path_exists("made.txt")}, not there: {path_exists("none.txt")}")
+print("now_ms: {now_ms()}")
+let was = try_it()
+print("an error is caught: {was}")
+fn try_it() {
+  try { return read_file("none.txt") } else e { return e.message }
+}
+fn fill(w, h, b, g, r) {
+  var row = []
+  for i in 0..w { row[len(row)] = [b, g, r, 0] }
+  let one = bytes(row)
+  var all = []
+  for i in 0..h { all[len(all)] = one }
+  return bytes(all)
+}
+surface_open(1024, 768)
+var n = 0
+var keys = ""
+let colours = [[160, 90, 20], [60, 140, 30], [30, 60, 190]]
+while true {
+  let e = surface_next()
+  if e == "paint" or e == "key" or e == "arrow" or e == "resize" {
+    let c = colours[n % 3]
+    surface_show(fill(surface_width(), surface_height(), c[0], c[1], c[2]), surface_width(), surface_height())
+  }
+  if e == "key" or e == "arrow" {
+    n += 1
+    if e == "key" { keys = keys + "key {surface_key()}\n" } else { keys = keys + "arrow {surface_arrow()}\n" }
+    write_file("keys.txt", keys)
+    let c = colours[n % 3]
+    surface_show(fill(surface_width(), surface_height(), c[0], c[1], c[2]), surface_width(), surface_height())
+    if e == "key" and surface_key() == 27 { exit(0) }
+  }
+}

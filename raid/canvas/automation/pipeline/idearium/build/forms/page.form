@@ -1,0 +1,72 @@
+// tests/@NAME@.eg  the page Idearium built, opened from its zip with no window: every part of it scrolled to and seen, its words there, its button pressed; put away and back
+use "../emergence.eg" as E
+use "../run.eg" as R
+use "../egx/core/bmp.eg" as bmp
+use "../egx/core/text.eg" as tx
+use "../pageface.eg" as G
+use "../zips-src/@NAME@/ui/@NAME@.eg" as app
+use "../zips-src/@NAME@/ui/page.eg" as P
+let ME = "@NAME@"
+fn check(name, ok) {
+  if not ok { raise("FAILED {name}") }
+  print("  {name}")
+}
+fn fresh(d) {
+  if path_exists(d) { remove_path(d) }
+  make_dir(d)
+  return d
+}
+tx.use_font("fonts/DMMono-Medium.ttf")
+let z = fresh("build/test-zips-@NAME@")
+write_bytes(z + "/@NAME@.zip", read_bytes("dist/zips/@NAME@.zip"))
+let home = fresh("build/test-home-@NAME@")
+var cv = E.load_in(".", [app.expand()], [], "windows", z, home)
+var t = 0
+fn frame() {
+  t = t + 33
+  R.frame(cv, 1220, 680, t)
+  return null
+}
+fn item(id) {
+  for i in G.drawn_now(ME).items { if i.id == id { return i } }
+  return null
+}
+fn press(id) {
+  let b = item(id)
+  if b == null { raise("nothing called {id} is shown") }
+  t = t + 33
+  R.event(cv, { what: "down", x: b.x + 8, y: b.y + 8, key: 0, t: t, from: "script" })
+  R.event(cv, { what: "up", x: b.x + 8, y: b.y + 8, key: 0, t: t, from: "script" })
+  frame()
+  return null
+}
+frame()
+press("back")
+check("it opens, nothing refused: " + join(cv.refused, "; "), len(cv.refused) == 0)
+write_bytes("build/@NAME@.bmp", bmp.encode())
+let page = P.page()
+var seen = {}
+var going = true
+while going {
+  let box = G.drawn_now(ME).box
+  for i in G.drawn_now(ME).items {
+    seen[i.id] = true
+    check("inside its page: " + i.id, i.x >= box.x and i.y >= box.y and i.x + i.w <= box.x + box.w and i.y + i.h <= box.y + box.h)
+  }
+  for p in page.parts { if p.kind == "button" and item(p.id) != null and not has(seen, "pressed") {
+    press(p.id)
+    check("its button answers", G.why_now(ME) != "")
+    seen.pressed = true
+  } }
+  if item("down") == null { going = false } else { press("down") }
+}
+for p in G.parts_of(page) {
+  var id = p.id
+  if p.kind == "cards" or p.kind == "pictures" { id = p.id + "_" + str(len(p.items)) }
+  check("seen: " + p.id, has(seen, id))
+}
+press("away")
+check("put away, and back", item("back") != null)
+press("back")
+check("it is there again", item("title") != null)
+print("  " + str(len(page.parts) + 1) + " parts, all of them seen")

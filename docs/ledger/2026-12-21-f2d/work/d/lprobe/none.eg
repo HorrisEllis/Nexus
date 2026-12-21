@@ -1,0 +1,15 @@
+use "D:/Emergence/Projects/1-Active/Emerge/emerge/lang/native/lineage.eg" as LN
+let META = { compiler: "emerge", version: "probe", target: "windows", main: "main.eg" }
+let MODS = [{ id: "m0", path: "main.eg", hash: hex(sha256("main")), uses: {}, cause: null }]
+var units = []
+let mode = "none"
+if mode != "none" {
+  for i in 0..1180 {
+    var to = []
+    for j in 0..9 { to[len(to)] = "f:m" + str(j) + ":fn_number_" + str((i * 7 + j) % 1180) }
+    if mode == "lines" { to = [] }
+    units[len(units)] = { label: "f:m3:fn_number_" + str(i), at: i * 300, bytes: 300, to: to }
+  }
+}
+let p = LN.write(META, MODS, "C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/d/lprobe/out-none.bin", bytes("x"), units)
+print(mode + " " + p)

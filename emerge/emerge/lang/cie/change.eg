@@ -63,7 +63,7 @@ fn _walk(sys, d, out, own) {
     for s in own { if p == s { left = true } }
     if not left {
       if is_dir(full + "/" + name) {
-        var pass = false
+        var pass = path_exists(full + "/" + name + "/data/changes/ledger")      // a system of its own answers for its own code (LE6)
         for s in SKIP { if name == s { pass = true } }
         if not pass { acc = _walk(sys, p, acc, own) }
       } else {
@@ -75,7 +75,13 @@ fn _walk(sys, d, out, own) {
 }
 
 /** every file of the system, its own data, installed packages and what it leaves out (skips_of) left out */
-fn files_of(sys) = _walk(sys, "", [], skips_of(sys))
+fn files_of(sys) {
+  let all = _walk(sys, "", [], skips_of(sys))
+  let p = home(sys) + "/only"                                                  // LE3: a system the gate began holds its code: one ending a line
+  if not path_exists(p) { return all }
+  let ends = filter(map(split(read_file(p), "\n"), fn(l) = trim(l)), fn(l) = l != "")
+  return filter(all, fn(x) = len(filter(ends, fn(e) = _ends(x, e))) > 0)
+}
 
 fn _make(p) {
   if not path_exists(p) { make_dir(p) }
@@ -189,9 +195,24 @@ fn add(sys, change) {
   let ask = _ask(sys, n, fh)
   var names = []
   for t in tests { names = push(names, str(get(t, "name", "?"))) }
-  _append(sys, "change", { version: n, spec: spec, addendum: key, by: str(get(change, "by", "")), why: str(get(change, "why", "")),
+  _append(sys, "change", { version: n, spec: spec, addendum: key, by: str(get(change, "by", "")), why: str(get(change, "why", "")), words: get(change, "words", []),
     tests: names, added: d.added, changed: d.changed, removed: d.removed, files_hash: fh, versionium: ask })
   return { ok: true, version: n, delta: d }
+}
+
+/** LE3: a system whose last version is older than the gate is taken as it is, once, and says so; every later change needs its entry */
+fn taken_as_it_is(sys, by, why) {
+  let led = LF.open_ledger(_ledger(sys))
+  if led.count == 0 { return baseline(sys, by, why) }
+  let n = led.head.seq + 1
+  let before = version_files(sys, led.head.seq)
+  let now_files = _files_now(sys)
+  let d = diff(before, now_files)
+  let fh = _settle(sys, n, now_files)
+  let ask = _ask(sys, n, fh)
+  _append(sys, "change", { version: n, spec: "", addendum: "", by: str(by), why: str(why), words: [], tests: [], added: d.added, changed: d.changed,
+    removed: d.removed, files_hash: fh, versionium: ask })
+  return { ok: true, version: n, files: len(keys(now_files)) }
 }
 
 fn history(sys) {

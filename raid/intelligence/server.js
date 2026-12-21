@@ -1,6 +1,6 @@
 'use strict';
 // 0.60.207 DL2 — James: "make each system responsible for it's own data". Its files in the root data/ come home first (lib/data-home.js).
-require('../lib/data-home.js').atBoot('intelligence');
+require('../../lib/data-home.js').atBoot('intelligence');
 /**
  * intelligence/server.js — NEXUS Intelligence Service v1.0.0
  * UUID: nexus-intelligence-server-v1-0000-2026-0822-jamesbrooks-001
@@ -50,8 +50,8 @@ const { createFieldProvider } = require('./field-provider.js');
 const { createRoutes } = require('./routes.js');
 const fieldProvider = createFieldProvider({ url: config.ORCHESTRATOR_URL, intervalMs: config.FIELD_POLL_MS });
 const liminal = require('./liminal-space');
-const nexusBus = require('../lib/nexus/nexus-bus');
-const { registerSelfRemote } = require('../lib/self-register-remote.js');
+const nexusBus = require('../../lib/nexus/nexus-bus');
+const { registerSelfRemote } = require('../../lib/self-register-remote.js');
 
 // §BUILT 2026-09-19 — RAID: intelligence announces itself to RAID as a client
 // (RAID's router + capability registry live in cortex), exactly as guardian does
@@ -72,13 +72,13 @@ async function announceToRaid() {
 }
 
 const routes = createRoutes({
-  jaaDB: require('../cortex/memory/jaa-db.js').jaaDB,
+  jaaDB: require('../../cortex/memory/jaa-db.js').jaaDB,
   getField: () => fieldProvider.get(),
   intelligence,
   refreshMs: config.DB_REFRESH_MS,
 });
 
-const { Stream, Event } = require('../lib/warp/core');
+const { Stream, Event } = require('../../lib/warp/core');
 
 // ── Real event ledger — reused directly, not rebuilt (§8.6). onGap is a
 // real, already-existing extension point (confirmed by reading ledger.js
@@ -94,7 +94,7 @@ const ledger = createCFRLedger({
 // (intelligence/index.js's own real bus.emit — confirmed the only one
 // that exists) into the system stream, same reasoning as onGap above.
 try {
-  require('../lib/nexus/nexus-bus').on('cortex.intelligence.pattern_crystallised', (data) => {
+  require('../../lib/nexus/nexus-bus').on('cortex.intelligence.pattern_crystallised', (data) => {
     systemStream.emit(new Event('intelligence.pattern.crystallised', data));
   });
 } catch (e) { console.warn(`[intelligence] pattern-crystallisation relay unavailable: ${e.message}`); }
@@ -133,7 +133,7 @@ const server = http.createServer(async (req, res) => {
   }
   { const em = /^\/api\/intelligence\/emergence\/(patterns|liminal|sessions)$/.exec(pathname);
     if (em && req.method === 'GET') {
-      if (em[1] === 'sessions') { const r = require('../lib/emergence.js').sessions({ limit: Number(u.query.limit) || 20 }); json(res, r.ok ? 200 : 503, r); return; }
+      if (em[1] === 'sessions') { const r = require('../../lib/emergence.js').sessions({ limit: Number(u.query.limit) || 20 }); json(res, r.ok ? 200 : 503, r); return; }
       const ask = (p) => new Promise((resolve) => { const q = http.get(`http://127.0.0.1:${PORT}${p}`, { timeout: 8000 }, (r) => { let t = ''; r.on('data', c => t += c); r.on('end', () => { try { resolve(JSON.parse(t)); } catch (_) { resolve({ ok: false, error: `not JSON (${r.statusCode})` }); } }); });
         q.on('timeout', () => q.destroy(new Error('no answer in 8 s'))); q.on('error', (e) => resolve({ ok: false, error: e.message })); });
       if (em[1] === 'patterns') { const r = await ask('/api/intelligence/patterns'); json(res, r && r.ok !== false ? 200 : 503, r && r.ok !== false ? r : { ok: false, error: (r && r.error) || 'no reply' }); return; }
@@ -143,7 +143,7 @@ const server = http.createServer(async (req, res) => {
     } }
 
   if (pathname === '/api/commands/history') {
-    const rows = require('../cortex/memory/jaa-db.js').jaaDB.query('event_log', r => r.type === 'intelligence.command.invoked', 200);
+    const rows = require('../../cortex/memory/jaa-db.js').jaaDB.query('event_log', r => r.type === 'intelligence.command.invoked', 200);
     json(res, 200, { ok: true, history: rows.sort((a, b) => b.ts - a.ts), total: rows.length });
     return;
   }
@@ -160,7 +160,7 @@ const server = http.createServer(async (req, res) => {
   // event_log every other real event this session already uses — a
   // genuine command index, not just documentation.
   try {
-    require('../cortex/memory/jaa-db.js').jaaDB.insert('event_log', {
+    require('../../cortex/memory/jaa-db.js').jaaDB.insert('event_log', {
       type: 'intelligence.command.invoked', method: req.method, path: pathname, ts: Date.now(),
     });
   } catch (_) { /* logging failure never blocks the real request */ }
@@ -258,7 +258,7 @@ function start() {
   server.listen(PORT, () => {
     // §0.60.131 P33b — James: "each system, reads, writes, and manages its nodes." This system's node registry: its listener over its own
     // data/nodes, indexed into its own data/node-index with every change (lib/node-registry.js). Off the boot path, never fatal.
-    try { require('../lib/node-registry.js').startForSystem('intelligence', { bus: nexusBus }); } catch (e) { console.warn(`[intelligence] node registry: ${e.message}`); }
+    try { require('../../lib/node-registry.js').startForSystem('intelligence', { bus: nexusBus }); } catch (e) { console.warn(`[intelligence] node registry: ${e.message}`); }
     console.log(`[intelligence] :${PORT} — v1.0.0 — cognition + system-health layer online`);
     // SC6 (docs/2026-11-02-cos-console-phasemap.spec) — James, 2026-11-02: "There shouldn't be two intelligence. Intelligence consumer and
     // intelligence should not be two separate things." Its queue's input half (consumer.js) runs here, in Intelligence's own process, instead of
@@ -275,7 +275,7 @@ function start() {
     // on missed beats) — polling never told orchestrator it was there between
     // ticks, and never noticed a hang faster than the next poll interval.
     try {
-      const { startHeartbeat } = require('../lib/nexus/nexus-connect');
+      const { startHeartbeat } = require('../../lib/nexus/nexus-connect');
       startHeartbeat('intelligence', PORT);
     } catch (e) {
       console.warn(`[intelligence] pulse/heartbeat failed to start (non-fatal, falls back to orchestrator polling): ${e.message}`);

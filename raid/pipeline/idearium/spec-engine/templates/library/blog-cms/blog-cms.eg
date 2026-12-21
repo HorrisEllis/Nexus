@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/blog-cms/blog-cms.eg — Blog or content site (CMS): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.blog-cms" uuid "be75f1ca-cd74-47c5-9af9-efb41dfc6723" {
+  name = "Blog or content site (CMS)"
+  domain = "web"
+  heart = ["engine", "runtime"]
+  heart_does = "the content engine stores, versions and publishes posts; the runtime serves them fast"
+  demand = "WordPress work remains one of Fiverr's largest categories"
+  field map : map id "template.blog-cms.map" uuid "b083b3d5-caa5-4a42-b2ca-ded950e821f1" {
+    layers = ["editor", "content store", "media", "publishing", "themes", "search", "comments"]
+    cores = ["editor core", "content core", "media core", "publish core", "theme core", "search core"]
+  }
+  field schema : schema id "template.blog-cms.schema" uuid "98c199c5-579a-400d-a6dc-bc9fdfe21589" {
+    entities = ["post", "page", "author", "tag", "media", "comment", "revision"]
+  }
+  field parts : parts id "template.blog-cms.parts" uuid "67dcc6a5-9b27-42d8-8811-d55c6f56e5af" {
+    purpose = "writers publish and readers find it, fast and well"
+    axioms = ["every change is a revision", "published pages are static and fast", "an author edits only their own"]
+    api = ["write", "schedule", "publish", "tag", "search", "comment"]
+    events = ["drafted", "published", "updated", "commented"]
+    integration = ["email newsletters", "social sharing", "analytics"]
+    failure_modes = ["a bad edit: revert to a revision", "spam comments: held for review"]
+    build_order = ["write and save a post", "publish a page", "media", "themes", "search", "comments"]
+    tests = ["restore an old revision", "speed score", "search finds a post by its words"]
+  }
+}

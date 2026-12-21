@@ -1,0 +1,4 @@
+// the face of the stars layer: how deep it is drawn; what it draws and with what is stars/particles' state.
+field stars : layer id "cos-setup.stars" uuid "90faa5cf-7255-4518-834f-157a057bbc4e" {
+  depth = 5
+}

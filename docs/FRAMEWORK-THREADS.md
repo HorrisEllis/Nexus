@@ -1285,3 +1285,31 @@ every change in em's folder from its own head in memory. em.exe, asked directly,
 in em changed, with only core.exe build and the compiler (--no-changes) running. T32's fault, again: two appenders; the guard asks only for a program with em's own
 fingerprint. Spec: Emerge core.spec.eg ADDENDUM OA1 (an owner mark on the database; a second program asks the owner by the pulse or is refused by name). It also says
 where em belongs: his "em is a model" and "inference" (inference runs it); em asked directly beside a running inference is the second appender.
+
+## T34 — "i want my framework used for the build for each piece": EmergeOS mapped through it, 2026-12-20 (mapping executed; the build conceptual; predictions open)
+His words, 2026-12-20: "this is all rebuilding. the os is new. nexus is a reference, i want my framework used for the build for each piece, and
+lenses for each gap to reduce as much noise as possible, keep each piece as small as possible without removing anything." · "step 1 remember.
+index what you have.externalize" · "the way this is designed is the same way the way agents are meant to map, plan,understand, generate , my
+framework for each stage of the pipeline." · "im giving you context. dude. we speccing the os in pieces" · "no were done. all mapped. by me and you.
+the layers. each component of each."
+How his framework ran, step by step (the coder's account):
+  END STATE   his first: "i want our own os", all .eg, bare metal, adaptive, non-linear. Written as EO1 to EO10 before any part (os.spec.eg).
+  HAVE        Nexus read as the reference, not the base: Emerge's compiler and core, Cortex's memory systems, the intelligence system, RAID, COS,
+              Idearium, WARP 2, FieldPacket, his own specs (cocreation, remote-desktop, cfr, ESS, Signal to Noise). Each reading names its source.
+  GAP         each layer's missing pieces named as built / not built (architecture.spec.eg cores_and_channels: has, not_built).
+  LENSES      applied by the coder on the gaps, not run (lenses/lens.eg still asks the retired port 3749): tension (sharing against portability:
+              share by hash), inverse (reshaping needs brakes B1 to B3), negative space (self-wiring cannot be read from code: the ledger on every
+              crossing), contrast (many channels are fast only where work does not wait on itself).
+  SMALLEST    the first proof named, not run: the smallest kernel inside COS; then two cores sharing one part by its hash.
+  REMEMBER    externalized: docs/emergeos.eg in Emerge, his 32 messages word for word, 78 quotes checked by program against the transcript.
+What it was, honestly: the mapping is executed (files, checked); the build is conceptual (no OS code yet). His correction mid-way kept: the coder
+twice turned context into a task list and a proposed build; he said "i didn't ask for that" and "im giving you context". After it the coder only
+wrote what he said into the spec that owns it. Three readings of FieldPackets were written; two were wrong and are kept, marked wrong.
+PREDICTIONS, registered before any run (each to be marked held, failed or open, never rewritten):
+  P1  a core that uses another core's part by its hash keeps working after the other core is deleted. Measure: delete it, run the first core's test.
+  P2  one job split where Emerge's dag finds the pieces independent runs faster on two channels than on one; a job whose pieces wait on each other
+      does not. Measure: both timed, one channel against two. Needs the runtime's second thread first.
+  P3  the smallest kernel boots inside COS's virtual disk with no Linux beneath it. Measure: it boots and answers one FieldPacket.
+Evidence: emerge/spec/os.spec.eg (ADDENDUM 2026-12-20), emerge/spec/architecture.spec.eg, warp-2/spec/warp-2.spec (ADDENDUM 2026-12-20), Emerge
+docs/emergeos.eg, Idearium spec/fixes.note.eg; FieldPacket's passphrase built and tested the same day (PROOF-OF-COMPETENCY 2026-12-20);
+ledger 2026-12-19.ledger.eg e167 to e175. P1, P2, P3: open.

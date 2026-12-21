@@ -1,0 +1,8 @@
+field entry : entry id "emerge.entry.2026-12-21.e-f2c-f3" uuid "a91d4c27-5e3b-4f80-b6d2-38c7e1f9a054" {
+  spec = "emerge/spec/os/kernel/kernel.spec.eg"
+  addendum = "F2c AND F3: THE LINEAGE NEVER OVERWRITTEN, UNITS KEEP THEIR PLACES, THE FIELD LAYS THE PROGRAM"
+  why = "the lineage appends every build, chained, never overwritten (his words); each unit laid where the field holds it, so an edit changes only that unit and what reaches it (2 of 93, was 46); the same bytes when nothing changed (Nexus ledger 2026-12-21 e86 on)"
+  words = ["lineage is bound to the fingerprint and warp 2 ledger. doesnt overwrite", "F2c: data that does not move, units written in place · F3 on: the field writes the program · these. use my framework to get there as effient as possible without losing quality or power or conintuity"]
+  by = "the coder (Claude, session 2fa6d8c3), for James Brooks"
+  tests = ["emerge/lang/native/place.test.eg", "emerge/lang/native/test/lineage.test.eg", "emerge/lang/native/code_at.test.eg", "emerge/lang/native/unit_bytes.test.eg", "emerge/spec/os/kernel/kernel.spec.test.eg"]
+}

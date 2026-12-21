@@ -1,4 +1,4 @@
-¿¡fromutf-8source@41fc57dbf16be8464d507a9c2ba200d93ee0cc91caeb0b5c2bcf640adc5064e5™°// kinds/core/emerge.eg î@ Emerge's own core: everything the compiler carries inside itself, declared here and nowhere else.
+¿¡fromutf-8source@317b39bb41ee24ae4a5fad5e9ba6a5c3256bd571f82259da04ea708a32195424∑¯// kinds/core/emerge.eg î@ Emerge's own core: everything the compiler carries inside itself, declared here and nowhere else.
 // James Brooks, 2026-12-13: "everything starts from the core, even the core of emerge" ∑ "nothing is hardcoded." ∑ "okay were working on emerge.
 // getting all of this built into the core and encoder". The compiler is built from this file: lang/native/carry.eg reads it and writes
 // lang/native/carried.eg, every piece's text with its uses mapped to the names it is carried under. A piece is added, removed or moved
@@ -306,6 +306,10 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     as = "<core>/crossing/meeting.eg"
     from = "emerge/lang/cie/core/crossing/meeting.eg"
   }
+  field core.crossing.unfired : module id "core.emerge.core.crossing.unfired" uuid "e2a90c54-7b1f-4d3a-8c66-91d0b7f35a1c" {
+    as = "<core>/crossing/unfired.eg"
+    from = "emerge/lang/cie/core/crossing/unfired.eg"
+  }
   field core.crossing.through : module id "core.emerge.core.crossing.through" uuid "3e079e2c-ca45-4f1f-8b7f-f28aa7760416" {
     as = "<core>/crossing/through.eg"
     from = "emerge/lang/cie/core/crossing/through.eg"
@@ -406,5 +410,240 @@ field emerge : core id "core.emerge" uuid "100c692d-ce6c-41f7-8cb8-29bd57be2d8f"
     as = "<platforms>/windows.eg"
     from = "kinds/core/platforms/windows.eg"
   }
+  // OS3 (spec/os.spec.eg): the runtime on a machine with no OS, its firmware answering; one part a file
+  field platforms.uefi : platform id "core.emerge.platforms.uefi" uuid "99c68726-ded1-4e03-bb03-cbf78a5e8ac0" {
+    as = "<platforms>/uefi.eg"
+    from = "kinds/core/platforms/uefi.eg"
+  }
+  // PA (spec/os.spec.eg ADDENDUM 2026-12-21 (b)): the machine code of each platform, one unit a file (code); and this list itself (core), carried so
+  // that a piece is found by its uuid
+  field win_start : code id "core.emerge.win_start" uuid "d14ccddb-e4c5-4530-8c57-db050e10832e" {
+    as = "win_start"
+    from = "emerge/lang/native/win/start.eg"
+  }
+  field win_end : code id "core.emerge.win_end" uuid "b67ee68c-502e-4ac2-b3ae-9786d1fd879f" {
+    as = "win_end"
+    from = "emerge/lang/native/win/end.eg"
+  }
+  field win_memory : code id "core.emerge.win_memory" uuid "8ef7b99d-32b0-4e97-99d9-de1bae806208" {
+    as = "win_memory"
+    from = "emerge/lang/native/win/memory.eg"
+  }
+  field win_window : code id "core.emerge.win_window" uuid "cf7bd6ca-7ce7-46b2-a161-bd502249e482" {
+    as = "win_window"
+    from = "emerge/lang/native/win/window.eg"
+  }
+  field win_service : code id "core.emerge.win_service" uuid "4834442b-e0f6-49ea-9aef-150913bb5369" {
+    as = "win_service"
+    from = "emerge/lang/native/win/service.eg"
+  }
+  field linux_end : code id "core.emerge.linux_end" uuid "27e2be51-ac37-4425-98f9-4850cffde15d" {
+    as = "linux_end"
+    from = "emerge/lang/native/linux/end.eg"
+  }
+  field efi_start : code id "core.emerge.efi_start" uuid "1a7fb5b1-e567-482b-8f58-496ebc484289" {
+    as = "efi_start"
+    from = "emerge/lang/native/efi/start.eg"
+  }
+  field efi_end : code id "core.emerge.efi_end" uuid "02b86958-9f21-4501-9233-30f977178ce9" {
+    as = "efi_end"
+    from = "emerge/lang/native/efi/end.eg"
+  }
+  field list : core id "core.emerge.list" uuid "9b111d25-073d-4aac-a4e7-24a9267dc082" {
+    as = "<emerge>/emerge.eg"
+    from = "kinds/core/emerge.eg"
+  }
+  field efi_table : runtime id "core.emerge.efi_table" uuid "4aac563a-c7e2-47e4-9a72-0ae438039ff3" {
+    as = "efi_table"
+    from = "emerge/lang/native/efi/table.eg"
+  }
+  field efi_page : runtime id "core.emerge.efi_page" uuid "6332f3eb-61b7-4e4c-9955-a43d579350ef" {
+    as = "efi_page"
+    from = "emerge/lang/native/efi/page.eg"
+  }
+  field efi_image : runtime id "core.emerge.efi_image" uuid "dd557118-fdc4-49d8-8856-61fbfd5800d9" {
+    as = "efi_image"
+    from = "emerge/lang/native/efi/image.eg"
+  }
+  field efi_enter : runtime id "core.emerge.efi_enter" uuid "0d2a606d-9048-4c10-848e-c68692fee34e" {
+    as = "efi_enter"
+    from = "emerge/lang/native/efi/enter.eg"
+  }
+  field efi_leave : runtime id "core.emerge.efi_leave" uuid "607f3b6e-932f-4607-84bd-35fd95e230ca" {
+    as = "efi_leave"
+    from = "emerge/lang/native/efi/leave.eg"
+  }
+  field efi_memory : runtime id "core.emerge.efi_memory" uuid "55fc1cbb-8791-4c39-ae29-b653fa1c4625" {
+    as = "efi_memory"
+    from = "emerge/lang/native/efi/memory.eg"
+  }
+  field efi_get16 : runtime id "core.emerge.efi_get16" uuid "d49c48d9-2bc6-47f6-8a5a-866d5c0d5ee8" {
+    as = "efi_get16"
+    from = "emerge/lang/native/efi/get16.eg"
+  }
+  field efi_wide : runtime id "core.emerge.efi_wide" uuid "ce373bcc-ef84-422d-89dd-2e09f45460cb" {
+    as = "efi_wide"
+    from = "emerge/lang/native/efi/wide.eg"
+  }
+  field efi_narrow : runtime id "core.emerge.efi_narrow" uuid "cc70d957-ab2b-456b-b7f1-49d072caf762" {
+    as = "efi_narrow"
+    from = "emerge/lang/native/efi/narrow.eg"
+  }
+  field efi_say : runtime id "core.emerge.efi_say" uuid "f86d1ac8-b639-4d57-90a6-076979b94d56" {
+    as = "efi_say"
+    from = "emerge/lang/native/efi/say.eg"
+  }
+  field efi_wait : runtime id "core.emerge.efi_wait" uuid "c87c14b6-aa3f-420f-8025-08d8fd44236c" {
+    as = "efi_wait"
+    from = "emerge/lang/native/efi/wait.eg"
+  }
+  field efi_pressed : runtime id "core.emerge.efi_pressed" uuid "8f8e5c24-d3b1-4efe-b161-64d359201d67" {
+    as = "efi_pressed"
+    from = "emerge/lang/native/efi/pressed.eg"
+  }
+  field efi_disk : runtime id "core.emerge.efi_disk" uuid "66dd725f-330e-4ac0-b251-a9ec981b7427" {
+    as = "efi_disk"
+    from = "emerge/lang/native/efi/disk.eg"
+  }
+  field efi_path : runtime id "core.emerge.efi_path" uuid "97054164-16a1-43c0-89a0-9389c9f173eb" {
+    as = "efi_path"
+    from = "emerge/lang/native/efi/path.eg"
+  }
+  field efi_file : runtime id "core.emerge.efi_file" uuid "e10b1d5f-4efb-4f3f-8b2a-186266a5427b" {
+    as = "efi_file"
+    from = "emerge/lang/native/efi/file.eg"
+  }
+  field efi_info : runtime id "core.emerge.efi_info" uuid "203a38cb-fbd3-4121-a442-03f2fe0743b3" {
+    as = "efi_info"
+    from = "emerge/lang/native/efi/info.eg"
+  }
+  field efi_open : runtime id "core.emerge.efi_open" uuid "db7018cd-cc44-4850-b3a7-6c561c323d05" {
+    as = "efi_open"
+    from = "emerge/lang/native/efi/open.eg"
+  }
+  field efi_read : runtime id "core.emerge.efi_read" uuid "ef1e2744-e3b2-4647-8dc2-1d9471f4c2c6" {
+    as = "efi_read"
+    from = "emerge/lang/native/efi/read.eg"
+  }
+  field efi_write : runtime id "core.emerge.efi_write" uuid "858545dd-9878-487c-b58d-b6c838c09b5f" {
+    as = "efi_write"
+    from = "emerge/lang/native/efi/write.eg"
+  }
+  field efi_stat : runtime id "core.emerge.efi_stat" uuid "960d07f5-b090-4ff9-8cef-91bb2e95082e" {
+    as = "efi_stat"
+    from = "emerge/lang/native/efi/stat.eg"
+  }
+  field efi_folder : runtime id "core.emerge.efi_folder" uuid "705e1945-113f-4820-b7b0-87d582e74eb9" {
+    as = "efi_folder"
+    from = "emerge/lang/native/efi/folder.eg"
+  }
+  field efi_where : runtime id "core.emerge.efi_where" uuid "db96b7d3-a933-4aaf-9964-4f8fa98af0a9" {
+    as = "efi_where"
+    from = "emerge/lang/native/efi/where.eg"
+  }
+  field efi_seconds : runtime id "core.emerge.efi_seconds" uuid "68231dab-757c-4914-b776-796505483218" {
+    as = "efi_seconds"
+    from = "emerge/lang/native/efi/seconds.eg"
+  }
+  field efi_clock : runtime id "core.emerge.efi_clock" uuid "71244f0a-8cfe-409a-bd78-212f4fb75924" {
+    as = "efi_clock"
+    from = "emerge/lang/native/efi/clock.eg"
+  }
+  field efi_timer : runtime id "core.emerge.efi_timer" uuid "8583ed89-537f-4536-82c0-5bfad9b3cfc3" {
+    as = "efi_timer"
+    from = "emerge/lang/native/efi/timer.eg"
+  }
+  field efi_rest : runtime id "core.emerge.efi_rest" uuid "ed44f3d6-a7e7-4ba6-8903-0d40f102de66" {
+    as = "efi_rest"
+    from = "emerge/lang/native/efi/rest.eg"
+  }
+  field efi_calls : runtime id "core.emerge.efi_calls" uuid "239de57f-4a18-423c-bb02-e6db973cddfd" {
+    as = "efi_calls"
+    from = "emerge/lang/native/efi/calls.eg"
+  }
+  field efi_screen_surface : runtime id "core.emerge.efi_screen_surface" uuid "d051b129-5df3-4313-86f6-ba1b88453e5d" {
+    as = "efi_screen_surface"
+    from = "emerge/lang/native/efi/screen/surface.eg"
+  }
+  field efi_screen_num : runtime id "core.emerge.efi_screen_num" uuid "115860d5-459e-48d9-96e2-609588612e4b" {
+    as = "efi_screen_num"
+    from = "emerge/lang/native/efi/screen/num.eg"
+  }
+  field efi_screen_beat : runtime id "core.emerge.efi_screen_beat" uuid "a8a98e9c-8fc2-4c4c-9f8f-8d75c1706117" {
+    as = "efi_screen_beat"
+    from = "emerge/lang/native/efi/screen/beat.eg"
+  }
+  field efi_screen_fits : runtime id "core.emerge.efi_screen_fits" uuid "5dbca1cc-631a-4b75-8c57-20e9ecaf3a86" {
+    as = "efi_screen_fits"
+    from = "emerge/lang/native/efi/screen/fits.eg"
+  }
+  field efi_screen_open : runtime id "core.emerge.efi_screen_open" uuid "45530af3-7153-4574-8cee-58327cc86565" {
+    as = "efi_screen_open"
+    from = "emerge/lang/native/efi/screen/open.eg"
+  }
+  field efi_screen_show : runtime id "core.emerge.efi_screen_show" uuid "d61b827b-d6ec-4110-9230-532bd03f5cff" {
+    as = "efi_screen_show"
+    from = "emerge/lang/native/efi/screen/show.eg"
+  }
+  field efi_screen_named : runtime id "core.emerge.efi_screen_named" uuid "dc665a36-3216-4122-96a6-4635546d60a8" {
+    as = "efi_screen_named"
+    from = "emerge/lang/native/efi/screen/named.eg"
+  }
+  field efi_screen_next : runtime id "core.emerge.efi_screen_next" uuid "cc149a49-aeb2-4516-a9f6-04b0bca4b86e" {
+    as = "efi_screen_next"
+    from = "emerge/lang/native/efi/screen/next.eg"
+  }
+  field efi_screen_width : runtime id "core.emerge.efi_screen_width" uuid "1df1fb4e-3ab6-445d-8ff6-6df6f5888a50" {
+    as = "efi_screen_width"
+    from = "emerge/lang/native/efi/screen/width.eg"
+  }
+  field efi_screen_height : runtime id "core.emerge.efi_screen_height" uuid "fcf7768b-cce7-45c6-95a1-2944d5f8364b" {
+    as = "efi_screen_height"
+    from = "emerge/lang/native/efi/screen/height.eg"
+  }
+  field efi_screen_with : runtime id "core.emerge.efi_screen_with" uuid "65dc901a-979b-475a-a03f-1d21857615f5" {
+    as = "efi_screen_with"
+    from = "emerge/lang/native/efi/screen/with.eg"
+  }
+  field efi_screen_x : runtime id "core.emerge.efi_screen_x" uuid "0e034608-aa70-4289-8f2e-6b57f5e415aa" {
+    as = "efi_screen_x"
+    from = "emerge/lang/native/efi/screen/x.eg"
+  }
+  field efi_screen_y : runtime id "core.emerge.efi_screen_y" uuid "928777b6-06b0-4a34-ac56-e0cc072a0de6" {
+    as = "efi_screen_y"
+    from = "emerge/lang/native/efi/screen/y.eg"
+  }
+  field efi_screen_full : runtime id "core.emerge.efi_screen_full" uuid "a243b0fc-ecf4-468b-ba08-9ec69267e6f7" {
+    as = "efi_screen_full"
+    from = "emerge/lang/native/efi/screen/full.eg"
+  }
+  field efi_screen_is_full : runtime id "core.emerge.efi_screen_is_full" uuid "3c966564-81dc-4049-9041-04ffc51b7b1a" {
+    as = "efi_screen_is_full"
+    from = "emerge/lang/native/efi/screen/is_full.eg"
+  }
+  field efi_screen_corners : runtime id "core.emerge.efi_screen_corners" uuid "b7100be2-05d0-4f53-8d2e-066a13c4b70a" {
+    as = "efi_screen_corners"
+    from = "emerge/lang/native/efi/screen/corners.eg"
+  }
+  field efi_screen_dropped : runtime id "core.emerge.efi_screen_dropped" uuid "d51191ec-eeb0-4dd4-97e6-2b56bc050c95" {
+    as = "efi_screen_dropped"
+    from = "emerge/lang/native/efi/screen/dropped.eg"
+  }
+  field efi_screen_pick : runtime id "core.emerge.efi_screen_pick" uuid "d4d094b5-0012-4f45-bbc8-ffba9bad4064" {
+    as = "efi_screen_pick"
+    from = "emerge/lang/native/efi/screen/pick.eg"
+  }
+  field em_command : word id "core.emerge.em_command" uuid "529c8a8b-3c04-4d33-bc91-22d6a4f5de1b" {
+    as = "<word>/em_command.eg"
+    from = "emerge/lang/native/words/em_command.eg"
+  }
+  field em_call_to : word id "core.emerge.em_call_to" uuid "d1a53ca4-5bb3-40f6-9bfa-49b8eafa5257" {
+    as = "<word>/em_call_to.eg"
+    from = "emerge/lang/native/words/em_call_to.eg"
+  }
+  field em_call_us : word id "core.emerge.em_call_us" uuid "babd0008-1725-403e-a001-92cdd99fba5c" {
+    as = "<word>/em_call_us.eg"
+    from = "emerge/lang/native/words/em_call_us.eg"
+  }
 }
-ˆ’ıûBNxç“≈ÿ«ù˛¢'∞˙¥)ù8˘kÙπ∞JÓ
+*«}x‡\÷Ó˜ÒÒòÌ‡”∞àŒ-˚}ºîÈ&	

@@ -1,0 +1,18 @@
+// make(what, now)  a new hat from what he says; its id from its first name, never changed after
+use "../hat/wrong.eg" as Wg
+use "../hat/no.eg" as No
+use "../hat/id_of.eg" as I
+use "../hat/empty.eg" as E
+use "../kept/file_of.eg" as F
+use "../kept/numbers.eg" as N
+use "../kept/keep.eg" as K
+fn make(what, now) {
+  let w = Wg.wrong(what)
+  if w != null { return No.no(w) }
+  if not has(what, "name") { return No.no("a hat needs a name") }
+  let id = I.id_of(what.name)
+  if path_exists(F.file_of(id)) or len(N.numbers(id)) > 0 { return No.no("there is already a hat " + id + " (it may be put away)") }
+  var h = { id: id, version: 0, away: false, made: now, changed: now, why: "", copied_from: null }
+  for k, v in E.empty() { h[k] = get(what, k, v) }
+  return K.keep(h, "made", now)
+}

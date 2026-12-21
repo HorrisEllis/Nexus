@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/chat-bot-integrations/chat-bot-integrations.eg — Bot for a chat platform (Discord, Telegram, Slack): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.chat-bot-integrations" uuid "0afa0349-1255-45cd-907e-909267961190" {
+  name = "Bot for a chat platform (Discord, Telegram, Slack)"
+  domain = "automation"
+  heart = ["runtime"]
+  heart_does = "the runtime answers a chat platform's events with commands and scheduled jobs"
+  demand = "Discord and Telegram bots are steady Fiverr gigs"
+  field map : map id "template.chat-bot-integrations.map" uuid "1a8ed9a3-8e9d-4f1f-a0ae-ce182807bfc0" {
+    layers = ["platform events", "commands", "jobs", "storage", "permissions"]
+    cores = ["event core", "command core", "job core", "store core", "permission core"]
+  }
+  field schema : schema id "template.chat-bot-integrations.schema" uuid "080ab551-04df-4848-910f-4388d31d636c" {
+    entities = ["server or group", "member", "command", "job", "setting"]
+  }
+  field parts : parts id "template.chat-bot-integrations.parts" uuid "831dd8c6-091c-44f8-b832-b3f9dd1f5985" {
+    purpose = "a community or team gets a helper inside the chat it already uses"
+    axioms = ["commands answer in a second", "it does only what its role allows", "it survives restarts"]
+    api = ["slash commands", "buttons", "scheduled posts", "moderation actions"]
+    events = ["command ran", "member joined", "job ran", "error"]
+    integration = ["the platform's API", "outside services it calls"]
+    failure_modes = ["the platform rate-limits: queue", "a restart: jobs read back from storage"]
+    build_order = ["connect and answer one command", "storage", "more commands", "jobs", "moderation"]
+    tests = ["every command", "a restart mid-job", "rate limits"]
+  }
+}

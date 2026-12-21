@@ -42,7 +42,7 @@ let _measure = null, _measureErr = null;
 function _getMeasure() {
   if (_measure || _measureErr) return _measure;
   try {
-    const RT = require('../../emerge/emerge/lang/runtime.js');
+    const RT = require('../../../emerge/emerge/lang/runtime.js');
     const built = path.join(__dirname, 'eg-build', 'intelligence', 'cfr', 'measure.js');
     _measure = require(built)(RT.createRuntime({ file: built.replace(/\.js$/, '.eg'), loadModule: (abs, r) => require(abs.replace(/\.eg$/, '.js'))(r) }));
   } catch (e) { _measureErr = e; console.error('[cfr-ledger] measure.eg did not load; entries are written unmeasured:', e.message); }
@@ -50,7 +50,7 @@ function _getMeasure() {
 }
 const _plain = v => (v instanceof Map) ? Object.fromEntries([...v].map(([k, x]) => [k, _plain(x)])) : Array.isArray(v) ? v.map(_plain) : (v && typeof v === 'object' && v.constructor !== Object) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, _plain(x)])) : v;
 const { createCFRField } = require('./field');
-const { CausalGraph   } = require('../../lib/cfr/graph');
+const { CausalGraph   } = require('../../../lib/cfr/graph');
 
 // §DYNAMIC-TENSION 2026-08-23 — James: "I want to use delta to measure the
 // tension gaps... no hardcoded. dynamic updating over time." Lazy,
@@ -61,7 +61,7 @@ const { CausalGraph   } = require('../../lib/cfr/graph');
 let _jaaDB = null;
 function _getJaaDB() {
   if (_jaaDB) return _jaaDB;
-  try { ({ jaaDB: _jaaDB } = require('../../cortex/memory/jaa-db')); } catch (_) { /* real, honest absence — no fabricated fallback */ }
+  try { ({ jaaDB: _jaaDB } = require('../../../cortex/memory/jaa-db')); } catch (_) { /* real, honest absence — no fabricated fallback */ }
   return _jaaDB;
 }
 

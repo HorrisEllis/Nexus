@@ -333,3 +333,29 @@ spec:
 # RS3's spec document: a byte-order mark hid every block (the first head line never matched) — heads are read without
 # it, the bytes kept. CRLF, BOM, tabs, trailing spaces, no final newline and mixed endings round-trip byte-identical; an
 # edit to one block leaves every other block's bytes and hash unchanged. tests: test-spec-document SD-08.
+
+# ═══ ADDENDUM 2026-12-19 — RS12 THE TEMPLATE LIBRARY (maps, schemas, templates by what a project's heart is) ═══
+# James Brooks, 2026-12-19: "decompose feature. we build a pattern and map index overtime to reuse the structure of. like we need to collect
+# maps, schemas and templates. can you make a fuck ton of them. operating system. windows application. module. core. braincore , browser,
+# website," · "like every project has either, an engine, kernal or runtime or a mix right?" · "sure. but im more talking about looking in all
+# domains for all the highest leverage templates. for fiverr, upwork,..." · "look at spec workshop". Kept in Idearium (idea aa732398).
+# HIS FRAMEWORK
+#   end state: the workshop's picker offers a template for each kind of project people pay for, each saying its heart (engine, kernel,
+#     runtime, or a mix), its map (layers and cores), its schema (what it holds) and its 11 parts filled; the library grows over time.
+#   have: spec-engine/templates (19 seeds), the picker (RS5) with DOCUMENT, COS ARCHETYPES, COS BLUEPRINTS and SAVED; the 11 parts
+#     (blocks.yaml, PART_TIERS). Every list but SAVED is written in code (templates.js, cos/archetype, cos/blueprint).
+#   gap (map): no template says its heart; no template for most of what sells (marketplaces' measured demand, below); no folder the picker
+#     reads, so a new template means code.
+#   slope: the templates as .eg data, one per file, beside the 19 seeds (templates/library/<name>/<name>.eg), the pattern they share said
+#     once (templates/library/library.eg); a test that parses every one. The picker reading the folder is RS12b: one reader, its own step.
+#   attack: a template that only names parts is a form, not leverage. Each one says its heart's job, its layers, cores and entities, so a
+#     build can start from it; Bridge-OS (2-Products) is the check of the heart idea: boot phases a runtime, bridge-causal/kernel a kernel,
+#     mesh, trust and DHT engines; a mix, as he said.
+# DEMAND (measured by the marketplaces, read 2026-12-19): Upwork In-Demand Skills 2026 (Feb 2026): top coding skills full stack, web design,
+#   front-end, mobile apps, back-end; AI integration +178%, AI chatbots +71%, AI video +329%. Fiverr sellers: AI and ML development, web,
+#   mobile, automation setup rising; data entry, transcription, simple logos falling. CodeCanyon best sellers: AI content SaaS, multi-vendor
+#   marketplaces, booking and management platforms, on-demand services. SaaS starter kits: auth, teams and tenants, billing, admin.
+# RS12 the library: templates/library/library.eg (the heart vocabulary and the shape every template has) and one folder per template;
+#   templates/library/library.test.eg parses each. Already a seed, so not made again: api-service, ai-agent-system, minimal-kernel,
+#   event-system, plugin-runtime, genesis.
+# RS12b (next, open): the picker lists templates/library as its own tab, LIBRARY, read from the files (no list in code).

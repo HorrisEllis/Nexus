@@ -1,0 +1,110 @@
+// lang/native/place.eg — F2c and F3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (e)): the units laid where the program's field holds
+// them, so a unit that changes moves nothing else. One unit, one job.
+// James Brooks, 2026-12-21: "F2c: data that does not move, units written in place · F3 on: the field writes the program"
+//   place(items, starts, code, last) → { items, units, laid }
+//     items, starts, code: keep_reached's (its items, where each unit begins, whether each unit is code); last: the last build's units from
+//     its lineage (u<n> → { label, at, bytes }), {} when there is none.
+//     Each code unit, and each run of data as one, is laid at the place last holds for its label when it fits the room that place had (up
+//     to the next place; the furthest place's room is open); the others after the end, in their order. The gaps are zero bytes, the
+//     assembler's own padding (x64.eg align). _start keeps 0, the program's entry, or nothing is laid from the field.
+//     units: each unit's { label, at, bytes }, in the order given; laid: "first" (no field), "field", or why the field could not lay it.
+use "./unit_bytes.eg" as ub
+
+fn place(items, starts, code, last) {
+  let first = ub.unit_bytes(items, starts)
+  if len(keys(last)) == 0 { return { items: items, units: first, laid: "first" } }
+  let n = len(starts)
+  let end_of = fn(k) {
+    if k < n { return starts[k] }
+    return len(items)
+  }
+  let size_from = fn(a, z, off) {
+    var o = off
+    var i = a
+    while i < z {
+      o += ub.size_at(items[i], o)
+      i += 1
+    }
+    return o - off
+  }
+  // the field's places, each with the room it had: up to the next place; the furthest one open (-1)
+  var at_of = {}
+  var ats = []
+  for k in sort(keys(last)) {
+    let w = last[k]
+    if not has(at_of, w.label) {
+      at_of[w.label] = w.at
+      ats[len(ats)] = w.at
+    }
+  }
+  ats = sort(ats)
+  var room = {}
+  for i in 0..len(ats) {
+    if i + 1 < len(ats) { room[str(ats[i])] = ats[i + 1] - ats[i] } else { room[str(ats[i])] = -1 }
+  }
+  // each code unit a block; each run of data one block, named data (as the lineage names it)
+  var blocks = []
+  var u = 0
+  while u < n {
+    if code[u] {
+      var name = first[u].label
+      if name == "" { name = "@" + str(first[u].at) }
+      blocks[len(blocks)] = { from: u, to: u + 1, label: name }
+      u += 1
+    } else {
+      let a = u
+      while u < n and not code[u] { u += 1 }
+      blocks[len(blocks)] = { from: a, to: u, label: "data" }
+    }
+  }
+  // a block keeps its place when it fits the room there; the others go after the end
+  var placed = {}
+  var held = []
+  var later = []
+  for bi in 0..len(blocks) {
+    let b = blocks[bi]
+    var put = false
+    if has(at_of, b.label) {
+      let at = at_of[b.label]
+      let r = room[str(at)]
+      if not has(placed, str(at)) and (r < 0 or size_from(starts[b.from], end_of(b.to), at) <= r) {
+        placed[str(at)] = bi
+        held[len(held)] = at
+        put = true
+      }
+    }
+    if not put { later[len(later)] = bi }
+  }
+  if not has(placed, "0") or placed["0"] != 0 { return { items: items, units: first, laid: "_start could not keep its place 0: the first layout" } }
+  var order = []
+  for at in sort(held) { order[len(order)] = { b: placed[str(at)], at: at } }
+  for bi in later { order[len(order)] = { b: bi, at: -1 } }
+  var out = []
+  var units = []
+  for i in 0..n { units[len(units)] = null }
+  var off = 0
+  for o in order {
+    if o.at >= 0 {
+      if o.at < off { return { items: items, units: first, laid: "the field's places overlap at {o.at}: the first layout" } }
+      if o.at > off {
+        var zeros = []
+        for g in 0..(o.at - off) { zeros[len(zeros)] = 0 }
+        out[len(out)] = zeros
+        off = o.at
+      }
+    }
+    let b = blocks[o.b]
+    for v in b.from..b.to {
+      let at = off
+      var i = starts[v]
+      let z = end_of(v + 1)
+      while i < z {
+        out[len(out)] = items[i]
+        off += ub.size_at(items[i], off)
+        i += 1
+      }
+      units[v] = { label: first[v].label, at: at, bytes: off - at }
+    }
+  }
+  return { items: out, units: units, laid: "field" }
+}

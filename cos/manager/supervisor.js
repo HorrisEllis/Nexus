@@ -187,14 +187,30 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
       const fresh = fs.readdirSync(CORE).some((f) => f.endsWith('.state') && now - fs.statSync(path.join(CORE, f)).mtimeMs < 10000);
       // cos-core's file is framed by Emerge (header bytes before the JSON, a signature after it, each opened by a null): the JSON is what lies between
       const t = fresh ? fs.readFileSync(path.join(CORE, 'systems.json'), 'utf8') : '', a = t.indexOf('{'), z = t.indexOf('\u0000', a);
-      if (fresh) held = (JSON.parse(t.slice(a, z < 0 ? undefined : z)).systems || []).map((x) => ({ name: x.name, script: String((x.args || [])[0] || '').replace(/\\/g, '/') }));
+      if (fresh) held = (JSON.parse(t.slice(a, z < 0 ? undefined : z)).systems || []).map((x) => ({ name: x.name, script: String((x.args || [])[0] || x.cmd || "").replace(/\\/g, "/") }));   // HR7: a system that is its own program (inference.exe) is known by it
     } catch (_) { held = null; }
     _coreSeen = { at: now, held }; return held;
   }
-  function coreHolds(s) {
-    const held = _coreHeld(); if (!held || !s) return false;
+  function coreHolds(s) { return !!coreName(s); }
+  // HR7 (2026-12-20, his: "okay get the cos ui working so i can actually use nexys"): the name cos-core knows it by (raid holds idearium's script)
+  function coreName(s) {
+    const held = _coreHeld(); if (!held || !s) return null;
     const args = [s.decl.cmd, ...(s.decl.args || [])].map((a) => String(a || '').replace(/\\/g, '/'));
-    return held.some((h) => h.name === s.decl.name || (/\.(js|eg|exe)$/i.test(h.script) && args.some((a) => a.endsWith(h.script))));
+    const h = held.find((x) => x.name === s.decl.name) || held.find((x) => /\.(js|eg|exe)$/i.test(x.script) && args.some((a) => a && (a.endsWith(x.script) || x.script.endsWith("/" + a))));
+    return h ? h.name : null;
+  }
+  // HR7: what cos-core says of it (its <name>.state, framed as systems.json is), and an act asked of it by its plain <name>.ask (asks/ask_of.eg)
+  function coreState(cn) {
+    // its signature follows the JSON with no null between: the JSON is read to its own closing brace
+    try { const t = fs.readFileSync(path.join(CORE, cn + '.state'), 'utf8'), a = t.indexOf('{'); let d = 0, q = false, z = -1;
+      for (let i = a; i < t.length; i++) { const c = t[i]; if (q) { if (c === '\\') i++; else if (c === '"') q = false; continue; }
+        if (c === '"') q = true; else if (c === '{') d++; else if (c === '}' && --d === 0) { z = i + 1; break; } }
+      return z < 0 ? null : JSON.parse(t.slice(a, z)); } catch (_) { return null; }
+  }
+  function coreAsk(s, act, by) {
+    const cn = coreName(s); if (!cn) return false;
+    try { fs.writeFileSync(path.join(CORE, cn + '.ask'), act); write('asked', s.decl.name, `cos-core was asked to ${act} it (cos/data/supervisor/${cn}.ask)`, { by }); return true; }
+    catch (e) { return false; }
   }
   const S = new Map();   // name → { decl, state, proc, pid, crashes[], restarts, backoffMs, timers, lastActivity, startedAt, by, circuit, lastExit }
   const add = (d) => S.set(d.name, { decl: d, state: 'declared', proc: null, pid: null, crashes: [], restarts: 0, backoffMs: P.restart.backoffMs[0],
@@ -518,7 +534,10 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   const must = (name) => { const s = S.get(name); if (!s) throw new Error(`no system "${name}" is declared (its compartment.json has no runtime.process)`); return s; };
   const running = (s) => !!s.proc;
 
-  function start(name, { by = 'person' } = {}) { const s = must(name); if (running(s)) { s.lastActivity = Date.now(); return { ...view(s), said: 'already running: nothing done' }; } /* asked for is used: the pipeline talks to a model's own port, unseen here, and lost it mid-build (2026-12-17) */ clearTimers(s); spawnNow(name, by); return view(s); }
+  function start(name, { by = 'person' } = {}) { const s = must(name);
+    if (coreHolds(s)) { const st = coreState(coreName(s)); if (st && st.running) return { ...view(s), said: 'already running under cos-core: nothing done' };
+      coreAsk(s, 'start', by); return { ...view(s), said: 'cos-core was asked to start it' }; }
+    if (running(s)) { s.lastActivity = Date.now(); return { ...view(s), said: 'already running: nothing done' }; } /* asked for is used: the pipeline talks to a model's own port, unseen here, and lost it mid-build (2026-12-17) */ clearTimers(s); spawnNow(name, by); return view(s); }
   // 2026-12-02 — the session hook (cos/session-hook/hook.eg, native Emerge; his "it only needs to hook into the superviser"): a windowed system runs
   // in his session, held by the hook, never by this process. The supervisor asks by node file (<name>.ask: start | stop | restart, the persistence
   // law) and reads the hook's <name>.state (watchDesktop below). Without the hook built, the file waits unread and the old way stands.
@@ -548,6 +567,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
   }
   function stop(name, { by = 'person' } = {}) {
     const s = must(name);
+    if (coreHolds(s)) { coreAsk(s, 'stop', by); return { ...view(s), said: 'cos-core was asked to stop it' }; }   // HR7
     if (s.state === 'desktop' && hookState(name)) { hookAsk(name, 'stop', by); return { ...view(s), said: 'the session hook was asked to stop it' }; }
     clearTimers(s); if (!running(s)) { if (s.state !== 'circuit-open') s.state = 'stopped'; return { ...view(s), said: 'not running' }; }
     _unpauseForExit(s); s.state = 'stopping'; s.by = by; const p = s.proc;
@@ -558,6 +578,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     return view(s);
   }
   function restart(name, { by = 'person' } = {}) { const s = must(name);
+    if (coreHolds(s)) { coreAsk(s, 'restart', by); return { ...view(s), said: 'cos-core was asked to restart it' }; }   // HR7
     if (s.state === 'desktop' && hookState(name)) { hookAsk(name, 'restart', by); return { ...view(s), said: 'the session hook was asked to restart it' }; }
     if (!running(s)) return start(name, { by }); _unpauseForExit(s); s.state = 'restarting'; s.by = by; const p = s.proc;
     _askStopHook(s,
@@ -725,6 +746,13 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
 
   function view(s) {
     const d = eff(s.decl);
+    const cn = coreName(s);   // HR7: one cos-core holds is shown as cos-core says it is
+    if (cn) { const st = coreState(cn) || {}; const was = [s.state, s.startedAt, s.by];
+      s.state = st.running ? 'up' : (st.state === 'running' ? 'up' : (st.state || 'declared')); s.startedAt = st.since || null; s.by = "cos-core";
+      const v = view2(s, d); [s.state, s.startedAt, s.by] = was; return { ...v, heldBy: 'cos-core', coreName: cn, why: st.why || null }; }
+    return view2(s, d);
+  }
+  function view2(s, d) {
     return { name: d.name, system: d.system, importedFrom: d.importedFrom || null, state: s.state === 'desktop' && s.desktopUp ? 'up' : s.state, inYourSession: s.state === 'desktop' ? !!s.desktopUp : undefined, hook: s.state === 'desktop' ? (s.hook || null) : undefined, pause: s.pause ? { ...s.pause, pids: [...s.pause.pids] } : null, pid: s.pid || s.deskPid || null, heldBy: s.pid ? 'cos' : s.deskPid ? 'his session' : null, port: d.healthUrl ? Number((/:(\d+)/.exec(d.healthUrl) || [])[1]) || null : null,
       healthUrl: d.healthUrl || null, ui: d.ui || null, critical: !!d.critical, compartment: d.compartment || null, walled: !!(d.boundary && d.boundary.allow), wallMode: d.boundary ? (d.boundary.mode || 'enforce') : null, wallVia: d.boundary && d.boundary.allow ? (/electron/i.test(String(d.cmd)) ? 'NODE_OPTIONS' : '--require') : null, bootPhase: d.onDemand ? null : (d.phase ?? null), onDemand: !!d.onDemand,
       restarts: { count: s.restarts, last: s.lastExit ? s.lastExit.ts : null, backoffMs: s.backoffMs }, circuit: { ...s.circuit }, startedAt: s.startedAt, by: s.by,

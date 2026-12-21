@@ -15,6 +15,7 @@ use "./said_spec.eg" as Sp
 use "./things.eg" as T
 use "./heard.eg" as H
 use "./road.eg" as Rd
+use "./rule_gaps.eg" as RG
 let FORMS = "/raid/canvas/automation/pipeline/idearium/build/forms"
 fn _t(id, does, needs, gives, of) = { id: id, does: does, needs: needs, gives: gives, of: of }
 fn _whole(needs) = _t("whole", "The whole map: every gap filled", needs, ["whole"], { kind: "whole" })
@@ -238,8 +239,12 @@ fn system_does(p, old, t, tasks) {
     let g = _gaps(m, tasks)
     r.put = _of_gaps(g)
     if len(g) > 0 { r.put = r.put + [_whole(["read"] + map(g, fn(q) = _gap_id(q)))] }
-    r.came = "keeps " + join(map(m.w.records, fn(x) = x.name), ", ") + ". " + str(len(m.w.events)) + " things can happen, " + str(len(m.w.rules)) + " rules, " + str(len(g)) + " gaps"
-    r.gap = _lines(m.r.notes)
+    // EMB27 c1: a rule no part does is a gap, a .task with its .idea, and is said; never "0 gaps" while one is open
+    let open = RG.rule_gaps(p.dir, p.name, m.w)
+    r.came = "keeps " + join(map(m.w.records, fn(x) = x.name), ", ") + ". " + str(len(m.w.events)) + " things can happen, " + str(len(m.w.rules)) + " rules, " + str(len(g)) + " gaps to pick, " + str(open) + " rules nothing does yet (each an open slot of its core, rules/<id>)"
+    var notes = m.r.notes
+    if open > 0 { notes = notes + [str(open) + " rules nothing does yet"] }
+    r.gap = _lines(notes)
   }
   if kind == "gap" {
     let q = t.of.q

@@ -1,0 +1,2 @@
+// lang/native/efi/image.eg — the program's own handle, as the firmware knows it.
+fn efi_image() { return mem_get(entry_sp() - 16) }

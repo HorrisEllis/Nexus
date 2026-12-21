@@ -1,0 +1,63 @@
+// emerge/spec/os/hardware/hardware.spec.eg — the hardware core of EmergeOS (layer: hardware), in the spec compiler's shape (emerge/kinds/spec.eg).
+// One core, one file. His words in context.his, word for word (checked against the session transcript, 2026-12-20); the rest is the coder's
+// reading of his design and of the code, his to correct. Each part says in fails what breaks it and whether it is BUILT. When the core is laid
+// (core.exe new), this file moves into its spec slot. The whole: emerge/spec/architecture.spec.eg; his words in full: docs/emergeos.eg.
+field hardware : spec id "spec.emergeos.hardware" uuid "3275ef99-9d64-4882-98b7-5d950b095a7d" {
+  field identity : identity id "spec.emergeos.hardware.identity" uuid "684ba6e1-59b7-44b5-950f-005fdbc26f7a" {
+    name = "hardware"
+    kind = "core"
+    layer = "hardware"
+    file = "emerge/os/hardware/hardware.eg"
+  }
+  field context : context id "spec.emergeos.hardware.context" uuid "973ef522-db88-4855-b7fd-5a92c39975a6" {
+    sources = ["emerge/spec/architecture.spec.eg", "emerge/spec/os.spec.eg", "docs/emergeos.eg", "emerge/spec/cores-as-layers.note.eg"]
+    history = "Emerge runs on Linux (rt.eg) and Windows (rt_win.eg) today, one runtime a machine; UEFI (rt_efi.eg) is not written. architecture.spec.eg rebuild piece 1."
+    relationships = ["kernel: stands on it", "network: its network door carries FieldPackets", "supervisor: COS runs it in a virtual disk first"]
+    his = ["hardware core", "yeah i want bare metal."]
+  }
+  field intent : intent id "spec.emergeos.hardware.intent" uuid "6e8814d5-704a-47d6-acdf-94c1a8e827e9" {
+    functions = ["enter", "screen", "keys", "files", "clock", "network", "sound", "threads"]
+    capabilities = ["entry: gives entered", "doors: gives door words", "threads: gives threads", "devices: gives hardware core"]
+    purpose = "answers the machine, so every core above asks the same words on any machine"
+  }
+  field contract : contract id "spec.emergeos.hardware.contract" uuid "3512f2a0-6b86-4bdb-88ab-ee9f6cf9714a" {
+    holds = ["made from the kernel and slotted into its layer, owning no other core", "its components dumb, wired only by the core", "every crossing a FieldPacket, through the signal-to-noise filter, on the ledger", "nothing hardcoded: what it holds is data in its database"]
+    smallest = "one colour on the screen from UEFI, in QEMU"
+  }
+  field end_state : end_state id "spec.emergeos.hardware.end_state" uuid "0ede6e14-ab01-4a38-9d0a-be73df523b6e" {
+    field e1 : expectation id "spec.emergeos.hardware.end_state.e1" uuid "01332d2c-f917-4095-ac7e-28dfe1f1cdc7" {
+      says = "kernel stands on it"
+      needs = ["hardware core", "threads"]
+    }
+  }
+  field parts : parts id "spec.emergeos.hardware.parts" uuid "154c4b0e-a7b2-4ab3-88e6-7f8a5da77e54" {
+    handed = ["machine"]
+    field entry : part id "spec.emergeos.hardware.parts.entry" uuid "46f76fa4-ee0a-42ad-aeb0-8fa81a6d8e55" {
+      takes = ["machine"]
+      gives = ["entered"]
+      fails = "a machine with no runtime: Linux and Windows BUILT (rt.eg, rt_win.eg); UEFI NOT BUILT (rt_efi.eg, pe.eg writes no subsystem 10)"
+      level = 0
+    }
+    field doors : part id "spec.emergeos.hardware.parts.doors" uuid "5b85fb5b-d33f-4f30-bd47-b14f9f109282" {
+      takes = ["entered"]
+      gives = ["door words"]
+      fails = "a door word (screen, keys, files, clock, network, sound) with no answer on this machine; BUILT on Linux and Windows"
+      level = 1
+    }
+    field threads : part id "spec.emergeos.hardware.parts.threads" uuid "bac74871-a938-4dcc-824a-78170bb49645" {
+      takes = ["entered"]
+      gives = ["threads"]
+      fails = "one thread only: Emerge code runs on one thread today (rt_win.eg starts one other, for the service dispatcher); NOT BUILT"
+      level = 1
+    }
+    field devices : part id "spec.emergeos.hardware.parts.devices" uuid "daa8e986-b085-418a-801d-5939a7a09bba" {
+      takes = ["door words"]
+      gives = ["hardware core"]
+      fails = "a device used that the hardware core does not list as a unit in its database; NOT BUILT"
+      level = 2
+    }
+  }
+  field axioms : axioms id "spec.emergeos.hardware.axioms" uuid "bc76115b-f312-4263-b4d0-c54c10ff176e" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
+  }
+}

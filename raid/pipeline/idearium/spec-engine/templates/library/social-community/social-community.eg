@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/social-community/social-community.eg — Social network or community: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.social-community" uuid "0023985a-623b-4874-b844-4c21265778a7" {
+  name = "Social network or community"
+  domain = "web"
+  heart = ["engine"]
+  heart_does = "the feed engine: posts, follows, reactions, and what each person sees"
+  demand = "community and social app builds are common Upwork projects"
+  field map : map id "template.social-community.map" uuid "2724ea88-be5a-47c9-bcab-3ae6e863cd54" {
+    layers = ["profiles", "posts", "follows", "feed", "reactions", "comments", "messages", "moderation"]
+    cores = ["profile core", "post core", "follow core", "feed engine", "reaction core", "message core", "moderation core"]
+  }
+  field schema : schema id "template.social-community.schema" uuid "973cb705-ca6c-46d3-87a9-1287d84c1a24" {
+    entities = ["user", "profile", "post", "follow", "reaction", "comment", "message", "report"]
+  }
+  field parts : parts id "template.social-community.parts" uuid "94ac5497-27c6-4eb3-a40d-1e3df81d3151" {
+    purpose = "people share and see what matters to them, safely"
+    axioms = ["a person controls who sees their posts", "reports are seen by a human", "the feed is explainable"]
+    api = ["post", "follow", "react", "comment", "message", "report", "block"]
+    events = ["posted", "followed", "reacted", "reported", "blocked"]
+    integration = ["email", "push", "media storage"]
+    failure_modes = ["spam: rate limits and reports", "a viral post: the feed is cached"]
+    build_order = ["profiles", "posts", "follows", "the feed", "reactions and comments", "moderation", "messages"]
+    tests = ["a blocked person sees nothing", "a post reaches followers only when private"]
+  }
+}

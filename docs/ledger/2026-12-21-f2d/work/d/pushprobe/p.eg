@@ -1,0 +1,7 @@
+let n = 15000
+var a = []
+for i in 0..n { a = push(a, i) }
+print("push " + str(len(a)))
+var b = []
+for i in 0..n { b[len(b)] = i }
+print("place " + str(len(b)))

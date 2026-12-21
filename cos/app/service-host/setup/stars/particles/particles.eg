@@ -1,0 +1,10 @@
+// particles — the sparks rising (chat.eg's stars). A bundle of its primitives.
+component Particles {
+  state { draws: "particles", hues: [265, 190, 160, 300], rise: 34, dot: 1, light_hue: 262, last: 0 }
+  in rise_at(x: { rise: num }) {
+    state.rise = x.rise
+  }
+  in place(x: { i: num, k: num }) {
+    state.last = spark.rand(x.i, x.k)
+  }
+}

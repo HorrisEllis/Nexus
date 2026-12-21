@@ -1,0 +1,10 @@
+// put_away(id, why, now)  a hat set aside, as a new version: never deleted
+use "./read.eg" as R
+use "../kept/keep.eg" as K
+fn put_away(id, why, now) {
+  let r = R.read(id)
+  if not r.ok or r.hat.away { return r }
+  var h = r.hat
+  h.away = true
+  return K.keep(h, why, now)
+}

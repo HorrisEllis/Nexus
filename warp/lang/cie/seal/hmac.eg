@@ -1,0 +1,51 @@
+// emerge/lang/cie/seal/hmac.eg -- HMAC-SHA256 (RFC 2104) on the sha256 builtin. The seal's keyed-integrity primitive.
+// James Brooks, 2026-12-19: "Like an encrypted boot ledger that seals it completely like bridge os does?" -- the ledger's HMAC.
+// Reimplements his own Bridge-OS crypto-engine.hmac in pure .eg. No JS. A key and a message (byte buffers) in, 32 bytes out.
+// SHA-256 block size is 64 bytes. Proven against RFC 4231 by hmac.test.eg.
+
+fn _to_ints(b) {
+  var out = []
+  var i = 0
+  let n = len(b)
+  while i < n {
+    out[i] = b[i]
+    i = i + 1
+  }
+  return out
+}
+
+/** HMAC-SHA256: key and msg are byte buffers; returns a 32-byte buffer. */
+fn hmac_sha256(key, msg) {
+  var k = _to_ints(key)
+  if len(k) > 64 { k = _to_ints(sha256(key)) }
+  while len(k) < 64 { k[len(k)] = 0 }
+
+  // inner = sha256( (k ^ ipad) || msg )
+  var inner_in = []
+  var i = 0
+  while i < 64 {
+    inner_in[i] = k[i] ^ 0x36
+    i = i + 1
+  }
+  let m = _to_ints(msg)
+  var j = 0
+  while j < len(m) {
+    inner_in[64 + j] = m[j]
+    j = j + 1
+  }
+  let inner = _to_ints(sha256(bytes(inner_in)))
+
+  // outer = sha256( (k ^ opad) || inner )
+  var outer_in = []
+  i = 0
+  while i < 64 {
+    outer_in[i] = k[i] ^ 0x5c
+    i = i + 1
+  }
+  j = 0
+  while j < len(inner) {
+    outer_in[64 + j] = inner[j]
+    j = j + 1
+  }
+  return sha256(bytes(outer_in))
+}

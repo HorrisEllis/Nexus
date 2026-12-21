@@ -17,20 +17,48 @@
 use "./x64.eg" as x
 use "./elf.eg" as elf
 use "./pe.eg" as pe
+use "./efi.eg" as efi
+use "./code.eg" as machine
+use "./unit_bytes.eg" as ub
+use "./place.eg" as pl
 
 // CIE12_windows (2026-11-30, his "Yes, CIE12 now"): the target the bundle is written for. "linux" (the default) is untouched, byte for byte;
-// "windows" writes a PE32+ that talks to KERNEL32 through rt_win.eg (win_sys6, win_call) instead of the Linux kernel.
-var TARGET = "linux"
-var WIN_IMPORTS = {}
+// "windows" writes a PE32+ that talks to KERNEL32 through rt_win.eg (win_sys6, em_command) instead of the Linux kernel.
+// what the platform's core said (platforms.eg), and the system it names, which is what built_for() says. Nothing here asks which platform it is: what a
+// platform does its own way it says in its file (PA, spec/os.spec.eg ADDENDUM 2026-12-21 (b); James Brooks: "these are supposed to be agnostic.")
+var TARGET = ""
+var PLATFORM = null
+// its machine code, read: how a program starts, how it ends, and what else it needs; and the places in it a runtime may ask for
+var STARTS = []
+var ENDS = []
+var UNITS = []
+var PLACES = {}
+var IMPORTS = {}
 // 2026-12-10 — a program whose own code opens a window (surface_open) is written as a Windows GUI program (PE subsystem 2), so Windows opens
 // no console window beside it; every other program stays a console one (3). James Brooks: "i don't want the console/command prompt popping up."
 var WINDOWED = false
 // the doors this platform answers, and every door any platform declares (both read from the platforms' cores, emerge.eg)
 var DOORS_HERE = []
 var DOORS_ANY = []
+// a piece of the platform's machine code, read (code.eg): the functions it asks the machine for are listed with the program's own
+fn pieces_of(text) {
+  let p = machine.read(text, rt_label, rt_global)
+  for n in p.needs { ask_for(n[0], n[1]) }
+  for n in p.places { PLACES[n] = true }
+  return p.items
+}
+fn ask_for(library, name) {
+  if not has(IMPORTS, library) { IMPORTS[library] = {} }
+  IMPORTS[library][name] = true
+}
+fn put(items) { for it in items { e(it) } }
 fn set_target(c, any) {
-  // a system is what this code generator can write for: the Linux kernel (ELF) or KERNEL32 (PE32+); the platform's core names it
-  if c.system != "linux" and c.system != "kernel32" { raise("emerge: the {c.name} core asks for system {c.system}; this code generator writes for linux and kernel32") }
+  // a file is what this code generator can write (FILES, below); the platform's core names one
+  if not has(FILES, c.file) { raise("emerge: the {c.name} core asks for a file of kind {c.file}; this code generator writes {join(sort(keys(FILES)), ", ")}") }
+  PLATFORM = c
+  STARTS = map(c.start, pieces_of)
+  ENDS = map(c.end, pieces_of)
+  UNITS = map(c.code, pieces_of)
   TARGET = c.system
   DOORS_HERE = c.doors
   DOORS_ANY = any
@@ -47,7 +75,18 @@ fn door_of(name, doors) {
 
 var code = []
 var data = []
-var lbl = 0
+// F2d-1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f)): labels counted per module and named with it, so a module's names
+// depend on its own source only, not on what was compiled before it ("_" before any module)
+var lbl_of = {}
+// F1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (b)): where each kept unit begins in what keep_reached gives back, and each
+// unit's place and size in the code (unit_bytes.eg), for the lineage
+var KEPT_STARTS = []
+var KEPT_CODE = []
+var KEPT_TO = []
+// (e): the last build's units from the program's lineage (set_last), and how this build was laid (laid)
+var LAST = {}
+var LAID = ""
+var UNITS = []
 var strs = {}
 var locs = {}
 var mods = {}
@@ -70,8 +109,11 @@ var thunks = {}
 fn e(item) { code[len(code)] = item }
 fn d(item) { data[len(data)] = item }
 fn fresh(p) {
-  lbl += 1
-  return p + str(lbl)
+  var m = "_"
+  if mod != null { m = mod.id }
+  let k = get(lbl_of, m, 0) + 1
+  lbl_of[m] = k
+  return p + ":" + m + ":" + str(k)
 }
 fn refuse(what) { raise("native: {what} is not in the native subset yet") }
 
@@ -1111,14 +1153,8 @@ let BUILTINS = {
   // CA9 c (2026-12-04): a setting the children inherit (rt_win.eg SetEnvironmentVariableA); Windows only so far
   env_set: ["rt_b_env_set", 2, 2]
 }
-// 2026-12-02: on the Windows target the process builtins are KERNEL32's (rt_win.eg rt_w_proc_*); Linux keeps rt.eg's, byte for byte
-let WIN_PROC = { proc_run: "rt_w_proc_run", proc_start: "rt_w_proc_start", proc_start_io: "rt_w_proc_start_io", proc_wait: "rt_w_proc_wait", proc_wait_ms: "rt_w_proc_wait_ms", proc_signal: "rt_w_proc_signal",
-  list_dir: "rt_w_list_dir",   // 2026-12-02: FindFirstFileA (the door in Emerge needed it)
-  hold_file: "rt_w_hold_file", drop_file: "rt_w_drop_file",   // OA2 (2026-12-18): CreateFileA, others may read
-  remove_path: "rt_w_remove_path", move_path: "rt_w_move_path",   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
-  packet_listen: "rt_w_packet_listen", packet_send: "rt_w_packet_send", packet_read: "rt_w_packet_read", packet_close: "rt_w_packet_close" }   // PR4 a: WS2_32 UDP   // CA9 b, 2026-12-04: DeleteFileA, RemoveDirectoryA, MoveFileExA (the service kind needed them)
 fn rt_name_of(name, b) {
-  if TARGET == "kernel32" and has(WIN_PROC, name) { return WIN_PROC[name] }
+  if has(PLATFORM.answers, name) { return PLATFORM.answers[name] }     // the platform's own function, as its core says
   return b[0]
 }
 fn surface_gate(name) {
@@ -1131,7 +1167,14 @@ fn surface_gate(name) {
 let VARIADIC = { print: "rt_print", eprint: "rt_eprint", min: "rt_b_min", max: "rt_b_max" }
 let INTRINSICS = { mem_get: 1, mem_set: 2, mem_get8: 1, mem_set8: 2, mem_copy: 3, sys6: 6, add_ovf: 2, sub_ovf: 2,
   mul_ovf: 2, entry_sp: 0, shr_u: 2, unwind: 1, f_add: 2, f_sub: 2, f_mul: 2, f_div: 2, f_sqrt: 1, f_of_int: 1, f_fround: 1,
-  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2, win_call: 8, win_call12: 13, win_call_at: 13, win_wndproc_addr: 0, win_code_addr: 1 }
+  f_trunc: 1, f_lt: 2, f_le: 2, f_eq: 2, cpu_sha: 0, sha256_block: 2 }
+// the words a runtime speaks to the machine with are not the compiler's: each is a file (words/), its name and which of these it does (NH, spec/os.spec.eg
+// ADDENDUM 2026-12-21 (d); James Brooks: "nothing hardcoded")
+let DOES = {
+  "by name": ask_by_name,
+  "by address": fn(word, args) = call_out(slice(args, 1), args[0]),
+  "our place": our_place
+}
 // IEEE double operations on 64-bit patterns (SSE2): rax = first operand, rcx = second → xmm0, xmm1
 let MOVQ_X0_RAX = [0x66, 0x48, 0x0F, 0x6E, 0xC0]
 let MOVQ_X1_RCX = [0x66, 0x48, 0x0F, 0x6E, 0xC9]
@@ -1224,7 +1267,7 @@ fn gen_call(n) {
     }
   }
   if c.type == "Ident" {
-    if raw and has(INTRINSICS, c.name) { return gen_intrinsic(c.name, n.args) }
+    if raw and (has(INTRINSICS, c.name) or has(PLATFORM.words, c.name)) { return gen_intrinsic(c.name, n.args) }
     let r = resolve(c.name)
     if r.kind == "fn" {
       if len(n.args) != r.nparams { raise("native: {c.name} takes {r.nparams} argument(s), got {len(n.args)}") }
@@ -1428,7 +1471,62 @@ fn gen_float_set(args) {
   return null
 }
 
+/** the plain string a word needs as its first value: what it names is settled when the program is built */
+fn first_name(word, args) {
+  if len(args) > 0 and args[0].type == "Str" and len(args[0].parts) == 1 and type_of(args[0].parts[0]) == "string" { return args[0].parts[0] }
+  raise("native: {word} takes a name as a plain string")
+}
+// a function of the machine by its name: "Function", in the library the platform's core names, or "library:Function" (2026-11-30, his E4: "allow
+// others … compatability is important"); the file's list of what it asks for has it (asked_for)
+fn ask_by_name(word, args) {
+  if PLATFORM.library == "" { refuse("{word}: a function by its name, where the platform's core names no library") }
+  let said = first_name(word, args)
+  let k = index_of(said, ":")
+  if k < 0 { ask_for(PLATFORM.library, said) } else { ask_for(slice(said, 0, k), slice(said, k + 1)) }
+  return call_out(slice(args, 1), slice(said, k + 1))
+}
+// the address of a place in the platform's machine code (PLACES)
+fn our_place(word, args) {
+  let place = first_name(word, args)
+  if not has(PLACES, place) { raise("native: {word}: the platform's machine code has no place {place}") }
+  e(x.lea_rip(x.RAX))
+  e({ rel32: place })
+  return null
+}
+// a call of something outside the program (CIE12, GP1): each value in the register the platform's core gives it (hands, in the order they are set), the
+// rest on the stack above the room it asks to be left (room), rsp 16-aligned at the call. rbx, which nothing here uses and a callee keeps, holds
+// where the values are. to: the name of an import, or an address, a value like any other, taken last.
+fn call_out(values, to) {
+  let hands = PLATFORM.hands
+  if len(hands) == 0 { refuse("a call of the machine, where the platform's core does not say how its values are handed over") }
+  let n = len(values)
+  let named = type_of(to) == "string"
+  if named { push_args(values) } else { push_args([to] + values) }     // the first at [rbx + 8(n−1)] … the last at [rbx]; an address at [rbx + 8n]
+  e(x.mov_rr(x.RBX, x.RSP))
+  e(x.and_rsp_16())
+  var frame = PLATFORM.room + 8 * max(0, n - len(hands))
+  if frame % 16 != 0 { frame += 8 }
+  e(x.sub_rsp(frame))
+  var i = len(hands)
+  while i < n {
+    e(x.load(x.RAX, x.RBX, 8 * (n - 1 - i)))
+    e(x.store(x.RSP, PLATFORM.room + 8 * (i - len(hands)), x.RAX))
+    i += 1
+  }
+  for h in hands { if h[0] <= n { e(x.take(h[1], x.RBX, 8 * (n - h[0]))) } }
+  if named {
+    e(x.call_rip())
+    e({ rel32: to })
+  } else {
+    e(x.load(x.RAX, x.RBX, 8 * n))
+    e(x.call_r(x.RAX))
+  }
+  e(x.mov_rr(x.RSP, x.RBX))
+  if named { e(x.add_rsp(8 * n)) } else { e(x.add_rsp(8 * (n + 1))) }
+  return null
+}
 fn gen_intrinsic(name, args) {
+  if has(PLATFORM.words, name) { return DOES[PLATFORM.words[name]](name, args) }
   let want = get(INTRINSICS, name)
   if want == null { refuse("{name} in raw code") }
   if len(args) != want { raise("native: {name} takes {want} argument(s)") }
@@ -1470,100 +1568,10 @@ fn gen_intrinsic(name, args) {
     e([0xFF, 0x24, 0x24])
     return null
   }
-  // CIE12: on Windows a system call is a call of the runtime's win_sys6 (rt_win.eg), which answers it through KERNEL32
-  if name == "sys6" and TARGET == "kernel32" {
+  // a system call is a call of the runtime's function that answers it, where the platform's core names one; the processor's own call otherwise
+  if name == "sys6" and PLATFORM.calls != "" {
     push_args(args)
-    call_label(rt_label("win_sys6"), 6)
-    return null
-  }
-  // CIE12: win_call("Name", a1 … a7) calls KERNEL32's Name, Windows x64 convention: a1–a4 in rcx rdx r8 r9, a5–a7 on the stack above
-  // 32 bytes of shadow space, rsp 16-aligned at the call. rbx (unused by the code generator, kept by Windows) holds the arguments' base.
-  // The name is "Function" (KERNEL32) or "DLL:Function" (2026-11-30, his E4: "allow others … compatability is important"): USER32 and GDI32
-  // for the surface door. win_call12 is the same with twelve arguments.
-  if name == "win_call" or name == "win_call12" {
-    if TARGET != "kernel32" { refuse("{name} outside the Windows target") }
-    let nm = args[0]
-    if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: {name} takes the function's name as a plain string") }
-    var dll = "KERNEL32.dll"
-    var fname = nm.parts[0]
-    let k = index_of(fname, ":")
-    if k >= 0 {
-      dll = slice(fname, 0, k)
-      fname = slice(fname, k + 1)
-    }
-    if not has(WIN_IMPORTS, dll) { WIN_IMPORTS[dll] = {} }
-    WIN_IMPORTS[dll][fname] = true
-    let n = len(args) - 1
-    push_args(slice(args, 1))                // a1 at [rbx + 8(n−1)] … an at [rbx]
-    e(x.mov_rr(x.RBX, x.RSP))
-    e(x.and_rsp_16())
-    var frame = 32 + 8 * (n - 4)
-    if frame % 16 != 0 { frame += 8 }
-    e(x.sub_rsp(frame))
-    var i = 4
-    while i < n {                            // a5 … an above the shadow space
-      e(x.load(x.RAX, x.RBX, 8 * (n - 1 - i)))
-      e(x.store(x.RSP, 32 + 8 * (i - 4), x.RAX))
-      i += 1
-    }
-    e(x.load(x.RAX, x.RBX, 8 * (n - 3)))
-    e(x.mov_r8_rr(x.RAX))
-    e(x.load(x.RAX, x.RBX, 8 * (n - 4)))
-    e(x.mov_r9_rr(x.RAX))
-    e(x.load(x.RCX, x.RBX, 8 * (n - 1)))
-    e(x.load(x.RDX, x.RBX, 8 * (n - 2)))
-    e(x.call_rip())
-    e({ rel32: fname })
-    e(x.mov_rr(x.RSP, x.RBX))
-    e(x.add_rsp(8 * n))
-    return null
-  }
-  // GP1 (crf-cie-eg.spec ADDENDUM 2026-12-17 (b), his: "gpu support ... a full replacement for electron"): win_call_at(addr, a1 … a12)
-  // calls the code at addr, the same Windows x64 convention as win_call: an address a system hands back (GetProcAddress, a COM vtable's
-  // slot), so Direct3D, WASAPI and every door reached through an address stand on this one call. The address is the first argument, a
-  // value like any other, loaded into rax last (after r8 and r9 are set through rax) and called through it (FF D0, call rax).
-  if name == "win_call_at" {
-    if TARGET != "kernel32" { refuse("win_call_at outside the Windows target") }
-    let n = len(args) - 1
-    push_args(args)                          // addr at [rbx + 8n], a1 at [rbx + 8(n−1)] … an at [rbx]
-    e(x.mov_rr(x.RBX, x.RSP))
-    e(x.and_rsp_16())
-    var frame = 32 + 8 * (n - 4)
-    if frame % 16 != 0 { frame += 8 }
-    e(x.sub_rsp(frame))
-    var i = 4
-    while i < n {
-      e(x.load(x.RAX, x.RBX, 8 * (n - 1 - i)))
-      e(x.store(x.RSP, 32 + 8 * (i - 4), x.RAX))
-      i += 1
-    }
-    e(x.load(x.RAX, x.RBX, 8 * (n - 3)))
-    e(x.mov_r8_rr(x.RAX))
-    e(x.load(x.RAX, x.RBX, 8 * (n - 4)))
-    e(x.mov_r9_rr(x.RAX))
-    e(x.load(x.RCX, x.RBX, 8 * (n - 1)))
-    e(x.load(x.RDX, x.RBX, 8 * (n - 2)))
-    e(x.load(x.RAX, x.RBX, 8 * n))
-    e([0xFF, 0xD0])
-    e(x.mov_rr(x.RSP, x.RBX))
-    e(x.add_rsp(8 * (n + 1)))
-    return null
-  }
-  // the address of the window procedure's entry (win_wndproc_thunk below), for RegisterClassExA
-  // AD12: the address of one of the service's raw entries (win_svc_thunks below), named by a plain string
-  if name == "win_code_addr" {
-    if TARGET != "kernel32" { refuse("win_code_addr outside the Windows target") }
-    let nm = args[0]
-    if nm.type != "Str" or len(nm.parts) != 1 or type_of(nm.parts[0]) != "string" { raise("native: win_code_addr takes the entry's name as a plain string") }
-    if nm.parts[0] != "win_svc_main" and nm.parts[0] != "win_svc_dispatch" { raise("native: win_code_addr knows win_svc_main and win_svc_dispatch, not {nm.parts[0]}") }
-    e(x.lea_rip(x.RAX))
-    e({ rel32: nm.parts[0] })
-    return null
-  }
-  if name == "win_wndproc_addr" {
-    if TARGET != "kernel32" { refuse("win_wndproc_addr outside the Windows target") }
-    e(x.lea_rip(x.RAX))
-    e({ rel32: "win_wndproc_thunk" })
+    call_label(rt_label(PLATFORM.calls), 6)
     return null
   }
   if name == "sys6" {
@@ -2098,7 +2106,7 @@ fn declare_module(m) {
       globals[it.name] = l
       d({ align: 8 })
       d({ label: l })
-      if m.raw { d(le64i(0i)) } else { d(le64i(2i)) }
+      if m.raw { d(le64i(int(get(PLATFORM.sets, it.name, 0)))) } else { d(le64i(2i)) }
       if not m.raw {
         d({ label: export_label(m.id, it.name) })
         d(le64i(2i))
@@ -2113,15 +2121,29 @@ fn declare_module(m) {
   mods[m.id] = { id: m.id, raw: m.raw, globals: globals, fns: fns, uses: uses, ast: m.ast, file: file, no_loc: m.id == "prelude" or m.path starts_with "<cie>" }   // the prelude and the embedded world report errors at the caller's line, as the interpreter does
 }
 
+// the runtime's variables whose value the platform's core says (sets): there from the program's first instruction, before anything of it has run
+fn set_values(ast) {
+  var left = {}
+  for k in keys(PLATFORM.sets) { left[k] = true }
+  for it in ast.items {
+    if it.type == "Let" and has(PLATFORM.sets, it.name) {
+      var one = it
+      one.expr = { type: "Num", value: PLATFORM.sets[it.name], line: get(it, "line", 0), col: get(it, "col", 0) }
+      left[it.name] = false
+    }
+  }
+  for k in keys(left) { if left[k] { raise("emerge: the {PLATFORM.name} core sets {k}, which its runtime does not hold") } }
+}
 fn compile_bundle(bundle) {
   code = []
   data = []
-  lbl = 0
+  lbl_of = {}
   strs = {}
   locs = {}
   mods = {}
   pending = []
   thunks = {}
+  for m in bundle.modules { if m.raw { set_values(m.ast) } }
   for m in bundle.modules { declare_module(m) }
   if not has(mods, "rt") { raise("native: the bundle has no runtime module (rt)") }
   // 2026-12-05, his "can you make sure that is implimented and enfourced in emerge in nexus?": every module variable's slot, listed for
@@ -2148,38 +2170,25 @@ fn compile_bundle(bundle) {
   e({ label: "_start" })
   e(x.mov_rr(x.RAX, x.RSP))
   store_global("entry_sp")
-  if TARGET == "kernel32" { win_start() }
+  for p in STARTS { put(p) }
   for m in bundle.modules {
     e(x.call())
     e({ rel32: "init:" + m.id })
     if m.id == "rt" {
       e(x.call())
       e({ rel32: rt_label("rt_init") })
+      if PLATFORM.ready != "" { call_label(rt_label(PLATFORM.ready), 0) }
       lea_label("rt_roots_table")
       store_global(rt_global("rt_roots"))
     }
   }
-  if TARGET == "kernel32" {
-    e(x.and_rsp_16())
-    e(x.sub_rsp(32))
-    e(x.mov_ri(x.RCX, 0))
-    e(x.call_rip())
-    e({ rel32: "ExitProcess" })
-  } else {
-    e(x.mov_ri(x.RDI, 0))
-    e(x.mov_ri(x.RAX, 60))
-    e(x.syscall())
-  }
+  for p in ENDS { put(p) }
   // RB1: where each unit of code starts (the start block, each thunk, each module's start, each function, each lambda), so only the
   // units the program reaches are kept (keep_reached, below)
   var cuts = [0]
-  if TARGET == "kernel32" {
+  for p in UNITS {
     cuts = push(cuts, len(code))
-    win_veh()
-    cuts = push(cuts, len(code))
-    win_wndproc_thunk()
-    cuts = push(cuts, len(code))
-    win_svc_thunks()
+    put(p)
   }
   for m in bundle.modules {
     mod = mods[m.id]
@@ -2203,24 +2212,33 @@ fn compile_bundle(bundle) {
   cuts = push(cuts, len(code))
   gen_thunks()
   var items = keep_reached(code, cuts, data)
-  if TARGET == "kernel32" {
-    if not has(WIN_IMPORTS, "KERNEL32.dll") { WIN_IMPORTS["KERNEL32.dll"] = {} }
-    WIN_IMPORTS["KERNEL32.dll"]["ExitProcess"] = true
-    WIN_IMPORTS["KERNEL32.dll"]["AddVectoredExceptionHandler"] = true
-    WIN_IMPORTS["KERNEL32.dll"]["VirtualAlloc"] = true
-    var dlls = []
-    for k, v in WIN_IMPORTS { dlls[len(dlls)] = k }
-    var libs = []
-    for dll in sort(dlls) {
-      var names = []
-      for k, v in WIN_IMPORTS[dll] { names[len(names)] = k }
-      libs[len(libs)] = { dll: dll, names: sort(names) }
-    }
-    var subsystem = 3
-    if WINDOWED { subsystem = 2 }
-    return pe.pe_exe(items, "_start", libs, subsystem, WIN_STACK, true)
-  }
-  return elf.elf(items, "_start")
+  // F2c, F3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (e)): each unit laid where the field holds it
+  let p = pl.place(items, KEPT_STARTS, KEPT_CODE, LAST)
+  items = p.items
+  LAID = p.laid
+  UNITS = ub.merged(p.units, KEPT_CODE, KEPT_TO)
+  return FILES[PLATFORM.file](items)
+}
+// F1: each unit's place and size in the code of the last program compiled (unit_bytes.eg)
+fn units() = UNITS
+fn laid() = LAID
+fn set_last(us) { LAST = us }
+// the files it can write, each from the same items; what a file needs beyond them the platform's core says or the program asked for
+let FILES = {
+  elf: fn(items) = elf.elf(items, "_start"),
+  pe: fn(items) = pe.pe_exe(items, "_start", asked_for(), pe_kind(), PLATFORM.stack, true),
+  efi: fn(items) = efi.efi(items, "_start")
+}
+// a program with a surface of its own has no console window beside it: 2; every other is a console one: 3
+fn pe_kind() {
+  if WINDOWED { return 2 }
+  return 3
+}
+// every function asked of the machine, by its library, in order
+fn asked_for() {
+  var libs = []
+  for dll in sort(keys(IMPORTS)) { libs[len(libs)] = { dll: dll, names: sort(keys(IMPORTS[dll])) } }
+  return libs
 }
 
 // ── RB1: a program carries only what it reaches ───────────────────────────────────────────────────────────────────────────────────────
@@ -2281,10 +2299,22 @@ fn keep_reached(code_items, cut_at, data_items) {
   kept[0] = true
   var todo = [0]
   var t = 0
+  // units as fields (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (c)): the units each one reaches, kept, not forgotten
+  var reach = []
+  var mark = []
+  var pos = []
+  u = 0
+  while u < nu {
+    reach[len(reach)] = []
+    mark[len(mark)] = -1
+    pos[len(pos)] = -1
+    u += 1
+  }
   while t < len(todo) {
     let w = todo[t]
     var g = starts[w]
     let to = ends[w]
+    var mine = []
     while g < to {
       let it = ru_item(code_items, nc, data_items, g)
       if type_of(it) == "map" {
@@ -2292,6 +2322,10 @@ fn keep_reached(code_items, cut_at, data_items) {
         if has(it, "rel32") { r = it.rel32 } else if has(it, "abs64") { r = it.abs64 }
         if r != null {
           let o = get(owner, r)
+          if o != null and o != w and mark[o] != w {
+            mark[o] = w
+            mine[len(mine)] = o
+          }
           if o != null and not kept[o] {
             kept[o] = true
             todo[len(todo)] = o
@@ -2300,12 +2334,21 @@ fn keep_reached(code_items, cut_at, data_items) {
       }
       g += 1
     }
+    reach[w] = mine
     t += 1
   }
   var out = []
+  KEPT_STARTS = []
+  KEPT_CODE = []
+  KEPT_TO = []
+  var order = []
   u = 0
   while u < nu {
     if kept[u] {
+      pos[u] = len(KEPT_STARTS)
+      order[len(order)] = u
+      KEPT_STARTS[len(KEPT_STARTS)] = len(out)
+      KEPT_CODE[len(KEPT_CODE)] = u < len(cut_at)
       var g = starts[u]
       let to = ends[u]
       while g < to {
@@ -2315,156 +2358,11 @@ fn keep_reached(code_items, cut_at, data_items) {
     }
     u += 1
   }
+  for k in order {
+    var tos = []
+    for o in reach[k] { tos[len(tos)] = pos[o] }
+    KEPT_TO[len(KEPT_TO)] = tos
+  }
   return out
 }
 
-// ── CIE12_windows: the program's start and its memory handler ─────────────────────────────────────────────────────────────────────────
-// The stack the .exe asks for, committed whole by its header (Windows commits a stack one guard page at a time otherwise, and a frame bigger
-// than a page would jump past it). Committed is charged, not taken: pages become memory only when touched.
-let WIN_STACK = 67108864
-
-// _start on Windows, after entry_sp is kept: the memory handler is registered (AddVectoredExceptionHandler(1, win_veh)), then win_entry
-// (rt_win.eg) builds the argc/argv block rt.eg reads and its address becomes entry_sp. At entry rsp is 8 mod 16 (after the loader's call).
-fn win_start() {
-  e(x.mov_rr(x.RBX, x.RSP))
-  e(x.and_rsp_16())
-  e(x.sub_rsp(32))
-  e(x.mov_ri(x.RCX, 1))
-  e([0x48, 0x8D, 0x15])                     // lea rdx, [rip+win_veh]
-  e({ rel32: "win_veh" })
-  e(x.call_rip())
-  e({ rel32: "AddVectoredExceptionHandler" })
-  e(x.mov_rr(x.RSP, x.RBX))
-  e(x.call())
-  e({ rel32: rt_label("win_entry") })
-  store_global("entry_sp")
-  return null
-}
-
-// win_wndproc_thunk(hwnd, msg, wparam, lparam in rcx rdx r8 r9) → the runtime's win_wndproc (rt_win.eg), raw code called the code
-// generator's way (arguments pushed in order, the caller pops). Windows keeps rbx rbp rsi rdi across a call; the runtime's code does not,
-// so the thunk keeps them. Only a program whose runtime has win_wndproc (every Windows program: rt_win.eg) gets it.
-fn win_wndproc_thunk() {
-  e({ label: "win_wndproc_thunk" })
-  e([0x55, 0x53, 0x56, 0x57])               // push rbp, rbx, rsi, rdi
-  e([0x51, 0x52, 0x41, 0x50, 0x41, 0x51])   // push rcx, rdx, r8, r9: the four arguments, in order
-  e(x.call())
-  e({ rel32: rt_label("win_wndproc") })
-  e(x.add_rsp(32))
-  e([0x5F, 0x5E, 0x5B, 0x5D, 0xC3])         // pop rdi, rsi, rbx, rbp; ret
-  return null
-}
-
-// AD12 (emerge.adaptive.spec; 2026-12-04, his "rebuild nssm in emerge and from the bottom up"): Windows' side of a service, raw code that
-// runs on Windows' threads and touches nothing of the runtime's heap, only the page rt_win.eg's service_start filled (svc_mem):
-// [0] the service table · [32] SERVICE_STATUS · [64] the status handle · [72] the start event · [80] the stop event.
-//   win_svc_dispatch(svc_mem in rcx)  a thread: StartServiceCtrlDispatcherA(table); returns when the service has stopped, or at once
-//                                     when the program was not started by Windows (1063)
-//   win_svc_main(argc, argv)          Windows' call into the service: RegisterServiceCtrlHandlerExA(name, win_svc_ctrl, svc_mem), the
-//                                     status RUNNING reported, the start event raised
-//   win_svc_ctrl(ctrl, type, data, svc_mem)  on STOP (1) or SHUTDOWN (5): STOP_PENDING reported, the stop event raised; NO_ERROR always
-fn win_svc_thunks() {
-  for f in ["StartServiceCtrlDispatcherA", "RegisterServiceCtrlHandlerExA", "SetServiceStatus"] {
-    if not has(WIN_IMPORTS, "ADVAPI32.dll") { WIN_IMPORTS["ADVAPI32.dll"] = {} }
-    WIN_IMPORTS["ADVAPI32.dll"][f] = true
-  }
-  if not has(WIN_IMPORTS, "KERNEL32.dll") { WIN_IMPORTS["KERNEL32.dll"] = {} }
-  WIN_IMPORTS["KERNEL32.dll"]["SetEvent"] = true
-  // the dispatcher's thread; at entry rsp is 8 mod 16
-  e({ label: "win_svc_dispatch" })
-  e([0x53])                                 // push rbx                     rsp 0 mod 16
-  e(x.sub_rsp(32))
-  e(x.call_rip())                           // rcx is svc_mem, and the table is its first 32 bytes
-  e({ rel32: "StartServiceCtrlDispatcherA" })
-  e(x.add_rsp(32))
-  e([0x5B, 0xC3])                           // pop rbx; ret                 the thread's exit code is the dispatcher's answer
-  // the service's entry
-  e({ label: "win_svc_main" })
-  e([0x55, 0x53, 0x56, 0x57])               // push rbp, rbx, rsi, rdi      rsp 8 mod 16
-  e(x.sub_rsp(40))                          //                              rsp 0 mod 16
-  e(x.load_rip(x.RBX))
-  e({ rel32: global_label("rt", "svc_mem") })
-  e([0x48, 0x8B, 0x0B])                     // mov rcx, [rbx]               the name
-  e([0x48, 0x8D, 0x15])                     // lea rdx, [rip+win_svc_ctrl]
-  e({ rel32: "win_svc_ctrl" })
-  e([0x49, 0x89, 0xD8])                     // mov r8, rbx                  the handler's context: svc_mem
-  e(x.call_rip())
-  e({ rel32: "RegisterServiceCtrlHandlerExA" })
-  e([0x48, 0x89, 0x43, 0x40])               // mov [rbx+64], rax            the status handle
-  e([0x48, 0x89, 0xC1])                     // mov rcx, rax
-  e([0x48, 0x8D, 0x53, 0x20])               // lea rdx, [rbx+32]            SERVICE_STATUS: RUNNING
-  e(x.call_rip())
-  e({ rel32: "SetServiceStatus" })
-  e([0x48, 0x8B, 0x4B, 0x48])               // mov rcx, [rbx+72]            the start event
-  e(x.call_rip())
-  e({ rel32: "SetEvent" })
-  e(x.add_rsp(40))
-  e([0x5F, 0x5E, 0x5B, 0x5D, 0xC3])         // pop rdi, rsi, rbx, rbp; ret
-  // the control handler
-  e({ label: "win_svc_ctrl" })
-  e([0x53])                                 // push rbx                     rsp 0 mod 16
-  e(x.sub_rsp(32))
-  e([0x4C, 0x89, 0xCB])                     // mov rbx, r9                  svc_mem
-  e([0x83, 0xF9, 0x01])                     // cmp ecx, 1                   SERVICE_CONTROL_STOP
-  e([0x0F, 0x84])                           // je
-  e({ rel32: "win_svc_stop" })
-  e([0x83, 0xF9, 0x05])                     // cmp ecx, 5                   SERVICE_CONTROL_SHUTDOWN
-  e([0x0F, 0x84])                           // je
-  e({ rel32: "win_svc_stop" })
-  e([0xE9])                                 // jmp
-  e({ rel32: "win_svc_ctrl_out" })
-  e({ label: "win_svc_stop" })
-  e([0xC7, 0x43, 0x24, 0x03, 0x00, 0x00, 0x00])   // mov dword [rbx+36], 3  SERVICE_STOP_PENDING
-  e([0x48, 0x8B, 0x4B, 0x40])               // mov rcx, [rbx+64]
-  e([0x48, 0x8D, 0x53, 0x20])               // lea rdx, [rbx+32]
-  e(x.call_rip())
-  e({ rel32: "SetServiceStatus" })
-  e([0x48, 0x8B, 0x4B, 0x50])               // mov rcx, [rbx+80]            the stop event
-  e(x.call_rip())
-  e({ rel32: "SetEvent" })
-  e({ label: "win_svc_ctrl_out" })
-  e([0x31, 0xC0])                           // xor eax, eax                 NO_ERROR
-  e(x.add_rsp(32))
-  e([0x5B, 0xC3])                           // pop rbx; ret
-  return null
-}
-
-// win_veh(EXCEPTION_POINTERS* in rcx) → -1 (continue) or 0 (search on). An access violation inside the reserved heap [w_lo, w_hi) commits the
-// 16 MiB around it and the faulting instruction runs again: the heap is taken as it is touched, as Linux's MAP_NORESERVE is. Anything else is
-// not this handler's (0), so a real fault still ends the program.
-fn win_veh() {
-  e({ label: "win_veh" })
-  e([0x53])                                 // push rbx (kept for the caller; rsp is now 16-aligned)
-  e([0x48, 0x8B, 0x01])                     // mov rax, [rcx]            the EXCEPTION_RECORD
-  e([0x81, 0x38, 0x05, 0x00, 0x00, 0xC0])   // cmp dword [rax], 0xC0000005  access violation
-  e(x.jcc("ne"))
-  e({ rel32: "win_veh_no" })
-  e([0x48, 0x8B, 0x50, 0x28])               // mov rdx, [rax+0x28]       ExceptionInformation[1]: the address
-  e(x.load_rip(x.RBX))
-  e({ rel32: global_label("rt", "w_lo") })
-  e(x.alu_rr(x.CMP, x.RDX, x.RBX))
-  e([0x0F, 0x82])                           // jb
-  e({ rel32: "win_veh_no" })
-  e(x.load_rip(x.RBX))
-  e({ rel32: global_label("rt", "w_hi") })
-  e(x.alu_rr(x.CMP, x.RDX, x.RBX))
-  e([0x0F, 0x83])                           // jae
-  e({ rel32: "win_veh_no" })
-  e(x.mov_rr(x.RCX, x.RDX))
-  e(x.alu_imm(4, x.RCX, -16777216))         // and rcx, ~(16 MiB − 1)
-  e(x.mov_ri(x.RDX, 16777216))
-  e([0x41, 0xB8, 0x00, 0x10, 0x00, 0x00])   // mov r8d, MEM_COMMIT
-  e([0x41, 0xB9, 0x04, 0x00, 0x00, 0x00])   // mov r9d, PAGE_READWRITE
-  e(x.sub_rsp(32))
-  e(x.call_rip())
-  e({ rel32: "VirtualAlloc" })
-  e(x.add_rsp(32))
-  e(x.test_rax())
-  e(x.jcc("eq"))
-  e({ rel32: "win_veh_no" })
-  e(x.mov_ri(x.RAX, -1))
-  e([0x5B, 0xC3])                           // pop rbx; ret
-  e({ label: "win_veh_no" })
-  e([0x31, 0xC0, 0x5B, 0xC3])               // xor eax, eax; pop rbx; ret
-  return null
-}

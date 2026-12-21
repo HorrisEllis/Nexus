@@ -35,8 +35,8 @@ const http   = require('http');
 const crypto = require('crypto');
 
 const { createICO }      = require('../lib/ico');
-const { createContractVerifier, loadContracts } = require('../intelligence/cfr/contract-verifier');
-const { createCFRField, computeRegime }         = require('../intelligence/cfr/field');
+const { createContractVerifier, loadContracts } = require('../raid/intelligence/cfr/contract-verifier');
+const { createCFRField, computeRegime }         = require('../raid/intelligence/cfr/field');
 const { createBaseline } = require('../lib/baseline');
 const { sigma, mean }    = require('../lib/baseline');
 // §NEW 2026-07-11 — loom/schema/axioms.js's loom.wire-endpoints-exist
@@ -52,7 +52,7 @@ const WireIntegrity = require('./lib/wire-integrity');
 let _metaTelemetry = null;
 function _getMetaTel() {
   if (_metaTelemetry !== null) return _metaTelemetry;
-  try { _metaTelemetry = require('../intelligence/telemetry-codec/index.js'); } catch(_) { _metaTelemetry = false; }
+  try { _metaTelemetry = require('../raid/intelligence/telemetry-codec/index.js'); } catch(_) { _metaTelemetry = false; }
   return _metaTelemetry;
 }
 // Per-system TelemetryRuntime instances — keyed by system name
@@ -188,7 +188,7 @@ const SYSTEMS = {
   // autopilot's own real optional flag for each, so a dormant/not-yet-
   // started one doesn't trip a false alarm the same way clear-glass's
   // own optional:true already prevents above.
-  intelligence:{ port: 3753, dataDir: 'intelligence/data', healthPath: '/health', label: 'Intelligence' },
+  intelligence:{ port: 3753, dataDir: 'raid/intelligence/data', healthPath: '/health', label: 'Intelligence' },
   'ollama-bridge':{ port: 3749, dataDir: 'inference/ollama/data',    healthPath: '/health', label: 'Ollama Bridge', optional: true },
   loom:        { port: 3752, dataDir: 'loom/data',         healthPath: '/health', label: 'Loom', optional: true },
   // §HONEST LIMIT — intelligence-consumer (autopilot.js: { name:
@@ -839,7 +839,7 @@ function startService() {
           // In that case: evidence appended, recurrence incremented, no new gap created
           let gapUuid;
           try {
-            const gp = require('../intelligence/gap/predicate');
+            const gp = require('../raid/intelligence/gap/predicate');
             const { enriched_gap, existing_uuid } = gp.enrichGap(gap);
             if (existing_uuid) {
               gapUuid = existing_uuid;
@@ -1052,7 +1052,7 @@ function startService() {
       };
       let gapUuid;
       try {
-        const gp = require('../intelligence/gap/predicate');
+        const gp = require('../raid/intelligence/gap/predicate');
         const { enriched_gap, existing_uuid } = gp.enrichGap(gap);
         if (existing_uuid) { gapUuid = existing_uuid; }
         else {
@@ -1215,7 +1215,7 @@ function startService() {
       // If the predicate is now false, run closure verifier instead of re-dispatching
       if (gap.predicate) {
         try {
-          const gp = require('../intelligence/gap/predicate');
+          const gp = require('../raid/intelligence/gap/predicate');
           const stillOpen = gp.checkPredicate(gap.predicate);
           if (!stillOpen) {
             // Predicate became false — try to close the gap

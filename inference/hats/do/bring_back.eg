@@ -1,0 +1,10 @@
+// bring_back(id, now)  a hat put away, in use again, as a new version
+use "./read.eg" as R
+use "../kept/keep.eg" as K
+fn bring_back(id, now) {
+  let r = R.read(id)
+  if not r.ok or not r.hat.away { return r }
+  var h = r.hat
+  h.away = false
+  return K.keep(h, "brought back", now)
+}

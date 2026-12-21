@@ -1,0 +1,23 @@
+// lang/native/efi/enter.eg — where the firmware comes in (OS3 U4). start.eg hands over the two pointers the firmware gave and takes back the block rt.eg
+// reads (argc, argv …, 0, envp …, 0). The firmware's own stack is 128 KiB at the least, too small for a program made for more, so the program gets its own.
+// Nothing of the runtime is there yet: this uses only what it is given, and the 32 bytes above the return address, which are the called's to use.
+var efi_stack = 0          // bytes; how many the platform's core says (kinds/core/platforms/uefi.eg, sets)
+
+fn efi_entry(image, table) {
+  let boot = mem_get(table + 96)
+  let out = entry_sp() + 8
+  mem_set(out, 0)
+  if efi_at(boot, 40, 0, 2, efi_stack / 4096 + 4, out, 0) != 0 {   // AllocatePages, anywhere, for a program's data: the stack and four pages above it
+    efi_at(boot, 216, image, (1 << 63) | 9, 0, 0, 0)        // Exit, out of resources
+  }
+  let top = mem_get(out) + efi_stack
+  efi_at(boot, 360, top, 4 * 4096, 0, 0, 0)                 // SetMem
+  let block = top + 64
+  mem_set(block - 24, top)
+  mem_set(block - 16, image)
+  mem_set(block - 8, table)
+  mem_set(block, 1)                                         // no words are given: the program's own name, empty, stands first
+  mem_set(block + 8, block + 512)
+  efi_at(boot, 256, 0, 0, 0, 0, 0)                          // SetWatchdogTimer: the firmware restarts the machine after five minutes otherwise
+  return block
+}

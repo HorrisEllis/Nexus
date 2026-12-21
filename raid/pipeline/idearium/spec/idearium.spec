@@ -718,3 +718,104 @@ spec:
 #   Its own search (sources: ["jaa:<table>"]) is unchanged.
 # - NF3 environmentSetup: a repo whose folder is not on disk gave "Cannot read properties of undefined (reading 'extras')"; it says so (409).
 # - Not done: the scan is still in Idearium's own process. Delta-replay (Emerge spec, 2026-12-14) is what removes it altogether.
+
+# ADDENDUM 2026-12-20 — TK: the repo agent works a repo's tasks, one by one, to the end (MAPPED, nothing built)
+# James Brooks, 2026-12-20: "idearium needs to build everything end to end in the repos. like i need to be able to talk to the repo agent and
+# have it use the tools to figure it out." · "like i need to be able to give the agents tasks. or have them break down tasks into requests, they
+# have the tools, and idearium has all it needs. they just need to follow tasks one by one." · "small of steps as possible ... this needs to be
+# able to replace you for my projects asap. builds from specs imported or creating a new repo."
+# HAVE (read 2026-12-20, each at its line):
+#   the agent: Agent tab -> POST /api/repos/:uuid/agent/prompt (api/index.js:4384) -> lib/repo-agent.js -> inference tool loop, at most 6 tool
+#     calls a message, 12 the cap (inference/tool-runtime/tool-runtime.js:756). Its tools: loom find/card/read/write/test
+#     (inference/agent-tools/tools/loom/harness.js:81-163), idearium code_map/search/grep/chunk (tools/idearium/code.js:92-139), ~100 more.
+#   the tasks: raid/pipeline/task-ledger.eg: open (:85) writes one task per file of files.eg (shape :9-12, each with a check), next (:113),
+#     finish (:125), progress (:144). Made by RAID's run (run.eg:348). Taken only by hand (raid/pipeline/cli.eg:368-369).
+# GAP (capability): no agent tool makes, takes or finishes a task; nothing hands the agent the next task after a reply (one message, one loop).
+# James Brooks, 2026-12-20 (the newer word, it leads): "the tasks have to be small. a real file with a spec for each file. each file is one
+# unit using the smallest amount of code per part. using the architecture spec logic. each layers components one by one, and its components
+# components. each layers cores with its components, layer by layer."
+# The architecture spec already says it: Emerge emerge/spec/architecture.spec.eg map_and_build (:342-373): BC1 a spec and its DAG are the build
+# contract Idearium builds from, one file per unit; BC2 the DAG's order is the checklist, bottom up, each step one unit, ticked when its file
+# exists, its test passes and the gate holds, the next opens only on what is ticked; "Idearium runs the list, it does not read it".
+# A task is one unit: one spec, naming one file. Emerge's template is that tree (Projects/1-Active/Emerge/template, 20 .spec.eg measured
+# 2026-12-20; the architecture spec says 36): os -> its layers (interface, memory, network) -> each layer's cores (api, cli, application/gui)
+# -> their components -> primitives -> functions. Each spec names its file, slot and level (template/os/interface/api/component/primitive/
+# function.spec.eg:5-10, file = "…function.eg", slot = "primitive"); level 0 is built first.
+# THE STEPS, smallest first; each proven before the next:
+#   TK1 the tree: a repo's specs, one per file, in the template's tree. A new repo: the template laid. NOT READ: how imported specs come into
+#       the tree (Emerge kinds/spec/nested.eg, the reader for his YAML-block specs, is written and not built).
+#       STATE 2026-12-20: GAP, not built; no repo made (ledger e71). Idearium lays a new repo one way: Create repo (ui/js/app.js:1542, POST
+#       /api/repos bare) -> repo.ingest (api/index.js:5681, lay at :5722) -> pipelineLay (repo/build-plan.js:389; its ask holds dir, name, words
+#       only, :395) -> raid/canvas/canvas.exe Project.lay (build-plan.js:274-276; project.eg:10; made/begun.eg:12) -> core.exe adopt from a
+#       fixed source, the default core: raid/canvas/automation/pipeline/idearium/build/work/core.eg:33. core.exe lays from any core folder
+#       (Emerge emerge/lang/cie/core/make.eg:2-5; adopt :108-117, copy :86-95, new uuids :133 and :138-140): the road gives it no other.
+#       Import (api/index.js:5759) copies files and lays no core; the template's uuids would be copied (make.eg:184: a copied folder needs its
+#       own). The template is in Emerge only (Projects/1-Active/Emerge/template); the lay finds Nexus (build/work/root.eg:6), which has none.
+#       His words at build-plan.js:385 (2026-12-18): "each new project uses a slotted core which also the default core."
+#       NEEDS his say: the template copied to Nexus; the lay's source able to be the template (core.eg:33), every new repo or only when asked;
+#       canvas.exe built again with it (make.eg:192-202); then one test repo by Create repo. Not run: core.exe adopt from the template.
+#       20 or 36: 36 was counted before his edit (ledger e27, e31); his edit (e32, 21:08-21:14) took out default/, os's slots and network's
+#       component tree: 20 on disk. architecture.spec.eg:369 still says 36.
+#       TK1 AGAIN 2026-12-21, his answers (ledger 2026-12-20 e73, e74; 2026-12-21 e1). James Brooks: "The template. And picking what cores to
+#       pick. Starts with the main core from the architecture doc. The main core is what everything builds from. Builds each layer from it. Slots
+#       the idea or end state into the slotted core." · "From the list of cores. Need a core builder. Find the default one in the template folder
+#       in the emerge/emerge folder. The specs in the spec folder also" · "cores/os" · "These cores at to make any project using each layer and
+#       the specs to understand what is needed. Only uses the deepest layer as its deepest layer."
+#       THE CODER'S READING, his to correct: the list is Emerge cores/os. The default one is its main core, default/core.eg (his: "the main core
+#       is the default one in the cores folder", Emerge architecture.spec.eg:405; the same bytes as emerge/core/default/core.eg), and the 14
+#       cores of spec/emergeos.spec.eg (:30-114), each its spec in its own spec folder. What a project needs is read from the specs: its end
+#       state's needs, worked back to the cores that give them and on through what each takes (Emerge kinds/spec/chain.eg plan, :27), down to
+#       the main core and no deeper. The core builder is core.exe: the main core laid first, then each needed core from it, its spec in its spec
+#       slot. The idea or end state goes in the main core's idea slot (build/work/core.eg:22-28, as today).
+#       STEPS, each proven before the next:
+#       B1 cores/os into Nexus (Emerge the source, unchanged): its own 16 files and default's encoder; the 394 old copies under from/ (100 .js)
+#          left in Emerge. Proof: the copied files the same bytes in both.
+#       B2 needed: one .eg unit beside the lay (build/work/), with its test: a project's needs -> its cores, by chain.eg over emergeos.spec.eg;
+#          a need no core gives is a gap, said. Proof: its test.
+#       B3 the lay (build/work/core.eg:30-34): the main core from cores/os/default, then each needed core laid in <layer>/<core> with its spec.
+#          Proof: a lay into a scratch folder, read by core.exe line; each spec the same bytes as in cores/os.
+#       B4 a project's needs: a spec dropped in New project gives its end_state needs; a sentence: its words matched to the cores' gives, the 3b
+#          (made/picked.eg) only for what words leave, marked as filled by a model. Proof: one spec and one sentence, each to its cores.
+#       B5 canvas.exe built again (make.eg:177-203); one test repo by New project; open on his screen; TK1 ticked.
+#       Found, not fixed: interface/api, cli, gui in cores/os have empty spec folders; emergeos.spec.eg's parts have no api, cli or gui.
+#       STATE 2026-12-21: BUILT, the os from the bottom up (ledger 2026-12-21 e5). His: "Need movement not more maps." · "Interface only needs a
+#       Cli interface for the kernal." · "Emergentgraphics and egx are framework." · "Use raid.eg or another systems core as an example". B1:
+#       Emerge cores/os/default and interface/cli copied to Nexus emerge/cores/os (112 files, diff -r none). B3: the lay (build/work/core.eg
+#       laid) lays the main core from emerge/cores/os/default, kind system (as raid.eg), then each core of cores/os holding a spec folder in its
+#       own folder (today interface/cli). canvas.exe built again (32 s). Test repo tk1-os, made by New project: Emergence/zips-src/tk1-os holds
+#       tk1-os.eg, the five deepest-layer specs (same bytes as cores/os), interface/cli/cli.eg, idea/idea.eg, one encoder at the top; built;
+#       GET /api/repos/nexus-id-repo-e606ff09/line: tk1-os (system) and cli (module), ok. NOT BUILT: B2 and B4 (the pick from the specs: today
+#       the cores laid are the ones Nexus's cores/os holds); cli's spec slot empty (a gap); the Repos card counts Idearium's own 11 section
+#       files, not the core's; named only, the repo was made without words (words start a build, ui/js/app.js:1546).
+#       UNDONE 2026-12-21 (ledger e11, e12). His: "Undo that." The lay's core.eg back to its bytes before; canvas.exe built again from it;
+#       Nexus emerge/cores, the tk1-os folder and its run file to the Recycle Bin; tk1-os archived by repo.archive. Not undone: canvas's encoder
+#       (5 crf-cie-eg files) follows the Emerge it was built with, and the old canvas.exe was not kept. TK1 is back to its STATE 2026-12-20.
+#   TK2 the checklist: the whole tree read into one order, bottom up, level 0 first, layer by layer, a unit after every need it takes from
+#       (map_and_build.order: "the checklist Idearium runs, bottom up"). NOT BUILT: dag.eg orders the parts of one spec (dag.eg:84); nothing
+#       orders a whole tree (architecture.spec.eg:366-370, measured there). Kept by task-ledger.eg: one field per unit, path = the spec's
+#       file (shape :9-12), next (:113), finish (:125).
+#   TK3 take: the next unit's spec, alone, to the repo agent (api/index.js:4384); it writes that one file, the least code. NOT READ: whether
+#       agent/prompt answers after its tool loop ends (6 tool calls a message, tool-runtime.js:756).
+#   TK4 tick: ticked only when its file exists, its test passes and the gate holds (BC2); else the failure told, tried once more, then held and
+#       said (his "contracts retry"). Progress (:144) on the repo's screen. NOT READ: which tab shows it.
+#   TK5 both ways. James Brooks, 2026-12-20: "yes it all maps to each layer of each core. and each layer of each component of each layer,
+#       bidirectionnal. like the architecture spec says." MB1 (architecture.spec.eg map_and_build): the map tells the build what to make and in
+#       which order; the build tells the map what is (the read-back: terrain.eg); where they disagree is a gap, and the map changes only
+#       through the gate. Each ticked unit is read back into its spec before the next opens. terrain.eg today reads the phases' states from
+#       their maps (terrain.eg:1-4).
+#       James Brooks, 2026-12-20: "yes include. like it needs to make sence biderectionally. look at the architecture spec. emerge/emerge/specs."
+#       The rules it must line up with, each at its line (Emerge emerge/spec/, read 2026-12-20):
+#       - map logic.spec.eg:75 line_up: "works birectionally and has to line up top to bottom." Each layer's components shaped by their
+#         components as primitives, each component by its dependencies (his words in its context.his).
+#       - architecture.spec.eg:69-76 A1: each core has its spec in its spec slot; the spec says what must hold, the units say what is; each unit
+#         changed is read again and its part of the map written. :74 bidirectional causal chaining: forward from the code, backward from the
+#         spec, meeting where they agree; the gap between is tension. Its gap, said there: "nothing writes a unit's reading into its core's
+#         spec slot when the unit changes".
+#       - core.spec.eg:1046-1051 CH16, CH17: non linear; relation, state and shape change each other; between layers the same, both ways; the
+#         ledger written one way, read both ways.
+#       HAVE, the backward leg: emerge/lang/cie/to_spec.eg (FC3, emerge.spec:443-463) reads a file into a spec (components, takes, gives,
+#       calls). It parses JavaScript only (to_spec.eg:4 uses ./js/parse.eg), so an .eg unit is not read back yet (fixes.note.eg b8). NOT BUILT:
+#       reading an .eg unit back into its spec slot.
+#       The coder's reading, his to correct: CH16 (2026-12-18) says nothing is built as a pipeline of steps; BC2 (2026-12-20, newer) makes the
+#       bottom-up order the checklist. They agree if the order is read from what each unit takes and gives (M2), never a fixed line.
+# One task is one unit for one 3b: it wrote a working part 14 of 15 times when the part is one small unit (fixes.note.eg the_3bs.unit).

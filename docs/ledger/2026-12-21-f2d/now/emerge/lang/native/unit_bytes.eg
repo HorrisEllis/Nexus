@@ -1,0 +1,95 @@
+// lang/native/unit_bytes.eg — F1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (b)): where each unit's bytes are in a program, counted
+// from the code's start, by the assembler's own size rules (x64.eg item_size, pad_to). One unit, one job.
+// James Brooks, 2026-12-21: "as deep as we can. what you said earlier" · "fields in place of binary?"
+//   unit_bytes(items, starts) → [{ label, at, bytes }]
+//     items: what codegen hands the file writer (keep_reached's out); starts: the index in items where each unit begins, in order.
+//     label: the unit's first label ("" when it has none); at: its first byte, from the code's start; bytes: how many it takes.
+// Counted from 0: every writer starts the code on a multiple of 8, the largest alignment codegen asks (the addendum's HAVE).
+use "./x64.eg" as x
+
+/** the bytes one item takes when it stands at off */
+fn size_at(it, off) {
+  if type_of(it) == "list" { return x.item_size(it) }
+  if type_of(it) != "map" { return 0 }
+  if has(it, "align") { return x.pad_to(off, it.align) }
+  if has(it, "abs64") { return 8 }
+  if has(it, "rel32") { return 4 }
+  return 0
+}
+
+fn unit_bytes(items, starts) {
+  var out = []
+  let n = len(starts)
+  var off = 0
+  var i = 0
+  var u = 0
+  while u < n {
+    let from = starts[u]
+    var to = len(items)
+    if u + 1 < n { to = starts[u + 1] }
+    while i < from {
+      off += size_at(items[i], off)
+      i += 1
+    }
+    let at = off
+    var label = ""
+    while i < to {
+      let it = items[i]
+      if label == "" and type_of(it) == "map" and has(it, "label") { label = it.label }
+      off += size_at(it, off)
+      i += 1
+    }
+    out[len(out)] = { label: label, at: at, bytes: off - at }
+    u += 1
+  }
+  return out
+}
+
+/** each code unit kept, each run of data units made one, labeled data (as small as it can be: the compiler's own data is 13,731 units);
+    code[i]: whether units[i] is code; to[i]: the positions in units of the units units[i] reaches (spec ADDENDUM 2026-12-21 (c)).
+    Each unit comes back with to: the labels it reaches, a run of data named data, each once */
+fn merged(units, code, to) {
+  var out = []
+  var i = 0
+  while i < len(units) {
+    let w = units[i]
+    if code[i] {
+      out[len(out)] = { label: _name(w), at: w.at, bytes: w.bytes, to: _reached(units, code, to[i], _name(w)) }
+      i += 1
+    } else {
+      let at = w.at
+      var end = w.at + w.bytes
+      var tos = []
+      for t in to[i] { tos[len(tos)] = t }
+      i += 1
+      while i < len(units) and not code[i] {
+        end = units[i].at + units[i].bytes
+        for t in to[i] { tos[len(tos)] = t }
+        i += 1
+      }
+      out[len(out)] = { label: "data", at: at, bytes: end - at, to: _reached(units, code, tos, "data") }
+    }
+  }
+  return out
+}
+
+/** a unit's name: its label, or its place when it has none */
+fn _name(w) {
+  if w.label == "" { return "@" + str(w.at) }
+  return w.label
+}
+
+/** the labels of the units at positions ps, a data unit as data, each once, never the unit's own (self) */
+fn _reached(units, code, ps, self) {
+  var seen = {}
+  var out = []
+  for p in ps {
+    var n = "data"
+    if code[p] { n = _name(units[p]) }
+    if n != self and not has(seen, n) {
+      seen[n] = true
+      out[len(out)] = n
+    }
+  }
+  return out
+}

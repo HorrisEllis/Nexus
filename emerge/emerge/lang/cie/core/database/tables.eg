@@ -20,7 +20,7 @@ fn _base() = {
   routes: { of: "core/core", told: true, holds: "the address of each command for a door that serves it, when the core says api" },
   axioms: { of: "cie/world", told: true, holds: "each law that holds over the whole of it" },
   taxonomy: { of: "cie/observe", told: true, holds: "each kind of event there is, the tables it is written to, and how many came", rules: [
-    { from: push(push(EVENTS, "effect"), "ran") + ["meets", "met", "unfinished"], known: true, id: "@kind", add: { came: 1 } }] },
+    { from: push(push(EVENTS, "effect"), "ran") + ["meets", "met", "unfinished", "unfired"], known: true, id: "@kind", add: { came: 1 } }] },
   peers: { of: "core/pulse", told: true, carried: true, holds: "each running core it has met, by its fingerprint" },
   components: { of: "cie/world", told: true, holds: "each component: its uuid, what it takes and gives" },
   hooks: { of: "cie/contract", told: true, holds: "each way in and out of a component, and the shape that crosses it" },
@@ -57,6 +57,15 @@ fn _base() = {
     { from: ["met", "unfinished"], id: "of", row: { seq: "@seq", component: "component", by: "by", relation: "relation", to: "to", cause: "cause", found: "found", at: "at", behavior: "behavior", effect: "effect", after_ms: "changes.after_ms", took_ms: "changes.took_ms", friction: "changes.friction" } }] },
   behaviors: { of: "cie/observe", holds: "each event by its name in relation to, and its behaviour: how often, how long in all, its friction, the last", rules: [
     { from: ["met", "unfinished"], id: ["relation", "behavior"], row: { relation: "relation", behavior: "behavior", last: "of" }, add: { times: 1, took_ms: "changes.took_ms", friction: "changes.friction" } }] },
+  follows: { of: "field/warp", holds: "what follows what: how often each event followed its cause, and how many times together without fail", rules: [
+    { from: ["meets"], when: "first", id: "relation", row: { to: "to", last: "id" }, add: { followed: 1, streak: 1 } },
+    { from: ["unfired"], each: "found", known: true, id: "each.what", row: { streak: 0 }, add: { missed: 1 } }] },
+  unfired: { of: "cie/observe", holds: "each event that did not fire: the lens that saw it, what it waits on, what it holds back; open until it fires", rules: [
+    { from: ["unfired"], each: "found", id: "each.what", row: { is: "each.is", lens: "each.lens", why: "each.why", waits_on: "each.waits_on", holds_back: "each.holds_back", tension: "each.tension", after: "each.after", since: "id", state: "=open" } },
+    { from: ["meets"], known: true, id: "to", row: { state: "=fired", fired: "id" } },
+    { from: ["meets"], known: true, id: "relation", row: { state: "=fired", fired: "id" } },
+    { from: ["meets"], when: "crossed", known: true, id: "crossed", row: { state: "=fired", fired: "id" } },
+    { from: EVENTS, each: "through", known: true, id: "each.id", row: { state: "=fired", fired: "id" } }] },
   states: { of: "core/database", holds: "each component as it was left", rules: [
     { from: ["transition"], id: "compartment", lay: { holds: "changes" }, row: { last: "id" } },
     // gone back to an event (DC1): each component as it stood then, whole, so a later open resumes it there
@@ -74,7 +83,8 @@ fn _base() = {
   refusals: { of: "field/causal", growing: true, holds: "each change refused, by what and why", rules: [
     { from: ["rejected"], id: "id", row: { seq: "@seq", component: "compartment", constraint: "constraint", why: "reason", cause: "cause" } }] },
   gaps: { of: "cie/observe", growing: true, holds: "each thing that could not be told, or had nowhere to go", rules: [
-    { from: ["gap", "unrouted", "aborted"], id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", of: "signal", missing: "missing", why: "message", error: "error" } }] },
+    { from: ["gap", "unrouted", "aborted"], id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", of: "signal", missing: "missing", why: "message", error: "error" } },
+    { from: ["unfired"], each: "found", id: ["id", "each.what"], row: { seq: "@seq", is: "@kind", of: "each.what", why: "each.why", lens: "each.lens" } }] },
   whatifs: { of: "cie/world", growing: true, holds: "each what-if: what was tried, what it measured, and whether it was kept and why", rules: [
     { from: ["whatif", "promote", "promotion_refused"], id: "id", row: { seq: "@seq", is: "@kind", component: "compartment", of: "signal", cause: "cause",
       refused: "tried.refused", gaps: "tried.gaps", cost: "tried.cost", at: "tried.at", better: "better", worse: "worse", why: "why" } }] }

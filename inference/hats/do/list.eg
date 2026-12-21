@@ -1,0 +1,18 @@
+// list(away)  the hats in use, or the ones put away, by id: { ok, hats, why }; a hat that cannot be read is said, never left out quietly
+use "../kept/home.eg" as Ho
+use "../kept/load.eg" as L
+fn list(away) {
+  var out = []
+  if not is_dir(Ho.home()) { return { ok: true, hats: out, why: null } }
+  var bad = []
+  for f in sort(list_dir(Ho.home())) {
+    if f ends_with ".hat" {
+      try {
+        let h = L.load(Ho.home() + "/" + f)
+        if h.away == away { out = push(out, h) }
+      } else e { bad = push(bad, f + ": " + str(get(e, "message", e))) }
+    }
+  }
+  if len(bad) > 0 { return { ok: false, hats: out, why: join(bad, "; ") } }
+  return { ok: true, hats: out, why: null }
+}

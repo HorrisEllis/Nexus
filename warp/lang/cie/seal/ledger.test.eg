@@ -1,0 +1,121 @@
+// lang/cie/seal/ledger.test.eg — WARP 2 and Cobalt as one ledger, attacked (the seal's spec, s4_merged).
+use "../../core/warp.eg" as W
+use "./ledger.eg" as L
+use "./files.eg" as F
+use "./kept.eg" as K
+use "./on_disk.eg" as O
+
+fn _key(seed) = bytes(map(list_of(32), fn(i) = (seed + i) & 255))
+fn list_of(n) {
+  var o = []
+  for i in 0..n { o[i] = i }
+  return o
+}
+let KEY = _key(7)
+let A = { "core/a.eg": "aaa", "core/b.eg": "bbb" }
+let B = { "core/b.eg": "ccc", "core/a.eg": "aaa" }
+/** made, then b changed, then booted again: each caused by the one before */
+fn _three() {
+  var l = L.boot([], A, { root: "first made" }, KEY)
+  l = L.add(l, ["changed", "core/b.eg"], l[0].hash, KEY)
+  return L.boot(l, B, l[1].hash, KEY)
+}
+fn _with(l, i, e) {
+  var o = clone(l)
+  o[i] = e
+  return o
+}
+/** every public hash made again, as anyone can; the seals left, for want of the key */
+fn _rehashed(l) {
+  var o = []
+  for e in l {
+    let w = W.append(o, e.content, e.cause)[len(o)]
+    o = push(o, { content: w.content, cause: w.cause, prev: w.prev, hash: w.hash, seal: e.seal })
+  }
+  return o
+}
+fn _refused(f) {
+  try { f() } else e { return e.message }
+  return ""
+}
+
+test "whole: the chain is WARP 2's, the files' hash is Cobalt's, and it opens" {
+  let l = _three()
+  expect W.verify(l)
+  expect F.root(A) == "5df7c55afdebea10ab86488520c77b50bced34692c4c90321abd116b024e1bf1"
+  expect L.check(l, KEY, L.tip(l)).ok
+  expect L.opens(l, KEY, L.tip(l), B).ok
+}
+test "a file changed, added or gone does not open" {
+  let l = _three()
+  expect not L.opens(l, KEY, L.tip(l), A).ok
+  expect not L.opens(l, KEY, L.tip(l), { "core/a.eg": "aaa" }).ok
+  expect not L.opens(l, KEY, L.tip(l), { "core/a.eg": "aaa", "core/b.eg": "ccc", "x.eg": "1" }).ok
+}
+test "an entry rewritten and every public hash made again: WARP 2 alone passes it, the seal does not" {
+  let l = _three()
+  let e = l[1]
+  let bad = _rehashed(_with(l, 1, { content: "forged", cause: e.cause, prev: e.prev, hash: e.hash, seal: e.seal }))
+  expect W.verify(bad)
+  let r = L.check(bad, KEY, L.tip(l))
+  expect not r.ok
+  expect r.at == 1
+}
+test "words moved from the cause to the content: WARP 2 alone passes it, the seal does not" {
+  let l = L.add([], "x", { root: "one\ntwo" }, KEY)
+  let e = l[0]
+  let bad = [{ content: "two\n" + e.content, cause: "root: one", prev: e.prev, hash: e.hash, seal: e.seal }]
+  expect W.verify(bad)
+  expect not L.check(bad, KEY, L.tip(l)).ok
+}
+test "cut short, emptied, reordered, a piece taken out, another ledger under the same key" {
+  let l = _three()
+  let t = L.tip(l)
+  expect L.check(slice(l, 0, 2), KEY, L.tip(slice(l, 0, 2))).ok
+  expect not L.check(slice(l, 0, 2), KEY, t).ok
+  expect not L.check([], KEY, t).ok
+  expect not L.check([l[1], l[0], l[2]], KEY, t).ok
+  expect not L.check([l[0], l[2]], KEY, t).ok
+  expect not L.check(L.boot([], A, { root: "another" }, KEY), KEY, t).ok
+}
+test "another key does not open it, and a short key seals nothing" {
+  let l = _three()
+  expect not L.check(l, _key(8), L.tip(l)).ok
+  expect find_text(_refused(fn() = L.add([], "x", { root: "y" }, bytes("short"))), "shorter") >= 0
+}
+test "nothing exists without its cause" {
+  let l = _three()
+  for c in [null, "", "because", W.ROOT, { root: "" }] { expect find_text(_refused(fn() = L.add(l, "x", c, KEY)), "without its cause") >= 0, str(c) }
+  expect len(L.add(l, "x", l[0].hash, KEY)) == 4
+}
+test "on disk: read back whole, and with any one byte changed it never opens" {
+  let p = "seal-test.ledger"
+  if path_exists(p) { remove_path(p) }
+  let l = _three()
+  for e in l { K.keep(p, e) }
+  expect K.read(p) == l
+  let t = L.tip(l)
+  let whole = read_bytes(p)
+  var opened = []
+  for i in 0..len(whole) {
+    write_bytes(p, bytes([slice(whole, 0, i), bytes([whole[i] ^ 1]), slice(whole, i + 1, len(whole))]))
+    var ok = false
+    try { ok = L.opens(K.read(p), KEY, t, B).ok } else e { ok = false }
+    if ok { opened[len(opened)] = i }
+  }
+  expect len(whole) > 500
+  expect opened == [], str(opened)
+  remove_path(p)
+}
+test "real files: sealed as they are on disk, and one byte later they do not open" {
+  let d = "seal-test-files"
+  if path_exists(d) { remove_path(d) }
+  make_dir(d)
+  write_bytes(d + "/a.eg", bytes("print(1)\n"))
+  let l = L.boot([], O.hashes(d, ["a.eg"]), { root: "made" }, KEY)
+  expect L.opens(l, KEY, L.tip(l), O.hashes(d, ["a.eg"])).ok
+  write_bytes(d + "/a.eg", bytes("print(2)\n"))
+  expect not L.opens(l, KEY, L.tip(l), O.hashes(d, ["a.eg"])).ok
+  expect find_text(_refused(fn() = O.hashes(d, ["b.eg"])), "b.eg is not in") >= 0
+  remove_path(d)
+}

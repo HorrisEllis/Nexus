@@ -1377,3 +1377,110 @@ EMB24 (b) v — THE TABS FEED EACH OTHER (2026-12-19)
 
 EMB24 (b) vi — A CORE TAKES OVER ITS SYSTEM (2026-12-19): spec only, in Emerge's core.spec.eg ADDENDUM 2026-12-19 (MG), the same in Nexus's copy. His words there.
   The first piece: one bottom job of Idearium moved into its core end to end (MG1 seams, MG3 the compiler as the gate, MG4 the one line rewired). His call: which job.
+
+# EMB27  NO HAND HOLDING: EVERY GAP LABELLED, LOGGED AND FILLED; THE TEST IS A SYSTEM ALREADY BUILT, SPEC 2026-12-19. Before code.
+#   His words: "can you get idearium building larger and more complex system.s no hand holding. it needs to solve errors, constriants, fill gaps" · "or a spec of a system that has been built
+#     already. also all gaps need to be labled and logged to the project ledger,"
+#   MEASURED (the 20 run files, raid/pipeline/idearium/data/pipeline-runs, read 2026-12-19): 16 done, all one sentence and one kind: things (corner-shop 16 tasks), a page (muddy-paws 31), numbers
+#     (loan-payoff 13). Every one that did not finish handed its problem to the person:
+#     warm-or-cold ("Type in a temperature in celsius and it shows fahrenheit and kelvin."): 4 of 7, "\"Fahrenheit and kelvin\" is not clear: nothing that is known fits. Say in the words how it is
+#       worked out" (made/does.eg, kind sum). Two causes under it: ends.eg cuts at ", and " and not at " and ", so two ends were read as one; and a sum is one known thing, an op and another
+#       known thing (sum.eg), so 9 / 5 and 32 have nowhere to stand.
+#     tool-test: "no draft held: of five ways it was worked out, only 0 came to the same numbers: say the words plainer".
+#     star-catcher: canvas.exe Project.begin failed, the run's only words "Command failed".
+#     the ceiling, said by the code itself (made/does.eg, kind): "Build cannot make one yet: so far it makes lists of things, calculators and pages". Also "add \"It tells me ...\"" (kind ends).
+#   READ: a gap today is a string on a task (t.gap) in the run's json file and in a .task file; never an entry in the project's own core, so core line never shows one. Two vocabularies exist: the
+#     kernel's eight (world.eg GAP_TYPES: logical, evidential, temporal, assumption, contradiction, structural, contextual, causal) and his six (core.spec CJ6: context, map, knowledge,
+#     understanding, constraint, capability).
+#   FRAMEWORK. End: a spec or sentence goes in; the build runs to its end with no word asked of him; every gap it met is in the project's ledger, labelled, with what filled it or why it is still
+#     open. Have: the roads, the 3b as a field (EMB16b), first (the gap before), heard_gaps, the lenses, GL in core.spec (a gap closed by his formula), FC1 (a file's cause into the core's line),
+#     core line. Gap: capability (a refusal ends the build), map (the gaps are not in the ledger). Before the cause: every road returns ok false with a sentence to the person. Downstream: every
+#     project. Slope: the refusals, one place each, then the larger systems.
+#   a. LABELLED AND LOGGED. Every gap the build meets is an entry of the project's own core (its folder's core, the one core line reads): { label: one of his six, kind: the kernel's type,
+#     where: the task and file, seen_by: the rule, check, lens or test that saw it, cause: the step's event, pressure, whose: "system" or "person", state: open | filled | closed, came: what
+#     filled it }. Written as the core writes any event: a gap file in the project's slot with cause = the step (core.spec FC1), or core.exe's own gap word if it has one (checked before
+#     building, the simpler kept). The run file and the Ideas tab show the same rows, read from the core. Filled and closed are entries too, each with its cause.
+#   b. NO STOP FOR WHAT THE SYSTEM CAN FILL. Each place that ends a build with a sentence to him opens a labelled gap instead, and the build goes on to fill it, by what exists: first (the gap
+#     before), the 3b as a field held to names that are there, a rule, his lenses (GL). A FACT only the person knows (a price, an address, a phone: EMB26 d) is never made up: it is a gap whose is
+#     "person", a place to fill on the thing, and the build does not stop for it. A build stops only when every way to fill a gap was tried and logged; it says "stopped, n gaps open", each by
+#     its label, never "say it plainer".
+#     b1 the sum road: a sum may hold a number as well as a known thing (9 / 5, 32), and ends.eg cuts at " and " between two things it tells.
+#     b2 "no draft held": the five ways that disagree are a contradiction gap: each kept, what differs labelled, worked again from the gap before.
+#     b3 "Command failed": the core's own words kept, never a bare exit; a capability gap.
+#     b4 the ceiling: a kind with no block is a capability gap, logged, and (c) is how it is filled: by parts that have one.
+#   c. THE TEST IS A SYSTEM ALREADY BUILT. The spec of a system that exists and runs is given to Build as its words. What is made is held to the real one: its spec's expectations, and the real
+#     one's answers to the same asks. Each difference is a gap of (a), labelled. First warm-or-cold and tool-test again, zero asks; then a built system's spec, chosen by measuring which of the
+#     specs from-spec reads whole and whose system answers asks today (his to change).
+#   d. LARGER: a whole made of parts, each part built by a road that has a block, joined as cores through the pulse link (core.spec IC, measured working 2026-12-19) and a core for each layer (CJ).
+#     After (a) to (c).
+#   PROOF: warm-or-cold built with 0 asks (fahrenheit 77, kelvin 298.15 for 25); tool-test built or stopped with its gaps labelled; every gap of every run in the project's core line with its
+#     label and cause; the built system's spec built, its differences listed as gaps; canvas tests as before.
+#   PREDICTION: most first builds of a real system's spec stop with capability gaps named (kinds with no block), not with a sentence to him.
+#   b1 AS BUILT AND MEASURED 2026-12-19: made/ends.eg cuts at " and " last; made/sum.eg _expr (a thing as known names and numbers, a grammar of those names, 7 asks, 4 alike) when no sum of two
+#     known things fits or agrees; made/does.eg takes it (needs = what it uses). canvas.exe rebuilt (48 s). warm-or-cold built again from Idearium's own Build, its old tasks put by (kept): done,
+#     0 asks, a zip. Ends "Fahrenheit, Kelvin" (two, right). Fahrenheit "(1.8 * temp_celsius) + 32", 77 for 25, 4 of 7 (right). KELVIN WRONG: "temperature in Celsius divided by fahrenheit",
+#     0.32, 7 of 7 alike, by the old road of two known things (fahrenheit was known by then); check said "nothing missing". The proof proves a sum runs, never that it is true.
+#     Also seen: Idearium was started again at 16:19 in the middle of the first try, its cause not found in COS's logs; Build was pressed again.
+#   b5 NEXT, FOUND BY b1: TRUE, NOT ONLY RUNS. Each worked-out thing is held to a second reading that does not see the sum: the 3b asked for the value itself for the usual numbers, as a
+#     number (grammar), several times; the sum's value against it. They disagree: a contradiction gap (a, labelled), the other road tried (names and numbers), and kept only where the two
+#     readings meet. Agreement among the asks of one road is not truth (7 of 7 here was wrong).
+#   c MEASURED 2026-12-19, the first built system: Open Loops. His words: "im talking like this." with OPEN-LOOPS-SPEC.md, the ADHD Toolbox that runs it (Projects/2-Products/Open Loops/
+#     Rabbithole-main/toolbox) and Embodiment Alarm. Build had already taken that spec whole (run nexus-id-repo-d922141f, zips-src/open-loops-spec): "keeps Loop, MicroQuest, ExposureTier,
+#     DischargeEvent, PatternSet, OpenLoopsSnapshot, Widget, Commitment. 6 things can happen, 64 rules, 0 gaps", a page for each thing, a button for each event, it opens.
+#     THE REAL ONE (toolbox/kernel): 15 modules, 1,230 lines, 27 routes: the bait engine (curiosity, provocation, pattern), concepts, the outside vocabulary, rewind (snapshot, list, restore,
+#     clear), widgets with toggle, commitments with upcoming and the alarm, tiers changed only by activate; 55 checks in its test.
+#     WHAT BUILD MADE OF THE SAME: the 8 things, their fields, 6 events, and 5 checks of allowed values (solvability, status, mode, bait_mode, source). The behaviour, every one of the
+#     64 rules, is kept as its sentence (spec r1 to r64) and done by nothing: no bait is made, "not_now costs nothing" is a comment above responded(), no tier rule, no dormancy, no rewind,
+#     no widget toggle, no upcoming. And it said 0 gaps. A rule that is only words is the largest gap there is, and it was counted as none.
+#   c1 FIRST, FROM THIS: a rule kept only as its sentence is a gap of (a): label capability, seen_by "the spec's rule, nothing does it", one for each, in the project's core. "0 gaps" is said
+#     only when every rule is done by a part or checked by a test. Then each is filled as (b) says, the bait engine's three first (§6, 6b, 6c: rules with examples in the spec itself),
+#     each proven against the real toolbox's answers for the same asks (its test/run.js checks are the expectations).
+#   PREDICTION: Open Loops built again shows about 60 capability gaps, not 0, before any is filled.
+#   c1 REVISED, his, before code. James Brooks, 2026-12-19: ".tasks and its corrasponding .idea". Each gap is a .task, and beside it the .idea it serves: the rule's own sentence, his words,
+#     kept as Idearium keeps an idea (ideas/kept/ideas_kept.eg keep: a box file, an open loop until its contract is fulfilled), once for each rule (ref = project.rule id). READ: the spec reader
+#     already marks every rule unbuilt (emerge/kinds/spec/written.eg units: a rule's unit has body false); nothing read it.
+#     made/rule_gaps.eg, called by the system road's read step: each rule no part does is spec/tasks/<rule id>.task { does: the rule, is: "open", gap: "capability: the spec's rule, nothing
+#     does it yet" } and idea/ideas/<uuid>.idea { text: the rule, by: James Brooks, source: the spec, ref, tags rule and capability }. Both are in the project's slots, so its core takes them
+#     into its line at the seen step (FS1). The read step says "n rules nothing does yet", never 0 gaps when they are open. The coder's reading, his to correct: in the project's own idea slot,
+#     not Idearium's ideas store, so his Ideas header is not filled with a spec's sentences. Filling them (the bait engine first) is the next piece; until then they stay open and said.
+#   c2 HIS ORDER, before code: MAP THE GAPS FIRST. James Brooks, 2026-12-19, while c1's build ran: "map gaps first: .map contract. creates a .gap for each dependancy in the .dag
+#     understand each one, .understand. .context contract? like each one is a open loop that doesn't close unless the contract is filled. reinjects into the agent until it figures it out
+#     or is stoppe.d then fill them in one by one, idea?"
+#     The order (his): (1) a .map contract: from the project's .dag (its tasks' needs and gives) a .gap for every dependency nothing gives yet; (2) each .gap worked through as a
+#     .understand, under its .context contract (what the gap needs to be understood: the rule, what it touches, what is beside it); (3) each is an open loop that closes only when its
+#     contract is met, else handed back to the agent with what failed, until met or stopped; (4) only then filled, one at a time, each from its .idea (c1: the rule's own sentence).
+#     READ, what exists: .task (made/task_file.eg) and .idea (ideas/kept/ideas_kept.eg, an open loop until fulfilled) are kept; context is a gate type (raid/pipeline/types/context.gatetype,
+#     holds what passed); .dag is a known code extension (refactor/planning/walk.eg) and a project's DAG is its tasks' needs/gives; ideas_kept loop() closes a loop fulfilled or deleted.
+#     .map, .gap, .understand and .context as contract files are not defined anywhere: each needs its definition first (EQ5: what a file is, schema, owner, writer, reader, kind), then a
+#     ledger line. c1 as built (a .task and .idea per unbuilt rule at the read step) is step (1)'s first half: kept, and moved under the .map contract when that is defined.
+#     Open, his to settle: whether .gap is the .task itself (a task with is "open" and a gap) or a file beside it; the coder's reading is a file beside it, linked by id.
+#   c3 HIS, before code. James Brooks, 2026-12-19, asked what the brain core is and whether .map, .gap, .understand, .context are new file types: "theyre node types. but each step, piece,
+#     task is a contract that has to equate to a tangible file." With the same hour's: "spec. file tree is where all the gaps are. like we need a map beyond the spec for the agents to use.
+#     brian core and compartment, table for tasks queue".
+#     READ: a node type is already a field file's kind (field <name> : <kind> id ... uuid ...: task, idea, entry); so map, gap, understand, context, brain core and compartment are kinds,
+#     not systems, and none is named by the coder beyond his words. The coder's reading of "brian" as brain, his to correct.
+#     THE RULE (his): every step, piece and task is a contract, and its contract is met only by a tangible file: the file it names exists, and reads as what the contract says. Not "it ran",
+#     not "the model agreed" (kelvin, 7 of 7, wrong): the file. A contract with no file named is itself a gap. This is the closing test c2 needed, with GL4's formula and b5 on the
+#     value inside the file.
+#     THE MAP BEYOND THE SPEC (his): the gaps come from the spec's file tree (an empty slot is a gap, CA14); the agents work from the brain core and its compartment, the queue a table
+#     in the core's database (database/tables.eg, one rule over the task and gap entries), not loose files. MEASURED against c1 the same hour: Open Loops wrote 64 .task and 64 .idea
+#     files, and its core's line had 0 events: the loose files never reached the core. The table is the fix.
+#   c4 HIS, before code: THE QUEUE IS THE CORE'S OWN SLOTS; BROKEN DOWN ONE BY ONE, RECURSIVELY. James Brooks, 2026-12-19: "what ever one gets small models coding huge projects." ·
+#     "yes and everything is broken down one by one, each component, recursivelt".
+#     READ, what exists (so nothing is built beside it): every core's database already has a slots table, "each gap the core leaves for what is put into it: open, or the files that
+#     fill it" (crf-cie-eg/core/database/tables.eg, core/tree/slots.eg: a slot is a folder named by its id, open while nothing is in it), and a gaps table from "gap" entries. A slot's id
+#     may be a path, so slots nest: that is the recursion. Measured on Open Loops after c1: the 64 .idea files reached the core (its idea slot lists them), but as files filling a slot,
+#     not as gaps; the slots table showed 3 slots, none open. The coder's earlier "the loose files never reached the core" (c3) was half wrong, corrected here.
+#     THE PIECE: made/rule_gaps.eg, at the read step, puts one slot for each rule no part does into the project's own core file (slots: [...]): { id: "rules/<rule id>", holds: the rule's
+#     own sentence }. Its folder is empty, so the core's slots table shows it open: the gap, in the project's own database, its contract the rule, met only by a file in its folder (c3).
+#     No loose .task or .idea is written for it (the ones c1 wrote are moved out, kept): the queue is the slots table. Breaking a slot down is more slots under its path
+#     (rules/rule_5/<piece>), until each piece is one file the 3b can write; that recursion is the next piece, after this one is measured.
+#   PREDICTION: Open Loops built again: its slots table holds 67 slots, 64 of them open (rules/rule_1 .. rule_64), idea, spec and ui filled.
+#   c5 HIS, before code: SEEN ON THE CANVAS. James Brooks, 2026-12-19: "okay getting it coding end to en" · "the point of the canvas also is seeing divergence, mapping, debugging".
+#     READ, what exists: Idearium's Ideas tab (ui/js/repo-ideas.js) already lays the run's tasks in columns by what each waits on (as flow/order/laid.eg lays them), with a canvas view, the
+#     steps, the cores and their line from each core's own database, and a gap count (tasks with a gap, cores not ok, what is left). It is the other session's tab work (Idearium tab
+#     architecture refactor), so built with it, not beside it.
+#     MISSING: (1) the core's slots table: each slot open or filled, with the file that fills it (c4: the queue); a slot open counts as a gap on the tab. (2) divergence: where the build
+#     parts from the spec, each a gap shown where it is: a rule only in words (c1), a value the second reading disagrees with (b5, kelvin), a step that failed and its own words (b3).
+#     (3) the end to end: each open slot filled by the 3b, one at a time, its file proven, the slot turning filled on the canvas as it happens.
+#     BLOCKED 2026-12-19 16:52: Idearium does not start (index.js lines 71 and 259 still name ../../../intelligence after intelligence moved to raid/intelligence); the other session asked.

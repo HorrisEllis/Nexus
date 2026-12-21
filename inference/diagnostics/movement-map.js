@@ -33,7 +33,7 @@ function _registryNodes() {
 // The CFR friction each event-type carries — the edge-weight source (§8.6).
 function _frictionFor(eventType) {
   try {
-    const field = require('../../intelligence/cfr/field.js');
+    const field = require('../../raid/intelligence/cfr/field.js');
     const nudges = field.EVENT_NUDGES || {};
     const n = nudges[eventType];
     if (n) return Math.max(0, n.friction || 0);
@@ -93,7 +93,7 @@ function buildMovementGraph(events = []) {
  */
 function detectBottlenecks(graph, eventsBySystem = {}) {
   let computeDelta;
-  try { computeDelta = require('../../intelligence/cfr/delta.js').computeDelta; } catch { computeDelta = null; }
+  try { computeDelta = require('../../raid/intelligence/cfr/delta.js').computeDelta; } catch { computeDelta = null; }
   const bottlenecks = [];
 
   for (const node of graph.nodes) {

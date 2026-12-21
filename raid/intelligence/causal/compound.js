@@ -44,7 +44,7 @@
 'use strict';
 
 const { randomUUID } = require('crypto');
-const { CausalGraph } = require('../../lib/cfr/graph');
+const { CausalGraph } = require('../../../lib/cfr/graph');
 const domainNodes = require('../lib/domain-nodes.js');
 
 // ══════════════════════════════════════════════════════════════════════════════

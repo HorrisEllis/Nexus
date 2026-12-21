@@ -1,0 +1,48 @@
+// the face of welcome.
+field welcome-row : group id "welcome-row" uuid "f7747938-ed9e-4cee-9262-e4e3de49c806" {
+  grow = 1
+  field when : map id "welcome-row.when" uuid "ba3fcada-4c72-4070-a255-f6aa3b182c68" {
+    field = "screen"
+    in = ["welcome"]
+  }
+  field layout : map id "welcome-row.layout" uuid "bbf8ca10-d29a-40d8-802e-9154f2079d1c" {
+    dir = "row"
+    align = "stretch"
+  }
+  field welcome-left : group id "welcome-left" uuid "0ccdf9e2-8510-4ea0-9954-fa1f43a56e14" {
+    w = 64
+  }
+  field welcome-col : group id "welcome-col" uuid "7145f820-9b7c-4c01-96ca-44493de0e45c" {
+    grow = 1
+    field layout : map id "welcome-col.layout" uuid "1f374369-b072-46c1-994a-d8ddff5beb90" {
+      dir = "col"
+      align = "stretch"
+    }
+    field w-gap : group id "w-gap" uuid "c01b9021-61fa-4733-8e46-809b399c0304" {
+      h = 24
+    }
+    field w-head : text id "w-head" uuid "b6f431dc-943d-4efb-9598-d1ca723a0920" {
+      h = 44
+      size = 4
+      color = [242, 244, 255]
+      text = "Install COS as a service."
+    }
+    field w-body : text id "w-body" uuid "c7e2ebbb-f3bb-40fb-a7b7-67fd758d7147" {
+      h = 60
+      size = 2
+      color = [152, 160, 184]
+      text = "It runs COS's core, its supervisor, from your Nexus folder at boot, with no one signed in. Then it asks where Nexus and its data live, and what else to put in."
+      wrap = true
+
+    }
+    field w-state : text id "w-state" uuid "122ec6ca-1ea5-49e3-8747-402f8b570f8f" {
+      h = 30
+      size = 2
+      color = [61, 245, 176]
+      text = "The service COS is {service}."
+    }
+  }
+  field welcome-right : group id "welcome-right" uuid "daf3406a-ea26-4c14-87bf-f1870a6d15e0" {
+    w = 64
+  }
+}

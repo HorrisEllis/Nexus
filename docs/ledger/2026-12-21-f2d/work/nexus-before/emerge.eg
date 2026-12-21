@@ -1,0 +1,407 @@
+// lang/native/emerge.eg — the native Emerge compiler (CIE-EG section 10). Built from Emerge source by Emerge itself:
+//   emerge <main.eg> [-o out]
+// reads the program and every module it uses, parses them (front.eg), and writes a Linux x86-64 executable (codegen.eg)
+// whose runtime (the parts its platform core's bundle names) and standard library (core/prelude.eg) are linked in, each carried inside
+// this compiler from Emerge's own core (kinds/core/emerge.eg, through carried.eg). No Node, no libc.
+use "./front.eg" as front
+use "./codegen.eg" as cg
+use "./carried.eg" as carried
+use "./platforms.eg" as platforms
+use "./parts.eg" as parts
+use "./lower.eg" as lower
+use "./defaults.eg" as defaults
+use "./lineage.eg" as lineage
+// MOD-BUILD (crf-cie-eg.spec, DB31; his 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas"):
+// every build lands in the change ledger of the system its main file belongs to (lang/cie/build.eg); --no-changes leaves it out
+use "../cie/build.eg" as build_record
+use "../cie/gate/judge.eg" as gate
+use "../cie/gate/record.eg" as gate_record
+use "../cie/gate/begin.eg" as gate_begin
+// CIE6 slice b: Emerge checks its own code when it compiles. lang/cie/check.eg (the checker, equal to lang/checker.js on the 211-program
+// corpus) runs on the main program before anything is built; its environment (builtin arities, primitives, the runtime's signals) is
+// carried as Emerge text in check_env_text.eg, never as a .json file (his rule for Emerge, 2026-11-01: "no .json files. only nodes"); native.test
+// fails if it drifts from lang/runtime.js and says how to regenerate it.
+use "../cie/check.eg" as checker
+use "./check_env_text.eg" as check_env_text
+use "./json.eg" as json
+// 2026-12-17: a .js file is read as Emerge, converted as it is loaded (his: "convert it to emerge in the compiler"; core.spec.eg)
+use "../cie/from_js.eg" as from_js
+// AD9 (emerge.adaptive.spec): emerge.exe opens a box file by its kind. His, 2026-12-02: "yes emerge.exe"; 2026-12-04: "i want emerge adaptive
+// like i said ealier. that way everything downstream uses it." The box format is read by the core's own parser (emerge/kinds/core/box.eg).
+use "../../../kinds/core/box.eg" as bx
+
+// Everything the compiler carries comes from Emerge's own core (kinds/core/emerge.eg), written into carried.eg by carry.eg: nothing
+// here names a piece (his, 2026-12-13: "everything starts from the core, even the core of emerge" · "nothing is hardcoded.").
+let EMBEDDED = carried.PIECES
+// The genesis entry names the build, as lang/runtime.js does (package.json "version"); native.test 'world' fails if the two drift.
+let VERSION = carried.VERSION
+// emerge prog.eg --test: the program's test blocks run after it, as eg test does (CIE5); only the main file's tests, as eg test
+var TEST_MODE = false
+var RECORD_CHANGES = true
+var KNOWN_DEFAULTS = {}
+var MODULE_DEFAULTS = {}
+var MAIN_PATH = ""
+// the folder of the core being built, or null when the main file begins no core
+var CORE_ROOT = null
+fn in_core(path) {
+  if CORE_ROOT == "." { return "./" + path }
+  return path
+}
+
+fn last_slash(p) {
+  var i = len(p) - 1
+  while i >= 0 {
+    if p[i] == "/" { return i }
+    i -= 1
+  }
+  return -1
+}
+fn dirname(p) {
+  let k = last_slash(p)
+  if k < 0 { return "." }
+  if k == 0 { return "/" }
+  return slice(p, 0, k)
+}
+fn basename(p) { return slice(p, last_slash(p) + 1) }
+// split on "/" and resolve "." and ".." segments
+fn normalize(p) {
+  var segs = []
+  var cur = ""
+  for c in p + "/" {
+    if c == "/" {
+      if cur == ".." and len(segs) > 0 and segs[len(segs) - 1] != ".." {
+        segs = slice(segs, 0, len(segs) - 1)
+      } else if cur != "." and cur != "" {
+        segs[len(segs)] = cur
+      } else if cur == ".." {
+        segs[len(segs)] = cur
+      }
+      cur = ""
+    } else {
+      cur = cur + c
+    }
+  }
+  var out = ""
+  if len(p) > 0 and p[0] == "/" { out = "/" }
+  var first = true
+  for s in segs {
+    if not first { out = out + "/" }
+    out = out + s
+    first = false
+  }
+  if out == "" { return "." }
+  return out
+}
+fn resolve_path(base, rel) {
+  if len(rel) > 0 and rel[0] == "<" { return rel }   // an embedded module (<cie>/world.eg), carried inside the compiler
+  if len(rel) > 0 and rel[0] == "/" { return normalize(rel) }
+  // a Windows drive path (D:/…) is absolute too (found 2026-12-04, AD14: a kind's handler built from the cache names the kinds folder by it)
+  if len(rel) > 2 and rel[1] == ":" and (rel[2] == "/" or rel[2] == "\\") { return rel }
+  return normalize(base + "/" + rel)
+}
+
+// the file name errors carry: a module's path relative to the main file's folder, as the interpreter names it (lib/stats.eg), else its basename
+fn shown_name(path) {
+  if MAIN_PATH != "" and not (path starts_with "<") {
+    let base = dirname(MAIN_PATH) + "/"
+    if path starts_with base { return slice(path, len(base)) }
+  }
+  return basename(path)
+}
+
+var CHECK_ENV = null
+// the main program's errors, as eg check reports them (file:line:col: error: message), and a refusal to build
+/** a core's part is refused only for a name that is not there, which could not be built anyway: what else the checker says of a main file, parts that
+ *  were built before it looked at them may do (found 2026-12-16 on em and the brain) */
+fn check_part(ast, path) {
+  let bad = filter(errors_of(ast), fn(d) = d.message ends_with "is not defined")
+  for d in bad { eprint("{shown_name(path)}:{d.line}:{d.col}: error: {d.message}") }
+  if len(bad) > 0 { exit(1) }
+}
+fn errors_of(ast) {
+  if CHECK_ENV == null {
+    CHECK_ENV = json.parse(check_env_text.TEXT)
+    // 2026-12-02: the builtins only the native code generator answers (the surface door, input, localhost sockets) are names the main
+    // program may call too; their arity is the code generator's own (cg.BUILTINS), so the two cannot disagree
+    for k in keys(cg.BUILTINS) {
+      if not has(CHECK_ENV.arity, k) { CHECK_ENV.arity[k] = [cg.BUILTINS[k][1], cg.BUILTINS[k][2]] }
+      else if type_of(CHECK_ENV.arity[k]) == "list" and CHECK_ENV.arity[k][1] < cg.BUILTINS[k][2] { CHECK_ENV.arity[k] = [CHECK_ENV.arity[k][0], cg.BUILTINS[k][2]] }
+    }
+  }
+  return checker.check(ast, CHECK_ENV).errors
+}
+fn check_main(ast, path) {
+  let bad = errors_of(ast)
+  if len(bad) == 0 { return null }
+  for d in bad { eprint("{shown_name(path)}:{d.line}:{d.col}: error: {d.message}") }
+  exit(1)
+}
+
+var modules = []
+var ids = {}
+var visiting = {}
+// AD15d (his, 2026-12-06: "what holds emerge code together"): the modules being loaded, outermost first; the last is the cause of the next one loaded
+var loading = []
+
+// a .js file becomes Emerge here; what the converter refused is said, never dropped (core.spec.eg ADDENDUM 2026-12-17)
+fn from_js_text(path, text) {
+  let r = from_js.translate(text, path, "<cie>/js/js.eg")
+  if r.why != null { raise("emerge: {path}: the converter could not read it: {r.why}") }
+  if not r.ok {
+    var said = ""
+    for x in r.refused { said = said + "\n  " + str(x) }
+    raise("emerge: {path}: {len(r.refused)} piece(s) of JavaScript with no Emerge form yet:{said}")
+  }
+  return r.text
+}
+fn load(path, raw, text) { return load_as(path, raw, text, null) }
+fn load_as(path, raw, text, want_id) {
+  if has(ids, path) { return ids[path] }
+  if has(visiting, path) { raise("emerge: use cycle through {path}") }
+  if path ends_with ".node" { raise("native: a node file (use \"{basename(path)}\") is not in the native subset yet") }
+  visiting[path] = true
+  var src = text
+  // a core builds with its own encoder (his 2026-12-16: "include all the files the encoder needs i said. that way each core is built the same"):
+  // <cie>/crf.eg is the core's own crf-cie-eg/cie/crf.eg where it has one, else the piece this compiler carries
+  if src == null and not raw and path starts_with "<" and find_text(path, ">/") > 0 {
+    let own = dirname(MAIN_PATH) + "/crf-cie-eg/" + replace(slice(path, 1), ">/", "/")
+    if path_exists(own) { src = read_file(own) }
+  }
+  if src == null and has(EMBEDDED, path) { src = EMBEDDED[path] }
+  // a core's parts are joined as it is read, and one that does not say who it is has it from its place (DP1; parts.eg)
+  if src == null and parts.stands_for(CORE_ROOT, in_core(path)) and not path_exists(path) { src = "" }
+  if src == null { src = read_file(path) }
+  if path ends_with ".js" and not raw { src = from_js_text(path, src) }
+  let as_is = src
+  src = parts.whole(CORE_ROOT, in_core(path), src)
+  var ast = parts.placed(CORE_ROOT, in_core(path), front.parse(src, shown_name(path)))
+  if path == MAIN_PATH and not raw {
+    check_main(ast, path)
+    lower.main_is(ast, TEST_MODE)
+  }
+  // a part is checked as the main file is, so what is wrong in it is said with its line (DP1)
+  else if parts.ours(CORE_ROOT, in_core(path)) { check_part(ast, path) }
+  var cause = null
+  if len(loading) > 0 { cause = loading[len(loading) - 1] }
+  // 2026-12-09: the modules this one uses are read first, so a call into one of them finds its optional parameters (native/defaults.eg)
+  loading = push(loading, path)
+  var uses = {}
+  var used = {}
+  for it in ast.items {
+    if it.type == "Use" {
+      let up = resolve_path(dirname(path), it.path)
+      uses[it.alias] = load(up, false, null)
+      used[it.alias] = get(MODULE_DEFAULTS, up, {})
+    }
+  }
+  loading = slice(loading, 0, len(loading) - 1)
+  MODULE_DEFAULTS[path] = defaults.table_of(ast)
+  // optional parameters (native/defaults.eg): every module but the runtime, the prelude first, so programs find the prelude's entries
+  if not raw { ast = defaults.desugar(ast, KNOWN_DEFAULTS, used) }
+  // the world itself (<cie>/…) is never lowered: it is what the lowering calls
+  if not raw and want_id == null and not (path starts_with "<") { ast = lower.lower(ast, VERSION, TEST_MODE and path == MAIN_PATH, path == MAIN_PATH) }
+  // what the lowering added to use
+  loading = push(loading, path)
+  for it in ast.items {
+    if it.type == "Use" and not has(uses, it.alias) { uses[it.alias] = load(resolve_path(dirname(path), it.path), false, null) }
+  }
+  loading = slice(loading, 0, len(loading) - 1)
+  var id = "rt"
+  if not raw { id = "m" + str(len(modules)) }
+  if want_id != null { id = want_id }
+  // AD15b (his, 2026-12-06: "Like it's a lineage of its build."): each module's source hash, for the build's lineage (lineage.eg)
+  modules[len(modules)] = { id: id, raw: raw, path: path, uses: uses, ast: ast, hash: hex(sha256(as_is)), cause: cause }
+  ids[path] = id
+  visiting[path] = false
+  return id
+}
+
+// ── AD9: a box file is opened by its kind, not compiled ───────────────────────────────────────────────────────────────────────────────────
+// A file whose first line of code is `box …` is his box format: emerge.exe hands it to the kinds' opener (emerge/kinds/core/open.eg), which
+// gives each box to its kind's handler. Nothing about kinds is written here: the opener, the handlers and the kinds are files, found through
+// the settings (--kinds, else emerge/kinds/core/settings.eg), and the opener is built once into the cache, keyed by its source and this
+// compiler, so editing any of them takes effect without rebuilding emerge.exe. A plain .eg compiles as before.
+fn hex(b) {
+  let digits = "0123456789abcdef"
+  var out = ""
+  for i in 0..byte_len(b) {
+    let x = b[i]
+    out = out + slice(digits, x >> 4, (x >> 4) + 1) + slice(digits, x & 15, (x & 15) + 1)
+  }
+  return out
+}
+
+fn is_box_file(path) {
+  if not path_exists(path) { return false }
+  for l in split(read_file(path), "\n") {
+    let t = trim(l)
+    if len(t) > 0 and not (t starts_with "//") { return (t starts_with "box ") or ((t starts_with "field ") and find_text(t, " : ") > 0) }   // field since 2026-12-05
+  }
+  return false
+}
+
+fn open_by_kind(a) {
+  var kinds_path = "emerge/kinds/core/settings.eg"
+  var given = false
+  var i = 0
+  while i < len(a) {
+    if a[i] == "--kinds" and i + 1 < len(a) {
+      kinds_path = a[i + 1]
+      given = true
+    }
+    i += 1
+  }
+  if not path_exists(kinds_path) {
+    eprint("emerge: {a[0]} is a box file, opened by its kind; no kind settings at {kinds_path} (give --kinds <settings.eg>)")
+    return 2
+  }
+  let p = bx.parse(read_file(kinds_path), [])
+  if not p.ok {
+    eprint("emerge: {kinds_path}: {p.why}")
+    return 2
+  }
+  let s = bx.find(p.boxes, "emerge.open.settings")
+  if s == null {
+    eprint("emerge: {kinds_path} needs the box emerge.open.settings")
+    return 2
+  }
+  let st = s.fields
+  let core = st.kinds_dir + "/core"
+  let opener = core + "/open.eg"
+  if not path_exists(opener) {
+    eprint("emerge: no opener at {opener}: the kinds' core is missing")
+    return 2
+  }
+  if not path_exists(st.compiler) {
+    eprint("emerge: no compiler at {st.compiler} (emerge.open.settings)")
+    return 2
+  }
+  let made_of = read_file(opener) + read_file(core + "/handler.eg") + read_file(core + "/box.eg") + "\n" + hex(sha256(read_bytes(st.compiler)))
+  let key = "open-" + slice(hex(sha256(made_of)), 0, 24)
+  if not path_exists(st.cache) { make_dir(st.cache) }
+  let exe = st.cache + "/" + key + ".exe"
+  if not path_exists(exe) {
+    let code = proc_wait(proc_start(st.compiler, [opener, "-o", exe, "--target", st.target]))
+    if code != 0 or not path_exists(exe) {
+      eprint("emerge: the opener {opener} did not compile (the compiler said why, above)")
+      return 2
+    }
+    eprint("emerge: the kinds' opener built ({key})")
+  }
+  var rest = a
+  if not given { rest = push(push(rest, "--kinds"), kinds_path) }
+  return proc_wait(proc_start(exe, rest))
+}
+
+fn main() {
+  let a = args()
+  if len(a) > 0 and is_box_file(replace(a[0], "\\", "/")) { exit(open_by_kind(a)) }
+  if len(a) == 0 {
+    print("usage: emerge <main.eg> [-o out] [--test] [--target {join(platforms.names(), "|")}] [--no-changes]  |  emerge --begin <system>  |  emerge --record <system> <entry.eg>")
+    return 1
+  }
+  if a[0] == "--record" and len(a) == 3 {                                      // LE4: an entry taken into a system's change ledger
+    let r = gate_record.take(replace(a[1], "\\", "/"), a[2], program_path(), platforms.here().name)
+    if not r.ok {
+      eprint("ledger: refused: {r.why}")
+      exit(1)
+    }
+    print("ledger: {a[1]} is version {r.version}: {len(r.delta.added)} added, {len(r.delta.changed)} changed, {len(r.delta.removed)} removed")
+    return 0
+  }
+  if a[0] == "--begin" and len(a) == 2 {                                       // LE3: a system taken as it is, before its first build
+    print(gate_begin.begin(replace(a[1], "\\", "/")))
+    return 0
+  }
+  var main_path = ""
+  var out = ""
+  var target = ""
+  var i = 0
+  while i < len(a) {
+    if a[i] == "-o" and i + 1 < len(a) {
+      out = a[i + 1]
+      i += 2
+    } else if a[i] == "--test" {
+      TEST_MODE = true
+      i += 1
+    } else if a[i] == "--no-changes" {
+      RECORD_CHANGES = false
+      i += 1
+    } else if a[i] == "--target" and i + 1 < len(a) {
+      target = a[i + 1]
+      i += 2
+    } else {
+      main_path = a[i]
+      i += 1
+    }
+  }
+  // emerge <f.js> -o <f.eg>: the Emerge text written, refusals marked in it and said; nothing built (core.spec.eg ADDENDUM 2026-12-17)
+  if main_path ends_with ".js" and out ends_with ".eg" {
+    let r = from_js.translate(read_file(main_path), main_path, "<cie>/js/js.eg")
+    if r.why != null {
+      print("emerge: {main_path}: the converter could not read it: {r.why}")
+      return 1
+    }
+    write_file(out, r.text)
+    print("emerge: {main_path} -> {out}: {len(r.refused)} refused")
+    for x in r.refused { print("  " + str(x)) }
+    return 0
+  }
+  // no target named: the core this compiler stands on (his 2026-12-13: "It's agnostic"; nothing chooses it)
+  if target == "" {
+    let h = platforms.here()
+    if not h.ok { raise("emerge: {h.why}") }
+    target = h.name
+  }
+  // the platform's core decides what the compiler used to decide by the target's name (his 2026-12-13: "Nothing should be hard coded.")
+  let pcore = platforms.core(target)
+  if not pcore.ok { raise("emerge: the {target} platform: {pcore.why}") }
+  cg.set_target(pcore, platforms.all_doors())
+  // CIE12: paths may come with backslashes where the core says so; the compiler's own paths are "/"
+  if pcore.backslashes {
+    main_path = replace(main_path, "\\", "/")
+    out = replace(out, "\\", "/")
+  }
+  if out == "" {
+    out = basename(main_path)
+    if out ends_with ".eg" { out = slice(out, 0, len(out) - 3) }
+    out = out + pcore.suffix
+  }
+  // RB2 slice a: the runtime is the bundle the platform's own core file declares (emerge/kinds/core/platforms/<target>.eg, read by
+  // platforms.eg; nothing hardcoded, his 2026-12-13), its parts joined in order; on Windows that is rt.eg
+  // with rt_win.eg after it, one module (win_sys6 answers rt.eg's system calls), as before (CIE12)
+  let part_text = carried.PIECES
+  let declared = { ok: true, parts: pcore.parts }
+  var rt_src = ""
+  var pi = 0
+  for pn in declared.parts {
+    if not has(part_text, pn) or carried.KINDS[pn] != "runtime" { raise("emerge: the {target} core's bundle names {pn}, which this compiler does not carry") }
+    if pi > 0 { rt_src = rt_src + "\n" }
+    rt_src = rt_src + part_text[pn]
+    pi += 1
+  }
+  load("<runtime>/rt.eg", true, rt_src)
+  load_as("<prelude>", false, carried.PIECES["<prelude>"], "prelude")
+  MAIN_PATH = normalize(main_path)
+  if path_exists(MAIN_PATH) and find_text(read_file(MAIN_PATH), "\ncore.begin(\{") >= 0 { CORE_ROOT = dirname(MAIN_PATH) }
+  // LE1 (2026-12-21, his "turn it on for all code compiled"): code the ledger does not hold is not compiled
+  let may = gate.judge(MAIN_PATH, CORE_ROOT, out, not RECORD_CHANGES)
+  if may.says != "" { eprint(may.says) }
+  if not may.ok { exit(1) }
+  let m = load(MAIN_PATH, false, null)
+  let program = cg.compile_bundle({ modules: modules, main: m })
+  // AD15b, enforced: the build's lineage is written before the program; if it cannot be, the build fails and no program is written
+  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program)
+  // MOD-BUILD: in the system's own ledger before the program is written; a record that cannot be written fails the build, as the lineage does
+  if RECORD_CHANGES {
+    let sys = may.sys
+    if sys != null {
+      build_record.write(sys, { compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH, output: out, hash: hex(sha256(program)),
+        bytes: len(program), lineage: hex(sha256(read_bytes(lineage_path))), modules: modules })
+    }
+  }
+  write_bytes(out, program)
+  chmod_exec(out)
+  return 0
+}
+main()

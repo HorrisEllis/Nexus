@@ -8,6 +8,7 @@ use "./solve.eg" as So
 use "./values.eg" as V
 use "./face.eg" as F
 use "./piece.eg" as P
+use "./seen.eg" as Se
 fn doit(file, id, o) {
   let a = R.read(file)
   if not a.ok { return { ok: false, came: "", why: a.why, off: true } }
@@ -20,6 +21,7 @@ fn doit(file, id, o) {
   if id == "values" { return V.values(a, dir) }
   if id == "face" { return F.face(a, dir, forms) }
   if id == "piece" { return P.piece(a, dir, forms) }
+  if id == "seen" { return Se.seen(dir, a.name) }
   for w in a.worked {
     if id == "rule." + w.name { return Ru.rule(a, w, p) }
     if id starts_with "solve.rule." + w.name + "." {

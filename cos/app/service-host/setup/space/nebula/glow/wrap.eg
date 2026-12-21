@@ -1,0 +1,6 @@
+// wrap(v, n) → v brought into 0..n-1, from either side
+fn wrap(v: num, n: num): num {
+  var r = v % n
+  if r < 0 { r = r + n }
+  return r
+}

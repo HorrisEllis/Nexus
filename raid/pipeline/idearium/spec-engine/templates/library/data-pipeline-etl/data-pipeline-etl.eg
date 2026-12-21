@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/data-pipeline-etl/data-pipeline-etl.eg — Data pipeline (ETL and reports): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.data-pipeline-etl" uuid "6f564394-0120-44eb-b9b6-797589cdab77" {
+  name = "Data pipeline (ETL and reports)"
+  domain = "automation"
+  heart = ["engine"]
+  heart_does = "the pipeline engine moves data from sources, cleans and joins it, and lands it where reports read"
+  demand = "data analytics is a consistently top Upwork skill"
+  field map : map id "template.data-pipeline-etl.map" uuid "14df745b-14e7-4d45-9212-0fcc7fd66f88" {
+    layers = ["sources", "extract", "clean", "join", "load", "schedule", "reports"]
+    cores = ["source core", "extract core", "clean core", "join core", "load core", "schedule core", "report core"]
+  }
+  field schema : schema id "template.data-pipeline-etl.schema" uuid "4f87c2d8-f97c-4eb6-a29a-51f8640279d3" {
+    entities = ["source", "table", "row", "job", "run", "report"]
+  }
+  field parts : parts id "template.data-pipeline-etl.parts" uuid "aae7d536-5c42-41aa-9bb9-881250664aed" {
+    purpose = "the business sees one true set of numbers every morning"
+    axioms = ["every number traces to its source rows", "a run is all or nothing", "schemas are checked before load"]
+    api = ["add a source", "define a job", "run", "schedule", "see a report"]
+    events = ["run started", "rows loaded", "check failed", "report ready"]
+    integration = ["databases", "SaaS APIs", "spreadsheets", "BI tools"]
+    failure_modes = ["a source changes its columns: the check stops the load", "a half run: rolled back"]
+    build_order = ["one source to one table", "cleaning", "joins", "schedule", "a report", "checks"]
+    tests = ["totals match the source", "a bad file is refused", "a rerun gives the same numbers"]
+  }
+}

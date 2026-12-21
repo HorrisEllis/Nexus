@@ -30,7 +30,7 @@ const http      = require('http');
 const crypto    = require('crypto');
 const intuition = require('./intuition.js');
 const analysis  = require('./analysis.js');
-const { compare } = require('../../intelligence/adversarial.js');
+const { compare } = require('../../raid/intelligence/adversarial.js');
 
 const CX_URL = process.env.CORTEX_URL || 'http://127.0.0.1:3748';
 

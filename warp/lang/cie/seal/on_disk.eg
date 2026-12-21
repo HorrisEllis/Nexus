@@ -1,0 +1,11 @@
+// lang/cie/seal/on_disk.eg — the files as they are on disk now, each by its hash, for files.eg's root.
+//   hashes(dir, paths) → { a file's path → its hash }; one that is not there is said by name
+// Native subset: yes.
+fn hashes(dir, paths) {
+  var out = {}
+  for p in paths {
+    if not path_exists(dir + "/" + p) { raise("seal: {p} is not in {dir}") }
+    out[p] = hex(sha256(read_bytes(dir + "/" + p)))
+  }
+  return out
+}

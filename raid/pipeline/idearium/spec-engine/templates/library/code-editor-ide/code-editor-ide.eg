@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/code-editor-ide/code-editor-ide.eg — Code editor or IDE: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.code-editor-ide" uuid "32f31c07-635a-4cfe-8016-19161d1097c2" {
+  name = "Code editor or IDE"
+  domain = "applications"
+  heart = ["engine", "runtime"]
+  heart_does = "the text engine holds and edits huge files fast; the runtime hosts language tools and plugins"
+  demand = "dev tool startups; plugins for VS Code and JetBrains are a market of their own"
+  field map : map id "template.code-editor-ide.map" uuid "2da33335-c253-40d4-91d9-21e69e4fa256" {
+    layers = ["buffer engine", "view", "language services", "project and files", "run and debug", "plugins"]
+    cores = ["buffer engine", "view core", "language core", "project core", "debug core", "plugin runtime"]
+  }
+  field schema : schema id "template.code-editor-ide.schema" uuid "434be6db-b00d-4b09-810d-91e5ff72be0b" {
+    entities = ["file", "buffer", "cursor", "selection", "diagnostic", "project", "plugin"]
+  }
+  field parts : parts id "template.code-editor-ide.parts" uuid "3542b6fb-9e97-445e-a2ae-88f10dbbcb2e" {
+    purpose = "a person writes and fixes code without waiting on the tool"
+    axioms = ["typing never waits", "a plugin can never freeze the editor", "nothing typed is ever lost"]
+    api = ["open, edit, save", "find and replace", "go to definition", "run", "debug", "install a plugin"]
+    events = ["opened", "changed", "saved", "diagnostic", "breakpoint hit"]
+    integration = ["language servers", "git", "terminals"]
+    failure_modes = ["a plugin hangs: it runs apart and is stopped", "a huge file: the buffer loads in pieces"]
+    build_order = ["a buffer that edits", "the view", "files", "one language's services", "run", "plugins"]
+    tests = ["a 100 MB file opens and scrolls", "typing latency", "a broken plugin"]
+  }
+}

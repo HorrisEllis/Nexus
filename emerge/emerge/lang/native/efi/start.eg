@@ -1,0 +1,11 @@
+// lang/native/efi/start.eg — how a program starts on UEFI (OS3 U4): the firmware's call brings the program's handle in rcx and its table in rdx.
+// efi_entry (enter.eg) is given both, makes the block rt.eg reads and a stack of the program's own, whose top it leaves 24 bytes below the block.
+// James Brooks, 2026-12-21: "these are supposed to be agnostic." Until then this was inside codegen.eg. x86-64; read by lang/native/code.eg.
+field start : code id "code.efi.start" uuid "a1de6ea6-52ba-4557-9dae-02d9efab44ba" {
+  51                                             // push rcx
+  52                                             // push rdx
+  E8 @fn.efi_entry                               // call
+  48 81 C4 10 00 00 00                           // the two given are done with
+  48 89 05 @entry_sp                             // kept as entry_sp
+  48 8B A0 E8 FF FF FF                           // mov rsp, [rax-24]   the stack of its own
+}

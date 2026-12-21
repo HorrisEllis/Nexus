@@ -929,3 +929,29 @@ spec:
 # SE21 MEASURED 2026-12-19 (fill.trial.eg, the 3b, one run, 100 s, 12 gaps of the coder's: 8 whose answer is known, 4 that cannot be known). Filled right, of 8: asked plainly 3, through his 11 lenses 2, his systems
 #   thinking (related) 3. Filled wrong: 0 in all three. Left open when it cannot be known: 4 of 4 in all three. Plain and related fill different ones: together 5 of 8 (height, borrower, price, strength, tempo).
 #   So the lenses are not joined to this kind of gap (which field an event changes); related beside plain is the better source. Small and one run: a reading, not a proof.
+
+# SE25 ADDENDUM 2026-12-19 (the fourth shape: his YAML-block specs; the workshop and the spec graph). James Brooks, 2026-12-19: "can we use the
+#   spec workshop for emerges? like also have a converter. like i have tons of specs in my projects folder. can you convert them in the spec
+#   compiler or workshop should be connected to the spec graph".
+# MEASURED (2026-12-19): D:/Emergence/Projects holds 2,919 spec files (2,608 .spec, 158 .md, 52 .eg, 54 .graph ...), 1,779 distinct by content
+#   (557 are 5-Archive/_stale-copies). 693 distinct are the old YAML-block shape (spec:, then indented meta:, intent:, schemas:, modules:,
+#   events:, invariants:, interfaces:, build_order:, tests:, phases: ...); meta in 674, phases in 267 (phase maps), modules 129, events 111,
+#   tests 78, build_order 76, invariants 67, schemas 66, interfaces 62. from-spec read on forge-ide.spec: "it does not say yet what it keeps"
+#   (records 0, the title the banner line); from-spec turn writes it, but as words, its blocks lost.
+# HIS FRAMEWORK: end state: every spec he has reads into the compiler as what it says (name, purpose, records, events, rules, parts, ports,
+#   steps), so the workshop opens it and from-spec builds from it. have: three shapes read (written.eg words, blocks.eg named blocks, fielded.eg
+#   fields), each giving one result, so all after is one; the workshop; Idearium's spec graph per repo (repo/spec-graph.js). gap
+#   (capability): no reader for the fourth shape, the one most of his specs are in. slope: one reader beside the three, giving the same
+#   result, picked the same way (written.eg read); nothing after it changes. attack: phase maps are plans, not systems: their phases are
+#   steps (flow), not records; a reader that forces them into records lies, so phases go to flow and say so.
+# LENSES on the gap: negative-space: 693 specs the compiler cannot see; fractal: the same split as blocks.eg (a name, lines under it), one
+#   level in; inverse: not converting 693 files by hand, teaching the compiler the shape once; tension: "no md, only .eg" against 2,600 .spec
+#   files he wrote: read them where they are, write fields only where he says (the converted files' home is his call: beside each, or in
+#   each project's Idearium repo, which is what the spec graph reads).
+# SE25a: emerge/kinds/spec/nested.eg, the fourth shape: is(text) (the first line is spec:); read(text) gives what written.eg read gives.
+#   meta.name, title, purpose, intent and tagline → name and purpose; schemas, schema, entities, data_model → records with their fields;
+#   events, event_model → events; invariants, axioms, governing_axioms, constraints, rules → rules; modules, components, core → parts;
+#   interfaces, api, routes, handshake → ports; build_order, phases, first_build → flow; tests → rules (acceptance, as blocks.eg reads it).
+#   written.eg read picks it as it picks the other two. Proof: from-spec read on forge-ide.spec gives its name and records; a run over all 693
+#   counts how many read a name, records, events, rules, parts.
+# SE25b (open, his say): where converted specs live, and the workshop opening a spec from the spec graph.

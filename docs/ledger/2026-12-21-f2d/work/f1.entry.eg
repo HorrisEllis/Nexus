@@ -1,0 +1,8 @@
+field entry : entry id "emerge.entry.2026-12-21.f1-unit-bytes" uuid "9d2e4b71-3c8a-4f06-b5e1-7a4c2d9e8f13" {
+  spec = "emerge/spec/os/kernel/kernel.spec.eg"
+  addendum = "F1, EACH UNIT'S BYTES IN THE LINEAGE"
+  why = "F1 of the kernel's ORDER (fields in place of binary): every program's lineage says where each code unit's bytes are and how many, each run of data one line; codegen and the lineage only, no writer, no UEFI piece touched (Nexus ledger 2026-12-21 e79 on)"
+  words = ["stop. i want this built the", "the binary", "as deep as we can. what you said earlier", "log in idearium. then f1", "not adding noise right? i want this as small it we can, each piece.", "your building in idearium right leaving the core pieces of the original uefi alone?"]
+  by = "the coder (Claude, session 2fa6d8c3), for James Brooks"
+  tests = ["emerge/lang/native/unit_bytes.test.eg", "emerge/lang/native/test/lineage.test.eg", "emerge/spec/os/kernel/kernel.spec.test.eg"]
+}

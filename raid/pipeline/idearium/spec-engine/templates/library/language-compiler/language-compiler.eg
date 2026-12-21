@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/language-compiler/language-compiler.eg — Programming language and compiler: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.language-compiler" uuid "9200f22b-7743-451b-be3b-e417a4a37849" {
+  name = "Programming language and compiler"
+  domain = "developer"
+  heart = ["engine", "runtime"]
+  heart_does = "the compiler engine turns source into a program; the runtime gives it its builtins"
+  demand = "rare to buy; DSLs and compilers for companies are specialist work; Emerge is James's"
+  field map : map id "template.language-compiler.map" uuid "e2a1d3e3-2e5a-4397-8693-2b86ddc22ac4" {
+    layers = ["source", "lexer", "parser", "checks", "middle form", "code generation", "runtime", "standard library", "tools"]
+    cores = ["lex core", "parse core", "check core", "middle core", "codegen engine", "runtime core", "library core"]
+  }
+  field schema : schema id "template.language-compiler.schema" uuid "8b1fc19b-4603-45d0-8934-a74dea564330" {
+    entities = ["token", "syntax tree", "type", "symbol", "instruction", "module"]
+  }
+  field parts : parts id "template.language-compiler.parts" uuid "e6834079-f6b7-4787-9374-9e969371446b" {
+    purpose = "people write in a language and get programs that run fast and right"
+    axioms = ["the compiler builds itself", "same source gives the same program", "every error names the line and the fix"]
+    api = ["compile", "run", "test", "format"]
+    events = ["compiled", "failed with errors", "ran"]
+    integration = ["operating systems by the runtime", "editors by a language server"]
+    failure_modes = ["a miscompile: the self-build compares two generations", "slow builds: cached by module"]
+    build_order = ["parse and print back", "evaluate", "checks", "code generation", "runtime", "self-hosting"]
+    tests = ["it compiles itself twice to the same bytes", "every example runs", "errors point at the line"]
+  }
+}

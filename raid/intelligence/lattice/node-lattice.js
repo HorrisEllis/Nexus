@@ -28,8 +28,8 @@ const SCORE = { causal: 1, wire: 0.8, reference: 0.7, temporal: 0.3 };
 const MIN_ID = 6;   // shorter ids ('GET', 'system') would join everything to everything
 
 // the systems that keep nodes, from Idearium's route (GET /api/system/nodes): a folder with data/nodes, whatever its name
-async function _systems() { return (await require('../../lib/nexus-client.js').get('idearium', '/api/system/nodes', { timeout: 10000 })).systems || []; }
-const _viaRoute = (system) => require('../../lib/nexus-client.js').get('idearium', `/api/system/nodes/${encodeURIComponent(system)}?edges=1`, { timeout: 20000 });
+async function _systems() { return (await require('../../../lib/nexus-client.js').get('idearium', '/api/system/nodes', { timeout: 10000 })).systems || []; }
+const _viaRoute = (system) => require('../../../lib/nexus-client.js').get('idearium', `/api/system/nodes/${encodeURIComponent(system)}?edges=1`, { timeout: 20000 });
 const _toks = (s) => String(s || '').toLowerCase().split(/[^a-z0-9_.-]+/).filter(t => t.length > 2);
 
 async function build({ read = _viaRoute, systems = null } = {}) {

@@ -1,0 +1,176 @@
+// setup-work/work.eg — COS's service put in or taken away: the one installer's steps (HR1, HR5 b), compiled to work.exe and run with admin rights by
+// COS Setup (once, it starts this with them) or by the double-click file. James Brooks, 2026-12-20: "i just want it to install it, and then ask
+// for the data directory for cos', nexus and its data". Every step goes to cos/data/service/install-result.txt as it is done: "== <step>", what
+// Windows said, then "DONE: ..." or "FAILED: ..."; COS Setup's window reads it every 2 s.
+//   work.exe [install]     NexusCOS and COS before removed, COS's core built, COS installed, the folders chosen set, COS started
+//   work.exe remove        COS taken away
+//   work.exe emerge        Emerge built from itself, core.exe and the basic core; no service touched
+let SPEC = "cos/app/service-host/cos.service.eg"
+let OUT = "cos/data/service/install-result.txt"
+let CHOICES = "cos/data/service/setup-choices.json"
+
+var root = ""
+
+fn say(s) {
+  append_bytes(root + "/" + OUT, bytes(s + "\r\n"))
+  return null
+}
+/** a program run in the Nexus folder, what it said kept with the steps; its exit code */
+fn run(exe, a) {
+  let log = root + "/cos/data/service/work-step.txt"
+  if path_exists(log) { remove_path(log) }
+  let code = proc_wait(proc_start_io(exe, a, root, log))
+  if path_exists(log) { say(trim(read_file(log))) }
+  return code
+}
+/** a program run in another folder of Nexus, what it said kept with the steps; its exit code */
+fn run_in(dir, exe, a) {
+  let log = root + "/cos/data/service/work-step.txt"
+  if path_exists(log) { remove_path(log) }
+  let code = proc_wait(proc_start_io(exe, a, dir, log))
+  if path_exists(log) { say(trim(read_file(log))) }
+  return code
+}
+fn same(a, b) = path_exists(a) and path_exists(b) and hex(sha256(read_bytes(a))) == hex(sha256(read_bytes(b)))
+/** what was built put where it is used, only when it differs; what was there kept beside it */
+fn put(from, to) {
+  if same(from, to) {
+    say(to + ": the same as built, left as it is")
+    return null
+  }
+  if path_exists(to) { write_bytes(to + ".before-setup", read_bytes(to)) }
+  write_bytes(to, read_bytes(from))
+  say(to + ": put in (the one before kept as .before-setup)")
+  return null
+}
+/** his 2026-12-20: "emerge.exe needs to be built also. to install the basic core." Emerge built from itself (three times: the last two the
+ *  same, or it stops), then core.exe, then the basic core (emerge/core/default) */
+fn build_emerge() {
+  let e = root + "/emerge"
+  let b = root + "/cos/data/service/emerge-build"
+  if not path_exists(b) { make_dir(b) }
+  let bin = e + "/emerge/lang/native/bin"
+  say("== build Emerge from itself")
+  if run_in(e, bin + "/carry.exe", ["kinds/core/emerge.eg", ".", b + "/carried.eg"]) != 0 { return "the runtime Emerge carries did not gather" }
+  put(b + "/carried.eg", e + "/emerge/lang/native/carried.eg")
+  if run_in(e, bin + "/emerge.exe", ["emerge/lang/native/emerge.eg", "-o", b + "/em1.exe", "--target", "windows", "--no-changes"]) != 0 { return "Emerge did not build (1 of 3)" }
+  if run_in(e, b + "/em1.exe", ["emerge/lang/native/emerge.eg", "-o", b + "/em2.exe", "--target", "windows", "--no-changes"]) != 0 { return "Emerge did not build (2 of 3)" }
+  if run_in(e, b + "/em2.exe", ["emerge/lang/native/emerge.eg", "-o", b + "/em3.exe", "--target", "windows", "--no-changes"]) != 0 { return "Emerge did not build (3 of 3)" }
+  if not same(b + "/em2.exe", b + "/em3.exe") { return "Emerge built from itself is not the same twice: nothing was put in" }
+  say("Emerge is the same from itself")
+  put(b + "/em2.exe", bin + "/emerge.exe")
+  say("== build core.exe")
+  if run_in(e, bin + "/emerge.exe", ["emerge/lang/cie/core/make.eg", "-o", b + "/core.exe", "--target", "windows"]) != 0 { return "core.exe did not build" }
+  put(b + "/core.exe", bin + "/core.exe")
+  say("== the basic core (emerge/core/default)")
+  if run_in(e, bin + "/core.exe", ["build", bin + "/emerge.exe", "emerge/core/default"]) != 0 { return "the basic core did not build" }
+  return ""
+}
+fn quiet(exe, a) {
+  let log = root + "/cos/data/service/work-step.txt"
+  if path_exists(log) { remove_path(log) }
+  let code = proc_wait(proc_start_io(exe, a, root, log))
+  var t = ""
+  if path_exists(log) { t = read_file(log) }
+  return { code: code, said: t }
+}
+fn failed(why) {
+  say("FAILED: " + why)
+  return 1
+}
+fn is_there(name) = not (quiet("sc.exe", ["query", name]).said contains "1060")
+fn stopped(name) {
+  for i in 0..90 {
+    if quiet("sc.exe", ["query", name]).said contains "STOPPED" { return true }
+    sleep_ms(1000)
+  }
+  return false
+}
+fn take_away(name) {
+  say("== " + name + " before, if it is there")
+  if not is_there(name) {
+    say("none")
+    return null
+  }
+  run("sc.exe", ["stop", name])
+  stopped(name)
+  run("sc.exe", ["delete", name])
+  sleep_ms(3000)
+  return null
+}
+fn up(p) {
+  var i = len(p) - 1
+  while i > 0 and slice(p, i, i + 1) != "/" { i = i - 1 }
+  return slice(p, 0, i)
+}
+fn find_root() {
+  var d = up(replace(program_path(), "\\", "/"))
+  for i in 0..9 {
+    if path_exists(d + "/" + SPEC) { return d }
+    d = up(d)
+  }
+  return ""
+}
+/** the folders and options COS Setup was given; none: the Nexus folder's own */
+fn choices() {
+  var c = { nexus: root, data: root + "/data", cos: root + "/cos" }
+  if path_exists(root + "/" + CHOICES) {
+    try { c = parse_json(read_file(root + "/" + CHOICES)) } else e { c = c }
+  }
+  return c
+}
+
+fn main() {
+  root = find_root()
+  if root == "" {
+    print("work: no Nexus folder above " + program_path())
+    return 1
+  }
+  if len(args()) != 1 or not (["install", "remove", "emerge"] contains args()[0]) {
+    print("work: install | remove | emerge")
+    return 2
+  }
+  let word = args()[0]
+  if not path_exists(root + "/cos/data") { make_dir(root + "/cos/data") }
+  if not path_exists(root + "/cos/data/service") { make_dir(root + "/cos/data/service") }
+  write_bytes(root + "/" + OUT, bytes("COS service, " + word + ", by COS Setup\r\nroot: " + root + "\r\n"))
+  let emerge = root + "/emerge/emerge/lang/native/bin/emerge.exe"
+  say("== checks")
+  if not path_exists(emerge) { return failed("emerge.exe is not at " + emerge + ". Update this Nexus folder first.") }
+  say("ok")
+  if word == "emerge" {
+    let w = build_emerge()
+    if w != "" { return failed(w) }
+    say("DONE: Emerge is built from itself, with core.exe and the basic core.")
+    return 0
+  }
+  take_away("NexusCOS")
+  take_away("COS")
+  if word == "remove" {
+    say("DONE: COS is removed. COS's window starts Nexus itself again.")
+    return 0
+  }
+  let why = build_emerge()
+  if why != "" { return failed(why) }
+  say("== build COS's core")
+  if run(emerge, ["cos/app/service-host/cos-core.eg", "-o", "cos/app/service-host/bin/cos-core.exe", "--target", "windows"]) != 0 { return failed("COS's core did not build, see above.") }
+  say("== install COS")
+  if run(emerge, [SPEC, "--do", "install"]) != 0 { return failed("the install step returned an error, see above.") }
+  run("sc.exe", ["config", "COS", "start=", "auto"])
+  say("== the folders")
+  let c = choices()
+  write_bytes(root + "/cos/data/service/folders.json", bytes(json(c)))
+  run("setx.exe", ["NEXUS_ROOT", replace(c.nexus, "/", "\\"), "/M"])
+  run("setx.exe", ["NEXUS_DATA_ROOT", replace(c.data, "/", "\\"), "/M"])
+  say("== start COS")
+  run("sc.exe", ["start", "COS"])
+  for i in 0..30 {
+    if quiet("sc.exe", ["query", "COS"]).said contains "RUNNING" {
+      say("DONE: COS is installed and running, automatic at boot.")
+      return 0
+    }
+    sleep_ms(1000)
+  }
+  return failed("COS is installed but not running after 30 s, see above.")
+}
+exit(main())

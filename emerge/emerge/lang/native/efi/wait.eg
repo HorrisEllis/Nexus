@@ -1,0 +1,5 @@
+// lang/native/efi/wait.eg — until something happens: the firmware says when (WaitForEvent); nothing is looked at again and again.
+fn efi_wait(events, n) {
+  efi_boot(96, n, events, efi_page(24), 0, 0)               // WaitForEvent
+  return mem_get(efi_page(24))
+}

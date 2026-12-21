@@ -1,0 +1,20 @@
+// lang/native/efi/disk.eg — the disk the program was started from, by the firmware's own file protocol. A path is from that disk's top.
+var efi_disk = 0
+// what the firmware holds of this program (EFI_LOADED_IMAGE): the disk it came from at 24, its own path there at 32
+fn efi_self() {
+  let name = efi_name(1528508833, 299013474, 2684370830, 997353929)       // 5B1B31A1-9562-11D2-8E3F-00A0C969723B
+  if efi_boot(152, efi_image(), name, efi_page(0), 0, 0) != 0 { return 0 }   // HandleProtocol
+  return mem_get(efi_page(0))
+}
+
+fn efi_top() {
+  if efi_disk != 0 { return efi_disk }
+  let me = efi_self()
+  if me == 0 { return 0 }
+  let name = efi_name(2521717538, 299000921, 2684369294, 997353929)       // 964E5B22-6459-11D2-8E39-00A0C969723B, simple file system
+  if efi_boot(152, mem_get(me + 24), name, efi_page(0), 0, 0) != 0 { return 0 }
+  let disk = mem_get(efi_page(0))
+  if efi_of(disk, 8, efi_page(0), 0, 0, 0) != 0 { return 0 }              // OpenVolume
+  efi_disk = mem_get(efi_page(0))
+  return efi_disk
+}

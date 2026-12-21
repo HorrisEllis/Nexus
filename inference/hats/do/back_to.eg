@@ -1,0 +1,18 @@
+// back_to(id, version, now)  an earlier version worn again, as a new version: the ones between stay, so this can be undone too
+use "./read.eg" as R
+use "../hat/no.eg" as No
+use "../hat/empty.eg" as E
+use "../kept/numbers.eg" as N
+use "../kept/load.eg" as L
+use "../kept/version_file.eg" as V
+use "../kept/keep.eg" as K
+fn back_to(id, version, now) {
+  let r = R.read(id)
+  if not r.ok { return r }
+  if r.hat.away { return No.no(id + " is put away; bring it back first") }
+  if not (N.numbers(id) contains version) { return No.no(id + " has no version " + str(version)) }
+  let old = L.load(V.version_file(id, version))
+  var h = r.hat
+  for k, v in E.empty() { h[k] = old[k] }
+  return K.keep(h, "back to version " + str(version), now)
+}

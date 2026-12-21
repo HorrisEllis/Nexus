@@ -1,0 +1,57 @@
+// emerge/spec/os/emergence/emergence.spec.eg — the emergence core of EmergeOS (layer: desktop), in the spec compiler's shape (emerge/kinds/spec.eg).
+// One core, one file. His words in context.his, word for word (checked against the session transcript, 2026-12-20); the rest is the coder's
+// reading of his design and of the code, his to correct. Each part says in fails what breaks it and whether it is BUILT. When the core is laid
+// (core.exe new), this file moves into its spec slot. The whole: emerge/spec/architecture.spec.eg; his words in full: docs/emergeos.eg.
+field emergence : spec id "spec.emergeos.emergence" uuid "ce413212-20e3-4036-a2cb-ce8518382131" {
+  field identity : identity id "spec.emergeos.emergence.identity" uuid "f87811a4-c85b-4fb9-b9e3-e81211c4dee4" {
+    name = "emergence"
+    kind = "core"
+    layer = "desktop"
+    file = "emerge/os/emergence/emergence.eg"
+  }
+  field context : context id "spec.emergeos.emergence.context" uuid "19d76d43-aca6-4a7c-952c-3f66e7974fb8" {
+    sources = ["emerge/spec/architecture.spec.eg", "emerge/spec/os.spec.eg", "docs/emergeos.eg", "emerge/spec/cores-as-layers.note.eg"]
+    history = "Emergence (Projects/1-Active/Emergence): emergence.eg empty, built by its 56 zips; emergence.core.eg pins Emerge and EGX by hash. Runs as a canvas today, not yet the desktop of an OS."
+    relationships = ["EGX: plays its scenes", "COS: supervised by it", "every core: shown on it"]
+    his = ["emergence the desktop interface,", "emergence is meant to be a lab for me to play. also  a test envirenment. thats why the core is isolated from its zips but its also a eravos canvas replacement."]
+  }
+  field intent : intent id "spec.emergeos.emergence.intent" uuid "b83cc4d9-51c2-4536-a884-c8104f9773dc" {
+    functions = ["show cores", "open", "close", "play", "test"]
+    capabilities = ["core: gives empty canvas", "lab: gives lab", "desktop: gives desktop"]
+    purpose = "the face of EmergeOS, spatial; a lab to play in and a test environment; the Eravos canvas replaced"
+  }
+  field contract : contract id "spec.emergeos.emergence.contract" uuid "3463f948-a2cc-4bd4-af8c-661d975e8023" {
+    holds = ["made from the kernel and slotted into its layer, owning no other core", "its components dumb, wired only by the core", "every crossing a FieldPacket, through the signal-to-noise filter, on the ledger", "nothing hardcoded: what it holds is data in its database"]
+    smallest = "the cores the pulse sees shown on Emergence, each at a depth"
+  }
+  field end_state : end_state id "spec.emergeos.emergence.end_state" uuid "1e49dabd-b2e5-4392-9f19-76963cd5daa1" {
+    field e1 : expectation id "spec.emergeos.emergence.end_state.e1" uuid "6be9a475-d797-4052-a8f2-5ad516c5e2de" {
+      says = "EmergeOS has its spatial desktop"
+      needs = ["desktop"]
+    }
+  }
+  field parts : parts id "spec.emergeos.emergence.parts" uuid "e7de3bd9-adc7-49ad-8df5-3c5d36c6de1b" {
+    handed = ["seen", "watched"]
+    field core : part id "spec.emergeos.emergence.parts.core" uuid "fdddcbd4-734a-451a-a2ce-2629c9fe034b" {
+      takes = ["seen"]
+      gives = ["empty canvas"]
+      fails = "anything in its core that a zip should bring; BUILT (empty, zips)"
+      level = 0
+    }
+    field lab : part id "spec.emergeos.emergence.parts.lab" uuid "9b433dd7-a596-4409-914f-f66f29a7b64e" {
+      takes = ["empty canvas"]
+      gives = ["lab"]
+      fails = "a zip that changes the core it plays in"
+      level = 1
+    }
+    field desktop : part id "spec.emergeos.emergence.parts.desktop" uuid "3210207f-15d3-4d3b-8024-090094f57b06" {
+      takes = ["lab", "watched"]
+      gives = ["desktop"]
+      fails = "a core running that the desktop does not show at its depth"
+      level = 2
+    }
+  }
+  field axioms : axioms id "spec.emergeos.emergence.axioms" uuid "1e4c0371-0644-4696-96b6-845d5b3ccad3" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
+  }
+}

@@ -1,0 +1,7 @@
+// either(a, h, k)  the ask's own value, else the hat's setting (his values), else nothing
+fn either(a, h, k) {
+  let mine = get(a, k, null)
+  if mine != null { return mine }
+  if has(h.settings, k) { return h.settings[k] }
+  return null
+}

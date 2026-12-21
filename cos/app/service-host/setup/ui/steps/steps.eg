@@ -1,0 +1,8 @@
+// the face of steps (the one component): the column its parts stand in, top to bottom; a part shows only on its screen (when screen).
+field root : group id "root" uuid "2b49aeea-89e7-47b4-95e5-b83ff9443f4d" {
+  field layout : map id "root.layout" uuid "29637bd5-9b77-433c-9220-5f10b1ecc0c1" {
+    dir = "col"
+    align = "stretch"
+  }
+  holds = ["top", "brand", "path", "welcome", "folders", "options", "working", "done", "failed", "acts", "bottom"]
+}

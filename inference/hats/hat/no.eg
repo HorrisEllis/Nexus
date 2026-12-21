@@ -1,0 +1,2 @@
+// no(why)  a hat not kept, not read or not worn, and why
+fn no(why) = { ok: false, hat: null, why: why }

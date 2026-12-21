@@ -51,6 +51,22 @@ field raid : compartment id "compartment.raid" uuid "a6ae68bc-0073-4a44-8329-00c
           about = "Idearium's own pages (the project manager): opened by COS in its Clear Glass compartment (0.60.589)"
         }
       }
+      field processes-1 : processes id "compartment.raid.payload.runtime.processes-1" uuid "78fd879c-14bd-476c-a69b-ff5ec877611f" {
+        about = "Intelligence, a module of RAID since 2026-12-19 (his: \"move intelligence into raid\"): COS reads declarations only from Nexus's top-level folders, so RAID carries its process, as it does Idearium's (raid/spec/2026-12-19-intelligence-into-raid.spec IR5)"
+        name = "intelligence"
+        cmd = "node"
+        args = ["raid/intelligence/server.js"]
+        phase = 3
+        healthUrl = "http://127.0.0.1:3753/health"
+        compartment = "nexus-self-intelligence"
+        onDemand = true
+        maxOldSpaceMB = 384
+        field boundary : boundary id "compartment.raid.payload.runtime.processes-1.boundary" uuid "281934f6-fa3f-4f57-bc9c-b2348464567d" {
+          mode = "audit"
+          allow = ["{{root}}/raid/intelligence/", "{{root}}/lib/", "{{root}}/node_modules/"]
+          about = "intelligence's wall, as its own declaration says it (raid/intelligence/compartment.eg)"
+        }
+      }
     }
     field data : data id "compartment.raid.payload.data" uuid "877a81ff-11b9-450c-81bd-079b989ad93e" {
       dataDir = "data/idearium"

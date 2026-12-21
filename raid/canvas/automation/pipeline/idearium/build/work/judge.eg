@@ -3,6 +3,9 @@ use "../../../../../../../emerge/emerge/lang/cie/from_js.eg" as FJ
 fn judge(w, js, dir, root, shown) {
   let e = FJ.translate(js, "the 3b's answer for " + w.name, "js/js.eg")
   if not e.ok { return { ok: false, eg: "", held: [], why: "It could not be read: " + join(map(get(e, "refused", []), fn(x) = str(x)), "; ") + " " + str(get(e, "why", "")) + ". Write it plainer." } }
+  // every value in a rule is a number: += is Emerge's own + (EMB15j, docs/2026-10-17-pieces-not-order-phasemap.spec)
+  let plain = replace(replace(e.text, "use \"js/js.eg\" as js\n", ""), "js.add(", "_add(")
+  if plain != e.text and not (plain contains "js.") and not (plain contains "<emerge>/") { return proven(w, plain + "\nfn _add(a, b) = a + b\n", "answer", dir, root, shown) }
   if e.text contains "as js\n" or e.text contains "<emerge>/" { return { ok: false, eg: "", held: [], why: "It leans on JavaScript's own ways. In each if, compare numbers with <, <=, >, >= or ===, never a bare value and never a value that may be missing. Give every let a number at once." } }
   return proven(w, e.text, "answer", dir, root, shown)
 }

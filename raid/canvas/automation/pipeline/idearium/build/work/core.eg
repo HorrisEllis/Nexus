@@ -20,7 +20,9 @@ fn _put(path, text) {
   write_bytes(path, bytes(text))
 }
 fn idea(dir, name, words) {
-  if path_exists(dir + "/idea") { if len(list_dir(dir + "/idea")) > 0 { return null } }
+  // his words kept; new words write over them, and the core chains it as the idea's next version (EMB24 (b) ii). Something else in idea/ is left as it is
+  if path_exists(dir + "/idea/idea.eg") { if find_text(read_file(dir + "/idea/idea.eg"), "  words = " + json(words) + "\n") >= 0 { return null } }
+  else if path_exists(dir + "/idea") { if len(list_dir(dir + "/idea")) > 0 { return null } }
   _put(dir + "/idea/idea.eg", "// idea.eg  what it is to be, in his words\nfield " + name + "-idea : idea id \"idea." + name + "\" uuid \"" + U.uuid(name + ".idea") + "\" \{\n  words = " + json(words) + "\n\}\n")
   return null
 }
@@ -37,4 +39,11 @@ fn core(a, file, dir, root) {
   if project(file) + "/app.eg" == replace(file, "\\", "/") and not path_exists(spec) { _put(spec, read_file(file)) }
   idea(dir, a.name, a.title + ". " + a.does)
   return { ok: true, came: T.core_file(dir) + ", its idea and its spec in their slots", why: "", off: false }
+}
+/** the core built once and asked its tables, so its line begins with what is in it, his words first: { ok, said } (EMB24 (b) iii) */
+fn ran(dir, name, root) {
+  let m = maker(root, ["build", root + "/emerge/emerge/lang/native/bin/emerge.exe", dir])
+  if not m.ok { return { ok: false, said: "the core did not build: " + slice(m.said, 0, 400) } }
+  let r = proc_run("cmd.exe", ["/d", "/c", replace(dir + "/" + name + ".exe", "/", "\\"), "tables", "2>&1"])
+  return { ok: r.code == 0, said: slice(trim(r.out), 0, 400) }
 }

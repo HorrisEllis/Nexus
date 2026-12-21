@@ -1,0 +1,36 @@
+// wrong(what)  null when what he set can be kept, else what is wrong with it. A hat holds only its known fields: one that tries to carry anything
+// else (an "honesty" switch) is refused; what keeps Em honest is under every hat and is no field of one.
+use "../../../emerge/kinds/convert/box-value.eg" as BV
+use "./empty.eg" as E
+use "./id_of.eg" as I
+use "./text_or_null.eg" as T
+use "./all_text.eg" as A
+let BRAINS = ["on top", "its own"]
+fn wrong(what) {
+  let fields = E.empty()
+  if type_of(what) != "map" { return "a hat is said as fields: " + join(keys(fields), ", ") }
+  for k, v in what {
+    if not has(fields, k) { return "a hat has no " + k + "; it has " + join(keys(fields), ", ") }
+    if ["name", "who", "purpose", "voice"] contains k and type_of(v) != "string" { return k + " is words" }
+    if ["framework", "model"] contains k and not T.text_or_null(v) { return k + " is a name, or nothing for any" }
+    if ["tasks", "responsibilities", "rules", "tools", "lenses"] contains k and not A.all_text(v) { return k + " is a list of words" }
+    if k == "brain" and not (BRAINS contains v) { return "brain is one of: " + join(BRAINS, ", ") }
+    if k == "settings" {
+      if type_of(v) != "map" { return "settings are names with a value each" }
+      for s, x in v {
+        if not BV.is_name(s) { return "settings: " + str(s) + " is not a name" }
+        if not BV.is_number(x) and type_of(x) != "string" and type_of(x) != "bool" { return "settings: " + s + " is a number, words, or true or false" }
+      }
+    }
+    if k == "examples" {
+      if type_of(v) != "list" { return "examples is a list, each with asked and answered" }
+      for x in v {
+        if type_of(x) != "map" or len(keys(x)) != 2 or type_of(get(x, "asked", null)) != "string" or type_of(get(x, "answered", null)) != "string" {
+          return "each example has asked and answered, both words, and nothing else"
+        }
+      }
+    }
+  }
+  if has(what, "name") and I.id_of(what.name) == "" { return "a hat needs a name with a letter or a number in it" }
+  return null
+}

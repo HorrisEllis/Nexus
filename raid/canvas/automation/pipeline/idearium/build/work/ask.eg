@@ -47,8 +47,11 @@ fn _before() {
   if not path_exists(TYPING) { return "" }
   try { return utf8(read_bytes(TYPING)) } else e { return "" }
 }
-fn ask(port, text, warm) {
-  let h = R.send_only(port, "POST", "/v1/chat/completions", { messages: [{ role: "user", content: text }], temperature: warm, max_tokens: 600, stream: true })
+fn ask(port, text, warm) = _sent(port, { messages: [{ role: "user", content: text }], temperature: warm, max_tokens: 600, stream: true })
+/** the same, its answer held to a grammar: a field that can only be filled with what fits it (EMB16b) */
+fn held(port, text, grammar, warm) = _sent(port, { messages: [{ role: "user", content: text }], temperature: warm, max_tokens: 80, stream: true, grammar: grammar })
+fn _sent(port, body) {
+  let h = R.send_only(port, "POST", "/v1/chat/completions", body)
   if h == null { return null }
   let before = _before() + NEXT
   var parts = []

@@ -1,0 +1,30 @@
+// wear(h, msgs, a, home)  a hat worn by any model (PG6c (a), docs/2026-11-25-cos-pages-the-models-phasemap.spec, ADDENDUM 2026-12-19). James Brooks,
+// 2026-12-19: "like i want all models able to use the brain core" · "like his values should hook into the settings, personality and hat forge".
+// Its words first (merged into a system message the ask has, else put first), its settings where the ask gave none, its model when the ask names none;
+// a hat put away is not worn. { ok, messages, model, max_tokens, temperature, settings, worn, brain, size, why }
+use "./words.eg" as Wo
+use "./said.eg" as Sd
+use "./either.eg" as Ei
+fn wear(h, msgs, a, home) {
+  if h == null { return { ok: false, why: "no hat" } }
+  if h.away { return { ok: false, why: "the hat " + h.id + " is put away: bring it back to wear it" } }
+  let s = Wo.words(home)
+  let t = Sd.said(h, s)
+  var out = []
+  if t == "" { out = msgs }
+  else if len(msgs) > 0 and get(msgs[0], "role", "") == "system" {
+    out = push(out, { role: "system", content: t + s.apart + str(get(msgs[0], "content", "")) })
+    var i = 1
+    while i < len(msgs) {
+      out = push(out, msgs[i])
+      i = i + 1
+    }
+  } else {
+    out = push(out, { role: "system", content: t })
+    for m in msgs { out = push(out, m) }
+  }
+  var model = get(a, "model", null)
+  if model == null { model = h.model }
+  return { ok: true, messages: out, model: model, max_tokens: Ei.either(a, h, "max_tokens"), temperature: Ei.either(a, h, "temperature"), settings: h.settings,
+           worn: h.id + " version " + str(h.version), brain: h.brain, size: len(t), why: null }
+}

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/database-engine/database-engine.eg — Database engine: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.database-engine" uuid "07af4d2a-292f-45df-a1b7-fc7d845007dd" {
+  name = "Database engine"
+  domain = "developer"
+  heart = ["engine", "kernel"]
+  heart_does = "the storage kernel keeps data safe on disk; the query engine finds and changes it"
+  demand = "specialist; embedded databases and data layers are paid work"
+  field map : map id "template.database-engine.map" uuid "d21ee06f-265d-4cc8-98d2-d87c71e257be" {
+    layers = ["storage", "log", "indexes", "transactions", "query engine", "API"]
+    cores = ["storage kernel", "log core", "index core", "transaction core", "query engine", "API core"]
+  }
+  field schema : schema id "template.database-engine.schema" uuid "170b9013-d97a-4804-9258-c9fa38c2fa90" {
+    entities = ["table", "row", "index", "transaction", "log entry", "query"]
+  }
+  field parts : parts id "template.database-engine.parts" uuid "e958d02f-704a-4ef2-9e6d-b8e85c7c0241" {
+    purpose = "data is kept safe and found fast, whatever happens"
+    axioms = ["a committed change survives power loss", "readers never see half a change", "every change is in the log"]
+    api = ["put", "get", "query", "begin, commit, roll back", "backup"]
+    events = ["committed", "rolled back", "checkpoint", "corrupted page found"]
+    integration = ["apps by a library or a socket"]
+    failure_modes = ["power loss: replay the log", "a corrupt page: checksums find it"]
+    build_order = ["put and get", "the log", "indexes", "transactions", "queries", "backup"]
+    tests = ["power cut mid-write", "two writers at once", "restore from backup"]
+  }
+}

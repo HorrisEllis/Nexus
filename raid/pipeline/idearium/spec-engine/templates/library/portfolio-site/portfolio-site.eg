@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/portfolio-site/portfolio-site.eg — Portfolio or personal brand site: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.portfolio-site" uuid "7296a856-2c15-4dcc-833a-add06f82a751" {
+  name = "Portfolio or personal brand site"
+  domain = "web"
+  heart = ["runtime"]
+  heart_does = "a static runtime serves the work, the story and a way to hire"
+  demand = "portfolio sites are one of Fiverr's most-bought small gigs"
+  field map : map id "template.portfolio-site.map" uuid "c3ebccfb-6e23-4c4b-93d9-90dda6771447" {
+    layers = ["projects", "about", "contact", "blog", "hosting"]
+    cores = ["project core", "page core", "contact core"]
+  }
+  field schema : schema id "template.portfolio-site.schema" uuid "186df8fd-87c5-4b2a-b2d9-5fda280cb444" {
+    entities = ["project", "image", "testimonial", "message"]
+  }
+  field parts : parts id "template.portfolio-site.parts" uuid "ab944473-96c3-40db-966c-8d1438ce92a1" {
+    purpose = "someone sees the work and gets in touch"
+    axioms = ["the work loads first and fast", "one way to hire", "it reads well on a phone"]
+    api = ["browse projects", "contact", "read posts"]
+    events = ["viewed", "message sent"]
+    integration = ["email", "analytics"]
+    failure_modes = ["large images: sized at build", "spam messages: a simple check"]
+    build_order = ["the projects grid", "one project page", "contact", "about", "launch"]
+    tests = ["speed score", "a message arrives", "on a phone"]
+  }
+}

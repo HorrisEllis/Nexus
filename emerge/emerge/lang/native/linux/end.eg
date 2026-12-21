@@ -1,0 +1,8 @@
+// lang/native/linux/end.eg — how a program that ran to its end leaves on Linux: exit(0). It has no start of its own: the kernel leaves argc and argv
+// where rt.eg reads them.
+// James Brooks, 2026-12-21: "these are supposed to be agnostic." Until then this was inside codegen.eg. x86-64; read by lang/native/code.eg.
+field end : code id "code.linux.end" uuid "15e9c001-73d2-457b-b2f7-7d9b2872362c" {
+  48 C7 C7 00 00 00 00                           // mov rdi, 0
+  48 C7 C0 3C 00 00 00                           // mov rax, 60   exit
+  0F 05                                          // syscall
+}

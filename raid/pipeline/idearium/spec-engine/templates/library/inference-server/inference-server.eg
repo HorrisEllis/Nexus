@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/inference-server/inference-server.eg — Model inference server: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.inference-server" uuid "d43ecbee-abb4-47c6-8a95-cd69bd327199" {
+  name = "Model inference server"
+  domain = "ai"
+  heart = ["runtime"]
+  heart_does = "the runtime loads models, queues requests and serves them on the hardware there is"
+  demand = "self-hosted AI is a rising ask; Nexus's inference is this shape"
+  field map : map id "template.inference-server.map" uuid "08b82878-bd5b-4abc-bac7-5120d5337981" {
+    layers = ["hardware", "model loader", "queue", "serving API", "routing", "limits", "logs"]
+    cores = ["hardware core", "loader core", "queue core", "serving core", "route core", "limit core"]
+  }
+  field schema : schema id "template.inference-server.schema" uuid "c6058c5e-cb90-4650-9f33-c6553d2c7a7a" {
+    entities = ["model", "request", "queue entry", "device", "route"]
+  }
+  field parts : parts id "template.inference-server.parts" uuid "3b08ca48-f11a-4c18-aeab-a6348587defa" {
+    purpose = "many programs use local models without each loading its own"
+    axioms = ["the smallest model that can do it first", "one request never starves the rest", "memory is never overcommitted"]
+    api = ["list models", "generate", "embed", "health"]
+    events = ["model loaded", "unloaded", "request served", "queue full", "device busy"]
+    integration = ["apps by HTTP", "the hardware's drivers"]
+    failure_modes = ["out of memory: unload the least used", "a stuck request: timeout"]
+    build_order = ["load one model", "serve one request", "the queue", "routing by size", "limits"]
+    tests = ["two requests at once", "memory under load", "the smallest-first route"]
+  }
+}

@@ -1,0 +1,8 @@
+// lang/native/efi/timer.eg — a time, waited for by the firmware.
+// an event the firmware raises after a time (kind 2) or each time it passes (kind 1), in units of 100 ns
+fn efi_timer(kind, units) {
+  if efi_boot(80, 2147483648, 4, 0, 0, efi_page(0)) != 0 { return 0 }      // CreateEvent, a timer
+  let e = mem_get(efi_page(0))
+  efi_boot(88, e, kind, units, 0, 0)                                       // SetTimer
+  return e
+}

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/voice-assistant/voice-assistant.eg — Voice assistant: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.voice-assistant" uuid "0547b231-e2fb-4ce5-baee-621f34358492" {
+  name = "Voice assistant"
+  domain = "ai"
+  heart = ["engine", "runtime"]
+  heart_does = "speech engines turn voice to text and back; a model decides; the runtime runs the actions"
+  demand = "voice AI agents for phones and support are a fast-rising Upwork ask"
+  field map : map id "template.voice-assistant.map" uuid "5e3dd475-ee79-44cc-a7f1-bef2718acb40" {
+    layers = ["microphone", "speech to text", "intent", "actions", "text to speech", "memory"]
+    cores = ["audio core", "listen engine", "intent core", "action core", "speak engine", "memory core"]
+  }
+  field schema : schema id "template.voice-assistant.schema" uuid "f8465354-c902-46c1-8157-f3dce7d8dee1" {
+    entities = ["utterance", "intent", "action", "reply", "session"]
+  }
+  field parts : parts id "template.voice-assistant.parts" uuid "45a3e77f-68c0-43c1-ab0a-3270e8e96f06" {
+    purpose = "a person speaks and the thing gets done"
+    axioms = ["it answers within a second", "it asks when unsure", "nothing irreversible without a yes"]
+    api = ["wake", "speak", "hear the reply", "confirm", "cancel"]
+    events = ["heard", "understood", "acted", "asked to confirm", "failed"]
+    integration = ["phone lines", "smart speakers", "apps it controls"]
+    failure_modes = ["noise: asks again", "a misheard order: confirm before acting"]
+    build_order = ["hear and write it", "reply aloud", "one action", "confirmation", "more actions"]
+    tests = ["accuracy in noise", "time to reply", "confirmation before money moves"]
+  }
+}

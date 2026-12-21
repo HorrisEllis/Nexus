@@ -1,0 +1,17 @@
+// copy(id, name, now)  a new hat with another's fields and its own name; it says which version it was copied from
+use "./read.eg" as R
+use "./make.eg" as M
+use "../hat/empty.eg" as E
+use "../kept/keep.eg" as K
+fn copy(id, name, now) {
+  let r = R.read(id)
+  if not r.ok { return r }
+  var what = {}
+  for k, v in E.empty() { what[k] = r.hat[k] }
+  what.name = name
+  let m = M.make(what, now)
+  if not m.ok { return m }
+  var h = m.hat
+  h.copied_from = id + " version " + str(r.hat.version)
+  return K.keep(h, "copied from " + h.copied_from, now)
+}

@@ -1,0 +1,6 @@
+// all_text(xs)  a list, each of it words
+fn all_text(xs) {
+  if type_of(xs) != "list" { return false }
+  for x in xs { if type_of(x) != "string" { return false } }
+  return true
+}

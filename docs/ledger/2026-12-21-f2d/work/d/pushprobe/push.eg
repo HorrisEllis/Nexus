@@ -1,0 +1,4 @@
+let n = 15000
+var a = []
+for i in 0..n { a = push(a, i) }
+print("push " + str(len(a)))

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/windows-desktop-app/windows-desktop-app.eg — Windows desktop application: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.windows-desktop-app" uuid "74a535a8-c319-46fa-8d8f-274590820c04" {
+  name = "Windows desktop application"
+  domain = "applications"
+  heart = ["runtime"]
+  heart_does = "the runtime opens windows, runs the app's loop and keeps its files and settings"
+  demand = "top Upwork coding skills include desktop work; small business tools, utilities, installers"
+  field map : map id "template.windows-desktop-app.map" uuid "2ac0a0b2-2dcc-4fef-b289-52ac759c60d4" {
+    layers = ["window and input", "views", "app logic", "local data", "settings", "installer and update"]
+    cores = ["window core", "view core", "logic core", "data core", "settings core", "update core"]
+  }
+  field schema : schema id "template.windows-desktop-app.schema" uuid "ac3b2368-bc2f-47e5-82f1-35e2581dbb83" {
+    entities = ["window", "document", "setting", "recent file", "user action"]
+  }
+  field parts : parts id "template.windows-desktop-app.parts" uuid "9dee0179-5d69-4645-93ea-8f3d0d2681ed" {
+    purpose = "a person does one job on their own machine quickly, with their files kept on it"
+    axioms = ["it opens fast", "nothing is lost on a crash", "every action can be undone", "it works offline"]
+    api = ["open, save and export a document", "undo and redo", "settings", "check for an update"]
+    events = ["opened", "saved", "crashed and recovered", "updated"]
+    integration = ["the file system", "the clipboard", "the OS notifications and tray"]
+    failure_modes = ["crash mid-save: write a copy then swap", "a bad update: the old version stays until the new one starts"]
+    build_order = ["a window", "one document opened and saved", "the main tool", "undo", "settings", "the installer"]
+    tests = ["opens in under a second", "a killed process loses nothing saved", "installs and uninstalls clean"]
+  }
+}

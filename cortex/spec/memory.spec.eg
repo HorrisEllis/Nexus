@@ -1,0 +1,4 @@
+// cortex/spec/memory.spec.eg -- cortex's memory, cortex's own data. Moved here 2026-12-20 from Nexus's COS map (PD4).
+// James Brooks, 2026-12-20: "the database has to hold all the data for each core." Measured 2026-12-20: data/cortex/memory 1.3 GB, 2,311 files, one per table
+//   for each of 826 process ids (triggers 368 files, scheduled_tasks 366, event_log 224); cortex/cortex.database not written since it was laid, 12-16.
+// PD4 cortex's memory (1.3 GB, one file per process) into cortex.database as its tables, one file a table. The largest; after PD1 to PD3 show the road.

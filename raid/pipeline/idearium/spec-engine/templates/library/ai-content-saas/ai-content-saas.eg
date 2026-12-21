@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/ai-content-saas/ai-content-saas.eg — AI content and media SaaS (writing, images, video): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.ai-content-saas" uuid "056f7d89-e19d-485c-bda0-2b855df24526" {
+  name = "AI content and media SaaS (writing, images, video)"
+  domain = "ai"
+  heart = ["engine", "runtime"]
+  heart_does = "models are the engines; the runtime is a SaaS with credits, templates and history"
+  demand = "AI content SaaS scripts are CodeCanyon best sellers; AI video +329%, AI images +95% on Upwork 2026"
+  field map : map id "template.ai-content-saas.map" uuid "30cbfc8b-f3fe-45aa-a51e-cbfaf0f71f2a" {
+    layers = ["sign-in", "templates", "generation", "media", "history", "credits and plans", "admin"]
+    cores = ["auth core", "template core", "generation engine", "media core", "history core", "credit core"]
+  }
+  field schema : schema id "template.ai-content-saas.schema" uuid "9def8d01-20b2-4527-9102-7d7d99520a8e" {
+    entities = ["user", "template", "job", "result", "credit", "plan"]
+  }
+  field parts : parts id "template.ai-content-saas.parts" uuid "4a4dd1c4-a800-4f88-9981-768fc0dfd919" {
+    purpose = "a person makes content in seconds from a template and keeps it"
+    axioms = ["credits are taken only for results delivered", "every result is kept", "templates are data"]
+    api = ["pick a template", "fill it", "generate", "edit", "download", "buy credits"]
+    events = ["generated", "failed and refunded", "downloaded", "credits bought"]
+    integration = ["model providers or local models", "payments", "storage"]
+    failure_modes = ["a model fails: credit returned", "slow jobs: a queue with progress"]
+    build_order = ["one template, one result", "history", "credits", "more templates", "media", "admin"]
+    tests = ["a failed job refunds", "history keeps every result", "credits never go negative"]
+  }
+}

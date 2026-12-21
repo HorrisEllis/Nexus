@@ -1,0 +1,145 @@
+// steps — COS Setup's one component: where the person is (welcome, folders, options, working, done, failed), the folders and options chosen, and
+// the work started with admin rights and followed. James Brooks, 2026-12-20: "i just want it to install it, and then ask for the data directory
+// for cos', nexus and its data, then optoinal installs. emerge which if checked under it would be emerge sdk, emergentgraphicssdk, pillar sdk, and
+// fieldpacket sdk(coming soon.)" (Nexus docs/2026-11-02-cos-the-application-phasemap.spec HR5). The work is work.exe (work/work.eg), started once
+// with admin rights and never waited for; look reads what it wrote. A choice is kept in this core's state and in the file work.exe reads.
+let WORK = "cos/app/service-host/bin/cos-setup-work.exe"
+let OUT = "cos/data/service/install-result.txt"
+let CHOICES = "cos/data/service/setup-choices.json"
+
+fn root() {
+  var d = "."
+  for i in 0..9 {
+    if path_exists(d + "/" + WORK) { return d }
+    d = d + "/.."
+  }
+  return ""
+}
+/** a folder as Windows names it from this one (the setup runs in its own) */
+fn whole(r) {
+  let log = "setup-where.txt"
+  proc_wait(proc_start_io("cmd.exe", ["/d", "/c", "cd"], r, log))
+  var t = ""
+  if path_exists(log) {
+    t = trim(read_file(log))
+    remove_path(log)
+  }
+  return replace(t, "\\", "/")
+}
+fn windows_says() {
+  let log = "setup-sc.txt"
+  proc_wait(proc_start_io("sc.exe", ["query", "COS"], ".", log))
+  var t = ""
+  if path_exists(log) {
+    t = read_file(log)
+    remove_path(log)
+  }
+  if t contains "1060" { return "not installed" }
+  if t contains "RUNNING" { return "running" }
+  if t contains "START_PENDING" { return "starting" }
+  if t contains "STOP_PENDING" { return "stopping" }
+  if t contains "STOPPED" { return "stopped" }
+  return "not known"
+}
+/** Windows' own folder window (borrowed, as Emergence Setup's): the folder picked, or "" */
+fn pick(about, from) {
+  let log = "setup-pick.txt"
+  let t = "Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description='" + about + "'; $d.SelectedPath='" + replace(from, "/", "\\") + "'; $o=New-Object System.Windows.Forms.Form -Property @\{TopMost=$true\}; if($d.ShowDialog($o) -eq 'OK')\{ [Console]::Out.Write($d.SelectedPath) \}"
+  proc_wait(proc_start_io("powershell.exe", ["-NoProfile", "-STA", "-Command", t], ".", log))
+  var got = ""
+  if path_exists(log) {
+    got = trim(read_file(log))
+    remove_path(log)
+  }
+  return replace(got, "\\", "/")
+}
+
+component Steps {
+  state { screen: "welcome", looking: false, service: "", step: "", why: "", nexus: "", data: "", cos: "", emerge: true, emerge_sdk: true, egx_sdk: true, pillar_sdk: true, fieldpacket_sdk: false, began: 0 }
+  in look(x: {}) {
+    let r = root()
+    if r == "" {
+      state.screen = "failed"
+      state.why = "This setup must stand inside a Nexus folder."
+      return null
+    }
+    if state.nexus == "" {
+      let n = whole(r)
+      state.nexus = n
+      state.data = n + "/data"
+      state.cos = n + "/cos"
+    }
+    state.service = windows_says()
+    state.looking = state.screen == "working"
+    if state.screen == "working" {
+      var step = ""
+      var done = ""
+      var bad = ""
+      if path_exists(r + "/" + OUT) {
+        for l in split(read_file(r + "/" + OUT), "\n") {
+          let t = trim(l)
+          if t starts_with "== " { step = slice(t, 3, len(t)) }
+          if t starts_with "DONE: " { done = slice(t, 6, len(t)) }
+          if t starts_with "FAILED: " { bad = slice(t, 8, len(t)) }
+        }
+      }
+      if bad != "" {
+        state.screen = "failed"
+        state.why = bad
+      } else if done != "" {
+        state.screen = "done"
+        state.step = done
+      } else if step != "" { state.step = step }
+      else if now_ms() - state.began > 120000 {
+        state.screen = "failed"
+        state.why = "Nothing happened: the admin prompt was declined or closed."
+      }
+    }
+    state.looking = state.screen == "working"
+  }
+  in go(x: { said: string }) {
+    state.screen = x.said
+    state.looking = false
+  }
+  in browse(x: { said: string }) {
+    if x.said == "nexus" {
+      let p = pick("The Nexus folder", state.nexus)
+      if p != "" { state.nexus = p }
+    }
+    if x.said == "data" {
+      let p = pick("Where Nexus keeps its data", state.data)
+      if p != "" { state.data = p }
+    }
+    if x.said == "cos" {
+      let p = pick("Where COS keeps its own", state.cos)
+      if p != "" { state.cos = p }
+    }
+  }
+  in toggle(x: { said: string }) {
+    if x.said == "emerge" {
+      state.emerge = not state.emerge
+      state.emerge_sdk = state.emerge
+      state.egx_sdk = state.emerge
+      state.pillar_sdk = state.emerge
+    }
+    if x.said == "emerge_sdk" { state.emerge_sdk = not state.emerge_sdk }
+    if x.said == "egx_sdk" { state.egx_sdk = not state.egx_sdk }
+    if x.said == "pillar_sdk" { state.pillar_sdk = not state.pillar_sdk }
+    if state.emerge_sdk or state.egx_sdk or state.pillar_sdk { state.emerge = true }
+  }
+  in install(x: { said: string }) {
+    let r = root()
+    if r == "" { raise("This setup must stand inside a Nexus folder.") }
+    write_bytes(r + "/" + CHOICES, bytes(json({ nexus: state.nexus, data: state.data, cos: state.cos, emerge: state.emerge, emerge_sdk: state.emerge_sdk, egx_sdk: state.egx_sdk, pillar_sdk: state.pillar_sdk })))
+    if path_exists(r + "/" + OUT) { remove_path(r + "/" + OUT) }
+    var word = "install"
+    if x.said == "remove" { word = "remove" }
+    let exe = replace(whole(r) + "/" + WORK, "/", "\\")
+    let at = replace(whole(r), "/", "\\")
+    proc_start("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", "Start-Process -Verb RunAs -WindowStyle Hidden -FilePath '" + exe + "' -ArgumentList '" + word + "' -WorkingDirectory '" + at + "'"])
+    state.screen = "working"
+    state.step = "approve the admin prompt"
+    state.looking = true
+    state.began = now_ms()
+  }
+}

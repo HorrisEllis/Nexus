@@ -1559,3 +1559,12 @@ spec:
 #     time. Removes the json/yaml hardcoding at once, with no roster loss.
 # RC1e (either way) pillar and versionium have a core.eg but no compartment.eg: the core alone is enough to be a system; compartment.eg adds its
 #   processes. A core with no compartment.eg is a system that declares no windowed process.
+# RC1f (2026-12-20) THE FORK SETTLED BY HIS WORDS. James Brooks, 2026-12-20: "guardian isn't a system anymore thays how i know it isn't intergrate
+#   from their cor.e like it reads the core. raid. inference, diagnostic, cortex, clearglass," · "the cores emit a beat and should have a map to use as
+#   an interaction contract. working on using a version of field packet for this." · "all of the main systems. like the folder structure needs to
+#   reflect this. like each system is a folder in the root directory"
+#   A SYSTEM IS A ROOT FOLDER THAT HOLDS ITS CORE. Measured 2026-12-20: every root folder with a compartment now holds a core (raid/raid.eg,
+#   inference/inference.eg, guardian/guardian.eg came since RC1d), so requiring the core changes nothing on the screen: not built (no downstream).
+#   Guardian shows because guardian/ is still a root folder with a core and a process: the folder structure, not COS, is what says it is a system.
+#   Moving it is his call (where it goes), and it breaks its 140 relative links (114 into lib) until the cores join by contract (core.spec DW1-DW5).
+#   The beat's map as the interaction contract (a FieldPacket kind): his, in progress; COS reads it when it exists.

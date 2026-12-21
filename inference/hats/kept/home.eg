@@ -1,0 +1,2 @@
+// home()  where the hats are kept: inference/inference.database/hats/<id>.hat (never committed), under the folder inference runs in
+fn home() = "inference/inference.database/hats"

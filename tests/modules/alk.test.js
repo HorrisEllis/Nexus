@@ -20,7 +20,7 @@ process.env.NEXUS_DATA_ROOT = tmpDir;
 
 // Re-require with temp dir
 Object.keys(require.cache).forEach(k => { if (k.includes('/intelligence/alk')) delete require.cache[k]; });
-const alk = require(path.join(__dirname, '../../intelligence/alk'));
+const alk = require(path.join(__dirname, '..', '..', 'raid', 'intelligence', 'alk'));
 const { DispatchPool } = require(path.join(__dirname, '../../guardian/lib/dispatch-pool'));
 
 let passed = 0, failed = 0;

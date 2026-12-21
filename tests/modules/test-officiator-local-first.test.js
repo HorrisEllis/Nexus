@@ -87,7 +87,7 @@ async function main() {
   await test('OL-04', 'failure-mode reports land in intelligence\'s own data/failures, one file per class, unchanged files kept, one line per scan', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'failures-'));
     process.env.INTELLIGENCE_FAILURES_DIR = dir;
-    const I = require('../../intelligence/index.js');
+    const I = require('../../raid/intelligence/index.js');
     const idx = {
       'component_error:write': { faultClass: 'component_error:write', count: 3, lastSeen: 5, systems: ['guardian'], components: ['g.x'], gapTypes: [], precursors: [], examples: [{ id: 'e1', msg: 'm', ts: 5 }] },
       wiring_missing: { faultClass: 'wiring_missing', count: 1, lastSeen: 4, systems: ['guardian'], components: [], gapTypes: ['boundary_gap'], precursors: [], examples: [] },

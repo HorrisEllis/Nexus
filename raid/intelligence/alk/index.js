@@ -27,11 +27,11 @@
 const { randomUUID } = require('crypto');
 const fs             = require('fs');
 const path           = require('path');
-const { CausalGraph } = require('../../lib/cfr/graph.js');
+const { CausalGraph } = require('../../../lib/cfr/graph.js');
 
-const ROOT      = path.join(__dirname, '../..');
+const ROOT      = path.join(__dirname, '..', '..', '..');
 // §SANDBOX 2026-09-25 — tests get a temp NEXUS_DATA_ROOT (lib/test-sandbox.js).
-require('../../lib/test-sandbox.js').ensure();
+require('../../../lib/test-sandbox.js').ensure();
 const DATA_DIR  = process.env.NEXUS_DATA_ROOT
   ? path.join(process.env.NEXUS_DATA_ROOT, 'alk')
   : path.join(ROOT, 'data', 'alk');
@@ -133,7 +133,7 @@ function rewind(uuid, { reason = 'user-initiated rewind' } = {}) {
   // — best-effort, rewind must never block or fail because a snapshot
   // couldn't be taken).
   try {
-    const nx = require('../../lib/nexus-client.js');
+    const nx = require('../../../lib/nexus-client.js');
     nx.post('versionium', '/api/versionium/commit', {
       message: `pre-rewind: ${original.intent} (${uuid.slice(0, 8)})`, causedBy: uuid,
     }).catch(e => { process.stderr.write(`[ALK] pre-rewind versionium commit failed (non-fatal): ${e.message}\n`); });
@@ -155,7 +155,7 @@ function rewind(uuid, { reason = 'user-initiated rewind' } = {}) {
 
   // Emit REVERT on nexus-bus
   try {
-    const bus = require('../../lib/nexus/nexus-bus');
+    const bus = require('../../../lib/nexus/nexus-bus');
     bus.emit('ALK_REVERT', {
       rewindUuid:   rewindNode.uuid,
       originalUuid: uuid,

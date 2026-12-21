@@ -1,0 +1,42 @@
+// the face of failed.
+field failed-row : group id "failed-row" uuid "0e65edc9-edec-4780-86af-0decc930a9e1" {
+  grow = 1
+  field when : map id "failed-row.when" uuid "3d670be7-0731-4863-aacd-b024d95d71ee" {
+    field = "screen"
+    in = ["failed"]
+  }
+  field layout : map id "failed-row.layout" uuid "6cbcf704-d52f-4bd2-9fda-ed233c6d49a9" {
+    dir = "row"
+    align = "stretch"
+  }
+  field failed-left : group id "failed-left" uuid "6fc1b38f-e0fd-47cb-b981-f59e52296890" {
+    w = 64
+  }
+  field failed-col : group id "failed-col" uuid "0c0494aa-cd72-4449-933d-f5edc53fc8ba" {
+    grow = 1
+    field layout : map id "failed-col.layout" uuid "3329c487-b425-4aaa-8d87-de08189c55c9" {
+      dir = "col"
+      align = "stretch"
+    }
+    field x-gap : group id "x-gap" uuid "f7a5a217-72ba-4b5e-b475-09a724658702" {
+      h = 40
+    }
+    field x-head : text id "x-head" uuid "330a379f-b89d-450b-949a-8913bed73a80" {
+      h = 50
+      size = 4
+      color = [255, 138, 107]
+      text = "It stopped"
+    }
+    field x-why : text id "x-why" uuid "c94f6be0-0ca3-4885-a9c5-bc7383750e8c" {
+      h = 60
+      size = 2
+      color = [242, 244, 255]
+      text = "{why}"
+      wrap = true
+
+    }
+  }
+  field failed-right : group id "failed-right" uuid "a7fe05a5-5894-4649-9f14-2b1150934329" {
+    w = 64
+  }
+}

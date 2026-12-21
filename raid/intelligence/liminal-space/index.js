@@ -59,7 +59,7 @@
  */
 
 const crypto = require('crypto');
-const { jaaDB, uid } = require('../../cortex/memory/jaa-db');
+const { jaaDB, uid } = require('../../../cortex/memory/jaa-db');
 const domainNodes = require('../lib/domain-nodes.js');
 
 const MODULE_ID = 'liminal-space';

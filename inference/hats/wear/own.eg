@@ -1,0 +1,14 @@
+// own()  the words wearing says a hat with, before wear.settings says other words (PG6c (a), his 2026-12-19 "nothing is hardcoded so its easy to adjust")
+fn own() = {
+  you_are: "You are",                       // before its name
+  who: ":",                                 // between its name and who it is
+  purpose: "What you are for:",
+  voice: "How you speak:",
+  tasks: "Your tasks:",
+  responsibilities: "What you answer for:",
+  rules: "Your rules:",
+  asked: "Asked:",                          // one of its examples: what it was asked
+  answered: "You answered:",                // and what it answered
+  between: ";",                             // between two items of a list
+  apart: "\n\n",                            // between the hat's words and a system message the ask already has
+}

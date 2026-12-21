@@ -21,7 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const nodeExport = require('../../lib/node-export.js');
+const nodeExport = require('../../../lib/node-export.js');
 
 const SCHEMAS_DIR = __dirname;
 

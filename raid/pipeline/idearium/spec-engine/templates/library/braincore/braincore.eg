@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/braincore/braincore.eg — Braincore (memory and reasoning core): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.braincore" uuid "e8bacc9d-f397-4bb6-90da-f0f3dd02b5d7" {
+  name = "Braincore (memory and reasoning core)"
+  domain = "ai"
+  heart = ["engine", "kernel"]
+  heart_does = "the kernel keeps memory, evidence and what was learned; engines reason, predict and choose from it"
+  demand = "James's own shape (the brain, em, the field); the market's name for it is agent memory"
+  field map : map id "template.braincore.map" uuid "66d3686c-ddf0-4726-91ff-eac69227c930" {
+    layers = ["senses", "memory kernel", "field", "reasoning engines", "prediction", "choice", "learning", "voice"]
+    cores = ["intake core", "memory kernel", "field core", "reasoning engine", "prediction engine", "choice core", "learning core"]
+  }
+  field schema : schema id "template.braincore.schema" uuid "3c5164d2-b308-4a29-bfbc-7dce9471c79e" {
+    entities = ["observation", "memory", "relation", "evidence", "claim", "prediction", "decision", "lesson"]
+  }
+  field parts : parts id "template.braincore.parts" uuid "711c97fe-faf7-45b6-aeee-ec41cc34ad7b" {
+    purpose = "a system remembers, learns from what happened and reasons toward what it should do next"
+    axioms = ["nothing remembered without its evidence", "a claim carries its confidence", "learning never rewrites the past, it adds to it"]
+    api = ["observe", "recall", "ask", "predict", "decide", "learn from the outcome"]
+    events = ["observed", "recalled", "predicted", "decided", "outcome came", "learned"]
+    integration = ["any system that sends it events", "models it may ask for gaps"]
+    failure_modes = ["it learns something wrong: evidence and counter-evidence weigh it", "memory grows: kept, folded, never cut"]
+    build_order = ["observe and remember", "recall by relation", "predict one thing", "learn from the outcome", "decide", "explain"]
+    tests = ["a prediction checked against what happened", "a recall finds its evidence", "nothing lost after a restart"]
+  }
+}

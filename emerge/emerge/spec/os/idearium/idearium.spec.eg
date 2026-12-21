@@ -1,0 +1,75 @@
+// emerge/spec/os/idearium/idearium.spec.eg — the idearium core of EmergeOS (layer: workshop), in the spec compiler's shape (emerge/kinds/spec.eg).
+// One core, one file. His words in context.his, word for word (checked against the session transcript, 2026-12-20); the rest is the coder's
+// reading of his design and of the code, his to correct. Each part says in fails what breaks it and whether it is BUILT. When the core is laid
+// (core.exe new), this file moves into its spec slot. The whole: emerge/spec/architecture.spec.eg; his words in full: docs/emergeos.eg.
+field idearium : spec id "spec.emergeos.idearium" uuid "6d0798db-f411-4f60-a3d7-6396f6974fdd" {
+  field identity : identity id "spec.emergeos.idearium.identity" uuid "e380cbdc-2323-4fa5-a17b-95314c31d76b" {
+    name = "idearium"
+    kind = "core"
+    layer = "workshop"
+    file = "emerge/os/idearium/idearium.eg"
+  }
+  field context : context id "spec.emergeos.idearium.context" uuid "586f008e-a096-444a-9ec3-8849d2a3b106" {
+    sources = ["emerge/spec/architecture.spec.eg", "emerge/spec/os.spec.eg", "docs/emergeos.eg", "emerge/spec/cores-as-layers.note.eg"]
+    history = "In Nexus raid/pipeline/idearium: 285 .eg, 179 JS; the spec compiler in Emerge. Its breaks and mends: spec/fixes.note.eg (8 breaks, 9 mends). A 3b writes one small unit with one page of rules 14 of 15 times."
+    relationships = ["RAID: runs its pipeline", "brain: asked for what is known", "spec compiler: maps every spec", "Pillar: what compiles goes into it"]
+    his = ["like idearium should work by now. nexus has the tools for every stage. my framework works at each one.", "we fix nexus' deficits as we build the os."]
+  }
+  field intent : intent id "spec.emergeos.idearium.intent" uuid "91270e74-e178-46ee-abb2-ba72cb9943b6" {
+    functions = ["keep an idea", "spec", "map", "take tasks", "build", "prove", "record"]
+    capabilities = ["idea: gives idea kept", "spec: gives spec", "take: gives task taken", "build: gives unit", "prove: gives proven", "pillar: gives reused"]
+    purpose = "an idea becomes a repo, mapped and built, task by task, by the 3bs"
+  }
+  field contract : contract id "spec.emergeos.idearium.contract" uuid "1a7bc014-80d9-40eb-8a44-54b6ebba0b11" {
+    holds = ["made from the kernel and slotted into its layer, owning no other core", "its components dumb, wired only by the core", "every crossing a FieldPacket, through the signal-to-noise filter, on the ledger", "nothing hardcoded: what it holds is data in its database"]
+    smallest = "one idea through from-spec to a core"
+  }
+  field end_state : end_state id "spec.emergeos.idearium.end_state" uuid "2fec03bc-e8c7-47e8-bf7b-acd3be5b3dab" {
+    field e1 : expectation id "spec.emergeos.idearium.end_state.e1" uuid "bf857d98-dd20-4852-81c5-2ed120f2b573" {
+      says = "an idea becomes a built core with no coder"
+      needs = ["reused"]
+    }
+  }
+  field parts : parts id "spec.emergeos.idearium.parts" uuid "dea331dd-fe3b-41ec-b7ea-42fa154cff34" {
+    handed = ["carried out", "understood"]
+    field idea : part id "spec.emergeos.idearium.parts.idea" uuid "0a249a92-79d9-4def-8e57-94b97737a8cd" {
+      takes = ["understood"]
+      gives = ["idea kept"]
+      fails = "an idea of his not kept word for word"
+      level = 0
+    }
+    field spec : part id "spec.emergeos.idearium.parts.spec" uuid "fc6bc10e-bbb3-48fd-9164-12d2be4ac275" {
+      takes = ["idea kept"]
+      gives = ["spec"]
+      fails = "a spec not in the shape the compiler reads"
+      level = 1
+    }
+    field take : part id "spec.emergeos.idearium.parts.take" uuid "42679bca-8a98-44f8-a68a-f69de0ff49e5" {
+      takes = ["spec", "carried out"]
+      gives = ["task taken"]
+      fails = "a task made and never taken up (BREAK 1)"
+      level = 2
+    }
+    field build : part id "spec.emergeos.idearium.parts.build" uuid "32ee228d-d5a9-4335-8719-bcc069ab39dd" {
+      takes = ["task taken"]
+      gives = ["unit"]
+      fails = "more than one unit given to a 3b at once"
+      level = 3
+    }
+    field prove : part id "spec.emergeos.idearium.parts.prove" uuid "a35fbda6-4e76-4cac-a9ce-45dff4ee1883" {
+      takes = ["unit"]
+      gives = ["proven"]
+      fails = "a unit passed without its test, or a step passed on what it did not give"
+      level = 4
+    }
+    field pillar : part id "spec.emergeos.idearium.parts.pillar" uuid "ec237055-7f61-4b02-9490-33f01efdf358" {
+      takes = ["proven"]
+      gives = ["reused"]
+      fails = "a unit that compiled and passed not put in Pillar"
+      level = 5
+    }
+  }
+  field axioms : axioms id "spec.emergeos.idearium.axioms" uuid "72ad941e-8fce-4d7c-982c-5e70e30b75de" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
+  }
+}

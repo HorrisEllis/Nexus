@@ -1,0 +1,57 @@
+// emerge/spec/os/constraint-field/constraint-field.spec.eg — the constraint-field core of EmergeOS (layer: kernel), in the spec compiler's shape (emerge/kinds/spec.eg).
+// One core, one file. His words in context.his, word for word (checked against the session transcript, 2026-12-20); the rest is the coder's
+// reading of his design and of the code, his to correct. Each part says in fails what breaks it and whether it is BUILT. When the core is laid
+// (core.exe new), this file moves into its spec slot. The whole: emerge/spec/architecture.spec.eg; his words in full: docs/emergeos.eg.
+field constraint_field : spec id "spec.emergeos.constraint-field" uuid "482bca33-6b2c-4971-84eb-102ddefac6f4" {
+  field identity : identity id "spec.emergeos.constraint-field.identity" uuid "77a21f23-cbca-4f20-844e-e1096215848a" {
+    name = "constraint-field"
+    kind = "core"
+    layer = "kernel"
+    file = "emerge/os/constraint-field/constraint-field.eg"
+  }
+  field context : context id "spec.emergeos.constraint-field.context" uuid "4867a19c-303e-4a1c-b339-1e62830b3e2a" {
+    sources = ["emerge/spec/architecture.spec.eg", "emerge/spec/os.spec.eg", "docs/emergeos.eg", "emerge/spec/cores-as-layers.note.eg"]
+    history = "BUILT: the constraints table, crossing/weighed.eg, the WARP 2 field (narrow, causal, wave). Missing: the runtime runs steps, it does not ask the field."
+    relationships = ["kernel: one of its two fields", "relational field: the other", "signal to noise: the filter is a constraint on a crossing"]
+    his = ["the relational field is for all of the interaction inbetween. constrain field is for all of the structure.", "constraints would define the shape of the application."]
+  }
+  field intent : intent id "spec.emergeos.constraint-field.intent" uuid "434225a5-b4dd-49b8-b78b-dcd903f9b4ba" {
+    functions = ["hold", "weigh", "admit", "refuse"]
+    capabilities = ["constraints: gives constraints", "weigh: gives weighed", "admit: gives admitted"]
+    purpose = "all of the structure: what runs is what the field admits"
+  }
+  field contract : contract id "spec.emergeos.constraint-field.contract" uuid "f04c7514-7e44-413b-9e95-ab4ba5c64df0" {
+    holds = ["made from the kernel and slotted into its layer, owning no other core", "its components dumb, wired only by the core", "every crossing a FieldPacket, through the signal-to-noise filter, on the ledger", "nothing hardcoded: what it holds is data in its database"]
+    smallest = "one crossing refused by the field, said with why"
+  }
+  field end_state : end_state id "spec.emergeos.constraint-field.end_state" uuid "1c0297b4-6ac9-4d5b-90e0-b9917ae8b26b" {
+    field e1 : expectation id "spec.emergeos.constraint-field.end_state.e1" uuid "cc9d8a70-0c12-4e28-87c5-b31582d3b8e1" {
+      says = "what runs is what the field admits"
+      needs = ["admitted"]
+    }
+  }
+  field parts : parts id "spec.emergeos.constraint-field.parts" uuid "82bc83f6-5573-4ee5-b130-ef5bad5ff803" {
+    handed = ["map"]
+    field constraints : part id "spec.emergeos.constraint-field.parts.constraints" uuid "aea4bdee-cfed-413e-8a18-e9214273d4e4" {
+      takes = ["map"]
+      gives = ["constraints"]
+      fails = "a constraint hardcoded in code instead of held as data; BUILT (table)"
+      level = 0
+    }
+    field weigh : part id "spec.emergeos.constraint-field.parts.weigh" uuid "f2a0cd90-4d7d-4de7-82a4-9eb605618411" {
+      takes = ["constraints"]
+      gives = ["weighed"]
+      fails = "a crossing let through without being weighed; BUILT (crossing/weighed.eg)"
+      level = 1
+    }
+    field admit : part id "spec.emergeos.constraint-field.parts.admit" uuid "cfdfcbfb-3895-456a-a439-414febd526ed" {
+      takes = ["weighed"]
+      gives = ["admitted"]
+      fails = "the runtime running a step the field did not admit; NOT BUILT"
+      level = 2
+    }
+  }
+  field axioms : axioms id "spec.emergeos.constraint-field.axioms" uuid "412f7bda-0c42-4e56-bad3-9354613960a3" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
+  }
+}

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/creative-canvas-editor/creative-canvas-editor.eg — Creative canvas editor (design, whiteboard, diagrams): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.creative-canvas-editor" uuid "396c9b28-ddd9-481b-b1cb-3a36bd1af693" {
+  name = "Creative canvas editor (design, whiteboard, diagrams)"
+  domain = "applications"
+  heart = ["engine"]
+  heart_does = "the canvas engine holds shapes in a field and redraws only what changed, as the person edits them in place"
+  demand = "design and whiteboard tools are a big SaaS market; EGX is this shape"
+  field map : map id "template.creative-canvas-editor.map" uuid "04f36e2b-0018-451d-9cbd-6e45149dd703" {
+    layers = ["input", "canvas engine", "shapes and fields", "tools", "layers", "history", "export", "sharing"]
+    cores = ["canvas engine", "shape core", "tool core", "layer core", "history core", "export core"]
+  }
+  field schema : schema id "template.creative-canvas-editor.schema" uuid "26fcaf88-55f9-43c3-ba48-e65ebf517c6a" {
+    entities = ["shape", "layer", "style", "frame", "comment", "version"]
+  }
+  field parts : parts id "template.creative-canvas-editor.parts" uuid "2438ec62-e7bf-4b82-a70c-89bc998e4698" {
+    purpose = "a person makes and edits anything visual directly on the thing, not in boxes"
+    axioms = ["edit the thing itself", "every edit can be undone", "ten thousand shapes stay smooth"]
+    api = ["draw", "select", "move, resize, recolour", "group", "export", "share"]
+    events = ["shape added", "changed", "removed", "exported"]
+    integration = ["files (SVG, PNG)", "other people live"]
+    failure_modes = ["too many shapes: draw only what is seen", "two people edit one shape: last edit wins, both kept in history"]
+    build_order = ["a shape on a canvas", "select and move", "resize and recolour on the shape", "undo", "layers", "export"]
+    tests = ["ten thousand shapes at sixty frames", "undo back to the start", "export matches the screen"]
+  }
+}

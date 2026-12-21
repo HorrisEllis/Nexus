@@ -61,7 +61,7 @@ async function propose(opts = {}) {
   let strategic = null;
   if (opts.useIntelligence !== false) {
     try {
-      const mm = require('../../intelligence/mastermind.js');
+      const mm = require('../../raid/intelligence/mastermind.js');
       if (mm && typeof mm.analyze === 'function') strategic = await mm.analyze({ proposals });
     } catch { /* intelligence optional */ }
   }

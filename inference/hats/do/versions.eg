@@ -1,0 +1,15 @@
+// versions(id)  every version kept: { ok, versions: [{ version, changed, why }], why }
+use "./read.eg" as R
+use "../kept/numbers.eg" as N
+use "../kept/load.eg" as L
+use "../kept/version_file.eg" as V
+fn versions(id) {
+  let r = R.read(id)
+  if not r.ok { return { ok: false, versions: [], why: r.why } }
+  var out = []
+  for n in N.numbers(id) {
+    let h = L.load(V.version_file(id, n))
+    out = push(out, { version: n, changed: h.changed, why: h.why })
+  }
+  return { ok: true, versions: out, why: null }
+}

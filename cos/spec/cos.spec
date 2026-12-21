@@ -438,3 +438,52 @@ COS is the engine and the gates' owner; ERAVOS is the canvas. The whole idea and
 #                  the corpus (each source with its licence, origin, SHA-256 and conversion history: a manifest), the render door for ERAVOS v1's
 #                  songs, and the report. "Deploy bench" brings it up on a machine; the same manifest gives the same numbers anywhere.
 #   TE3 others follow the same shape: pictures and video (RD8), EGX's surfaces, a system's conformance tests (Pillar).
+
+# ADDENDUM 2026-12-20 (IN1), COS installed again. James Brooks, 2026-12-20: "how is idearium? also i need to install cos. nothing matters right now but cos"
+# FOUND 11:30: the COS app is not installed: its folder C:\Users\horri\AppData\Local\Programs\COS is gone, Windows' logon entry electron.app.COS still
+#   names it, its data (AppData\Roaming\COS, AppData\Local\COS\settings.json) last written 12-19 17:56 and kept: startOnLaunch nexus, installDir
+#   D:\Emergence\Nexus, runAsService false. So the COS window's door (:7799) does not answer. The service COS runs (emerge/data/services/COS.exe with
+#   cos/app/service-host/cos.service.eg, which runs cos-core). Idearium answers (:4800, 4.35.0). The only setup on disk is 0.12.0 (12-09, the updater's
+#   cache); the source is 0.13.0 (cos/app/version.js).
+# IN1 the road that exists: node scripts/build-cos-app.js stages the app and runs electron-builder (dist/cos-app-stage/out/COS-0.13.0-setup.exe and a
+#   portable); his double-click installs it (per user, no administrator, his folder kept). Its settings are read again, so it starts Nexus as before.
+# Proof: the setup built; installed; COS.exe running from AppData\Local\Programs\COS; the window on his screen; :7799 answers.
+# Not in this: the service (cos-core PF1 loads at the service's next start: a restart of the computer).
+# IN1 BUILT 2026-12-20 11:21-11:24: node scripts/build-cos-app.js made dist/cos-app-stage/out/COS-0.13.0-setup.exe (106.7 MB) and -portable.exe from
+#   the cache (electron-builder downloaded its icon bundle, 7-Zip and NSIS packages); the setup opened on his screen, installed by his clicks:
+#   Windows lists COS 0.13.0; COS.exe runs from AppData\Local\Programs\COS (window "Overview - COS"); it started autopilot, the manager on :7799
+#   (/api/cos/proposals answers 200) and cloudflared; cortex, diagnostic and Idearium are the same processes cos-core started, none twice.
+
+# ADDENDUM 2026-12-21 (EV1-EV4, mapped, not built) — the environment and its desktop, controlled from COS; the desktop is Emerge on UEFI
+# James Brooks, 2026-12-21: "like can you make it so i can do this in cos. like the new system button on overview in the cos ui? i want to be able to
+#   control the envirement." · "this but using what idearium has" (with pictures: Idearium's Environment & desktop, COS's Add a system, and QEMU's
+#   window "Emerge on UEFI", a blue screen).
+# END STATE: in COS's Overview each system has its environment beside it, as Add a system is beside the list: downloaded, configured, VM; set up
+#   environment; set up desktop; open desktop. The desktop that opens is Emerge on UEFI, in the same viewer Idearium uses.
+# HAVE (measured 2026-12-21):
+#   the engine is COS's own: cos/testenv/environment.js (check, options), detect.js, setup-job.js, provision.js (the Debian base), host.js:73-78 (the
+#     base: an argument, COS_TESTENV_BASE_IMAGE, or the manifest); cos/workspace/index.js:274 startDesktop (the VM headless, its screen over VNC).
+#   the controls are Idearium's: ui/js/repo-environment.js (Environment & desktop), ui/js/desktop-setup.js (set up desktop), ui/js/repo-settings.js:94
+#     (open desktop), ui/desktop.html (the viewer, noVNC); its API: /api/repos/:uuid/environment, .../environment/setup, /api/cos/testenv,
+#     /api/repos/:uuid/desktop (raid/pipeline/idearium/api/index.js:6486, :7014).
+#   each Nexus system is already an Idearium repo (api/index.js:6489, idearium/repo/nexus-self.js: one child per system), so each COS system has
+#     these endpoints by its repo's uuid.
+#   COS's Add a system: cos/ui/shell/index.html:72 and cos/ui/overview/page.js.
+#   Emerge on UEFI in QEMU, on his screen (pid 21160, started 01:42 by another session): -machine q35; firmware C:\Program Files\qemu\share\
+#     edk2-x86_64-code.fd as pflash unit 0 (read-only) and a vars file as unit 1; its disk a qcow2. Emerge's own boot folder: Emerge
+#     emerge/spec/os.spec.eg:275 (U8: the .efi as EFI/BOOT/BOOTX64.EFI, the folder given to QEMU as a FAT disk).
+# GAP:
+#   (capability) COS's VM runner boots no UEFI: cos/compartment/qemu-runtime.js names no pflash, edk2, OVMF or firmware (grep).
+#   (capability) no base image here (C:\Users\horri\AppData\Local\nexus\cos-testenv does not exist); with EV2 none is needed: Emerge's boot folder
+#     is the disk, nothing downloaded.
+#   (capability) COS's UI controls no environment: cos/ui/overview/page.js and cos/ui/shell/index.html name none (grep "environment").
+#   (constraint) every piece above is JavaScript, and CLAUDE.md section 5 says "No new JavaScript": EV1-EV3 as asked are new lines in existing JS
+#     files. The other road is COS rebuilt as cores (Emerge os.spec.eg EO9), not built. His call.
+# EV1 COS Overview: an Environment door for each system, beside Add a system, opening Idearium's Environment & desktop for that system's repo: the
+#     same files (repo-environment.js, desktop-setup.js) loaded from Idearium, not copied.
+# EV2 the desktop's base can be Emerge on UEFI: startDesktop given the firmware (edk2 code read-only, a vars file of its own) and Emerge's boot folder
+#     as a FAT disk; the rest as now (the screen over VNC, desktop.html).
+# EV3 open desktop shows Emerge's screen in desktop.html.
+# EV4 later, his "way down the line" (Emerge os.spec.eg EO10): Emerge in place of QEMU.
+# Order: EV2 (the smallest that shows: Emerge's screen in the viewer), EV3, EV1. Each its ledger entry first.
+# Proof: on his screen: COS, Overview, a system, Environment, open desktop: Emerge on UEFI in the viewer.

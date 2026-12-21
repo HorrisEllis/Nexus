@@ -1,0 +1,36 @@
+--- C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/f/codegen.eg	2026-12-21 04:47:09.044726900 -0800
++++ /d/Emergence/Projects/1-Active/Emerge/emerge/lang/native/codegen.eg	2026-12-21 04:47:42.585083700 -0800
+@@ -75,7 +75,9 @@
+ 
+ var code = []
+ var data = []
+-var lbl = 0
++// F2d-1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f)): labels counted per module and named with it, so a module's names
++// depend on its own source only, not on what was compiled before it ("_" before any module)
++var lbl_of = {}
+ // F1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (b)): where each kept unit begins in what keep_reached gives back, and each
+ // unit's place and size in the code (unit_bytes.eg), for the lineage
+ var KEPT_STARTS = []
+@@ -107,8 +109,11 @@
+ fn e(item) { code[len(code)] = item }
+ fn d(item) { data[len(data)] = item }
+ fn fresh(p) {
+-  lbl += 1
+-  return p + str(lbl)
++  var m = "_"
++  if mod != null { m = mod.id }
++  let k = get(lbl_of, m, 0) + 1
++  lbl_of[m] = k
++  return p + ":" + m + ":" + str(k)
+ }
+ fn refuse(what) { raise("native: {what} is not in the native subset yet") }
+ 
+@@ -2443,7 +2448,7 @@
+ fn compile_bundle(bundle) {
+   code = []
+   data = []
+-  lbl = 0
++  lbl_of = {}
+   strs = {}
+   locs = {}
+   mods = {}

@@ -1,0 +1,7 @@
+// lang/native/efi/read.eg — bytes from an open file.
+fn efi_read(f, buf, n) {
+  if f == 0 { return 0 }                                                    // no program of Emerge reads typed lines, on any platform
+  mem_set(efi_page(8), n)
+  if efi_of(f, 32, efi_page(8), buf, 0, 0) != 0 { return -5 }
+  return mem_get(efi_page(8))
+}

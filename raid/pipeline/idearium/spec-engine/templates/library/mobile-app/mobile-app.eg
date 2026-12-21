@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/mobile-app/mobile-app.eg — Mobile app (iOS and Android): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.mobile-app" uuid "5de2c8df-a67e-42ad-880a-f9106dc3afd9" {
+  name = "Mobile app (iOS and Android)"
+  domain = "applications"
+  heart = ["runtime"]
+  heart_does = "the runtime runs screens and their state on the phone, syncing with a server when it can"
+  demand = "mobile app development is a top-five coding skill on Upwork 2026 and a Fiverr staple"
+  field map : map id "template.mobile-app.map" uuid "80a2caf3-cdd4-4fac-8cc6-b7ab3b08b114" {
+    layers = ["screens", "navigation", "state", "local store", "sync", "push", "platform services"]
+    cores = ["screen core", "navigation core", "state core", "store core", "sync core", "push core"]
+  }
+  field schema : schema id "template.mobile-app.schema" uuid "612e89e7-bf95-4241-a12e-79f2c99dd150" {
+    entities = ["user", "screen", "item", "setting", "notification", "sync record"]
+  }
+  field parts : parts id "template.mobile-app.parts" uuid "550170ea-1e6a-4510-aade-61165c5ed3ed" {
+    purpose = "people do the thing in their pocket, online or not"
+    axioms = ["works offline, syncs when back", "every screen answers in 100 ms", "the user's data is theirs"]
+    api = ["sign in", "list and show items", "create and edit", "sync", "receive a push"]
+    events = ["opened", "signed in", "item changed", "synced", "push received", "offline"]
+    integration = ["a back end API", "push service", "payments by the stores"]
+    failure_modes = ["offline edits clash: last-writer rules or merge", "the store rejects it: a checklist kept per store"]
+    build_order = ["sign-in", "one list and one detail", "create and edit", "offline store", "sync", "push", "store release"]
+    tests = ["works in flight mode", "two phones edit the same item", "cold start time"]
+  }
+}

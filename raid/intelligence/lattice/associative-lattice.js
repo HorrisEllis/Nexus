@@ -29,7 +29,7 @@
  */
 
 const { createCFRField } = require('../../intelligence/cfr/field.js');
-const cortexWrite = require('../../lib/cortex-write.js')('lattice');
+const cortexWrite = require('../../../lib/cortex-write.js')('lattice');
 
 const TABLE = 'relationship_lattice';
 

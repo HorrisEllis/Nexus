@@ -86,7 +86,7 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
   // HTTP surface.
   const liminalGaps  = require('./liminal');           // 12 domain-agnostic gap detectors
   const gap          = require('./gap');               // { hunter, predicate, ledger } lazy getters
-  const { BDAKernel }= require('../lib/bda');
+  const { BDAKernel }= require('../../lib/bda');
   const causalAnomaly= require('./causal/anomaly');
   const { createCompoundEngine } = require('./causal/compound');
   const alk          = require('./alk');
@@ -188,7 +188,7 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
   let _taxonomy = null;
   const getTaxonomy = () => {
     if (_taxonomy !== null) return _taxonomy;
-    try { _taxonomy = require('../lib/open-loop-taxonomy'); } catch (_) { _taxonomy = false; }
+    try { _taxonomy = require('../../lib/open-loop-taxonomy'); } catch (_) { _taxonomy = false; }
     return _taxonomy;
   };
   let _sysLattice = null;
@@ -200,7 +200,7 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
   let _CausalGraph = null;
   const getCausalGraphClass = () => {
     if (_CausalGraph !== null) return _CausalGraph;
-    try { _CausalGraph = require('../lib/cfr/graph').CausalGraph; } catch (_) { _CausalGraph = false; }
+    try { _CausalGraph = require('../../lib/cfr/graph').CausalGraph; } catch (_) { _CausalGraph = false; }
     return _CausalGraph;
   };
 
@@ -268,7 +268,7 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
     '/api/intelligence/friction', '/api/intelligence/tension',
   ]);
   const liminal = require('./liminal-space');
-  const nexusBus = require('../lib/nexus/nexus-bus');
+  const nexusBus = require('../../lib/nexus/nexus-bus');
   const owns = (method, pathname) => {
     if (pathname === '/api/liminal-space/status' || pathname === '/api/liminal-space/list') return method === 'GET';
     if (pathname.startsWith('/api/intelligence/synthesis/gap/')) return method === 'GET';
@@ -411,14 +411,14 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
       try { const f = getField(); field = { friction: f.friction ?? null, coherence: f.coherence ?? null, regime: f.regime ?? null }; } catch (e) { fieldWhy = e.message; }
       let d = null, why = null;
       // 2026-11-01 CI7 — tension is computed here (intelligence/friction.js) from Diagnostic's /friction; Diagnostic's /tension is superseded
-      try { d = await require('../lib/nexus-client.js').call('diagnostic', 'GET', '/friction', undefined, { timeout: 4000 }); } catch (e) { why = e.message; }
+      try { d = await require('../../lib/nexus-client.js').call('diagnostic', 'GET', '/friction', undefined, { timeout: 4000 }); } catch (e) { why = e.message; }
       const sources = [{ source: 'diagnostic', what: `per-system ${what} (measured)`, ok: !!(d && d.ok !== false), ...(d && d.ok !== false ? {} : { why: why || (d && d.error) || 'no answer' }) },
         { source: 'cfr', what: 'the field\'s friction and coherence (Intelligence)', ok: !!field, ...(field ? {} : { why: fieldWhy || 'no field' }) }];
       if (!d || d.ok === false) { json(502, { ok: false, error: `diagnostic did not answer: ${why || (d && d.error) || 'no answer'}`, field, sources }); return true; }
       if (what === 'friction') { json(200, { ok: true, friction: d.friction || {}, field, sources, ts: d.ts || Date.now(), by: 'intelligence' }); return true; }
       // tension: Cortex's open gaps scored by its fault taxonomy (its route), then the formula, here
       let loops = null, lwhy = null;
-      try { const g = await require('../lib/nexus-client.js').call('cortex', 'GET', '/api/gaps/tension', undefined, { timeout: 4000 }); if (g && g.ok !== false) loops = g.bySystem || {}; else lwhy = (g && g.error) || 'no answer'; } catch (e) { lwhy = e.message; }
+      try { const g = await require('../../lib/nexus-client.js').call('cortex', 'GET', '/api/gaps/tension', undefined, { timeout: 4000 }); if (g && g.ok !== false) loops = g.bySystem || {}; else lwhy = (g && g.error) || 'no answer'; } catch (e) { lwhy = e.message; }
       sources.splice(1, 0, { source: 'cortex', what: 'open gaps scored by its fault taxonomy', ok: !!loops, ...(loops ? {} : { why: lwhy }) });
       const T = require('./friction.js').tensionOf(d.friction || {}, loops);
       json(200, { ok: true, tension: T.bySystem, max: T.max, regime: T.regime, loopsKnown: T.loopsKnown, field, sources, ts: Date.now(), by: 'intelligence', formula: 'intelligence/friction.js (Diagnostic §TENSION-05, moved)' });
@@ -477,7 +477,7 @@ function createRoutes({ jaaDB, getField, intelligence, refreshMs = 1000, now = D
 
       let blueprint = [];
       try {
-        const bp = require('../lib/blueprint').load?.();
+        const bp = require('../../lib/blueprint').load?.();
         if (bp) {
           const text = JSON.stringify(bp).toLowerCase();
           if (text.includes(needle)) blueprint = [{ note: 'subject appears in current blueprint — full divergence diffing not implemented, this is presence-only', found: true }];

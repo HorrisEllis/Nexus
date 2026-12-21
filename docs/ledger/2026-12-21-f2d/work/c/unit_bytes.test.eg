@@ -1,0 +1,40 @@
+// lang/native/unit_bytes.test.eg — F1's counting (unit_bytes.eg) against the assembler's own (x64.eg assemble): the same places, end to end.
+// From the repository's folder: emerge.exe emerge/lang/native/unit_bytes.test.eg -o <exe> --test, then the exe.
+use "./unit_bytes.eg" as U
+use "./x64.eg" as x
+
+let ITEMS = [{ label: "f:1:a" }, [0x90, 0x90, 0x90], { rel32: "f:1:b" }, { label: "f:1:b" }, { align: 8 }, [0xC3], { abs64: "f:1:a" }, { label: "d:1" }, [1, 2]]
+let STARTS = [0, 3, 7]
+
+test "each unit's place and size, the alignment counted where it stands" {
+  let u = U.unit_bytes(ITEMS, STARTS)
+  expect len(u) == 3
+  expect u[0].label == "f:1:a" and u[0].at == 0 and u[0].bytes == 7, str(u[0])
+  expect u[1].label == "f:1:b" and u[1].at == 7 and u[1].bytes == 10, str(u[1])
+  expect u[2].label == "d:1" and u[2].at == 17 and u[2].bytes == 2, str(u[2])
+}
+
+test "the same places the assembler gives, and the units end to end make the whole code" {
+  let u = U.unit_bytes(ITEMS, STARTS)
+  let a = x.assemble(ITEMS, 0x1000, {})
+  expect a.labels["f:1:a"] - 0x1000 == u[0].at
+  expect a.labels["f:1:b"] - 0x1000 == u[1].at
+  expect a.labels["d:1"] - 0x1000 == u[2].at
+  var sum = 0
+  for w in u { sum = sum + w.bytes }
+  expect sum == a.size, "units {sum}, code {a.size}"
+}
+
+test "a unit with no label still has its place" {
+  let u = U.unit_bytes([[1, 2, 3], { label: "f:2:b" }, [4]], [0, 1])
+  expect u[0].label == "" and u[0].at == 0 and u[0].bytes == 3
+  expect u[1].at == 3 and u[1].bytes == 1
+}
+
+test "each code unit kept, each run of data made one line" {
+  let u = [{ label: "f:1:a", at: 0, bytes: 7 }, { label: "s:1", at: 7, bytes: 3 }, { label: "loc:1", at: 10, bytes: 5 }, { label: "f:1:b", at: 15, bytes: 2 }, { label: "s:2", at: 17, bytes: 1 }]
+  let m = U.merged(u, [true, false, false, true, false])
+  expect len(m) == 4
+  expect m[1].label == "data" and m[1].at == 7 and m[1].bytes == 8
+  expect m[2].label == "f:1:b" and m[3].label == "data" and m[3].at == 17 and m[3].bytes == 1
+}

@@ -1,0 +1,41 @@
+field answer : answer id "core.answer" uuid "870f00ea-87ed-4dd5-5b40-c0416e350c7f" {
+  core = "setup"
+  events = ["setup.37 transition Steps <- a person, in the window"]
+  ok = true
+  open_slots = ["idea", "spec"]
+  why = ""
+  field held : map id "core.answer.held" uuid "a567aca6-020c-9268-fdd8-b5f217dd33db" {
+    field Nebula : map id "core.answer.held.Nebula" uuid "635508c9-f906-2847-695a-e67a71c5502e" {
+      cx = 560
+      cy = 300
+      draws = "nebula"
+      light = 0
+      reach = 560
+    }
+    field Particles : map id "core.answer.held.Particles" uuid "ce3e7a8d-3066-c8ec-0c64-59963eff6b32" {
+      dot = 1
+      draws = "particles"
+      hues = [265, 190, 160, 300]
+      last = 0
+      light_hue = 262
+      rise = 34
+    }
+    field Steps : map id "core.answer.held.Steps" uuid "f4aca510-0af0-1723-e573-0392538454aa" {
+      began = 0
+      cos = "D:/Emergence/Nexus/cos"
+      data = "D:/Emergence/Nexus/data"
+      egx_sdk = true
+      emerge = true
+      emerge_sdk = true
+      fieldpacket_sdk = false
+      looking = false
+      nexus = "D:/Emergence/Nexus"
+      pillar_sdk = true
+      screen = "welcome"
+      service = "running"
+      step = ""
+      why = ""
+    }
+  }
+}
+

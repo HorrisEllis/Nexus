@@ -1,0 +1,11 @@
+// read(id)  one hat: { ok, hat, why }
+use "../hat/is_id.eg" as Ii
+use "../hat/no.eg" as No
+use "../kept/load.eg" as L
+use "../kept/file_of.eg" as F
+fn read(id) {
+  if not Ii.is_id(id) { return No.no("that is not a hat's id: " + str(id)) }
+  let h = L.load(F.file_of(id))
+  if h == null { return No.no("no hat " + id) }
+  return { ok: true, hat: h, why: null }
+}

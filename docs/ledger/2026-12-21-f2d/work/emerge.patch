@@ -1,0 +1,11 @@
+--- C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/emerge.eg.before	2026-12-21 03:43:09.527412900 -0800
++++ /d/Emergence/Projects/1-Active/Emerge/emerge/lang/native/emerge.eg	2026-12-21 03:43:25.366051600 -0800
+@@ -423,7 +423,7 @@
+   if not_one > 0 { exit(1) }
+   let program = cg.compile_bundle({ modules: modules, main: m })
+   // AD15b, enforced: the build's lineage is written before the program; if it cannot be, the build fails and no program is written
+-  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program)
++  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program, cg.units())
+   // MOD-BUILD: in the system's own ledger before the program is written; a record that cannot be written fails the build, as the lineage does
+   if RECORD_CHANGES {
+     let sys = may.sys

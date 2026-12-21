@@ -1,4 +1,4 @@
-// intelligence/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
+// raid/intelligence/compartment.json: remade from JSON by emerge/kinds/convert/json.eg (SC4, 2026-12-05): a compartment box (emerge/kinds/compartment.eg),
 // each map a box inside; it reads back equal to the JSON it came from. His: "no json!! emerge only."
 
 box intelligence : compartment id "compartment.intelligence" uuid "3fae4332-194e-48fd-8249-7d0c9fbd8b8f" {
@@ -6,13 +6,13 @@ box intelligence : compartment id "compartment.intelligence" uuid "3fae4332-194e
   id = "nexus.intelligence"
   name = "intelligence"
   label = "Intelligence"
-  dir = "intelligence"
-  spec = "intelligence/spec/"
+  dir = "raid/intelligence"
+  spec = "raid/intelligence/spec/"
   sharedLibRequires = 41
   box repo : repo id "compartment.intelligence.repo" uuid "0bd58756-8046-421f-8bb0-3fc12ce73e05" {
     kind = "virtual"
     id = "repo.nexus.intelligence"
-    scope = ["intelligence/"]
+    scope = ["raid/intelligence/"]
     versionLine = null
     versionNote = "no per-system version registered yet"
   }
@@ -21,7 +21,7 @@ box intelligence : compartment id "compartment.intelligence" uuid "3fae4332-194e
     axioms = []
   }
   box runtime : runtime id "compartment.intelligence.runtime" uuid "af7805b2-2bab-4ee2-84bb-57119dd3c33d" {
-    entry = "intelligence/server.js"
+    entry = "raid/intelligence/server.js"
     entryExists = true
     port = 3753
     phase = 3
@@ -31,7 +31,7 @@ box intelligence : compartment id "compartment.intelligence" uuid "3fae4332-194e
     box process : process id "compartment.intelligence.runtime.process" uuid "efa0b089-08c1-416e-867a-9b58ab471408" {
       name = "intelligence"
       cmd = "node"
-      args = ["intelligence/server.js"]
+      args = ["raid/intelligence/server.js"]
       phase = 3
       healthUrl = "http://127.0.0.1:3753/health"
       compartment = "nexus-self-intelligence"
@@ -39,33 +39,33 @@ box intelligence : compartment id "compartment.intelligence" uuid "3fae4332-194e
       maxOldSpaceMB = 384
       box boundary : boundary id "compartment.intelligence.runtime.process.boundary" uuid "9a3e2651-0047-4af2-8833-d25ec5cfed54" {
         mode = "audit"
-        allow = ["{{root}}/intelligence/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        allow = ["{{root}}/raid/intelligence/", "{{root}}/lib/", "{{root}}/node_modules/"]
         about = "intelligence's wall, declared by intelligence (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('intelligence'); audit: 7 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
       }
     }
     box retiredProcesses-1 : retiredProcesses id "compartment.intelligence.runtime.retiredProcesses-1" uuid "160adb39-3c41-4226-84bd-fd5756542674" {
       name = "intelligence-consumer"
       cmd = "node"
-      args = ["intelligence/consumer.js"]
+      args = ["raid/intelligence/consumer.js"]
       phase = 4
       optional = true
       compartment = "nexus-self-intelligence"
       box boundary : boundary id "compartment.intelligence.runtime.retiredProcesses-1.boundary" uuid "2fe15559-24d8-4f00-83d6-239a7e7ac70c" {
         mode = "audit"
-        allow = ["{{root}}/intelligence/", "{{root}}/lib/", "{{root}}/node_modules/"]
+        allow = ["{{root}}/raid/intelligence/", "{{root}}/lib/", "{{root}}/node_modules/"]
         about = "intelligence's wall, declared by intelligence (CP1a, 2026-11-01): COS's supervisor starts it behind this; equal to the census's boundaryFor('intelligence'); audit: 7 way(s) out still open, so the wall says what it would refuse (DO_D9); enforce when the audit is empty"
       }
       box retired : retired id "compartment.intelligence.runtime.retiredProcesses-1.retired" uuid "524fcc81-eb48-41fd-829c-a7ca33ba8f2a" {
         at = "2026-11-02"
         by = "SC6, 0.60.380"
-        why = "James, 2026-11-02: \"There shouldn't be two intelligence. Intelligence consumer and intelligence should not be two separate things.\" The consumer runs inside intelligence/server.js (consumer.start()); kept here, not declared (§0.3)."
+        why = "James, 2026-11-02: \"There shouldn't be two intelligence. Intelligence consumer and intelligence should not be two separate things.\" The consumer runs inside raid/intelligence/server.js (consumer.start()); kept here, not declared (§0.3)."
       }
     }
   }
   box data : data id "compartment.intelligence.data" uuid "77b024de-e5b3-40b0-8fde-19dccd2bc14c" {
-    dataDir = "intelligence/data"
-    ledgerDir = "intelligence/data/ledger"
-    nodeIndexDir = "intelligence/data/node-index"
+    dataDir = "raid/intelligence/data"
+    ledgerDir = "raid/intelligence/data/ledger"
+    nodeIndexDir = "raid/intelligence/data/node-index"
   }
   box dependsOn : dependsOn id "compartment.intelligence.dependsOn" uuid "f2594f93-7d37-4cfe-8002-9fc87887d56c" {
     cortex = 10
@@ -76,7 +76,7 @@ box intelligence : compartment id "compartment.intelligence" uuid "3fae4332-194e
   }
   box boundaryFindings : boundaryFindings id "compartment.intelligence.boundaryFindings" uuid "a85cf3f2-fa99-46d9-8357-5ceacb78965e" {
     count = 10
-    sample = ["intelligence/alk/index.js -> cortex/versionium/\n  ", "intelligence/cfr/ledger.js -> cortex/memory/jaa-db", "intelligence/gap/predicate.js -> cortex/memory/jaa-db", "intelligence/gap/predicate.js -> cortex/self-heal/fault-taxonomy", "intelligence/index.js -> cortex/memory/jaa-db", "intelligence/liminal-space/index.js -> cortex/memory/jaa-db", "intelligence/server.js -> cortex/memory/jaa-db.js", "intelligence/server.js -> cortex/memory/jaa-db.js", "intelligence/server.js -> cortex/memory/jaa-db.js", "intelligence/spatial/system-lattice.js -> cortex/memory/jaa-db"]
+    sample = ["raid/intelligence/alk/index.js -> cortex/versionium/\n  ", "raid/intelligence/cfr/ledger.js -> cortex/memory/jaa-db", "raid/intelligence/gap/predicate.js -> cortex/memory/jaa-db", "raid/intelligence/gap/predicate.js -> cortex/self-heal/fault-taxonomy", "raid/intelligence/index.js -> cortex/memory/jaa-db", "raid/intelligence/liminal-space/index.js -> cortex/memory/jaa-db", "raid/intelligence/server.js -> cortex/memory/jaa-db.js", "raid/intelligence/server.js -> cortex/memory/jaa-db.js", "raid/intelligence/server.js -> cortex/memory/jaa-db.js", "raid/intelligence/spatial/system-lattice.js -> cortex/memory/jaa-db"]
   }
   box ui-1 : ui id "compartment.intelligence.ui-1" uuid "b79b86d3-0b07-4a44-84dd-93ecaf55f47a" {
     path = "/ui/emergence/"

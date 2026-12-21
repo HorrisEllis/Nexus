@@ -1,0 +1,21 @@
+// change(id, what, why, now)  what he set, as a new version; nothing kept when nothing changed
+use "../../../emerge/kinds/convert/box-value.eg" as BV
+use "./read.eg" as R
+use "../hat/wrong.eg" as Wg
+use "../hat/no.eg" as No
+use "../kept/keep.eg" as K
+fn change(id, what, why, now) {
+  let r = R.read(id)
+  if not r.ok { return r }
+  if r.hat.away { return No.no(id + " is put away; bring it back to change it") }
+  let w = Wg.wrong(what)
+  if w != null { return No.no(w) }
+  var h = r.hat
+  var same = true
+  for k, v in what {
+    if BV.differ(v, h[k], k) != "" { same = false }
+    h[k] = v
+  }
+  if same { return { ok: true, hat: r.hat, why: "nothing changed" } }
+  return K.keep(h, why, now)
+}

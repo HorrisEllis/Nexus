@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/landing-page-website/landing-page-website.eg — Landing page or business website: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.landing-page-website" uuid "2f64878c-a694-4c46-ba6c-dd9b2280e121" {
+  name = "Landing page or business website"
+  domain = "web"
+  heart = ["runtime"]
+  heart_does = "a static runtime serves pages fast; a small form back end takes leads"
+  demand = "web design is a top-two coding skill on Upwork 2026; the most-bought Fiverr gig"
+  field map : map id "template.landing-page-website.map" uuid "22746f7d-4779-494b-8307-b507466d8377" {
+    layers = ["content", "pages and sections", "style", "forms", "analytics", "hosting"]
+    cores = ["content core", "page core", "style core", "form core", "analytics core"]
+  }
+  field schema : schema id "template.landing-page-website.schema" uuid "4174e962-5903-47a1-a75d-953ea9c2cf13" {
+    entities = ["page", "section", "lead", "asset", "setting"]
+  }
+  field parts : parts id "template.landing-page-website.parts" uuid "92c207d4-9e93-4fcd-b799-cc632a5baada" {
+    purpose = "a visitor understands the offer in five seconds and acts"
+    axioms = ["loads in under a second", "works on a phone first", "one clear action per page"]
+    api = ["pages", "contact form", "newsletter sign-up", "booking link"]
+    events = ["visited", "lead sent", "signed up"]
+    integration = ["email", "analytics", "a CRM", "a booking tool"]
+    failure_modes = ["the form fails: keep the lead and retry", "slow images: sized and compressed at build"]
+    build_order = ["the hero section", "the offer", "the form", "the rest of the pages", "analytics", "launch"]
+    tests = ["speed score", "on a phone", "the form reaches the inbox"]
+  }
+}

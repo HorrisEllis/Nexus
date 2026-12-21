@@ -3,12 +3,12 @@
   "id": "nexus.intelligence",
   "name": "intelligence",
   "label": "Intelligence",
-  "dir": "intelligence",
+  "dir": "raid/intelligence",
   "repo": {
     "kind": "virtual",
     "id": "repo.nexus.intelligence",
     "scope": [
-      "intelligence/"
+      "raid/intelligence/"
     ],
     "versionLine": null,
     "versionNote": "no per-system version registered yet"
@@ -18,7 +18,7 @@
     "axioms": []
   },
   "runtime": {
-    "entry": "intelligence/server.js",
+    "entry": "raid/intelligence/server.js",
     "entryExists": true,
     "port": 3753,
     "phase": 3,
@@ -29,7 +29,7 @@
       "name": "intelligence",
       "cmd": "node",
       "args": [
-        "intelligence/server.js"
+        "raid/intelligence/server.js"
       ],
       "phase": 3,
       "healthUrl": "http://127.0.0.1:3753/health",
@@ -37,7 +37,7 @@
       "boundary": {
         "mode": "audit",
         "allow": [
-          "{{root}}/intelligence/",
+          "{{root}}/raid/intelligence/",
           "{{root}}/lib/",
 
           "{{root}}/inference/agent-system/",
@@ -55,7 +55,7 @@
         "name": "intelligence-consumer",
         "cmd": "node",
         "args": [
-          "intelligence/consumer.js"
+          "raid/intelligence/consumer.js"
         ],
         "phase": 4,
         "optional": true,
@@ -63,7 +63,7 @@
         "boundary": {
           "mode": "audit",
           "allow": [
-            "{{root}}/intelligence/",
+            "{{root}}/raid/intelligence/",
             "{{root}}/lib/",
 
             "{{root}}/inference/agent-system/",
@@ -76,17 +76,17 @@
         "retired": {
           "at": "2026-11-02",
           "by": "SC6, 0.60.380",
-          "why": "James, 2026-11-02: \"There shouldn't be two intelligence. Intelligence consumer and intelligence should not be two separate things.\" The consumer runs inside intelligence/server.js (consumer.start()); kept here, not declared (§0.3)."
+          "why": "James, 2026-11-02: \"There shouldn't be two intelligence. Intelligence consumer and intelligence should not be two separate things.\" The consumer runs inside raid/intelligence/server.js (consumer.start()); kept here, not declared (§0.3)."
         }
       }
     ]
   },
   "data": {
-    "dataDir": "intelligence/data",
-    "ledgerDir": "intelligence/data/ledger",
-    "nodeIndexDir": "intelligence/data/node-index"
+    "dataDir": "raid/intelligence/data",
+    "ledgerDir": "raid/intelligence/data/ledger",
+    "nodeIndexDir": "raid/intelligence/data/node-index"
   },
-  "spec": "intelligence/spec/",
+  "spec": "raid/intelligence/spec/",
   "dependsOn": {
     "cortex": 10
   },
@@ -98,16 +98,16 @@
   "boundaryFindings": {
     "count": 10,
     "sample": [
-      "intelligence/alk/index.js -> cortex/versionium/\n  ",
-      "intelligence/cfr/ledger.js -> cortex/memory/jaa-db",
-      "intelligence/gap/predicate.js -> cortex/memory/jaa-db",
-      "intelligence/gap/predicate.js -> cortex/self-heal/fault-taxonomy",
-      "intelligence/index.js -> cortex/memory/jaa-db",
-      "intelligence/liminal-space/index.js -> cortex/memory/jaa-db",
-      "intelligence/server.js -> cortex/memory/jaa-db.js",
-      "intelligence/server.js -> cortex/memory/jaa-db.js",
-      "intelligence/server.js -> cortex/memory/jaa-db.js",
-      "intelligence/spatial/system-lattice.js -> cortex/memory/jaa-db"
+      "raid/intelligence/alk/index.js -> cortex/versionium/\n  ",
+      "raid/intelligence/cfr/ledger.js -> cortex/memory/jaa-db",
+      "raid/intelligence/gap/predicate.js -> cortex/memory/jaa-db",
+      "raid/intelligence/gap/predicate.js -> cortex/self-heal/fault-taxonomy",
+      "raid/intelligence/index.js -> cortex/memory/jaa-db",
+      "raid/intelligence/liminal-space/index.js -> cortex/memory/jaa-db",
+      "raid/intelligence/server.js -> cortex/memory/jaa-db.js",
+      "raid/intelligence/server.js -> cortex/memory/jaa-db.js",
+      "raid/intelligence/server.js -> cortex/memory/jaa-db.js",
+      "raid/intelligence/spatial/system-lattice.js -> cortex/memory/jaa-db"
     ]
   },
   "ui": [

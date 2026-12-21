@@ -12,5 +12,6 @@ fn tasks(a) {
   l[len(l)] = { id: "part", does: "the part that keeps them; the core built, and asked the whole example", needs: ["values"], gives: ["part"] }
   l[len(l)] = { id: "face", does: "what is seen: a line for each value, an EGX scene", needs: ["part"], gives: ["face"] }
   l[len(l)] = { id: "piece", does: "packed as one zip, opened, typed into and checked", needs: ["face"], gives: [a.name] }
+  l[len(l)] = { id: "seen", does: "Its core, built again with all it was given, and opened: each file in its line", needs: [a.name], gives: ["core seen"] }
   return l
 }

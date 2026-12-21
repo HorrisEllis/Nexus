@@ -1,0 +1,36 @@
+// lang/native/efi/calls.eg — rt.eg's system calls, answered by the firmware, as win_sys6 answers them on Windows. The numbers are Linux's, which rt.eg speaks. What
+// has no answer here is refused by its number, never faked: no other programs, no folder's list, no locks.
+fn efi_refuse(what, n) {
+  let sb = rt_sb_new()
+  rt_sb_str(sb, "uefi: ")
+  rt_sb_str(sb, what)
+  rt_sb_dec(sb, n)
+  rt_sb_str(sb, " is not in the UEFI runtime yet")
+  return rt_die_lit(rt_sb_done(sb))
+}
+
+fn efi_sys6(n, a, b, c, d, e) {
+  if n == 1 { return efi_write(a, b, c) }
+  if n == 0 { return efi_read(a, b, c) }
+  if n == 2 { return efi_open(a, b) }
+  if n == 3 { return efi_shut(a) }
+  if n == 4 { return efi_stat(a, b) }
+  if n == 8 {
+    if efi_of(a, 56, b, 0, 0, 0) != 0 { return -22 }        // SetPosition
+    return b
+  }
+  if n == 9 { return efi_heap() }
+  if n == 28 { return efi_clear(a, b) }                     // what a region gives back is handed out again as zero (rt.eg, region_end)
+  if n == 21 {
+    let f = efi_file(a, 1, 0)
+    if f < 0 { return -2 }
+    return efi_shut(f)
+  }
+  if n == 35 { return efi_rest(a) }
+  if n == 60 { return efi_leave(a) }
+  if n == 83 { return efi_folder(a) }
+  if n == 89 { return efi_where(b, c) }
+  if n == 90 { return 0 }
+  if n == 228 { return efi_clock(b) }
+  return efi_refuse("system call ", n)
+}

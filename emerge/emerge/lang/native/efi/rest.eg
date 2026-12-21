@@ -1,0 +1,9 @@
+// lang/native/efi/rest.eg — a rest.
+fn efi_rest(ts) {
+  let e = efi_timer(2, mem_get(ts) * 10000000 + mem_get(ts + 8) / 100)
+  if e == 0 { return -22 }
+  mem_set(efi_page(32), e)
+  efi_wait(efi_page(32), 1)
+  efi_boot(112, e, 0, 0, 0, 0)                                             // CloseEvent
+  return 0
+}

@@ -1,0 +1,8 @@
+field entry : entry id "emerge.entry.2026-12-21.c-units-as-fields" uuid "4b7e1c92-6d3f-4a85-9e20-c1f8a7d35b64" {
+  spec = "emerge/spec/os/kernel/kernel.spec.eg"
+  addendum = "UNITS AS FIELDS, WITH THEIR RELATIONS"
+  why = "each unit of a program its own field in the lineage with the units it reaches (to), so the program is described as one field; keep_reached keeps the references it already followed; the program bytes the same (Nexus ledger 2026-12-21 e82 on)"
+  words = ["Fields?", "Also ledger first. Then f2. This is kind of huge right?"]
+  by = "the coder (Claude, session 2fa6d8c3), for James Brooks"
+  tests = ["emerge/lang/native/unit_bytes.test.eg", "emerge/lang/native/test/lineage.test.eg", "emerge/spec/os/kernel/kernel.spec.test.eg"]
+}

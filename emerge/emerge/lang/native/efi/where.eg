@@ -1,0 +1,23 @@
+// lang/native/efi/where.eg — where the program itself is.
+// where the program itself is, as a path on its disk: the pieces of its path that are files, one after another
+fn efi_where(to, room) {
+  let me = efi_self()
+  if me == 0 { return 0 }
+  var at = mem_get(me + 32)
+  var k = 0
+  while at != 0 and mem_get8(at) != 127 {
+    let size = efi_get16(at + 2)
+    if size < 4 { return k }
+    if mem_get8(at) == 4 and mem_get8(at + 1) == 4 {
+      var i = 4
+      while i + 1 < size and k + 4 < room and efi_get16(at + i) != 0 {
+        var c = efi_get16(at + i)
+        if c == 92 { c = 47 }
+        k = k + efi_narrow(c, to + k)
+        i = i + 2
+      }
+    }
+    at = at + size
+  }
+  return k
+}

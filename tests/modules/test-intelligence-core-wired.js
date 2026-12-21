@@ -40,7 +40,7 @@ test('ICW-001', 'the intelligence core runs in its OWN process now (2026-09-19),
 });
 
 test('ICW-002', 'it initialises through the SAME contract every other organ uses — init({bus}), isolated failure', () => {
-  const core = require('../../intelligence');
+  const core = require('../../raid/intelligence');
   assert.strictEqual(typeof core.init, 'function');
   assert.strictEqual(typeof core.stop, 'function');
   const { EventEmitter } = require('events');

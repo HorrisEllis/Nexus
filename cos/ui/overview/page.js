@@ -114,7 +114,7 @@
     catch (e) { if (!e.refused) COS.notice('err', `The boot was refused: ${e.message}`); }
   }
   async function stopAll() {
-    const running = S.systems.filter(s => s.pid);
+    const running = S.systems.filter(s => s.pid || s.state === "up");   // HR7: one cos-core runs has no pid here
     if (!running.length) return COS.notice('info', 'Nothing is running.');
     if (!await COS.confirm({ title: `Stop all ${running.length} running systems?`, body: `COS stops ${running.map(s => `<b>${esc(s.name)}</b>`).join(', ')}. Nothing restarts them until someone does.<br><br>Each stop is written to the ledger as your act.`, act: 'Stop all', danger: true })) return;
     let failed = 0; for (const s of running) { try { await COS.call('POST', `/api/cos/systems/${encodeURIComponent(s.name)}/stop`, { by: 'person' }); } catch (_) { failed++; } }
@@ -157,7 +157,7 @@
     const notRead = u && u.notRead && s.pid ? `not read: ${u.notRead}` : '';
     const tags = [s.walled && h('span', { class: s.wallMode === 'audit' ? 'tag' : 'tag ac', title: s.wallMode === 'audit' ? `runs in its compartment ${s.compartment || ''} behind a wall in audit: crossings are said on the ledger, not refused (CP1a; enforce when its audit is empty)` : `runs in its compartment ${s.compartment || ''}, behind its wall (enforce)` }, `${s.wallMode === 'audit' ? 'audit wall' : 'walled'} · ${s.compartment || 'compartment'}`), s.critical && h('span', { class: 'tag ac' }, 'critical'), s.onDemand && h('span', { class: 'tag' }, 'on demand'), s.bootPhase != null && h('span', { class: 'tag' }, `phase ${s.bootPhase}`),
       s.system && s.system !== s.name && h('span', { class: 'tag' }, s.system)].filter(Boolean);
-    const running = !!s.pid;
+    const running = !!s.pid || s.state === "up";   // HR7
     const el = h('article', { class: 'card panel rise', 'data-s': s.state },
       h('div', { class: 'card-head' },
         h('div', { class: 'card-name' }, h('span', { class: 'dot', 'data-s': s.state }), h('a', { href: '#', onclick: (e) => { e.preventDefault(); COS.navigate(`#/c/${encodeURIComponent(s.name)}`); } }, s.name)),

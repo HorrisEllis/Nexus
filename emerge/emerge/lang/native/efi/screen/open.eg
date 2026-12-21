@@ -1,0 +1,15 @@
+// lang/native/efi/screen/open.eg — surface_open.
+fn rt_b_surface_open(wv, hv) {
+  let w = efi_num(wv, "surface_open: the width")
+  let h = efi_num(hv, "surface_open: the height")
+  if w < 1 or h < 1 or w > 16384 or h > 16384 { rt_fail("surface_open: a size from 1 to 16384 on each side") }
+  if e_gop != 0 { rt_fail("surface_open: this program has its surface already") }
+  let name = efi_name(2420287966, 1245193180, 3732601750, 1783726288)      // 9042A9DE-23DC-4A38-96FB-7ADED080516A, graphics output
+  if efi_boot(320, name, 0, efi_page(0), 0, 0) != 0 { rt_fail("surface_open: this machine's firmware has no graphics screen") }   // LocateProtocol
+  e_gop = mem_get(efi_page(0))
+  efi_fits(w, h)
+  if e_w != w or e_h != h { e_sized = 1 }
+  e_paint = 1
+  efi_beat(efi_beat_ms)
+  return NULL
+}

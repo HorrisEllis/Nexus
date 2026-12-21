@@ -1,0 +1,14 @@
+// numbers(id)  the numbers of the hat's versions kept, oldest first
+use "./old.eg" as O
+use "./version_file.eg" as V
+fn numbers(id) {
+  let d = O.old() + "/" + id
+  var out = []
+  if not is_dir(d) { return out }
+  var n = 1
+  while path_exists(V.version_file(id, n)) {
+    out = push(out, n)
+    n = n + 1
+  }
+  return out
+}

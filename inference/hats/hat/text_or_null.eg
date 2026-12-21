@@ -1,0 +1,2 @@
+// text_or_null(v)  words, or nothing
+fn text_or_null(v) = v == null or type_of(v) == "string"

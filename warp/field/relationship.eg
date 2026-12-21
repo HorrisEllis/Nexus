@@ -1,0 +1,116 @@
+// emerge/emerge/field/relationship.eg — the one instrument, read in relationship: a signal against a target, against another signal, against
+// its own history (warp/spec/warp-2.spec ADDENDUM 0.60.802; phase CF1_cfr_improved_with_rfr2). Emerge measures; RAID names what a relationship
+// is doing (raid/reasoning/relationship.eg).
+// James Brooks, 2026-12-09: "not just its own baseline. tracking growth or learning." · "its rupture tracking" · "everything exists in
+// relationship." · 2026-12-04: "the relationship between everything is the relational field." His rupture tracking is the model
+// (vendor/rfr2/field/relational.js: "It does not model individuals. It models the space between them."); his ALK attractor landscape is the
+// model for history (basins deepening, dissolving).
+// Pure; no domain knowledge, no fixed scale, nothing hardcoded: every distance is in the signal's own swings (wave.eg).
+//   against(values, target) → { distance, in_swings, closing, converging, measure, why }
+//       distance: how far its latest value is from the target; in_swings: that, in its own swings; closing: how much nearer its later half sits
+//       than its earlier half, in its own swings (the reverse sigmas converging); converging: closing > 0; measure: the latest distance read
+//       against its own distances (wave.measure, way "spike": a distance far past its usual is the gap)
+//   between(a, b) → { relation, baseline, latest, coupling, coupling_then, coupling_now, drift, why }
+//       relation: each step's distance apart, each signal in its own swings (so any two scales can be read together); baseline: the
+//       relationship's own (wave.baseline of relation); latest: its latest step read against the steps before it (a gap is a break in its
+//       continuity); coupling: the share of steps the two moved the same way, over all, its earlier half and its later half; drift: how far
+//       the relationship's baseline moved from its earlier half to its later half, in its own swings
+//   history(sessions) → { count, baselines, moved, settled, why }
+//       sessions: one signal's readings, session by session, oldest first. moved: how far its latest baseline sits from its first, in the
+//       first's swings; settled: how many sessions running its swing shrank (its rhythm steadying), the latest run
+use "./wave.eg" as W
+
+fn half_mean(xs: list, later: bool): num {
+  let n = len(xs)
+  let h = n / 2
+  var out = []
+  var i = 0
+  while i < n {
+    if (later and i >= h) or (not later and i < h) { out = push(out, xs[i]) }
+    i = i + 1
+  }
+  return W.mean_of(out)
+}
+
+fn against(values: list, target: num): map {
+  let b = W.baseline(values)
+  if len(values) == 0 { return { distance: null, in_swings: null, closing: 0, converging: false, measure: null, why: "no values yet" } }
+  let ds = map(values, fn(v) = W.distance(v, target))
+  let latest = ds[len(ds) - 1]
+  var in_swings = latest
+  if b.swing > 0 { in_swings = latest / b.swing }
+  var closing = half_mean(ds, false) - half_mean(ds, true)
+  if b.swing > 0 { closing = closing / b.swing }
+  var m = null
+  if len(ds) > 1 { m = W.measure(slice(ds, 0, len(ds) - 1), latest, "spike") }
+  var why = str(latest) + " from its target (" + str(in_swings) + " of its own swings)"
+  if closing > 0 { why = why + "; its later half sits " + str(closing) + " swings nearer than its earlier: converging" }
+  if closing < 0 { why = why + "; its later half sits " + str(0 - closing) + " swings further than its earlier: diverging" }
+  return { distance: latest, in_swings: in_swings, closing: closing, converging: closing > 0, measure: m, why: why }
+}
+
+fn sigmas(values: list): list {
+  return map(values, fn(v) = W.measure(values, v, "both").sigma)
+}
+
+fn moved_with(a: list, b: list, from: num, to: num): num {
+  var same = 0
+  var steps = 0
+  var i = from
+  if i < 1 { i = 1 }
+  while i < to {
+    let da = a[i] - a[i - 1]
+    let db = b[i] - b[i - 1]
+    if (da > 0 and db > 0) or (da < 0 and db < 0) or (da == 0 and db == 0) { same = same + 1 }
+    steps = steps + 1
+    i = i + 1
+  }
+  if steps == 0 { return 0 }
+  return same / steps
+}
+
+fn between(a: list, b: list): map {
+  let n = min(len(a), len(b))
+  if n < 3 { return { relation: [], baseline: null, latest: null, coupling: 0, coupling_then: 0, coupling_now: 0, drift: 0, why: "fewer than three steps together" } }
+  let x = slice(a, len(a) - n, len(a))
+  let y = slice(b, len(b) - n, len(b))
+  let za = sigmas(x)
+  let zb = sigmas(y)
+  var relation = []
+  var i = 0
+  while i < n {
+    relation = push(relation, za[i] - zb[i])
+    i = i + 1
+  }
+  let rb = W.baseline(relation)
+  let latest = W.measure(slice(relation, 0, n - 1), relation[n - 1], "both")
+  let h = n / 2
+  let coupling = moved_with(x, y, 1, n)
+  let then = moved_with(x, y, 1, h)
+  let now = moved_with(x, y, h, n)
+  var drift = 0
+  let early = W.baseline(slice(relation, 0, h))
+  let late = W.baseline(slice(relation, h, n))
+  if rb.swing > 0 { drift = W.distance(late.mid, early.mid) / rb.swing }
+  var why = "they moved together " + str(coupling) + " of their steps (" + str(then) + " then, " + str(now) + " now); their relationship's baseline moved " + str(drift) + " of its own swings"
+  if latest.gap { why = why + "; its latest step broke its continuity: " + latest.why }
+  return { relation: relation, baseline: rb, latest: latest, coupling: coupling, coupling_then: then, coupling_now: now, drift: drift, why: why }
+}
+
+fn history(sessions: list): map {
+  let bs = map(sessions, fn(s) = W.baseline(s))
+  let n = len(bs)
+  if n == 0 { return { count: 0, baselines: [], moved: 0, settled: 0, why: "no sessions yet" } }
+  let first = bs[0]
+  let last = bs[n - 1]
+  var moved = W.distance(last.mid, first.mid)
+  if first.swing > 0 { moved = moved / first.swing }
+  var settled = 0
+  var i = 1
+  while i < n {
+    if bs[i].swing < bs[i - 1].swing { settled = settled + 1 } else { settled = 0 }
+    i = i + 1
+  }
+  return { count: n, baselines: bs, moved: moved, settled: settled,
+           why: str(n) + " sessions; its baseline moved " + str(moved) + " of its first swings; its swing shrank " + str(settled) + " sessions running" }
+}

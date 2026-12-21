@@ -228,7 +228,7 @@ function _resolveOutputDir(system) {
   return fs.existsSync(dir) ? dir : null;
 }
 
-const { createCFRLedger } = require('../../intelligence/cfr/ledger');
+const { createCFRLedger } = require('../intelligence/cfr/ledger');
 // §MCO4 2026-09-13 DRIFT FIX — `const EVENTS = require('./event-taxonomy')`
 // removed from here: flagged in MCO3's commit as a dead import, confirmed
 // again before touching this file — zero references to `EVENTS.` anywhere

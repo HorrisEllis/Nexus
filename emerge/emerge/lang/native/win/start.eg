@@ -1,0 +1,15 @@
+// lang/native/win/start.eg — how a program starts on Windows (CIE12_windows), once the stack pointer is kept: the memory handler is registered
+// (AddVectoredExceptionHandler(1, win_veh)), then win_entry (rt_win.eg) builds the argc/argv block rt.eg reads and its address becomes entry_sp.
+// At entry rsp is 8 mod 16 (after the loader's call).
+// James Brooks, 2026-12-21: "these are supposed to be agnostic." Until then this was inside codegen.eg. x86-64; read by lang/native/code.eg.
+field start : code id "code.win.start" uuid "dda375d4-8b4e-476e-a47b-0554a6c572ea" {
+  48 89 E3                                       // mov rbx, rsp
+  48 83 E4 F0                                    // and rsp, -16
+  48 81 EC 20 00 00 00                           // sub rsp, 32
+  48 C7 C1 01 00 00 00                           // mov rcx, 1
+  48 8D 15 @win_veh                              // lea rdx, [rip+win_veh]
+  FF 15 @KERNEL32.dll:AddVectoredExceptionHandler // call
+  48 89 DC                                       // mov rsp, rbx
+  E8 @fn.win_entry                               // call
+  48 89 05 @entry_sp                             // kept as entry_sp
+}

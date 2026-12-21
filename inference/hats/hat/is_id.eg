@@ -1,0 +1,3 @@
+// is_id(id)  an id is only ever what id_of makes, so no id reaches outside the hats' own folder
+use "./id_of.eg" as I
+fn is_id(id) = type_of(id) == "string" and id != "" and I.id_of(id) == id

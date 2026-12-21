@@ -1,0 +1,125 @@
+// emerge/spec/os/kernel/kernel.spec.eg — the kernel core of EmergeOS (layer: kernel), in the spec compiler's shape (emerge/kinds/spec.eg).
+// One core, one file. His words in context.his, word for word (checked against the session transcript, 2026-12-20); the rest is the coder's
+// reading of his design and of the code, his to correct. Each part says in fails what breaks it and whether it is BUILT. When the core is laid
+// (core.exe new), this file moves into its spec slot. The whole: emerge/spec/architecture.spec.eg; his words in full: docs/emergeos.eg.
+field kernel : spec id "spec.emergeos.kernel" uuid "d901ac81-858c-445e-b89a-31af6b829d1c" {
+  field identity : identity id "spec.emergeos.kernel.identity" uuid "e4efff74-84af-4536-906a-129add48ce6e" {
+    name = "kernel"
+    kind = "core"
+    layer = "kernel"
+    file = "emerge/os/kernel/kernel.eg"
+  }
+  field context : context id "spec.emergeos.kernel.context" uuid "e9c30d5d-0568-4ada-a2ca-8581ca1fa4e8" {
+    sources = ["emerge/spec/architecture.spec.eg", "emerge/spec/os.spec.eg", "docs/emergeos.eg", "emerge/spec/cores-as-layers.note.eg"]
+    history = "Emerge lang/cie/core is BUILT: core, database, crossing, pulse, world, relational. Missing: wait (I1), the handshake, share by hash, becoming while running. The default core copies 105 files into every core."
+    relationships = ["hardware: stands on it", "constraint field and relational field: its own two fields", "memory: keeps what it changes", "every core of every layer: made from it, slotted into it"]
+    his = ["we build the main core as the kernal. this is going to be a new paradigm. non linear. constraint field runtime.", "the core is meant to be the map of the system and the manager of itself and data.", "every core is slotted, each scale is another slotted to hold the previous layers cores, each layer a bundle of its layers. recursive all the way down but none of them own the rest. and none of it is linear.", "look at the claude. huge idea. i want to replace binary with fields", "like i mean as far down as we can go. constraint fieldruntime", "we hsave uefi", "yes but it would still be agnostic right? everything we can replace. then we'd have full control. could opimize code at the binary level. then 3b could code in tiny pieces. the compiler could understand the boundaries. 3b could code anything"]
+  }
+  field intent : intent id "spec.emergeos.kernel.intent" uuid "ba14a4c5-adb6-4b19-8c3e-71f8f1a0fe80" {
+    functions = ["map", "register", "slot", "wire", "wait", "find", "share", "become", "revert"]
+    capabilities = ["database: gives map", "registry: gives registry", "slots: gives slots", "wiring: gives wired", "wait: gives waiting", "pulse: gives found", "share: gives shared", "become: gives reshaped"]
+    purpose = "the main core: the smallest core everything slots into, the map of the system and the manager of itself and its data"
+  }
+  field contract : contract id "spec.emergeos.kernel.contract" uuid "c85ff2a5-94a7-477a-ab82-219da53b8c58" {
+    holds = ["made from the kernel and slotted into its layer, owning no other core", "its components dumb, wired only by the core", "every crossing a FieldPacket, through the signal-to-noise filter, on the ledger", "nothing hardcoded: what it holds is data in its database"]
+    smallest = "two cores, one part used by its hash, the first deleted, the second still works"
+  }
+  field end_state : end_state id "spec.emergeos.kernel.end_state" uuid "28d99326-0a4e-451c-a5e3-fad2ab67e6dd" {
+    field e1 : expectation id "spec.emergeos.kernel.end_state.e1" uuid "7d7e44d1-a4d3-412e-9384-819f0f4d27f7" {
+      says = "everything slots into it"
+      needs = ["wired", "found"]
+    }
+    field e2 : expectation id "spec.emergeos.kernel.end_state.e2" uuid "e06a3250-1488-4eea-b1ee-829323543075" {
+      says = "it changes shape to fill a gap"
+      needs = ["reshaped", "waiting"]
+    }
+  }
+  field parts : parts id "spec.emergeos.kernel.parts" uuid "7ed9cafe-9ab3-4efe-9f6b-a447e220181a" {
+    handed = ["hardware core"]
+    field database : part id "spec.emergeos.kernel.parts.database" uuid "c0c985c3-8fd9-4e84-a939-510b36819c8e" {
+      takes = ["hardware core"]
+      gives = ["map"]
+      fails = "a command, event, unit or file the core uses that its database does not hold; BUILT (components, wires, commands tables)"
+      level = 0
+    }
+    field registry : part id "spec.emergeos.kernel.parts.registry" uuid "e8723075-cff6-4d90-8cdc-c886e88894b5" {
+      takes = ["map"]
+      gives = ["registry"]
+      fails = "a second registry beside the one component registry, or a relation to a layer or file not in it; BUILT in part"
+      level = 1
+    }
+    field slots : part id "spec.emergeos.kernel.parts.slots" uuid "538aaf71-6af9-4911-8f1f-9cb7b433013e" {
+      takes = ["registry"]
+      gives = ["slots"]
+      fails = "a core that owns another, or a layer not held by a slot of the one above; BUILT (tree/slots.eg)"
+      level = 2
+    }
+    field wiring : part id "spec.emergeos.kernel.parts.wiring" uuid "8af88e52-1041-4b0c-b722-750edb011bd6" {
+      takes = ["slots"]
+      gives = ["wired"]
+      fails = "a component wired to another component; only the core holds wires (DP1a, DP3); BUILT"
+      level = 3
+    }
+    field wait : part id "spec.emergeos.kernel.parts.wait" uuid "c0789c73-df4f-482e-bbf6-c596be9ddb85" {
+      takes = ["map"]
+      gives = ["waiting"]
+      fails = "a core that spends time when nothing is asked; NOT BUILT (I1)"
+      level = 1
+    }
+    field pulse : part id "spec.emergeos.kernel.parts.pulse" uuid "9f5fa4dd-35fa-42c7-9de5-d4623e97325f" {
+      takes = ["wired"]
+      gives = ["found"]
+      fails = "a core running that the others cannot find; BUILT"
+      level = 4
+    }
+    field share : part id "spec.emergeos.kernel.parts.share" uuid "03efd363-6460-49f8-9a25-f99bffc0957f" {
+      takes = ["found"]
+      gives = ["shared"]
+      fails = "a part shared by place, so deleting one core breaks another; share by hash; NOT BUILT"
+      level = 5
+    }
+    field become : part id "spec.emergeos.kernel.parts.become" uuid "fc0ab70f-8cda-47e1-a06d-96281ceec34d" {
+      takes = ["shared"]
+      gives = ["reshaped"]
+      fails = "a change of shape with no way back, or with no brake (B1 refuse, B2 not the same answer twice, B3 no flipping); NOT BUILT"
+      level = 6
+    }
+  }
+  field axioms : axioms id "spec.emergeos.kernel.axioms" uuid "271b1310-f4c1-4a79-8e26-32f2f6c8886a" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
+  }
+}
+
+// ADDENDUM 2026-12-21 — FIELDS IN PLACE OF BINARY, AS FAR DOWN AS IT GOES (mapped; nothing built)
+// James Brooks, 2026-12-21: his four messages, the last four of context.his above. His seed of 2026-12-18, Nexus Idearium cc7f3c28: "Can we create a
+//   new form of bindary? Using fields? Like how low can we go? And how do we integrate the hardware with the least amount of friction as possible?"
+//   Logged in Idearium: 9a6f29b6, b5065b69, 8a402820. Ledger: Nexus docs/ledger/2026-12-21.ledger.eg e48 to e52.
+// END STATE: from the firmware's door up, nothing is kept, run or carried as bytes Emerge does not know the meaning of: what is kept is a field (the
+//   virtual disk, EO4), what runs is what the field admits (EO3), what crosses is a FieldPacket (EO7), and every byte the CPU reads is written by Emerge
+//   from a unit whose bounds it knows; so a 3b writes one tiny unit, and the compiler knows where it begins and ends, down to its bytes.
+// HAVE (measured 2026-12-21):
+//   every byte is Emerge's own: lang/native/x64.eg:1 (an x86-64 encoder and two-pass assembler, in Emerge); codegen.eg:1-2 (no libc); both
+//     compilers build themselves to the same bytes (Nexus docs/ledger/2026-12-21.ledger.eg:341).
+//   one code, three doors: Linux (lang/native/rt.eg), Windows (rt_win.eg), UEFI (lang/native/efi.eg and efi/, runs in QEMU: the same ledger :341).
+//     Everything above the door words is the same .eg on all three: that is how far it is agnostic today.
+//   the boundaries: lang/cie/one_unit/measure.eg:43 units(ast), which functions are one unit (one names the other, they share a let or var, one reads
+//     what the other puts); the spec compiler parts a spec by takes, gives and level (this file's parts).
+//   the field: the constraints table (os.spec.eg:220, its first part), the relational field (lang/cie/crf.eg:10), sigma and delta (lang/cie/sigma_delta.eg).
+// GAP:
+//   (capability) the run is linear (os.spec.eg:220): steps in order, not what the field admits.
+//   (capability) agnostic stops at the CPU: lang/native writes x64 only (x64.eg; no other instruction writer there). Another CPU (ARM, RISC-V) needs its
+//     own writer beside x64.eg, under the same door words: the hardware core's (EO8).
+//   (understanding) the compiler knows a unit's bounds in the code, not in the bytes: a program's lineage keeps each file's hash (emerge.exe.lineage:
+//     74 build.module, each id, path, hash) and the whole output's size (build.output bytes), not which bytes came from which unit. So one unit's bytes
+//     cannot yet be found, changed or made smaller alone.
+//   (constraint) a part cannot state its own examples; the kernel is not opened from the OS spec (SC-S6, kinds/spec/spec-compiler.spec.eg:335, not
+//     built) (Nexus ledger 2026-12-21 e47).
+// THE FLOOR (the coder's, measured against the machine): the CPU reads its instructions as bits, and no program changes that. Everything above the
+//   instruction bytes can be a field. Below them needs hardware that is not binary: his 12-18 "integrate the hardware", the far end of EO8.
+// ORDER (the coder's, his to change):
+//   F1 each unit's bytes kept with the unit: where in the output each unit's bytes are, in the lineage beside its hash.
+//   F2 a unit's bytes made again alone when that unit changes: the bound a 3b codes inside, and the place to make it faster.
+//   F3 the run as what the field admits: wait (I1, this file's part wait) first, then the constraints table says what runs.
+//   F4 the disk as a field (EO4).
+//   F5 another CPU's writer beside x64.eg: agnostic below the door.
+// BUILT: nothing.

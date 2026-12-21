@@ -1,0 +1,3 @@
+// file_of(id)  the hat's own file
+use "./home.eg" as Ho
+fn file_of(id) = Ho.home() + "/" + id + ".hat"

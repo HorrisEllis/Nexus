@@ -1,0 +1,8 @@
+// lang/native/efi/pressed.eg — a key.
+// a key already pressed, or 0
+fn efi_pressed() {
+  let keys = mem_get(efi_table() + 48)                      // ConIn
+  mem_set(efi_page(16), 0)
+  if efi_of(keys, 8, efi_page(16), 0, 0, 0) != 0 { return 0 }   // ReadKeyStroke
+  return mem_get(efi_page(16)) & 4294967295
+}

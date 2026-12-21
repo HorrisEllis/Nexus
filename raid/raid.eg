@@ -24,7 +24,7 @@ core.begin({
   axioms: [],
   tables: {},
   api: false,
-  holds: ["../inference", "../clear-glass", "../emerge", "../intelligence", "../cortex", "../versionium", "../diagnostic"],
+  holds: ["../inference", "../clear-glass", "../emerge", "./intelligence", "../cortex", "../versionium", "../diagnostic"],
   apart: ["automation", "compartment.eg", "core", "data", "experiments", "pipeline", "reasoning", "sites"],
   slots: [
     { id: "idea", holds: "what it is to be, in his words" },

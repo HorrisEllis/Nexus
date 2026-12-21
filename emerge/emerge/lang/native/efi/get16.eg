@@ -1,0 +1,2 @@
+// lang/native/efi/get16.eg — a number of 16 bits, read.
+fn efi_get16(at) { return mem_get8(at) | (mem_get8(at + 1) << 8) }

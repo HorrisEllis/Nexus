@@ -1,0 +1,109 @@
+// emerge/emerge/field/field.eg — the constrained relational field, its core (MOD-CRF-FIELD, phase RF1_relational_field;
+// warp/spec/warp-2.spec). The smallest unit first.
+// James, 2026-11-19: "This just can't turn static. Constraint relational field." · 2026-11-06: "Let’s spec out the constrain field … Replacing
+// warp." · AXIOMS §14 addendum: a feature is a transition in the constraint field: proposed, judged by every constraint that holds over the
+// state it would make, recorded before it applies.
+// Pure and immutable: every call returns a new field; the same seed and the same transitions give the same field.
+//   field(seed, constraints) → a field: { nodes, relations, constraints, history, observations }
+//   propose(f, t)  → { field, verdict: { admitted, refused, gaps, soft, first, cost, why } }   t: { id, set: { <node>: value }, cause }
+//   relate(f, r)   → { field, verdict }                                    r: { from, to, kind, cause }
+//   unrelate(f, r) → { field, verdict }  a relation taken away, with its cause; the history keeps that it was
+//   relations_from(f, node) → the relations leaving a node, in the order they were made
+//   observe(f, o)  → field (evidence recorded; state never changes)        o: { about, value, source }
+//   state_of(f), history_of(f)
+// A constraint: { id, hard, cost, stops, check: fn(nodes) → null (holds) | "why" (does not) | "?…" (unknown: a gap) }.
+//   hard (default true): a constraint that does not hold refuses the transition. Not hard: the transition is admitted and the constraint is
+//   listed in soft, with its cost (default 0); the verdict's cost is their sum.
+//   stops (default false): when this constraint refuses or cannot tell, judging ends there; the constraints after it are not asked.
+//   first: the first refusal or gap in the order the constraints were declared ({ kind: "refused" | "gap", id, why }), or null.
+// Nothing here knows what the nodes are (a compartment's state, a file's causes, a registry's hooks): the field is agnostic; what a node
+// means is said by whoever declares the field (his, 2026-12-13: "the relational field is what makes the registry work." · "this all needs
+// to stay agnostic").
+
+fn field(seed: map, constraints: list): map {
+  return { nodes: seed, relations: [], constraints: constraints, history: [], observations: [] }
+}
+
+fn judge(constraints: list, next: map): map {
+  var refused = []
+  var gaps = []
+  var soft = []
+  var first = null
+  var cost = 0
+  var done = false
+  for c in constraints {
+    if not done {
+      let r = c.check(next)
+      if r != null {
+        let w = str(r)
+        var stop = false
+        if find_text(w, "?") == 0 {
+          let g = { id: c.id, why: slice(w, 1, len(w)) }
+          gaps = push(gaps, g)
+          if first == null { first = { kind: "gap", id: g.id, why: g.why } }
+          stop = true
+        } else if get(c, "hard", true) == true {
+          refused = push(refused, { id: c.id, why: w })
+          if first == null { first = { kind: "refused", id: c.id, why: w } }
+          stop = true
+        } else {
+          let k = get(c, "cost", 0)
+          soft = push(soft, { id: c.id, why: w, cost: k })
+          cost += k
+        }
+        if stop and get(c, "stops", false) == true { done = true }
+      }
+    }
+  }
+  return { refused: refused, gaps: gaps, soft: soft, first: first, cost: cost }
+}
+
+fn propose(f: map, t: map): map {
+  var next = clone(f.nodes)
+  for k in keys(get(t, "set", {})) { next[k] = t.set[k] }
+  let j = judge(f.constraints, next)
+  let admitted = len(j.refused) == 0 and len(j.gaps) == 0
+  var why = "admitted: every constraint holds over the next state"
+  if len(j.refused) > 0 { why = "refused by " + join(map(j.refused, fn(x) = x.id + " (" + x.why + ")"), ", ") }
+  else if len(j.gaps) > 0 { why = "a gap: " + join(map(j.gaps, fn(x) = x.id + " cannot tell (" + x.why + ")"), ", ") }
+  let rec = { kind: "transition", id: get(t, "id", null), cause: get(t, "cause", null), set: get(t, "set", {}), admitted: admitted, why: why }
+  var g = clone(f)
+  g.history = push(f.history, rec)          // written before it applies (GATE-CRF-HISTORY)
+  if admitted { g.nodes = next }            // a refused or gapped transition leaves the state unchanged
+  return { field: g, verdict: { admitted: admitted, refused: j.refused, gaps: j.gaps, soft: j.soft, first: j.first, cost: j.cost, why: why } }
+}
+
+fn relate(f: map, r: map): map {
+  let ok = has(f.nodes, r.from) and has(f.nodes, r.to)
+  var why = "related: " + str(r.from) + " -" + str(get(r, "kind", "relates")) + "-> " + str(r.to)
+  if not ok { why = "refused: a relation to a missing node (" + str(r.from) + " or " + str(r.to) + ")" }
+  var g = clone(f)
+  g.history = push(f.history, { kind: "relation", from: r.from, to: r.to, rel: get(r, "kind", "relates"), cause: get(r, "cause", null), admitted: ok, why: why })
+  if ok { g.relations = push(f.relations, { from: r.from, to: r.to, kind: get(r, "kind", "relates") }) }
+  return { field: g, verdict: { admitted: ok, refused: [], gaps: [], why: why } }
+}
+
+fn _same_relation(x, r) = x.from == r.from and x.to == r.to and x.kind == get(r, "kind", "relates")
+
+fn unrelate(f: map, r: map): map {
+  var kept = []
+  var found = false
+  for x in f.relations { if not found and _same_relation(x, r) { found = true } else { kept = push(kept, x) } }
+  var why = "unrelated: " + str(r.from) + " -" + str(get(r, "kind", "relates")) + "-> " + str(r.to)
+  if not found { why = "refused: no such relation (" + str(r.from) + " -> " + str(r.to) + ")" }
+  var g = clone(f)
+  g.history = push(f.history, { kind: "unrelation", from: r.from, to: r.to, rel: get(r, "kind", "relates"), cause: get(r, "cause", null), admitted: found, why: why })
+  g.relations = kept
+  return { field: g, verdict: { admitted: found, refused: [], gaps: [], why: why } }
+}
+
+fn relations_from(f: map, node): list = filter(f.relations, fn(x) = x.from == node)
+
+fn observe(f: map, o: map): map {
+  var g = clone(f)
+  g.observations = push(f.observations, { about: get(o, "about", null), value: get(o, "value", null), source: get(o, "source", null) })
+  return g
+}
+
+fn state_of(f: map): map = f.nodes
+fn history_of(f: map): list = f.history

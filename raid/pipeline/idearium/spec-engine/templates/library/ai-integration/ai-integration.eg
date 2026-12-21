@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/ai-integration/ai-integration.eg — AI added to an existing app: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.ai-integration" uuid "7a947f31-abb2-4cbf-b14a-883676e87d1f" {
+  name = "AI added to an existing app"
+  domain = "ai"
+  heart = ["engine"]
+  heart_does = "a model becomes one more engine inside an app that already works: summarise, classify, draft, search"
+  demand = "AI integration is Upwork's fastest-growing coding skill (+178%, 2026)"
+  field map : map id "template.ai-integration.map" uuid "03548a70-8a01-49ab-829c-53e254e3d0fe" {
+    layers = ["the existing app", "the AI step", "prompts as data", "model", "checks", "logs"]
+    cores = ["step core", "prompt core", "model engine", "check core", "log core"]
+  }
+  field schema : schema id "template.ai-integration.schema" uuid "fee4c1cf-7d34-470a-8d92-72f898006c8b" {
+    entities = ["request", "prompt", "result", "check", "feedback"]
+  }
+  field parts : parts id "template.ai-integration.parts" uuid "76a604b6-735e-429d-9117-2d14ed74f05e" {
+    purpose = "an app that works gets one task done by AI, safely and measurably"
+    axioms = ["the app still works when the model is down", "every AI result is checked or marked", "prompts are data, not code"]
+    api = ["one new action in the app that calls the AI step", "feedback on the result"]
+    events = ["asked", "answered", "checked", "refused", "fed back"]
+    integration = ["the app's own code", "a model provider or local model"]
+    failure_modes = ["the model invents: checks against the app's data", "cost runs away: limits per user"]
+    build_order = ["pick the one task", "prompt and model", "checks", "the action in the app", "measure"]
+    tests = ["the app with the model off", "accuracy on a held-back set", "cost per use"]
+  }
+}

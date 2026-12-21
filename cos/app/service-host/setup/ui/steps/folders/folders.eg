@@ -1,0 +1,151 @@
+// the face of folders.
+field folders-row : group id "folders-row" uuid "d106f2f2-bfd5-4214-97fb-30084d440a31" {
+  grow = 1
+  field when : map id "folders-row.when" uuid "393a2658-457c-4f52-9dbf-12ed47db67f2" {
+    field = "screen"
+    in = ["folders"]
+  }
+  field layout : map id "folders-row.layout" uuid "dfc30500-6fdf-4cf1-a91d-9c8692e110c3" {
+    dir = "row"
+    align = "stretch"
+  }
+  field folders-left : group id "folders-left" uuid "77ecadb7-2c6b-4c18-931a-a6b8c5078760" {
+    w = 64
+  }
+  field folders-col : group id "folders-col" uuid "3e759bef-5464-4804-9348-e3e4c7e2a4f2" {
+    grow = 1
+    field layout : map id "folders-col.layout" uuid "7af79e5a-a13a-4c3c-a892-ceed515f51da" {
+      dir = "col"
+      align = "stretch"
+    }
+    field f-gap : group id "f-gap" uuid "e3b8abc4-957c-435f-a2c1-19e91f85e2fb" {
+      h = 18
+    }
+    field f-nexus : group id "f-nexus" uuid "7d97ae83-99d4-4d3b-acb4-376c7b1c98db" {
+      h = 74
+      field layout : map id "f-nexus.layout" uuid "f6da91b7-dca4-4d37-bca8-a3b25c2c0529" {
+        dir = "row"
+        align = "center"
+      }
+      field f-nexus-words : group id "f-nexus-words" uuid "24ab2f81-28db-423b-8b0c-3c90d8ecbf2c" {
+        h = 56
+        grow = 1
+        field layout : map id "f-nexus-words.layout" uuid "ae75da45-9216-460c-b636-11d3265a932e" {
+          dir = "col"
+          align = "stretch"
+        }
+        field f-nexus-label : text id "f-nexus-label" uuid "10d60031-8d08-488d-93b7-1b9f6b879112" {
+          h = 24
+          size = 2
+          color = [45, 212, 240]
+          text = "NEXUS"
+        }
+        field f-nexus-path : text id "f-nexus-path" uuid "17e4b839-cad7-4228-8b21-c5795de5ae82" {
+          h = 28
+          size = 2
+          color = [242, 244, 255]
+          text = "{nexus}"
+        }
+      }
+      field f-nexus-browse : button id "f-nexus-browse" uuid "11a3ca04-803a-4103-8d61-124641693710" {
+        w = 120
+        h = 40
+        label = "Browse"
+        on = "ask Steps.browse nexus"
+        radius = 12
+        fill = [14, 16, 28]
+        hover_fill = [32, 36, 60]
+        color = [200, 206, 230]
+        field border : map id "f-nexus-browse.border" uuid "e0eb6226-984d-4d1a-9511-0808dd5d9daf" {
+          width = 1
+          color = [60, 68, 100]
+        }
+      }
+    }
+    field f-data : group id "f-data" uuid "d8977de2-3704-45a5-89e2-e2c18ea8f783" {
+      h = 74
+      field layout : map id "f-data.layout" uuid "d333038f-f128-44ee-a901-39b1d45f1b62" {
+        dir = "row"
+        align = "center"
+      }
+      field f-data-words : group id "f-data-words" uuid "3584c5ec-913b-48ea-95bb-92b1cb63106b" {
+        h = 56
+        grow = 1
+        field layout : map id "f-data-words.layout" uuid "1708361a-f674-43fb-8efb-b71d8a9fa6c2" {
+          dir = "col"
+          align = "stretch"
+        }
+        field f-data-label : text id "f-data-label" uuid "6c0f125b-af39-4245-a55e-f473230a4b10" {
+          h = 24
+          size = 2
+          color = [45, 212, 240]
+          text = "NEXUS'S DATA"
+        }
+        field f-data-path : text id "f-data-path" uuid "b3f1328b-5292-4386-9287-fb8ef15c22f2" {
+          h = 28
+          size = 2
+          color = [242, 244, 255]
+          text = "{data}"
+        }
+      }
+      field f-data-browse : button id "f-data-browse" uuid "08488d30-aac9-4ffe-bf02-e80441578419" {
+        w = 120
+        h = 40
+        label = "Browse"
+        on = "ask Steps.browse data"
+        radius = 12
+        fill = [14, 16, 28]
+        hover_fill = [32, 36, 60]
+        color = [200, 206, 230]
+        field border : map id "f-data-browse.border" uuid "3232b620-5cca-4196-a93d-b8b909aab052" {
+          width = 1
+          color = [60, 68, 100]
+        }
+      }
+    }
+    field f-cos : group id "f-cos" uuid "129035de-522e-4737-99fe-2971c67ea32a" {
+      h = 74
+      field layout : map id "f-cos.layout" uuid "357ab7c2-c04d-4a82-845d-bd5e40a69615" {
+        dir = "row"
+        align = "center"
+      }
+      field f-cos-words : group id "f-cos-words" uuid "a4d50a9e-f1c0-4865-ac8c-924a7b3e9724" {
+        h = 56
+        grow = 1
+        field layout : map id "f-cos-words.layout" uuid "7608f3c4-58c8-4318-92ef-4ad0a8174f63" {
+          dir = "col"
+          align = "stretch"
+        }
+        field f-cos-label : text id "f-cos-label" uuid "ddd68e36-e153-40fe-88a6-3dea847deb42" {
+          h = 24
+          size = 2
+          color = [45, 212, 240]
+          text = "COS'S OWN"
+        }
+        field f-cos-path : text id "f-cos-path" uuid "344974a6-8231-4ef7-9a7d-10cc42cf065c" {
+          h = 28
+          size = 2
+          color = [242, 244, 255]
+          text = "{cos}"
+        }
+      }
+      field f-cos-browse : button id "f-cos-browse" uuid "b2fd90ba-2b9d-444a-897d-30a5ddfd3755" {
+        w = 120
+        h = 40
+        label = "Browse"
+        on = "ask Steps.browse cos"
+        radius = 12
+        fill = [14, 16, 28]
+        hover_fill = [32, 36, 60]
+        color = [200, 206, 230]
+        field border : map id "f-cos-browse.border" uuid "61cc8ca0-5fcf-4019-b1c9-1440bc9e3fc8" {
+          width = 1
+          color = [60, 68, 100]
+        }
+      }
+    }
+  }
+  field folders-right : group id "folders-right" uuid "70000193-a4b3-48e9-9ec4-b606d8054afc" {
+    w = 64
+  }
+}

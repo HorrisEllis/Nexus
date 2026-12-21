@@ -28,6 +28,7 @@ fn _label(s, n) {
 }
 /** as a person reads it */
 fn _says(s, m) {
+  if m.op == "expr" { return m.e }
   if m.op == "past the first" { return _label(s, m.a) + ", past the first " + str(m.b) }
   let how = { "-": " minus ", "+": " plus ", "*": " times ", "/": " divided by " }
   return _label(s, m.a) + how[m.op] + _label(s, m.b)
@@ -105,7 +106,7 @@ fn does(p, old, t, tasks) {
     }
     let code = Su.code(m, s.zeros)
     var needs = [m.a]
-    if m.op != "past the first" { needs = needs + [m.b] }
+    if m.op == "expr" { needs = m.uses } else if m.op != "past the first" { needs = needs + [m.b] }
     // proven in Emerge, by itself, before anything rests on it
     let w = D.worked_of([{ name: v.name, label: v.label, does: _says(s, m) + " (" + code + ")", code: code, uses: needs, needs: needs }], s.known, s.ins, p.dir, Ro.root(), m.by)
     if w.why != "" {

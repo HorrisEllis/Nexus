@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/admin-dashboard/admin-dashboard.eg — Admin dashboard: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.admin-dashboard" uuid "13d58bf9-285d-4034-a940-8b5ba693e061" {
+  name = "Admin dashboard"
+  domain = "web"
+  heart = ["runtime"]
+  heart_does = "the runtime shows live tables, charts and forms over a business's data, by role"
+  demand = "admin panels and dashboards are steady Upwork and CodeCanyon work"
+  field map : map id "template.admin-dashboard.map" uuid "2c8d66a8-c9be-47eb-95ea-e9930c73a87f" {
+    layers = ["sign-in", "data sources", "tables", "charts", "forms", "roles", "export"]
+    cores = ["auth core", "source core", "table core", "chart core", "form core", "role core"]
+  }
+  field schema : schema id "template.admin-dashboard.schema" uuid "e378307a-219b-493e-b955-cb11eb74cca7" {
+    entities = ["user", "role", "record", "filter", "saved view", "report"]
+  }
+  field parts : parts id "template.admin-dashboard.parts" uuid "8c919c3b-2a43-4fc0-8e6c-b981fe56a52d" {
+    purpose = "staff see and change the business's data in one place, quickly and safely"
+    axioms = ["each role sees what it may", "every change is logged with who and when", "tables stay fast at a million rows"]
+    api = ["list, filter, sort", "edit", "bulk actions", "charts", "export"]
+    events = ["record changed", "report exported", "login"]
+    integration = ["the business's databases and APIs"]
+    failure_modes = ["a slow query: paged and indexed", "a wrong bulk edit: the log undoes it"]
+    build_order = ["sign-in", "one table", "filters", "edit", "charts", "roles", "export"]
+    tests = ["a million rows page fast", "a role cannot see what it should not", "the log matches the changes"]
+  }
+}

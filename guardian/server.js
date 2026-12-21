@@ -29,9 +29,9 @@ const http       = require('http');
 // Zero external dependencies. SSE server→browser, fetch() browser→server.
 // See lib/ncp.js for protocol spec.
 const { createNCPServer }    = require('../guardian/lib/ncp');
-const { createCFRLedger } = require('../intelligence/cfr/ledger');
+const { createCFRLedger } = require('../raid/intelligence/cfr/ledger');
 const { Detector }          = require('../lib/seam/detector.js');
-const GapHunter             = require('../intelligence/gap/hunter');
+const GapHunter             = require('../raid/intelligence/gap/hunter');
 const { SEAMQueue, STATE }  = require('../lib/seam/queue.js');
 const { parseSpec, parseSpecFile, extractPrerequisite } = require('../lib/seam/spec-parser.js');
 const { createQueue }       = require('../lib/queue');
@@ -2205,7 +2205,7 @@ function handleExtendedRoutes(req, res, url, method) {
   if (method==='GET' && url.pathname==='/alk/last') {
     // Resume — returns last user-initiated ALK decision
     try {
-      const alk = require('../intelligence/alk');
+      const alk = require('../raid/intelligence/alk');
       const decisions = alk.query({ actor: 'user', limit: 1 });
       const last = decisions[0] || null;
       pRes(res, 200, { ok:true, decision: last });

@@ -1,0 +1,30 @@
+// lang/cie/seal/kept.eg — the merged ledger on disk: one line an entry, only ever added to, written before it counts (Cobalt's L-03).
+//   keep(path, entry) → the entry, on disk now: it is read back, and a write that did not land is an error, not a warning
+//   read(path) → the ledger; a line that is no entry is an error that names it
+// What is read is not trusted: ledger.eg's check says whether it holds. Native subset: yes.
+use "../../native/json.eg" as J
+
+let PARTS = ["content", "cause", "prev", "hash", "seal"]
+
+fn read(path) {
+  var out = []
+  if not path_exists(path) { return out }
+  let lines = split(utf8(read_bytes(path)), "\n")
+  for i, l in lines {
+    if i < len(lines) - 1 or l != "" {
+      var v = null
+      try { v = J.parse(l) } else e { v = null }
+      if type_of(v) != "list" { raise("seal: {path}: line {i + 1} is no entry") }
+      if len(v) != len(PARTS) or not all(v, fn(x) = type_of(x) == "string") { raise("seal: {path}: line {i + 1} is no entry") }
+      out[len(out)] = { content: v[0], cause: v[1], prev: v[2], hash: v[3], seal: v[4] }
+    }
+  }
+  return out
+}
+fn keep(path, entry) {
+  let n = len(read(path))
+  append_bytes(path, bytes(json(map(PARTS, fn(p) = entry[p])) + "\n"))
+  let now = read(path)
+  if len(now) != n + 1 or now[n] != entry { raise("seal: {path}: the entry did not land") }
+  return entry
+}

@@ -31,7 +31,7 @@
  * concept. Reusing its name would be a silent collision, not a reuse.
  */
 
-const { jaaDB, uid } = require('../../cortex/memory/jaa-db');
+const { jaaDB, uid } = require('../../../cortex/memory/jaa-db');
 const { LatticeEngine } = require('./lattice.js');
 
 const NODE_TABLE = 'assoc_lattice_nodes'; // intended tier: long

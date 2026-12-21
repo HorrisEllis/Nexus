@@ -1,0 +1,33 @@
+// emerge/spec/os/kernel/kernel.spec.test.eg — the kernel spec's 2026-12-21 addendum (FIELDS IN PLACE OF BINARY) stands as written: the spec still
+// reads as one field, his four messages are in context.his word for word, and the addendum says what it is (mapped; nothing built).
+// From the repository's folder: emerge.exe emerge/spec/os/kernel/kernel.spec.test.eg -o <exe> --test, then the exe.
+use "../../../../kinds/core/box.eg" as bx
+
+let SPEC = "emerge/spec/os/kernel/kernel.spec.eg"
+
+test "the kernel spec reads as one field" {
+  let r = bx.parse(read_file(SPEC), [])
+  expect r.ok, str(r.why)
+  expect len(r.boxes) == 1
+}
+
+test "his four messages of 2026-12-21 are in it word for word" {
+  let t = read_file(SPEC)
+  expect find_text(t, "look at the claude. huge idea. i want to replace binary with fields") >= 0
+  expect find_text(t, "like i mean as far down as we can go. constraint fieldruntime") >= 0
+  expect find_text(t, "we hsave uefi") >= 0
+  expect find_text(t, "yes but it would still be agnostic right? everything we can replace.") >= 0
+}
+
+test "the addendum names itself and says nothing is built" {
+  let t = read_file(SPEC)
+  expect find_text(t, "ADDENDUM 2026-12-21 — FIELDS IN PLACE OF BINARY") >= 0
+  expect find_text(t, "BUILT: nothing.") >= 0
+}
+
+test "the F1 addendum names itself and keeps his words" {
+  let t = read_file(SPEC)
+  expect find_text(t, "ADDENDUM 2026-12-21 (b) — F1, EACH UNIT'S BYTES IN THE LINEAGE") >= 0
+  expect find_text(t, "as deep as we can. what you said earlier") >= 0
+  expect find_text(t, "leaving the core pieces of the original") >= 0
+}

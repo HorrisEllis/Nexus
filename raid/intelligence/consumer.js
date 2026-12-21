@@ -15,7 +15,7 @@
  * Or required and started programmatically: `require('./consumer').start()`
  */
 const path = require('path');
-const cq = require('../lib/contract-queue');
+const cq = require('../../lib/contract-queue');
 const frameworkBuilder = require('./framework-builder.js');
 
 const MODULE_ID = 'intelligence/consumer';

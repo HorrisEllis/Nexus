@@ -1,0 +1,41 @@
+// ask(q, now)  one ask of the store, as the drawbridge hands it on: { do, id, hat, name, version, away, why, messages, ask, last }
+use "./read.eg" as R
+use "./make.eg" as M
+use "./list.eg" as Li
+use "./change.eg" as C
+use "./copy.eg" as Cp
+use "./versions.eg" as Vs
+use "./back_to.eg" as Bt
+use "./put_away.eg" as Pa
+use "./bring_back.eg" as Bb
+use "../hat/no.eg" as No
+use "../kept/home.eg" as Ho
+use "../look.eg" as LK
+use "../wear/wear.eg" as W
+fn ask(q, now) {
+  let d = get(q, "do", "list")
+  let id = get(q, "id", "")
+  let why = str(get(q, "why", ""))
+  if d == "list" { return Li.list(get(q, "away", false)) }
+  if d == "read" { return R.read(id) }
+  if d == "make" { return M.make(get(q, "hat", {}), now) }
+  if d == "change" { return C.change(id, get(q, "hat", {}), why, now) }
+  if d == "copy" { return Cp.copy(id, str(get(q, "name", "")), now) }
+  if d == "versions" { return Vs.versions(id) }
+  if d == "back_to" { return Bt.back_to(id, get(q, "version", 0), now) }
+  if d == "put_away" { return Pa.put_away(id, why, now) }
+  if d == "bring_back" { return Bb.bring_back(id, now) }
+  // look at him (spec ADDENDUM 2026-12-17 (k) BR10): the hat, its framework, its lenses, the brain under it, his last thoughts
+  if d == "look" {
+    let r = R.read(id)
+    if not r.ok { return r }
+    return LK.look(r.hat, Vs.versions(id).versions, get(q, "last", 5))
+  }
+  // PG6c (a), his 2026-12-19 "like i want all models able to use the brain core": the hat worn on an ask's messages
+  if d == "wear" {
+    let r = R.read(id)
+    if not r.ok { return r }
+    return W.wear(r.hat, get(q, "messages", []), get(q, "ask", {}), Ho.home())
+  }
+  return No.no("no " + str(d) + " here: list, read, make, change, copy, versions, back_to, put_away, bring_back, look, wear")
+}

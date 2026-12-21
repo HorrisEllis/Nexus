@@ -1,0 +1,10 @@
+// ui/ui.eg — COS Setup's face (its ui slot): the scene egx.exe plays. Steps.look is asked every 2 s (EGX L29b): the window follows the work.
+// James Brooks, 2026-12-20: "looks bad for what egx can do ... flat, boring." · "egx is litterally built for this. to replace electron." (HR5)
+field setup : scene id "cos-setup" uuid "dbf41776-6ba7-418c-a069-6a52e83c5340" {
+  egx = 1
+  w = 860
+  h = 560
+  background = [4, 5, 12]
+  font = "SpaceGrotesk-Medium"
+  look = "Steps.look"
+}

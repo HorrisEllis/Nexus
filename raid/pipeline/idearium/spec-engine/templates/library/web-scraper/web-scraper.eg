@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/web-scraper/web-scraper.eg — Web scraper and data extraction: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.web-scraper" uuid "9ef7f15e-bd71-4f3c-bcec-cb00084ec9c4" {
+  name = "Web scraper and data extraction"
+  domain = "automation"
+  heart = ["runtime"]
+  heart_does = "the runtime visits pages, extracts fields and keeps going politely through changes"
+  demand = "scraping and data extraction remain among the most-posted Upwork and Fiverr jobs"
+  field map : map id "template.web-scraper.map" uuid "b75b8d02-03df-4d09-aab7-4c805cf1531b" {
+    layers = ["targets", "fetcher", "parser", "fields", "schedule", "store", "export"]
+    cores = ["target core", "fetch core", "parse core", "field core", "schedule core", "store core"]
+  }
+  field schema : schema id "template.web-scraper.schema" uuid "ad7534d1-fe0e-4218-8f5d-673f4f2e0f26" {
+    entities = ["target", "page", "record", "field", "run"]
+  }
+  field parts : parts id "template.web-scraper.parts" uuid "bddc7350-58ba-42f7-b0c9-98c1fbb164a3" {
+    purpose = "clean data from sites, on a schedule, without breaking each week"
+    axioms = ["follows each site's rules and rate", "a field that changes is noticed, not guessed", "runs are repeatable"]
+    api = ["add a target", "map fields", "run now", "schedule", "export"]
+    events = ["run started", "page fetched", "field missing", "run done"]
+    integration = ["sheets", "databases", "APIs"]
+    failure_modes = ["a site changes layout: the missing field is reported", "blocked: slows down"]
+    build_order = ["one page, one field", "a list of pages", "the schedule", "exports", "change alerts"]
+    tests = ["a layout change is caught", "the same run gives the same rows", "rate limits kept"]
+  }
+}

@@ -1031,3 +1031,68 @@ expanded_2026_12_04_CA9_b_built_0_60_695:
 #   HR1 again. A linked folder without cos.service.eg keeps the old way.
 # HR3 RELEASE: cos/app/version.js 0.14.0; Nexus's cos-app workflow builds it; Compartment-OS gets cos/ (subtree) and its release workflow publishes
 #   cos-v0.14.0 with HR1 attached.
+# HR4 THE INSTALLER IS AN EGX APP (2026-12-20). James Brooks: "we wasted that oppertunity. can you build the new installer with egx.exe. look at
+#   emergence.exe" · "my pc has egx" · "egx is litterally built for this. to replace electron."
+#   end state   egx.exe opens COS's setup: a window that says whether the service COS is in and running and which cores COS hears; Install, Reinstall
+#               and Remove pressed there do it (one admin approval), and the window follows the work.
+#   have        egx.exe plays a scene core (a folder: its core, ui/ its face, asked "state" every 2 s); HR1 does the work; Emergence Setup is the
+#               look shown (EMG95), drawn by a program of its own.
+#   gap         (capability) egx.exe asks a core only chat's send; nothing in a core's face can ask any other hook, and state never looks again.
+#   slope       the core is cos/app/service-host/setup/ (laid by core.exe new), one component Service: install/remove start HR1 elevated and do not
+#               wait; look reads what HR1 wrote, Windows' answer for COS and heard.json. The face asks look in place of state (EGX: a scene may name
+#               its look; a button "ask <Component.hook>"). HR1 stays the one installer: the window runs it, never a second road.
+#   attack      the window must never freeze on a 45 s install: the press only starts it; the elevated run's word comes through its result file.
+# HR5 COS SETUP, AGAIN: A PRODUCT'S SETUP, BEAUTIFUL, COMPILED; THE SYSTEMS GROUPED (2026-12-20). James Brooks, on HR4's window:
+#   "looks bad for what egx can do. for what all emerge can do. emerge is extremely deep like down to the encore. i dont like it. look bad, flat,
+#   boring. dont need the hearts beating. make sure it compiles" · "i just want it to install it, and then ask for the data directory for cos',
+#   nexus and its data, then optoinal installs. emerge which if checked under it would be emerge sdk, emergentgraphicssdk, pillar sdk, and
+#   fieldpacket sdk(coming soon.) which would run the emerge installer, and automatically have the options selected. i think might be made but if
+#   not we need to do that." · "i am trying to decouple all the systems so they can be installed one by one. group what ones are needed" · "like
+#   i want to make anything that can be a product in nexus copied. like all of nexus is build around each system have many, many uses, and i mean
+#   that per core and module. like it needs serious refactoring which is what i was trying to get the core to be able to do. managing the component
+#   registry,"
+#   MEASURED: HR4's Install never ran (no install-result.txt; COS the old service): the elevated start passed a command line with quotes inside
+#     quotes through proc_start, which Windows did not read as meant. No Emerge installer with options exists (Emergence Setup, EMG95, is the
+#     Emergence app's). Pillar is Nexus/pillar.
+#   THE SYSTEMS, by the code each loads from another's folder (require/use paths, counted 2026-12-20, data and archives left out):
+#     on their own now   emerge (lib 9, components 3, pillar 2) · pillar (lib 2, emerge 1) · components (none) · outside Nexus: EGX, FieldPacket
+#     COS needs          lib 68, emerge 17, raid 7, inference 2, pillar 1
+#     the knot           lib -> cortex 70, inference 58, raid 55, cos 34 · inference -> cos 48, cortex 37, raid 34, emerge 29 · raid -> emerge 103,
+#                        inference 41, cos 30, cortex 18: lib, raid, inference and cortex need each other both ways and install only together
+#     on top of it       versionium (lib, cortex) · diagnostic (lib, raid, cortex) · guardian (lib, inference, raid, clear-glass) · clear-glass
+#                        (lib, inference, cos, emerge, diagnostic)
+#     so the groups a setup offers today: Emerge with its SDKs (alone) · COS (with lib and the parts of raid and inference it loads) · Nexus (the
+#     knot and what is on top). One by one needs lib to stop reaching up: the refactor he names, per core and module.
+#   (a) ONE SETUP, A PRODUCT AS DATA: the setup core says nothing of COS; a product file says its name, its steps, the folders it asks for and its
+#       options. COS Setup and Emerge Setup are the one setup with two product files: a product in Nexus copied is a new product file.
+#   (b) STEPS: Install (the service COS, as HR1, done by the setup itself, elevated once: it starts itself with admin rights, no command line inside
+#       another) · Folders: COS, Nexus, Nexus's data (each with Browse; written where COS reads them) · Optional: Emerge [x], under it Emerge SDK [x],
+#       EmergentGraphics SDK [x], Pillar SDK [x], FieldPacket SDK (coming soon, cannot be checked); checked, Emerge Setup runs with those chosen.
+#   (c) THE LOOK: EGX's layers under the steps (its nebula and particles, moving), the name large in its faces, the work drawn as it goes. No heard list.
+#   (d) COMPILED: built by core.exe build with no error, and played by egx.exe built from the Emerge project's compiler; each build's result said.
+#   OPEN (his): what "Nexus's data" folder COS must read (today every system's data/ is inside its own folder); the component registry the core
+#       manages, for the refactor (its own spec, after this).
+# HR6 (2026-12-20). James Brooks: "its laggy. really laggy. and emerge.exe needs to be built also. to install the basic core. also some things in
+#   the emerge folder that should be in pillar."
+#   LAG, MEASURED: each ask of the setup core took 1.3 to 2.7 s (its database 22 MB in under an hour: every 2 s look recorded) and egx.exe waited on
+#     two every 2 s; with a moving layer it also laid the whole scene out each frame (55% of a core; 5% with no layer). FIXED at both layers: EGX
+#     L29f asks a core with no one waiting, one ask (its look) and only while the core says looking (during an install); L29g keeps the laid-out
+#     scene until its text, values or window change. Idle now: 15% of a core, the database still, no setup.exe running.
+#   EMERGE BUILT: setup-work's install (and its word emerge, alone) builds Emerge from itself three times (carry, em1, em2, em3; the last two the
+#     same or it stops), core.exe from make.eg, and the basic core (emerge/core/default). A file is put in only when it differs, the one before kept.
+#     Run for real: 20 s; Emerge, carried.eg and core.exe the same as installed (left), the basic core built.
+#   PILLAR, READ NOT MOVED: Pillar says it is "the one kernel of primitives" and his 2026-11-06 "it's supposed to be the component registry". In
+#     emerge/emerge, things that are a registry, a store, a contract or a shared primitive rather than the language: ide-registry.js (the component
+#     registry), jaa-store.js (the JAA tables), event-taxonomy.js, contracts/handshake.js, ide-contract.json, interaction-contract.json, lib/ (15:
+#     atomic-write, boundary, bus, commands, ...); inside the core: lang/cie/core/relational/registries.eg, tree/components.eg, tree/primitives.eg.
+#     OPEN, his: whether the core's own registry (inside every core) stays the core's and Pillar holds the one shared registry. Moving breaks paths:
+#     with the decoupling, not before.
+# HR7 (2026-12-20). James Brooks: "okay get the cos ui working so i can actually use nexys"
+#   MEASURED: the COS screen (:7797, serve.exe over the manager :7799) said 0 up, 1 down, 8 resting while the COS service (cos-core.exe, since
+#     14:08) ran raid (Idearium :4800), cortex (:3748) and diagnostic (:7825). C1 (2026-12-19) made the manager step aside for what cos-core holds
+#     but left two holes: its view says "declared" for them, and Boot/Stop are refused ("not started here") instead of asked.
+#   HAVE: the session hook's road in the same file (hookAsk writes <name>.ask, hookState reads <name>.state); cos-core reads a plain-text .ask
+#     (supervisor/asks/ask_of.eg; proven: read_file of "start" gives "start").
+#   SMALLEST (coder's, in the existing C1 code; no new file): coreHolds names the core's system; view() shows cos-core's <name>.state (running → up);
+#     start/stop/restart of a system cos-core holds write its plain <name>.ask and say so. Proof: the screen's counts match the running ports, and
+#     Boot on a resting system starts it through cos-core.

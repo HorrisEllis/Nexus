@@ -2204,3 +2204,97 @@ and charged the rest; his adaptive version kept the win and cut the charge by ab
 apps/emergence/docs/benchmarks/variance-make.sh and variance-run.py; attempt 1 is emg33c-attempt1.patch beside them; both predictions and
 results in Looking-Glass's map (EMG33c).
 **Bias named.** The coder wrote both attempts, both predictions and the judging script, and ran every test.
+
+## 2026-12-19 — "look at idearium": a gap found at its deepest layer, and fixed there
+**His words.** "look at idearium." · "this should all be showing in the automation engine canvas pipeline, as steps." · "yes. fix it. do it right"
+**The issue.** A built project's core never saw what its own build wrote. Muddy Paws finished 10 of 10 tasks, yet its core held 2 files, 1 of 3
+slots, an empty line: spec/tasks and ui were written after the core last looked. An audit found the same gap in 17 built projects.
+**His call.** Show it in the pipeline, as steps, and fix it right: at the deepest layer it comes from, not by patching the screen.
+**Result.** Two pieces. In Emerge's core (core.eg, the same in Nexus's copy): a file's own `cause` line is read into the core's line when the core
+notices it (core tests: apart 5, through 5, core 13, connected 4, effects 3, change 6; none failed). In the pipeline: a `seen` step on every road
+(page, system, numbers) rebuilds and opens the project's core after it is built. Muddy Paws after: 11 of 11, the seen card "5 files in its core,
+3 events in its line"; the core 5 files, 3 of 3 slots, build 2.
+**What it shows.** His deepest-change rule applied: the fix lives where the gap began, and every road gets it at once.
+**To repeat.** Emerge core.spec.eg ADDENDUM 2026-12-19 (FC); Nexus raid/canvas/automation/pipeline/idearium/build/work/seen.eg; phasemap
+EMB24 (b) iii FS; ledger 2026-12-19 e68, e70.
+**Open.** The other 16 projects catch up only when rebuilt, and a rebuild rewrites the model's wording. `.task` files are not seen by a core.
+**Bias named.** The coder found the gap, wrote the fix and ran every check.
+
+## 2026-12-19 — "the tabs inform each other": his feedback written into the core's own record
+**His words.** "need to be able to give feedback on any of it. also like in the code tab. the menu per file for history, maybe hook that into the
+database" · "yes, the tabs inform each other. can you make it all integrated."
+**Result.** A "say something" box on a pipeline step, a line event, the open file (Code tab) and the Spec tab. What he says becomes a note that
+keeps what it is about and what it answers, written into the project's core, so it is an event in the same hash-chained line the build writes.
+Proven on Muddy Paws: on ui/page.eg, "the address goes under the prices, not above" became event muddy-paws.24, answering the file's arrival
+(muddy-paws.11); on the headline step, "the headline should say muddy paws, not a website's" became muddy-paws.28, caused by "step says.head".
+The Code tab shows each file's history from its core: version, events and their causes, and "1 said about it".
+**What it shows.** One record for the build and for his word on it: feedback is not a side channel, it is part of the system's lineage.
+**To repeat.** Idearium ui/js/say-about.js, code-surface.js, repo-ideas.js; lib/repo-notes.js; phasemap EMB24 (b) v; ledger e71, e72.
+**Open.** The Spec tab's box is not yet proven on screen. The Code tab's commit history and snapshots answer 502 (Versionium unreachable).
+**Bias named.** The coder built it and typed both test notes.
+
+## 2026-12-19 — The numbers made honest
+**His words.** "then can you make the ideas and spec numbers accurate."
+**Measured.** The header said ideas 693 and specs 257. Of the ideas, 661 were distinct (one said 23 times) and 27 came from RAID runs; of the
+specs, 233 were RAID's automatic contracts and only 24 were his projects'. After: ideas about 655 (each said once, none a run's), specs 24, and
+the specs number says on hover what it counts.
+**What it shows.** A count that means what it says; nothing hidden, the difference named.
+**To repeat.** Idearium ui/js/app.js openIdeasCount, userSpecsCount; ledger e72.
+**Bias named.** The coder chose what counts as "the same idea" (case and punctuation ignored).
+
+## 2026-12-19 — A core takes over its own system, from the bottom up (prediction, not yet proof)
+**His words.** "migrate the js in the root to the eg already there. compiler should do that automatically" · "i need pushback not empty
+agreement" · "it slowly removes the lines that connect them together and the the core manages it" · "i want a core to be able to convert their
+system overtime, from the bottom up" · "spe first."
+**The pushback, measured.** Emerge's own converter on Nexus's JS: lib 53 of 291 files whole (8,740 of 64,490 lines), COS 88 of 255 (8,165 of
+40,776), Idearium crashed it. The nearest-whole file (lib/repo-notes.js, one gap) did not compile (4 errors the converter did not report). So
+renaming as it converts would have broken most files.
+**His refinement.** Not renaming files: rewiring the lines that tie them, so the core takes each connection over as the piece beneath it moves.
+Measured slope: 277 of 591 lib files, 272 of 468 COS, 115 of 165 Idearium need no other file of theirs, and Idearium already asks cores as
+programs.
+**The spec.** Emerge core.spec.eg ADDENDUM 2026-12-19 (MG), the same in Nexus: every connection a row in the core's database; whole jobs move,
+bottom first; the compiler's check as the gate (converts whole, checks clean, answers the same, or it stays and its gap becomes a step); the one
+line rewired; only what passed enters the component registry and interaction contract. Outside Emerge the pattern is called a strangler fig;
+the database as the map of every seam is his.
+**Prediction registered.** The first piece moves with JS-to-JS seams falling by its count and Idearium's answer unchanged; most bottom pieces stop
+at the gate at first, each with its gap named. Grade: not yet run.
+**To repeat.** Emerge lang/cie/js_survey.eg over the file lists; ledger e75, e77; phasemap EMB24 (b) vi.
+**Bias named.** The coder chose the files surveyed, ran the survey and wrote the spec.
+
+## 2026-12-20 — EmergeOS mapped layer by layer, from his words, in one evening
+**His words.** "i want our own os." · "yeah i want bare metal." · "yes its all eg from bottom to top. adaptive. each layer builds upon the last,
+and interconnect." · "we build the main core as the kernal. this is going to be a new paradigm. non linear. constraint field runtime." · "every
+core is slotted, each scale is another slotted to hold the previous layers cores, each layer a bundle of its layers. recursive all the way down
+but none of them own the rest." · "the core is meant to be the map of the system and the manager of itself and data." · "every layer can be a
+channel." · "im saying fieldpackets are for any data sent between two points. they are layered. could be anything. its all fields" · "signal to
+noise is meant to be the filter, it can be a dns, adblocker, firewall, antivirus, noise filter for data, a gate or the relational field, uac,
+authentication, load balancing, a filter for search queries, resonance, fidelity," · "no were done. all mapped. by me and you. the layers. each
+component of each."
+**What was done.** He gave the design as context, piece by piece; the coder wrote each piece into the spec that owns it, his words first, the
+coder's readings named as the coder's, and every wrong reading kept and marked wrong. The layers mapped: the kernel (the main core, a constraint
+field runtime), cores (slotted, recursive, the map and manager of themselves, components dumb and never wired to each other, cores joining and
+sharing and changing shape to fill a gap), layers as channels (the z axis), FieldPackets on every crossing, the spec/map/terrain loop with the
+compiler and Pillar, the constraint field (structure) and relational field (interaction), Emergence as the spatial desktop and lab, COS as the
+supervisor with compartments as fields, RAID as the logic substrate with a canvas for every layer, the signal-to-noise filter between any two
+points, the brain core as book keeper (Cortex's memory systems, the intelligence system, WARP 2 as referential memory, em inside), and how it is
+built (his framework on every piece, lenses on every gap, remember first, one unit one task).
+**Evidence a stranger can check.** Emerge emerge/spec/os.spec.eg ADDENDUM 2026-12-20 (EO1 to EO10); emerge/spec/architecture.spec.eg (692 lines:
+stack, core logic, laws, the cores note whole, rebuild map, signal_to_noise, cores_and_channels with his words his_1 to his_5); warp-2/spec/
+warp-2.spec ADDENDUM 2026-12-20 (the merge with Cobalt, use cases UC1 to UC13); Emerge docs/emergeos.eg (14 parts, then his 32 messages of the
+evening word for word; all 78 quotes checked by program against the session's transcript, all exact); Idearium spec/fixes.note.eg (8 breaks, 9
+mends already specced, what the 3bs measurably do, 77 of his ideas word for word). Ledger 2026-12-19.ledger.eg e167 to e175.
+**Built and measured the same day.** FieldPacket opens with a passphrase: PBKDF2 moved into Emerge (seal/pbkdf2.eg, the RFC test vector 1 of 1),
+the passphrase read without showing it (Windows and Linux runtimes), passphrase.test 4 of 4, fieldpacket.test 5 of 5; the right passphrase opens
+the file byte for byte in 1.2 s, one letter off is refused; the compiler rebuilt and "the same from itself".
+**Run through the compiler.** Emerge's spec compiler reads os.spec.eg: an order of ten parts, nine relational fields, nine gaps, sixteen holes
+as steps. architecture.spec.eg is not yet in the shape it reads (its lists span lines): open.
+**What it shows.** An architect's method on a whole operating system: the end state and the laws first, every layer named with what it needs
+and gives, borrowed work named as borrowed, and the difference between mapped and built kept plain.
+**Mapped, not built.** The OS itself: the kernel on bare metal, the handshake between cores, sharing by hash, becoming while running, more
+than one channel at once (Emerge code runs on one thread today), FieldPacket on every layer, the brain core. The first proof named: the
+smallest kernel inside COS; then two cores sharing a part by hash with the first deleted.
+**Prior art named, by the coder.** Smalltalk (Xerox PARC), Lisp machines, Oberon (Wirth and Gutknecht), Plan 9, STEPS (Viewpoints Research),
+Microsoft's Midori, IBM's autonomic computing; for the parts: service registries, content-addressed storage (Nix, IPFS), Erlang's live swapping,
+dataflow. Each built part of this; none is known to the coder to join cores that change shape to fill a gap, a cause ledger on every crossing
+and every layer a channel. The claim is the combination, to be proven one piece at a time.
+**Bias named.** The coder wrote the specs and the document from his words, chose the sections, the readings and the prior art, and ran the checks.

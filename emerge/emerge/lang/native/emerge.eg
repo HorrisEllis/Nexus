@@ -11,9 +11,13 @@ use "./parts.eg" as parts
 use "./lower.eg" as lower
 use "./defaults.eg" as defaults
 use "./lineage.eg" as lineage
+use "./lineage_last.eg" as lineage_last
 // MOD-BUILD (crf-cie-eg.spec, DB31; his 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas"):
 // every build lands in the change ledger of the system its main file belongs to (lang/cie/build.eg); --no-changes leaves it out
 use "../cie/build.eg" as build_record
+use "../cie/gate/judge.eg" as gate
+use "../cie/gate/record.eg" as gate_record
+use "../cie/gate/begin.eg" as gate_begin
 // CIE6 slice b: Emerge checks its own code when it compiles. lang/cie/check.eg (the checker, equal to lang/checker.js on the 211-program
 // corpus) runs on the main program before anything is built; its environment (builtin arities, primitives, the runtime's signals) is
 // carried as Emerge text in check_env_text.eg, never as a .json file (his rule for Emerge, 2026-11-01: "no .json files. only nodes"); native.test
@@ -137,6 +141,19 @@ fn check_main(ast, path) {
 var modules = []
 var ids = {}
 var visiting = {}
+/** F2d-1: a module's id made from its path, the same whichever modules come before it; two paths that meet take more digits */
+var ID_PATHS = {}
+fn module_id(path) {
+  let h = hex(sha256(path))
+  var w = 8
+  var id = "m" + slice(h, 0, w)
+  while has(ID_PATHS, id) and ID_PATHS[id] != path {
+    w += 4
+    id = "m" + slice(h, 0, w)
+  }
+  ID_PATHS[id] = path
+  return id
+}
 // AD15d (his, 2026-12-06: "what holds emerge code together"): the modules being loaded, outermost first; the last is the cause of the next one loaded
 var loading = []
 
@@ -204,7 +221,9 @@ fn load_as(path, raw, text, want_id) {
   }
   loading = slice(loading, 0, len(loading) - 1)
   var id = "rt"
-  if not raw { id = "m" + str(len(modules)) }
+  // F2d-1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f), his "Make a unit's names not move"): a module's id from its path,
+  // not its load order: m and the first 8 hex of the path's sha256, more when two paths meet
+  if not raw { id = module_id(path) }
   if want_id != null { id = want_id }
   // AD15b (his, 2026-12-06: "Like it's a lineage of its build."): each module's source hash, for the build's lineage (lineage.eg)
   modules[len(modules)] = { id: id, raw: raw, path: path, uses: uses, ast: ast, hash: hex(sha256(as_is)), cause: cause }
@@ -294,8 +313,21 @@ fn main() {
   let a = args()
   if len(a) > 0 and is_box_file(replace(a[0], "\\", "/")) { exit(open_by_kind(a)) }
   if len(a) == 0 {
-    print("usage: emerge <main.eg> [-o out] [--test] [--target linux|windows] [--no-changes]")
+    print("usage: emerge <main.eg> [-o out] [--test] [--target {join(platforms.names(), "|")}] [--no-changes]  |  emerge --begin <system>  |  emerge --record <system> <entry.eg>")
     return 1
+  }
+  if a[0] == "--record" and len(a) == 3 {                                      // LE4: an entry taken into a system's change ledger
+    let r = gate_record.take(replace(a[1], "\\", "/"), a[2], program_path(), platforms.here().name)
+    if not r.ok {
+      eprint("ledger: refused: {r.why}")
+      exit(1)
+    }
+    print("ledger: {a[1]} is version {r.version}: {len(r.delta.added)} added, {len(r.delta.changed)} changed, {len(r.delta.removed)} removed")
+    return 0
+  }
+  if a[0] == "--begin" and len(a) == 2 {                                       // LE3: a system taken as it is, before its first build
+    print(gate_begin.begin(replace(a[1], "\\", "/")))
+    return 0
   }
   var main_path = ""
   var out = ""
@@ -368,13 +400,19 @@ fn main() {
   load_as("<prelude>", false, carried.PIECES["<prelude>"], "prelude")
   MAIN_PATH = normalize(main_path)
   if path_exists(MAIN_PATH) and find_text(read_file(MAIN_PATH), "\ncore.begin(\{") >= 0 { CORE_ROOT = dirname(MAIN_PATH) }
+  // LE1 (2026-12-21, his "turn it on for all code compiled"): code the ledger does not hold is not compiled
+  let may = gate.judge(MAIN_PATH, CORE_ROOT, out, not RECORD_CHANGES)
+  if may.says != "" { eprint(may.says) }
+  if not may.ok { exit(1) }
   let m = load(MAIN_PATH, false, null)
+  // F2c, F3 (kernel.spec.eg ADDENDUM 2026-12-21 (e)): the units laid where the program's field, its lineage's last build, holds them
+  cg.set_last(lineage_last.last_units(out))
   let program = cg.compile_bundle({ modules: modules, main: m })
   // AD15b, enforced: the build's lineage is written before the program; if it cannot be, the build fails and no program is written
-  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program)
+  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH, laid: cg.laid() }, modules, out, program, cg.units())
   // MOD-BUILD: in the system's own ledger before the program is written; a record that cannot be written fails the build, as the lineage does
   if RECORD_CHANGES {
-    let sys = build_record.system_of(MAIN_PATH)
+    let sys = may.sys
     if sys != null {
       build_record.write(sys, { compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH, output: out, hash: hex(sha256(program)),
         bytes: len(program), lineage: hex(sha256(read_bytes(lineage_path))), modules: modules })

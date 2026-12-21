@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/mesh-node-os/mesh-node-os.eg — Sovereign mesh node (Bridge-OS shape): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.mesh-node-os" uuid "cfb7604f-eb84-43b3-bb9f-7f3a574b5e08" {
+  name = "Sovereign mesh node (Bridge-OS shape)"
+  domain = "systems"
+  heart = ["runtime", "kernel", "engine"]
+  heart_does = "the runtime boots modules in phases; a causal kernel keeps identity and the event ledger; engines route, score trust and find peers"
+  demand = "the shape of James's Bridge-OS (2-Products): privacy, offline-first and local networks"
+  field map : map id "template.mesh-node-os.map" uuid "4451f804-0a43-4fdf-aa52-65d8e19337aa" {
+    layers = ["identity", "core bus", "trust memory", "gate", "data intake", "heartbeat", "transport", "mesh and routing", "services", "desktop shell"]
+    cores = ["identity core", "bus core", "causal kernel", "trust engine", "gate core", "mesh engine", "DHT engine", "transport core"]
+  }
+  field schema : schema id "template.mesh-node-os.schema" uuid "19cf1457-c11e-4b43-af91-e0311d1f9138" {
+    entities = ["node", "key pair", "peer", "trust score", "message", "route", "event", "rule"]
+  }
+  field parts : parts id "template.mesh-node-os.parts" uuid "e8cf86ac-3238-4508-910e-8c5685c61680" {
+    purpose = "a node runs on its own, finds and trusts peers by evidence, and carries messages with no server in the middle"
+    axioms = ["local first", "no state changes unless emitted on the bus", "each module one job", "identity is a key", "trust is earned", "a score alone never blocks"]
+    api = ["start a node", "send to a peer", "publish and find a record", "ask a peer's trust", "add a rule to the gate"]
+    events = ["booted phase", "peer seen", "peer trusted", "peer distrusted", "message routed", "rule matched", "heartbeat missed"]
+    integration = ["radio, BLE, onion and IPFS transports", "a desktop shell", "plugins over a socket"]
+    failure_modes = ["a peer lies: contradiction lowers its trust", "a module fails: vital ones stop boot, others are left out", "network split: each side keeps working and merges"]
+    build_order = ["identity", "the bus", "one peer over one transport", "trust", "the gate", "routing", "the shell"]
+    tests = ["two nodes find each other with no server", "a lying peer loses trust", "every vital phase fails safe"]
+  }
+}

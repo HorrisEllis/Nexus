@@ -1,0 +1,136 @@
+// emerge/emerge/field/process.eg — WARP 2 maps the process of each event: fields are the nodes, constraints define the edges, every crossing
+// is a WARP 2 link from the step before it, and the relational field is the relationships between the fields, read from the crossings.
+// (phase W6_warp_2_maps_the_process_of_each_event; warp/spec/warp-2.spec ADDENDUM 2026-12-10; architecture-spec ADDENDUM 2026-12-10.)
+// James Brooks, 2026-12-10: "nodes should be fields. edges defined by constraints." · "the relationfield is for the relationships between
+// contraint fields. contraint fields are structured fields defined by their edges. like nodes" · "we stop using gates. we use relational
+// fields" · "warp 2 to map the process of each event" · "completely adaptive. future proof." · "i own the process, he owns the even".
+// Pure and agnostic: it knows no domain and no source of events (any event, from anywhere, SISO's included: only its id and values are read).
+// Nothing hardcoded: a field's variables and bands, an edge's constraints, are data handed in; fields and edges are added and removed while it
+// runs; a relationship is read only against its own history (relationship.eg, wave.eg). No model, no I/O.
+//   graph() → g                                       empty: no fields, no edges, WARP 2's chain empty
+//   add_field(g, f) / remove_field(g, name)           → { graph, ok, why }   f: a field from synth.eg's field(name, variables); removing a field
+//                                                       takes its edges with it
+//   add_edge(g, from, to, constraints) / remove_edge(g, from, to)   → { graph, ok, why }   constraints: [{ id, hard, check }] (field.eg's
+//                                                       shape); check(c) gets c = { from, to, values, event }: from and to are the event's
+//                                                       positions in the two fields (synth.eg position); null holds, "why" does not, "?why" a gap
+//   begin(g, event)   → { graph, verdict }            event: { id, at (a field), values }: the event's root link, placed in its first field
+//   step(g, id, to, values) → { graph, verdict }      the event crosses from the field it is in to the field to, along the edge between them:
+//                                                       positioned in to, related by the edge's constraints, linked from its last step. A
+//                                                       refused or gapped crossing is recorded and leaves the event where it was.
+//   process_of(g, id) → list                          the event's steps in order: { step, field, admitted, inside, sigma, delta, why }
+//   relation(g, from, to) → map                       the relational field of that edge: relationship.eg between() of the deviations (sigma)
+//                                                       of every crossing's two ends, oldest first, with how many crossed and how many held
+use "./field.eg" as F
+use "./warp.eg" as W
+use "./synth.eg" as S
+use "./relationship.eg" as R
+
+fn graph(): map = { fields: {}, order: [], edges: [], chain: F.field({}, []), events: {} }
+
+fn _edge_at(g: map, from: string, to: string): any {
+  for e in g.edges { if e.from == from and e.to == to { return e } }
+  return null
+}
+
+fn add_field(g: map, f: map): map {
+  if has(g.fields, f.name) { return { graph: g, ok: false, why: "there is already a field " + f.name + ": remove it first" } }
+  var h = clone(g)
+  h.fields[f.name] = f
+  h.order = push(g.order, f.name)
+  return { graph: h, ok: true, why: "added the field " + f.name }
+}
+
+fn remove_field(g: map, name: string): map {
+  if not has(g.fields, name) { return { graph: g, ok: false, why: "there is no field " + name } }
+  var h = clone(g)
+  var fs = {}
+  for k in keys(g.fields) { if k != name { fs[k] = g.fields[k] } }
+  h.fields = fs
+  h.order = filter(g.order, fn(n) = n != name)
+  h.edges = filter(g.edges, fn(e) = e.from != name and e.to != name)
+  return { graph: h, ok: true, why: "removed the field " + name + " and its edges" }
+}
+
+fn add_edge(g: map, from: string, to: string, constraints: list): map {
+  if not has(g.fields, from) or not has(g.fields, to) { return { graph: g, ok: false, why: "an edge needs both its fields: " + from + ", " + to } }
+  if _edge_at(g, from, to) != null { return { graph: g, ok: false, why: "there is already an edge " + from + " -> " + to + ": remove it first" } }
+  var h = clone(g)
+  h.edges = push(g.edges, { from: from, to: to, constraints: constraints, crossings: [] })
+  return { graph: h, ok: true, why: "added the edge " + from + " -> " + to + ", defined by " + str(len(constraints)) + " constraint(s)" }
+}
+
+fn remove_edge(g: map, from: string, to: string): map {
+  if _edge_at(g, from, to) == null { return { graph: g, ok: false, why: "there is no edge " + from + " -> " + to } }
+  var h = clone(g)
+  h.edges = filter(g.edges, fn(e) = not (e.from == from and e.to == to))
+  return { graph: h, ok: true, why: "removed the edge " + from + " -> " + to }
+}
+
+fn _no(g: map, why: string): map = { graph: g, verdict: { admitted: false, refused: [{ id: "process", why: why }], gaps: [], why: "refused: " + why } }
+
+fn begin(g: map, event: map): map {
+  let id = str(event.id)
+  if has(g.events, id) { return _no(g, "the event " + id + " has already begun") }
+  if not has(g.fields, event.at) { return _no(g, "the event " + id + " begins in " + str(event.at) + ", which is not a field") }
+  let values = get(event, "values", {})
+  let pos = S.position(g.fields[event.at], values)
+  let l = W.link(g.chain, null, id, { root: true, field: event.at, values: values })
+  if not l.verdict.admitted { return { graph: g, verdict: l.verdict } }
+  var h = clone(g)
+  h.chain = l.field
+  h.events[id] = { at: event.at, last: id, pos: pos, steps: [{ step: id, field: event.at, admitted: true, inside: pos.inside, sigma: pos.sigma, delta: pos.delta, why: "begun in " + event.at }] }
+  return { graph: h, verdict: l.verdict }
+}
+
+fn step(g: map, id: string, to: string, values: map): map {
+  if not has(g.events, id) { return _no(g, "the event " + id + " has not begun") }
+  let ev = g.events[id]
+  let e = _edge_at(g, ev.at, to)
+  if e == null { return _no(g, "no edge " + ev.at + " -> " + to + " for the event " + id) }
+  let pos = S.position(g.fields[to], values)
+  let j = F.judge(e.constraints, { from: ev.pos, to: pos, values: values, event: id })
+  let name = id + "@" + to + "#" + str(len(ev.steps))
+  var verdict = { admitted: len(j.refused) == 0 and len(j.gaps) == 0, refused: j.refused, gaps: j.gaps, why: "" }
+  var h = clone(g)
+  if verdict.admitted {
+    let l = W.link(g.chain, ev.last, name, { field: to, values: values })
+    if not l.verdict.admitted { return { graph: g, verdict: l.verdict } }
+    h.chain = l.field
+    verdict.why = "crossed " + ev.at + " -> " + to + ": every constraint of the edge holds"
+  } else if len(j.refused) > 0 { verdict.why = "refused by " + join(map(j.refused, fn(x) = x.id + " (" + x.why + ")"), ", ") }
+  else { verdict.why = "a gap: " + join(map(j.gaps, fn(x) = x.id + " cannot tell (" + x.why + ")"), ", ") }
+  // the crossing is the edge's own record, held or not: the relational field reads every one
+  var es = []
+  for x in g.edges {
+    if x.from == ev.at and x.to == to {
+      var y = clone(x)
+      y.crossings = push(x.crossings, { event: id, from_sigma: ev.pos.sigma, to_sigma: pos.sigma, admitted: verdict.admitted })
+      es = push(es, y)
+    } else { es = push(es, x) }
+  }
+  h.edges = es
+  var nev = clone(ev)
+  nev.steps = push(ev.steps, { step: name, field: to, admitted: verdict.admitted, inside: pos.inside, sigma: pos.sigma, delta: pos.delta, why: verdict.why })
+  if verdict.admitted {
+    nev.at = to
+    nev.last = name
+    nev.pos = pos
+  }
+  h.events[id] = nev
+  return { graph: h, verdict: verdict }
+}
+
+fn process_of(g: map, id: string): list {
+  if not has(g.events, id) { return [] }
+  return g.events[id].steps
+}
+
+fn relation(g: map, from: string, to: string): map {
+  let e = _edge_at(g, from, to)
+  if e == null { return { from: from, to: to, crossed: 0, held: 0, between: null, why: "there is no edge " + from + " -> " + to } }
+  let a = map(e.crossings, fn(c) = c.from_sigma)
+  let b = map(e.crossings, fn(c) = c.to_sigma)
+  let held = len(filter(e.crossings, fn(c) = c.admitted))
+  let r = R.between(a, b)
+  return { from: from, to: to, crossed: len(e.crossings), held: held, between: r, why: str(held) + " of " + str(len(e.crossings)) + " crossings held; " + r.why }
+}

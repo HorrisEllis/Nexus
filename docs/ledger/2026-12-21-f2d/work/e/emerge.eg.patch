@@ -1,0 +1,23 @@
+--- C:/Users/horri/AppData/Local/Temp/claude/s/863409262715/scratchpad/f1/e/emerge.eg	2026-12-21 04:32:56.418599200 -0800
++++ /d/Emergence/Projects/1-Active/Emerge/emerge/lang/native/emerge.eg	2026-12-21 04:35:34.157699600 -0800
+@@ -11,6 +11,7 @@
+ use "./lower.eg" as lower
+ use "./defaults.eg" as defaults
+ use "./lineage.eg" as lineage
++use "./lineage_last.eg" as lineage_last
+ // MOD-BUILD (crf-cie-eg.spec, DB31; his 2026-12-09: "i want emerge core and compiler using the crf-cie-eg. using the new chanfgweas"):
+ // every build lands in the change ledger of the system its main file belongs to (lang/cie/build.eg); --no-changes leaves it out
+ use "../cie/build.eg" as build_record
+@@ -421,9 +422,11 @@
+   if not may.ok { exit(1) }
+   let m = load(MAIN_PATH, false, null)
+   if not_one > 0 { exit(1) }
++  // F2c, F3 (kernel.spec.eg ADDENDUM 2026-12-21 (e)): the units laid where the program's field, its lineage's last build, holds them
++  cg.set_last(lineage_last.last_units(out))
+   let program = cg.compile_bundle({ modules: modules, main: m })
+   // AD15b, enforced: the build's lineage is written before the program; if it cannot be, the build fails and no program is written
+-  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH }, modules, out, program, cg.units())
++  let lineage_path = lineage.write({ compiler: "emerge", version: VERSION, target: target, main: MAIN_PATH, laid: cg.laid() }, modules, out, program, cg.units())
+   // MOD-BUILD: in the system's own ledger before the program is written; a record that cannot be written fails the build, as the lineage does
+   if RECORD_CHANGES {
+     let sys = may.sys

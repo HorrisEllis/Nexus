@@ -1,0 +1,13 @@
+// load(f)  a hat read from its file, every field it may hold filled; null when there is no file, a raise when it does not parse
+use "../../../emerge/kinds/convert/box-value.eg" as BV
+use "../../../emerge/kinds/core/box.eg" as B
+use "../hat/empty.eg" as E
+fn load(f) {
+  if not path_exists(f) { return null }
+  let p = B.parse(read_file(f), [])
+  if not p.ok { raise(f + " does not parse: " + str(p.why)) }
+  var h = BV.as_value(p.boxes[0])
+  // an empty list of examples is kept as a plain field; one with examples as boxes: both read back as a list; a field added since reads as empty
+  for k, v in E.empty() { if not has(h, k) { h[k] = v } }
+  return h
+}

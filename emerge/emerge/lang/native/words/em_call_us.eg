@@ -1,0 +1,5 @@
+// lang/native/words/em_call_us.eg — em_call_us("place"): the address of a place in the platform's own machine code, for the machine to call back. The word
+// is James Brooks's (2026-12-21).
+field em_call_us : word id "word.em_call_us" uuid "2d25450e-93c9-40da-a2da-c158425e1bca" {
+  does = "our place"
+}

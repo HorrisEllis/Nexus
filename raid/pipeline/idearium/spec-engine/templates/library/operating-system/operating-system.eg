@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/operating-system/operating-system.eg — Operating system: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.operating-system" uuid "94be369c-22bd-4654-9ada-a16baef79be6" {
+  name = "Operating system"
+  domain = "systems"
+  heart = ["kernel", "runtime"]
+  heart_does = "the kernel owns memory, processes, devices and permissions; the runtime boots, schedules and hosts every program"
+  demand = "rare to buy whole; its parts (drivers, boot, shells, sandboxes) are paid for; the base of Emerge OS"
+  field map : map id "template.operating-system.map" uuid "a538e485-eee6-4239-9463-189165f5689b" {
+    layers = ["boot", "kernel", "drivers", "system services", "runtime and loader", "shell and desktop", "apps"]
+    cores = ["boot core", "memory core", "process and scheduler core", "device core", "file system core", "permissions core", "shell core"]
+  }
+  field schema : schema id "template.operating-system.schema" uuid "c6a78c1d-2676-4a2d-9edd-46460e1161f7" {
+    entities = ["process", "thread", "address space", "device", "file", "user", "permission", "event"]
+  }
+  field parts : parts id "template.operating-system.parts" uuid "b9d873b8-5ab4-4e7a-b2fe-de425c56597b" {
+    purpose = "a machine runs many programs safely: each gets memory, time and devices it is allowed, and none can harm another"
+    axioms = ["the kernel is small and trusted", "everything else asks it", "a program never touches another's memory", "every change of state is an event"]
+    api = ["spawn and end a process", "map memory", "open, read, write a device or file", "grant and revoke a permission", "send an event"]
+    events = ["booted", "process started", "process ended", "fault", "device came", "device left", "permission refused"]
+    integration = ["hardware by drivers", "programs by the loader", "a shell for the person"]
+    failure_modes = ["a driver fault takes the kernel down: drivers run outside it", "memory leak: per-process limits", "deadlock in the scheduler: a watchdog"]
+    build_order = ["boot to a prompt", "memory and processes", "one device (screen or disk)", "files", "the loader runs a program", "a shell", "permissions"]
+    tests = ["boots in a clean machine", "a program that crashes leaves others running", "a program cannot read another's memory", "power loss loses no committed file"]
+  }
+}

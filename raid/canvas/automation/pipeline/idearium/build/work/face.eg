@@ -6,31 +6,33 @@ fn _el(a, id, kind, f) {
   for k, v in f { t = t + "      " + k + " = " + json(v) + "\n" }
   return t + "    \}\n"
 }
+/** words as an Emerge string, whatever is in them */
+fn _said(s) = json(replace(replace(str(s), "\{", "("), "\}", ")"))
 fn face(a, dir, forms) {
-  let h = 64 + 30 * (len(a.typed) + len(a.worked)) + 24
-  var t = "// ui/face.eg  " + a.title + ": a line for each value\nfield face : scene id \"" + a.name + ".scene.face\" uuid \"" + U.uuid(a.name + ".face") + "\" \{\n  egx = 1\n  w = 420\n  h = " + str(h) +
-    "\n  background = [0, 0, 0, 0]\n  field all : rect id \"all\" uuid \"" + U.uuid(a.name + ".face.all") + "\" \{\n    radius = 0\n    fill = [0, 0, 0, 0]\n"
-  t = t + _el(a, "title", "text", { x: 4, y: 8, w: 400, h: 24, text: a.title, color: [238, 242, 250], size: 2 })
-  var y = 52
+  let h = 92 + 46 * (len(a.typed) + len(a.worked)) + 30
+  var t = "// ui/face.eg  " + a.title + ": a line for each value\nfield face : scene id \"" + a.name + ".scene.face\" uuid \"" + U.uuid(a.name + ".face") + "\" \{\n  egx = 1\n  w = 560\n  h = " + str(h) +
+    "\n  background = [0, 0, 0, 0]\n  field all : rect id \"all\" uuid \"" + U.uuid(a.name + ".face.all") + "\" \{\n    radius = 16\n    fill = [14, 18, 28]\n"
+  t = t + _el(a, "title", "text", { x: 24, y: 22, w: 512, h: 33, text: a.title, color: [238, 242, 250], size: 3 })
+  var y = 86
   for v in a.typed {
-    t = t + _el(a, "name_" + v.name, "text", { x: 4, y: y + 6, w: 260, h: 14, text: v.label, color: [170, 182, 204], size: 1 })
-    t = t + _el(a, "value_" + v.name, "button", { x: 270, y: y, w: 130, h: 26, radius: 6, fill: [24, 34, 52], label: "\{" + v.name + "\}", color: [255, 255, 255], size: 1, on: "type:" + v.name })
-    y = y + 30
+    t = t + _el(a, "name_" + v.name, "text", { x: 24, y: y + 8, w: 330, h: 22, text: v.label, color: [170, 182, 204], size: 2 })
+    t = t + _el(a, "value_" + v.name, "button", { x: 366, y: y, w: 170, h: 38, radius: 9, fill: [24, 34, 52], label: "\{" + v.name + "\}", color: [255, 255, 255], size: 2, on: "type:" + v.name })
+    y = y + 46
   }
   y = y + 12
   let last = a.worked[len(a.worked) - 1].name
   for w in a.worked {
     var c = [238, 242, 250]
     if w.name == last { c = [74, 222, 128] }
-    t = t + _el(a, "name_" + w.name, "text", { x: 4, y: y + 6, w: 260, h: 14, text: w.label, color: [170, 182, 204], size: 1 })
-    t = t + _el(a, "value_" + w.name, "text", { x: 280, y: y + 6, w: 130, h: 14, text: "\{" + w.name + "\}", color: c, size: 1 })
-    y = y + 30
+    t = t + _el(a, "name_" + w.name, "text", { x: 24, y: y + 8, w: 330, h: 22, text: w.label, color: [170, 182, 204], size: 2 })
+    t = t + _el(a, "value_" + w.name, "text", { x: 366, y: y + 8, w: 170, h: 22, text: "\{" + w.name + "\}", color: c, size: 2, center: true })
+    y = y + 46
   }
   if not path_exists(dir + "/ui") { make_dir(dir + "/ui") }
   write_bytes(dir + "/ui/face.eg", bytes(t + "  \}\n\}\n"))
   var starts = []
   for v in a.typed { starts[len(starts)] = "\"" + v.name + "\": " + json(v.start) }
-  let put = [["@NAME@", a.name], ["@TITLE@", a.title], ["@DOES@", a.does], ["@STARTS@", "\{ " + join(starts, ", ") + " \}"], ["@WORKED@", json(map(a.worked, fn(w) = w.name))], ["@UUID@", U.uuid(a.name)],
+  let put = [["@SAID_TITLE@", _said(a.title)], ["@SAID@", _said(a.does)], ["@NAME@", a.name], ["@TITLE@", a.title], ["@DOES@", a.does], ["@STARTS@", "\{ " + join(starts, ", ") + " \}"], ["@WORKED@", json(map(a.worked, fn(w) = w.name))], ["@UUID@", U.uuid(a.name)],
     ["@LAYER@", "62"], ["@RULES@", join(map(a.worked, fn(w) = "\"worked/rules/" + w.name + ".eg\""), ", ")]]
   for f in [["app.form", "ui/" + a.name + ".eg"], ["manifest.form", "manifest.eg"]] {
     var s = utf8(read_bytes(forms + "/" + f[0]))

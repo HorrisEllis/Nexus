@@ -67,7 +67,7 @@
  * list, unchanged by this extraction.
  */
 
-const GapHunter = require('../../intelligence/gap/hunter');
+const GapHunter = require('../../raid/intelligence/gap/hunter');
 const { Detector } = require('../../lib/seam/detector.js');
 
 /**

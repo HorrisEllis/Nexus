@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/embedded-firmware/embedded-firmware.eg — Embedded firmware (IoT device): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.embedded-firmware" uuid "e5e70fee-435f-45ec-aee2-02cde9142d82" {
+  name = "Embedded firmware (IoT device)"
+  domain = "systems"
+  heart = ["kernel", "runtime"]
+  heart_does = "a small real-time kernel owns timers, interrupts and pins; the runtime runs the device's tasks on a fixed beat"
+  demand = "IoT and hardware gigs on Upwork and Fiverr: sensors, ESP32, Arduino, STM32"
+  field map : map id "template.embedded-firmware.map" uuid "ff2899c8-9da3-473e-adb5-61e026ce1d36" {
+    layers = ["hardware abstraction", "real-time kernel", "drivers", "tasks", "connectivity", "update"]
+    cores = ["timing core", "pins and drivers core", "task core", "radio core", "update core"]
+  }
+  field schema : schema id "template.embedded-firmware.schema" uuid "945e3383-7fb5-46c5-ac7b-28bc69e7fd48" {
+    entities = ["task", "sensor reading", "setting", "message", "firmware image"]
+  }
+  field parts : parts id "template.embedded-firmware.parts" uuid "516841ae-dd39-45a8-9523-79d91b3dcc0e" {
+    purpose = "a device senses and acts on time, every time, on very little power and memory"
+    axioms = ["every task has a deadline", "nothing allocates after start", "an update can always be rolled back"]
+    api = ["read a sensor", "drive an output", "send a reading", "take a setting", "take an update"]
+    events = ["booted", "reading taken", "threshold crossed", "connection lost", "update applied", "watchdog reset"]
+    integration = ["a phone or web dashboard", "a cloud or local hub by MQTT or BLE"]
+    failure_modes = ["a hung task: the watchdog resets", "a bad update: the old image boots", "radio gone: readings queue until it is back"]
+    build_order = ["blink (the board answers)", "one sensor read on a beat", "send it", "settings", "the update path", "power saving"]
+    tests = ["deadlines met under load", "survives power loss mid-update", "runs a week on its battery budget"]
+  }
+}

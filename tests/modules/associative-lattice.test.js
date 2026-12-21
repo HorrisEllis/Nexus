@@ -23,7 +23,7 @@ require('../../lib/test-sandbox.js').ensure();
 const BUFFER_FILE = path.join(process.env.NEXUS_DATA_ROOT || path.join(__dirname, '../../data'), 'lattice/relationship_lattice.buffer.jsonl');
 try { fs.unlinkSync(BUFFER_FILE); } catch (_) {}
 
-const lattice = require('../../intelligence/lattice/associative-lattice.js');
+const lattice = require('../../raid/intelligence/lattice/associative-lattice.js');
 
 (async () => {
   await testAsync('L-001', 'updateEdge returns a row matching the spec storage shape exactly', async () => {

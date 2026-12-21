@@ -18,4 +18,4 @@
  * layer. (It said to update callers to meta/gap/hunter; that file is gone, and the hunter is
  * intelligence/gap/hunter.js. 0.60.240 GD0: the old advice is reworded so the census no longer reads it as a require.)
  */
-module.exports = require('../../intelligence/gap/hunter.js');
+module.exports = require('../../raid/intelligence/gap/hunter.js');

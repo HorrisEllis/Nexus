@@ -1,0 +1,105 @@
+// the face of path.
+field path-row : group id "path-row" uuid "b525142d-4235-470c-8bb5-de5f6a3e3d63" {
+  h = 54
+  field when : map id "path-row.when" uuid "b467cc18-6bdb-42d6-9dbb-499a340fb757" {
+    field = "screen"
+    in = ["folders", "options", "working", "done", "failed"]
+  }
+  field layout : map id "path-row.layout" uuid "bb5849b6-b430-45a9-9778-461f7d6bed27" {
+    dir = "row"
+    align = "stretch"
+  }
+  field path-left : group id "path-left" uuid "a16de01b-9613-46ab-9195-4866c5e02809" {
+    w = 64
+  }
+  field path-col : group id "path-col" uuid "720a6d24-f2ce-4c89-a2fe-7e88fb7d7d7f" {
+    grow = 1
+    field layout : map id "path-col.layout" uuid "ae0e9226-aa06-42fd-81ca-7b1082835d00" {
+      dir = "col"
+      align = "stretch"
+    }
+    field path-line : group id "path-line" uuid "3bd18f5e-46ab-4e52-b84e-e43b4497daf2" {
+      h = 30
+      field layout : map id "path-line.layout" uuid "15b704c9-8236-408a-ab78-6aaa5ecbc0bf" {
+        dir = "row"
+        align = "stretch"
+      }
+      field s1-on : text id "s1-on" uuid "09a36955-49a6-4547-a85f-2b09934e6bdc" {
+        w = 150
+        size = 2
+        color = [45, 212, 240]
+        bold = 1
+        text = "1  FOLDERS"
+        field when : map id "s1-on.when" uuid "074c8a00-37d5-45b5-bc96-6de2194c321c" {
+          field = "screen"
+          in = ["folders"]
+        }
+      }
+      field s1-off : text id "s1-off" uuid "7db41d2c-5b24-4427-9400-ccd4a4908cc8" {
+        w = 150
+        size = 2
+        color = [70, 78, 104]
+        text = "1  FOLDERS"
+        field when : map id "s1-off.when" uuid "836bc542-be90-4433-a6cc-dcaaae53f0c3" {
+          field = "screen"
+          not_in = ["folders"]
+        }
+      }
+      field s2-on : text id "s2-on" uuid "2c19f61b-9053-4003-973c-624b681a2f90" {
+        w = 150
+        size = 2
+        color = [45, 212, 240]
+        bold = 1
+        text = "2  OPTIONS"
+        field when : map id "s2-on.when" uuid "a6802c64-ddbc-4e45-a5cc-c5e97f2d54e9" {
+          field = "screen"
+          in = ["options"]
+        }
+      }
+      field s2-off : text id "s2-off" uuid "2a366025-b26f-4240-b7cb-463b183cda3a" {
+        w = 150
+        size = 2
+        color = [70, 78, 104]
+        text = "2  OPTIONS"
+        field when : map id "s2-off.when" uuid "aefd987f-1e09-4f66-b758-48a4bf535514" {
+          field = "screen"
+          not_in = ["options"]
+        }
+      }
+      field s3-on : text id "s3-on" uuid "98aa266a-136d-4dae-88e5-37853f24aefb" {
+        w = 150
+        size = 2
+        color = [45, 212, 240]
+        bold = 1
+        text = "3  INSTALL"
+        field when : map id "s3-on.when" uuid "e202604c-a8e0-45df-8abc-81f8df99ab67" {
+          field = "screen"
+          in = ["working", "done", "failed"]
+        }
+      }
+      field s3-off : text id "s3-off" uuid "7ccc9cee-0f0d-4dbd-9b47-3878a408469f" {
+        w = 150
+        size = 2
+        color = [70, 78, 104]
+        text = "3  INSTALL"
+        field when : map id "s3-off.when" uuid "c1b76d88-c713-4158-8405-5ec3a58bd9e5" {
+          field = "screen"
+          not_in = ["working", "done", "failed"]
+        }
+      }
+    }
+    field path-rule : rect id "path-rule" uuid "fc440b52-6342-4d7f-8671-9872a3325e10" {
+      h = 1
+      field fill : map id "path-rule.fill" uuid "5ab1f5d1-ef29-4b4a-b665-c113316db7d7" {
+        field gradient : map id "path-rule.fill.gradient" uuid "0abb1b38-721a-4bd8-ba54-702dcf6201b6" {
+          from = [139, 92, 255]
+          to = [4, 5, 12]
+          dir = "h"
+        }
+      }
+    }
+  }
+  field path-right : group id "path-right" uuid "b1c8d4e9-5a93-435c-b8f9-144532a7f360" {
+    w = 64
+  }
+}

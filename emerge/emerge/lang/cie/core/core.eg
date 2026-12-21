@@ -118,6 +118,11 @@ fn _effect(id, cause, over, refused) {
   return e
 }
 // ── the relational field of each interaction, before it and after it (RF; crossing/meeting.eg) ──
+var _went = []        // what happened in this ask, and what followed each: what always followed and did not is a gap (UF4)
+var _seen = {}
+fn _did_not(me, found) {
+  if len(found) > 0 { _dbs[me] = database.write(_dbs[me], "unfired", { id: me + "." + str(_dbs[me].seq + 1), at: now_ms(), found: found }) }
+}
 fn _turn_file(me) = _dirs[me] + "/" + me + ".database/turn.now.eg"
 /** written before the interaction, on disk, not in memory. It raises when it cannot be, and the world runs nothing (RF1) */
 fn _before(comp, signal, cause, over) {
@@ -140,6 +145,11 @@ fn _before(comp, signal, cause, over) {
     if by != null { b.root = get(get(_dbs[by].tables.events, cause, {}), "root", b.root) }
   }
   if over != null { b.crossed = over }
+  if cause != null and _core_of(cause) != null {
+    let key = cause + "|" + b.relation
+    if not has(_seen, key) { b.first = true }
+    _seen[key] = true
+  }
   _dbs[me] = database.appended(database.write(db, "meets", b))
   return b
 }
@@ -150,6 +160,7 @@ fn _after(m, behavior, effect, cost) {
   if get(m, "turn", false) and effect == null and behavior == "still" { return null }
   let b = crossing.after(_dbs[me], me, m, behavior, effect, cost, now_ms())
   _dbs[me] = database.write(_dbs[me], "met", b)
+  if effect != null and ["changed", "still", "eased"] contains behavior { _went[len(_went)] = { id: effect, to: m.to } }
 }
 /** what the program before this one ended in (RF5): said before anything else is done, by the one that opens after it */
 fn _unfinished(me) {
@@ -170,6 +181,7 @@ fn _unfinished(me) {
     for k in ["cause", "found", "component", "by"] { if has(m, k) { b[k] = m[k] } }
     _dbs[me] = database.write(_dbs[me], "unfinished", b)
     _stamp_in(me, "gap", { compartment: get(m, "component", ""), signal: get(m, "by", ""), message: "the program ended in " + m.to + ", set off by " + str(get(m, "cause", "outside")) }, m.id, null)
+    for k in keys(_dbs) { _did_not(k, crossing.broken(_dbs[k].tables, [{ id: m.id, to: m.to, why: ": the program ended in " + m.to }], {})) }
   }
 }
 fn _cross(comp, payload, next, changes) {
@@ -247,7 +259,14 @@ fn _fail(why) {
   exit(1)
 }
 fn _flush() { for k in keys(_dbs) { _dbs[k] = database.flush(_dbs[k]) } }
-fn _settle() { for k in keys(_dbs) { _dbs[k] = database.settle(database.flush(_dbs[k])) } }
+/** what could have fired and never did is said when the core rests, once each (UF1 to UF3) */
+fn _settle() {
+  for k in keys(_dbs) {
+    let t = _dbs[k].tables
+    _did_not(k, filter(crossing.never(t), fn(g) = not has(t.unfired, g.what)))
+    _dbs[k] = database.settle(database.flush(_dbs[k]))
+  }
+}
 
 // ── one appender for a database, whoever holds it (core.spec ADDENDUM OA1, 2026-12-17; his "Find the fork cause" · "Yes, build OA1") ──
 // What says a program has a core is what it holds (OA2, 2026-12-18; his "Fix the split"): a file only one program can have, let go by the system when
@@ -588,6 +607,8 @@ fn _ask(comp, hook, payload, cause) {
   let before = _places()
   let from = now_ms()
   through.taken()
+  _went = []
+  _seen = {}
   W.because(cause, null)
   var why = ""
   var to = comp
@@ -596,6 +617,7 @@ fn _ask(comp, hook, payload, cause) {
     W.send_in(to, hook, payload)
   } else e { why = e.message }
   W.because(null, null)
+  for k in keys(_dbs) { _did_not(k, crossing.broken(_dbs[k].tables, _went, _seen)) }
   // a turn in which nothing happened is not written down (core.spec 2026-12-17 (b))
   if hook != "turn" or why != "" or json(_places()) != json(before) { _ran(to, hook, { ask_ms: now_ms() - from }) }
   return _answer(before, why)

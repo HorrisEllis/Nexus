@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/multi-vendor-marketplace/multi-vendor-marketplace.eg — Multi-vendor marketplace: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.multi-vendor-marketplace" uuid "a24e027b-49ce-4d6b-8b75-994c274cf0f4" {
+  name = "Multi-vendor marketplace"
+  domain = "web"
+  heart = ["engine", "runtime"]
+  heart_does = "the marketplace engine: sellers, listings, orders split by seller, payouts and fees"
+  demand = "multi-vendor marketplaces are among CodeCanyon's best sellers"
+  field map : map id "template.multi-vendor-marketplace.map" uuid "a8d1e53e-8856-4a63-9d92-b6c7d804e2d2" {
+    layers = ["sellers", "listings", "search", "cart and orders", "split payments", "payouts", "reviews", "disputes", "admin"]
+    cores = ["seller core", "listing core", "search core", "order engine", "payout core", "review core", "dispute core"]
+  }
+  field schema : schema id "template.multi-vendor-marketplace.schema" uuid "df2a355d-f27a-45e5-bc1a-1cf0507469f0" {
+    entities = ["seller", "listing", "buyer", "order", "payout", "fee", "review", "dispute"]
+  }
+  field parts : parts id "template.multi-vendor-marketplace.parts" uuid "aac25cf6-095a-4d5c-aaa9-c3f7a0a5422c" {
+    purpose = "buyers find many sellers in one place; sellers get paid; the owner takes a fee"
+    axioms = ["each seller sees only their own", "money is held until delivery", "every fee is shown"]
+    api = ["sell: list items, ship", "buy: search, order, review", "admin: approve sellers, settle disputes"]
+    events = ["seller joined", "listing approved", "order split", "payout sent", "dispute opened"]
+    integration = ["a payment provider with split payouts", "email", "shipping"]
+    failure_modes = ["a seller vanishes: money held, refund path", "fake reviews: only buyers review"]
+    build_order = ["sellers sign up", "listings", "search", "orders", "split payments in test mode", "payouts", "reviews"]
+    tests = ["an order with two sellers pays each right", "a dispute refunds"]
+  }
+}

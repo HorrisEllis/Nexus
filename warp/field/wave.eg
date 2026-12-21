@@ -1,0 +1,149 @@
+// emerge/emerge/field/wave.eg — the one instrument: sigma and delta on a baseline each signal learns from its own peaks (CF1 part c; thread T4).
+// Phase CF1_cfr_improved_with_rfr2 (docs/2026-10-02-emerge-field-memory-build-phasemap.spec), decided by James Brooks, 2026-11-07:
+// "Its gaps. Deltas measure gaps and sigmas measure deviation" · "Basically the baseline is the sum of both peaks. The tension points, are the
+// baseline or if it dips is the point with the most tension" · "oscillations are a part of nature. Hermetic principles or esoteric philosophy"
+// (Rhythm and Polarity, confirmed) · "Hardcoded needs to earn its place. Nexus is meant to be non-linear, agnostic. Sigmas and deltas are how nexus
+// finds gaps, measures tension or friction. It's meant to be an agnostic way to systems think." Continued 2026-12-02 (his: "continue with it,
+// before anything").
+// Pure; no domain knowledge and no fixed scale: everything is learned from the signal's own values.
+//   peaks(values) → { crests: [..], troughs: [..] }   the signal's own turning points (a crest is above both neighbours, a trough below both)
+//   baseline(values) → { mid, crest, trough, swing, edge_hi, edge_lo, tension_points, learned }
+//       crest and trough: the mean of the crests and troughs that held (its highest and lowest value when it has none); the band is
+//       what they held to: edge_hi = crest + the held crests' own widest spread, edge_lo likewise (2026-12-09, his: "the calculated average
+//       from invariants"); a turning point past what the ones before it held is a tension point, given back in tension_points to inform (the band still learns from it: a band learned only from the points that held shrank onto its first three and flagged 9.9% of COS's ordinary stalls, against 2.4%);
+//       mid: where the two poles meet, (crest + trough) / 2 — the baseline set by both peaks; swing: (crest − trough) / 2, its own amplitude
+//   deviation(values, x) → { x, baseline, sigma }   sigma alone (no direction)
+//   measure(values, x, way) → { x, baseline, sigma, delta, tension, gap, why }
+//       way: "spike" (its gap is above: latency), "dip" (below: throughput), or "both" — each signal declares which way its gap runs
+//       sigma: how far x departs from the mid, in swings (deviation; signed)
+//       delta: how far x goes past the band its peaks hold, in the gap's direction (0 inside): the gap, delta's alone
+//       tension: delta in swings — the deepest dip (or highest spike) past the band carries the most
+//       gap: delta > 0; why says which pole and by how much
+
+use "../lang/core/primitives.eg" as PR
+
+fn mean_of(xs: list): num {
+  if len(xs) == 0 { return 0 }
+  var s = 0
+  for x in xs { s = s + x }
+  return s / len(xs)
+}
+
+fn peaks(values: list): map {
+  var crests = []
+  var troughs = []
+  var i = 1
+  let n = len(values)
+  while i < n - 1 {
+    let a = values[i - 1]
+    let b = values[i]
+    let c = values[i + 1]
+    if b > a and b >= c { crests = push(crests, b) }
+    if b < a and b <= c { troughs = push(troughs, b) }
+    i = i + 1
+  }
+  return { crests: crests, troughs: troughs }
+}
+
+fn distance(a: num, b: num): num {
+  if a > b { return a - b }
+  return b - a
+}
+
+// held(points, beyond) → { held, tension }: a pole's invariants. Walking its turning points in order, each is measured against what the ones
+// before it held to (their mean plus their own widest spread); one past that, once PR.wave.held_after came before (primitives.eg), is a tension point, given back
+// to inform. Every point still teaches the band (tested on COS's ledger, 2026-12-09). beyond(p, m, spread) says which side is past.
+// James, 2026-12-09: "the calculated average from invariants" · "using the tension points from anomolies or contradiction, to inform".
+fn held(points: list, beyond: any): map {
+  var kept = []
+  var tension = []
+  for p in points {
+    var past = false
+    if len(kept) >= PR.wave.held_after {
+      let m = mean_of(kept)
+      past = beyond(p, m, spread_of(kept, m))
+    }
+    if past { tension = push(tension, p) }
+    kept = push(kept, p)
+  }
+  return { held: kept, tension: tension }
+}
+
+fn spread_of(xs: list, m: num): num {
+  var s = 0
+  for x in xs { if distance(x, m) > s { s = distance(x, m) } }
+  return s
+}
+
+fn baseline(values: list): map {
+  if len(values) == 0 { return { mid: 0, crest: 0, trough: 0, swing: 0, edge_hi: 0, edge_lo: 0, tension_points: [], learned: "no values yet" } }
+  let p = peaks(values)
+  let hc = held(p.crests, fn(x, m, s) = x > m + s)
+  let ht = held(p.troughs, fn(x, m, s) = x < m - s)
+  var crest = 0
+  var trough = 0
+  var edge_hi = 0
+  var edge_lo = 0
+  var learned = "from its own crests and troughs, the band where they hold"
+  if len(hc.held) > 0 {
+    crest = mean_of(hc.held)
+    edge_hi = crest + spread_of(hc.held, crest)
+  } else {
+    crest = max(values)
+    edge_hi = crest
+    learned = "from its highest and lowest values (no turning points yet)"
+  }
+  if len(ht.held) > 0 {
+    trough = mean_of(ht.held)
+    edge_lo = trough - spread_of(ht.held, trough)
+  } else {
+    trough = min(values)
+    edge_lo = trough
+    learned = "from its highest and lowest values (no turning points yet)"
+  }
+  if trough > crest {
+    let t = trough
+    trough = crest
+    crest = t
+  }
+  if edge_lo > edge_hi {
+    let e = edge_lo
+    edge_lo = edge_hi
+    edge_hi = e
+  }
+  var tp = []
+  for x in hc.tension { tp = push(tp, { at: x, pole: "crest", past: x - edge_hi }) }
+  for x in ht.tension { tp = push(tp, { at: x, pole: "trough", past: edge_lo - x }) }
+  return { mid: (crest + trough) / 2, crest: crest, trough: trough, swing: (crest - trough) / 2, edge_hi: edge_hi, edge_lo: edge_lo,
+           tension_points: tp, learned: learned }
+}
+
+// deviation(values, x) → { x, baseline, sigma }: sigma alone, which has no direction (sigma_delta.eg, 2026-12-13: where a spec declares no
+// way for a gap, the deviation is still read and the gap is not)
+fn deviation(values: list, x: num): map {
+  let b = baseline(values)
+  var sigma = 0
+  if b.swing > 0 { sigma = (x - b.mid) / b.swing }
+  return { x: x, baseline: b, sigma: sigma }
+}
+
+fn measure(values: list, x: num, way: string): map {
+  let dv = deviation(values, x)
+  let b = dv.baseline
+  let sigma = dv.sigma
+  var delta = 0
+  var pole = ""
+  if (way == "spike" or way == "both") and x > b.edge_hi {
+    delta = x - b.edge_hi
+    pole = "above the band its crests hold"
+  }
+  if (way == "dip" or way == "both") and x < b.edge_lo {
+    delta = b.edge_lo - x
+    pole = "below the band its troughs hold"
+  }
+  var tension = 0
+  if delta > 0 and b.swing > 0 { tension = delta / b.swing } else if delta > 0 { tension = delta }
+  var why = "inside its own band (" + str(b.edge_lo) + " to " + str(b.edge_hi) + ")"
+  if delta > 0 { why = str(x) + " is " + str(delta) + " " + pole + " (" + str(tension) + " swings): a gap" }
+  return { x: x, baseline: b, sigma: sigma, delta: delta, tension: tension, gap: delta > 0, tension_points: b.tension_points, why: why }
+}

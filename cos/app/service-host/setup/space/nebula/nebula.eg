@@ -1,0 +1,11 @@
+// nebula — the clouds of light behind everything, slowly breathing (chat.eg's space). A bundle of its primitives.
+component Nebula {
+  state { draws: "nebula", cx: 560, cy: 300, reach: 560, light: 0 }
+  in move(x: { cx: num, cy: num }) {
+    state.cx = x.cx
+    state.cy = x.cy
+  }
+  in breathe(x: { at: num }) {
+    state.light = glow.wave(x.at)
+  }
+}

@@ -1,0 +1,26 @@
+// lang/native/code_at.eg — F2a (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (d)): where a program's code starts in its file, read from
+// the file's own header; the writers are not asked or touched. One unit, one job.
+// James Brooks, 2026-12-21: "Also ledger first. Then f2."
+//   code_at(b) → the offset of the code in b, or -1 when b is not a program it knows
+//     PE and UEFI: the raw place of the section named .text (pe.eg puts it after the imports, efi.eg first: found by name, not by order)
+//     ELF: right after the program headers (e_phoff + e_phentsize × e_phnum; elf.eg writes the code there)
+
+fn _u16(b, i) = b[i] + b[i + 1] * 256
+fn _u32(b, i) = _u16(b, i) + _u16(b, i + 2) * 65536
+
+fn code_at(b) {
+  if len(b) >= 64 and b[0] == 0x4D and b[1] == 0x5A {
+    let h = _u32(b, 0x3C)
+    let nsec = _u16(b, h + 6)
+    var s = h + 24 + _u16(b, h + 20)
+    var k = 0
+    while k < nsec {
+      if b[s] == 0x2E and b[s + 1] == 0x74 and b[s + 2] == 0x65 and b[s + 3] == 0x78 and b[s + 4] == 0x74 and b[s + 5] == 0 { return _u32(b, s + 20) }
+      s += 40
+      k += 1
+    }
+    return -1
+  }
+  if len(b) >= 64 and b[0] == 0x7F and b[1] == 0x45 and b[2] == 0x4C and b[3] == 0x46 { return _u32(b, 0x20) + _u16(b, 0x36) * _u16(b, 0x38) }
+  return -1
+}

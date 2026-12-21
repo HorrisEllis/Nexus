@@ -1,0 +1,64 @@
+{
+  "id": "clearup-2026-12-19T16-03-22-600Z",
+  "root": "D:\\Emergence\\Nexus",
+  "at": 1797696202601,
+  "by": "system:guardian",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/guardian/baseline-events.ndjson",
+      "to": "guardian/data/baseline-events.ndjson",
+      "sha256": "61ea308c6c985d255fe2152907c770de4e262fe3226cd0767ea2b9f51500c2d0",
+      "bytes": 90,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/baseline-events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/boot/events.ndjson",
+      "to": "guardian/data/ledger/boot/events.ndjson",
+      "sha256": "6c3fb5f854374a4bc5815ef5023b456f82ecf5fcb8340cf79cb87e9fe3eafef1",
+      "bytes": 742,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/boot/events.ndjson already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/cfr_state.json",
+      "to": "guardian/data/ledger/cfr/cfr_state.json",
+      "sha256": "0aa7471856c293257dd87748d4163247a1181a4f3092d16f0f46e398372f2d7a",
+      "bytes": 93,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/cfr_state.json already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_log.jsonl",
+      "to": "guardian/data/ledger/cfr/event_log.jsonl",
+      "sha256": "947d191ab8e0c71c10222fe4e036a49f6eceb2597fe32e96a5b8832996ae1ec2",
+      "bytes": 6010311,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_log.jsonl already holds a different file"
+    },
+    {
+      "from": "data/guardian/ledger/cfr/event_stats.json",
+      "to": "guardian/data/ledger/cfr/event_stats.json",
+      "sha256": "30082073d56ea4dfca6a068b9ed744c83468005e13178ad302b9b05aeb16a3d4",
+      "bytes": 70897,
+      "rule": "guardian/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "guardian/data/ledger/cfr/event_stats.json already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1797696207345
+}

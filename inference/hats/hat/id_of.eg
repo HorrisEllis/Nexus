@@ -1,0 +1,12 @@
+// id_of(name)  a name as an id: lower case, what is not a letter or a number a dash
+let LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789"
+fn id_of(name) {
+  var out = ""
+  let low = lower(trim(name))
+  for i in 0..len(low) {
+    let c = slice(low, i, i + 1)
+    if find_text(LETTERS, c) >= 0 { out = out + c } else if len(out) > 0 and not (out ends_with "-") { out = out + "-" }
+  }
+  if out ends_with "-" { out = slice(out, 0, len(out) - 1) }
+  return out
+}

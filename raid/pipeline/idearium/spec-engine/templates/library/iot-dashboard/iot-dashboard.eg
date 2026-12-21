@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/iot-dashboard/iot-dashboard.eg — IoT dashboard and device fleet: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.iot-dashboard" uuid "9a119e04-c64f-42c1-92e5-365ec73820e7" {
+  name = "IoT dashboard and device fleet"
+  domain = "automation"
+  heart = ["runtime", "engine"]
+  heart_does = "the runtime takes in readings from many devices; a rules engine alerts and acts"
+  demand = "IoT dashboards pair with embedded work on Upwork"
+  field map : map id "template.iot-dashboard.map" uuid "5e979c81-1cd5-428f-abdc-a00d08b388fb" {
+    layers = ["devices", "intake", "time series", "rules", "alerts", "dashboard", "control"]
+    cores = ["device core", "intake core", "series core", "rule engine", "alert core", "dashboard core"]
+  }
+  field schema : schema id "template.iot-dashboard.schema" uuid "1b7960a7-3765-4dea-bd22-3c80d844ffbd" {
+    entities = ["device", "reading", "rule", "alert", "command", "site"]
+  }
+  field parts : parts id "template.iot-dashboard.parts" uuid "ddbb1306-ae14-4055-98a6-975f43ef13b3" {
+    purpose = "an owner sees every device live and hears when something is wrong"
+    axioms = ["every reading has its device and time", "an alert fires once and is acknowledged", "a command is confirmed by the device"]
+    api = ["see devices", "charts", "set a rule", "get an alert", "send a command"]
+    events = ["reading came", "rule fired", "alert acknowledged", "device offline", "command done"]
+    integration = ["MQTT", "device firmware", "email and SMS"]
+    failure_modes = ["a flood of readings: batched", "a device offline: an alert after a time, not each reading"]
+    build_order = ["devices and readings", "a chart", "rules", "alerts", "commands"]
+    tests = ["a thousand devices", "an offline alert", "a command round trip"]
+  }
+}

@@ -4,6 +4,7 @@
 // James Brooks, 2026-12-19: "it tracks the entire progress, timeline, phases, changes, lineage, each piece of each core" · "cores only."
 use "./tree/tree.eg" as tree
 use "./database/database.eg" as database
+use "./crossing/crossing.eg" as crossing
 let SAID = ["seq", "is", "component", "by", "cause", "root", "build", "file"]
 /** a table's rows as a list, each with its id */
 fn _rows(t) {
@@ -28,7 +29,7 @@ fn _under(all, c) {
   return name
 }
 fn _one(c, under, n) {
-  var r = { name: c.name, kind: c.kind, uuid: c.uuid, dir: c.dir, under: under, ok: true, why: "", entries: 0, slots: [], files: [], versions: [], builds: [], events: [] }
+  var r = { name: c.name, kind: c.kind, uuid: c.uuid, dir: c.dir, under: under, ok: true, why: "", entries: 0, slots: [], files: [], versions: [], builds: [], events: [], unfired: [] }
   let db = database.read(c.dir + "/" + c.name + ".database.eg", { name: c.name, tables: {} })
   if not db.ok {
     r.ok = false
@@ -41,6 +42,9 @@ fn _one(c, under, n) {
   r.builds = _rows(get(db.tables, "builds", {}))
   let vs = sort_by(_rows(get(db.tables, "versions", {})), fn(v) = 0 - num(get(v, "seq", 0)))
   r.versions = slice(vs, 0, min(n, len(vs)))
+  // what did not fire: what its ledger says is open, and what its tables show and nobody wrote yet (UF6)
+  r.unfired = filter(_rows(get(db.tables, "unfired", {})), fn(g) = g.state == "open")
+  for g in crossing.never(db.tables) { if not has(get(db.tables, "unfired", {}), g.what) { r.unfired[len(r.unfired)] = g } }
   var es = []
   let t = get(db.tables, "events", {})
   for id in keys(t) {

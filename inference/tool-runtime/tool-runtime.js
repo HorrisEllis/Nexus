@@ -817,15 +817,8 @@ async function serve(where, body, m = null) {
       const scope = q.get('scope') ? q.get('scope').split(',').map(x => x.trim()).filter(Boolean) : null;
       let noteFor = null; try { noteFor = require('../agent-tools/tool-guide.js').noteFor; } catch (_) {}
       const all = C.catalog({ tools: [...agentTools.TOOLS.values()], noteFor, scope }), tools = C.search(all, q.get('q') || '');
-      // PG16b (a) 2026-12-19: each tool's record (inference/agent-tools/index.js keeps it); a tool with no row yet, its failures from fault_log
-      try {
-        const jaa = require('../../cortex/memory/jaa-db.js').jaaDB;
-        // three tool threads, each its own copy of the store: read what the others wrote before reading the records
-        try { jaa.reloadTable('tool_record'); jaa.reloadTable('fault_log'); } catch (_) {}
-        const rec = new Map(jaa.query('tool_record').map(r => [r.name, r])), seen = new Map();
-        for (const f of jaa.query('fault_log', r => r.system === 'agent-tools')) { const s = seen.get(f.component) || { ok: 0, failed: 0, last: null, before: true, at: 0, why: null }; s.failed++; if ((f.ts || 0) >= s.at) { s.at = f.ts || 0; const e = f.error || (f.meta && f.meta.error); s.why = e ? String(e).slice(0, 300) : null; } seen.set(f.component, s); }
-        for (const t of tools) { const r = rec.get(t.name) || seen.get(t.name); t.record = r ? { ok: r.ok || 0, failed: r.failed || 0, last: r.last || null, before: !!r.before, at: r.at || null, why: r.why || null } : null; }
-      } catch (_) { /* the record is additive: the list is unaffected */ }
+      // PG16b (a) 2026-12-19: each tool's record (inference/agent-tools/tool-record/read.js)
+      try { require('../agent-tools/tool-record/read.js').read(tools); } catch (_) { /* the record is additive: the list is unaffected */ }
       return { status: 200, json: { ok: true, total: all.length, count: tools.length, groups: C.GROUPS.map(g => ({ id: g.id, title: g.title })), tools } };
     }
     if (u.pathname === '/api/tools/run') {

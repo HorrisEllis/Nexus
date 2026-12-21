@@ -1,0 +1,3 @@
+let s = sort([100, 9, 10, 0, 57856])
+print(str(s))
+print(str(join(["a","b"], "-")))

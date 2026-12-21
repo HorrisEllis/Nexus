@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/core/core.eg — Core (Emerge's slotted core): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.core" uuid "f60a02d5-f58d-4a54-972a-88bf97088e29" {
+  name = "Core (Emerge's slotted core)"
+  domain = "developer"
+  heart = ["kernel", "runtime"]
+  heart_does = "a core is a folder that knows itself: its database, its ledger, its encoder; slots take what it is for"
+  demand = "James's own shape: every system and layer is a core grown from a seed (core.spec.eg)"
+  field map : map id "template.core.map" uuid "b709576b-de01-407b-845d-515d08482ead" {
+    layers = ["seed", "slots", "database", "ledger", "encoder", "watch", "nested cores"]
+    cores = ["database core", "ledger core", "encoder core", "watch core", "slot core"]
+  }
+  field schema : schema id "template.core.schema" uuid "9e7960f4-d2b8-465d-a180-4b223c9e8daf" {
+    entities = ["file", "version", "event", "slot", "table", "relation"]
+  }
+  field parts : parts id "template.core.parts" uuid "0642b5db-6f48-48e4-99fb-e29d24a1bd5d" {
+    purpose = "anything can be built as a core that tracks itself and nests in others"
+    axioms = ["the folder is the field", "every change is an event with its cause", "a spec fills the slots", "layers are nested cores"]
+    api = ["start", "take a file", "fill a slot", "ask its database", "nest a core"]
+    events = ["came", "changed", "left", "slot filled", "built"]
+    integration = ["the core it is nested in", "the cores nested in it"]
+    failure_modes = ["a file changes while it is off: its hash says so at start", "a slot empty: said, not guessed"]
+    build_order = ["the seed", "the database and ledger", "one slot filled", "a nested core"]
+    tests = ["a change while off is found", "the same folder gives the same database"]
+  }
+}

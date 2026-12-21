@@ -1166,3 +1166,193 @@ field core : spec id "spec.core" uuid "38e302c9-b9ed-4277-8e14-9f7335dc9373" {
 //   expression, throw new Error) fixed in from_js before or as the first piece needs them.
 // PREDICTION: the first piece moves with js-js seams falling by its count and Idearium's answer unchanged; most bottom pieces stop at MG3 at first, each with
 //   its gap named.
+// ADDENDUM 2026-12-19 (OU), one unit per file, held by the compiler. James Brooks, 2026-12-19: "one unit per file, in its correct place. also having the compiler
+//   enforce one file per unit" · "should be a file for each shape not a monolith".
+// READ: units.eg gives each function a uuid but says nothing of which belong together; the compiler refuses a name that is not there, never a file for what it holds.
+//   MEASURED on EGX (119 code files) and Emerge's own: functions that say each other's name, share what the file keeps at its top, or read what another puts in a
+//   record, hang together. By that, geometry.eg holds 9 units, swatch.eg 5, most files 1.
+// OU1 lang/cie/one_unit/measure.eg: a file's units, by those three ties. A door (a function that only asks another file's) is no unit: an index of a folder is whole.
+// OU2 lang/cie/one_unit/rule.eg: a project says it holds to the rule by a file one_unit.eg at its root: most (the most lines a new file may have), apart (folders
+//   not its own: copies, builds), owed (the files that held more when the rule came, each with how many). The compiler refuses a program when a file of it holds more
+//   than one unit and is not owed, holds more than it owed, or is new and longer than most; it says the file and the units to part. A project with no such file is as before.
+// OU3 lang/cie/one_unit/owed.eg, emerge.exe --units <root>: writes the file the first time; after, only takes off what has been parted. It never adds one.
+// SAID: what is tangled counts as one unit, however long; only its length is seen, and only for a new file. The old long ones are parted by hand.
+// PREDICTION: EGX and Emerge build as before with their owed lists; a file with two unrelated functions is refused by name; the compiler the same from itself.
+
+// ADDENDUM 2026-12-19 (GP7), the card's program made once. James Brooks, 2026-12-19: "no audio engine, it seems like. or gpu compatability. those have been added to egx."
+// READ: gpu_shade has Windows make the card's program from its text every time a program starts. MEASURED on EGX's: 5,646 ms before the first frame, on this machine.
+// GP7 rt_win.eg: what was made is kept in the person's own temporary folder, named by the SHA-256 of the text; found there, it goes straight to the card. One not whole is refused by the
+//   card's own checksum and made again; with no place to keep it, it is made each time, as before.
+// PREDICTION: the first start as before, every one after it under 100 ms.
+
+// ADDENDUM 2026-12-19 (AU), the audio kernels carried: <audio>/osc-va, osc-sub, osc-noise, ensemble-core, lfo, env-adsr, filter-svf, delay-line and <media>/ripple, as <emerge>/math.eg is, so EGX's sound engine is the same
+//   file wherever it is placed (it reached them by ../../../Emerge, a folder only a project beside Emerge has). Declared in kinds/core/emerge.eg; carried by carry.eg; nothing else changes.
+
+// ADDENDUM 2026-12-19 (SP2), a nested sum worked whole. James Brooks, 2026-12-19: "speed it up"; of v1's tools: "the core the engine, the slots the components."
+// MEASURED: v1's Retro DCO as ten slots plays six notes in 1.1 s for each second of sound, most of it fractions made nums and unmade between one step of a sum and the next.
+// SP2 codegen.eg: + - * / over names, numbers, float_get and fround, two steps or more deep, is worked in the machine's registers and made a num once; a comparison of two such, and float_set of
+//   one, make none. What it reads can only give a value, so anything that is not a num sends the whole back through the ordinary way, which answers or raises as it always did.
+// PROOF ASKED: the compiler the same from itself; every kernel's samples those of v1 to the bit; a test of sums, zeros, strings, ints and refusals giving what the old compiler gives.
+
+// ADDENDUM 2026-12-19 (RF), the relational field before the interaction. James Brooks, 2026-12-19: "all interaction points need a relational field upon interacting, before interacting. each
+//   code tracks causes and effects, non linearly, events and the runtime behavior with the sigmans and deltas between each cause and effect, and each event" · "upgrade the core and the spec
+//   so that is enforced. yes we need more events named in relation to and its behavior and its friction?"
+// READ: an event was written after it happened and held in memory until the next flush, so a program that died took it along: of 66 faults Windows logged in two weeks, COS's ledger had 4.
+//   Sigma and delta were of what a change set, not of the link between its cause and it. An event had no time.
+// RF1 ENFORCED. The world runs a component's handler in one place (world.eg _run_handler), and a listener in one more. Before either, the core writes the field: the entry "meets", in the ledger
+//   on disk, not in memory. When it cannot be written the interaction does not happen. What an out hook gives to another running core is written before it leaves.
+// RF2 THE FIELD: what is met (the component and hook), what set it off (cause), what it found (the last event that changed that component: what it acts on is a cause too), what it crossed, when.
+//   So one effect has more than one cause and one cause many effects: a graph, walked both ways (core.around), not a line.
+// RF3 AFTER, the entry "met": the behaviour, by name, the effect it made, and three numbers: after_ms (from its cause to it), took_ms, friction. Each is measured, sigma and delta, against what
+//   that same relation has learned of itself, as every number here is (MOD-SIGMA-DELTA).
+// RF4 THE NAMES. An event is named in relation to: "<what set it off> -> <what it met>" and its behaviour: changed · still (ran, nothing changed) · eased (changed, a soft constraint gave way)
+//   · refused · untold (a constraint could not be told) · fell (it raised) · unfinished (the program ended in it). Table behaviors: each name, how often, its time, its friction, the last.
+// RF5 UNFINISHED. A core that opens and finds a "meets" with no "met" says so before anything else: which interaction, what caused it, what it found; an entry and a gap. The program that died
+//   need not be able to speak.
+// RF6 FRICTION, the coder's reading, his to correct: what soft constraints cost, and 1 for each refused, untold, fell or unfinished. Slowness is not in it: that is took_ms and its sigma and delta.
+// NOT WRITTEN DOWN, as before (2026-12-17 (b)): a turn, the beat a running core gives its parts, in which nothing happened. While a turn runs a small file says so (turn.now.eg), and RF5 reads it.
+// LIMITS: inside a what-if nothing is written, for it is put back. A component program with no core keeps its ledger as it did. A function called inside a handler is counted (DP3), not written before.
+// PROOF ASKED: a core ended from outside, and one that faults, in the middle of an interaction, each say which one and its cause when opened; an unwritable field stops the interaction; the tables
+//   read back are those held; a program with no core writes the same bytes as before; the cost of it measured.
+// RF7 THE SPEC COMPILER. "we need to start at the core first. then enforce that in the spec compiler. look at genesis" (James Brooks, 2026-12-19). genesis: each hook says caused_by, acts_on, causes,
+//   behaves, friction, and crossing says before; left out, it is refused by name. from-spec reads each event's field from the spec (kinds/spec/interactions.eg), puts it in the spec slot, and builds
+//   nothing while one is not known. compile refuses an edge with no field.
+// BUILT 2026-12-19 (RF1 to RF7) in Emerge (f8d9edff) and Nexus (5ba69f03). Test: lang/cie/test/field_before.test.eg, which faults a core for real. In the middle of an interaction the ledger is
+//   only added to and never settled (database/flush.eg appended): settled there, the cause left memory and the event was named by its number.
+
+// ADDENDUM 2026-12-19 (UF), the events that did not fire. James Brooks, 2026-12-19: "can we use the lenses, to find events that didn't fire, and leave a gap"
+// The lenses are his (Nexus raid/pipeline/lenses/*.lens). Five are read here from what the core keeps, by counting, with no model; each gap says the lens that saw it, by the lens's own name.
+// UF1 negative-space ("what does the present outline imply should exist but does not?"): a way in, or a function, the core has and nothing ever met.
+// UF2 if-then ("if this holds, then what?"): a way in that is fed by a wire, whose giver ran and never gave.
+// UF3 interstitial-space ("what lives in the space between them?"): a wire never crossed, between two that both ran.
+// UF4 contrast-thinking ("how does this differ from what it is measured against?"): what followed its cause every time, three times or more, and this time did not. Found at the end of that ask,
+//   with the event it should have followed. Also when the program ended in the cause. It is said once, and again only after it has followed three times more.
+// UF5 tension and shadow-space are said on each gap: tension, how often what should have set it off ran; holds_back, what cannot fire while it does not. The gap that holds back most is first.
+// UF6 THE GAP: an entry "unfired" in the ledger, a row in gaps, and a row in unfired, open until it fires; then it says which event closed it. UF1 to UF3 are written when the core rests or its tables are
+//   asked for, once each; core.exe line reads them from outside of any core, also one that was built before this, and writes nothing.
+// NOT SAID: a turn (a quiet one is not written down, so whether it came cannot be told); a refusal's effects (the refusal says it). Three times is the coder's number, his to change.
+// PROOF ASKED: a core where each of the four is made to happen, each found once, closed when it fires; nothing said of what did fire; the real cores read.
+
+// ADDENDUM 2026-12-19 (GL), every gap read through the lenses and closed by its delta. SPEC, nothing built. James Brooks, 2026-12-19: "the lenses built into the encoder?" · "just store
+//   the lenses in the database for dealing with gaps" · "what about each time there is a gap." · "warp ledger" · "closing the delta" · "invert the sigma?" · "leverage formula, synthesis?" ·
+//   "Write the spec". 2026-12-18: "the map updates the terrain, the terrain the map. but only when it changes the downstream effects,, the leverage."
+// READ that day, in the code, not a README:
+//   the lenses: not in the encoder (lang/cie/encoder.eg has none). They are Nexus raid/pipeline/lenses/*.lens (does, asks, gives, takes), asked of a model by lens.eg at :3749, which is gone;
+//     and this spec's own field lenses, readings written by hand (reading, did, measured). "lens" in check.eg and world.eg is another thing: a function that only reads state.
+//   a gap: world.eg open_gap writes the entry "gap" with its cause and signals gap.opened; table gaps rows gap, unrouted, aborted; UF adds unfired. "gap.ack" and "gap.close" are kinds the
+//     runtime keeps for itself (RESERVED), so record() refuses them, and nothing writes them. UF6 closes only its own gaps, when the event fires.
+//   the warp ledger: lang/cie/ledger_warp.eg links(name, entries) links every entry from the cause its body names; chain(l, seq) walks back to the root. No writer changes for anything here.
+//   synthesis: field/synth.eg position(field, point) → sigma (inside the bands: 0 as declared, 1 at an edge), delta (how many outside or unknown; unknown is never a pass), gaps, cause.
+//   sigma and delta: lang/cie/sigma_delta.eg, declared and learned, and drift where the learned band has gone past the declared one.
+//   leverage, his (innovation toolkit, Section 6): tension × weight × f(slope). Written twice: field/narrow.eg leverage(tension, weight, f), and core/model/back/leverage.eg with f_slope inside.
+//     core/model/back/where.eg already takes tension as 1 - margin: the sigma turned round.
+//   MEASURED on Emergence.exe (Builds/Emergence, its lineage and Projects/1-Active/Emergence home/ledger.eg, read by counting, the lenses by hand): the build's 100 modules all reached, every
+//     cause a real use; the canvas's ledger 210 entries, 6 of its 12 kinds of change never written (wire, unwire, refused, kind, slow, ended), kit removed with a wire no entry made, and
+//     home/placed.eg holding wobble-bass-1 that entry 204 removed. Not the core's: the canvas keeps nothing while it restores (canvas/load.eg: restoring is "a ledger exists"), and its
+//     refusals go through refuse, never open_gap. Emergence's own spec, after this.
+// GL1 THE LENSES IN THE DATABASE. Table lenses: one row for each of his lenses, from the .lens files (id, does, asks, gives, takes) and how it reads: counted (from what the core keeps, no
+//   model: negative-space, if-then, interstitial-space, contrast-thinking, tension, shadow-space, fractal-analysis) or asked (of the 3b, through inference's door as it is now, never :3749:
+//   first-principles, inverse-thinking, counterfactuals, what-if). The .lens files fill it and stay his to edit; a changed file is a new version of its row. No new core: a lens holds no state.
+// GL2 EACH TIME THERE IS A GAP. On gap.opened, whatever opened it (gap, unrouted, aborted, unfired), every counted lens reads the gap at once. Each reading is an entry "lens.reading", its
+//   cause the gap's entry, and a row of table readings { gap, lens, reading, measured }. So the warp ledger hangs every reading off its gap and chain() walks it to the root. An asked lens
+//   is asked when the 3b answers; when it does not, the reading says "not asked" and why, never one made up. When every counted lens has read it the runtime writes "gap.ack".
+// GL3 THE GAP'S FIELD (synthesis). Inverse thinking, what must be true for this gap not to exist, is written as the gap's field: synth variables, each expected, band, weight. An unfired event's
+//   field is one variable: it fired. A gap the core can make no field for stays open and says so; it is never closed for want of one.
+// GL4 CLOSING THE DELTA. Each event that touches what a gap's field names measures it with position(). The gap closes only at delta 0: nothing outside, nothing unknown. The runtime writes
+//   "gap.close", its cause the event that brought delta to 0, with the readings it was read by, and room = 1 - sigma: how far the closed gap stands from opening again (the sigma turned round).
+//   Nothing marks a gap closed by hand: to close one another way, its field is changed, and that change is an event with its cause. UF6's "closed when it fires" is this with one variable.
+// GL5 LEVERAGE, the order. The open gaps are ranked by his leverage: tension × weight × f(slope).
+//   tension: how far it is from closed: delta over the field's variables (the coder's reading, his to correct); for a closed gap, 1 - room, as where.eg does.
+//   weight: what is downstream: the entries that trace back to it in the warp ledger, and UF5's holds_back.
+//   f(slope): f_slope of how its delta moved between its last two measures, threshold from settings().
+//   The highest is worked first. A gap with nothing downstream has no leverage, and nothing is redone for it (CJ5).
+// GL6 DRIFT OPENS IT AGAIN. A closed gap whose field drifts (sigma_delta) or measures delta above 0 again is opened again: a new "gap" entry, its cause the event and the "gap.close" it undoes.
+// GL7 ONE LEVERAGE. core/model/back/leverage.eg asks field/narrow.eg's leverage, with its own f_slope; the formula is written once.
+// GL8 SEEN. core line (LN1) gives each gap its readings, delta, sigma, room and leverage, highest first; Idearium's Ideas tab reads it (LN2).
+// NOT NEW: the gap, its entry and signal, the warp ledger, synthesis, sigma and delta, drift, leverage, f_slope. New: tables lenses and readings, the gap's field, the runtime writing gap.ack and
+//   gap.close, and lens.eg at the right door.
+// PROOF ASKED: a core where a gap opens: every counted lens reads it, each reading caused by it, chain() from a reading reaches the gap's root; inverse thinking gives the field; the gap stays open
+//   at delta 1 and closes at 0 with its room written; a nudge past the band opens it again, caused by its close; two open gaps come out in leverage order, by hand-checkable numbers; the model
+//   core's where.eg gives the same picks with one leverage; the compiler the same from itself; the tests as before.
+// PREDICTION: on Emergence.exe's ledger once the canvas opens its gaps through the core: the six kinds never written each a gap, the wire kit lost the first by leverage (it held back a remove),
+//   wobble-bass-1's two records a gap that closes when placed.eg and the ledger say the same.
+// GL4 REVISED, the same day, before building. James Brooks, 2026-12-19: "no i mean give it the formula, to calculate if the loop is closed". A loop is closed by his formula, not by delta 0
+//   alone. His (innovation-toolkit.framework): "Novel Leverage = Tension × Weight × f(Slope) − tolerance" (Section 6) · "Tension = contrast between current and desired state" · "Learn to settle
+//   for good enough; define good enough; define the acceptable outcome" (Part 1) · "One gap = anomaly. Two = coincidence. Three = an invariant" · "Don't over-engineer a low-slope problem."
+//   CLOSED when  Tension × Weight × f(Slope) − tolerance ≤ 0,  measured so three times running (an invariant, not a fact). Each from what the core keeps:
+//   Tension   the gap's field from position(): each variable 1 when outside or unknown, else its deviation inside its band (0 as declared, 1 at the edge); their weighted mean. 0 exactly when all
+//             is as declared, so delta 0 and sigma 0 together; it cannot be 0 while anything is unknown.
+//   Weight    what hangs on it: the share of the core's entries that trace back to the gap in the warp ledger, with UF5's holds_back; 0 to 1.
+//   f(Slope)  f_slope (core/model/back/f_slope.eg) of how Tension moved between its last two measures, against settings()' threshold: falling dampens it, climbing past the threshold inverts it.
+//   tolerance his "good enough", declared on the gap's field, never made up; 0 when not declared (then only Tension 0 closes a gap that anything hangs on).
+//   So a gap nothing hangs on closes at once, and its close entry says so with the Tension left; when something comes to depend on it, Weight rises and it opens again (GL6), by the same formula.
+//   gap.close carries the three numbers, tolerance, the result, and room = 1 - sigma. GL5's leverage is the same product before tolerance: one formula orders the gaps and closes them.
+//   The coder's readings, his to correct: Tension as a weighted mean, Weight as a share, three measures running.
+// GL1 REVISED, the same day, before building. James Brooks, 2026-12-19: "cores, need to hold the complexity, but also not be massive". No table lenses: the .lens files are already the data,
+//   read when a gap is read, his to edit; a lens holds no state. Table readings is not written by anything new: it is one rule in database/tables.eg over the "lens.reading" entries, as gaps is
+//   over "gap", so the ledger stays the one record and the table is made from it. The gaps rule also takes "gap.close" (closed, the formula's numbers, room). New in all: that one rule, the
+//   formula (a few lines beside position()), and the runtime writing gap.ack and gap.close. The complexity is in each gap's field, as data, not in code.
+// PROOF ASKED (GL4 REVISED): by hand-checkable numbers: Tension 0.5, Weight 0.4, slope 0 (f 1): tolerance 0.25 → -0.05, closed on the third measure; tolerance 0.1 → 0.1, open; Weight 0 → closed
+//   at once, its Tension written; a gap that something comes to depend on opens again.
+
+// BUILT 2026-12-19 (UF1 to UF6): core/crossing/unfired.eg (pure), the tables follows and unfired, a rule in gaps, core.exe line's unfired. Emerge d08b446c, Nexus 4c10cd8c. Tests: lang/cie/test/
+//   unfired.test.eg, unfired_wire.test.eg. GL above builds on these gaps: it is not built by this. A core that has run little has many: "never" is of its life so far, so read it with its entries.
+
+// ADDENDUM 2026-12-20 (RF8 to RF10), the relational field between two cores. SPEC, nothing built. Moved here from Nexus's COS map (docs/2026-11-02-cos-the-
+//   application-phasemap.spec, C3 SHAPE and C3 RF), where the coder had put it: a spec says its own core (CJ2), and this is every core's.
+// James Brooks, 2026-12-19: "like i want the cores to connect to each other. fingerprint keeps them soveriegn. maybe only interconnect when needed?" ·
+//   "creates a relational field for the handshake?" · "should tjeu?" · "they all have a interaction contract and component registry".
+// James Brooks, 2026-12-20: "the point of the cores is to be portable and self contained. is the data writting to the database" · "the database has to
+//   hold all the data for each core. i want them to share data and capacity between them. like integrate when needed. create relational fields for
+//   interactions the relational field establishes the handshake and logs in the ledger as one entry for both with their uuid." · "look at emerge cores."
+// READ (core.eg, 2026-12-20): inside a core every interaction has its field (RF1 to RF7). Between two cores it has none: each beat a core says hello to
+//   every running core not met (_beat, _hello); each side matches hooks by name and shape (pulse/offers.eg between) and writes its own note in its own
+//   ledger (_met, "peers" { id, name, uuid, joined }): two entries, each naming the other alone; _left the same. Always on, every core with every other.
+// MEASURED in Nexus 2026-12-20: of the cores Nexus runs, only inference writes into its own database (its ledger, its jobs, em's hat); cos, cortex,
+//   diagnostic, raid, versionium and clear-glass have not written theirs since they were laid (12-16, 12-17) and keep their data in shared folders
+//   (cortex: 1.3 GB in 2,311 files, one per table for each of 826 processes). Moved, such a core leaves its data behind.
+// RF8  ONE ENTRY FOR BOTH. A handshake between two cores is a relational field: the two contracts met (the hooks joined, their shapes, both cores'
+//   constraints, a hard one refused). It is logged as one entry naming both uuids, { field, a, b, joined, constraints, cause, at }, its id made from
+//   both uuids and what was joined, so each side writes the same entry, byte for byte, in its own ledger: one entry, and each core's database still
+//   holds all of its own data. Its end is one entry the same way. It replaces the two "peers" notes. A unit of its own: pulse/field.eg.
+// RF9  ON NEED. No hello each beat: a core reads another's registry (its offers) when one of its own open ends is asked (a take or a give with no
+//   partner inside itself), and only then shakes hands. Cost: the first ask of a join waits one beat.
+// RF10 SHARING. Over a field, data is asked by contract (reach) and work is run on the core that has room: each crossing a "meets"/"met" pair naming
+//   the field (RF1 to RF3), its after_ms, took_ms and friction learned by that field as any relation's are.
+// Each core's data are its own tables (database/tables.eg: "a core says tables of its own in its core.begin"); nothing writes into another core's
+//   folder; what one tells another goes as a packet. Each system's own piece of that is in its own spec slot (Nexus: inference/hats/spec, cos's map).
+// Why Emerge's own cores (default, model, audio) keep their spec slot empty: make.eg copy() takes everything in the folder but the database, the
+//   program and the core file, so a filled slot in the default core would be filled in every core made from it (SL1 asks three open slots).
+//   Their spec is here, in the spec slot of the core that holds lang/cie/core.
+// PROOF ASKED (RF8): two cores made from the default and run, meeting: both ledgers hold one entry with one id and both uuids, and no "peers" note; a
+//   third met by neither holds none; core.test and connected as before. Then Nexus the same day, carried, core.exe and emerge.exe built again.
+
+// ADDENDUM 2026-12-20 (PF2 to PF4), what a running core costs. SPEC, nothing built. Moved here from Nexus's COS map (PF1 there is cos-core's own).
+// James Brooks, 2026-12-20: "yes but they only should have what they need right? i worried about performance optimization. look at fieldpackat" ·
+//   "what about field packet. check the perfomarmance of the cores" · "they need a router. they need to use the sigma and deltas to only scan whats new,
+//   and as a regression gate."
+// MEASURED in Nexus 2026-12-20, 10 s samples: inference's core 11.6% of one processor with nothing asked, 116 reads a second. Each beat (_stay) it
+//   looks at every file it is made of (396: em 181, agent-tools 115, the brain 48) through tree/watch.eg; every look_ms (5) it lists its packet
+//   folder (pulse/packet.eg heard) for packets nobody sent. A packet itself costs nothing (one micro .eg field, whole or not at all, read once, gone),
+//   the same shape as FieldPacket's; the looking for one does.
+// PF2 ROUTER. A packet goes to the part whose contract takes its kind; one no part takes is "unrouted" (a gap, as now); a core with nothing that can
+//   come to it does not look.
+// PF3 ONLY WHAT IS NEW. watch.eg already lists a folder again only when its own number moved; the beat looks at a file only under a folder whose number
+//   moved, and the beat's own numbers (its time, files looked at, memory held after region_end) are measured, sigma and delta, as every number is.
+// PF4 THE GATE. A beat number that leaves its band (memory held rising beat after beat, as Nexus's cos-core did, +1.2 MB a second) is a gap, and a
+//   build whose beat numbers regress is refused (crossing/gated.eg over core/regression.eg).
+
+// ADDENDUM 2026-12-20 (DW1, dumb parts: nothing wired to each other). James Brooks, 2026-12-20: "that why the core and database are meant to solve all
+//   of this automaticallh" · "the core is meant to be the map of the system and the manager of itself and data. like each core is meant to be porble.
+//   the core makes the components able to be dumb since it tracks the components. they shouldn't be wired to each other"
+// MEASURED 2026-12-20 (every use and require in Nexus that leaves the core it is in): 26 cores; 1,279 links into lib/, which is no core (raid 681,
+//   inference 211, guardian 114); raid reaches into emerge 69 times, inference into cos 48 and cortex 41; 350 point at nothing (loom, orchestrator,
+//   ../../../lib from too deep). Emerge reaches out 3 times, Pillar 4 (all to Emerge).
+// HAVE: the law (CA "a core file names nothing outside its folder", "each core writes its own database and no other"); relational/joins.eg (what gives
+//   joined to what takes, by name and shape: "Nobody writes these"); pulse/offers.eg between (the same across running cores); core line (each core's
+//   database read and checked). GAP (capability): nothing holds a part to the law, so a wire between parts is never seen, never a gap, never joined.
+// DW2 SEEN. core line names each wire: the file, what it names, the core that holds what it names (or none), as a gap in the core whose part it is.
+// DW3 A GIVER FOR LIB. core adopt over lib/ (nothing in it changed), so a wire into it has a core on the other end.
+// DW4 JOINED, NOT WIRED. A part says what it takes; the core finds the giver (joins, offers) and the wire is taken out; the part names no path.
+// DW5 HELD. A build whose part names a path outside its core is a gap, then refused (crossing/gated.eg), once its core has no wires left.
+// OPEN, his: the order of DW4 (lib first, by slope: 1,279 of the wires).

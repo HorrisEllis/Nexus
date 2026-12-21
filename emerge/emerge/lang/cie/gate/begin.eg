@@ -1,0 +1,16 @@
+// lang/cie/gate/begin.eg — LE3: the first build under the gate. The system is taken as it is, a version of its own; from there each change needs its entry.
+// → what is said, or "" when the gate had begun. Native subset: yes.
+use "../change.eg" as C
+
+fn at(sys) = C.home(sys) + "/gate"
+fn begin(sys) {
+  if path_exists(at(sys)) { return "" }
+  if not path_exists(sys + "/data") { make_dir(sys + "/data") }
+  if not path_exists(C.home(sys)) { make_dir(C.home(sys)) }
+  if not path_exists(C.home(sys) + "/ledger") and not path_exists(C.home(sys) + "/only") { write_file(C.home(sys) + "/only", ".eg\n") }
+  if not path_exists(C.home(sys) + "/skip") { write_file(C.home(sys) + "/skip", "# what is built, not what it is built from\nbuild\n") }
+  let r = C.taken_as_it_is(sys, "the compiler", "the gate begins here: everything as it is (LE3)")
+  if not r.ok { raise("the ledger of {sys} did not begin: {r.why}") }
+  write_file(at(sys), "on\n")
+  return "ledger: {sys} is version {r.version}, {r.files} files; from here a change needs its entry"
+}

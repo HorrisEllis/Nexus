@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/ai-chatbot/ai-chatbot.eg — AI chatbot (support or sales): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.ai-chatbot" uuid "704ed9d7-a5eb-46ee-8c2b-38dbb48780f2" {
+  name = "AI chatbot (support or sales)"
+  domain = "ai"
+  heart = ["engine", "runtime"]
+  heart_does = "a model is the engine; the runtime holds the conversation, the business's knowledge and the hand-off to a person"
+  demand = "AI chatbot development +71% on Upwork 2026"
+  field map : map id "template.ai-chatbot.map" uuid "86198724-0fe6-4f7f-ab84-3a4441177936" {
+    layers = ["channels", "conversation", "knowledge", "model", "actions", "hand-off", "logs"]
+    cores = ["channel core", "conversation core", "knowledge core", "model engine", "action core", "hand-off core"]
+  }
+  field schema : schema id "template.ai-chatbot.schema" uuid "6a3ffb26-c9d5-45c1-bc15-7783cbdc64a4" {
+    entities = ["conversation", "message", "customer", "article", "action", "hand-off"]
+  }
+  field parts : parts id "template.ai-chatbot.parts" uuid "3b6bb733-aa4a-483d-9e3e-9ef987bb1bf6" {
+    purpose = "customers get correct answers at any hour, and a person when they need one"
+    axioms = ["it answers only from the business's knowledge", "it says when it does not know", "a person can always take over"]
+    api = ["chat on the website", "ask", "get an answer with its source", "book or order by an action", "talk to a person"]
+    events = ["conversation started", "answered", "did not know", "handed off", "action done"]
+    integration = ["website widget", "WhatsApp and Messenger", "the CRM or helpdesk"]
+    failure_modes = ["a wrong answer: only answer with a source", "the model is down: fall back to a form"]
+    build_order = ["one channel", "answers from five articles", "sources shown", "hand-off", "actions", "more channels"]
+    tests = ["a question it cannot answer is said so", "every answer cites a source", "hand-off reaches a person"]
+  }
+}

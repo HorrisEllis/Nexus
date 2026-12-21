@@ -27,7 +27,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   loaded: true, exports: { jaaDB: mockJaa, uid: () => require('crypto').randomUUID() },
 };
 
-const ls = require('../../intelligence/liminal-space/index');
+const ls = require('../../raid/intelligence/liminal-space/index');
 
 // Mock bus
 const busEvents = [];
@@ -169,7 +169,7 @@ test('T-014', 'each focal point has a named invariant', () => {
 test('T-015', 'liminal-space runs in intelligence/server.js, NOT in cortex\'s organs array', () => {
   const fs = require('fs'), path = require('path');
   const boot   = fs.readFileSync(path.join(__dirname, '../../cortex/boot.js'), 'utf8');
-  const server = fs.readFileSync(path.join(__dirname, '../../intelligence/server.js'), 'utf8');
+  const server = fs.readFileSync(path.join(__dirname, '..', '..', 'raid', 'intelligence', 'server.js'), 'utf8');
   assert.ok(!boot.includes("{ name: 'liminal-space'"), 'must no longer be an organ inside cortex');
   assert.ok(/liminal\.init\(\{\s*bus:\s*nexusBus\s*\}\)/.test(server), 'intelligence/server.js must init it on its own bus');
 });

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/ecommerce-store/ecommerce-store.eg — E-commerce store: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.ecommerce-store" uuid "eb55df03-863a-427d-9b32-fc3e699db37f" {
+  name = "E-commerce store"
+  domain = "web"
+  heart = ["engine", "runtime"]
+  heart_does = "the commerce engine: catalogue, cart, checkout, orders, stock; the runtime serves the shop"
+  demand = "e-commerce is a Fiverr staple (Shopify, WooCommerce); stores are the most-built web project"
+  field map : map id "template.ecommerce-store.map" uuid "4359c471-cfda-4e02-abc8-acf978024ab3" {
+    layers = ["catalogue", "search", "cart", "checkout and payments", "orders", "stock", "customers", "admin"]
+    cores = ["catalogue core", "search core", "cart engine", "checkout core", "order core", "stock core", "customer core", "admin core"]
+  }
+  field schema : schema id "template.ecommerce-store.schema" uuid "5a894f67-1095-4c53-8d01-e16e34f45d4c" {
+    entities = ["product", "variant", "price", "cart", "order", "payment", "customer", "stock level", "discount"]
+  }
+  field parts : parts id "template.ecommerce-store.parts" uuid "d939b062-dd4f-4eef-babe-1bb2b49659dd" {
+    purpose = "a customer finds a product and pays in under a minute; the owner runs it alone"
+    axioms = ["the price paid is the price shown", "stock is never sold twice", "an order is never lost"]
+    api = ["browse", "search", "add to cart", "check out", "track an order", "refund"]
+    events = ["product viewed", "added to cart", "order placed", "paid", "shipped", "refunded"]
+    integration = ["a payment provider", "shipping", "tax", "email"]
+    failure_modes = ["payment succeeded but order not saved: the provider's event is the truth, replayed", "stock race: reserve at checkout"]
+    build_order = ["catalogue", "product page", "cart", "checkout with test payments", "orders", "admin", "stock"]
+    tests = ["checkout end to end with test cards", "two buyers for the last item", "refund"]
+  }
+}

@@ -1,0 +1,21 @@
+// lang/native/efi/screen/fits.eg — the screen's size.
+// the screen's size asked for, when it has one like it; otherwise the size it has
+fn efi_fits(w, h) {
+  let mode = mem_get(e_gop + 24)
+  let many = mem_get(mode) & 4294967295
+  var i = 0
+  while i < many {
+    if efi_of(e_gop, 0, i, efi_page(0), efi_page(8), 0) == 0 {              // QueryMode
+      let size = mem_get(mem_get(efi_page(8)) + 4)
+      if (size & 4294967295) == w and (size >> 32) == h {
+        if i != (mem_get(mode) >> 32) { efi_of(e_gop, 8, i, 0, 0, 0) }      // SetMode
+        i = many
+      }
+    }
+    i = i + 1
+  }
+  let now = mem_get(mem_get(mode + 8) + 4)
+  e_w = now & 4294967295
+  e_h = now >> 32
+  return 0
+}

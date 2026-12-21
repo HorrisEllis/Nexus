@@ -1,0 +1,3 @@
+// version_file(id, n)  the file of the hat's version n
+use "./old.eg" as O
+fn version_file(id, n) = O.old() + "/" + id + "/" + str(n) + ".hat"

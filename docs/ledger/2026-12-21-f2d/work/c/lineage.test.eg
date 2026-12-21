@@ -1,0 +1,84 @@
+// lang/native/test/lineage.test.eg — the lineage of a build (emerge.adaptive.spec AD15b), tested natively.
+// James Brooks, 2026-12-06: "I just mean when it compiles. Like it's a lineage of its build." · "Do it. Expand it. And enforce through the compiler."
+// Run from the repository's folder: emerge.exe emerge/emerge/lang/native/test/lineage.test.eg -o <exe> --test, then the exe.
+use "../lineage.eg" as LN
+use "../../cie/ledger.eg" as L
+use "../../cie/crf.eg" as C
+
+let DIR = "emerge/data/tests/lineage"
+make_dir("emerge/data/tests")
+make_dir(DIR)
+let OUT = DIR + "/program.exe"
+let PROGRAM = bytes("a stand-in program's bytes")
+let META = { compiler: "emerge", version: "test", target: "windows", main: "main.eg" }
+let MODS = [{ id: "rt", path: "<runtime>/rt.eg", hash: hex(sha256("rt")), uses: {}, cause: "lib.eg" },
+            { id: "m0", path: "lib.eg", hash: hex(sha256("lib")), uses: {}, cause: "main.eg" },
+            { id: "m1", path: "main.eg", hash: hex(sha256("main")), uses: { lib: "m0" }, cause: null }]
+
+test "LN-01 the entries are one hash chain: begin, each module, the output" {
+  let es = LN.entries(META, MODS, OUT, PROGRAM, [])
+  expect len(es) == 5
+  expect es[0].kind == "build.begin" and es[4].kind == "build.output"
+  expect es[3].body.path == "main.eg" and es[3].body.uses[0] == "m0"
+  expect L.verify(es).ok
+}
+
+test "LN-02 the output entry carries the program's own hash and size" {
+  let es = LN.entries(META, MODS, OUT, PROGRAM, [])
+  expect es[4].body.hash == hex(sha256(PROGRAM))
+  expect es[4].body.bytes == len(PROGRAM)
+}
+
+test "LN-03 a module whose recorded hash is changed afterwards no longer verifies" {
+  let es = LN.entries(META, MODS, OUT, PROGRAM, [])
+  var bad = []
+  for e in es { bad = push(bad, e) }
+  bad[2] = { seq: es[2].seq, kind: es[2].kind, prev: es[2].prev, hash: es[2].hash, body: { id: "m0", path: "lib.eg", hash: hex(sha256("changed")), uses: [] } }
+  expect L.verify(es).ok
+  expect not L.verify(bad).ok
+}
+
+test "LN-04 written to disk beside the program, read back whole" {
+  let path = LN.write(META, MODS, OUT, PROGRAM, [])
+  expect path == OUT + ".lineage"
+  let es = C.entries_of(path)
+  expect len(es) == 5
+  expect es[4].kind == "build.output"
+  expect L.verify(es).ok
+}
+
+test "LN-05 a second build replaces the lineage, never appends to it" {
+  LN.write(META, MODS, OUT, PROGRAM, [])
+  let es = C.entries_of(LN.write(META, MODS, OUT, PROGRAM, []))
+  expect len(es) == 5
+}
+
+// AD15d (his, 2026-12-06: "then we can use the ledger as  an error log so emerge would know the exact point of failure automatically")
+test "LN-06 a refused module ends the lineage at the exact point of failure, and the build fails" {
+  let bad = [MODS[0], { id: "m0", path: "lib.eg", hash: "", uses: {}, cause: "main.eg" }, MODS[2]]
+  let es = LN.entries(META, bad, OUT, PROGRAM, [])
+  let last = es[len(es) - 1]
+  expect last.kind == "build.refused" and last.body.id == "m0" and last.body.layer == "field"
+  expect len(es) == 3
+  expect L.verify(es).ok
+  var failed = false
+  try { LN.write(META, bad, OUT, PROGRAM, []) } else err { failed = true }
+  expect failed
+  expect C.entries_of(OUT + ".lineage")[2].kind == "build.refused"
+}
+
+test "LN-07 each module's cause is the module whose use loaded it first; the main module's is the build" {
+  let es = LN.entries(META, MODS, OUT, PROGRAM, [])
+  expect es[3].body.cause == "build" and es[2].body.cause == "m1"
+}
+
+test "LN-08 F1: the units it carries, one line each, before the output (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (b))" {
+  let units = [{ label: "f:m1:main", at: 0, bytes: 40 }, { label: "f:m0:add", at: 40, bytes: 12 }]
+  let es = LN.entries(META, MODS, OUT, PROGRAM, units)
+  expect len(es) == 6
+  expect es[4].kind == "build.units" and es[4].body.of == "code"
+  expect es[4].body.units[0] == "0 40 f:m1:main" and es[4].body.units[1] == "40 12 f:m0:add"
+  expect es[5].kind == "build.output" and es[5].prev == es[4].hash
+  let path = LN.write(META, MODS, OUT, PROGRAM, units)
+  expect C.entries_of(path)[4].kind == "build.units"
+}

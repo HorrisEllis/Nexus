@@ -1,0 +1,52 @@
+// lang/native/win/service.eg — Windows' side of a service (AD12, emerge.adaptive.spec; 2026-12-04, his "rebuild nssm in emerge and from the bottom up"):
+// it runs on Windows' threads and touches nothing of the runtime's heap, only the page rt_win.eg's service_start filled (svc_mem):
+// [0] the service table · [32] SERVICE_STATUS · [64] the status handle · [72] the start event · [80] the stop event.
+//   win_svc_dispatch(svc_mem in rcx)  a thread: StartServiceCtrlDispatcherA(table); returns when the service has stopped, or at once when the
+//                                     program was not started by Windows (1063)
+//   win_svc_main(argc, argv)          Windows' call into the service: the control handler registered, RUNNING reported, the start event raised
+//   win_svc_ctrl(ctrl, type, data, svc_mem)  on STOP (1) or SHUTDOWN (5): STOP_PENDING reported, the stop event raised; NO_ERROR always
+// James Brooks, 2026-12-21: "these are supposed to be agnostic." Until then this was inside codegen.eg. x86-64; read by lang/native/code.eg.
+field service : code id "code.win.service" uuid "4b347919-466d-4c50-9a6b-ca872eb8eda3" {
+  win_svc_dispatch:
+  53                                             // push rbx   rsp 0 mod 16
+  48 81 EC 20 00 00 00                           // sub rsp, 32
+  FF 15 @ADVAPI32.dll:StartServiceCtrlDispatcherA // rcx is svc_mem, and the table is its first 32 bytes
+  48 81 C4 20 00 00 00                           // add rsp, 32
+  5B C3                                          // pop rbx; ret   the thread's exit code is the dispatcher's answer
+  win_svc_main:
+  55 53 56 57                                    // push rbp, rbx, rsi, rdi   rsp 8 mod 16
+  48 81 EC 28 00 00 00                           // rsp 0 mod 16
+  48 8B 1D @var.svc_mem                          // mov rbx, [it]
+  48 8B 0B                                       // mov rcx, [rbx]   the name
+  48 8D 15 @win_svc_ctrl                         // lea rdx, [rip+win_svc_ctrl]
+  49 89 D8                                       // mov r8, rbx   the handler's context: svc_mem
+  FF 15 @ADVAPI32.dll:RegisterServiceCtrlHandlerExA // call
+  48 89 43 40                                    // mov [rbx+64], rax   the status handle
+  48 89 C1                                       // mov rcx, rax
+  48 8D 53 20                                    // lea rdx, [rbx+32]   SERVICE_STATUS: RUNNING
+  FF 15 @ADVAPI32.dll:SetServiceStatus           // call
+  48 8B 4B 48                                    // mov rcx, [rbx+72]   the start event
+  FF 15 @KERNEL32.dll:SetEvent                   // call
+  48 81 C4 28 00 00 00                           // add rsp, 40
+  5F 5E 5B 5D C3                                 // pop rdi, rsi, rbx, rbp; ret
+  win_svc_ctrl:
+  53                                             // push rbx   rsp 0 mod 16
+  48 81 EC 20 00 00 00                           // sub rsp, 32
+  4C 89 CB                                       // mov rbx, r9   svc_mem
+  83 F9 01                                       // cmp ecx, 1   SERVICE_CONTROL_STOP
+  0F 84 @win_svc_stop                            // je
+  83 F9 05                                       // cmp ecx, 5   SERVICE_CONTROL_SHUTDOWN
+  0F 84 @win_svc_stop                            // je
+  E9 @win_svc_ctrl_out                           // jmp
+  win_svc_stop:
+  C7 43 24 03 00 00 00                           // mov dword [rbx+36], 3   SERVICE_STOP_PENDING
+  48 8B 4B 40                                    // mov rcx, [rbx+64]
+  48 8D 53 20                                    // lea rdx, [rbx+32]
+  FF 15 @ADVAPI32.dll:SetServiceStatus           // call
+  48 8B 4B 50                                    // mov rcx, [rbx+80]   the stop event
+  FF 15 @KERNEL32.dll:SetEvent                   // call
+  win_svc_ctrl_out:
+  31 C0                                          // xor eax, eax   NO_ERROR
+  48 81 C4 20 00 00 00                           // add rsp, 32
+  5B C3                                          // pop rbx; ret
+}

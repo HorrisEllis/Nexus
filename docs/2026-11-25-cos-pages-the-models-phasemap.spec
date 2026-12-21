@@ -829,3 +829,24 @@ hats_addendum_2026_12_16:
 #   (232 KB; the event log is 62 MB, too heavy to read per list). The list (inference/tool-runtime /api/tools/list) carries record on each tool; the
 #   code dock's Tools panel marks each button: worked last, failed last with the why, or never called. Offering only the tools whose system answers
 #   is PG16b (b), after each tool names what it stands on.
+
+# ── ONE UNIT PER FILE 2026-12-20 (his: "can you make sure its one file per unit"; 12-19: "remember one unit per file") ──
+# The shape is the supervisor's (cos/supervisor/decide/, asks/): a folder named for what its units serve, one function a file, each with one header
+#   line; the folder's own file only says what is in it. inference/hats/hats.eg stays the one door its callers use (the drawbridge's HT.ask, the
+#   tests' H.make, H.read ...), saying nothing but its units:
+#   hats/hat/ ...... what a hat is: empty (its fields), id_of, is_id, text_or_null, all_text, wrong, no
+#   hats/kept/ ..... where and how it is kept: home, old, file_of, version_file, load, write, folders, numbers, keep
+#   hats/do/ ....... what is done to one: read, make, list, change, copy, versions, back_to, put_away, bring_back, ask
+#   hats/wear/ ..... wearing one (PG6c): own (the words, his to change in wear.settings), words, listed, said_as, said, either, wear
+#   hats/look.eg ... already one unit (BR10).
+# The JS units added 12-19 move out of the big files into their own, in folders named for them, until PG17 carries them into Emerge:
+#   inference/agent-tools/tool-record/keep.js and read.js (the door and the list call them); ui/js/code-dock/tool-record.js (one record, three
+#   representations: the mark, the words on hover, a group's count; his "different representations of the same files").
+# Proof: the same tests pass unchanged (hats 23, wear 8), the live hook wears em's hat, the Tools panel shows the marks.
+# ONE UNIT PER FILE BUILT 2026-12-20: inference/hats/ is hats.eg (only its units named) + hat/ 7, kept/ 9, do/ 10, wear/ 7, look.eg: one function a
+#   file, each with its header line. The old wear.eg is gone (its units in wear/). JS: inference/agent-tools/tool-record/keep.js and read.js (the door
+#   and the list call them, one line each); idearium/ui/js/code-dock/tool-record.js (loaded before code-dock.js). Proved: hats.test.eg 23 of 23 and 3
+#   of 3 as the restart, wear.test.eg 8 of 8, the same tests unchanged; drawbridge.eg checks ok; em's hat worn through the live hook ("em version 1");
+#   Idearium under the service's cos-core (today 6328, parent the service 5384), the Tools panel on his screen: read_file ✓, diagnose ✓,
+#   nexus_intelligence ✗ (red), each group's count of ✓, ✗ and ! in its header.
+# THE HATS A SLOTTED CORE (2026-12-20, spec and BUILT) moved 2026-12-20 to the hats core's own spec slot: inference/hats/spec/hats.spec.eg.

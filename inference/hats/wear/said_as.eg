@@ -1,0 +1,5 @@
+// said_as(label, v)  one field said on its own line, or nothing when it is empty
+fn said_as(label, v) {
+  if v == "" { return "" }
+  return label + " " + v + "\n"
+}

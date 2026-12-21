@@ -1,0 +1,29 @@
+// lang/native/efi/open.eg — the ways rt.eg opens a file.
+// a file emptied where it stands, not removed and made again: 0, or below 0 when it may not be written
+fn efi_empty(f) {
+  let info = efi_info(f)
+  if info == 0 { return -5 }
+  if (mem_get(info + 72) & 16) != 0 { return -21 }
+  if mem_get(info + 8) == 0 { return 0 }
+  mem_set(info + 8, 0)
+  return efi_of(f, 72, efi_info_name(), mem_get(efi_page(8)), info, 0)   // SetInfo
+}
+
+// the three ways rt.eg opens a file: 0 to read, 577 made or emptied, 1089 written at its end
+fn efi_open(path, flags) {
+  if flags == 0 { return efi_file(path, 1, 0) }
+  if flags == 577 {
+    let f = efi_file(path, (1 << 63) | 3, 0)
+    if f > 0 { if efi_empty(f) != 0 {
+      efi_shut(f)
+      return -13
+    } }
+    return f
+  }
+  if flags == 1089 {
+    let f = efi_file(path, (1 << 63) | 3, 0)
+    if f > 0 { efi_of(f, 56, -1, 0, 0, 0) }                               // SetPosition, past the last byte
+    return f
+  }
+  return efi_refuse("open with flags ", flags)
+}

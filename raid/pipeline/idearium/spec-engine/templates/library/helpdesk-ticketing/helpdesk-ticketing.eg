@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/helpdesk-ticketing/helpdesk-ticketing.eg — Helpdesk and ticketing: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.helpdesk-ticketing" uuid "ffa16482-6bf5-4e85-8566-3de246bbfc8e" {
+  name = "Helpdesk and ticketing"
+  domain = "web"
+  heart = ["engine"]
+  heart_does = "the ticket engine: tickets, queues, assignment, SLAs and replies"
+  demand = "ticketing scripts are CodeCanyon best sellers"
+  field map : map id "template.helpdesk-ticketing.map" uuid "e45d3c9d-66a6-4b2a-9db9-7fc63036139b" {
+    layers = ["inbox", "tickets", "queues", "assignment", "SLA timers", "replies", "knowledge base"]
+    cores = ["inbox core", "ticket engine", "queue core", "assignment core", "SLA core", "article core"]
+  }
+  field schema : schema id "template.helpdesk-ticketing.schema" uuid "1a73b642-469a-4ea2-99eb-16f0dc0f39b3" {
+    entities = ["ticket", "customer", "agent", "queue", "message", "SLA", "article"]
+  }
+  field parts : parts id "template.helpdesk-ticketing.parts" uuid "496c59be-66d2-410c-ac78-f53a54535128" {
+    purpose = "every customer question is answered, on time, by the right person"
+    axioms = ["no ticket is unowned", "SLA clocks never stop silently", "the customer sees every public reply"]
+    api = ["open a ticket by email or form", "assign", "reply", "close", "reopen", "articles"]
+    events = ["opened", "assigned", "replied", "SLA near", "SLA broken", "closed"]
+    integration = ["email", "chat widget", "the CRM"]
+    failure_modes = ["an email loop: replies matched by thread", "an agent away: reassign after a time"]
+    build_order = ["tickets from a form", "replies", "queues", "assignment", "SLAs", "email in", "articles"]
+    tests = ["a ticket by email threads right", "an SLA alarm fires", "reopen keeps history"]
+  }
+}

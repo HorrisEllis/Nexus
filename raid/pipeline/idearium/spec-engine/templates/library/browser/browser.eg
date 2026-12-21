@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/browser/browser.eg — Web browser: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.browser" uuid "8f9875ac-a431-411a-b94a-77ad78f0a274" {
+  name = "Web browser"
+  domain = "applications"
+  heart = ["engine", "runtime"]
+  heart_does = "the rendering engine turns pages into pixels; the script runtime runs each page's code in its own sandbox"
+  demand = "rare to sell whole; browser forks, kiosks, privacy browsers and embedded webviews are paid for"
+  field map : map id "template.browser.map" uuid "631f638a-a28a-4132-873d-9683384f3dbc" {
+    layers = ["network", "parser", "layout and rendering engine", "script runtime", "sandbox per tab", "storage", "shell and tabs", "extensions"]
+    cores = ["network core", "parse core", "layout engine", "paint core", "script runtime", "sandbox core", "storage core", "extension runtime"]
+  }
+  field schema : schema id "template.browser.schema" uuid "925488ef-bb32-4baf-821f-8476e5f10f1b" {
+    entities = ["page", "tab", "request", "cookie", "history entry", "bookmark", "extension"]
+  }
+  field parts : parts id "template.browser.parts" uuid "f4a4eaa5-1589-4f91-b959-7a184c9a12b3" {
+    purpose = "a person opens any page safely and fast, many at once"
+    axioms = ["each tab is sandboxed", "a page never reads another site's data", "the shell never freezes for a page"]
+    api = ["open a URL", "back and forward", "tabs", "bookmarks", "downloads", "extensions"]
+    events = ["navigated", "loaded", "crashed tab", "download done", "permission asked"]
+    integration = ["the web", "the OS for files, camera and notifications", "extensions"]
+    failure_modes = ["a page hangs: its tab is stopped, others live", "a hostile page: sandbox and site isolation"]
+    build_order = ["fetch and show plain HTML", "layout", "paint", "scripts", "tabs", "sandboxing", "storage"]
+    tests = ["a standard test suite of pages", "a crashed tab leaves the rest", "memory per tab"]
+  }
+}

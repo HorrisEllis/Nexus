@@ -2,6 +2,7 @@
 use "../../../egx/host/sceneview.eg" as sv
 use "../../../board.eg" as B
 use "../../../emergence.eg" as E
+use "../../../coreface.eg" as F
 use "../worked/rules/values.eg" as V
 let ME = "@NAME@"
 let STARTS = @STARTS@
@@ -17,6 +18,29 @@ fn _looks(cv) {
   let head = ME + ".face|"
   for k in keys(cv.looks) { if k starts_with head { m[slice(k, len(head), len(k))] = cv.looks[k] } }
   return m
+}
+/** its scene in the colours its words give it (coreface.eg): the ground, what is typed, what is told. What is changed on itself is laid over this */
+fn _dressed(s) {
+  let l = F.look_of({ title: @SAID_TITLE@, about: @SAID@ })
+  var out = clone(s)
+  var root = clone(s.scene.root)
+  root.fill = { gradient: { from: l.deep, to: l.low, dir: "r" } }
+  var kids = []
+  for e0 in root.children {
+    var e = clone(e0)
+    if e.id == "title" { e.color = l.ink }
+    else if e.id starts_with "name_" { e.color = l.dim }
+    else if e.type == "button" {
+      e.fill = l.pane
+      e.color = l.ink
+    }
+    else if e.id == "value_" + WORKED[len(WORKED) - 1] { e.color = l.go } else { e.color = l.ink }
+    kids[len(kids)] = e
+  }
+  root.children = kids
+  out.scene = clone(s.scene)
+  out.scene.root = root
+  return out
 }
 fn _num(t) {
   var n = null
@@ -45,7 +69,7 @@ fn draw(cv, m) {
     if typing != "" { v[picked] = typing + "_" }
     looks["value_" + picked + ".fill"] = look(cv, "picked")
   }
-  drawn = sv.show(scene, { x: look(cv, "x"), y: look(cv, "y") }, v, {}, looks, ME + ".face")
+  drawn = sv.show(_dressed(scene), { x: look(cv, "x"), y: look(cv, "y") }, v, {}, looks, ME + ".face")
   B.say(cv, ME, "edit:" + ME, filter(drawn.edits, fn(e) = not (e.key starts_with "value_" and e.key ends_with ".text")))
   return null
 }

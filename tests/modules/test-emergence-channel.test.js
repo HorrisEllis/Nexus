@@ -145,7 +145,7 @@ const PATTERNS = [
         // 2026-11-14 — James: "b) Move it into Intelligence as its own view, since it's Intelligence's work, and drop it from COS's sidebar."
         // The view is Intelligence's own (intelligence/ui/emergence/); here it is served as Intelligence serves it, its reads answered with the
         // same data COS's door gives (the stand-in Intelligence behind it).
-        const IV = path.join(__dirname, '..', '..', 'intelligence', 'ui', 'emergence');
+        const IV = path.join(__dirname, '..', '..', 'raid', 'intelligence', 'ui', 'emergence');
         const iv = require('http').createServer(async (q, r) => { const u = q.url.split('?')[0];
           const m = /^\/api\/intelligence\/emergence\/(patterns|liminal|sessions)$/.exec(u);
           if (m) { const x = await getJ(`${cp}/api/cos/emergence/${m[1]}`); r.writeHead(x.status, { 'content-type': 'application/json' }); return r.end(x.body); }

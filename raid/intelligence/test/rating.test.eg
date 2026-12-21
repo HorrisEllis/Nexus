@@ -67,7 +67,7 @@ test "compound and ripple: its failure spread hop by hop, classed as the compoun
 }
 
 test "the graph is read from the code's own use lines; tests apart, each counted on what it uses" {
-  let root = "intelligence/data/test-rating"
+  let root = "raid/intelligence/data/test-rating"
   if path_exists(root) { remove_path(root) }
   make_dir(root + "/m/sub")
   write_file(root + "/m/a.eg", "fn one(): num = 1\n")

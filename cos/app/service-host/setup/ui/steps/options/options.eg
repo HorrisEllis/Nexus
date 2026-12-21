@@ -1,0 +1,310 @@
+// the face of options.
+field options-row : group id "options-row" uuid "51f1dcef-2d4f-4aa9-a35a-b47792da3391" {
+  grow = 1
+  field when : map id "options-row.when" uuid "bcfa655b-6289-4c25-b395-ea1b41ebf3b4" {
+    field = "screen"
+    in = ["options"]
+  }
+  field layout : map id "options-row.layout" uuid "79e13bf7-2538-4c4a-a7d7-714171a1e866" {
+    dir = "row"
+    align = "stretch"
+  }
+  field options-left : group id "options-left" uuid "04920e30-41f8-4804-ace7-dd07a045019b" {
+    w = 64
+  }
+  field options-col : group id "options-col" uuid "02471292-6685-469d-8743-31c1effb741e" {
+    grow = 1
+    field layout : map id "options-col.layout" uuid "2bdc76d9-3517-4180-bf5b-99991f72f766" {
+      dir = "col"
+      align = "stretch"
+    }
+    field o-gap : group id "o-gap" uuid "7d335890-1005-4443-80e0-96cb4a8ff599" {
+      h = 6
+    }
+    field o-head : text id "o-head" uuid "b10de03d-8fa0-4d6b-b700-e921001e40b4" {
+      h = 36
+      size = 3
+      color = [242, 244, 255]
+      text = "What else to put in"
+    }
+    field o-emerge : group id "o-emerge" uuid "ec39a013-bcf1-4d26-a9fe-134467e21e05" {
+      h = 40
+      field layout : map id "o-emerge.layout" uuid "1b5fb4a2-a86f-4591-a256-3a3980fd6923" {
+        dir = "row"
+        align = "center"
+      }
+      field o-emerge-in : group id "o-emerge-in" uuid "100f2cb3-2749-4c44-b1f4-fdd59fcb77eb" {
+        h = 28
+        w = 0
+      }
+      field o-emerge-on : button id "o-emerge-on" uuid "fb03696c-0667-4bd3-a659-54af5780dd8a" {
+        w = 28
+        h = 28
+        label = "x"
+        on = "ask Steps.toggle emerge"
+        radius = 8
+        field fill : map id "o-emerge-on.fill" uuid "15a779d9-0afd-430b-b7d3-6ef713b25bf9" {
+          field gradient : map id "o-emerge-on.fill.gradient" uuid "c02be1d3-2950-401c-94ff-416cae6b3364" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field when : map id "o-emerge-on.when" uuid "bcb4acef-7237-48f8-87af-5749c693aa7f" {
+          field = "emerge"
+          in = [true]
+        }
+      }
+      field o-emerge-off : button id "o-emerge-off" uuid "46f55d95-a9dd-4be3-81a7-f38fe661c3c0" {
+        w = 28
+        h = 28
+        label = " "
+        on = "ask Steps.toggle emerge"
+        radius = 8
+        fill = [10, 12, 22]
+        hover_fill = [32, 36, 60]
+        color = [4, 5, 12]
+        field border : map id "o-emerge-off.border" uuid "484e7931-d425-407d-b124-25de1146ae69" {
+          width = 1
+          color = [80, 90, 130]
+        }
+        field when : map id "o-emerge-off.when" uuid "72dca95b-9d1c-4453-81c9-150e8d236bd3" {
+          field = "emerge"
+          in = [false]
+        }
+      }
+      field o-emerge-gap : group id "o-emerge-gap" uuid "8ebf7efc-9e5c-4505-8d6e-15a6253e19fc" {
+        h = 28
+        w = 16
+      }
+      field o-emerge-label : text id "o-emerge-label" uuid "990b88f1-dad5-4d89-aa46-6eba4fc10a2b" {
+        h = 28
+        grow = 1
+        size = 2
+        color = [242, 244, 255]
+        text = "Emerge  -  the language everything here is built in"
+      }
+    }
+    field o-emerge_sdk : group id "o-emerge_sdk" uuid "a5a5279f-f0b8-4276-924d-5fe5913554f9" {
+      h = 40
+      field layout : map id "o-emerge_sdk.layout" uuid "7ac28633-b8ad-458f-90ea-f5fd7d64b0e5" {
+        dir = "row"
+        align = "center"
+      }
+      field o-emerge_sdk-in : group id "o-emerge_sdk-in" uuid "cb28b00b-2ef5-4317-ae76-59e36cab3963" {
+        h = 28
+        w = 44
+      }
+      field o-emerge_sdk-on : button id "o-emerge_sdk-on" uuid "b03dcc7b-8c2f-43e4-bf2e-2c09310c707a" {
+        w = 28
+        h = 28
+        label = "x"
+        on = "ask Steps.toggle emerge_sdk"
+        radius = 8
+        field fill : map id "o-emerge_sdk-on.fill" uuid "261bb6c6-f536-4d5f-aa60-a33a79666c72" {
+          field gradient : map id "o-emerge_sdk-on.fill.gradient" uuid "2b5b73d5-e5c7-4e97-a790-cd45db9db305" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field when : map id "o-emerge_sdk-on.when" uuid "04423bf9-fcc8-4b84-97b6-5bf46f172d11" {
+          field = "emerge_sdk"
+          in = [true]
+        }
+      }
+      field o-emerge_sdk-off : button id "o-emerge_sdk-off" uuid "d48cba4a-7b88-44ec-8ec7-ed9f70f25e09" {
+        w = 28
+        h = 28
+        label = " "
+        on = "ask Steps.toggle emerge_sdk"
+        radius = 8
+        fill = [10, 12, 22]
+        hover_fill = [32, 36, 60]
+        color = [4, 5, 12]
+        field border : map id "o-emerge_sdk-off.border" uuid "e27e20d3-e566-4e74-90ac-0e21343a7ebd" {
+          width = 1
+          color = [80, 90, 130]
+        }
+        field when : map id "o-emerge_sdk-off.when" uuid "976a0995-1f53-4bd2-865f-009829530fdc" {
+          field = "emerge_sdk"
+          in = [false]
+        }
+      }
+      field o-emerge_sdk-gap : group id "o-emerge_sdk-gap" uuid "7d854f99-e007-4469-ad51-df858fc5c727" {
+        h = 28
+        w = 16
+      }
+      field o-emerge_sdk-label : text id "o-emerge_sdk-label" uuid "9e9b0851-a45e-405a-a432-58fc592b65d5" {
+        h = 28
+        grow = 1
+        size = 2
+        color = [242, 244, 255]
+        text = "Emerge SDK"
+      }
+    }
+    field o-egx_sdk : group id "o-egx_sdk" uuid "4d054d6a-9817-4391-a9f7-afe67959f676" {
+      h = 40
+      field layout : map id "o-egx_sdk.layout" uuid "061f0050-0e10-4292-8d08-f6e33679154e" {
+        dir = "row"
+        align = "center"
+      }
+      field o-egx_sdk-in : group id "o-egx_sdk-in" uuid "707bb8ab-e770-46ab-abb4-6f4538bf0fb1" {
+        h = 28
+        w = 44
+      }
+      field o-egx_sdk-on : button id "o-egx_sdk-on" uuid "0eb5470d-5caa-46c8-ba32-1c8925de286c" {
+        w = 28
+        h = 28
+        label = "x"
+        on = "ask Steps.toggle egx_sdk"
+        radius = 8
+        field fill : map id "o-egx_sdk-on.fill" uuid "f2481022-a25d-4df6-82d3-fe429743895d" {
+          field gradient : map id "o-egx_sdk-on.fill.gradient" uuid "e244f965-295b-469b-af31-1b802c424b03" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field when : map id "o-egx_sdk-on.when" uuid "0752f7e8-aa4d-461a-b414-b18af59b74d2" {
+          field = "egx_sdk"
+          in = [true]
+        }
+      }
+      field o-egx_sdk-off : button id "o-egx_sdk-off" uuid "04923edb-f12f-47c0-a54b-da0610c6608a" {
+        w = 28
+        h = 28
+        label = " "
+        on = "ask Steps.toggle egx_sdk"
+        radius = 8
+        fill = [10, 12, 22]
+        hover_fill = [32, 36, 60]
+        color = [4, 5, 12]
+        field border : map id "o-egx_sdk-off.border" uuid "70aac8c2-6e0e-42e7-84a1-640d488d6515" {
+          width = 1
+          color = [80, 90, 130]
+        }
+        field when : map id "o-egx_sdk-off.when" uuid "6c5238a4-0f97-4f6e-8439-aead5a0f5633" {
+          field = "egx_sdk"
+          in = [false]
+        }
+      }
+      field o-egx_sdk-gap : group id "o-egx_sdk-gap" uuid "d174a1b8-02ca-4edb-b8de-29463f3e4e3b" {
+        h = 28
+        w = 16
+      }
+      field o-egx_sdk-label : text id "o-egx_sdk-label" uuid "cb079fb8-852e-4b8e-8470-74c6b7f6e014" {
+        h = 28
+        grow = 1
+        size = 2
+        color = [242, 244, 255]
+        text = "EmergentGraphics SDK"
+      }
+    }
+    field o-pillar_sdk : group id "o-pillar_sdk" uuid "eb530fd0-6c5a-418a-8fe9-5c1f65b8ccc2" {
+      h = 40
+      field layout : map id "o-pillar_sdk.layout" uuid "b26a8520-cf56-4aa5-86d9-86ba0aafefe6" {
+        dir = "row"
+        align = "center"
+      }
+      field o-pillar_sdk-in : group id "o-pillar_sdk-in" uuid "3df4e994-fafb-4642-b92b-3267bcd9b6be" {
+        h = 28
+        w = 44
+      }
+      field o-pillar_sdk-on : button id "o-pillar_sdk-on" uuid "696bc3ec-b944-437b-88e5-e90f93628621" {
+        w = 28
+        h = 28
+        label = "x"
+        on = "ask Steps.toggle pillar_sdk"
+        radius = 8
+        field fill : map id "o-pillar_sdk-on.fill" uuid "8a231a78-0165-461a-a970-10e47ea051a7" {
+          field gradient : map id "o-pillar_sdk-on.fill.gradient" uuid "7e347c6b-9288-425d-b08b-80fffd35dc51" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field when : map id "o-pillar_sdk-on.when" uuid "dd977bc1-52f4-4ac9-bf3c-465b1e55360e" {
+          field = "pillar_sdk"
+          in = [true]
+        }
+      }
+      field o-pillar_sdk-off : button id "o-pillar_sdk-off" uuid "f78c5c9b-69e3-4b2f-bf0b-1d92ac52905a" {
+        w = 28
+        h = 28
+        label = " "
+        on = "ask Steps.toggle pillar_sdk"
+        radius = 8
+        fill = [10, 12, 22]
+        hover_fill = [32, 36, 60]
+        color = [4, 5, 12]
+        field border : map id "o-pillar_sdk-off.border" uuid "9c39d1e9-e323-48aa-a4c8-341cd85d155a" {
+          width = 1
+          color = [80, 90, 130]
+        }
+        field when : map id "o-pillar_sdk-off.when" uuid "9dfe99ac-b338-4fc5-971d-5dc32bb5d88f" {
+          field = "pillar_sdk"
+          in = [false]
+        }
+      }
+      field o-pillar_sdk-gap : group id "o-pillar_sdk-gap" uuid "ba627d44-1b8c-48ab-9130-98bb143f7441" {
+        h = 28
+        w = 16
+      }
+      field o-pillar_sdk-label : text id "o-pillar_sdk-label" uuid "a141adc5-413a-4a89-b451-a47529bec632" {
+        h = 28
+        grow = 1
+        size = 2
+        color = [242, 244, 255]
+        text = "Pillar SDK"
+      }
+    }
+    field o-fp : group id "o-fp" uuid "7cd9528f-7c97-4680-bb9c-b057b6dde3a8" {
+      h = 40
+      field layout : map id "o-fp.layout" uuid "85bb8ed3-b8c2-413a-8448-047c27d49334" {
+        dir = "row"
+        align = "center"
+      }
+      field o-fp-in : group id "o-fp-in" uuid "ccb2f01d-2115-4a38-b13f-93f77feb10fc" {
+        h = 28
+        w = 44
+      }
+      field o-fp-box : rect id "o-fp-box" uuid "1b5541d6-a0e4-4a85-9a65-8cd3d40140f2" {
+        w = 28
+        h = 28
+        radius = 8
+        fill = [8, 9, 16]
+        field border : map id "o-fp-box.border" uuid "99fe587f-f9f9-42bb-aaff-4da7e0ee11f7" {
+          width = 1
+          color = [40, 44, 64]
+        }
+      }
+      field o-fp-gap : group id "o-fp-gap" uuid "c5bac580-321d-42f6-a594-b279005a4645" {
+        h = 28
+        w = 16
+      }
+      field o-fp-label : text id "o-fp-label" uuid "0e49ee6a-08e0-4904-bdd6-74f33623fa35" {
+        h = 28
+        grow = 1
+        size = 2
+        color = [70, 78, 104]
+        text = "FieldPacket SDK  -  coming soon"
+      }
+    }
+  }
+  field options-right : group id "options-right" uuid "fcfa012a-cf9d-4414-98f3-017b56fe986d" {
+    w = 64
+  }
+}

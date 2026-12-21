@@ -1,0 +1,36 @@
+// rule_gaps(dir, name, w)  every rule of the spec that no part does yet, an open slot of the project's own core (EMB27 c4): { id: "rules/<rule id>", holds: the rule's own sentence }
+// in its core file's slots. Its folder is empty, so the core's slots table (core/tree/slots.eg) shows it open: the gap, in the project's own database, met only by a file put in its
+// folder (c3). Breaking it down is more slots under its path. → how many are open. w: the spec as written.eg reads it (a rule's unit has body false until a part does it).
+// James Brooks, 2026-12-19: "also all gaps need to be labled and logged to the project ledger," · "theyre node types. but each step, piece, task is a contract that has to equate to a
+// tangible file." · "yes and everything is broken down one by one, each component, recursivelt"
+use "../../../../../../../emerge/kinds/spec/written.eg" as W
+use "../../../../../../../emerge/emerge/lang/cie/core/tree/find.eg" as T
+/** a sentence as an Emerge string's inside: its escapes, and braces that would be read as a value */
+fn _said(s) = replace(replace(replace(replace(replace(s, "\\", "\\\\"), "\"", "\\\""), "\{", "\\\{"), "\}", "\\\}"), "\n", " ")
+/** a slot is open while nothing is in its folder */
+fn _open(dir, id) {
+  if not path_exists(dir + "/" + id) { return true }
+  return len(list_dir(dir + "/" + id)) == 0
+}
+fn rule_gaps(dir, name, w) {
+  var done = []
+  for u in W.units(w) { if u.layer == "rules" and u.body == true { done = push(done, u.name) } }
+  let f = T.core_file(dir)
+  if f == null { return 0 }
+  let have = T.slot_names(dir)
+  var add = ""
+  var open = 0
+  for r in w.rules {
+    let id = "rules/" + r.id
+    if not (done contains r.id) {
+      if not (have contains id) { add = add + "    \{ id: \"" + id + "\", holds: \"" + _said(r.says) + "\" \},\n" }
+      if _open(dir, id) { open = open + 1 }
+    }
+  }
+  if add != "" {
+    let t = read_file(dir + "/" + f)
+    let at = find_text(t, "\n  slots: [\n")
+    if at >= 0 { write_bytes(dir + "/" + f, bytes(slice(t, 0, at + 12) + add + slice(t, at + 12, len(t)))) }
+  }
+  return open
+}

@@ -1,0 +1,13 @@
+/** F2d-1: a module's id made from its path, the same whichever modules come before it; two paths that meet take more digits */
+var ID_PATHS = {}
+fn module_id(path) {
+  let h = hex(sha256(path))
+  var w = 8
+  var id = "m" + slice(h, 0, w)
+  while has(ID_PATHS, id) and ID_PATHS[id] != path {
+    w += 4
+    id = "m" + slice(h, 0, w)
+  }
+  ID_PATHS[id] = path
+  return id
+}

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/audio-plugin-daw/audio-plugin-daw.eg — Audio tool or plugin (DAW, synth, effect): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.audio-plugin-daw" uuid "6196e128-8efb-457e-a4dd-905cf3f8f375" {
+  name = "Audio tool or plugin (DAW, synth, effect)"
+  domain = "applications"
+  heart = ["engine"]
+  heart_does = "the audio engine renders sound in small blocks on a hard deadline, every block"
+  demand = "audio plugins sell well on their own stores; Eravos and Ripple are James's"
+  field map : map id "template.audio-plugin-daw.map" uuid "1179af44-7f84-4708-8cb0-725d72fd6850" {
+    layers = ["device", "audio engine", "voices and effects", "parameters", "presets", "interface"]
+    cores = ["device core", "audio engine", "voice core", "effect core", "parameter core", "preset core"]
+  }
+  field schema : schema id "template.audio-plugin-daw.schema" uuid "756f0af1-2148-4b07-8aab-a3e94b9e1584" {
+    entities = ["voice", "parameter", "preset", "track", "clip", "automation point"]
+  }
+  field parts : parts id "template.audio-plugin-daw.parts" uuid "179e9d1a-0e16-4df0-8a8e-b3616d6a5241" {
+    purpose = "a musician shapes sound live without clicks or delay"
+    axioms = ["the audio thread never waits and never allocates", "a parameter change is smooth", "presets load the same sound every time"]
+    api = ["play notes", "turn knobs", "save and load a preset", "record"]
+    events = ["note on", "note off", "preset loaded", "overload"]
+    integration = ["a host (VST, AU, CLAP) or the sound card directly"]
+    failure_modes = ["an overload: drop voices, never the block", "a slow disk: stream ahead"]
+    build_order = ["a sine to the speakers", "a voice with an envelope", "parameters", "presets", "the interface", "host formats"]
+    tests = ["no dropouts at the smallest buffer", "the same preset sounds the same", "CPU per voice"]
+  }
+}

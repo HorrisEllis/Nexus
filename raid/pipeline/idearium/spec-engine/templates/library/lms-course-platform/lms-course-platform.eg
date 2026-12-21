@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/lms-course-platform/lms-course-platform.eg — Online course platform (LMS): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.lms-course-platform" uuid "c7890352-c3b0-43c1-9f1b-7b9e8ace1012" {
+  name = "Online course platform (LMS)"
+  domain = "web"
+  heart = ["engine", "runtime"]
+  heart_does = "the learning engine: courses, lessons, progress, quizzes and certificates"
+  demand = "course platforms sell on CodeCanyon; e-learning builds are common on Upwork"
+  field map : map id "template.lms-course-platform.map" uuid "bf9cc0ce-e912-4b3d-a2c1-a05c00ffc291" {
+    layers = ["courses", "lessons and media", "enrolment", "progress", "quizzes", "certificates", "payments"]
+    cores = ["course core", "lesson core", "enrolment core", "progress engine", "quiz core", "certificate core"]
+  }
+  field schema : schema id "template.lms-course-platform.schema" uuid "62d5e4c6-4faf-40d9-961b-9de36f92e231" {
+    entities = ["course", "lesson", "student", "enrolment", "progress", "quiz", "answer", "certificate"]
+  }
+  field parts : parts id "template.lms-course-platform.parts" uuid "a401d707-3fd3-43c1-9fd5-f86cccb835a1" {
+    purpose = "a student learns step by step and can prove it"
+    axioms = ["progress is never lost", "a lesson unlocks by the rules", "a certificate can be checked by anyone"]
+    api = ["enrol", "watch and read", "take a quiz", "see progress", "get a certificate"]
+    events = ["enrolled", "lesson done", "quiz passed", "course finished"]
+    integration = ["payments", "video hosting", "email"]
+    failure_modes = ["a video fails: another quality", "a quiz cheat: questions drawn from a pool"]
+    build_order = ["a course with one lesson", "enrolment", "progress", "quizzes", "certificates", "payments"]
+    tests = ["progress survives devices", "a certificate checks", "a locked lesson stays locked"]
+  }
+}

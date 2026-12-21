@@ -46,70 +46,14 @@ if not exist "%EMERGE%" (
 )
 echo ok >> "%OUT%"
 
-echo == old service NexusCOS, if present >> "%OUT%"
-sc.exe query NexusCOS >nul 2>&1
-if not errorlevel 1 (
-  sc.exe stop NexusCOS >> "%OUT%" 2>&1
-  call :waitstop NexusCOS
-  sc.exe delete NexusCOS >> "%OUT%" 2>&1
-) else (
-  echo none >> "%OUT%"
-)
-
-echo == COS before, if present (stopped and removed: a clean install) >> "%OUT%"
-sc.exe query COS >nul 2>&1
-if not errorlevel 1 (
-  sc.exe stop COS >> "%OUT%" 2>&1
-  call :waitstop COS
-  sc.exe delete COS >> "%OUT%" 2>&1
-  timeout /t 3 /nobreak >nul
-) else (
-  echo none >> "%OUT%"
-)
-if "%MODE%"=="remove" goto removed
-
-echo == build COS's core from cos\app\service-host\cos-core.eg >> "%OUT%"
-"%EMERGE%" cos\app\service-host\cos-core.eg -o "%CORE%" --target windows >> "%OUT%" 2>&1
+echo == COS Setup's work, built here (setup-work\work.eg, HR5): it writes every step to %OUT% >> "%OUT%"
+"%EMERGE%" cos\app\service-host\setup-work\work.eg -o cos\app\service-host\bin\cos-setup-work.exe --target windows >> "%OUT%" 2>&1
 if errorlevel 1 (
-  echo FAILED: COS's core did not build, see above.>> "%OUT%"
+  echo FAILED: COS Setup's work did not build, see above.>> "%OUT%"
   goto fail
 )
-
-echo == install COS (emerge.exe %SPEC% --do install) >> "%OUT%"
-"%EMERGE%" "%SPEC%" --do install >> "%OUT%" 2>&1
-if errorlevel 1 (
-  echo FAILED: the install step returned an error, see above.>> "%OUT%"
-  goto fail
-)
-sc.exe config COS start= auto >> "%OUT%" 2>&1
-
-echo == start COS >> "%OUT%"
-sc.exe start COS >> "%OUT%" 2>&1
-if not defined QUIET echo waiting 15 s for COS and the cores it hears ...
-timeout /t 15 /nobreak >nul
-echo == COS after 15 s >> "%OUT%"
-sc.exe query COS >> "%OUT%" 2>&1
-"%EMERGE%" "%SPEC%" --do status >> "%OUT%" 2>&1
-echo. >> "%OUT%"
-echo == the cores COS's supervisor hears beating (cos\data\supervisor\heard.json) >> "%OUT%"
-type "cos\data\supervisor\heard.json" >> "%OUT%" 2>&1
-echo. >> "%OUT%"
-sc.exe query COS | find "RUNNING" >nul 2>&1
-if errorlevel 1 (
-  echo FAILED: COS is installed but not running, see above.>> "%OUT%"
-  goto fail
-)
-echo DONE: COS is installed and running, automatic at boot.>> "%OUT%"
-if not defined QUIET (
-  type "%OUT%"
-  echo.
-  echo Done. Services ^(services.msc^): COS, Running, Automatic.
-  pause
-)
-exit /b 0
-
-:removed
-echo DONE: COS is removed. COS's window starts Nexus itself again.>> "%OUT%"
+cos\app\service-host\bin\cos-setup-work.exe %MODE%
+if errorlevel 1 goto fail
 if not defined QUIET (
   type "%OUT%"
   pause

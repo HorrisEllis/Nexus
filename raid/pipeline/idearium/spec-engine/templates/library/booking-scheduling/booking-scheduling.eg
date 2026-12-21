@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/booking-scheduling/booking-scheduling.eg — Booking and scheduling platform: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.booking-scheduling" uuid "8c071b07-d114-42bf-9b50-d779cb49c92c" {
+  name = "Booking and scheduling platform"
+  domain = "web"
+  heart = ["engine"]
+  heart_does = "the booking engine: availability, slots, rules and reminders"
+  demand = "booking and appointment platforms are CodeCanyon and Fiverr regulars (salons, clinics, tutors)"
+  field map : map id "template.booking-scheduling.map" uuid "4b9de33c-c84b-4c5e-a6e0-01b82c73ea04" {
+    layers = ["services", "staff", "availability", "booking", "payments", "reminders", "calendar sync"]
+    cores = ["service core", "staff core", "availability engine", "booking core", "payment core", "reminder core"]
+  }
+  field schema : schema id "template.booking-scheduling.schema" uuid "05969769-e6d7-4feb-8944-2c0f0eae4d04" {
+    entities = ["service", "staff member", "slot", "booking", "customer", "payment", "reminder"]
+  }
+  field parts : parts id "template.booking-scheduling.parts" uuid "3c125ac4-151e-4480-a6e4-137c709c7f92" {
+    purpose = "a customer books a time that is really free, and shows up"
+    axioms = ["a slot is never booked twice", "time zones are always right", "a reminder always goes"]
+    api = ["see free slots", "book", "reschedule", "cancel", "pay a deposit"]
+    events = ["booked", "rescheduled", "cancelled", "reminded", "no-show"]
+    integration = ["calendars (Google, Outlook)", "payments", "email and SMS"]
+    failure_modes = ["two book one slot: hold it during checkout", "a calendar sync fails: retry, warn staff"]
+    build_order = ["services and staff", "availability", "booking", "reminders", "payments", "calendar sync"]
+    tests = ["across time zones", "the last slot taken twice", "cancel within the rules"]
+  }
+}

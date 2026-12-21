@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/device-driver/device-driver.eg — Device driver: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.device-driver" uuid "44ad1987-bacd-4698-a4ce-c795d6f89825" {
+  name = "Device driver"
+  domain = "systems"
+  heart = ["kernel"]
+  heart_does = "speaks one device's language for the kernel: its registers, buffers and interrupts, so the rest of the system sees a plain device"
+  demand = "specialist work (audio, USB, printers); the Kernel Doors audio work in Emerge is one"
+  field map : map id "template.device-driver.map" uuid "6d2a1176-da69-41c6-8af0-3b875b687d80" {
+    layers = ["device bus", "driver", "kernel interface", "user library"]
+    cores = ["bus core", "buffer core", "interrupt core", "property core"]
+  }
+  field schema : schema id "template.device-driver.schema" uuid "fa7465a5-7632-4ccc-86d6-3cedae30101a" {
+    entities = ["device", "buffer", "property", "request", "state"]
+  }
+  field parts : parts id "template.device-driver.parts" uuid "e1ebb8f9-efe5-4d01-86a1-d1496a399e70" {
+    purpose = "one kind of device works for every program through the kernel's plain interface"
+    axioms = ["the driver never blocks the kernel", "every buffer has an owner", "a device gone is a normal event, not a crash"]
+    api = ["open", "close", "read and write a buffer", "get and set a property", "report position"]
+    events = ["device arrived", "device removed", "buffer done", "error from the device"]
+    integration = ["the OS kernel's driver model", "a user library programs call"]
+    failure_modes = ["the device refuses a format: list what it takes and pick one", "a lost interrupt: a timeout reads the state"]
+    build_order = ["find the device", "read its properties", "open it", "one buffer through", "streaming", "removal while in use"]
+    tests = ["plug and unplug while running", "the longest run without a glitch", "every format the device lists"]
+  }
+}

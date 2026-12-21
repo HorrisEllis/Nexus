@@ -1,0 +1,42 @@
+// lang/cie/gate/record.eg — LE4: an entry taken. The entry is a field: spec, addendum, why, words, by, tests (test programs, each an .eg from here). Each test is
+// built and run now; one that does not pass refuses it. → change.eg's { ok, version, delta } or { ok: false, why }. Native subset: yes.
+use "../change.eg" as C
+use "../../../../kinds/core/box.eg" as bx
+use "./begin.eg" as BG
+
+fn _names(t) {
+  let cut = split(replace(t, "\\", "/"), "/")
+  return replace(cut[len(cut) - 1], ".eg", "")
+}
+/** built aside and run: { name, passed, says } */
+fn _run(compiler, target, sys, t) {
+  let dir = C.home(sys) + "/tests"
+  if not path_exists(dir) { make_dir(dir) }
+  let exe = dir + "/" + _names(t) + ".exe"
+  if path_exists(exe) { remove_path(exe) }
+  var words = [t, "-o", exe, "--target", target, "--no-changes"]
+  if t ends_with ".test.eg" { words = push(words, "--test") }
+  let b = proc_run(compiler, words)
+  if not path_exists(exe) { return { name: t, passed: false, says: "did not build: " + trim(str(get(b, "out", "")) + " " + str(get(b, "err", ""))) } }
+  let r = proc_run(exe, [dir])
+  remove_path(exe)
+  return { name: t, passed: r.code == 0, says: trim(str(get(r, "out", ""))) }
+}
+fn take(sys, entry, compiler, target) {
+  if not path_exists(entry) { return { ok: false, why: "no entry at " + entry } }
+  let p = bx.parse(read_file(entry), [])
+  if not p.ok or len(p.boxes) != 1 { return { ok: false, why: entry + ": an entry is one field" } }
+  let e = p.boxes[0].fields
+  if trim(str(get(e, "why", ""))) == "" { return { ok: false, why: "an entry says why" } }
+  BG.begin(sys)
+  var ran = []
+  for t in get(e, "tests", []) {
+    let r = _run(compiler, target, sys, t)
+    var mark = "FAILED  "
+    if r.passed { mark = "passed  " }
+    print("  " + mark + t)
+    if not r.passed { print(r.says) }
+    ran = push(ran, { name: r.name, passed: r.passed })
+  }
+  return C.add(sys, { spec: get(e, "spec", ""), addendum: get(e, "addendum", ""), why: e.why, words: get(e, "words", []), by: get(e, "by", ""), tests: ran })
+}

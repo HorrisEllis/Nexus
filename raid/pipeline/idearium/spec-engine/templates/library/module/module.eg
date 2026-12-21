@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/module/module.eg — Module (one unit inside a system): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.module" uuid "dbdc8532-718b-4c63-a0c3-c5f6b30159e3" {
+  name = "Module (one unit inside a system)"
+  domain = "developer"
+  heart = ["runtime"]
+  heart_does = "a module is hosted by its system's runtime: one job, its own data, a door in and out"
+  demand = "the unit every larger template is made of"
+  field map : map id "template.module.map" uuid "5aea2bde-2e68-470e-a352-c1aff9a6e982" {
+    layers = ["door in", "the job", "its data", "door out"]
+    cores = ["door core", "job core", "data core"]
+  }
+  field schema : schema id "template.module.schema" uuid "a038f520-57c9-4bdc-9223-0404331bfec3" {
+    entities = ["request", "result", "its own records"]
+  }
+  field parts : parts id "template.module.parts" uuid "a4827dde-a2f4-47eb-8682-48c35726845d" {
+    purpose = "one job done in one place, which any system can use"
+    axioms = ["one job", "its own data", "nothing reaches inside it but through its door"]
+    api = ["its door: what it takes and what it gives"]
+    events = ["started", "did its job", "failed"]
+    integration = ["the system that hosts it"]
+    failure_modes = ["it fails: the system goes on and says so"]
+    build_order = ["the door", "the job", "its data", "its test"]
+    tests = ["its door with good and bad input", "the system without it"]
+  }
+}

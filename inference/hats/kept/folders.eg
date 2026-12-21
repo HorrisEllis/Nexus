@@ -1,0 +1,4 @@
+// folders(id)  the folders a hat and its versions are kept in, made when missing
+use "./home.eg" as Ho
+use "./old.eg" as O
+fn folders(id) { for d in ["inference", "inference/inference.database", Ho.home(), O.old(), O.old() + "/" + id] { if not is_dir(d) { make_dir(d) } } }

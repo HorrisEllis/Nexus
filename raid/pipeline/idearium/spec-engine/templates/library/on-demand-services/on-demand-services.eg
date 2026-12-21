@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/on-demand-services/on-demand-services.eg — On-demand services app (rides, delivery, handyman): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.on-demand-services" uuid "e869fc8f-0808-4501-a3a6-4a779d36011e" {
+  name = "On-demand services app (rides, delivery, handyman)"
+  domain = "web"
+  heart = ["engine"]
+  heart_does = "the dispatch engine matches requests to nearby providers live, and tracks the job"
+  demand = "on-demand clone scripts are CodeCanyon best sellers"
+  field map : map id "template.on-demand-services.map" uuid "94e57473-d472-4394-ac94-9c1aa576c525" {
+    layers = ["customer app", "provider app", "dispatch", "live location", "pricing", "payments", "ratings", "admin"]
+    cores = ["request core", "provider core", "dispatch engine", "location core", "pricing core", "payment core", "rating core"]
+  }
+  field schema : schema id "template.on-demand-services.schema" uuid "8c35ebe3-d169-4d10-9b2d-ebc6dd1cdd8d" {
+    entities = ["customer", "provider", "request", "job", "location", "price", "payment", "rating"]
+  }
+  field parts : parts id "template.on-demand-services.parts" uuid "e28159eb-eabf-4a6c-ab60-601f9dcfb47f" {
+    purpose = "a customer asks, a nearby provider comes, both are paid and safe"
+    axioms = ["one job, one provider", "price agreed before", "live location only during a job"]
+    api = ["request", "accept", "track", "complete", "pay", "rate"]
+    events = ["requested", "matched", "arrived", "done", "paid", "rated", "cancelled"]
+    integration = ["maps", "payments with payouts", "push", "SMS"]
+    failure_modes = ["no provider: widen the area, then tell", "a dropped connection: the job state is on the server"]
+    build_order = ["request and accept", "dispatch", "live tracking", "pricing", "payments in test mode", "ratings"]
+    tests = ["two providers accept one job", "tracking stops after the job", "cancel fees by the rules"]
+  }
+}

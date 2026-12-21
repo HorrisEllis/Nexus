@@ -1,0 +1,44 @@
+// lang/native/efi/screen/next.eg — surface_next, surface_key, surface_arrow: "paint" once · "resize" when the screen is not the size asked · "key" · "arrow" · "tick".
+var e_key = 0
+var e_arrow = 0
+fn rt_b_surface_next() {
+  efi_is_open("surface_next")
+  if e_sized == 1 {
+    e_sized = 0
+    return "resize"
+  }
+  if e_paint == 1 {
+    e_paint = 0
+    return "paint"
+  }
+  while 1 {
+    let k = efi_pressed()
+    if k == 0 {
+      mem_set(efi_page(32), mem_get(mem_get(efi_table() + 48) + 16))
+      mem_set(efi_page(40), e_tick)
+      if efi_wait(efi_page(32), 2) == 1 { return "tick" }
+    } else {
+      e_key = k >> 16
+      if (k & 65535) == 23 { e_key = 27 }                                  // Escape
+      if e_key != 0 { return "key" }
+      e_arrow = efi_named(k & 65535)
+      if e_arrow != 0 { return "arrow" }
+    }
+  }
+  return NULL
+}
+
+fn rt_b_surface_key() { return rt_mknum(e_key) }
+
+fn rt_b_surface_arrow() {
+  if e_arrow == 0 { return "" }
+  if e_arrow == 33 { return "pageup" }
+  if e_arrow == 34 { return "pagedown" }
+  if e_arrow == 35 { return "end" }
+  if e_arrow == 36 { return "home" }
+  if e_arrow == 38 { return "up" }
+  if e_arrow == 39 { return "right" }
+  if e_arrow == 40 { return "down" }
+  if e_arrow == 46 { return "delete" }
+  return "left"
+}

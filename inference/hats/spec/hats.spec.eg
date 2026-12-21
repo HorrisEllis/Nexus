@@ -1,0 +1,22 @@
+// inference/hats/spec/hats.spec.eg -- the hats core's spec, in its own spec slot: what must hold of it, and how that is proven.
+// Moved here 2026-12-20 from Nexus's models map (docs/2026-11-25-cos-pages-the-models-phasemap.spec) and COS map (PD1): a spec says its own core
+//   (Emerge core.spec CJ2), and moves with it. James Brooks, 2026-12-20: "the point of the cores is to be portable and self contained" · "look at emerge cores."
+// ── THE HATS A SLOTTED CORE 2026-12-20 (his: "ach core file should be a slotted core. like a empty toolbox. everything builds from it. agnostic") ──
+// Have: the slotted core (emerge/emerge/core/default/core.eg, SL1 2026-12-16: slots idea, spec, ui, open until filled) and its tool (lang/native/bin/
+//   core.exe, lang/cie/core/make.eg): "core adopt <from> <dir> <name> <kind>" lays it on a folder that has things in it; nothing there is changed, what
+//   is no part yet is said apart (DP4); where <name>.eg is taken by a file others read, the core file is <name>.core.eg (his "should be inference.core.eg").
+// Gap: inference/hats/hats.eg is a bundle (one-line re-exports), shaped like a nested folder's file, not a core: no slots, no database, no pulse.
+// Smallest piece: core adopt emerge/emerge/core/default inference/hats hats module: hats.core.eg written from the empty core, its slots idea, spec, ui
+//   open; hat/, kept/, do/, wear/, look.eg, hats.eg and test/ apart until each becomes its part (a component, as the brain's judge, know, ...).
+//   hats.eg stays the door its callers read. inference's core still has hats apart; it joins when inference is rebuilt (C2).
+// Attack: a core that holds nothing but apart is an empty toolbox in name; it is what he asked for (everything builds from it), and its open slots and
+//   apart list are the gaps said, not hidden. Proof: core line inference/hats (slots open, apart listed); hats and wear tests unchanged.
+// THE HATS A SLOTTED CORE BUILT 2026-12-20: core.exe adopt emerge/emerge/core/default inference/hats hats module: "made inference/hats/hats.core.eg,
+//   with 7 apart" (do, hat, hats.eg, kept, look.eg, test, wear); crf-cie-eg/ laid beside it from the default core; its slots idea, spec, ui open;
+//   name, kind and uuid its own; nothing else changed. Measured: hats.test 23/23, wear.test 8/8 unchanged; drawbridge.eg checks ok; em's hat worn
+//   through the live hook. Not measured: the core has not opened (no database yet; core line answers it with no entries), and it is not built
+//   (no .exe, his rule); the interpreter's checker cannot read <core>/ for any core file (brain.eg the same).
+//   Next, by his "everything builds from it": each apart folder made its part (a component, as the brain's know/ with its bundle under it), taken
+//   out of apart one at a time; its idea slot filled with his words; hats taken out of inference's apart when inference is rebuilt (C2).
+// PD1 the hats: their home their own core's database (inference/hats/hats.database/hats), found from where the core is, not from Nexus's folder; em's
+//   hat and its versions moved there. Proof: hats and wear tests, the live hook wears em, the hats folder moved to a scratch copy works there alone.

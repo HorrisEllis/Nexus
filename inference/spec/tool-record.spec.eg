@@ -1,0 +1,3 @@
+// inference/spec/tool-record.spec.eg -- the agent tools' record, inference's own data. Moved here 2026-12-20 from Nexus's COS map (PD3).
+// James Brooks, 2026-12-20: "the database has to hold all the data for each core."
+// PD3 tool_record into inference's own database (the coder's, undone from cortex's store), through a packet to inference's core; needs inference built (C2).

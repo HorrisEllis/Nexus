@@ -1,0 +1,11 @@
+// scratch, install step only: a build's lineage entries appended to an installed program's lineage, chained after its head (never overwritten)
+use "D:/Emergence/Projects/1-Active/Emerge/emerge/lang/cie/ledger_eg.eg" as LE
+use "D:/Emergence/Projects/1-Active/Emerge/emerge/lang/cie/ledger.eg" as L
+let a = args()
+let es = LE.entries(a[0])
+var items = []
+for e in es { items[len(items)] = { kind: e.kind, body: e.body } }
+let h = LE.head(a[1])
+append_file(a[1], LE.text_of(a[1], h, items).text)
+let all = LE.entries(a[1])
+print("carried " + str(len(es)) + " entries after seq " + str(h.seq) + "; now " + str(len(all)) + " entries; chain verifies: " + str(L.verify(all).ok))

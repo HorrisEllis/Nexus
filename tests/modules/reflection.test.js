@@ -53,7 +53,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
 
 // Mock BDA kernel — capture observeSignal calls without touching real ledger files.
 let _bdaSignals = [];
-require.cache[require.resolve('../../intelligence/bda/kernel')] = {
+require.cache[require.resolve('../../raid/intelligence/bda/kernel')] = {
   id: '../intelligence/bda/kernel', filename: '../intelligence/bda/kernel', loaded: true,
   exports: {
     observeSignal: (args) => { _bdaSignals.push(args); return { signals: args.signals }; },

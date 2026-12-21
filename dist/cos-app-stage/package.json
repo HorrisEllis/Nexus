@@ -1,0 +1,48 @@
+{
+  "name": "cos-app",
+  "productName": "COS",
+  "version": "0.13.0",
+  "description": "COS: runs and manages your projects (Nexus first). Drop a release zip, switch versions, roll back.",
+  "author": "James Brooks",
+  "license": "UNLICENSED",
+  "main": "cos/app/desktop/main.js",
+  "private": true,
+  "dependencies": {
+    "js-yaml": "^5.4.2"
+  },
+  "devDependencies": {
+    "electron": "^42.5.0",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.horrisellis.cos",
+    "productName": "COS",
+    "asar": false,
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "cos/**",
+      "lib/**",
+      "package.json",
+      "node_modules/js-yaml/**",
+      "!**/*.map"
+    ],
+    "win": {
+      "icon": "cos/app/desktop/icon.png",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "COS-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "COS-${version}-setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

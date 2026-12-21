@@ -1,0 +1,9 @@
+// does what one start writes stand at the next? (a real disk, started twice)
+if path_exists("starts.txt") { print("found from before: {split(trim(read_file("starts.txt")), "\n")}") } else { print("first start: nothing here") }
+append_file("starts.txt", "a start\n")
+make_dir("kept/in")
+write_file("kept/in/word.txt", "this one is longer than the next one")
+write_file("kept/in/word.txt", "short")
+print("folder there: {is_dir("kept/in")}, word: {read_file("kept/in/word.txt")}")
+print("done")
+sleep_ms(30000)

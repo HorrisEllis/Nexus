@@ -6,7 +6,7 @@
  * a real, executable tool, not just a library function nothing calls.
  * comp_id: nexus.lib.agent-tools.tools.framework-builder
  */
-const fb = require('../../../../intelligence/framework-builder.js');
+const fb = require('../../../../raid/intelligence/framework-builder.js');
 
 module.exports = {
   name: 'framework_builder',

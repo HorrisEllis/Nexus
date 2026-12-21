@@ -1,0 +1,27 @@
+// lang/native/place.test.eg — F2c and F3: units laid where the field holds them (place.eg). From the repository's folder:
+//   emerge.exe emerge/lang/native/place.test.eg -o <exe> --test, then the exe.
+use "./place.eg" as P
+use "./x64.eg" as x
+
+test "laid where the field holds each unit: the same layout kept, a grown unit after the end, the data kept, _start at 0, gaps zero" {
+  // _start (3 bytes), a (2), b (2), then data (2): first laid 0, 3, 5, 7
+  let items = [{ label: "_start" }, [1, 2, 3], { label: "f:1:a" }, [4, 5], { label: "f:1:b" }, [6, 7], { label: "d:1" }, [8, 9]]
+  let starts = [0, 2, 4, 6]
+  let code = [true, true, true, false]
+  let first = P.place(items, starts, code, {})
+  expect first.laid == "first" and first.units[1].at == 3 and first.units[3].at == 7
+  let last = { u1: { label: "_start", at: 0, bytes: 3 }, u2: { label: "f:1:a", at: 3, bytes: 2 }, u3: { label: "f:1:b", at: 5, bytes: 2 }, u4: { label: "data", at: 7, bytes: 2 } }
+  let same = P.place(items, starts, code, last)
+  expect same.laid == "field"
+  expect x.assemble(same.items, 0, {}).size == 9 and same.units[2].at == 5 and same.units[3].at == 7, str(same.units)
+  // a grows to 4 bytes: it no longer fits its room (2); b and the data keep their places, a goes after the end, its old place zeros
+  let grown = [{ label: "_start" }, [1, 2, 3], { label: "f:1:a" }, [4, 5, 5, 5], { label: "f:1:b" }, [6, 7], { label: "d:1" }, [8, 9]]
+  let g = P.place(grown, starts, code, last)
+  expect g.laid == "field"
+  expect g.units[0].at == 0 and g.units[2].at == 5 and g.units[3].at == 7 and g.units[1].at == 9 and g.units[1].bytes == 4, str(g.units)
+  let a = x.assemble(g.items, 0, {})
+  expect a.size == 13 and a.labels["f:1:b"] == 5 and a.labels["d:1"] == 7 and a.labels["f:1:a"] == 9, str(a.labels)
+  // _start that no longer fits at 0: the first layout, and why
+  let big = [{ label: "_start" }, [1, 2, 3, 3], { label: "f:1:a" }, [4, 5], { label: "f:1:b" }, [6, 7], { label: "d:1" }, [8, 9]]
+  expect find_text(P.place(big, starts, code, last).laid, "_start") >= 0
+}

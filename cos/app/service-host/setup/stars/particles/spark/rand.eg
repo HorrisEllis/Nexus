@@ -1,0 +1,7 @@
+// rand(i, k) → a number that looks random and is the same for the same i and k (egx/components/particles.eg's)
+fn rand(i: num, k: num): num {
+  let m = 2147483647
+  var x = (i * 7919 + k * 104729 + 1) % m
+  for n in 0..3 { x = (x * 16807) % m }
+  return x
+}

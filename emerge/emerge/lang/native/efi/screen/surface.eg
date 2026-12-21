@@ -1,0 +1,10 @@
+// lang/native/efi/screen/surface.eg — the surface on a bare machine (OS3 U6): the screen is the surface, there is no window round it.
+var e_gop = 0
+var e_w = 0
+var e_h = 0
+var e_paint = 0
+var e_sized = 0
+fn efi_is_open(what) {
+  if e_gop == 0 { rt_fail2(what, ": no surface (surface_open first)") }
+  return 0
+}

@@ -1,0 +1,7 @@
+use "./extra.eg" as X
+use "./lib.eg" as L
+fn show(n) { print("n = " + str(n)) }
+show(L.add(2, 3))
+show(L.twice(4))
+show(len(L.each([1, 2])))
+print(X.hello())

@@ -28,13 +28,13 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ROOT = path.resolve(__dirname, '..');
-const DROP_DIR = path.join(ROOT, 'intelligence', 'output');
+const ROOT = path.resolve(__dirname, '..', '..');
+const DROP_DIR = path.join(ROOT, 'raid', 'intelligence', 'output');
 
 /** realCommandVocabulary() — the actual, currently-registered tool list, not a fabricated one. */
 function realCommandVocabulary() {
   try {
-    const { TOOLS } = require('../inference/agent-tools/index.js');
+    const { TOOLS } = require('../../inference/agent-tools/index.js');
     return [...TOOLS.keys()].sort();
   } catch (_) {
     return []; // §1.2 — an unreachable registry is an honest empty list, not a guessed one

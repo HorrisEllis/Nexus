@@ -1,0 +1,4 @@
+// the face of the space layer: how deep it is drawn; what it draws and with what is space/nebula's state.
+field space : layer id "cos-setup.space" uuid "89fd97f3-0d27-48d9-a811-fcbfae05841a" {
+  depth = 3
+}

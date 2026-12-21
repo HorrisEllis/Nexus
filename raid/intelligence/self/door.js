@@ -17,7 +17,7 @@ const { execFile } = require('child_process');
 
 const MB = (n) => Math.round((Number(n) || 0) / 1048576 * 10) / 10;
 const holders = new Map();
-const EG = path.join(__dirname, '..', '..', 'emerge', 'emerge', 'lang', 'eg.js');
+const EG = path.join(__dirname, '..', '..', '..', 'emerge', 'emerge', 'lang', 'eg.js');
 const SCAN = path.join(__dirname, 'scan.eg');
 
 function register(name, fn) { if (name && typeof fn === 'function') holders.set(String(name), fn); }

@@ -39,8 +39,8 @@
 
 'use strict';
 
-const { jaaDB, uid } = require('../cortex/memory/jaa-db');
-const bus = require('../lib/nexus/nexus-bus');
+const { jaaDB, uid } = require('../../cortex/memory/jaa-db');
+const bus = require('../../lib/nexus/nexus-bus');
 const domainNodes = require('./lib/domain-nodes.js');
 
 const MODULE_ID = 'cortex/intelligence';
@@ -270,7 +270,7 @@ function init(cfg = {}) {
   // path is server.js -> registerSelfRemote(). Nothing in-tree passes this flag.
   if (cfg.registerInProcess) {
     try {
-      require('../lib/self-register').registerSelf('intelligence', CAPABILITIES, { version: VERSION, registeredBy: MODULE_ID });
+      require('../../lib/self-register').registerSelf('intelligence', CAPABILITIES, { version: VERSION, registeredBy: MODULE_ID });
       _log('registered intelligence capabilities in-process');
     } catch (e) {
       console.warn(`[${MODULE_ID}] self-registration failed: ${e.message}`);
@@ -467,7 +467,7 @@ async function _scanPatterns() {
     // and one known by coincidence must not look the same (§0.1).
     let _graph = null;
     try {
-      const { CausalGraph } = require('../lib/cfr/graph');
+      const { CausalGraph } = require('../../lib/cfr/graph');
       if (CausalGraph) {
         _graph = new CausalGraph();
         for (const e of events) _graph.ingest(e);
@@ -1011,7 +1011,7 @@ function _scanMetaPatterns() {
 
 function _syncLoomMap() {
   try {
-    const loomMap = require('../lib/loom-map');
+    const loomMap = require('../../lib/loom-map');
     _loomMap = loomMap.getMap({ maxAgeMs: 0 }); // force a real read on this cadence; loomMap's own cache covers callers between syncs
     _log(`loom map synced: ${_loomMap.counts?.systems ?? 0} systems, ${_loomMap.counts?.components ?? 0} components, ${_loomMap.counts?.hooks ?? 0} hooks`);
   } catch (e) {
@@ -1021,7 +1021,7 @@ function _syncLoomMap() {
 
 function _buildComponentFailureMap(componentErrors) {
   try {
-    const loomMap = (() => { try { return require('../lib/loom-map'); } catch (_) { return null; } })();
+    const loomMap = (() => { try { return require('../../lib/loom-map'); } catch (_) { return null; } })();
     const byComponent = {};
 
     // From component_ledger's explicit system+component error rows (the
@@ -1069,7 +1069,7 @@ function _buildComponentFailureMap(componentErrors) {
 // ══════════════════════════════════════════════════════════════════════════════
 
 function _failuresDir() {
-  return process.env.INTELLIGENCE_FAILURES_DIR || require('../lib/data-home.js').home('intelligence', 'failures');
+  return process.env.INTELLIGENCE_FAILURES_DIR || require('../../lib/data-home.js').home('intelligence', 'failures');
 }
 /** _writeFailureReports(index, at) → { written, unchanged } — one <faultClass>.json per class (Windows-safe name), _scans.jsonl appended */
 function _writeFailureReports(index, at = Date.now()) {
@@ -1142,7 +1142,7 @@ async function _scanFailures() {
         idx.components.add(context.component);
       } else if (context.system) {
         try {
-          const resolved = require('../lib/loom-map').resolveComponent(context.system);
+          const resolved = require('../../lib/loom-map').resolveComponent(context.system);
           if (resolved.found) idx.components.add(resolved.componentId);
         } catch (_) { /* loom-map unavailable — component tracking degrades to system-only, same as before this existed */ }
       }
@@ -1183,7 +1183,7 @@ async function _scanFailures() {
     // _scanPatterns) — a single _addToIndex call per component/action pair
     // has to carry its real occurrence count, not just increment by one.
     let componentErrors = { available: false, components: [] };
-    try { componentErrors = require('../lib/component-ledger').errorsByComponent({ since: now - 24 * 60 * 60 * 1000 }); }
+    try { componentErrors = require('../../lib/component-ledger').errorsByComponent({ since: now - 24 * 60 * 60 * 1000 }); }
     catch (e) { console.warn(`[${MODULE_ID}] component_ledger error scan unavailable: ${e.message}`); }
     for (const c of componentErrors.components) {
       for (const action of c.actions) {

@@ -615,3 +615,81 @@ spec:
 # them, each step a cause-and-effect link), is James Brooks's. The coder's note: the line holds in code only while WARP 2 does not import
 # SISO's Event; today it does not (emerge/emerge/field/warp.eg was written fresh on the field's primitives). The general idea of an event is
 # no one's; what each owns is their own design and code. How the two meet, if they are ever joined, is for him and his mentor to agree.
+
+# ── ADDENDUM 2026-12-20 — WARP 2 its own project; merged with Cobalt; room to guess; use cases (his) ──
+# James Brooks, 2026-12-20, in order: "look at the cos canvas. each cause and the effect, events and relation to its end state/intent." ·
+# "yes but this means it can guess. like it leaves room for uncertainty, ambiguity, can hook into warp 2." · "warp 2 should be its own project.
+# can you update the spec to reflect the merge with cobalt, and add a use cases section." Earlier, 2026-12-20: "warp 2 folder is empty. thats the
+# point. it should be its own project". The merge itself, 2026-12-19: "merge cobalt with warp 2?" · "use the warp 2 ledger also. like the
+# history, has to match the cause and effect."
+#
+# 1. ITS OWN PROJECT. Projects/1-Active/warp-2 is WARP 2's home: its core (warp-2.eg, warp-2.database), its field (field/: causal, field,
+#    narrow, process, relationship, synth, translate, warp, wave), its chain (lang/core/warp.eg) and its seal (lang/cie/seal). Emerge uses it;
+#    it is not Emerge's. Measured 2026-12-20: its seal/ledger.eg is the same bytes as Emerge's lang/cie/seal/ledger.eg; its tests do not build
+#    from its own folder ("cannot read lang/native/json.eg": it reaches Emerge's runtime by place). Open: it reaches Emerge by a path, not as a
+#    project that names what it uses; the copies in Emerge (lang/core/warp.eg, lang/cie/seal/ledger.eg) and here are two places for one thing,
+#    and which is the source is his to say (the coder's reading: here, and Emerge receives it, as Nexus receives Emerge's core, CM1).
+#
+# 2. MERGED WITH COBALT. Cobalt (Bridge OS's boot ledger, his) and WARP 2 are one ledger, not two (seal spec s4, built 2026-12-19):
+#      from WARP 2: the chain; each entry bound to the one before, its cause and its content; no entry without its cause (an earlier entry,
+#        or a root that says why it has none). So the history must match cause and effect.
+#      from Cobalt: the exact files (files.eg: every file's hash, one hash for all); a seal on every entry under the owner's key (HMAC), so the
+#        chain cannot be made again by someone without the key; the tip (count and seal) kept apart, so a ledger cut short is seen; a boot that
+#        refuses to run when the files are not the ones sealed.
+#      lang/cie/seal/ledger.eg: add, boot, tip, check, opens. Proof, run 2026-12-20: ledger.test 9 of 9 (an entry rewritten with every public
+#        hash made again passes WARP 2 alone and fails the seal; cut, emptied, reordered, another key; nothing without its cause; on disk, one
+#        byte changed never opens; real files one byte later do not open).
+#    Before the merge WARP 2 was tamper-EVIDENT (a public chain anyone can recompute); after it, tamper-PROOF without the key.
+#    Not done: nothing calls it yet (the compiler, the cores' ledgers, the day ledgers each keep their own chain); file hashes are also kept by
+#    change.eg in each core's lineage (two places, the cores note section 10); the signature another machine can check without the key (Ed25519,
+#    seal s8) is not built, so the seal proves to its owner, not yet to a peer.
+#
+# 3. ROOM TO GUESS (his: "it leaves room for uncertainty, ambiguity"). His toolkit already says how: "Probabilistic probability, built on top
+#    of deterministic probability. I call it a constraint field." The coder's reading, his to correct:
+#      the deterministic part is the field's shape: the constraints, what is known and proven, each with its cause;
+#      a guess is a point inside the shape, not on it: allowed only where the shape leaves room (the possibility space), never across an edge;
+#      a guess is a link like any other, marked as a guess: what it rests on (its cause), how sure (its confidence), what would settle it;
+#      ambiguity is kept, not chosen away: two readings that both fit are two links from one cause, both held, until a measure or his word
+#        settles one (the other kept as a branch, CH4);
+#      a guess that is settled becomes known (its link says by what); one that is refused is given back by the ledger, with why;
+#      who guesses: a model fills only the gaps (his law), and its guess enters WARP 2 as a guess; the field, not the model, decides if it fits.
+#    Have: narrow.eg (the autocomplete: what the field still allows), wave.eg (bands learned, so "unusual" is measured), the whatif table and
+#    core.eg _whatif (a try on a copy, weighed, promoted only if no worse). Gap: no link says "guess" or carries a confidence; nothing keeps two
+#    readings of one cause side by side.
+#
+# 4. THE CANVAS READS IT (his: "each cause and the effect, events and relation to its end state/intent"). The coder's reading: what the canvas
+#    draws is WARP 2: every event a node, every cause to effect a wire, and each chain followed up to the end state or intent it serves (the
+#    core's spec slot). A guess drawn apart from what is known; ambiguity drawn as the branches it is. Measured 2026-12-20, COS's canvas today
+#    (Nexus cos/ui/canvas, the Eravos canvas, JavaScript): windows, wires between hooks (WireSystem), what is on and why (DepGraph), undo of
+#    what a hand did (History), a flat workshop. It draws no cause, no effect, no end state: those live in each core's causes, effects and
+#    processes tables, and nothing draws them. RAID's canvas core (Nexus raid/canvas, kind runtime: view over automation over pipeline) is where
+#    it goes (his 2026-12-12: "cos canvas, pipeline and workflow engine need to be in raid").
+#
+# 5. USE CASES. Each: what WARP 2 does there, and how far it is today.
+#   UC1  Undo, redo, replay anything. Every change a link with its cause; going back is following the chain. EGX's REC, undo and relations are
+#        to move onto it (EGX L34 CORRECTED, 2026-12-20). State: chain built; EGX still keeps its own.
+#   UC2  The regression gate. A new version kept only if no worse than the one before; worse given back, with why (V4, the cores note 14;
+#        regression.eg). State: built for tries; not yet for versions of a unit.
+#   UC3  The sealed boot. A program that will not run if one byte of it changed (Cobalt in WARP 2, part 2). State: built and proven; not used.
+#   UC4  Delta sync. Two machines trade the links the other lacks, not the files (NORTH-STAR: delta-replay replaces rsync's blind re-scan).
+#        State: the chain is the delta; nothing sends it yet (FieldPacket every_layer).
+#   UC5  Debugging by cause. A bug is a walk back the chain from the effect to its cause, not a search (the cores note 11). State: the causes
+#        table exists; only inference writes it.
+#   UC6  Map and terrain. Forward from the code, back from the spec; where they meet the work agrees, the gap between is tension (his bidirectional
+#        causal chaining). State: terrain.eg reads phases back; the chain does not join them yet.
+#   UC7  The relational field between cores. One entry for an interaction, both cores' chains pointing to it (the cores note 12). State: the
+#        interactions table; not a sealed chain.
+#   UC8  Become and come back. A file, a core or a text becomes another form and returns, its relations given back by the chain (FieldPacket
+#        become and revert, built; the encoder's become, specced).
+#   UC9  Guesses held honestly. A model's answer enters as a guess with its cause and confidence, kept or given back by the field (part 3).
+#        State: not built.
+#   UC10 em's every pick. Each token a link with its logit, p, seed and step: an answer that can be replayed and proven (inference/models/em).
+#        State: built in em's own ledger.
+#   UC11 The canvas of causes. Every core's events, causes, effects and processes drawn live, each followed to its end state (part 4).
+#        State: the tables exist; nothing draws them.
+#   UC12 The day ledgers. How the work was done, each entry its words, what was done and what broke (Nexus docs/ledger). State: written by hand
+#        in .eg; not a WARP 2 chain.
+#   UC13 Referential memory (his, 2026-12-20: "and the warp 2 ledger as memory also. referential"). Cortex's referential memory ("what refers to
+#        what, by id: every entry's provenance ... so any id gives back its lineage") is this chain: each entry's id, cause, the one before, file
+#        hashes and seal; followed back from any id, its lineage, proven untampered. The brain reads it as its memory of what came from what.
+#        State: the chain built and proven (9 of 9); nothing writes Cortex's references into it yet.

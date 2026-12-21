@@ -3,7 +3,8 @@
 use "../../build/work/named.eg" as N
 use "./told.eg" as T
 let OPENS = ["it tells me ", "tells me ", "it shows me ", "shows me ", "it shows ", "it says ", "it gives me ", "gives me ", "it works out ", "i want to know "]
-let NEXT = [", and ", ", ", " and what ", " and how ", " and the "]
+// " and " last: two things it tells ("fahrenheit and kelvin", EMB27 b1), cut only after the longer ones have had their turn
+let NEXT = [", and ", ", ", " and what ", " and how ", " and the ", " and "]
 fn _cut(t) {
   var l = [t]
   for s in NEXT {

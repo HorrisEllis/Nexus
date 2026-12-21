@@ -11,10 +11,32 @@ fn piece(a, dir, forms) {
   var s = utf8(read_bytes(forms + "/check.form"))
   let names = map(a.typed, fn(t) = t.name)
   for r in [["@NAME@", a.name], ["@TYPED@", json(names)], ["@INS@", json(a.whole.ins)], ["@LAST@", a.worked[len(a.worked) - 1].name], ["@OUT@", json(a.whole.out)]] { s = replace(s, r[0], r[1]) }
+  return _tried(root, a.name, s)
+}
+/** a piece of any kind, packed and proven by the check it is given (EMB23e) */
+fn proven(dir, name, check) {
+  let at = find_text(dir, "/zips-src/")
+  if at < 0 { return { ok: false, came: "", why: "the app's folder is not in Emergence's zips-src", off: true } }
+  let root = slice(dir, 0, at)
+  let zip = "dist/zips/" + name + ".zip"
+  let p = _cmd(root, ["build\\emergence-cli.exe", "pack", "zips-src/" + name, zip])
+  if p.code != 0 or not path_exists(root + "/" + zip) { return { ok: false, came: "", why: "it was not packed: " + slice(p.out, 0, 400), off: true } }
+  return _tried(root, name, check)
+}
+fn _tried(root, name, s) {
+  let a = { name: name }
   write_bytes(root + "/tests/" + a.name + ".eg", bytes(s))
   let b = _cmd(root, ["core\\emerge\\lang\\native\\bin\\emerge.exe", "tests/" + a.name + ".eg", "-o", "build/t-" + a.name + ".exe", "--target", "windows", "--no-changes"])
   if b.code != 0 { return { ok: false, came: "", why: "its check did not build: " + slice(b.out, 0, 600), off: true } }
-  let t = _cmd(root, ["build\\t-" + a.name + ".exe"])
+  // what it says goes to a file, and it has so long: a core it started would hold a pipe open for ever (EMB23)
+  let said = root + "/build/t-" + a.name + ".txt"
+  if path_exists(said) { remove_path(said) }
+  let h = proc_start_io(replace(root + "/build/t-" + a.name + ".exe", "/", "\\"), [], root, said)
+  let code = proc_wait_ms(h, 240000)
+  let home = root + "/build/test-home-" + a.name + "/" + a.name + "-core"
+  if code != 0 and path_exists(home + "/" + a.name + ".exe") { proc_wait_ms(proc_start_io(replace(home + "/" + a.name + ".exe", "/", "\\"), ["stop"], home, root + "/build/t-" + a.name + ".stop.txt"), 20000) }
+  if code == null { return { ok: false, came: "", why: "opened, it did not finish in four minutes", off: true } }
+  let t = { code: code, out: utf8(read_bytes(said)) }
   if t.code != 0 { return { ok: false, came: "", why: "opened, it is not right: " + slice(t.out, 0, 600), off: true } }
   return { ok: true, came: trim(t.out), why: "", off: false }
 }

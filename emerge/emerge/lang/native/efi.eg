@@ -1,0 +1,59 @@
+// lang/native/efi.eg — a program the machine's firmware loads (OS3 U3, spec/os.spec.eg). James Brooks, 2026-12-21: "Build UEFI".
+// The file is PE32+ (Microsoft's), as UEFI asks (the UEFI Forum's); both are borrowed. It differs from pe.eg's .exe in three things: nothing is
+// imported (the firmware hands over a table instead), its subsystem is 10 (an EFI application), and it may be put anywhere in memory, so each
+// whole address in it is listed for the firmware to correct (the relocations).
+//   efi(items, entry_label) → bytes of an .efi
+use "./x64.eg" as x
+use "./pe.eg" as pe
+
+let PAGE = 4096
+
+/** the places of the whole addresses, a block for each page that has any: [page][the block's size] then 2 bytes a place, evened to 4 */
+fn relocations(places, rva) {
+  var blocks = []
+  var i = 0
+  while i < len(places) {
+    let page = floor((rva + places[i]) / PAGE) * PAGE
+    var marks = []
+    while i < len(places) and rva + places[i] < page + PAGE {
+      marks[len(marks)] = x.le16(0xA000 + rva + places[i] - page)          // 10, a whole 64-bit address
+      i += 1
+    }
+    if len(marks) % 2 != 0 { marks[len(marks)] = x.le16(0) }
+    blocks[len(blocks)] = [x.le32(page), x.le32(8 + 2 * len(marks)), marks]
+  }
+  if len(blocks) == 0 { blocks = [[x.le32(0), x.le32(8)]] }
+  return bytes(blocks)
+}
+
+fn efi(items, entry) {
+  let text_rva = pe.SECTION_ALIGN
+  let asm = x.assemble(items, pe.IMAGE_BASE + text_rva, {})
+  let text = asm.code
+  let text_raw = pe.align(len(text), pe.FILE_ALIGN)
+  let reloc = relocations(asm.places, text_rva)
+  let reloc_rva = text_rva + pe.align(len(text), pe.SECTION_ALIGN)
+  let reloc_raw = pe.align(len(reloc), pe.FILE_ALIGN)
+  let headers_size = pe.FILE_ALIGN
+  var dirs = []
+  for i in 0..16 {
+    if i == 5 { dirs[len(dirs)] = [x.le32(reloc_rva), x.le32(len(reloc))] } else { dirs[len(dirs)] = [x.le32(0), x.le32(0)] }
+  }
+  let head = bytes([
+    0x4D, 0x5A, pe.pad(0x3C - 2), x.le32(0x40),
+    0x50, 0x45, 0, 0, x.le16(0x8664), x.le16(2), x.le32(0), x.le32(0), x.le32(0), x.le16(240), x.le16(0x0022),
+    x.le16(0x20B), 14, 0,
+    x.le32(text_raw), x.le32(reloc_raw), x.le32(0),
+    x.le32(asm.labels[entry] - pe.IMAGE_BASE), x.le32(text_rva),
+    x.le64(pe.IMAGE_BASE), x.le32(pe.SECTION_ALIGN), x.le32(pe.FILE_ALIGN),
+    x.le16(0), x.le16(0), x.le16(0), x.le16(0), x.le16(0), x.le16(0), x.le32(0),
+    x.le32(reloc_rva + pe.align(len(reloc), pe.SECTION_ALIGN)), x.le32(headers_size), x.le32(0), x.le16(10), x.le16(0x0040),
+    x.le64(0x100000), x.le64(0x1000), x.le64(0x100000), x.le64(0x1000),
+    x.le32(0), x.le32(16),
+    dirs,
+    pe.name8(".text"), x.le32(len(text)), x.le32(text_rva), x.le32(text_raw), x.le32(headers_size), x.le32(0), x.le32(0), x.le32(0), x.le32(0xE0000020),
+    pe.name8(".reloc"), x.le32(len(reloc)), x.le32(reloc_rva), x.le32(reloc_raw), x.le32(headers_size + text_raw), x.le32(0), x.le32(0), x.le32(0), x.le32(0x42000040)
+  ])
+  if len(head) > headers_size { raise("efi: headers are {len(head)} bytes, more than {headers_size}") }
+  return bytes([head, pe.pad(headers_size - len(head)), text, pe.pad(text_raw - len(text)), reloc, pe.pad(reloc_raw - len(reloc))])
+}

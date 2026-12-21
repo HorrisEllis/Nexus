@@ -1,0 +1,18 @@
+// words(home)  the words wearing says a hat with: own(), and what wear.settings in the hats' home says instead (one line each: name = value), his to change
+use "./own.eg" as O
+fn words(home) {
+  let own = O.own()
+  var s = {}
+  for k, v in own { s[k] = v }
+  let p = home + "/wear.settings"
+  if path_exists(p) {
+    for line in split(replace(read_file(p), "\r", ""), "\n") {
+      let at = find_text(line, " = ")
+      if at > 0 {
+        let k = trim(slice(line, 0, at))
+        if has(own, k) { s[k] = replace(trim(slice(line, at + 3, len(line))), "\\n", "\n") }
+      }
+    }
+  }
+  return s
+}

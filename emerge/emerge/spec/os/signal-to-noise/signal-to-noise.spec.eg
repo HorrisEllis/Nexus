@@ -1,0 +1,63 @@
+// emerge/spec/os/signal-to-noise/signal-to-noise.spec.eg — the signal-to-noise core of EmergeOS (layer: runtime and logic), in the spec compiler's shape (emerge/kinds/spec.eg).
+// One core, one file. His words in context.his, word for word (checked against the session transcript, 2026-12-20); the rest is the coder's
+// reading of his design and of the code, his to correct. Each part says in fails what breaks it and whether it is BUILT. When the core is laid
+// (core.exe new), this file moves into its spec slot. The whole: emerge/spec/architecture.spec.eg; his words in full: docs/emergeos.eg.
+field signal_to_noise : spec id "spec.emergeos.signal-to-noise" uuid "bdeaa5a8-e693-4dad-aadf-32f242cb3d43" {
+  field identity : identity id "spec.emergeos.signal-to-noise.identity" uuid "5f82a0d2-6099-4a51-8ab6-7d55770298a7" {
+    name = "signal-to-noise"
+    kind = "core"
+    layer = "runtime and logic"
+    file = "emerge/os/signal-to-noise/signal-to-noise.eg"
+  }
+  field context : context id "spec.emergeos.signal-to-noise.context" uuid "b0dddbea-a804-4cb8-a663-17a624518147" {
+    sources = ["emerge/spec/architecture.spec.eg", "emerge/spec/os.spec.eg", "docs/emergeos.eg", "emerge/spec/cores-as-layers.note.eg"]
+    history = "His specs: Signal to Noise.zip (SNR Passthrough, lens plugins between any two points, its SISO files outdated), ESS-spec-v0.1.0.docx section 8. In Nexus: raid/reasoning snr-filter.js, raid/intelligence topo-kernel snr.js (8 gates); lenses/*.lens (11), lens.eg asks the retired port 3749."
+    relationships = ["every crossing: sits between its two points", "relational field: can be it", "compartments: one may be anything (honeypot, sandbox, test environment)", "RAID: its basic version"]
+    his = ["signal to noise filter. agnostic, can be anything between two points", "the data decides the lens/system it runs through. the data determines the destination like in windows when you open a file and it needs to prompt where to point it to. like i want this all staying agnostic.", "its been replaced with crf-cie-eg."]
+  }
+  field intent : intent id "spec.emergeos.signal-to-noise.intent" uuid "49ba35e7-5f3f-4825-8a6f-56f25a5d3f09" {
+    functions = ["read", "route", "lens", "gate", "pass", "drop"]
+    capabilities = ["read: gives read", "route: gives routed by its data", "lens: gives lensed", "gate: gives filtered"]
+    purpose = "the one filter between any two points; the data decides the lens and the destination"
+  }
+  field contract : contract id "spec.emergeos.signal-to-noise.contract" uuid "a8413259-2341-42ad-8536-f23f6ad44e0f" {
+    holds = ["made from the kernel and slotted into its layer, owning no other core", "its components dumb, wired only by the core", "every crossing a FieldPacket, through the signal-to-noise filter, on the ledger", "nothing hardcoded: what it holds is data in its database"]
+    smallest = "one packet routed by its own data to one lens, passed or dropped with why"
+  }
+  field end_state : end_state id "spec.emergeos.signal-to-noise.end_state" uuid "eb95d0e8-e957-4054-8fe6-e8883fb20785" {
+    field e1 : expectation id "spec.emergeos.signal-to-noise.end_state.e1" uuid "0f925047-e260-4b4d-b21c-ef4ed52b5958" {
+      says = "any two points have the one filter between them"
+      needs = ["filtered"]
+    }
+  }
+  field parts : parts id "spec.emergeos.signal-to-noise.parts" uuid "c4b25179-d657-4d7a-aa4e-409baa762912" {
+    handed = ["related", "crossed"]
+    field read : part id "spec.emergeos.signal-to-noise.parts.read" uuid "7f7a5e0f-7da0-41ee-916e-07795d7d1f5b" {
+      takes = ["related", "crossed"]
+      gives = ["read"]
+      fails = "data whose kind is not read before it is routed"
+      level = 0
+    }
+    field route : part id "spec.emergeos.signal-to-noise.parts.route" uuid "3cf15aa7-191b-42ed-9786-1b562283e217" {
+      takes = ["read"]
+      gives = ["routed by its data"]
+      fails = "a destination or lens chosen by a hardcoded rule instead of by the data"
+      level = 1
+    }
+    field lens : part id "spec.emergeos.signal-to-noise.parts.lens" uuid "165c9c25-654f-4d62-8043-b191a1e5a3c8" {
+      takes = ["routed by its data"]
+      gives = ["lensed"]
+      fails = "a lens that cannot run (lens.eg asks port 3749); NOT RUNNING"
+      level = 2
+    }
+    field gate : part id "spec.emergeos.signal-to-noise.parts.gate" uuid "6c2ebcf2-4007-41c4-85ac-cdf36a8b5006" {
+      takes = ["lensed"]
+      gives = ["filtered"]
+      fails = "noise passed or signal dropped with no reason kept"
+      level = 3
+    }
+  }
+  field axioms : axioms id "spec.emergeos.signal-to-noise.axioms" uuid "e2650b93-ae21-42e7-af14-de918c50c041" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
+  }
+}

@@ -43,7 +43,7 @@
 
 'use strict';
 
-const { SlopeEngine, StabilityEngine, OscillationEngine } = require('../../lib/telemetry-codec/engines.js');
+const { SlopeEngine, StabilityEngine, OscillationEngine } = require('../../../lib/telemetry-codec/engines.js');
 
 const ADAPTER_UUID    = 'ad4p0000-0000-4000-9000-000000000001';
 const ADAPTER_VERSION = '1.0.0';

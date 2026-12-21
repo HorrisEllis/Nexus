@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/game/game.eg — Game: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.game" uuid "6ca5bd3d-c553-4669-8889-065ffa46e4e3" {
+  name = "Game"
+  domain = "applications"
+  heart = ["engine"]
+  heart_does = "the game loop: input, rules and physics, then drawing, sixty times a second"
+  demand = "games are a top Fiverr and Upwork category (Unity, Godot, Roblox, mobile casual)"
+  field map : map id "template.game.map" uuid "dda70cab-0005-4d3c-b7c6-4d86f5c0c1f3" {
+    layers = ["input", "game rules", "physics", "world and scenes", "rendering", "audio", "save", "menus"]
+    cores = ["loop core", "rule core", "physics core", "scene core", "render core", "audio core", "save core"]
+  }
+  field schema : schema id "template.game.schema" uuid "fceb5e5c-63bf-46c4-a591-fb17fbcaa777" {
+    entities = ["player", "entity", "level", "item", "score", "save game"]
+  }
+  field parts : parts id "template.game.parts" uuid "1bcf6fb2-0033-4cd3-8361-0a96c1f07b84" {
+    purpose = "a player has fun: clear goals, quick response, a reason to come back"
+    axioms = ["the loop never drops below its frame rate", "the rules decide, the screen only shows", "a save is never corrupt"]
+    api = ["start, pause, save, load", "settings", "controls"]
+    events = ["level started", "scored", "died", "level done", "saved"]
+    integration = ["stores", "leaderboards", "controllers"]
+    failure_modes = ["frame drops: work spread over frames", "a corrupt save: two slots, write one then the other"]
+    build_order = ["a thing moving under input", "one rule (win or lose)", "one level", "sound", "menus", "saves", "polish"]
+    tests = ["plays at frame rate on the lowest target", "a save survives a crash", "a new player finishes level one"]
+  }
+}

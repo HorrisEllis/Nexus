@@ -1,0 +1,32 @@
+// lang/native/win/memory.eg — win_veh(EXCEPTION_POINTERS* in rcx) → -1 (continue) or 0 (search on). An access violation inside the reserved heap
+// [w_lo, w_hi) commits the 16 MiB around it and the faulting instruction runs again: the heap is taken as it is touched, as Linux's MAP_NORESERVE is.
+// Anything else is not this handler's (0), so a real fault still ends the program.
+// James Brooks, 2026-12-21: "these are supposed to be agnostic." Until then this was inside codegen.eg. x86-64; read by lang/native/code.eg.
+field memory : code id "code.win.memory" uuid "1ce775a7-9838-49b1-8abf-647f0ac30fb6" {
+  win_veh:
+  53                                             // push rbx (kept for the caller; rsp is now 16-aligned)
+  48 8B 01                                       // mov rax, [rcx]   the EXCEPTION_RECORD
+  81 38 05 00 00 C0                              // cmp dword [rax], 0xC0000005   access violation
+  0F 85 @win_veh_no                              // jne
+  48 8B 50 28                                    // mov rdx, [rax+0x28]   ExceptionInformation[1]: the address
+  48 8B 1D @var.w_lo                             // mov rbx, [it]
+  48 39 DA                                       // cmp rdx, rbx
+  0F 82 @win_veh_no                              // jb
+  48 8B 1D @var.w_hi                             // mov rbx, [it]
+  48 39 DA                                       // cmp rdx, rbx
+  0F 83 @win_veh_no                              // jae
+  48 89 D1                                       // mov rcx, rdx
+  48 81 E1 00 00 00 FF                           // and rcx, ~(16 MiB − 1)
+  48 C7 C2 00 00 00 01                           // mov rdx, 16777216
+  41 B8 00 10 00 00                              // mov r8d, MEM_COMMIT
+  41 B9 04 00 00 00                              // mov r9d, PAGE_READWRITE
+  48 81 EC 20 00 00 00                           // sub rsp, 32
+  FF 15 @KERNEL32.dll:VirtualAlloc               // call
+  48 81 C4 20 00 00 00                           // add rsp, 32
+  48 85 C0                                       // test rax, rax
+  0F 84 @win_veh_no                              // je
+  48 C7 C0 FF FF FF FF                           // mov rax, -1
+  5B C3                                          // pop rbx; ret
+  win_veh_no:
+  31 C0 5B C3                                    // xor eax, eax; pop rbx; ret
+}

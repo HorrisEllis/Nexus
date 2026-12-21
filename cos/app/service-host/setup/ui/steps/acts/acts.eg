@@ -1,0 +1,207 @@
+// the face of acts.
+field acts-row : group id "acts-row" uuid "789e7f5f-44bc-44e3-905b-eee029c21236" {
+  h = 50
+  field layout : map id "acts-row.layout" uuid "5f903ca0-784d-4030-8d63-41b966ec15e3" {
+    dir = "row"
+    align = "stretch"
+  }
+  field acts-left : group id "acts-left" uuid "dfe89aa6-550a-4b71-a819-7e7ffc216e67" {
+    w = 64
+  }
+  field acts-col : group id "acts-col" uuid "27516347-a933-4411-8e94-1d49612e0493" {
+    grow = 1
+    field layout : map id "acts-col.layout" uuid "d61e35b5-ffd4-4402-a9b9-314441a88fe3" {
+      dir = "col"
+      align = "stretch"
+    }
+    field acts-line : group id "acts-line" uuid "af6ac42d-5654-46de-ad43-4dbc0214b5ac" {
+      h = 50
+      field layout : map id "acts-line.layout" uuid "816ab530-e3fe-430a-ad72-3ec20c8bc395" {
+        dir = "row"
+        align = "stretch"
+      }
+      field close : button id "close" uuid "ec5f8e74-b150-4557-8238-995a03085ef4" {
+        w = 170
+        label = "Close"
+        on = "close"
+        radius = 14
+        fill = [14, 16, 28]
+        hover_fill = [32, 36, 60]
+        color = [200, 206, 230]
+        field border : map id "close.border" uuid "32932ff1-1371-4f9e-8136-95d41a622a5a" {
+          width = 1
+          color = [60, 68, 100]
+        }
+        field when : map id "close.when" uuid "614a53c0-4bb8-4712-98ec-47f265d03581" {
+          field = "screen"
+          in = ["welcome", "done", "failed"]
+        }
+      }
+      field back1 : button id "back1" uuid "0616911e-01fb-4e01-8818-dbd115d7bff3" {
+        w = 170
+        label = "Back"
+        on = "ask Steps.go welcome"
+        radius = 14
+        fill = [14, 16, 28]
+        hover_fill = [32, 36, 60]
+        color = [200, 206, 230]
+        field border : map id "back1.border" uuid "28149c05-60d7-475b-930c-2a23a3228a17" {
+          width = 1
+          color = [60, 68, 100]
+        }
+        field when : map id "back1.when" uuid "3d5c1959-fa0c-443a-921d-af1a773ef8e8" {
+          field = "screen"
+          in = ["folders"]
+        }
+      }
+      field back2 : button id "back2" uuid "e7fc9f4d-a875-48ce-8665-991116557557" {
+        w = 170
+        label = "Back"
+        on = "ask Steps.go folders"
+        radius = 14
+        fill = [14, 16, 28]
+        hover_fill = [32, 36, 60]
+        color = [200, 206, 230]
+        field border : map id "back2.border" uuid "863bc8ca-fcfd-451c-857e-b5e386edaf29" {
+          width = 1
+          color = [60, 68, 100]
+        }
+        field when : map id "back2.when" uuid "424890ab-47f7-43ff-94ef-a1ded88f7696" {
+          field = "screen"
+          in = ["options"]
+        }
+      }
+      field acts-push : group id "acts-push" uuid "daf4a78d-31e6-48f2-94b6-77a218b65a9e" {
+        grow = 1
+      }
+      field remove : button id "remove" uuid "ea1d20f8-3fb9-4211-8b4c-a109d6c40508" {
+        w = 170
+        label = "Remove COS"
+        on = "ask Steps.install remove"
+        confirm = "This takes the service COS away"
+        radius = 14
+        fill = [14, 16, 28]
+        hover_fill = [32, 36, 60]
+        color = [200, 206, 230]
+        field border : map id "remove.border" uuid "1e112533-473d-478f-8d56-51150a6719e2" {
+          width = 1
+          color = [60, 68, 100]
+        }
+        field when : map id "remove.when" uuid "456a8464-30c5-47ff-a0ff-7f03fa95fa27" {
+          field = "screen"
+          in = ["welcome"]
+        }
+      }
+      field acts-gap : group id "acts-gap" uuid "c972c697-f605-4c98-b3ab-b5e53d4f9011" {
+        w = 14
+      }
+      field begin : button id "begin" uuid "40bcaae0-22f0-467a-9182-7fbcc0a18172" {
+        w = 170
+        label = "Begin"
+        on = "ask Steps.go folders"
+        radius = 14
+        field fill : map id "begin.fill" uuid "436c26cd-5ab2-4c98-beb8-5eeaec39d546" {
+          field gradient : map id "begin.fill.gradient" uuid "ba53779b-07b0-4759-954c-20f5f6d571d1" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field shadow : map id "begin.shadow" uuid "ee954aaf-5ce7-4e08-bd06-0c7b5df30c6a" {
+          dx = 0
+          dy = 6
+          blur = 24
+          color = [139, 92, 255]
+        }
+        field when : map id "begin.when" uuid "a0a538ac-1af4-4cc6-bf74-69d9282809e1" {
+          field = "screen"
+          in = ["welcome"]
+        }
+      }
+      field next : button id "next" uuid "03f1a484-c0e4-49f6-afd6-ed1de776d1c6" {
+        w = 170
+        label = "Next"
+        on = "ask Steps.go options"
+        radius = 14
+        field fill : map id "next.fill" uuid "5083492b-80b9-4dfa-a452-d7374ae958c5" {
+          field gradient : map id "next.fill.gradient" uuid "3f249cfe-788b-4425-ac06-27ddd80b0baa" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field shadow : map id "next.shadow" uuid "2e1dc4f6-5362-4c0b-8815-5484330633b9" {
+          dx = 0
+          dy = 6
+          blur = 24
+          color = [139, 92, 255]
+        }
+        field when : map id "next.when" uuid "b5ec0fbb-0495-49f3-a447-942e53bcf005" {
+          field = "screen"
+          in = ["folders"]
+        }
+      }
+      field install : button id "install" uuid "7215f4c0-d730-4a49-bb82-ee9dbd4a7386" {
+        w = 170
+        label = "Install"
+        on = "ask Steps.install go"
+        radius = 14
+        field fill : map id "install.fill" uuid "a91cb9bc-bce3-417e-ade2-d4fcbfbc3b18" {
+          field gradient : map id "install.fill.gradient" uuid "285580fb-d625-4048-9553-dd8830e03c55" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field shadow : map id "install.shadow" uuid "c16c186d-45fb-4646-b346-6774c1e6e99b" {
+          dx = 0
+          dy = 6
+          blur = 24
+          color = [139, 92, 255]
+        }
+        field when : map id "install.when" uuid "c7cdba81-e15a-488b-8f03-b14fe335e182" {
+          field = "screen"
+          in = ["options"]
+        }
+      }
+      field again : button id "again" uuid "9782733e-d37e-40b4-92c2-92002f3d6147" {
+        w = 170
+        label = "Try again"
+        on = "ask Steps.go welcome"
+        radius = 14
+        field fill : map id "again.fill" uuid "2fb4f9d0-22e0-4ff6-88a3-ee86dce5f240" {
+          field gradient : map id "again.fill.gradient" uuid "a6a27010-6795-4ed7-b9e9-ed2c2ba5b94c" {
+            from = [139, 92, 255]
+            to = [45, 212, 240]
+            dir = "h"
+          }
+        }
+        hover_fill = [45, 212, 240]
+        color = [4, 5, 12]
+        bold = 1
+        field shadow : map id "again.shadow" uuid "3853647a-78a8-4836-b13a-5297b62d7972" {
+          dx = 0
+          dy = 6
+          blur = 24
+          color = [139, 92, 255]
+        }
+        field when : map id "again.when" uuid "648c9109-bac9-4a39-b5c7-9a6bc5a83881" {
+          field = "screen"
+          in = ["failed"]
+        }
+      }
+    }
+  }
+  field acts-right : group id "acts-right" uuid "4adcd29f-54cc-49a4-832e-325f54332473" {
+    w = 64
+  }
+}

@@ -32,16 +32,16 @@
 
 const ACTIONS = {
   alk_query: (a) => {
-    const { query } = require('../../../../intelligence/alk/index.js');
+    const { query } = require('../../../../raid/intelligence/alk/index.js');
     return { ok: true, result: query({ actor: a.actor, intent: a.intent, since: a.since, until: a.until, limit: a.limit }) };
   },
   alk_stats: () => {
-    const { stats } = require('../../../../intelligence/alk/index.js');
+    const { stats } = require('../../../../raid/intelligence/alk/index.js');
     return { ok: true, result: stats() };
   },
   alk_perception_classify: (a) => {
     if (!a.telemetry) return { error: 'alk_perception_classify needs telemetry' };
-    const { classify } = require('../../../../intelligence/alk-perception/index.js');
+    const { classify } = require('../../../../raid/intelligence/alk-perception/index.js');
     return { ok: true, result: classify(a.telemetry) };
   },
   bda_compute: (a) => {
@@ -56,32 +56,32 @@ const ACTIONS = {
   },
   cfr_sigma: (a) => {
     if (!a.event) return { error: 'cfr_sigma needs event' };
-    const { computeSigma } = require('../../../../intelligence/cfr/index.js');
+    const { computeSigma } = require('../../../../raid/intelligence/cfr/index.js');
     return { ok: true, result: computeSigma(a.event, a.baseline || {}, a.cfrState || {}, a.intervalMs || 0) };
   },
   cfr_regime: (a) => {
     if (!a.field) return { error: 'cfr_regime needs field: { coherence, friction, resonance, entropy }' };
-    const { computeRegime } = require('../../../../intelligence/cfr/index.js');
+    const { computeRegime } = require('../../../../raid/intelligence/cfr/index.js');
     return { ok: true, result: computeRegime(a.field) };
   },
   cfr_delta: (a) => {
     if (!a.prev || !a.curr) return { error: 'cfr_delta needs prev and curr' };
-    const { computeDelta } = require('../../../../intelligence/cfr/index.js');
+    const { computeDelta } = require('../../../../raid/intelligence/cfr/index.js');
     return { ok: true, result: computeDelta(a.prev, a.curr) };
   },
   gap_analyze: (a) => {
     if (!a.text) return { error: 'gap_analyze needs text' };
-    const hunter = require('../../../../intelligence/gap/hunter.js');
+    const hunter = require('../../../../raid/intelligence/gap/hunter.js');
     return { ok: true, result: hunter.analyze(a.text, a.opts || {}) };
   },
   lattice_get_edge: (a) => {
     if (!a.from || !a.to) return { error: 'lattice_get_edge needs from and to' };
-    const { getEdge } = require('../../../../intelligence/lattice/associative-lattice.js');
+    const { getEdge } = require('../../../../raid/intelligence/lattice/associative-lattice.js');
     return { ok: true, result: getEdge(a.from, a.to) };
   },
   liminal_analyze: (a) => {
     if (!a.input) return { error: 'liminal_analyze needs input' };
-    const { analyze } = require('../../../../intelligence/liminal/index.js');
+    const { analyze } = require('../../../../raid/intelligence/liminal/index.js');
     return { ok: true, result: analyze(a.input, a.opts || {}) };
   },
 };

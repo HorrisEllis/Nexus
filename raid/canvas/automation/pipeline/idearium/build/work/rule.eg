@@ -5,6 +5,71 @@ use "./ask.eg" as Q
 use "./code.eg" as C
 use "./judge.eg" as J
 use "../../gate/best/best.eg" as G
+use "../../../../../../../pillar/components.eg" as PC
+/** the examples held by a piece, each written name(1, 2) == 3: "" when every one is right (Pillar asks it; EMB15, docs/2026-10-17-pieces-not-order-phasemap.spec) */
+fn _holds(w, o) = fn(code, examples) {
+  var as_name = ""
+  var hs = []
+  for x in examples {
+    let a = find_text(x, "(")
+    let b = find_text(x, ") == ")
+    if a < 0 or b < 0 { return "an example does not read: " + x }
+    let ins = parse_json("[" + slice(x, a + 1, b) + "]")
+    as_name = slice(x, 0, a)
+    hs[len(hs)] = { ins: ins, out: parse_json(slice(x, b + 5, len(x))) }
+  }
+  let r = J.proven({ name: w.name, holds: hs }, code, as_name, o.dir, o.root, len(hs))
+  if r.ok { return "" }
+  return r.why
+}
+fn _piece(w, name, code) = { name: name, params: w.needs, does: w.does, examples: map(w.holds, fn(e) = name + "(" + join(map(e.ins, fn(v) = json(v)), ", ") + ") == " + json(e.out)), from: "the 3b, in JavaScript, by from_js, for " + w.label, code: code }
+/** what passed is kept; a name Pillar has for something else is kept with the app's */
+fn _kept(w, o, code) {
+  let at = o.root + "/pillar/components"
+  let app = replace(slice(o.dir, find_text(o.dir, "/zips-src/") + 10, len(o.dir)), "-", "_")
+  for name in [w.name, app + "_" + w.name] {
+    let k = PC.keep(at, _piece(w, name, replace(code, "answer(", name + "(")), _holds(w, o))
+    if k.ok { return ", kept in Pillar as " + name }
+  }
+  return ""
+}
+fn _write(w, o, text, by) {
+  if not path_exists(o.dir + "/worked") { make_dir(o.dir + "/worked") }
+  if not path_exists(o.dir + "/worked/rules") { make_dir(o.dir + "/worked/rules") }
+  write_bytes(o.dir + "/worked/rules/" + w.name + ".eg", bytes("// " + w.name + "  " + w.does + "  " + by + ", held to " + str(len(w.holds)) + " examples (spec/)\n" + text + "\n"))
+}
+/** the sum the words say, in brackets, made only of what it needs, numbers and + - * /: the expression, or "" (EMB15i) */
+fn _sum_said(w) {
+  let does = w.does
+  let a = find_text(does, "(")
+  if a < 0 { return "" }
+  var depth = 0
+  var end = -1
+  let cs = split(does, "")
+  for i in a..len(cs) {
+    if end < 0 {
+      if cs[i] == "(" { depth = depth + 1 }
+      if cs[i] == ")" {
+        depth = depth - 1
+        if depth == 0 { end = i }
+      }
+    }
+  }
+  if end < 0 { return "" }
+  let it = join(slice(cs, a + 1, end), "")
+  var word = ""
+  for c in split(it + " ", "") {
+    if find_text("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789.", c) >= 0 { word = word + c }
+    else {
+      if find_text(" +-*/()", c) < 0 { return "" }
+      if word != "" and not (w.needs contains word) {
+        for d in split(word, "") { if find_text("0123456789.", d) < 0 { return "" } }
+      }
+      word = ""
+    }
+  }
+  return trim(it)
+}
 fn rule(a, w, o) {
   var shown = len(w.holds)
   if shown > 2 { shown = shown - 1 }
@@ -13,6 +78,20 @@ fn rule(a, w, o) {
   if o.keep and path_exists(file) {
     let was = J.proven(w, read_file(file), w.name, o.dir, o.root, shown)
     if was.ok { return { ok: true, came: "kept: still right on all " + str(len(w.holds)) + " examples", why: "", off: false, best: null } }
+  }
+  // Pillar is looked in before a model is asked: what passed once is used again
+  let found = PC.find(o.root + "/pillar/components", _piece(w, w.name, ""), _holds(w, o))
+  if found != null {
+    _write(w, o, found.named, "From Pillar: " + found.name)
+    return { ok: true, came: "from Pillar (" + found.name + "), right on all " + str(len(w.holds)) + " examples, no model asked", why: "", off: false, best: null }
+  }
+  let said_sum = _sum_said(w)
+  if said_sum != "" {
+    let text = "fn " + w.name + "(" + join(w.needs, ", ") + ") = " + said_sum
+    if J.proven(w, text, w.name, o.dir, o.root, shown).ok {
+      _write(w, o, text, "The sum its words say")
+      return { ok: true, came: "the sum its words say, right on all " + str(len(w.holds)) + " examples, no model asked" + _kept(w, o, text), why: "", off: false, best: null }
+    }
   }
   var best = o.best
   var said = ""
@@ -26,10 +105,8 @@ fn rule(a, w, o) {
     if c.why != "" { said = c.why } else {
       let j = J.judge(w, c.js, o.dir, o.root, shown)
       if j.ok {
-        if not path_exists(o.dir + "/worked") { make_dir(o.dir + "/worked") }
-        if not path_exists(o.dir + "/worked/rules") { make_dir(o.dir + "/worked/rules") }
-        write_bytes(o.dir + "/worked/rules/" + w.name + ".eg", bytes("// " + w.name + "  " + w.does + "  Written by the 3b, held to " + str(len(w.holds)) + " examples (spec/)\n" + replace(j.eg, "answer(", w.name + "(") + "\n"))
-        return { ok: true, came: "right on all " + str(len(w.holds)) + " examples, try " + str(n + 1), why: "", off: false, best: null }
+        _write(w, o, replace(j.eg, "answer(", w.name + "("), "Written by the 3b")
+        return { ok: true, came: "right on all " + str(len(w.holds)) + " examples, try " + str(n + 1) + _kept(w, o, j.eg), why: "", off: false, best: null }
       }
       let now = { js: c.js, held: j.held, score: len(j.held), why: j.why }
       if best == null { best = now } else if G.keep(best, now) { best = now }

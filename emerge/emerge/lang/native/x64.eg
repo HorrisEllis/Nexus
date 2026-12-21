@@ -123,6 +123,15 @@ fn rep_movsb() = [0xF3, 0xA4]                                  // copy rcx bytes
 fn mov_r10_rr(s) = [0x49, 0x89, modrm(3, s, 2)]                // mov r10, s
 fn mov_r8_rr(s) = [0x49, 0x89, modrm(3, s, 0)]                 // mov r8, s
 fn mov_r9_rr(s) = [0x49, 0x89, modrm(3, s, 1)]                 // mov r9, s
+
+/** a value from memory into a register, by the register's name as a platform's core says it (r8 and r9 by way of rax) */
+fn take(name, base, disp) {
+  if name == "r8" { return load(RAX, base, disp) + mov_r8_rr(RAX) }
+  if name == "r9" { return load(RAX, base, disp) + mov_r9_rr(RAX) }
+  let low = { rcx: RCX, rdx: RDX, rsi: RSI, rdi: RDI }
+  if not has(low, name) { raise("x86-64: no register {name} to hand a value over in") }
+  return load(low[name], base, disp)
+}
 let CCU = { b: 0x2, ae: 0x3, be: 0x6, a: 0x7 }
 fn setcc_u(cc) = [0x0F, 0x90 + CCU[cc], 0xC0]                  // setb/setae/setbe/seta al
 fn jcc_u(cc) = [0x0F, 0x80 + CCU[cc]]                           // ja/jae/jb/jbe + { rel32 } (2026-12-12, the fast paths)
@@ -157,6 +166,7 @@ fn assemble(items, base, externs) {
   }
   var out = []
   var pos = 0
+  var places = []                  // where each whole address stands: a file the firmware moves says so for each (efi.eg)
   for it in items {
     if type_of(it) == "list" {
       out[len(out)] = it
@@ -172,6 +182,7 @@ fn assemble(items, base, externs) {
     } else if has(it, "abs64") {
       let target = get(at, it.abs64, get(externs, it.abs64))
       if target == null { raise("assembler: no label {it.abs64}") }
+      places[len(places)] = pos
       pos += 8
       out[len(out)] = le64(target)
     } else if has(it, "rel32") {
@@ -181,7 +192,7 @@ fn assemble(items, base, externs) {
       out[len(out)] = le32(target - (base + pos))
     }
   }
-  return { code: bytes(out), labels: at, size: pos }
+  return { code: bytes(out), labels: at, size: pos, places: places }
 }
 
 // ── SHA-256 from the CPU (CIE-EG CIE-004 "from the OS or CPU", 10.2; Nexus phase CIE2, his CIE_D3) ──────────────────────

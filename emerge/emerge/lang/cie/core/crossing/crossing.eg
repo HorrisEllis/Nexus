@@ -11,6 +11,9 @@ fn standing(db, comp, is) = _weighed.standing(db, comp, is)
 fn weighed(was, now) = _weighed.weighed(was, now)
 fn nearer(a, b) = _weighed.nearer(a, b)
 use "./meeting.eg" as _meeting
+use "./unfired.eg" as _unfired
+fn never(t) = _unfired.never(t)
+fn broken(t, went, seen) = _unfired.broken(t, went, seen)
 fn before(db, me, comp, signal, cause, at) = _meeting.before(db, me, comp, signal, cause, at)
 fn after(db, me, m, behavior, effect, cost, at) = _meeting.after(db, me, m, behavior, effect, cost, at)
 // -- end

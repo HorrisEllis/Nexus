@@ -13,7 +13,7 @@
 //   228 clock_gettime → GetSystemTimeAsFileTime (clock 0) or GetTickCount64 (any other clock)
 // Not here (refused by name when reached, never faked): processes (57, 59, 61, 62, 293, 33), directories (83, 84, 87, 82, 217, 4), open's other flags.
 //
-// win_call(name, a1 … a7) is the one new intrinsic (codegen.eg): it calls the KERNEL32 function `name` (a string literal; the code generator records
+// em_command(name, a1 … a7) is the one new intrinsic (codegen.eg): it calls the KERNEL32 function `name` (a string literal; the code generator records
 // it for the import table) with the Windows x64 convention. Unused arguments are 0. A DWORD or BOOL result has garbage in the top half of rax, so
 // win_dw() masks it; a HANDLE or pointer result is whole.
 //
@@ -22,7 +22,6 @@
 // (codegen.eg win_veh) commits 16 MiB of it at a time where the program first touches it. The draft committed up to 8 GB at start. The stack is
 // committed whole by the .exe's header (64 MiB, like a generous Linux stack), so the draft's 8 MiB stack probe is not needed.
 
-fn win_call(name, a1, a2, a3, a4, a5, a6, a7) = 0
 
 var w_scr = 0           // a page of scratch at the heap's start: [0] a byte count, [8] a FILETIME
 var w_lo = 0            // the reserved heap [w_lo, w_hi), 16 MiB aligned; the exception handler commits inside it only
@@ -40,9 +39,9 @@ fn win_refuse(n) {
 
 // fds 0, 1, 2 are the standard handles; any other fd is the HANDLE itself
 fn win_h(fd) {
-  if fd == 0 { return win_call("GetStdHandle", -10, 0, 0, 0, 0, 0, 0) }
-  if fd == 1 { return win_call("GetStdHandle", -11, 0, 0, 0, 0, 0, 0) }
-  if fd == 2 { return win_call("GetStdHandle", -12, 0, 0, 0, 0, 0, 0) }
+  if fd == 0 { return em_command("GetStdHandle", -10, 0, 0, 0, 0, 0, 0) }
+  if fd == 1 { return em_command("GetStdHandle", -11, 0, 0, 0, 0, 0, 0) }
+  if fd == 2 { return em_command("GetStdHandle", -12, 0, 0, 0, 0, 0, 0) }
   return fd
 }
 
@@ -62,11 +61,11 @@ fn win_touch(buf, n) {
 // committed as it is touched (win_veh). The runtime gets the heap after the scratch page.
 fn win_mmap(size) {
   let total = size + 33554432
-  let p = win_call("VirtualAlloc", 0, total, 8192, 4, 0, 0, 0)
+  let p = em_command("VirtualAlloc", 0, total, 8192, 4, 0, 0, 0)
   if p == 0 { return -12 }
   w_lo = (p + 16777215) & -16777216
   w_hi = w_lo + ((size + 4096 + 16777215) & -16777216)
-  if win_call("VirtualAlloc", w_lo, 16777216, 4096, 4, 0, 0, 0) == 0 { return -12 }
+  if em_command("VirtualAlloc", w_lo, 16777216, 4096, 4, 0, 0, 0) == 0 { return -12 }
   w_scr = w_lo
   return w_lo + 4096
 }
@@ -76,7 +75,7 @@ fn win_write(fd, buf, n) {
   if cnt > 1073741824 { cnt = 1073741824 }
   win_touch(buf, cnt)
   mem_set(w_scr, 0)
-  let ok = win_dw(win_call("WriteFile", win_h(fd), buf, cnt, w_scr, 0, 0, 0))
+  let ok = win_dw(em_command("WriteFile", win_h(fd), buf, cnt, w_scr, 0, 0, 0))
   if ok == 0 { return -5 }
   return win_dw(mem_get(w_scr))
 }
@@ -86,9 +85,9 @@ fn win_read(fd, buf, n) {
   if cnt > 1073741824 { cnt = 1073741824 }
   win_touch(buf, cnt)
   mem_set(w_scr, 0)
-  let ok = win_dw(win_call("ReadFile", win_h(fd), buf, cnt, w_scr, 0, 0, 0))
+  let ok = win_dw(em_command("ReadFile", win_h(fd), buf, cnt, w_scr, 0, 0, 0))
   if ok == 0 {
-    if win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 109 { return 0 }   // ERROR_BROKEN_PIPE: the writer closed, end of input
+    if win_dw(em_command("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 109 { return 0 }   // ERROR_BROKEN_PIPE: the writer closed, end of input
     return -5
   }
   return win_dw(mem_get(w_scr))
@@ -98,12 +97,12 @@ fn win_read(fd, buf, n) {
 fn win_open(path, flags) {
   var h = -1
   if flags == 0 {
-    h = win_call("CreateFileA", path, 2147483648, 3, 0, 3, 128, 0)
+    h = em_command("CreateFileA", path, 2147483648, 3, 0, 3, 128, 0)
   } else if flags == 577 {
-    h = win_call("CreateFileA", path, 1073741824, 1, 0, 2, 128, 0)
+    h = em_command("CreateFileA", path, 1073741824, 1, 0, 2, 128, 0)
   } else if flags == 1089 {
     // O_WRONLY|O_CREAT|O_APPEND: FILE_APPEND_DATA, made if missing (OPEN_ALWAYS); every write lands at the end (the ledger's append, 0.60.698)
-    h = win_call("CreateFileA", path, 4, 1, 0, 4, 128, 0)
+    h = em_command("CreateFileA", path, 4, 1, 0, 4, 128, 0)
   } else {
     let sb = rt_sb_new()
     rt_sb_str(sb, "windows: open with flags ")
@@ -117,13 +116,13 @@ fn win_open(path, flags) {
 
 fn win_clock(clk, tp) {
   if clk == 0 {
-    win_call("GetSystemTimeAsFileTime", w_scr + 8, 0, 0, 0, 0, 0, 0)
+    em_command("GetSystemTimeAsFileTime", w_scr + 8, 0, 0, 0, 0, 0, 0)
     let ft = mem_get(w_scr + 8)                       // 100 ns ticks since 1601-01-01
     mem_set(tp, ft / 10000000 - 11644473600)
     mem_set(tp + 8, (ft % 10000000) * 100)
     return 0
   }
-  let ms = win_call("GetTickCount64", 0, 0, 0, 0, 0, 0, 0)
+  let ms = em_command("GetTickCount64", 0, 0, 0, 0, 0, 0, 0)
   mem_set(tp, ms / 1000)
   mem_set(tp + 8, (ms % 1000) * 1000000)
   return 0
@@ -133,30 +132,30 @@ fn win_sys6(n, a, b, c, d, e) {
   if n == 1 { return win_write(a, b, c) }
   if n == 0 { return win_read(a, b, c) }
   if n == 8 {                                               // lseek from the start (RB1)
-    if win_dw(win_call("SetFilePointerEx", win_h(a), b, 0, 0, 0, 0, 0)) == 0 { return -22 }
+    if win_dw(em_command("SetFilePointerEx", win_h(a), b, 0, 0, 0, 0, 0)) == 0 { return -22 }
     return b
   }
   if n == 9 { return win_mmap(b) }
   if n == 28 {                                              // what a region used, handed back (CL3): decommitted, committed again when touched
-    win_call("VirtualFree", a, b, 16384, 0, 0, 0, 0)
+    em_command("VirtualFree", a, b, 16384, 0, 0, 0, 0)
     return 0
   }
   if n == 2 { return win_open(a, b) }
   if n == 3 {
-    if a > 2 { win_call("CloseHandle", a, 0, 0, 0, 0, 0, 0) }
+    if a > 2 { em_command("CloseHandle", a, 0, 0, 0, 0, 0, 0) }
     return 0
   }
   if n == 60 {
-    win_call("ExitProcess", a, 0, 0, 0, 0, 0, 0)
+    em_command("ExitProcess", a, 0, 0, 0, 0, 0, 0)
     return 0
   }
   if n == 21 {
-    if win_dw(win_call("GetFileAttributesA", a, 0, 0, 0, 0, 0, 0)) == 4294967295 { return -2 }
+    if win_dw(em_command("GetFileAttributesA", a, 0, 0, 0, 0, 0, 0)) == 4294967295 { return -2 }
     return 0
   }
   if n == 4 {                                               // stat: only what rt.eg reads, the mode's file type at +24 (folder or file), when it was last changed at +88 and +96
     let fa = w_scr + 64                                     // WIN32_FILE_ATTRIBUTE_DATA: what it is at +0, ftLastWriteTime at +20 (100 ns from 1601)
-    if win_dw(win_call("GetFileAttributesExA", a, 0, fa, 0, 0, 0, 0)) == 0 { return -2 }
+    if win_dw(em_command("GetFileAttributesExA", a, 0, fa, 0, 0, 0, 0)) == 0 { return -2 }
     let at = win_dw(mem_get(fa))
     let tm = mem_get(fa + 20) - 116444736000000000i
     mem_set(b + 88, tm / 10000000)
@@ -165,21 +164,21 @@ fn win_sys6(n, a, b, c, d, e) {
     return 0
   }
   if n == 83 {                                              // mkdir (2026-12-02, emerge.adaptive.spec AD1: the build cache's folder)
-    if win_dw(win_call("CreateDirectoryA", a, 0, 0, 0, 0, 0, 0)) != 0 { return 0 }
-    if win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 183 { return -17 }   // ERROR_ALREADY_EXISTS → EEXIST
+    if win_dw(em_command("CreateDirectoryA", a, 0, 0, 0, 0, 0, 0)) != 0 { return 0 }
+    if win_dw(em_command("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 183 { return -17 }   // ERROR_ALREADY_EXISTS → EEXIST
     return -2
   }
   if n == 228 { return win_clock(a, b) }
   if n == 35 {
     var ms = mem_get(a) * 1000 + mem_get(a + 8) / 1000000
     if ms > 4294967294 { ms = 4294967294 }
-    win_call("Sleep", ms, 0, 0, 0, 0, 0, 0)
+    em_command("Sleep", ms, 0, 0, 0, 0, 0, 0)
     return 0
   }
   if n == 90 { return 0 }
   if n == 89 {                                              // readlink, asked only for the program's own path
     win_touch(b, c)
-    let got = win_dw(win_call("GetModuleFileNameA", 0, b, c, 0, 0, 0, 0))
+    let got = win_dw(em_command("GetModuleFileNameA", 0, b, c, 0, 0, 0, 0))
     var i = 0
     while i < got {
       if mem_get8(b + i) == 92 { mem_set8(b + i, 47) }
@@ -194,13 +193,13 @@ fn win_sys6(n, a, b, c, d, e) {
 // becomes entry_sp. It splits GetCommandLineA the way CommandLineToArgvW does: the program name by quotes only, the rest with 2n backslashes +
 // quote → n backslashes and a toggle, 2n+1 → n backslashes and a literal quote, backslashes elsewhere literal.
 fn win_entry() {
-  let cl = win_call("GetCommandLineA", 0, 0, 0, 0, 0, 0, 0)
+  let cl = em_command("GetCommandLineA", 0, 0, 0, 0, 0, 0, 0)
   var n = 0
   while mem_get8(cl + n) != 0 { n = n + 1 }
   let size = n * 9 + 128
-  let blk = win_call("VirtualAlloc", 0, size, 12288, 4, 0, 0, 0)
+  let blk = em_command("VirtualAlloc", 0, size, 12288, 4, 0, 0, 0)
   if blk == 0 {
-    win_call("ExitProcess", 1, 0, 0, 0, 0, 0, 0)
+    em_command("ExitProcess", 1, 0, 0, 0, 0, 0, 0)
     return 0
   }
   var out = blk + 8 * (n / 2 + 4)
@@ -311,29 +310,29 @@ fn win_lo16s(v) {
 fn win_full(want) {
   if want == s_full { return 0 }
   if want == 1 {
-    win_call("USER32.dll:GetWindowRect", s_hwnd, w_scr + 448, 0, 0, 0, 0, 0)
+    em_command("USER32.dll:GetWindowRect", s_hwnd, w_scr + 448, 0, 0, 0, 0, 0)
     s_wx = win_i32(w_scr + 448)
     s_wy = win_i32(w_scr + 452)
     s_ww = win_i32(w_scr + 456) - s_wx
     s_wh = win_i32(w_scr + 460) - s_wy
-    let mon = win_call("USER32.dll:MonitorFromWindow", s_hwnd, 2, 0, 0, 0, 0, 0)
+    let mon = em_command("USER32.dll:MonitorFromWindow", s_hwnd, 2, 0, 0, 0, 0, 0)
     mem_set(w_scr + 704, 40)
-    if win_dw(win_call("USER32.dll:GetMonitorInfoA", mon, w_scr + 704, 0, 0, 0, 0, 0)) == 0 { return 0 }
+    if win_dw(em_command("USER32.dll:GetMonitorInfoA", mon, w_scr + 704, 0, 0, 0, 0, 0)) == 0 { return 0 }
     let l = win_i32(w_scr + 724)
     let t = win_i32(w_scr + 728)
     s_full = 1
-    win_call("USER32.dll:MoveWindow", s_hwnd, l, t, win_i32(w_scr + 732) - l, win_i32(w_scr + 736) - t, 1, 0)
+    em_command("USER32.dll:MoveWindow", s_hwnd, l, t, win_i32(w_scr + 732) - l, win_i32(w_scr + 736) - t, 1, 0)
     return 0
   }
   s_full = 0
-  win_call("USER32.dll:MoveWindow", s_hwnd, s_wx, s_wy, s_ww, s_wh, 1, 0)
+  em_command("USER32.dll:MoveWindow", s_hwnd, s_wx, s_wy, s_ww, s_wh, 1, 0)
   return 0
 }
 
 // the window procedure: Windows calls it (through the code generator's win_wndproc_thunk) for every message to the surface
 fn win_wndproc(hwnd, msg, wp, lp) {
   if msg == 132 {                                           // WM_NCHITTEST: our own drag and resize
-    win_call("USER32.dll:GetWindowRect", hwnd, w_scr + 448, 0, 0, 0, 0, 0)
+    em_command("USER32.dll:GetWindowRect", hwnd, w_scr + 448, 0, 0, 0, 0, 0)
     let x = win_lo16s(lp) - win_i32(w_scr + 448)
     let y = win_lo16s(lp >> 16) - win_i32(w_scr + 452)
     let w = win_i32(w_scr + 456) - win_i32(w_scr + 448)
@@ -363,11 +362,11 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     if msg == 512 { s_ev = 1 }
     if msg == 513 {
       s_ev = 2
-      win_call("USER32.dll:SetCapture", hwnd, 0, 0, 0, 0, 0, 0)
+      em_command("USER32.dll:SetCapture", hwnd, 0, 0, 0, 0, 0, 0)
     }
     if msg == 514 {
       s_ev = 3
-      win_call("USER32.dll:ReleaseCapture", 0, 0, 0, 0, 0, 0, 0)
+      em_command("USER32.dll:ReleaseCapture", 0, 0, 0, 0, 0, 0, 0)
     }
     return 0
   }
@@ -388,9 +387,9 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     return 0
   }
   if msg == 563 {                                           // WM_DROPFILES: files let go on the window (2026-12-10)
-    if s_drop != 0 { win_call("SHELL32.dll:DragFinish", s_drop, 0, 0, 0, 0, 0, 0) }
+    if s_drop != 0 { em_command("SHELL32.dll:DragFinish", s_drop, 0, 0, 0, 0, 0, 0) }
     s_drop = wp
-    win_call("SHELL32.dll:DragQueryPoint", wp, w_scr + 448, 0, 0, 0, 0, 0)
+    em_command("SHELL32.dll:DragQueryPoint", wp, w_scr + 448, 0, 0, 0, 0, 0)
     s_mx = win_i32(w_scr + 448)
     s_my = win_i32(w_scr + 452)
     s_ev = 6
@@ -403,28 +402,28 @@ fn win_wndproc(hwnd, msg, wp, lp) {
     return 0
   }
   if msg == 15 {                                            // WM_PAINT
-    win_call("USER32.dll:BeginPaint", hwnd, w_scr + 512, 0, 0, 0, 0, 0)
-    win_call("USER32.dll:EndPaint", hwnd, w_scr + 512, 0, 0, 0, 0, 0)
+    em_command("USER32.dll:BeginPaint", hwnd, w_scr + 512, 0, 0, 0, 0, 0)
+    em_command("USER32.dll:EndPaint", hwnd, w_scr + 512, 0, 0, 0, 0, 0)
     s_paint = 1
     return 0
   }
   if msg == 20 { return 1 }                                 // WM_ERASEBKGND: Looking Glass paints every pixel
   if msg == 256 and wp == 27 {                              // Escape
-    win_call("USER32.dll:DestroyWindow", hwnd, 0, 0, 0, 0, 0, 0)
+    em_command("USER32.dll:DestroyWindow", hwnd, 0, 0, 0, 0, 0, 0)
     return 0
   }
   if msg == 256 and ((wp >= 33 and wp <= 40) or wp == 46) {  // KY1: Page Up, Page Down, End, Home, the arrows, Delete
     s_arrow = wp
-    s_with = ((win_call("USER32.dll:GetKeyState", 16, 0, 0, 0, 0, 0, 0) >> 15) & 1) + ((win_call("USER32.dll:GetKeyState", 17, 0, 0, 0, 0, 0, 0) >> 15) & 1) * 2
+    s_with = ((em_command("USER32.dll:GetKeyState", 16, 0, 0, 0, 0, 0, 0) >> 15) & 1) + ((em_command("USER32.dll:GetKeyState", 17, 0, 0, 0, 0, 0, 0) >> 15) & 1) * 2
     s_ev = 8
     return 0
   }
   if msg == 2 {                                             // WM_DESTROY
     s_closed = 1
-    win_call("USER32.dll:PostQuitMessage", 0, 0, 0, 0, 0, 0, 0)
+    em_command("USER32.dll:PostQuitMessage", 0, 0, 0, 0, 0, 0, 0)
     return 0
   }
-  return win_call("USER32.dll:DefWindowProcA", hwnd, msg, wp, lp, 0, 0, 0)
+  return em_command("USER32.dll:DefWindowProcA", hwnd, msg, wp, lp, 0, 0, 0)
 }
 
 fn win_need_num(v, what) {
@@ -437,29 +436,29 @@ fn rt_b_surface_open(wv, hv) {
   let h = win_need_num(hv, "surface_open: the height")
   if w < 1 or h < 1 or w > 16384 or h > 16384 { rt_fail("surface_open: a size from 1 to 16384 on each side") }
   if s_hwnd != 0 { rt_fail("surface_open: this program has its surface already") }
-  win_call("USER32.dll:SetProcessDPIAware", 0, 0, 0, 0, 0, 0, 0)
-  let inst = win_call("GetModuleHandleA", 0, 0, 0, 0, 0, 0, 0)
+  em_command("USER32.dll:SetProcessDPIAware", 0, 0, 0, 0, 0, 0, 0)
+  let inst = em_command("GetModuleHandleA", 0, 0, 0, 0, 0, 0, 0)
   let cls = rt_cpath("LookingGlassSurface")
   let wc = w_scr + 256
   mem_set(wc, 80 + (3 << 32))                               // cbSize 80 · style CS_HREDRAW | CS_VREDRAW
-  mem_set(wc + 8, win_wndproc_addr())
+  mem_set(wc + 8, em_call_us("win_wndproc_thunk"))
   mem_set(wc + 16, 0)
   mem_set(wc + 24, inst)
   mem_set(wc + 32, 0)
-  mem_set(wc + 40, win_call("USER32.dll:LoadCursorA", 0, 32512, 0, 0, 0, 0, 0))
+  mem_set(wc + 40, em_command("USER32.dll:LoadCursorA", 0, 32512, 0, 0, 0, 0, 0))
   mem_set(wc + 48, 0)
   mem_set(wc + 56, 0)
   mem_set(wc + 64, cls)
   mem_set(wc + 72, 0)
-  if win_dw(win_call("USER32.dll:RegisterClassExA", wc, 0, 0, 0, 0, 0, 0)) == 0 { rt_fail("surface_open: Windows refused the window class") }
+  if win_dw(em_command("USER32.dll:RegisterClassExA", wc, 0, 0, 0, 0, 0, 0)) == 0 { rt_fail("surface_open: Windows refused the window class") }
   s_w = w
   s_h = h
-  s_hwnd = win_call12("USER32.dll:CreateWindowExA", 0, cls, rt_cpath("Looking Glass"), 2415919104, 200, 200, w, h, 0, 0, inst, 0)
+  s_hwnd = em_command("USER32.dll:CreateWindowExA", 0, cls, rt_cpath("Looking Glass"), 2415919104, 200, 200, w, h, 0, 0, inst, 0)
   if s_hwnd == 0 { rt_fail("surface_open: Windows refused the window") }
-  win_call("SHELL32.dll:DragAcceptFiles", s_hwnd, 1, 0, 0, 0, 0, 0)  // files can be dropped on it (2026-12-10, WM_DROPFILES)
+  em_command("SHELL32.dll:DragAcceptFiles", s_hwnd, 1, 0, 0, 0, 0, 0)  // files can be dropped on it (2026-12-10, WM_DROPFILES)
   // 2026-12-02 — a tick four times a second (USER32 SetTimer), so a program can notice what changed outside it (Looking Glass's live
   // editing: the scene file is read again and the frame drawn when it differs). His: "the editor can edit the ui in realtime. lets get it built"
-  win_call("USER32.dll:SetTimer", s_hwnd, 1, 250, 0, 0, 0, 0)
+  em_command("USER32.dll:SetTimer", s_hwnd, 1, 250, 0, 0, 0, 0)
   return NULL
 }
 
@@ -475,9 +474,9 @@ fn rt_b_surface_show(px, wv, hv) {
   mem_set(bmi + 16, 0)
   mem_set(bmi + 24, 0)
   mem_set(bmi + 32, 0)
-  let hdc = win_call("USER32.dll:GetDC", s_hwnd, 0, 0, 0, 0, 0, 0)
-  win_call12("GDI32.dll:SetDIBitsToDevice", hdc, 0, 0, w, h, 0, 0, 0, h, px + 16, bmi, 0)
-  win_call("USER32.dll:ReleaseDC", s_hwnd, hdc, 0, 0, 0, 0, 0)
+  let hdc = em_command("USER32.dll:GetDC", s_hwnd, 0, 0, 0, 0, 0, 0)
+  em_command("GDI32.dll:SetDIBitsToDevice", hdc, 0, 0, w, h, 0, 0, 0, h, px + 16, bmi, 0)
+  em_command("USER32.dll:ReleaseDC", s_hwnd, hdc, 0, 0, 0, 0, 0)
   return NULL
 }
 
@@ -510,18 +509,18 @@ fn rt_b_surface_next() {
     // card has already waited for the display's beat, so a timer (15 to 32 ms, as Windows likes) is not what paces it
     var r = 1
     if s_shown == 1 and s_rate <= 16 {
-      if win_dw(win_call("USER32.dll:PeekMessageA", w_scr + 384, 0, 0, 0, 1, 0, 0)) == 0 {
+      if win_dw(em_command("USER32.dll:PeekMessageA", w_scr + 384, 0, 0, 0, 1, 0, 0)) == 0 {
         s_shown = 0
         return "tick"
       }
-    } else { r = win_dw(win_call("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)) }
+    } else { r = win_dw(em_command("USER32.dll:GetMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)) }
     if r == 0 or r == 4294967295 {
       s_closed = 1
     } else if (mem_get(w_scr + 392) & 4294967295) == 275 {
       return "tick"                                          // WM_TIMER: the surface's tick (2026-12-02)
     } else {
-      win_call("USER32.dll:TranslateMessage", w_scr + 384, 0, 0, 0, 0, 0, 0)
-      win_call("USER32.dll:DispatchMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)
+      em_command("USER32.dll:TranslateMessage", w_scr + 384, 0, 0, 0, 0, 0, 0)
+      em_command("USER32.dll:DispatchMessageA", w_scr + 384, 0, 0, 0, 0, 0, 0)
     }
   }
   return NULL
@@ -534,7 +533,7 @@ fn rt_b_surface_rate(mv) {
   if s_hwnd == 0 { rt_fail("surface_rate: no surface (surface_open first)") }
   let ms = win_need_num(mv, "surface_rate: the milliseconds")
   if ms < 10 or ms > 10000 { rt_fail("surface_rate: the milliseconds are 10 to 10000") }
-  win_call("USER32.dll:SetTimer", s_hwnd, 1, ms, 0, 0, 0, 0)
+  em_command("USER32.dll:SetTimer", s_hwnd, 1, ms, 0, 0, 0, 0)
   s_rate = ms
   return NULL
 }
@@ -547,7 +546,7 @@ fn rt_b_surface_corners(mv) {
   var pref = 1
   if win_need_num(mv, "surface_corners: 1 round, 0 square") != 0 { pref = 2 }
   mem_set(w_scr + 448, pref)
-  win_call("DWMAPI.dll:DwmSetWindowAttribute", s_hwnd, 33, w_scr + 448, 4, 0, 0, 0)
+  em_command("DWMAPI.dll:DwmSetWindowAttribute", s_hwnd, 33, w_scr + 448, 4, 0, 0, 0)
   return NULL
 }
 
@@ -555,7 +554,7 @@ fn rt_b_surface_corners(mv) {
 // like i want this a full replacement for electron" · "use my framework to build it. end-state: least amount of tokens, most leverage".
 // Direct3D 11 is Windows' own door, as user32 is (named: borrowed, under these words only). It is reached through addresses, never imported:
 // every Emerge program imports each DLL its runtime names, so d3d11.dll is loaded only by a program that opens the GPU (LoadLibraryA,
-// GetProcAddress, then win_call_at); a COM method is the address at its object's vtable + 8 × slot, the object first.
+// GetProcAddress, then em_call_to); a COM method is the address at its object's vtable + 8 × slot, the object first.
 //   gpu_open() → "hardware" | "warp" (Windows' software device) | false (no Direct3D 11) · gpu_close() → the device's count after its
 //   last Release: 0 when nothing is left holding it
 // Scratch at w_scr + 3584: +0 the device, +8 the feature level, +16 the immediate context.
@@ -563,16 +562,16 @@ var g_dev = 0
 var g_ctx = 0
 var g_kind = 0
 
-fn gpu_release(obj) = win_call_at(mem_get(mem_get(obj) + 16), obj, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)   // IUnknown slot 2
+fn gpu_release(obj) = em_call_to(mem_get(mem_get(obj) + 16), obj, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)   // IUnknown slot 2
 
 fn rt_b_gpu_open() {
   if g_dev != 0 {
     if g_kind == 1 { return "hardware" }
     return "warp"
   }
-  let lib = win_call("LoadLibraryA", rt_cpath("d3d11.dll"), 0, 0, 0, 0, 0, 0)
+  let lib = em_command("LoadLibraryA", rt_cpath("d3d11.dll"), 0, 0, 0, 0, 0, 0)
   if lib == 0 { return FALSE }
-  let make = win_call("GetProcAddress", lib, rt_cpath("D3D11CreateDevice"), 0, 0, 0, 0, 0)
+  let make = em_command("GetProcAddress", lib, rt_cpath("D3D11CreateDevice"), 0, 0, 0, 0, 0)
   if make == 0 { return FALSE }
   let p = w_scr + 3584
   var kind = 1                                              // D3D_DRIVER_TYPE_HARDWARE, then 5, WARP
@@ -581,7 +580,7 @@ fn rt_b_gpu_open() {
     mem_set(p + 8, 0)
     mem_set(p + 16, 0)
     // (adapter, driver type, software, flags: BGRA_SUPPORT 0x20, levels, count, SDK version 7, device, level, context)
-    let hr = win_dw(win_call_at(make, 0, kind, 0, 32, 0, 0, 7, p, p + 8, p + 16, 0, 0))
+    let hr = win_dw(em_call_to(make, 0, kind, 0, 32, 0, 0, 7, p, p + 8, p + 16, 0, 0))
     if hr == 0 and mem_get(p) != 0 {
       g_dev = mem_get(p)
       g_ctx = mem_get(p + 16)
@@ -629,7 +628,7 @@ var s_shown = 0           // GP4: a frame was just shown on the card
 let GP_SIDE = 4096        // a sheet's side
 
 fn gp_need() {
-  if gp_mem == 0 { gp_mem = win_call("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0) }
+  if gp_mem == 0 { gp_mem = em_command("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0) }
   return gp_mem
 }
 fn gp_clear(p, n) {
@@ -640,21 +639,21 @@ fn gp_clear(p, n) {
   }
   return p
 }
-fn gp_d(slot, a2, a3, a4, a5) = win_dw(win_call_at(wa_m(g_dev, slot), g_dev, a2, a3, a4, a5, 0, 0, 0, 0, 0, 0, 0))
-fn gp_c(slot, a2, a3, a4, a5, a6, a7) { return win_call_at(wa_m(g_ctx, slot), g_ctx, a2, a3, a4, a5, a6, a7, 0, 0, 0, 0, 0) }
+fn gp_d(slot, a2, a3, a4, a5) = win_dw(em_call_to(wa_m(g_dev, slot), g_dev, a2, a3, a4, a5, 0, 0, 0, 0, 0, 0, 0))
+fn gp_c(slot, a2, a3, a4, a5, a6, a7) { return em_call_to(wa_m(g_ctx, slot), g_ctx, a2, a3, a4, a5, a6, a7, 0, 0, 0, 0, 0) }
 
 /** one kind of program made from the text: name its entry, what its model; 0 and the reason in gp_mem + 200 when refused */
 fn gp_compile(make, text, name, what) {
   let p = gp_mem + 192
   mem_set(p, 0)
   mem_set(p + 8, 0)
-  let hr = win_dw(win_call_at(make, text + 24, mem_get(text + 8), 0, 0, 0, rt_cpath(name), rt_cpath(what), 0, 0, p, p + 8, 0))
+  let hr = win_dw(em_call_to(make, text + 24, mem_get(text + 8), 0, 0, 0, rt_cpath(name), rt_cpath(what), 0, 0, p, p + 8, 0))
   if hr != 0 { return 0 }
   return mem_get(p)
 }
 fn gp_why(blob, otherwise) {
   if blob == 0 { return otherwise }
-  let at = win_call_at(wa_m(blob, 3), blob, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+  let at = em_call_to(wa_m(blob, 3), blob, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
   var n = 0
   while mem_get8(at + n) != 0 and n < 2000 { n = n + 1 }
   return rt_str_from(at, n)
@@ -665,9 +664,9 @@ fn rt_b_gpu_shade(text) {
   if rt_b_gpu_open() == FALSE { return "no graphics card answers (Direct3D 11)" }
   if gp_vs != 0 { return TRUE }
   gp_need()
-  let lib = win_call("LoadLibraryA", rt_cpath("d3dcompiler_47.dll"), 0, 0, 0, 0, 0, 0)
+  let lib = em_command("LoadLibraryA", rt_cpath("d3dcompiler_47.dll"), 0, 0, 0, 0, 0, 0)
   if lib == 0 { return "Windows has no d3dcompiler_47" }
-  let make = win_call("GetProcAddress", lib, rt_cpath("D3DCompile"), 0, 0, 0, 0, 0)
+  let make = em_command("GetProcAddress", lib, rt_cpath("D3DCompile"), 0, 0, 0, 0, 0)
   if make == 0 { return "d3dcompiler_47 has no D3DCompile" }
   let vb = gp_compile(make, text, "vs", "vs_5_0")
   if vb == 0 { return gp_why(mem_get(gp_mem + 200), "the card's program was refused (vs)") }
@@ -676,8 +675,8 @@ fn rt_b_gpu_shade(text) {
   let a = gp_mem + 208
   mem_set(a, 0)
   mem_set(a + 8, 0)
-  gp_d(12, win_call_at(wa_m(vb, 3), vb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), win_call_at(wa_m(vb, 4), vb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0, a)
-  gp_d(15, win_call_at(wa_m(pb, 3), pb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), win_call_at(wa_m(pb, 4), pb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0, a + 8)
+  gp_d(12, em_call_to(wa_m(vb, 3), vb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), em_call_to(wa_m(vb, 4), vb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0, a)
+  gp_d(15, em_call_to(wa_m(pb, 3), pb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), em_call_to(wa_m(pb, 4), pb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 0, a + 8)
   gpu_release(vb)
   gpu_release(pb)
   let vs = mem_get(a)                                       // kept here: the next description is written over where they are
@@ -698,7 +697,7 @@ fn rt_b_gpu_shade(text) {
   gp_d(20, d, blend, 0, 0)
   gp_blend = mem_get(blend)
   if gp_blend == 0 { return "the card refused the blend" }
-  gp_bufs = win_call("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0)
+  gp_bufs = em_command("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0)
   gp_sheets = gp_bufs + 128
   if gp_sheet(0, 87) == 0 or gp_sheet(1, 61) == 0 { return "the card has no room for the sheets" }
   gp_vs = vs
@@ -749,7 +748,7 @@ fn rt_b_gpu_put(whichv, xv, yv, wv, hv, b, stepv) {
     if step != 1 {
       if gp_squeeze_n < w * h {
         gp_squeeze_n = w * h
-        gp_squeeze = win_call("VirtualAlloc", 0, gp_squeeze_n, 12288, 4, 0, 0, 0)
+        gp_squeeze = em_command("VirtualAlloc", 0, gp_squeeze_n, 12288, 4, 0, 0, 0)
       }
       var i = 0
       while i < w * h {
@@ -1005,14 +1004,14 @@ fn rt_b_surface_arrow() {
 fn rt_b_surface_dropped() {
   let l = rt_list_new(4)
   if s_drop == 0 { return l }
-  let n = win_dw(win_call("SHELL32.dll:DragQueryFileA", s_drop, 4294967295, 0, 0, 0, 0, 0))
+  let n = win_dw(em_command("SHELL32.dll:DragQueryFileA", s_drop, 4294967295, 0, 0, 0, 0, 0))
   var i = 0
   while i < n {
-    let k = win_dw(win_call("SHELL32.dll:DragQueryFileA", s_drop, i, w_scr + 2400, 1600, 0, 0, 0))
+    let k = win_dw(em_command("SHELL32.dll:DragQueryFileA", s_drop, i, w_scr + 2400, 1600, 0, 0, 0))
     if k > 0 { rt_list_push(l, rt_str_from(w_scr + 2400, k)) }
     i = i + 1
   }
-  win_call("SHELL32.dll:DragFinish", s_drop, 0, 0, 0, 0, 0, 0)
+  em_command("SHELL32.dll:DragFinish", s_drop, 0, 0, 0, 0, 0, 0)
   s_drop = 0
   return l
 }
@@ -1043,9 +1042,9 @@ fn rt_b_surface_pick(title, endings) {
   mem_set(b + 56, 4000)
   mem_set(b + 88, name)
   mem_set(b + 96, 530444)
-  if win_dw(win_call("COMDLG32.dll:GetOpenFileNameA", b, 0, 0, 0, 0, 0, 0)) == 0 {
+  if win_dw(em_command("COMDLG32.dll:GetOpenFileNameA", b, 0, 0, 0, 0, 0, 0)) == 0 {
     // 0 is nothing chosen; anything else is why Windows did not show it
-    let code = win_dw(win_call("COMDLG32.dll:CommDlgExtendedError", 0, 0, 0, 0, 0, 0, 0))
+    let code = win_dw(em_command("COMDLG32.dll:CommDlgExtendedError", 0, 0, 0, 0, 0, 0, 0))
     if code == 0 { return NULL }
     let sb = rt_sb_new()
     rt_sb_str(sb, "surface_pick: Windows could not show it, code ")
@@ -1118,9 +1117,9 @@ fn wa_guid(a, d1, d2, d3, lo, hi) {
   return 0
 }
 fn wa_m(obj, slot) = mem_get(mem_get(obj) + slot * 8)
-fn wa_call(obj, slot, a2, a3, a4, a5, a6, a7) = win_dw(win_call_at(wa_m(obj, slot), obj, a2, a3, a4, a5, a6, a7, 0, 0, 0, 0, 0))
+fn wa_call(obj, slot, a2, a3, a4, a5, a6, a7) = win_dw(em_call_to(wa_m(obj, slot), obj, a2, a3, a4, a5, a6, a7, 0, 0, 0, 0, 0))
 fn wa_let_go(obj) {
-  if obj != 0 { win_call_at(wa_m(obj, 2), obj, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) }
+  if obj != 0 { em_call_to(wa_m(obj, 2), obj, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) }
   return 0
 }
 fn wa_close() {
@@ -1137,12 +1136,12 @@ fn wa_close() {
 }
 /** 1 when WASAPI opened at rate with ch channels (the format at sp_mem + 16, written by the caller), 0 when anything refused */
 fn wa_open(rate, ch) {
-  if wa_ole == 0 { wa_ole = win_call("LoadLibraryA", rt_cpath("ole32.dll"), 0, 0, 0, 0, 0, 0) }
+  if wa_ole == 0 { wa_ole = em_command("LoadLibraryA", rt_cpath("ole32.dll"), 0, 0, 0, 0, 0, 0) }
   if wa_ole == 0 { return 0 }
-  let init = win_call("GetProcAddress", wa_ole, rt_cpath("CoInitializeEx"), 0, 0, 0, 0, 0)
-  wa_make = win_call("GetProcAddress", wa_ole, rt_cpath("CoCreateInstance"), 0, 0, 0, 0, 0)
+  let init = em_command("GetProcAddress", wa_ole, rt_cpath("CoInitializeEx"), 0, 0, 0, 0, 0)
+  wa_make = em_command("GetProcAddress", wa_ole, rt_cpath("CoCreateInstance"), 0, 0, 0, 0, 0)
   if init == 0 or wa_make == 0 { return 0 }
-  win_call_at(init, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)     // the multithreaded apartment; "already" is as good
+  em_call_to(init, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)     // the multithreaded apartment; "already" is as good
   let g = sp_mem + 1712
   wa_guid(g, 3168666517, 58671, 18044, 1472478606, 778670482)            // CLSID_MMDeviceEnumerator
   wa_guid(g + 16, 2841011410, 38420, 20277, 2380154535, 3860281014)      // IID_IMMDeviceEnumerator
@@ -1155,7 +1154,7 @@ fn wa_open(rate, ch) {
   mem_set(p + 24, 0)
   mem_set(p + 32, 0)
   // CoCreateInstance(clsid, outer, CLSCTX_ALL, iid, &enumerator)
-  if win_dw(win_call_at(wa_make, g, 0, 23, g + 16, p, 0, 0, 0, 0, 0, 0, 0)) != 0 { return 0 }
+  if win_dw(em_call_to(wa_make, g, 0, 23, g + 16, p, 0, 0, 0, 0, 0, 0, 0)) != 0 { return 0 }
   wa_enum = mem_get(p)
   // GetDefaultAudioEndpoint(eRender, eConsole, &device)
   if wa_call(wa_enum, 4, 0, 0, p + 8, 0, 0, 0) != 0 { wa_close()
@@ -1219,15 +1218,15 @@ var kd_mem = 0
 var kd_setup = 0
 
 fn kd_ready() {
-  if kd_mem == 0 { kd_mem = win_call("VirtualAlloc", 0, 65536, 12288, 4, 0, 0, 0) }
+  if kd_mem == 0 { kd_mem = em_command("VirtualAlloc", 0, 65536, 12288, 4, 0, 0, 0) }
   if kd_mem == 0 { return 0 }
   wa_guid(kd_mem, 1709733694, 36694, 4560, 2684402083, 2519802569)          // KSCATEGORY_RENDER {65E8773E-8F56-11D0-A3B9-00A0C9223196}
   wa_guid(kd_mem + 16, 2350074208, 20909, 4559, 4170484359, 49409)          // KSPROPSETID_Pin {8C134960-51AD-11CF-878A-94F801C10000}
-  if kd_setup == 0 { kd_setup = win_call("LoadLibraryA", rt_cpath("setupapi.dll"), 0, 0, 0, 0, 0, 0) }
+  if kd_setup == 0 { kd_setup = em_command("LoadLibraryA", rt_cpath("setupapi.dll"), 0, 0, 0, 0, 0, 0) }
   if kd_setup == 0 { return 0 }
   return 1
 }
-fn kd_fn(name) = win_call("GetProcAddress", kd_setup, rt_cpath(name), 0, 0, 0, 0, 0)
+fn kd_fn(name) = em_command("GetProcAddress", kd_setup, rt_cpath(name), 0, 0, 0, 0, 0)
 fn kd_clen(p) {
   var n = 0
   while mem_get8(p + n) != 0 { n = n + 1 }
@@ -1242,7 +1241,7 @@ fn rt_b_card_list() {
   let done = kd_fn("SetupDiDestroyDeviceInfoList")
   if classes == 0 or each == 0 or detail == 0 or done == 0 { return l }
   // DIGCF_PRESENT | DIGCF_DEVICEINTERFACE
-  let h = win_call_at(classes, kd_mem, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0)
+  let h = em_call_to(classes, kd_mem, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0)
   if win_dw(h) == 4294967295 { return l }
   let ifd = kd_mem + 64
   let d = kd_mem + 1024
@@ -1250,46 +1249,46 @@ fn rt_b_card_list() {
   var going = 1
   while going == 1 and i < 64 {
     sp_put(ifd, 32, 4)
-    if win_dw(win_call_at(each, h, 0, kd_mem, i, ifd, 0, 0, 0, 0, 0, 0, 0)) == 0 { going = 0 } else {
+    if win_dw(em_call_to(each, h, 0, kd_mem, i, ifd, 0, 0, 0, 0, 0, 0, 0)) == 0 { going = 0 } else {
       sp_put(d, 8, 4)                                    // SP_DEVICE_INTERFACE_DETAIL_DATA_A's cbSize on x64
-      if win_dw(win_call_at(detail, h, ifd, d, 8192, 0, 0, 0, 0, 0, 0, 0, 0)) != 0 {
+      if win_dw(em_call_to(detail, h, ifd, d, 8192, 0, 0, 0, 0, 0, 0, 0, 0)) != 0 {
         rt_list_push(l, rt_str_from(d + 4, kd_clen(d + 4)))
       }
       i = i + 1
     }
   }
-  win_call_at(done, h, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+  em_call_to(done, h, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
   return l
 }
 var kd_why = 0       // the Windows error of the last refusal (card_why)
 /** an IOCTL on a kernel-streaming handle (opened overlapped, as kernel streaming asks): waited for; 1 when it answered */
 fn kd_ioctl(f, code, inp, isz, out, osz) {
-  let k32 = win_call("LoadLibraryA", rt_cpath("kernel32.dll"), 0, 0, 0, 0, 0, 0)
-  let dic = win_call("GetProcAddress", k32, rt_cpath("DeviceIoControl"), 0, 0, 0, 0, 0)
+  let k32 = em_command("LoadLibraryA", rt_cpath("kernel32.dll"), 0, 0, 0, 0, 0, 0)
+  let dic = em_command("GetProcAddress", k32, rt_cpath("DeviceIoControl"), 0, 0, 0, 0, 0)
   let ov = kd_mem + 256                                  // OVERLAPPED (32 bytes), its event at +24
   var i = 0
   while i < 32 {
     mem_set8(ov + i, 0)
     i = i + 1
   }
-  let ev = win_call("CreateEventA", 0, 1, 0, 0, 0, 0, 0)
+  let ev = em_command("CreateEventA", 0, 1, 0, 0, 0, 0, 0)
   mem_set(ov + 24, ev)
   let got = kd_mem + 200
   mem_set(got, 0)
-  var ok = win_dw(win_call12("DeviceIoControl", f, code, inp, isz, out, osz, got, ov, 0, 0, 0, 0))
+  var ok = win_dw(em_command("DeviceIoControl", f, code, inp, isz, out, osz, got, ov, 0, 0, 0, 0))
   if ok == 0 {
-    let err = win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0))
-    if err == 997 { ok = win_dw(win_call("GetOverlappedResult", f, ov, got, 1, 0, 0, 0)) }
-    if ok == 0 { kd_why = win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0)) }
+    let err = win_dw(em_command("GetLastError", 0, 0, 0, 0, 0, 0, 0))
+    if err == 997 { ok = win_dw(em_command("GetOverlappedResult", f, ov, got, 1, 0, 0, 0)) }
+    if ok == 0 { kd_why = win_dw(em_command("GetLastError", 0, 0, 0, 0, 0, 0, 0)) }
   }
-  win_call("CloseHandle", ev, 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", ev, 0, 0, 0, 0, 0, 0)
   return ok
 }
 /** a filter opened as kernel streaming asks: read and write, overlapped; 0 when refused (kd_why says why) */
 fn kd_open(path) {
-  let f = win_call("CreateFileA", rt_cpath(path), 3221225472, 0, 0, 3, 1073741952, 0)
+  let f = em_command("CreateFileA", rt_cpath(path), 3221225472, 0, 0, 3, 1073741952, 0)
   if win_dw(f) == 4294967295 or f == 0 {
-    kd_why = win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0))
+    kd_why = win_dw(em_command("GetLastError", 0, 0, 0, 0, 0, 0, 0))
     return 0
   }
   return f
@@ -1309,7 +1308,7 @@ fn rt_b_card_pins(path) {
   mem_set(out, 0)
   var ok = kd_ioctl(f, 3080195, p, 24, out, 4)
   if ok == 0 { ok = kd_ioctl(f, 3080195, p, 32, out, 4) }
-  win_call("CloseHandle", f, 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", f, 0, 0, 0, 0, 0, 0)
   if ok == 0 { return NULL }
   return rt_mknum(win_dw(mem_get(out)))
 }
@@ -1370,9 +1369,9 @@ fn kd_let_go() {
     kd_state(2)
     kd_state(1)
     kd_state(0)
-    win_call("CloseHandle", kd_pin, 0, 0, 0, 0, 0, 0)
+    em_command("CloseHandle", kd_pin, 0, 0, 0, 0, 0, 0)
   }
-  if kd_filter != 0 { win_call("CloseHandle", kd_filter, 0, 0, 0, 0, 0, 0) }
+  if kd_filter != 0 { em_command("CloseHandle", kd_filter, 0, 0, 0, 0, 0, 0) }
   kd_pin = 0
   kd_filter = 0
   kd_buf = 0
@@ -1388,9 +1387,9 @@ fn rt_b_card_open(pv, iv, rv, cv, bv) {
   if kd_pin != 0 { rt_fail("card_open: a card is open already (card_close first)") }
   if kd_ready() == 0 { return FALSE }
   let g = kd_guids()
-  if kd_ks == 0 { kd_ks = win_call("LoadLibraryA", rt_cpath("ksuser.dll"), 0, 0, 0, 0, 0, 0) }
+  if kd_ks == 0 { kd_ks = em_command("LoadLibraryA", rt_cpath("ksuser.dll"), 0, 0, 0, 0, 0, 0) }
   if kd_ks == 0 { return FALSE }
-  let make = win_call("GetProcAddress", kd_ks, rt_cpath("KsCreatePin"), 0, 0, 0, 0, 0)
+  let make = em_command("GetProcAddress", kd_ks, rt_cpath("KsCreatePin"), 0, 0, 0, 0, 0)
   if make == 0 { return FALSE }
   kd_filter = kd_open(pv)
   if kd_filter == 0 { return FALSE }
@@ -1424,7 +1423,7 @@ fn rt_b_card_open(pv, iv, rv, cv, bv) {
   mem_copy(w + 24, g + 16, 16)
   let hp = kd_mem + 12352
   mem_set(hp, 0)
-  let err = win_dw(win_call_at(make, kd_filter, c, 3221225472, hp, 0, 0, 0, 0, 0, 0, 0, 0))
+  let err = win_dw(em_call_to(make, kd_filter, c, 3221225472, hp, 0, 0, 0, 0, 0, 0, 0, 0))
   if err != 0 {
     kd_why = err
     kd_let_go()
@@ -1485,7 +1484,7 @@ fn rt_b_speaker_open(rv, cv) {
   if ch < 1 or ch > 2 { rt_fail("speaker_open: 1 or 2 channels") }
   if sp_dev != 0 or wa_client != 0 { rt_fail("speaker_open: the speaker is open already (speaker_close first)") }
   sp_ch = ch
-  if sp_mem == 0 { sp_mem = win_call("VirtualAlloc", 0, 4096 + SP_N * SP_FRAMES * 4, 12288, 4, 0, 0, 0) }
+  if sp_mem == 0 { sp_mem = em_command("VirtualAlloc", 0, 4096 + SP_N * SP_FRAMES * 4, 12288, 4, 0, 0, 0) }
   if sp_mem == 0 { rt_fail("speaker_open: no memory for the ring") }
   let fmt = sp_mem + 16
   sp_put(fmt, 1, 2)
@@ -1496,15 +1495,15 @@ fn rt_b_speaker_open(rv, cv) {
   sp_put(fmt + 14, 16, 2)
   sp_put(fmt + 16, 0, 2)
   if wa_open(rate, ch) == 1 {                 // SP1: WASAPI first; waveOut below when it refused
-    win_call("WINMM.dll:timeBeginPeriod", 1, 0, 0, 0, 0, 0, 0)   // the same 1 ms timer as waveOut: a wait of 1 ms is 1 ms, not 15.6
+    em_command("WINMM.dll:timeBeginPeriod", 1, 0, 0, 0, 0, 0, 0)   // the same 1 ms timer as waveOut: a wait of 1 ms is 1 ms, not 15.6
     return TRUE
   }
   mem_set(sp_mem, 0)
-  if win_dw(win_call("WINMM.dll:waveOutOpen", sp_mem, 4294967295, fmt, 0, 0, 0, 0)) != 0 { return FALSE }
+  if win_dw(em_command("WINMM.dll:waveOutOpen", sp_mem, 4294967295, fmt, 0, 0, 0, 0)) != 0 { return FALSE }
   sp_dev = mem_get(sp_mem)
   // the timer at 1 ms while the speaker is open (2026-12-11, his "do it. as quick as possible": an engine waking every 15.6 ms cannot keep a
   // small lead): Sleep, select and the window timer then wake within a millisecond. Given back at speaker_close.
-  win_call("WINMM.dll:timeBeginPeriod", 1, 0, 0, 0, 0, 0, 0)
+  em_command("WINMM.dll:timeBeginPeriod", 1, 0, 0, 0, 0, 0, 0)
   var i = 0
   while i < SP_N {
     let h = sp_hdr(i)
@@ -1516,7 +1515,7 @@ fn rt_b_speaker_open(rv, cv) {
     sp_put(h + 28, 0, 4)
     mem_set(h + 32, 0)
     mem_set(h + 40, 0)
-    win_call("WINMM.dll:waveOutPrepareHeader", sp_dev, h, 48, 0, 0, 0, 0)
+    em_command("WINMM.dll:waveOutPrepareHeader", sp_dev, h, 48, 0, 0, 0, 0)
     i = i + 1
   }
   sp_next = 0
@@ -1555,7 +1554,7 @@ fn rt_b_speaker_write(b) {
     sp_put(h + 8, whole, 4)
     sp_put(h + 24, 2, 4)                // WHDR_PREPARED, its DONE cleared
     sp_put(h + 28, 1, 4)                // sent once: dwLoops is ours to mark it (no loop flag is set, so the card reads none)
-    win_call("WINMM.dll:waveOutWrite", sp_dev, h, 48, 0, 0, 0, 0)
+    em_command("WINMM.dll:waveOutWrite", sp_dev, h, 48, 0, 0, 0, 0)
     at = at + whole
     sp_next = sp_next + 1
     if sp_next == SP_N { sp_next = 0 }
@@ -1572,18 +1571,18 @@ fn rt_b_speaker_write(b) {
 fn rt_b_speaker_close() {
   if wa_client != 0 {
     wa_close()
-    win_call("WINMM.dll:timeEndPeriod", 1, 0, 0, 0, 0, 0, 0)
+    em_command("WINMM.dll:timeEndPeriod", 1, 0, 0, 0, 0, 0, 0)
     return NULL
   }
   if sp_dev == 0 { return NULL }
-  win_call("WINMM.dll:waveOutReset", sp_dev, 0, 0, 0, 0, 0, 0)
+  em_command("WINMM.dll:waveOutReset", sp_dev, 0, 0, 0, 0, 0, 0)
   var i = 0
   while i < SP_N {
-    win_call("WINMM.dll:waveOutUnprepareHeader", sp_dev, sp_hdr(i), 48, 0, 0, 0, 0)
+    em_command("WINMM.dll:waveOutUnprepareHeader", sp_dev, sp_hdr(i), 48, 0, 0, 0, 0)
     i = i + 1
   }
-  win_call("WINMM.dll:waveOutClose", sp_dev, 0, 0, 0, 0, 0, 0)
-  win_call("WINMM.dll:timeEndPeriod", 1, 0, 0, 0, 0, 0, 0)
+  em_command("WINMM.dll:waveOutClose", sp_dev, 0, 0, 0, 0, 0, 0)
+  em_command("WINMM.dll:timeEndPeriod", 1, 0, 0, 0, 0, 0, 0)
   sp_dev = 0
   return NULL
 }
@@ -1598,16 +1597,16 @@ fn rt_b_net_open(pv) {
   let port = win_need_num(pv, "net_open: the port")
   if port < 1 or port > 65535 { rt_fail("net_open: a port from 1 to 65535") }
   if n_up == 0 {
-    if win_dw(win_call("WS2_32.dll:WSAStartup", 514, w_scr + 1024, 0, 0, 0, 0, 0)) != 0 { rt_fail("net_open: Windows refused sockets (WSAStartup)") }
+    if win_dw(em_command("WS2_32.dll:WSAStartup", 514, w_scr + 1024, 0, 0, 0, 0, 0)) != 0 { rt_fail("net_open: Windows refused sockets (WSAStartup)") }
     n_up = 1
   }
-  let s = win_call("WS2_32.dll:socket", 2, 1, 6, 0, 0, 0, 0)
+  let s = em_command("WS2_32.dll:socket", 2, 1, 6, 0, 0, 0, 0)
   if s == -1 { rt_fail("net_open: Windows refused a socket") }
   let a = w_scr + 1536
   mem_set(a, 2 + (((port >> 8) & 255) << 16) + ((port & 255) << 24) + (16777343 << 32))   // AF_INET · port big-endian · 127.0.0.1
   mem_set(a + 8, 0)
-  if win_dw(win_call("WS2_32.dll:connect", s, a, 16, 0, 0, 0, 0)) != 0 {
-    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  if win_dw(em_command("WS2_32.dll:connect", s, a, 16, 0, 0, 0, 0)) != 0 {
+    em_command("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
     return NULL
   }
   return rt_mknum(s)
@@ -1618,7 +1617,7 @@ fn rt_b_net_send(hv, t) {
   let n = mem_get(t + 8)
   var at = 0
   while at < n {
-    let r = win_i32v(win_dw(win_call("WS2_32.dll:send", s, t + 24 + at, n - at, 0, 0, 0, 0)))
+    let r = win_i32v(win_dw(em_command("WS2_32.dll:send", s, t + 24 + at, n - at, 0, 0, 0, 0)))
     if r <= 0 { return rt_mknum(at) }                      // the connection went: the count says how far it got
     at = at + r
   }
@@ -1629,7 +1628,7 @@ fn rt_b_net_recv(hv) {
   let sb = rt_sb_new()
   while 1 {
     rt_sb_room(sb, 65536)
-    let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb) + mem_get(sb + 8), 65536, 0, 0, 0, 0)))
+    let r = win_i32v(win_dw(em_command("WS2_32.dll:recv", s, mem_get(sb) + mem_get(sb + 8), 65536, 0, 0, 0, 0)))
     if r <= 0 { break }                                    // closed, or reset by the other side: what arrived is the answer
     mem_set(sb + 8, mem_get(sb + 8) + r)
   }
@@ -1643,17 +1642,17 @@ fn rt_b_net_poll(hv) {
   mem_set(w_scr + 1600, 1)
   mem_set(w_scr + 1608, s)
   mem_set(w_scr + 1664, 0)
-  let ready = win_i32v(win_dw(win_call("WS2_32.dll:select", 0, w_scr + 1600, 0, 0, w_scr + 1664, 0, 0)))
+  let ready = win_i32v(win_dw(em_command("WS2_32.dll:select", 0, w_scr + 1600, 0, 0, w_scr + 1664, 0, 0)))
   if ready <= 0 { return NULL }
   let sb = rt_sb_new()
   rt_sb_room(sb, 65536)
-  let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
+  let r = win_i32v(win_dw(em_command("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
   if r <= 0 { return rt_str_from(mem_get(sb), 0) }
   return rt_str_from(mem_get(sb), r)
 }
 fn rt_b_net_close(hv) {
   let s = win_need_num(hv, "net_close: the handle")
-  win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  em_command("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
   return NULL
 }
 fn win_i32v(v) {
@@ -1680,7 +1679,7 @@ fn rt_w_list_dir(path) {
   mem_set8(pat + n + 1, 42)                                // *
   mem_set8(pat + n + 2, 0)
   let fd = w_scr + 2048
-  let h = win_call("FindFirstFileA", pat, fd, 0, 0, 0, 0, 0)
+  let h = em_command("FindFirstFileA", pat, fd, 0, 0, 0, 0, 0)
   if h == -1 or win_dw(h) == 4294967295 { return l }
   var more = 1
   while more != 0 {
@@ -1688,9 +1687,9 @@ fn rt_w_list_dir(path) {
     while mem_get8(fd + 44 + k) != 0 { k = k + 1 }
     let dot = mem_get8(fd + 44) == 46 and (k == 1 or (k == 2 and mem_get8(fd + 45) == 46))
     if not dot { rt_list_push(l, rt_str_from(fd + 44, k)) }
-    more = win_dw(win_call("FindNextFileA", h, fd, 0, 0, 0, 0, 0))
+    more = win_dw(em_command("FindNextFileA", h, fd, 0, 0, 0, 0, 0))
   }
-  win_call("FindClose", h, 0, 0, 0, 0, 0, 0)
+  em_command("FindClose", h, 0, 0, 0, 0, 0, 0)
   let items = mem_get(l + 24)
   let cnt = mem_get(l + 8)
   var a = 1
@@ -1712,7 +1711,7 @@ fn rt_w_list_dir(path) {
 //   arrived (waits for some), "" once the other side has closed. 127.0.0.1 only, as net_open.
 fn rt_net_up() {
   if n_up == 0 {
-    if win_dw(win_call("WS2_32.dll:WSAStartup", 514, w_scr + 1024, 0, 0, 0, 0, 0)) != 0 { rt_fail("net: Windows refused sockets (WSAStartup)") }
+    if win_dw(em_command("WS2_32.dll:WSAStartup", 514, w_scr + 1024, 0, 0, 0, 0, 0)) != 0 { rt_fail("net: Windows refused sockets (WSAStartup)") }
     n_up = 1
   }
 }
@@ -1720,24 +1719,24 @@ fn rt_b_net_listen(pv) {
   let port = win_need_num(pv, "net_listen: the port")
   if port < 1 or port > 65535 { rt_fail("net_listen: a port from 1 to 65535") }
   rt_net_up()
-  let s = win_call("WS2_32.dll:socket", 2, 1, 6, 0, 0, 0, 0)
+  let s = em_command("WS2_32.dll:socket", 2, 1, 6, 0, 0, 0, 0)
   if s == -1 { rt_fail("net_listen: Windows refused a socket") }
   let a = w_scr + 1536
   mem_set(a, 2 + (((port >> 8) & 255) << 16) + ((port & 255) << 24) + (16777343 << 32))   // AF_INET · port big-endian · 127.0.0.1
   mem_set(a + 8, 0)
-  if win_dw(win_call("WS2_32.dll:bind", s, a, 16, 0, 0, 0, 0)) != 0 {
-    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  if win_dw(em_command("WS2_32.dll:bind", s, a, 16, 0, 0, 0, 0)) != 0 {
+    em_command("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
     return NULL                                            // the port is taken (another door is on it)
   }
-  if win_dw(win_call("WS2_32.dll:listen", s, 64, 0, 0, 0, 0, 0)) != 0 {
-    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  if win_dw(em_command("WS2_32.dll:listen", s, 64, 0, 0, 0, 0, 0)) != 0 {
+    em_command("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
     return NULL
   }
   return rt_mknum(s)
 }
 fn rt_b_net_accept(hv) {
   let s = win_need_num(hv, "net_accept: the handle")
-  let c = win_call("WS2_32.dll:accept", s, 0, 0, 0, 0, 0, 0)
+  let c = em_command("WS2_32.dll:accept", s, 0, 0, 0, 0, 0, 0)
   if c == -1 or win_dw(c) == 4294967295 { return NULL }
   return rt_mknum(c)
 }
@@ -1745,7 +1744,7 @@ fn rt_b_net_read(hv) {
   let s = win_need_num(hv, "net_read: the handle")
   let sb = rt_sb_new()
   rt_sb_room(sb, 65536)
-  let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
+  let r = win_i32v(win_dw(em_command("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
   if r <= 0 { return rt_str_from(mem_get(sb), 0) }
   return rt_str_from(mem_get(sb), r)
 }
@@ -1765,7 +1764,7 @@ var p_out = 0
 fn rt_b_env_set(nv, vv) {
   if rt_kind(nv) != K_STR or mem_get(nv + 8) == 0 { rt_fail("env_set: the name must be a string") }
   if rt_kind(vv) != K_STR { rt_fail2("env_set: the value must be a string, got ", rt_type_name(vv)) }
-  if win_dw(win_call("SetEnvironmentVariableA", rt_cpath(nv), rt_cpath(vv), 0, 0, 0, 0, 0)) == 0 { rt_fail2("env_set: Windows refused ", rt_tostr(nv)) }
+  if win_dw(em_command("SetEnvironmentVariableA", rt_cpath(nv), rt_cpath(vv), 0, 0, 0, 0, 0)) == 0 { rt_fail2("env_set: Windows refused ", rt_tostr(nv)) }
   return TRUE
 }
 fn rt_w_packet_addr(port) {
@@ -1778,10 +1777,10 @@ fn rt_w_packet_listen(pv) {
   let port = win_need_num(pv, "packet_listen: the port")
   if port < 1 or port > 65535 { rt_fail("packet_listen: a port from 1 to 65535") }
   rt_net_up()
-  let s = win_call("WS2_32.dll:socket", 2, 2, 17, 0, 0, 0, 0)
+  let s = em_command("WS2_32.dll:socket", 2, 2, 17, 0, 0, 0, 0)
   if s == -1 or win_dw(s) == 4294967295 { rt_fail("packet_listen: Windows refused a socket") }
-  if win_dw(win_call("WS2_32.dll:bind", s, rt_w_packet_addr(port), 16, 0, 0, 0, 0)) != 0 {
-    win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  if win_dw(em_command("WS2_32.dll:bind", s, rt_w_packet_addr(port), 16, 0, 0, 0, 0)) != 0 {
+    em_command("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
     return NULL                                            // the port is taken (another hearer is on it)
   }
   return rt_mknum(s)
@@ -1794,11 +1793,11 @@ fn rt_w_packet_send(pv, t) {
   if n > 65507 { return rt_mknum(0) }                      // one packet only: a beat that big is refused, not split
   rt_net_up()
   if p_out == 0 {
-    let s = win_call("WS2_32.dll:socket", 2, 2, 17, 0, 0, 0, 0)
+    let s = em_command("WS2_32.dll:socket", 2, 2, 17, 0, 0, 0, 0)
     if s == -1 or win_dw(s) == 4294967295 { return rt_mknum(0) }
     p_out = s
   }
-  let r = win_i32v(win_dw(win_call("WS2_32.dll:sendto", p_out, t + 24, n, 0, rt_w_packet_addr(port), 16, 0)))
+  let r = win_i32v(win_dw(em_command("WS2_32.dll:sendto", p_out, t + 24, n, 0, rt_w_packet_addr(port), 16, 0)))
   if r < 0 { return rt_mknum(0) }
   return rt_mknum(r)
 }
@@ -1809,17 +1808,17 @@ fn rt_w_packet_read(hv, mv) {
   mem_set(w_scr + 1600, 1)
   mem_set(w_scr + 1608, s)
   mem_set(w_scr + 1664, (ms / 1000) + (((ms % 1000) * 1000) << 32))
-  let ready = win_i32v(win_dw(win_call("WS2_32.dll:select", 0, w_scr + 1600, 0, 0, w_scr + 1664, 0, 0)))
+  let ready = win_i32v(win_dw(em_command("WS2_32.dll:select", 0, w_scr + 1600, 0, 0, w_scr + 1664, 0, 0)))
   if ready <= 0 { return NULL }
   let sb = rt_sb_new()
   rt_sb_room(sb, 65536)
-  let r = win_i32v(win_dw(win_call("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
+  let r = win_i32v(win_dw(em_command("WS2_32.dll:recv", s, mem_get(sb), 65536, 0, 0, 0, 0)))
   if r < 0 { return NULL }
   return rt_str_from(mem_get(sb), r)
 }
 fn rt_w_packet_close(hv) {
   let s = win_need_num(hv, "packet_close: the handle")
-  win_call("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
+  em_command("WS2_32.dll:closesocket", s, 0, 0, 0, 0, 0, 0)
   return NULL
 }
 
@@ -1914,7 +1913,7 @@ fn rt_w_handle(v, who) {
 fn rt_w_code(h) {
   let c = rt_alloc(8)
   mem_set(c, 0)
-  if win_dw(win_call("GetExitCodeProcess", h, c, 0, 0, 0, 0, 0)) == 0 { rt_fail("proc_wait: Windows gave no exit code") }
+  if win_dw(em_command("GetExitCodeProcess", h, c, 0, 0, 0, 0, 0)) == 0 { rt_fail("proc_wait: Windows gave no exit code") }
   return rt_mknum(mem_get(c) & 4294967295)
 }
 fn rt_w_proc_start(cmd, args) {
@@ -1934,10 +1933,10 @@ fn rt_w_proc_start(cmd, args) {
   // program it runs (Emergence rebuilding itself with the compiler) opens no console window. His: "i don't want the console/command prompt
   // popping up." A console program's children share its console, as before.
   var flags = 0
-  if win_call("GetConsoleWindow", 0, 0, 0, 0, 0, 0, 0) == 0 { flags = 134217728 }
-  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 0, flags, 0, 0, si, pi, 0, 0))
+  if em_command("GetConsoleWindow", 0, 0, 0, 0, 0, 0, 0) == 0 { flags = 134217728 }
+  let ok = win_dw(em_command("CreateProcessA", 0, line, 0, 0, 0, flags, 0, 0, si, pi, 0, 0))
   if ok == 0 { rt_fail2("proc_start: cannot start ", rt_tostr(cmd)) }
-  win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
   return rt_mknum(mem_get(pi))
 }
 // CA9 b (2026-12-04, the service manager in Emerge): proc_start_io(cmd, args, dir, log) → id, as proc_start, but the child runs in dir and
@@ -1949,7 +1948,7 @@ fn rt_w_proc_start_io(cmd, args, dirv, logv) {
   mem_set(sa, 24)
   mem_set(sa + 8, 0)
   mem_set(sa + 16, 1)                                       // bInheritHandle: the child gets the log as its output
-  let f = win_call("CreateFileA", rt_cpath(logv), 4, 7, sa, 4, 128, 0)   // FILE_APPEND_DATA · share all · OPEN_ALWAYS
+  let f = em_command("CreateFileA", rt_cpath(logv), 4, 7, sa, 4, 128, 0)   // FILE_APPEND_DATA · share all · OPEN_ALWAYS
   if f == -1 { rt_fail2("proc_start_io: cannot open the log ", rt_tostr(logv)) }
   let si = rt_alloc(104)
   var k = 0
@@ -1967,10 +1966,10 @@ fn rt_w_proc_start_io(cmd, args, dirv, logv) {
   mem_set(pi + 16, 0)
   var dir = 0
   if rt_kind(dirv) == K_STR and mem_get(dirv + 8) > 0 { dir = rt_cpath(dirv) }
-  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 1, 134217728, 0, dir, si, pi, 0, 0))   // inherit handles · CREATE_NO_WINDOW
-  win_call("CloseHandle", f, 0, 0, 0, 0, 0, 0)
+  let ok = win_dw(em_command("CreateProcessA", 0, line, 0, 0, 1, 134217728, 0, dir, si, pi, 0, 0))   // inherit handles · CREATE_NO_WINDOW
+  em_command("CloseHandle", f, 0, 0, 0, 0, 0, 0)
   if ok == 0 { rt_fail2("proc_start_io: cannot start ", rt_tostr(cmd)) }
-  win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
   return rt_mknum(mem_get(pi))
 }
 // N0 (his, 2026-12-09: "now i want to replace node completely one my pc. i don't want it running as processes. the core for each system needs
@@ -1985,10 +1984,10 @@ fn rt_w_proc_run(cmd, args) {
   let hs = rt_alloc(16)
   mem_set(hs, 0)
   mem_set(hs + 8, 0)
-  if win_dw(win_call("CreatePipe", hs, hs + 8, sa, 0, 0, 0, 0)) == 0 { rt_fail("proc_run: cannot make a pipe") }
+  if win_dw(em_command("CreatePipe", hs, hs + 8, sa, 0, 0, 0, 0)) == 0 { rt_fail("proc_run: cannot make a pipe") }
   let rd = mem_get(hs)
   let wr = mem_get(hs + 8)
-  win_call("SetHandleInformation", rd, 1, 0, 0, 0, 0, 0)    // the read end stays ours: a child holding it would keep the pipe open forever
+  em_command("SetHandleInformation", rd, 1, 0, 0, 0, 0, 0)    // the read end stays ours: a child holding it would keep the pipe open forever
   let si = rt_alloc(104)
   var k = 0
   while k < 104 {
@@ -1997,20 +1996,20 @@ fn rt_w_proc_run(cmd, args) {
   }
   mem_set(si, 104)
   mem_set(si + 56, 256 << 32)                               // dwFlags STARTF_USESTDHANDLES (at 60)
-  mem_set(si + 80, win_call("GetStdHandle", -10, 0, 0, 0, 0, 0, 0))   // hStdInput: ours
+  mem_set(si + 80, em_command("GetStdHandle", -10, 0, 0, 0, 0, 0, 0))   // hStdInput: ours
   mem_set(si + 88, wr)                                      // hStdOutput: the pipe
-  mem_set(si + 96, win_call("GetStdHandle", -12, 0, 0, 0, 0, 0, 0))   // hStdError: ours, as on Linux
+  mem_set(si + 96, em_command("GetStdHandle", -12, 0, 0, 0, 0, 0, 0))   // hStdError: ours, as on Linux
   let pi = rt_alloc(24)
   mem_set(pi, 0)
   mem_set(pi + 8, 0)
   mem_set(pi + 16, 0)
-  let ok = win_dw(win_call12("CreateProcessA", 0, line, 0, 0, 1, 0, 0, 0, si, pi, 0, 0))
-  win_call("CloseHandle", wr, 0, 0, 0, 0, 0, 0)            // ours closed, so the read ends when the child's does
+  let ok = win_dw(em_command("CreateProcessA", 0, line, 0, 0, 1, 0, 0, 0, si, pi, 0, 0))
+  em_command("CloseHandle", wr, 0, 0, 0, 0, 0, 0)            // ours closed, so the read ends when the child's does
   if ok == 0 {
-    win_call("CloseHandle", rd, 0, 0, 0, 0, 0, 0)
+    em_command("CloseHandle", rd, 0, 0, 0, 0, 0, 0)
     rt_fail2("proc_run: cannot start ", rt_tostr(cmd))
   }
-  win_call("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", mem_get(pi + 8), 0, 0, 0, 0, 0, 0)
   let sb = rt_sb_new()
   let got = rt_alloc(8)
   while 1 {
@@ -2018,16 +2017,16 @@ fn rt_w_proc_run(cmd, args) {
     let at = mem_get(sb) + mem_get(sb + 8)
     win_touch(at, 65536)
     mem_set(got, 0)
-    let r = win_dw(win_call("ReadFile", rd, at, 65536, got, 0, 0, 0))
+    let r = win_dw(em_command("ReadFile", rd, at, 65536, got, 0, 0, 0))
     let n = win_dw(mem_get(got))
     if r == 0 or n == 0 { break }
     mem_set(sb + 8, mem_get(sb + 8) + n)
   }
-  win_call("CloseHandle", rd, 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", rd, 0, 0, 0, 0, 0, 0)
   let h = mem_get(pi)
-  win_call("WaitForSingleObject", h, 4294967295, 0, 0, 0, 0, 0)
+  em_command("WaitForSingleObject", h, 4294967295, 0, 0, 0, 0, 0)
   let code = rt_w_code(h)
-  win_call("CloseHandle", h, 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", h, 0, 0, 0, 0, 0, 0)
   let m = rt_map_new()
   rt_map_set(m, "code", code)
   rt_map_set(m, "out", rt_str_from(mem_get(sb), mem_get(sb + 8)))
@@ -2036,30 +2035,30 @@ fn rt_w_proc_run(cmd, args) {
 // proc_pid(id) → the process's Windows PID (the id proc_start gives is its handle); what taskkill /PID and Task Manager name it by
 fn rt_b_proc_pid(v) {
   let h = rt_w_handle(v, "proc_pid")
-  return rt_mknum(win_dw(win_call("GetProcessId", h, 0, 0, 0, 0, 0, 0)))
+  return rt_mknum(win_dw(em_command("GetProcessId", h, 0, 0, 0, 0, 0, 0)))
 }
 fn rt_w_proc_wait(v) {
   let h = rt_w_handle(v, "proc_wait")
-  win_call("WaitForSingleObject", h, 4294967295, 0, 0, 0, 0, 0)
+  em_command("WaitForSingleObject", h, 4294967295, 0, 0, 0, 0, 0)
   return rt_w_code(h)
 }
 fn rt_w_proc_wait_ms(v, limit) {
   let h = rt_w_handle(v, "proc_wait_ms")
   if not rt_is_num(limit) or (limit >> 3) < 0 { rt_fail("proc_wait_ms needs a whole num of milliseconds, 0 or more") }
-  let r = win_dw(win_call("WaitForSingleObject", h, limit >> 3, 0, 0, 0, 0, 0))
+  let r = win_dw(em_command("WaitForSingleObject", h, limit >> 3, 0, 0, 0, 0, 0))
   if r == 258 { return NULL }
   return rt_w_code(h)
 }
 fn rt_w_proc_signal(v, sig) {
   let h = rt_w_handle(v, "proc_signal")
   if not rt_is_num(sig) or (sig >> 3) < 0 or (sig >> 3) > 64 { rt_fail("proc_signal needs a signal number, 0 to 64") }
-  let alive = win_dw(win_call("WaitForSingleObject", h, 0, 0, 0, 0, 0, 0)) == 258
+  let alive = win_dw(em_command("WaitForSingleObject", h, 0, 0, 0, 0, 0, 0)) == 258
   if (sig >> 3) == 0 {
     if alive { return TRUE }
     return FALSE
   }
   if not alive { return FALSE }
-  if win_dw(win_call("TerminateProcess", h, 128 + (sig >> 3), 0, 0, 0, 0, 0)) == 0 { return FALSE }
+  if win_dw(em_command("TerminateProcess", h, 128 + (sig >> 3), 0, 0, 0, 0, 0)) == 0 { return FALSE }
   return TRUE
 }
 
@@ -2083,26 +2082,26 @@ fn rt_b_service_start(namev) {
   if rt_kind(namev) != K_STR { rt_fail2("service_start: the service's name must be a string, got ", rt_type_name(namev)) }
   let n = mem_get(namev + 8)
   if n < 1 or n > 255 { rt_fail("service_start: a service's name is 1 to 255 bytes") }
-  svc_mem = win_call("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0)
+  svc_mem = em_command("VirtualAlloc", 0, 4096, 12288, 4, 0, 0, 0)
   if svc_mem == 0 { rt_fail("service_start: no page for the service's table") }
   mem_copy(svc_mem + 96, namev + 24, n)
   mem_set8(svc_mem + 96 + n, 0)
   mem_set(svc_mem, svc_mem + 96)
-  mem_set(svc_mem + 8, win_code_addr("win_svc_main"))
+  mem_set(svc_mem + 8, em_call_us("win_svc_main"))
   mem_set(svc_mem + 16, 0)
   mem_set(svc_mem + 24, 0)
   mem_set(svc_mem + 32, 16 + (4 << 32))        // dwServiceType SERVICE_WIN32_OWN_PROCESS · dwCurrentState SERVICE_RUNNING
   mem_set(svc_mem + 40, 5)                     // dwControlsAccepted STOP | SHUTDOWN · dwWin32ExitCode 0
   mem_set(svc_mem + 48, 0)                     // dwServiceSpecificExitCode 0 · dwCheckPoint 0
   mem_set(svc_mem + 56, 0)                     // dwWaitHint 0
-  mem_set(svc_mem + 72, win_call("CreateEventA", 0, 1, 0, 0, 0, 0, 0))
-  mem_set(svc_mem + 80, win_call("CreateEventA", 0, 1, 0, 0, 0, 0, 0))
-  let th = win_call("CreateThread", 0, 0, win_code_addr("win_svc_dispatch"), svc_mem, 0, 0, 0)
+  mem_set(svc_mem + 72, em_command("CreateEventA", 0, 1, 0, 0, 0, 0, 0))
+  mem_set(svc_mem + 80, em_command("CreateEventA", 0, 1, 0, 0, 0, 0, 0))
+  let th = em_command("CreateThread", 0, 0, em_call_us("win_svc_dispatch"), svc_mem, 0, 0, 0)
   if th == 0 { rt_fail("service_start: the dispatcher's thread did not start") }
   mem_set(svc_mem + 512, mem_get(svc_mem + 72))
   mem_set(svc_mem + 520, th)
   // started by Windows (the start event), or not a service (the dispatcher's thread ends at once); 30 s is Windows' own limit
-  let r = win_dw(win_call("WaitForMultipleObjects", 2, svc_mem + 512, 0, 30000, 0, 0, 0))
+  let r = win_dw(em_command("WaitForMultipleObjects", 2, svc_mem + 512, 0, 30000, 0, 0, 0))
   if r == 0 {
     svc_on = 1
     return TRUE
@@ -2112,13 +2111,13 @@ fn rt_b_service_start(namev) {
 
 fn rt_b_service_stopping() {
   if svc_on == 0 { return FALSE }
-  return rt_bool(win_dw(win_call("WaitForSingleObject", mem_get(svc_mem + 80), 0, 0, 0, 0, 0, 0)) == 0)
+  return rt_bool(win_dw(em_command("WaitForSingleObject", mem_get(svc_mem + 80), 0, 0, 0, 0, 0, 0)) == 0)
 }
 
 fn rt_b_service_wait(msv) {
   let ms = win_need_num(msv, "service_wait: the time")
   if svc_on == 0 { rt_fail("service_wait: this program is not running as a service (service_start said false)") }
-  return rt_bool(win_dw(win_call("WaitForSingleObject", mem_get(svc_mem + 80), ms, 0, 0, 0, 0, 0)) == 0)
+  return rt_bool(win_dw(em_command("WaitForSingleObject", mem_get(svc_mem + 80), ms, 0, 0, 0, 0, 0)) == 0)
 }
 
 fn rt_b_service_stopped(codev) {
@@ -2132,25 +2131,21 @@ fn rt_b_service_stopped(codev) {
     mem_set(svc_mem + 40, 1066 << 32)          // ERROR_SERVICE_SPECIFIC_ERROR, with the program's own code
     mem_set(svc_mem + 48, win_dw(code))
   }
-  win_call("ADVAPI32.dll:SetServiceStatus", mem_get(svc_mem + 64), svc_mem + 32, 0, 0, 0, 0, 0)
+  em_command("ADVAPI32.dll:SetServiceStatus", mem_get(svc_mem + 64), svc_mem + 32, 0, 0, 0, 0, 0)
   svc_on = 0
   return TRUE
 }
 
-fn win_call12(name, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) = 0
-fn win_call_at(addr, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12) = 0   // GP1: the code at addr, called (codegen.eg)
-fn win_wndproc_addr() = 0
-fn win_code_addr(name) = 0
 
 // ── remove_path and move_path on Windows (CA9 b, 2026-12-04: found by the service kind, "system call 87 is not in the Windows runtime yet") ──
 // remove_path: a file by DeleteFileA; a folder by what is in it first (rt_w_list_dir), then RemoveDirectoryA; a path not there is no error (as rt.eg).
 fn rt_w_rm(path) {
   let cp = rt_cpath(path)
-  let at = win_dw(win_call("GetFileAttributesA", cp, 0, 0, 0, 0, 0, 0))
+  let at = win_dw(em_command("GetFileAttributesA", cp, 0, 0, 0, 0, 0, 0))
   if at == 4294967295 { return 1 }
   if (at & 16) == 0 {
-    if (at & 1) != 0 { win_call("SetFileAttributesA", cp, 128, 0, 0, 0, 0, 0) }   // read-only: made normal first, as rm -f does
-    return win_dw(win_call("DeleteFileA", cp, 0, 0, 0, 0, 0, 0))
+    if (at & 1) != 0 { em_command("SetFileAttributesA", cp, 128, 0, 0, 0, 0, 0) }   // read-only: made normal first, as rm -f does
+    return win_dw(em_command("DeleteFileA", cp, 0, 0, 0, 0, 0, 0))
   }
   let names = rt_w_list_dir(path)
   let n = mem_get(names + 8)
@@ -2163,7 +2158,7 @@ fn rt_w_rm(path) {
     if rt_w_rm(rt_sb_done(sb)) == 0 { return 0 }
     i = i + 1
   }
-  return win_dw(win_call("RemoveDirectoryA", rt_cpath(path), 0, 0, 0, 0, 0, 0))
+  return win_dw(em_command("RemoveDirectoryA", rt_cpath(path), 0, 0, 0, 0, 0, 0))
 }
 fn rt_w_remove_path(path) {
   if rt_kind(path) != K_STR { rt_fail2("remove_path needs a path, got ", rt_type_name(path)) }
@@ -2183,7 +2178,7 @@ fn rt_w_move_path(from, to) {
     rt_mkdir_p_c(b, cut)
     mem_set8(b + cut, keep)
   }
-  if win_dw(win_call("MoveFileExA", a, b, 3, 0, 0, 0, 0)) == 0 { rt_fail3("move_path: cannot move ", rt_tostr(from), " to its new place") }
+  if win_dw(em_command("MoveFileExA", a, b, 3, 0, 0, 0, 0)) == 0 { rt_fail3("move_path: cannot move ", rt_tostr(from), " to its new place") }
   return NULL
 }
 // ── a file one program holds (OA2, 2026-12-18; rt.eg hold_file, drop_file) ──
@@ -2191,9 +2186,9 @@ fn rt_w_move_path(from, to) {
 // not inherited, and is closed by Windows when the program ends, however it ends.
 fn rt_w_hold_file(path, text) {
   let sb = rt_crf_encode(rt_tostr(text))
-  let h = win_call("CreateFileA", rt_cpath(path), 1073741824, 1, 0, 2, 128, 0)
+  let h = em_command("CreateFileA", rt_cpath(path), 1073741824, 1, 0, 2, 128, 0)
   if h == -1 {
-    if win_dw(win_call("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 32 { return NULL }
+    if win_dw(em_command("GetLastError", 0, 0, 0, 0, 0, 0, 0)) == 32 { return NULL }
     rt_fail2("hold_file: cannot write ", rt_tostr(path))
   }
   rt_write(h, mem_get(sb), mem_get(sb + 8))
@@ -2202,7 +2197,7 @@ fn rt_w_hold_file(path, text) {
 /** let go, then taken away; when another program took it in between, or is reading it, it stays and is theirs */
 fn rt_w_drop_file(path, n) {
   if not rt_is_num(n) { rt_fail("drop_file needs the number hold_file gave") }
-  win_call("CloseHandle", n >> 3, 0, 0, 0, 0, 0, 0)
-  win_call("DeleteFileA", rt_cpath(path), 0, 0, 0, 0, 0, 0)
+  em_command("CloseHandle", n >> 3, 0, 0, 0, 0, 0, 0)
+  em_command("DeleteFileA", rt_cpath(path), 0, 0, 0, 0, 0, 0)
   return NULL
 }

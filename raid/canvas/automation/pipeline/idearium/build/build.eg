@@ -47,6 +47,19 @@ component Build {
       state.asking = slice(state.asking, 1, len(state.asking))
     }
   }
+  // another project is begun: what is left of this one leaves the map, and what it stopped at is not shown for the next
+  in clear(x: {}) {
+    for id in keys(state.tasks) { emit out take_out { id: id } }
+    state.file = ""
+    state.tasks = {}
+    state.ways = {}
+    state.best = {}
+    state.gaps = {}
+    state.stopped = ""
+    state.done = {}
+    state.knows = {}
+    state.asking = []
+  }
   in tried(x: { id: string, is: string, came: string }) {
     if x.is == "held" and has(state.tasks, x.id) {
       let t = state.tasks[x.id]

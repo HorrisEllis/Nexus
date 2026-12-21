@@ -1,0 +1,7 @@
+// wave(p) → a smooth wave in thousandths, -1000..1000, period 1000 (egx/components/nebula.eg's)
+fn wave(p: num): num {
+  let q = wrap(p, 1000)
+  if q < 500 { return idiv(16 * q * (500 - q), 1000) }
+  let r = q - 500
+  return 0 - idiv(16 * r * (500 - r), 1000)
+}

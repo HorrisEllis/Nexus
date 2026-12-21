@@ -1,0 +1,51 @@
+// lang/native/lineage_changed.eg — what changed since the last build of a program (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (d),
+// F2b), read by label and fingerprint. One unit, one job.
+// James Brooks, 2026-12-21: "Also ledger first. Then f2."
+
+/** F2b (ADDENDUM 2026-12-21 (d)): what changed since the last build of this program, read from its entries (before), now its units
+    (u<n> → { label, at, bytes, to, hash }), modules this build's. By label (a label met again counted: label#2): changed, its bytes
+    are not the same; added, removed; moved, how many kept their bytes at another place; sources, the modules whose source is new or not
+    the same (the cause); since, the last program's hash. null when the last build kept no units (nothing to say); unreadable, why */
+fn changed_since(before, now, modules) {
+  var old = null
+  var since = ""
+  var was = {}
+  for e in before {
+    if e.kind == "unread" { return { since: "", unread: e.body.why } }
+    if e.kind == "build.units" { old = e.body.units }
+    if e.kind == "build.module" { was[e.body.path] = e.body.hash }
+    if e.kind == "build.output" { since = e.body.hash }
+  }
+  if old == null { return null }
+  let a = _by_label(old)
+  let b = _by_label(now)
+  var changed = []
+  var added = []
+  var removed = []
+  var moved = 0
+  for k in sort(keys(b)) {
+    if not has(a, k) { added[len(added)] = k }
+    else if a[k].hash != b[k].hash { changed[len(changed)] = k }
+    else if a[k].at != b[k].at { moved += 1 }
+  }
+  for k in sort(keys(a)) { if not has(b, k) { removed[len(removed)] = k } }
+  var sources = []
+  for m in modules { if not has(was, m.path) or was[m.path] != m.hash { sources[len(sources)] = m.path } }
+  return { since: since, changed: changed, added: added, removed: removed, moved: moved, sources: sources }
+}
+
+/** units (u<n> → unit) by label, in order; a label met again as label#2, #3 */
+fn _by_label(us) {
+  var m = {}
+  for k in sort(keys(us)) {
+    let w = us[k]
+    var key = w.label
+    var n = 2
+    while has(m, key) {
+      key = w.label + "#" + str(n)
+      n += 1
+    }
+    m[key] = w
+  }
+  return m
+}

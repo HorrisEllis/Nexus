@@ -68,7 +68,7 @@ let _latticeEng = null;
 function _getLattice() {
   if (_latticeEng) return _latticeEng;
   try {
-    const { LatticeEngine } = _require('../../../intelligence/spatial/lattice.js');
+    const { LatticeEngine } = _require('../../intelligence/spatial/lattice.js');
     _latticeEng = new LatticeEngine({ threshold: 0.3 });
   } catch (e) {
     console.error(`[idearium] lattice init failed (non-fatal, tracking disabled this process): ${e.message}`);
@@ -256,7 +256,7 @@ export class IdeaOS {
       // so _evLedger was permanently null. Fixed path AND upgraded straight
       // to the CFR-Ω ledger (sigma/delta/field annotation + /cfr/* routes),
       // same drop-in surface as cortex/guardian/bridge/orchestrator.
-      const { createCFRLedger } = _require('../../../intelligence/cfr/ledger');
+      const { createCFRLedger } = _require('../../intelligence/cfr/ledger');
       this._evLedger = createCFRLedger({
         // §SANDBOX 2026-09-25 — same data/idearium as before in production;
         // a test's own sandbox otherwise (it wrote the real one on every run).

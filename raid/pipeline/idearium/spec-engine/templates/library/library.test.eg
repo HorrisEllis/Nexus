@@ -1,0 +1,47 @@
+// raid/pipeline/idearium/spec-engine/templates/library/library.test.eg — every template of the library parses with Emerge's box parser and
+// says what library.eg's shape asks: name, domain, a heart of engine, kernel or runtime, its map, schema and parts (RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Run from Nexus: emerge raid/pipeline/idearium/spec-engine/templates/library/library.test.eg
+// James Brooks, 2026-12-19: "we need to collect maps, schemas and templates. can you make a fuck ton of them."
+use "../../../../../../emerge/kinds/core/box.eg" as box
+
+let HERE = "raid/pipeline/idearium/spec-engine/templates/library"
+let HEARTS = ["engine", "kernel", "runtime"]
+let NEEDS = ["name", "domain", "heart", "heart_does", "demand"]
+let PARTS = ["purpose", "axioms", "api", "events", "integration", "failure_modes", "build_order", "tests"]
+
+fn field_of(b, name) {
+  for c in b.boxes { if c.name == name { return c } }
+  return null
+}
+fn value_of(b, key) = get(b.fields, key, null)
+
+var by_heart = { engine: 0, kernel: 0, runtime: 0 }
+/** what is wrong with one template, "" when it is whole */
+fn check(n) {
+  let p = box.parse(read_file(HERE + "/" + n + "/" + n + ".eg"), [])
+  if not p.ok { return " does not parse: " + p.why }
+  let t = p.boxes[0]
+  var why = ""
+  for k in NEEDS { if value_of(t, k) == null { why = why + " no " + k + ";" } }
+  for h in split(replace(replace(replace(str(value_of(t, "heart")), "[", ""), "]", ""), "\"", ""), ",") {
+    let w = trim(h)
+    if not (HEARTS contains w) { why = why + " heart '" + w + "' is not engine, kernel or runtime;" } else { by_heart[w] = by_heart[w] + 1 }
+  }
+  for s in ["map", "schema", "parts"] { if field_of(t, s) == null { why = why + " no " + s + ";" } }
+  let parts = field_of(t, "parts")
+  if parts != null { for k in PARTS { if value_of(parts, k) == null { why = why + " no part " + k + ";" } } }
+  return why
+}
+
+var ok = 0
+var bad = []
+for n in list_dir(HERE) {
+  if is_dir(HERE + "/" + n) {
+    let why = check(n)
+    if why == "" { ok = ok + 1 } else { bad[len(bad)] = n + ":" + why }
+  }
+}
+print("templates whole: " + str(ok) + ", wrong: " + str(len(bad)))
+print("hearts: engine " + str(by_heart.engine) + ", kernel " + str(by_heart.kernel) + ", runtime " + str(by_heart.runtime))
+for b in bad { print("  " + b) }
+if len(bad) > 0 { raise("library: " + str(len(bad)) + " template(s) wrong") }

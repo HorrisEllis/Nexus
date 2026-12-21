@@ -4,6 +4,15 @@ James, 2026-12-18: "no unddeeded repition. always use my framework before each b
 "create a new ledger for today or update the current one if it exists." · "then we have instructrutions for mapping nexus and a index."
 The file before this one, whole, with his words and dates: `docs/_archive/CLAUDE.root.before-2026-12-18.md`. Every rule: `docs/CLAUDE.md`. Open only the part you need.
 
+## 0. THE GOLDEN RULE: above every other rule, held at all costs
+James, 2026-12-20: "hold on to this all costs if nothing else. make it a a deterministic axiom. golden rule." · "Log everything, in the ledger before
+acting. plan each step and change through it. then show me evidence for any claim. link files, logic and reasoning. i need this building entire projects,"
+1. **The ledger before any act.** Before any change, build, move, delete, install or message: an entry in today's ledger saying what, why, the plan step by step, and what will prove it. No entry, no act.
+2. **Plan each step, change through the plan.** Each change is a step of the plan the entry wrote. A change outside it: a new entry first.
+3. **Evidence for any claim.** Every claim to him links the file and line, the logic and the reasoning that show it. Not measured: said as not measured. A search cut short: said as cut short, never "all".
+4. **Close it.** After the act: the entry closed with done, measured, broke, open.
+It is deterministic: no judgement skips it, no hurry, no small change. It serves one end: Nexus building entire projects.
+
 ## 1. The procedure, every session
 1. **Today's ledger.** `docs/ledger/<date>.ledger.eg`: add to it if it exists, else make it. Read the newest one, then only what its last `read_next` names. (Before 2026-12-18: `docs/SESSION-LEDGER.jsonl`.)
 2. **Place his words.** What he says is a request. Find where it already lives in Nexus (section 3). If it maps nowhere or reads two ways, ask him, with the readings side by side. Never guess.

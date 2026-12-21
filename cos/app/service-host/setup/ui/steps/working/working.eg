@@ -1,0 +1,52 @@
+// the face of working.
+field working-row : group id "working-row" uuid "c6b97244-d014-4cc6-9f20-10e26f38f6cf" {
+  grow = 1
+  field when : map id "working-row.when" uuid "b6753f28-17d2-4c66-9875-89e15c72fb6c" {
+    field = "screen"
+    in = ["working"]
+  }
+  field layout : map id "working-row.layout" uuid "96765fa5-cdbc-4fbb-9694-573c0cb2023d" {
+    dir = "row"
+    align = "stretch"
+  }
+  field working-left : group id "working-left" uuid "83f80c09-884e-47c1-b63d-aca7ba28c161" {
+    w = 64
+  }
+  field working-col : group id "working-col" uuid "52d26cda-4902-400c-9742-c2b42e7dc390" {
+    grow = 1
+    field layout : map id "working-col.layout" uuid "f207a25b-b128-40f9-94b5-a8713aac2f53" {
+      dir = "col"
+      align = "stretch"
+    }
+    field k-gap : group id "k-gap" uuid "3d065969-e76d-4b3d-b558-3438a372dedd" {
+      h = 40
+    }
+    field k-head : text id "k-head" uuid "2d096bbe-6084-432c-a26f-1d65fca4849f" {
+      h = 50
+      size = 4
+      color = [242, 244, 255]
+      text = "Installing"
+      field shadow : map id "k-head.shadow" uuid "0775b8bc-d87d-40f1-b42e-ed51e1643dbd" {
+        dx = 0
+        dy = 0
+        blur = 22
+        color = [139, 92, 255]
+      }
+    }
+    field k-step : text id "k-step" uuid "7db1f82a-cdba-4da3-9507-d32f3f89fe54" {
+      h = 34
+      size = 2
+      color = [45, 212, 240]
+      text = "{step}"
+    }
+    field k-note : text id "k-note" uuid "16a24f1b-5974-419e-9422-adbf933a8e77" {
+      h = 30
+      size = 2
+      color = [152, 160, 184]
+      text = "Windows asks once for admin rights. This window follows the work."
+    }
+  }
+  field working-right : group id "working-right" uuid "7aa81790-7286-479f-8b35-421ccbd46471" {
+    w = 64
+  }
+}

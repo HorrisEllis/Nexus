@@ -38,7 +38,7 @@
 const fs   = require('fs');
 const path = require('path');
 
-const LEDGER_ROOT = path.join(__dirname, '..', '..', 'data', 'ledger');
+const LEDGER_ROOT = path.join(__dirname, '..', '..', '..', 'data', 'ledger');
 const SWEEP_INTERVAL_MS = 10 * 60 * 1000; // 10 min — matches the spec's own default
 
 // A system's own internal name for itself, when it differs from its ledger

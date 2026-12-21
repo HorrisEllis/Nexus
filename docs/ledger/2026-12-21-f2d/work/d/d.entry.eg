@@ -1,0 +1,8 @@
+field entry : entry id "emerge.entry.2026-12-21.d-f2a-f2b" uuid "7c3a9e51-2b84-4f6d-a0c7-e5d91b8f4a26" {
+  spec = "emerge/spec/os/kernel/kernel.spec.eg"
+  addendum = "F2, ONE UNIT KNOWN AND MADE AGAIN ALONE"
+  why = "F2a each unit its fingerprint (code_at.eg reads the code's place from the program's header); F2b each build says what changed since the last (build.changed); my push copies made the compiler's build 22 s, now 4.6 s (Nexus ledger 2026-12-21 e84 on)"
+  words = ["Also ledger first. Then f2. This is kind of huge right?"]
+  by = "the coder (Claude, session 2fa6d8c3), for James Brooks"
+  tests = ["emerge/lang/native/code_at.test.eg", "emerge/lang/native/unit_bytes.test.eg", "emerge/lang/native/test/lineage.test.eg", "emerge/spec/os/kernel/kernel.spec.test.eg"]
+}

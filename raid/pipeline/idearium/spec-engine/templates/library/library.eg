@@ -1,0 +1,31 @@
+// raid/pipeline/idearium/spec-engine/templates/library/library.eg — the template library's pattern: what every template in this folder says,
+// and the words for a project's heart. One template a folder, <name>/<name>.eg, beside the spec engine's 19 seeds; library.test.eg parses each.
+// Map: docs/2026-10-05-spec-workshop-rebuild-phasemap.spec ADDENDUM 2026-12-19 RS12.
+// James Brooks, 2026-12-19: "decompose feature. we build a pattern and map index overtime to reuse the structure of. like we need to collect
+// maps, schemas and templates." · "like every project has either, an engine, kernal or runtime or a mix right?" · "looking in all domains for
+// all the highest leverage templates. for fiverr, upwork,..."
+field library : library id "template-library" uuid "3c9e1f0a-6b2d-4e57-9a18-d2f4c7b05e61" {
+  grows = "over time: a project built is decomposed into a template here when its shape is new; a template used again is the pattern kept"
+  field heart : heart id "template-library.heart" uuid "8f1d2c47-90ab-4e3d-b6c5-17e0a9d3f284" {
+    about = "the part of a project everything else serves. Every project has one of these, or a mix (his words); the template says which"
+    engine = "turns input into output by rules of its domain, over and over: rendering, physics, audio, search, a game's loop, a model, a cart and checkout. It is what the product IS"
+    kernel = "owns what is shared and protects it: memory, processes, devices, identity, permissions, the ledger. Small, trusted, always on; everything else asks it"
+    runtime = "hosts and runs other code: loads, schedules, isolates and connects modules, plugins, pages, requests. It is where things live while they run"
+    mix = "most real projects: Bridge-OS boots as a runtime (phases), keeps a kernel (bridge-causal/kernel) and runs engines (mesh, trust, DHT)"
+  }
+  field shape : shape id "template-library.shape" uuid "5a0b3e92-c4d1-47f8-8e26-b9d7f1a4c3e0" {
+    about = "what each template says; the parts are the workshop's own (spec-engine/blocks.yaml): meta and registry are the project's, filled when it is made"
+    template = ["name", "domain", "heart (engine, kernel, runtime: one or more)", "heart_does", "demand (who pays for it, from what measure)"]
+    map = ["layers (bottom to top)", "cores (each a core of its own, nested in the project's)"]
+    schema = ["entities (what it holds)"]
+    parts = ["purpose", "axioms", "api", "events", "integration", "failure_modes", "build_order", "tests"]
+  }
+  field demand : demand id "template-library.demand" uuid "e2c7a915-3f48-4b06-a1d9-6c0e8b2f57d4" {
+    read = "2026-12-19"
+    upwork = "In-Demand Skills 2026 (Feb 2026): full stack, web design, front-end, mobile apps, back-end lead coding; AI integration +178%, AI chatbots +71%, AI video +329%, AI data labelling +154%"
+    fiverr = "sellers report AI and ML development, websites, mobile apps, automation setup rising; data entry, transcription, simple logos falling to AI"
+    codecanyon = "best sellers: AI content SaaS, multi-vendor marketplaces, booking and management platforms, on-demand services, SaaS website builders"
+    starter_kits = "what SaaS kits all sell: sign-in, teams and tenants, billing, admin, email; Next.js most, then Laravel, Python, .NET"
+    seeds_kept = ["api-service", "ai-agent-system", "minimal-kernel", "event-system", "plugin-runtime", "genesis"]
+  }
+}

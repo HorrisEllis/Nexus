@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/game-engine/game-engine.eg — Game engine: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.game-engine" uuid "4dc4d693-8a67-4fc1-b063-61c554987296" {
+  name = "Game engine"
+  domain = "applications"
+  heart = ["engine", "runtime"]
+  heart_does = "engines for rendering, physics and audio; a runtime that loads scenes and runs game scripts"
+  demand = "engines are rare buys; tools, plugins and engine work for studios are paid for; EGX's 3D is on this road"
+  field map : map id "template.game-engine.map" uuid "13a2394a-c7b9-4947-a541-1febc30e2db8" {
+    layers = ["platform", "render engine", "physics engine", "audio engine", "scene graph", "asset pipeline", "script runtime", "editor"]
+    cores = ["platform core", "render engine", "physics engine", "audio engine", "scene core", "asset core", "script runtime", "editor core"]
+  }
+  field schema : schema id "template.game-engine.schema" uuid "dc2e2090-8c88-4137-8712-3531c6b3ee14" {
+    entities = ["scene", "entity", "component", "asset", "material", "script"]
+  }
+  field parts : parts id "template.game-engine.parts" uuid "deae8d3f-2636-406f-9353-ea297fa148ee" {
+    purpose = "makers build many games without writing the hard parts again"
+    axioms = ["data drives it", "the editor and the game run the same scene", "assets import once"]
+    api = ["make a scene", "add entities and components", "script behaviour", "build for a platform"]
+    events = ["scene loaded", "asset imported", "built"]
+    integration = ["platforms", "tools for art and sound"]
+    failure_modes = ["an asset will not import: say what is wrong in it", "a script fault: the scene keeps running, the script stops"]
+    build_order = ["draw a shape", "a scene of them", "input", "physics", "audio", "scripts", "the editor", "builds"]
+    tests = ["the same scene on each platform", "thousands of entities at frame rate", "import every asset type"]
+  }
+}

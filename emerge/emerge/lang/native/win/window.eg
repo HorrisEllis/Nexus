@@ -1,0 +1,12 @@
+// lang/native/win/window.eg — win_wndproc_thunk(hwnd, msg, wparam, lparam in rcx rdx r8 r9) → the runtime's win_wndproc (rt_win.eg), raw code called
+// the code generator's way (arguments pushed in order, the caller pops). Windows keeps rbx rbp rsi rdi across a call; the runtime's code does not, so
+// this keeps them.
+// James Brooks, 2026-12-21: "these are supposed to be agnostic." Until then this was inside codegen.eg. x86-64; read by lang/native/code.eg.
+field window : code id "code.win.window" uuid "2222e2b8-9679-4343-9276-a3a2f1dfd765" {
+  win_wndproc_thunk:
+  55 53 56 57                                    // push rbp, rbx, rsi, rdi
+  51 52 41 50 41 51                              // push rcx, rdx, r8, r9: the four arguments, in order
+  E8 @fn.win_wndproc                             // call
+  48 81 C4 20 00 00 00                           // add rsp, 32
+  5F 5E 5B 5D C3                                 // pop rdi, rsi, rbx, rbp; ret
+}

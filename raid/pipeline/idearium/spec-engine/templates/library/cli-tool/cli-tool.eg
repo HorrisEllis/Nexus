@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/cli-tool/cli-tool.eg — Command-line tool: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.cli-tool" uuid "582b8dd8-263b-481b-aa07-dafa72a634e5" {
+  name = "Command-line tool"
+  domain = "applications"
+  heart = ["runtime"]
+  heart_does = "the runtime reads commands and flags, runs one job and prints a result another program can read"
+  demand = "developer tools; automation; internal tools"
+  field map : map id "template.cli-tool.map" uuid "3eee7905-841d-472e-b303-8cdbe8caaa80" {
+    layers = ["arguments", "commands", "core job", "output", "config"]
+    cores = ["argument core", "command core", "job core", "output core"]
+  }
+  field schema : schema id "template.cli-tool.schema" uuid "b54747b5-bf9f-422f-9b6a-932e0a902a3e" {
+    entities = ["command", "flag", "config", "result"]
+  }
+  field parts : parts id "template.cli-tool.parts" uuid "e04febea-41d4-4f8b-a09f-ab844c7b4a0c" {
+    purpose = "one job done by a word, the same every time, and chainable"
+    axioms = ["same input gives the same output", "exit codes mean something", "quiet unless asked"]
+    api = ["a command per job", "help", "version", "config file"]
+    events = ["ran", "failed with a code"]
+    integration = ["the shell", "pipes", "files"]
+    failure_modes = ["bad input: one line saying what was expected", "a long job: progress on stderr"]
+    build_order = ["one command end to end", "help", "flags", "config", "packaging"]
+    tests = ["every command with good and bad input", "exit codes", "piped into another tool"]
+  }
+}

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/rag-knowledge-base/rag-knowledge-base.eg — AI knowledge base (search and answer over documents): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.rag-knowledge-base" uuid "8b66a559-0142-4c33-9b9c-bac27ddf2058" {
+  name = "AI knowledge base (search and answer over documents)"
+  domain = "ai"
+  heart = ["engine"]
+  heart_does = "a retrieval engine finds the right pieces; a model writes the answer from them only"
+  demand = "AI integration +178% on Upwork 2026; document Q and A is the most asked form"
+  field map : map id "template.rag-knowledge-base.map" uuid "b45802f0-158c-42b5-adeb-72e8a1aa2954" {
+    layers = ["intake", "split into pieces", "index", "retrieval", "answer", "citations", "access"]
+    cores = ["intake core", "piece core", "index engine", "retrieval engine", "answer engine", "access core"]
+  }
+  field schema : schema id "template.rag-knowledge-base.schema" uuid "e59cd862-318b-41df-99bd-62d8999e75b0" {
+    entities = ["document", "piece", "index entry", "question", "answer", "citation", "user"]
+  }
+  field parts : parts id "template.rag-knowledge-base.parts" uuid "94d6e889-6de9-4c8a-a4d0-d687c5b39ac7" {
+    purpose = "people ask their own documents in plain words and get answers they can check"
+    axioms = ["every answer cites its pieces", "a person sees only documents they may", "an old document is re-indexed when changed"]
+    api = ["upload", "ask", "see the sources", "give feedback"]
+    events = ["document added", "indexed", "asked", "answered", "feedback"]
+    integration = ["file stores (Drive, SharePoint)", "chat tools"]
+    failure_modes = ["an answer without support: refuse", "a changed document: its pieces replaced"]
+    build_order = ["upload one file", "pieces and index", "ask and retrieve", "answer with citations", "access rules"]
+    tests = ["a question whose answer is in one page finds it", "a person without access gets nothing"]
+  }
+}

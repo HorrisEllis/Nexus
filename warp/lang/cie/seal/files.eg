@@ -1,0 +1,5 @@
+// lang/cie/seal/files.eg — the exact files of a program as one hash: Cobalt's fileHashesRoot (James Brooks's, Bridge OS ledger-lock.js v1.1), the same
+// value Cobalt gives. One file changed, added, gone or renamed, and it is another hash.
+//   root(hashes) → the hash      hashes: { a file's path → its hash }, in any order (on_disk.eg reads them)
+// Native subset: yes.
+fn root(hashes) = hex(sha256(bytes("\{" + join(map(sort(keys(hashes)), fn(k) = json(k) + ":" + json(hashes[k])), ",") + "\}")))

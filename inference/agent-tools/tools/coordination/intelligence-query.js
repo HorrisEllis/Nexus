@@ -20,7 +20,7 @@
  *     framework_builder tool already does this in-process; use that.
  */
 const http = require('http');
-const intelligence = require('../../../../intelligence/index.js');
+const intelligence = require('../../../../raid/intelligence/index.js');
 
 const INTEL_PORT = process.env.INTELLIGENCE_PORT || 3753;
 
@@ -41,7 +41,7 @@ const ACTIONS = {
   failures: () => ({ ok: true, failures: intelligence.getFailures() }),
   reuse:    () => ({ ok: true, reuse: intelligence.getReuseIndex() }),
   map:      () => ({ ok: true, map: intelligence.getLoomMap() }),
-  commands: () => ({ ok: true, commands: require('../../../../intelligence/registry-components.js') }),
+  commands: () => ({ ok: true, commands: require('../../../../raid/intelligence/registry-components.js') }),
   cfr: async () => {
     try { return await _httpGet('/cfr/field'); }
     catch (e) { return { ok: false, error: `real CFR field state unreachable: ${e.message}` }; }

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/shopify-wordpress-plugin/shopify-wordpress-plugin.eg — Plugin for a platform (Shopify app, WordPress plugin): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.shopify-wordpress-plugin" uuid "07c78b79-2ea7-41bf-9a49-bbf72fc0917f" {
+  name = "Plugin for a platform (Shopify app, WordPress plugin)"
+  domain = "web"
+  heart = ["runtime"]
+  heart_does = "runs inside another platform's runtime by its rules: hooks, settings and a small interface"
+  demand = "WordPress and Shopify work is among Fiverr's largest categories; plugins sell on their own stores"
+  field map : map id "template.shopify-wordpress-plugin.map" uuid "4149e289-9c5b-49d6-9707-3fc4b3d284ac" {
+    layers = ["host hooks", "settings", "the plugin's job", "interface", "licence and updates"]
+    cores = ["hook core", "setting core", "job core", "panel core", "licence core"]
+  }
+  field schema : schema id "template.shopify-wordpress-plugin.schema" uuid "1ef247d6-cac3-4c35-9d1b-016476c6b4c2" {
+    entities = ["setting", "licence", "log entry", "the plugin's own records"]
+  }
+  field parts : parts id "template.shopify-wordpress-plugin.parts" uuid "ba246011-4cf5-4dd7-8060-bf6cf23007c8" {
+    purpose = "a store or site owner adds one power without a developer"
+    axioms = ["never breaks the host on error", "settings have safe defaults", "uninstall leaves nothing"]
+    api = ["install", "settings", "the plugin's action", "uninstall"]
+    events = ["installed", "settings saved", "action ran", "error"]
+    integration = ["the host platform's API", "payment for the licence"]
+    failure_modes = ["the host updates and changes a hook: tested against its next version", "a conflict with another plugin: names its own things"]
+    build_order = ["install and settings", "the one job on one page", "the rest", "licence", "store listing"]
+    tests = ["on the host's current and next version", "with ten popular other plugins", "uninstall clean"]
+  }
+}

@@ -825,7 +825,7 @@ function createDispatcher(deps) {
     // longer happens. Says what actually occurred instead.
     console.log(`[guardian] dispatched ${job.id} → ${job.provider} via NCP (${via})${payload.resumeChatUrl ? ` · chat ${payload.resumeChatUrl}` : ''}`);
     try {
-      const alk = require('../../intelligence/alk');
+      const alk = require('../../raid/intelligence/alk');
       alk.record({
         actor:   'llm',
         intent:  'generate',

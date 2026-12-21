@@ -42,10 +42,10 @@ test('SV-03 the healer (diagnostic/healer, 0.60.136) requires nothing in another
   assert.deepStrictEqual(out.map(c => c.to), []);
 });
 test('SV-04 intelligence offers forge through its contract: the route is owned, declared in its registry, and refuses a bad ask', async () => {
-  const reg = require('../../intelligence/registry-components.js');
+  const reg = require('../../raid/intelligence/registry-components.js');
   const rows = Array.isArray(reg) ? reg : (reg.components || []);
   assert.ok(rows.some(r => r.route && r.route.path === '/api/intelligence/rfr2/forge/patch' && r.route.method === 'POST'), 'declared');
-  const { createRoutes } = require('../../intelligence/routes.js');
+  const { createRoutes } = require('../../raid/intelligence/routes.js');
   const r = createRoutes({ jaaDB: { tail: () => [], query: () => [], count: () => 0, reloadTable() {} }, getField: () => null });
   assert.ok(r.owns('POST', '/api/intelligence/rfr2/forge/patch'));
   const got = [];

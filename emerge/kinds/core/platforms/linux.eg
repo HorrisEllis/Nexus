@@ -1,10 +1,22 @@
-ÀÁ	shaped_byAemerge/kinds/core/platforms/platforms.spec.eg#spec.platform.linuxsynced@fa2eddc4ae2616e97a20c5491ccaa92a7ace08ac2163bad3e11fdd32593c1065by2James Brooks, 2026-12-13: Crf-cie-eg is everythingË// emerge/kinds/core/platforms/linux.eg ”@ the Linux platform's core: the runtime parts it is made of, in order (RB2, his 2026-12-11: "A core
+ÀÁ	shaped_byAemerge/kinds/core/platforms/platforms.spec.eg#spec.platform.linuxsynced@f50fdb56d8e7f9d71ee2a91f03edf983e37e7abf5715ea2ecceb73c731edbe6fby2James Brooks, 2026-12-13: Crf-cie-eg is everythingÅ// emerge/kinds/core/platforms/linux.eg ”@ the Linux platform's core: the runtime parts it is made of, in order (RB2, his 2026-12-11: "A core
 // defines the primitives bundle"; 2026-12-13: "Nothing should be hard coded."). Change the bundle here and every program built for Linux follows.
 box linux : core id "platform.linux" uuid "74fafeb4-f554-486a-836e-bcb8dc8258ce" {
-  bundle = ["rt"]
+  bundle = [["rt", "4709c28b-a192-4b8b-97bc-337324049668"]]
+  start = []
+  end = [["linux_end", "27e2be51-ac37-4425-98f9-4850cffde15d"]]
+  code = []
   system = "linux"
+  file = "elf"
   suffix = ""
   backslashes = false
+  calls = ""
+  ready = ""
+  answers = []
+  library = ""
+  hands = []
+  room = 0
+  stack = 0
+  sets = []
   doors = []
 }
-­>¤"´¥øh­©«Ã1Ki÷J4&}jç=’7ò­¯
+œ%é¸¯©ž‡“y5öŠ¶wøâÛ}‘+S“´˜ræ¼

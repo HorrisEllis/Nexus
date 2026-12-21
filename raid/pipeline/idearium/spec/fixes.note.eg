@@ -1,0 +1,507 @@
+// raid/pipeline/idearium/spec/fixes.note.eg — what fixes Idearium and the 3bs, in one place: his ideas (kept by Idearium, word for word), and the
+// specs and phasemaps in Nexus that already say what is broken and how it is mended. Gathered 2026-12-20; nothing here is new, each line says
+// where it lives. James Brooks, 2026-12-20: "like idearium should work by now. nexus has the tools for every stage. my framework works at each
+// one." · "i need those ideas that fix idearium, and the 3bs. including ideas and specs already in nexus into one place please."
+// Read from: data/ideas/*.idea (474 kept; 77 name Idearium, the 3bs, the pipeline or agents; his "800" are the Ideas tab's table, read by the
+// running server, not counted here), the specs named under each fix, the day ledgers 2026-12-18 to 2026-12-20, and the code where a fix was checked.
+field fixes : note id "note.idearium.fixes" uuid "5c1e0a2f-8d3b-4e6a-9b71-0f2c4d6e8a13" {
+
+  // ── 1. WHAT IS BROKEN, read from the kept runs and the code (newest first; each with where it is said) ──
+  field breaks : found id "spec.idearium.fixes.breaks" uuid "6d2f1b30-9e4c-4f7b-8c82-1a3d5e7f9b24" {
+    b1 = "No step of the run takes the tasks up. run.framework's steps (idea, intent, decompose, answer, files, compartment, approve, toolkit, kind, say, build, fields, plan, elements, redteam, refix, compose, output) have none that works the tasks files made; build is reached only when his words name a phase or map that exists. Still so 2026-12-20. (field-and-em phasemap 11 CORRECTED, BREAK 1)"
+    b2 = "The roads kind did not choose are read as steps that can never run, so a second run is held as 'a cycle'. (11 CORRECTED, BREAK 2)"
+    b3 = "Model asks went to :3749, a bridge that is gone. Fixed for wake.eg (PL26, 2026-12-18: each model asked through COS); still so in lenses/lens.eg, so the lenses cannot run. (11 CORRECTED, BREAK 3; ledger 2026-12-19)"
+    b4 = "A step passes on having run, not on what it gave: wc3b's decompose 'passed' with 0 asked and 0 pieces; fields 'passed' with 6 of 12 not known. (13, BREAK 4)"
+    b5 = "Writing the code is the weak step, not planning: phases built before 2026-12-06, 1,029 pieces failed, 10 passed. (11 CORRECTED, KEPT RUNS)"
+    b6 = "A build with questions not answered still says 'done': the gig log's three events left out and nothing said so. (11, MEASURED)"
+    b7 = "The Ideas tab was 'sloppily combined': it does not track each project or start each from the slotted core. (his, 2026-12-19, idea 73)"
+    b8 = "Spec and code are not joined both ways: to_spec reads JavaScript only, not Emerge; nothing sets the two maps side by side. (15, MS1 to MS4)"
+  }
+
+  // ── 2. WHAT MENDS EACH, already specced (his words lead; the coder's readings named) ──
+  field mends : order id "spec.idearium.fixes.mends" uuid "7e3a2c41-af5d-4a8c-9d93-2b4e6f8a0c35" {
+    m1 = "Mend b3: every model ask through COS's hook; lens.eg's door the same as wake.eg's. (11 CORRECTED ORDER 1)"
+    m2 = "Mend b2: the roads not taken are not a cycle. (ORDER 2)"
+    m3 = "Mend b1: a step after files and approve takes the tasks one by one, the ones nothing waits on first, until all are done or one is held. (ORDER 3)"
+    m4 = "Mend b5: each task written by what writes it best: the workshop's maker (from-spec, no model) for what is kept and what happens; PL24's steps for a worked sum (told, usual, agreed, guard); code-piece for the rest; each proven before the next. (ORDER 4)"
+    m5 = "Mend b4: a step passes only on what it gave, looked at; one that gave nothing is a gap of one of his six kinds (context, map, knowledge, understanding, constraint, capability), and its kind says who fills it. (12, 13)"
+    m6 = "Mend b6: what is left out is said; a build whose events are not settled says which and is not done. (11, step 1)"
+    m7 = "A task worked as a core: laid small, slots open, done when its slots are filled and its gives proven; each piece says the part of the end state it serves, what it needs, what it gives, what is beside it. (12; his 'each component is also a core')"
+    m8 = "The road as a procedure from the repo's Ideas tab: modify-project.procedure: map, addendum, units, each unit (part, edit, rule), proof, record; each step a card on the Plan; his yes on each edit. The agent tools (getRepositoryMap, getExistingSpecs, getIdeas, getGaps, editRepositoryFile, buildChunkWithAgent) and the Code tab already do most. (idearium-on-egx.spec.eg ADDENDUM 2026-12-19 (c), MP8, MP3, MP6, MP4)"
+    m9 = "Mend b8: to_spec reads Emerge through Emerge's own parser, gives what the spec compiler reads, and the loop runs one piece at a time: expand the gap most waits on, code, test, read back, contract. A test is written from his words before the code. (15 MS1 to MS4; 15 CORRECTED: sigma_delta.eg and change.eg are the two-way sync)"
+  }
+
+  // ── 3. WHAT THE 3BS CAN DO, measured, and how they are used ──
+  field the_3bs : measured id "spec.idearium.fixes.3bs" uuid "8f4b3d52-b06e-4b9d-8ea4-3c5f7a9b1d46" {
+    wall = "The model's size is the working constraint until a real wall (his, 2026-12-18). Measured: the 3b held to 24 rules once told 'never a loop', broke at 48; 96 never done whole came right 4 of 5 in pieces of 12. (field-and-em 17 CORRECTED; adaptive-brain-mental-model.spec ADDENDUM (l), BR12 to BR15)"
+    unit = "A 3B wrote a working part 14 of 15 times when the part is one small unit with one page of rules (core/part.md). (core.spec.eg DP1)"
+    keystone = "The 3bs write JavaScript and the compiler makes it Emerge (ER-15, rung 14 of 15, 2026-12-15). Open: from_js carried into core/default; the two gaps that still refuse real JS (spread, computed keys, truthiness pull js.eg and truth.eg; reserved-name renames break exports). (NORTH-STAR)"
+    gaps_only = "A model is handed one gap, never a whole job; it picks from what there is or says it is not sure; asked plainly it filled 4 of 8 gaps, through all 11 lenses at once 1 of 8 (big questions make a small model less sure). (field-and-em 2, 6.3)"
+    teaching = "The 3b taught a lesson in context moved from the wrong mechanism to the right one; made its own choice on an even fork and learned from it. (ideas 55, 56, 2026-12-17)"
+    split = "Idearium's Build makes one app from one app.eg: small values, each with examples; the 3b codes, it cannot split, so the splitting is the pipeline's. (memory, 2026-12)"
+  }
+
+  // ── 4. HIS IDEAS, kept by Idearium, word for word (data/ideas/<uuid>.idea), in the order said ──
+  field idea_001 : idea id "spec.idearium.fixes.idea-001" uuid "d48f6574-771f-49e5-a42b-dbd57e1a6c9e" {
+    said_on = "unknown"
+    loop = "none"
+    kept = "data/ideas/bc2eba67-cddc-4a44-8435-15b6c7b35baf.idea"
+    text = "if they are all one system, they wouldn't need to call idearium"
+  }
+  field idea_002 : idea id "spec.idearium.fixes.idea-002" uuid "4f7e8105-4134-4ff3-bbcd-1309a169e8e6" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/0619c0d3-5bd2-473f-96ad-8bb59eea9385.idea"
+    text = "Merge Idearium, the pipeline and the automation engine: all of Idearium's features for RAID, or the pipeline. James, 2026-12-09: \"what does idearium have left? what if we merge the pipeline. automation engine. like i want all of the idearium features for raid i feel like or the pipeline\""
+  }
+  field idea_003 : idea id "spec.idearium.fixes.idea-003" uuid "97270253-79ae-4ae4-83bc-299741ac49bc" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/1aa9ca15-8846-47f3-be8a-e1665f38b5e0.idea"
+    text = "The learning build pipeline should learn quickly. James, 2026-12-09: \"like i want that build pipeline for learning. it should learn quickly\""
+  }
+  field idea_004 : idea id "spec.idearium.fixes.idea-004" uuid "2e425d61-16d7-488b-9fde-c648aba97eee" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/53d056dd-f028-4049-841a-f13615978900.idea"
+    text = "ollama needs to have all of its components migrated into the model server as features. guardian shouldn't be needed anymore if we use cleardriver instead. and bookmark urls with injected scripts or using macros. should this be faster? and also the heartbeat and pulse emission for the compartment"
+  }
+  field idea_005 : idea id "spec.idearium.fixes.idea-005" uuid "e4e76cca-d48e-422e-95a5-593a2ea5b2d1" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/95bdf434-b37b-4455-b5de-d2df68606071.idea"
+    text = "Merging Emerge with Idearium (asked as an option beside merging Idearium into RAID's pipeline). James, 2026-12-09: \"or merging emerge with idearium?\""
+  }
+  field idea_006 : idea id "spec.idearium.fixes.idea-006" uuid "be1f0f5f-7bf8-4b5e-a05d-bc068118e93f" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/a4f12db4-631f-4214-bec7-f4454e3854fd.idea"
+    text = "node should not be running ontop of the core. the core is meant to replace node.exe. we can input code files. decompose the primitives, and functions, etc, refactor and move them to pillar. preserving the relationships, dependancies, etc. which would help our end state pipeline unserstand conditinons and dependancies better."
+  }
+  field idea_007 : idea id "spec.idearium.fixes.idea-007" uuid "31caa908-5a54-48fc-b1c4-9aed4a984990" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/b69ebb3f-14d9-4609-b1c9-ad061d4b5b87.idea"
+    text = "Architect stays, or becomes a module of the pipeline: a way to manage the architecture. Each part of Idearium is a pipeline for making ideas into projects, by hand or with the UI. James, 2026-12-09: \"architect stays maybe? or becomes a module in the pipeline. like its a way to manage the architecture each part of idearium is meant to be a pipeline for making ideas into projects either manually or with ui\""
+  }
+  field idea_008 : idea id "spec.idearium.fixes.idea-008" uuid "366c128d-6007-4b9a-865d-095e6ad3dc63" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/b84c79fb-3a83-4e3d-8bda-b126c3532a05.idea"
+    text = "Ground everything Nexus can offer, tested end to end by the coder; Nexus building itself in the automation engine, task after task, step by step, in the pipeline. James, 2026-12-09: \"i want to ground anything. nexus can offer, with you testing it end to end. we need this all to work end to end. i need nexus building itself. in the automation engine. task after task. step by step. in the pipeline\""
+  }
+  field idea_009 : idea id "spec.idearium.fixes.idea-009" uuid "0264a6fd-fd20-48ad-a1e1-fa04f491b954" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/c10e9ba2-f99a-4b7b-a445-fc0fc3d50ba4.idea"
+    text = "Give Emerge the learning tools and the graphs, or merge Idearium with Emerge; the build using the autocomplete, can't is not an answer. James, 2026-12-09: \"like basically, can't isn't an answer. it fixes and solves the issue, branches.\" · \"like using the autocomplete also. like no reason it can't figure it out.\" · \"what about giving emerge the learnig tools, graph, or just merging idearium with emerge\""
+  }
+  field idea_010 : idea id "spec.idearium.fixes.idea-010" uuid "3312e5f5-59b2-4f59-836f-009c82600893" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/dd438ef5-d4e8-4571-9a76-52837ea1d507.idea"
+    text = "RAID's run builds from his specs, phases and problems in Nexus, starting from RAID with its questions and his judgement, using say. James, 2026-12-09: \"you need to have it use say.\" · \"yes the pipeline and the end state first with the quesions and judgement\" · \"like the pipeline needs to start from raid. like with the questions and stuff.\" · \"like this is meant to build my ideas. like it needs to be able to build from my specs, phases, problems in nexyus.\""
+  }
+  field idea_011 : idea id "spec.idearium.fixes.idea-011" uuid "6a80fee1-354a-4c03-8e9c-e76a0db6a914" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/f6f50146-2e9f-4362-b9ee-e677991a45c4.idea"
+    text = "can you swap the 3bs with abolished? i like them less bias."
+  }
+  field idea_012 : idea id "spec.idearium.fixes.idea-012" uuid "443d2d44-75cb-4195-878d-e194bb34e04e" {
+    said_on = "2026-12-09"
+    loop = "none"
+    kept = "data/ideas/f97aa136-ab72-4cb2-bd9c-5ef0a6a41ad4.idea"
+    text = "can we rebuild the pipeline can canvas in emerge?"
+  }
+  field idea_013 : idea id "spec.idearium.fixes.idea-013" uuid "0356ae79-5651-4750-8c60-aee29d789866" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/09f4a6b2-13fa-4cd8-bdd7-091a80a365d6.idea"
+    text = "like i want to make a way to have you (claude) use the pipeline. in raid. also warp 2"
+  }
+  field idea_014 : idea id "spec.idearium.fixes.idea-014" uuid "143829e6-26d9-4ccf-9bcf-b5bee4d434e3" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/18f9a63b-9fa6-4813-8f5d-f7e3b2a4ce2c.idea"
+    text = "the chat being in its own compartment is high leverage because it helps the agents build and iterate, using it as a work area and working memory."
+  }
+  field idea_015 : idea id "spec.idearium.fixes.idea-015" uuid "9a2a6c2a-35c9-4064-8a49-f36a319e1fe5" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/3637d760-4012-4385-a0ee-978930186548.idea"
+    text = "it needs to spec it from the spec compiler. look at the idearium pipeline for this. like the spec workshop needs to build it. file tree and file structure is vital. mapping every file needed. one by one. as a task."
+  }
+  field idea_016 : idea id "spec.idearium.fixes.idea-016" uuid "b043e96b-a947-4f3a-8443-d7a3d396757c" {
+    said_on = "2026-12-10"
+    loop = "fulfilled"
+    kept = "data/ideas/4924af22-ca91-4d80-81ff-6f0a39dc56cc.idea"
+    text = "also logging each new idea in the idearium hub. as open loops until the contract is fullfulled or deleted."
+  }
+  field idea_017 : idea id "spec.idearium.fixes.idea-017" uuid "25cd0200-6358-4b32-9634-48ae8240bf40" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/6816b21c-015e-4494-8b66-05e9e8e24119.idea"
+    text = "no reason to use a larger model rung. just have it ask a bigger model. or use clearglass to ask a provider using cleardriver."
+  }
+  field idea_018 : idea id "spec.idearium.fixes.idea-018" uuid "996f9ff7-1ee8-4621-a636-8c0e49f3db4a" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/ad4e4bcb-affe-4053-9409-c2fae1353846.idea"
+    text = "what about multiaccount routing. like i want to have a way in inference to sign into multiple accounts using these (warp-ui, clear-glass-lite). bake these into inference. for adding agents"
+  }
+  field idea_019 : idea id "spec.idearium.fixes.idea-019" uuid "f466197b-bbe9-460e-b634-a7f1370a786a" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/dbd14a69-1c11-427f-b0bb-8e9a77cf1d92.idea"
+    text = "what can we do to stop this (boundary drift). i have specs, atlas, the pipeline for attention drift, idearium for tracking progress. behavioral drift engine"
+  }
+  field idea_020 : idea id "spec.idearium.fixes.idea-020" uuid "54f49507-d725-42c8-b808-8321f614d0da" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/f5649f28-86f9-43cf-975e-7a32f4595d93.idea"
+    text = "Like emerge adapts to the user. Couldn't we have the translator fed in code and learn from that? Primitives, components. Relationships. Behaviors. Especially using the end state pipeline for reverse engineering"
+  }
+  field idea_021 : idea id "spec.idearium.fixes.idea-021" uuid "fd514e2f-ccba-477c-9bf6-18e37d180306" {
+    said_on = "2026-12-10"
+    loop = "open"
+    kept = "data/ideas/fadb472d-7008-4272-a1f4-1d37fe8ea19c.idea"
+    text = "no 7b. no just the 3b"
+  }
+  field idea_022 : idea id "spec.idearium.fixes.idea-022" uuid "66aaed48-d42b-43ec-af1b-7008881e5478" {
+    said_on = "2026-12-12"
+    loop = "open"
+    kept = "data/ideas/359f0020-0083-4c8e-aa0c-45429deefb40.idea"
+    text = "Idearium moving into COS. the repo managementment, compartment controls, architect, spacial void, spec worshop becomes a egx compartment which runs the probam in egx withouth electron."
+  }
+  field idea_023 : idea id "spec.idearium.fixes.idea-023" uuid "7391d608-dd1e-494c-b171-2a29c88854db" {
+    said_on = "2026-12-12"
+    loop = "open"
+    kept = "data/ideas/4b25676c-440e-4f31-bf3e-bd80d928feba.idea"
+    text = "like i want to be able to add a system in cos ui. and import a zip like the idearium pipeline. or pull from git like."
+  }
+  field idea_024 : idea id "spec.idearium.fixes.idea-024" uuid "47c3f1bb-f503-42e1-a31d-c667e859a916" {
+    said_on = "2026-12-12"
+    loop = "open"
+    kept = "data/ideas/b20a48de-292b-44f8-b7e4-a48c415c19a8.idea"
+    text = "then we need raid to have the atlas for every single system, every core, every kind, every field, every world, compartment, schema, spec, template, every file, version, iteration, deviation, gap, everything routes through raid and its pipeline."
+  }
+  field idea_025 : idea id "spec.idearium.fixes.idea-025" uuid "70126706-cabe-42f9-ac85-2e77e770d847" {
+    said_on = "2026-12-12"
+    loop = "open"
+    kept = "data/ideas/c21ef5d5-e895-42de-aaec-a4abe3407a51.idea"
+    text = "i want the pipeline and workflow, and emerge, integrated better, espcially with ideariuunm"
+  }
+  field idea_026 : idea id "spec.idearium.fixes.idea-026" uuid "1e95ef81-9e85-42da-8941-39c99c5b05de" {
+    said_on = "2026-12-12"
+    loop = "open"
+    kept = "data/ideas/d0979abd-88f2-43e7-bce9-a83fc04ac519.idea"
+    text = "merge cos and idearium. evventually rebuild both in emerge. like the system compartments in cos ui, also map onto the former idearium ones."
+  }
+  field idea_027 : idea id "spec.idearium.fixes.idea-027" uuid "7fa91d80-6de2-4924-bfa1-9a2950e63376" {
+    said_on = "2026-12-12"
+    loop = "open"
+    kept = "data/ideas/f6378771-41bd-4661-ba5a-4638084e5bd5.idea"
+    text = "nexus: cos. Raid, intelligence becomes a module of raid. pipeline, automation engine, canvas"
+  }
+  field idea_028 : idea id "spec.idearium.fixes.idea-028" uuid "cf79d7e1-2fd7-4d00-bd86-b331dc0d4aad" {
+    said_on = "2026-12-12"
+    loop = "open"
+    kept = "data/ideas/fe7dd2a2-1054-4779-8c88-a41416e23f79.idea"
+    text = "WARP 2's code moves into RAID, yes as a module for reasoning, and the pipeline"
+  }
+  field idea_029 : idea id "spec.idearium.fixes.idea-029" uuid "86d0bc04-f4e9-4356-9b35-df80d254301c" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/041b5b00-052f-45de-b9db-6745aa029c7a.idea"
+    text = "idearium and cos tracks projects. emergence is an adaptive canvas that changes shape overtime. a replacement to eravos canvas. which already made a song thats on youtube"
+  }
+  field idea_030 : idea id "spec.idearium.fixes.idea-030" uuid "719edc3a-7a04-4149-9939-419f94bec6c8" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/2b1b01c4-3c05-48c8-aab4-3b01169f7062.idea"
+    text = "how many ideas are in idearium. i need a ui for it at somepoint. i need emerge core done. like the core constraint field. it is the foundation everything else builds on."
+  }
+  field idea_031 : idea id "spec.idearium.fixes.idea-031" uuid "fcc8968e-b257-4536-a976-9a1fd9d50453" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/3a0d8acb-4eed-4deb-936f-8cf04866dde9.idea"
+    text = "is this all good. my framework is multidisciplanary. like cos and idearium are a project management system. idearium to build, cos to deploy. using emerge. like i feel we need to rebuild idearium into emergentgraphics"
+  }
+  field idea_032 : idea id "spec.idearium.fixes.idea-032" uuid "77c48cc7-c3ea-44e7-8a9e-f9bf4d6d3ce8" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/5bce23da-376d-453b-b238-cb368a900c7e.idea"
+    text = "like egx is looking glass. look at the spec. the spec should always be updated first before anything. like everything should be tracked. also what about having you as an agent in nexus. like the claude ccode with a login."
+  }
+  field idea_033 : idea id "spec.idearium.fixes.idea-033" uuid "9a9dd540-df42-443b-b6b9-5362db3f2b14" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/6b56f159-379d-4fd1-9c12-2346ba195322.idea"
+    text = "okay but maybe it should be in the compiler. think its not limited to code. look at the pipeline and automation workflow in idearium, and canvas in cos. that could be used for a million things. look at all the phases for those."
+  }
+  field idea_034 : idea id "spec.idearium.fixes.idea-034" uuid "bbaf5662-b1e7-4ac2-94d9-479b3fef7c3c" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/738c9fc8-adaa-4ebe-8dda-7e737e84b47c.idea"
+    text = "like every project builds the core. with the encoder to track everything. iterate. etc. it is a lot. like i wanted to make a new pipeline. i have been working on making emerge easy. the 3bs able to understand it.. like i want emerge to be using crf-cie-eg. all history is tracked automatically. like raid is the relational field that connects the projects."
+  }
+  field idea_035 : idea id "spec.idearium.fixes.idea-035" uuid "e2ed6255-48f7-4250-bd0b-e3d75c30736c" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/a0ee37c3-28c8-4e24-a375-bfc02f41ffde.idea"
+    text = "SHOULD THE PIPELINE BE FOR emerge. thats what it was for, or the compiler. im confused about how it works. some things in the canvas and in raid got mixed up same with idearium."
+  }
+  field idea_036 : idea id "spec.idearium.fixes.idea-036" uuid "e5d95d23-6e71-474c-b979-d20518e54397" {
+    said_on = "2026-12-13"
+    loop = "open"
+    kept = "data/ideas/f60c6e3e-922c-4aec-a044-a144c82af70c.idea"
+    text = "yes using the genesis as the archirecture. we can use the pipeline to build it, make a workflow of each step so we can track it. edit the steps. then we can compare it to the last one when we are done. maybe we should start small. copilot has the ability for this. building using emerge relational field to relational field. can you use the new spec as a end state for copilot"
+  }
+  field idea_037 : idea id "spec.idearium.fixes.idea-037" uuid "3544cecb-5719-43ed-a706-f1cdfec0e93d" {
+    said_on = "2026-12-14"
+    loop = "open"
+    kept = "data/ideas/030ef016-2052-4db8-80be-8fd62ec32a2b.idea"
+    text = "[raid pipeline] Each gate in Nexus becomes a relational field in the pipeline. The relational field also determines: stopping conditions, the next task, loops, and retry logic. Context: his, gates -> relational fields that drive control flow (not fixed gates)."
+  }
+  field idea_038 : idea id "spec.idearium.fixes.idea-038" uuid "b906b6a6-754d-4aae-9ba2-703f6e18dbc6" {
+    said_on = "2026-12-14"
+    loop = "open"
+    kept = "data/ideas/51dbc005-57eb-47b5-b848-80739529b646.idea"
+    text = "[Emerge/genesis] Decompose completely: each bundle is of its previous layer, recursively, so only what is needed loads from the bundles one by one, function by function. Add to genesis; could make loading non-linear. Context: his, recursive bundle decomposition, load fn-by-fn."
+  }
+  field idea_039 : idea id "spec.idearium.fixes.idea-039" uuid "fe496220-fc7a-493f-914e-aa93e9e78094" {
+    said_on = "2026-12-14"
+    loop = "open"
+    kept = "data/ideas/85011086-5140-4db3-a3aa-0ef08d158169.idea"
+    text = "[Emerge converter + raid pipeline] The converter's mappings become a field (data, not hardcoded). The 3b models, copilot and inference (via Clear Glass Lite) propose mappings and fix gaps; the RAID pipeline orchestrates the iteration; sigma/delta prevents regression; WARP 2 makes each try reversible. The loop: feed JS, a gap -> a model proposes a mapping -> test -> kept only if no regression -> the field grows. Claude builds the machine (field + harness); James's local models drive it, so Nexus converts itself without paid models. Context: his full self-improving converter loop."
+  }
+  field idea_040 : idea id "spec.idearium.fixes.idea-040" uuid "c8f31808-db7c-4831-9af1-f5f6206a9a76" {
+    said_on = "2026-12-14"
+    loop = "open"
+    kept = "data/ideas/8c9964cf-225b-4d70-96a1-ab1278c19408.idea"
+    text = "[raid pipeline / automation engine] A step in the automation engine executes one .task at a time (physical .task file, a contract). RAID holds the framework; each step is an executable .task file. Context: his, the task-by-task automation."
+  }
+  field idea_041 : idea id "spec.idearium.fixes.idea-041" uuid "3e3bc312-03b5-4cb6-b215-89ef8c370e7e" {
+    said_on = "2026-12-14"
+    loop = "open"
+    kept = "data/ideas/8da2c41c-fb03-4eb8-964c-a2c3fe1f2aa9.idea"
+    text = "[work method] This task-by-task decomposition is similar to Sam Mollof's method - one of his biggest influences for how he works and teaches himself. Context: his, provenance of the approach."
+  }
+  field idea_042 : idea id "spec.idearium.fixes.idea-042" uuid "71d9c16d-5a0c-4363-85eb-25ede9991543" {
+    said_on = "2026-12-14"
+    loop = "open"
+    kept = "data/ideas/a0ebc173-f1ee-49dd-83af-22af680e0419.idea"
+    text = "[inference/intelligence] Have the local 3b model fix any violations that happen. Context: violations caught by the relational field, auto-fixed by a small local model."
+  }
+  field idea_043 : idea id "spec.idearium.fixes.idea-043" uuid "9c9d40d0-a079-4fb1-adf5-0937a0214d9e" {
+    said_on = "2026-12-15"
+    loop = "open"
+    kept = "data/ideas/20411064-896d-4aee-b4a1-5c19642dc50b.idea"
+    text = "[Studio] An adaptive IDE: open any eg file and edit its code, its UI, its kind. Every piece has an id or uuid that correlates with its relationships, so small models can understand it; the core makes each component agnostic, maps it, calls and routes it."
+  }
+  field idea_044 : idea id "spec.idearium.fixes.idea-044" uuid "d0575a15-cd40-47aa-bd2c-34b1aa8c7665" {
+    said_on = "2026-12-15"
+    loop = "open"
+    kept = "data/ideas/20e5e77a-57b0-4254-a9ad-49ad2a2a7adf.idea"
+    text = "[pipeline] All of it a pipeline: each .task a step in the automation pipeline, a workflow he can see and edit; the canvas makes it explicit, using Pillar."
+  }
+  field idea_045 : idea id "spec.idearium.fixes.idea-045" uuid "c24edd23-9582-4b9d-a109-aa29aafd2baf" {
+    said_on = "2026-12-15"
+    loop = "open"
+    kept = "data/ideas/28e35c54-8a25-41e9-8b55-4861792e5947.idea"
+    text = "[spec compiler] The spec compiler maps everything needed and leaves a gap where information is missing, using what RAID has. The pipeline and automation workflow is the live map for building chunk by chunk."
+  }
+  field idea_046 : idea id "spec.idearium.fixes.idea-046" uuid "782ee052-921d-4320-b188-a2a821e18740" {
+    said_on = "2026-12-15"
+    loop = "open"
+    kept = "data/ideas/85d51ea2-842c-455b-b447-62fb6b226cfc.idea"
+    text = "[Studio UI] Convert Idearium into the Studio, using the SDKs. For users of any understanding (a child, a mother, a skilled coder, a beginner): jargon goes in settings, no redundant buttons. Emerge is to make him not need Claude."
+  }
+  field idea_047 : idea id "spec.idearium.fixes.idea-047" uuid "00a982d7-88a9-4a9d-adfb-7db827e0b339" {
+    said_on = "2026-12-15"
+    loop = "open"
+    kept = "data/ideas/9103bb10-1565-42ff-aa4d-859c208740a1.idea"
+    text = "[architecture] The pipeline is agnostic, so Idearium and the intelligence system are modules of it; the canvas is its visual interface; everything runs through the automation engine. EGX builds applications, RAID reasons, Copilot floats on top, COS deploys systems."
+  }
+  field idea_048 : idea id "spec.idearium.fixes.idea-048" uuid "457322dd-2ac0-46be-b08e-998021ae094e" {
+    said_on = "2026-12-15"
+    loop = "open"
+    kept = "data/ideas/9255ec82-b7a6-4532-851e-0f4ad6144f5d.idea"
+    text = "[Studio] Never redraw from scratch: Idearium already has it all. Merge Idearium and the pipeline and make all of it editable (tabs, pages, buttons), each a separate file, a bundle of its primitives, broken down so only what is needed loads."
+  }
+  field idea_049 : idea id "spec.idearium.fixes.idea-049" uuid "e1e101bf-a24f-4777-92a6-99377e5ccfed" {
+    said_on = "2026-12-16"
+    loop = "open"
+    kept = "data/ideas/08f9b0fb-c48b-4fa3-ab21-a12ae7b43e5a.idea"
+    text = "[pipeline/CRWF] Each gate in the pipeline replaced with a CRWF field: a reprogrammable gate that holds all the context its agent needs for each .task. Nothing linear."
+  }
+  field idea_050 : idea id "spec.idearium.fixes.idea-050" uuid "68ccb3f2-e285-4f33-8934-4fbd04ba0cc3" {
+    said_on = "2026-12-16"
+    loop = "open"
+    kept = "data/ideas/3206050c-4b1f-491e-a614-621ce3d50879.idea"
+    text = "[Studio UI] The UI is disposable, with the core as its interaction contract: edited in real time; new scenes and faces added; backgrounds, colors and the style of every element (knobs, buttons, everything) changeable, like Emergence. Each the smallest reducible unit that can be built upon. The database and spec solve AI's drift problem; the chunks let a 3b code each piece one by one."
+  }
+  field idea_051 : idea id "spec.idearium.fixes.idea-051" uuid "20822e89-a861-4cd5-b5ae-42ac2f22ac30" {
+    said_on = "2026-12-16"
+    loop = "open"
+    kept = "data/ideas/662f02d2-e3e5-4661-8b04-7ffb69f09eed.idea"
+    text = "[Emerge/memory] A mental model for models: one .eg file, dynamic to the request, a tiny brain as small as possible, nested by tiny ids, typed, used as external memory between sessions for anything lost on restart or in another chat; it adapts to the agent, like neuroplasticity."
+  }
+  field idea_052 : idea id "spec.idearium.fixes.idea-052" uuid "755541f5-db9a-4480-af06-d1d6762454ab" {
+    said_on = "2026-12-16"
+    loop = "open"
+    kept = "data/ideas/842a7770-7730-41f6-a847-e8485c2e7b13.idea"
+    text = "[canvas/RAID/pipeline] Whatever Emerge can build, the canvas should be able to build, through RAID and the pipeline; that is what Idearium was for, and it has all of this."
+  }
+  field idea_053 : idea id "spec.idearium.fixes.idea-053" uuid "7c697f8a-c5cf-4fee-a71e-ca430bf22394" {
+    said_on = "2026-12-16"
+    loop = "open"
+    kept = "data/ideas/f2b0e234-c82c-4fa5-abda-67e96b588697.idea"
+    text = "[Studio/Copilot] The Studio is the interface so he needs neither Claude nor coding: Emerge scales, adapts, updates from the compiler and learns over time. Every UI element's id is readable by Copilot so the 3bs can code it and help navigate, with a gate for relational fields. All Emerge from the bottom."
+  }
+  field idea_054 : idea id "spec.idearium.fixes.idea-054" uuid "39129766-100b-4e6e-9125-76d5db82d296" {
+    said_on = "2026-12-16"
+    loop = "open"
+    kept = "data/ideas/f3d004ca-e0fb-412b-a5f3-86afa4e29261.idea"
+    text = "[canvas] The canvas in three layers: canvas on top, the automation engine in the centre, the pipeline at the bottom. A run added to any .task; methods added from .frameworks, .macros, .pipelines; a lenses section. Intent per task, one executable step each (analyzing, hostile attacking, mapping/speccing, compiling, gap finding), each with a model and a method, or RAID or the model choosing."
+  }
+  field idea_055 : idea id "spec.idearium.fixes.idea-055" uuid "c97679ac-3eeb-4617-b536-cfcc631bb405" {
+    said_on = "2026-12-17"
+    loop = "open"
+    kept = "data/ideas/0336b2ba-d629-491c-9fab-5e083bcd80ee.idea"
+    text = "AP4 specced by the 3b (his: have the 3b spec it): the arrangement rides on a proven cipher, it does not replace it. job job-1797504834498-50, qwen2.5-coder 3b through inference (adaptive data packet)"
+  }
+  field idea_056 : idea id "spec.idearium.fixes.idea-056" uuid "59358e52-8ba1-49f5-9a98-d14f04dcf4b1" {
+    said_on = "2026-12-17"
+    loop = "open"
+    kept = "data/ideas/9f07db1f-2c97-48eb-9141-68eaf749666d.idea"
+    text = "teaching loop measured clean (his: do it): the 3b, cold, said the cipher/decryption detects tampering (wrong mechanism, the confidentiality-vs-integrity error); taught the lesson in context, it moved to the hash/proof detects it (right). gap real. in-context only, not durable: the rung accumulates these toward training. jobs job-1797505229112 cold, job-1797505230570 taught"
+  }
+  field idea_057 : idea id "spec.idearium.fixes.idea-057" uuid "d446fe37-97f3-4794-af0a-b6142b58bf3a" {
+    said_on = "2026-12-17"
+    loop = "open"
+    kept = "data/ideas/ca8fa10c-11f1-4d29-9209-3bd7307bfb39.idea"
+    text = "AP4: the 3b made its own choice on an even-handed fork (his: we have it make a choice, then it can learn from its mistakes at worst): A, rides on a proven cipher. lesson for the rung: it confused confidentiality with integrity. job job-1797505075806-50"
+  }
+  field idea_058 : idea id "spec.idearium.fixes.idea-058" uuid "9f3e82b5-9012-4ad7-9ffa-b3070699552e" {
+    said_on = "2026-12-17"
+    loop = "open"
+    kept = "data/ideas/f4e6331f-f622-4ca1-9707-0b5853338414.idea"
+    text = "Yes like a resonance or a magentic field"
+  }
+  field idea_059 : idea id "spec.idearium.fixes.idea-059" uuid "428e50da-29f7-4cb9-ac4c-97a6688f9a47" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/3a94fc4d-51af-463b-8920-acd609249b05.idea"
+    text = "the repos in nexus can do this. it has all the tools. already chunks. i know idearium has every piece, we can also hook in the sdks. update and connect whats already there and use the ui as proof it works. all new projects/spec need to be a new repo in idearium. then built and mapped from there."
+  }
+  field idea_060 : idea id "spec.idearium.fixes.idea-060" uuid "1a4550f2-939b-4fdd-83f0-119129b8cd61" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/42fa1fa0-5af2-4b19-9219-6d522ccdcd7f.idea"
+    text = "i want to use the models size a working constraint until we hit a real wall. the pipeline for its analysis like the cos pipeline has. each is a core. and the cores can adapt overtime. scale and change. none of them are static and integrate automatically. a system that can build itself and my ideas"
+  }
+  field idea_061 : idea id "spec.idearium.fixes.idea-061" uuid "482bf881-7b9c-406c-9c3f-b4e766b3edad" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/4d1570ab-9ea9-425b-81fa-c2946d361997.idea"
+    text = "focus on getting it building code that compiles in emerge and uses tasks in a step by step pipeline. like each build needs a start and end point. to map towards. and build from. the middle expands as each step is mapped non-linearly. each core and its pre-requisits and dependancies for each part. like its all .tasks one by one. even the understanding, logic, building, coding, everything is a .task, each piece is built before the current one executes also. like each part and its relation, each piece that would make mapping the relationships simpler right. each building upon the last from the bottom up. mapping from the top down layer by layer. build brick by brick from the bottom. noting all gaps."
+  }
+  field idea_062 : idea id "spec.idearium.fixes.idea-062" uuid "39a34036-d0e4-48d5-b052-2cd03f02d1fe" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/685e9e1e-66af-4434-94e9-72907957c800.idea"
+    text = "Like we need to clean up nexus. Get the interconnected cores working from the pulse. Get them contracted into one core? / I just want to make this as simple as possible, the least overwhelm. / Like I want to be able to code. Like emerge is build for complexity and reducing it. I was thinking each new project is the slotted core. Like maybe even a core builder. / The slotted is everything that makes the system work. Like the default core and today's contributions. Everything that's not needed for the foundation, each slot another core. /  / Like an os would have each slot in relation to what's needed to code the bare minimum to get working with hardware. / Application built to get it working with the os. Network/server working with the application. /  / The main core holds all the cli commands to interact with each component. /  / Like think of everything emerge can do, and with my creativity. I could create the world. My persistence. /  / If we can get it coding from specs and slotted core first. /  / Then All we need to do is get the spec builder working as a bridge between the user, and the code. Em would be the bridge. /  / Like the spec compiler in emerge needs to use emerges grammer. Was emerge heading to be the replacement to idearium?"
+  }
+  field idea_063 : idea id "spec.idearium.fixes.idea-063" uuid "37859afe-3d0a-4cb5-b545-b116e9836a2e" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/69db9b01-f61e-45f3-ba3d-772ee6b7b6ae.idea"
+    text = "like look at all the phases. ideas. we need consolidation and integration. i need the 3bs building. or something. idearium should be doing this. look how many features it has. all of nexus. all the pieces are here,"
+  }
+  field idea_064 : idea id "spec.idearium.fixes.idea-064" uuid "0e3c4422-5c08-409c-9536-eddd6ce75701" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/72ef764c-ddc2-46ed-a994-c965dc47a152.idea"
+    text = "what if any code that compiles copies to the pillar sdk. since emerge is supposed to learn, what ever that means. idearium also has learning, and raid. the pipeline, automation and canvas should have been one or at least integrated into idearium fully."
+  }
+  field idea_065 : idea id "spec.idearium.fixes.idea-065" uuid "eec5702c-5a51-4459-b5be-667e60c3f113" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/7a34a9e1-3281-4f97-a4dd-5c33f3573676.idea"
+    text = "like it needs to build a core. that is useful. not just runs but does something worth the space on my pc. i don't trust what i don't understand or can see in front of me. /  / egx needs to start replacing electron. i also would like you to add shapes, contoures, rgb, gradients swatches, outlines, all geometry principles. like look at the looking glass spec or emergent graphics spec powerful as hell. i dont build anything that isn't yet none of it is useful to me. idearium was meant to make me or anyone able to code from an idea. like emerge also."
+  }
+  field idea_066 : idea id "spec.idearium.fixes.idea-066" uuid "85b5b6fa-2521-4878-bb54-c696c7726e98" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/9f08cf8c-ca15-423b-a3e1-d27cf7fe6b47.idea"
+    text = "like the compiler is huge. maps around errors and reports them as gaps. what if we made it non-linear. emerge is an sdk, same with pillar, and egx. the 3bs were asked to code what they-re best at then we can use the compiler to translate. em is going to be that at somepoint. since my framework is for anything. expansion and contraction. reverse engineering. like i mean everything."
+  }
+  field idea_067 : idea id "spec.idearium.fixes.idea-067" uuid "f82d63a7-255f-473a-805d-8fe2d02ca25e" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/a8b7c705-7c86-478e-85a9-de8538052830.idea"
+    text = "the cores basically are my nexus 4. i think the operating system would be good to start soon. wed have more resources. the pipeline and the canvas and automation engine aer powerfull and the specs make them more so. thats why i want each system to be linked. use similar grammer."
+  }
+  field idea_068 : idea id "spec.idearium.fixes.idea-068" uuid "8ac1d13d-1c1f-4c69-a683-a16247cab30c" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/ce95ad00-2e6c-4f40-b49c-70c84963b406.idea"
+    text = "yes its meant to build like i have been saying. opposit from the map. in as small of units as possible, using my framework, and raid if needed. full agent tools. other systems. /  / this is meant to be autonomous. why does it need me to answer them? /  / you need to ground and keep us moving towards a system that can build any project, using 3bs for code, and nexus for the complexity and memory. em will be the piece that makes this all way easier when we can train him porperly but that comes when i can build a project end to end, iterate and expand it. without knowing how it code at all. the emerge compiler makes it easy to test the code also the js to eg.exe. /  / like i feel the ideas tab can also merge with specs and phasemaps. like everything has to create a tagible artifact. like idearium has a fuck ton. egx is meant to be the ui building piece that makes building and designing the gui possible and with 3bs optional. /  / okay, and the side tabs. all this needs to have full control. every eg file can interact with any other layer, using egx. like its all meant to interact with each other but it can all be one file."
+  }
+  field idea_069 : idea id "spec.idearium.fixes.idea-069" uuid "c224c796-7f5a-4657-b65c-8ff6a67fb0ff" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/d57079a7-f437-475f-8f4a-7068c4226c27.idea"
+    text = "i mean litterally how me and you build things. ive been working on getting the 3bs to do everything you can step by step, piece by piece..."
+  }
+  field idea_070 : idea id "spec.idearium.fixes.idea-070" uuid "7b9b827b-0c78-4363-8879-165bbcbf2a42" {
+    said_on = "2026-12-18"
+    loop = "open"
+    kept = "data/ideas/dadc3137-ce38-408d-ae30-f2903b004615.idea"
+    text = "Okay but I want to code to be nonlinear. Something a 3b can code.  Everything. All static boxes. All nonlinear."
+  }
+  field idea_071 : idea id "spec.idearium.fixes.idea-071" uuid "2abc7704-88f0-4cf6-bd09-3567ec9b9430" {
+    said_on = "2026-12-19"
+    loop = "open"
+    kept = "data/ideas/0f39d3a6-feb3-4451-9701-2d646a0affc9.idea"
+    text = "can you look at all the agent tools and make sure they are available and working for the agents. maybe in inference add a tool forge, hat forge which would be a personality, tasks and responsibilities, editor. like i want all models able to use the brain core"
+  }
+  field idea_072 : idea id "spec.idearium.fixes.idea-072" uuid "18017b96-e533-4668-92db-962ae8248e81" {
+    said_on = "2026-12-19"
+    loop = "open"
+    kept = "data/ideas/2657c4d3-13a4-4863-b317-151e950353be.idea"
+    text = "look at every platform, service, reddit thread, find all ways to spec every kind of application. everything each would need and break it down from the end state and get it so 3bs can code anything piece by piece. like i want to be able to code anything from what i want. like compare what nexus can do now with others. find the most valuable things about mine. find the highest leverage path."
+  }
+  field idea_073 : idea id "spec.idearium.fixes.idea-073" uuid "08ff8b0e-6337-46d6-b73f-4133c3a14a78" {
+    said_on = "2026-12-19"
+    loop = "open"
+    kept = "data/ideas/54b9889b-78c3-4327-8208-ef371694e2ab.idea"
+    text = "There is 800 ideas in idearium. I'm talking about the idea tab in the repos. That's what needs to build everything. Using a default core as the slotted core. Can you make sure those are the same. /  / The image is what I want architect to look like. This is what emerge would look like. Not flat though. This is my brain. Big nodes are systems, then the small ones are its cores. /  / This is agnostic. Network, music file, os, mobile app, this is to change the world. Rearrange. Non linear. Each core shares its resources with the rest so it isn't limited to a single point or system.  Once idearium can build any project. Build from the spec compiler or imported zip, then I want to be build an os. /  / (with it, his drawing on paper, 2026-12-18: big filled nodes joined by lines to other big nodes, each with small nodes around it on short stalks; a few stand alone)"
+  }
+  field idea_074 : idea id "spec.idearium.fixes.idea-074" uuid "96c026a0-a065-44fc-a3d4-4a17f92bbd7a" {
+    said_on = "2026-12-19"
+    loop = "open"
+    kept = "data/ideas/6cc19574-8a9f-4a33-99c0-38bff6c9c7d9.idea"
+    text = "look at idearium. the idea tab was meant to be built into something powerful but it was sloppaliy combined. like it needs to connect and treck each project. like each new project uses a slotted core which also the default core. then the rest of the tabs can hook into the cores database. and build from it. crf-cie-=eg. warp field. track the entire lineage from the idea to its last event"
+  }
+  field idea_075 : idea id "spec.idearium.fixes.idea-075" uuid "881ad791-68b3-479a-8987-6b5ee9532322" {
+    said_on = "2026-12-19"
+    loop = "open"
+    kept = "data/ideas/8dbe17a6-aaac-48a3-aee2-b44774d4ce5b.idea"
+    text = "CAN YOU try something complex end to end. we could have the 3bs making the highest leverage cores/components. like genesis. like the most cross domain components. like for each layer. ui shapes/ what ifs, and if thens."
+  }
+  field idea_076 : idea id "spec.idearium.fixes.idea-076" uuid "c8fb27a6-05d2-4e32-adb6-051e53102775" {
+    said_on = "2026-12-19"
+    loop = "open"
+    kept = "data/ideas/d3208407-f2e1-4e5d-9520-97170aaf7b4d.idea"
+    text = "yes and link it to idearium to be able to utilize copilot and the clearglass models"
+  }
+  field idea_077 : idea id "spec.idearium.fixes.idea-077" uuid "59b3ec73-3c21-4674-ad8b-e1fb6d45a0dc" {
+    said_on = "2026-12-20"
+    loop = "open"
+    kept = "data/ideas/aa732398-bab9-44d0-a419-68e5a23fed91.idea"
+    text = "James Brooks, 2026-12-19: decompose feature. we build a pattern and map index overtime to reuse the structure of. like we need to collect maps, schemas and templates. can you make a fuck ton of them. operating system. windows application. module. core. braincore , browser, website, -- like every project has either, an engine, kernal or runtime or a mix right? -- sure. but im more talking about looking in all domains for all the highest leverage templates. for fiverr, upwork,... -- look at spec workshop"
+  }
+}

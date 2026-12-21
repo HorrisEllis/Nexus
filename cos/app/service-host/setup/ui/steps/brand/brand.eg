@@ -1,0 +1,40 @@
+// the face of brand.
+field brand-row : group id "brand-row" uuid "1318fc7d-8ec0-490f-9b9c-2ebc6f9c0995" {
+  h = 116
+  field layout : map id "brand-row.layout" uuid "693cdb3c-e019-4780-b635-29f18fedc68e" {
+    dir = "row"
+    align = "stretch"
+  }
+  field brand-left : group id "brand-left" uuid "02bd0200-407a-485d-917d-aafeb23c19f7" {
+    w = 64
+  }
+  field brand-col : group id "brand-col" uuid "b418f4e3-96dd-4954-ab68-dc6b43c5fbab" {
+    grow = 1
+    field layout : map id "brand-col.layout" uuid "3fe44284-3a12-4429-89c8-e5fa775d9381" {
+      dir = "col"
+      align = "stretch"
+    }
+    field name : text id "name" uuid "79262eb2-1731-4433-bf9b-327e42c98c3e" {
+      h = 72
+      size = 8
+      color = [242, 244, 255]
+      text = "COS"
+      field shadow : map id "name.shadow" uuid "72feba1c-28e4-4988-9cfa-c0eec2f50b0f" {
+        dx = 0
+        dy = 0
+        blur = 22
+        color = [139, 92, 255]
+      }
+      bold = 1
+    }
+    field tagline : text id "tagline" uuid "74f1e67a-1975-45e2-9863-e520c0b46b73" {
+      h = 26
+      size = 2
+      color = [152, 160, 184]
+      text = "Compartment OS. It supervises every system on this machine."
+    }
+  }
+  field brand-right : group id "brand-right" uuid "885141ff-3194-454b-ade0-5193215d2433" {
+    w = 64
+  }
+}

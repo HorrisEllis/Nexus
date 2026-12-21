@@ -1,0 +1,16 @@
+// keep(h, why, now)  the next version kept first, then the hat itself: stopped between the two, the hat is the one before and nothing is lost
+use "./folders.eg" as Fo
+use "./numbers.eg" as N
+use "./write.eg" as Wr
+use "./version_file.eg" as V
+use "./file_of.eg" as F
+fn keep(h, why, now) {
+  var x = h
+  Fo.folders(x.id)
+  x.version = len(N.numbers(x.id)) + 1
+  x.changed = now
+  x.why = why
+  Wr.write(V.version_file(x.id, x.version), x)
+  Wr.write(F.file_of(x.id), x)
+  return { ok: true, hat: x, why: null }
+}

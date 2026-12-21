@@ -1,0 +1,8 @@
+field entry : entry id "emerge.entry.2026-12-21.f-f2d-1-names" uuid "c5e2a8f1-7d49-4b36-9e13-6f0b2d84a7c9" {
+  spec = "emerge/spec/os/kernel/kernel.spec.eg"
+  addendum = "F2d, A UNIT COMPILED ALONE: FIRST, NAMES THAT DO NOT MOVE"
+  why = "a unit's name made from what it is: module ids from paths, labels counted per module, each unit's field named by the uuid of its label; the same bytes; a module added moves no other name (Nexus ledger 2026-12-21 e89)"
+  words = ["f2d", "* Make a unit's names not move * uuid"]
+  by = "the coder (Claude, session 2fa6d8c3), for James Brooks"
+  tests = ["emerge/lang/native/test/lineage.test.eg", "emerge/lang/native/place.test.eg", "emerge/spec/os/kernel/kernel.spec.test.eg"]
+}

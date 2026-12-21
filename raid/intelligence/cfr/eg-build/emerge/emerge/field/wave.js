@@ -284,5 +284,5 @@ module.exports = function load($) {
   });
 };
 if (require.main === module) {
-  process.exitCode = require("../../../../../../emerge/emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
+  process.exitCode = require("../../../../../../../emerge/emerge/lang/runtime.js").runCompiled(module.exports, { file: F });
 }

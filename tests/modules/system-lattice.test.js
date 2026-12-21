@@ -26,7 +26,7 @@ require.cache[require.resolve('../../cortex/memory/jaa-db')] = {
   exports: { jaaDB: jaaDBFake, uid: () => require('crypto').randomUUID() },
 };
 
-const sysLattice = require('../../intelligence/spatial/system-lattice');
+const sysLattice = require('../../raid/intelligence/spatial/system-lattice');
 const { CausalGraph } = require('../../lib/cfr/graph');
 
 test('T-001', 'addNode persists a real row to Cortex', () => {

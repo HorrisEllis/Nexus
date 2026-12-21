@@ -89,4 +89,53 @@ field framework : framework id "framework.reasoning-framework-eg" uuid "7fa5fc91
     said = "Each core always uses the least amount of code for its foundation recursively. Only uses what's needed from any request or process."
     when = "2026-12-18"
   }
+  field questions-13 : questions id "framework.reasoning-framework-eg.questions-13" uuid "3b43300b-76d0-4daf-ba25-b2b97bd93a09" {
+    id = "simulate"
+    role = "knowledge"
+    ask = "Before testing it: what leverage and what outcome does it give, run in the head first?"
+    said = "i explore as i test but i mentally simulate leverage and outcomes."
+    when = "2026-12-20"
+  }
+  field questions-14 : questions id "framework.reasoning-framework-eg.questions-14" uuid "8405ef41-b6d6-4c0c-abe9-9980d44164ee" {
+    id = "fix-while-building"
+    role = "pieces"
+    ask = "Which old deficit does this new piece fix on the way, so nothing is fixed twice?"
+    said = "we fix nexus' deficits as we build the os."
+    when = "2026-12-20"
+  }
+  field questions-15 : questions id "framework.reasoning-framework-eg.questions-15" uuid "739c1b61-c5f0-4adb-8aeb-996676ca67c5" {
+    id = "cost"
+    role = "constraints"
+    ask = "What does this spend (time, memory, disk, tokens, money), and is that the least it can spend?"
+    said = "but im percise and cautious about resources."
+    when = "2026-12-20"
+  }
+  field questions-16 : questions id "framework.reasoning-framework-eg.questions-16" uuid "881f9db1-c306-47eb-b094-3494813b7936" {
+    id = "from-real"
+    role = "prerequisites"
+    ask = "Starting backwards from what is real: what does this build upon, and where is the gap or friction between them?"
+    said = "it has to interconnect, and each layer must build upon the rest. the least amount of gaps and friction. start backwards from whats real."
+    when = "2026-12-20"
+  }
+  field questions-17 : questions id "framework.reasoning-framework-eg.questions-17" uuid "647b5433-2f50-4d59-a828-1f3d4e3417b6" {
+    id = "between"
+    role = "pieces"
+    ask = "Where is the leverage in what lies between the pieces: which relation, which pattern repeats?"
+    said = "finding the leverage in the relationships between, patterns"
+    when = "2026-12-20"
+  }
+  field questions-18 : questions id "framework.reasoning-framework-eg.questions-18" uuid "275bf9be-6d42-4100-aff6-47726e3e2945" {
+    id = "first-principles"
+    role = "knowledge"
+    ask = "What is this made of at bottom, the parts that cannot be broken further, and what follows from them alone?"
+    said = "also first principles"
+    when = "2026-12-20"
+  }
+  field questions-19 : questions id "framework.reasoning-framework-eg.questions-19" uuid "147b3de7-06a3-4a25-b32b-d7a5faf997a3" {
+    id = "bottom-up"
+    role = "pieces"
+    ask = "Which one component, on which layer, comes next, building only on what is below it?"
+    said = "one component at a time, layer by layer, build from the bottom up."
+    when = "2026-12-20"
+  }
 }

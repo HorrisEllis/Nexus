@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/directory-listings/directory-listings.eg — Directory or listings site: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.directory-listings" uuid "62527dfe-b110-47bd-b8ba-fd75cc023cb8" {
+  name = "Directory or listings site"
+  domain = "web"
+  heart = ["engine"]
+  heart_does = "the listing engine: entries, categories, search by place and filters, paid placement"
+  demand = "directory scripts sell steadily on CodeCanyon"
+  field map : map id "template.directory-listings.map" uuid "5d03883d-cc9b-4e29-b5b8-22f9f138b79f" {
+    layers = ["listings", "categories", "search and map", "reviews", "claims", "paid plans"]
+    cores = ["listing core", "category core", "search engine", "map core", "review core", "plan core"]
+  }
+  field schema : schema id "template.directory-listings.schema" uuid "918bef92-672e-41c3-b607-e14ea592d010" {
+    entities = ["listing", "category", "location", "review", "owner", "plan"]
+  }
+  field parts : parts id "template.directory-listings.parts" uuid "f6d667fd-fe32-4a9a-a911-829591720d19" {
+    purpose = "people find the right local business; owners pay to stand out"
+    axioms = ["every listing has a place", "claims are checked", "paid placement is marked"]
+    api = ["search by words and place", "filter", "review", "claim a listing", "buy a plan"]
+    events = ["listed", "claimed", "reviewed", "plan bought"]
+    integration = ["maps", "payments", "email"]
+    failure_modes = ["fake listings: claims verified", "stale ones: owners asked yearly"]
+    build_order = ["listings", "categories", "search", "the map", "reviews", "claims", "plans"]
+    tests = ["search by distance is right", "a claim needs proof", "paid listings are marked"]
+  }
+}

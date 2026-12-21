@@ -21,7 +21,7 @@ async function test(name, fn) {
 }
 
 function freshLedger(systemId) {
-  const { createCFRLedger } = require('../../intelligence/cfr/ledger.js');
+  const { createCFRLedger } = require('../../raid/intelligence/cfr/ledger.js');
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cfr-dyntension-'));
   const ledger = createCFRLedger({ ledgerDir: tmpDir, systemId });
   ledger.open();
@@ -94,8 +94,8 @@ async function main() {
     fs.writeFileSync(ftPath, 'throw new Error("simulated unreachable — real test, always restored");');
     let result;
     try {
-      delete require.cache[require.resolve('../../intelligence/gap/predicate.js')];
-      const predicate = require('../../intelligence/gap/predicate.js');
+      delete require.cache[require.resolve('../../raid/intelligence/gap/predicate.js')];
+      const predicate = require('../../raid/intelligence/gap/predicate.js');
       result = predicate.escalateTension({ type: 'unmapped.type.for.this.test', system: 'cortex', severity: 'low', createdAt: Date.now() - 60000 });
     } finally {
       fs.writeFileSync(ftPath, origContent); // §1.2 — must always restore, even if the test itself throws

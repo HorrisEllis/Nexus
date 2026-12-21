@@ -647,3 +647,33 @@ spec:
 # Proof: the walk timed again; every slice of a mixed text compared with its letters taken by split, forward, backward and out of order, and after a
 #   region ended; the compiler rebuilt by itself three times the same.
 # RT1 BUILT 2026-12-16: 4,785 ms -> 1 ms; letters.test.eg 5/5; the compiler rebuilt by itself the same from the second on (the first was made with the old runtime).
+
+# ── ADDENDUM 2026-12-20 (SK1 to SK6) — the SDKs and their versions: Emerge, Pillar, EGX, each a release every project names by version (his) ──
+# James Brooks, 2026-12-20: "emerge has things in it that need to go to go to pillar, emergent graphics and emergence need to use emerge sdk. they all need to be using emerge sdk
+#   with ther version. they update from the compiler or from github. then emergence has pillar and emerge and emergent graphics sdk" · the same message: "okay emergence needs to
+#   have an sdk i feel like. look at eravos canvas." Makes FC6 (the SDK) concrete and gives UP3 its second source. Emergence's part: Emergence spec/emergence.map.spec EMG105.
+# FOUND (measured 2026-12-20 18:50):
+#   Emergence names Emerge by the compiler's hash and a path to a sibling folder (../Emerge/emerge/lang/native/bin, f8d9edff, behind the release d08b446c of 12-19 20:27) and 80 EGX
+#     files the same way (21 behind or gone). EGX names no Emerge at all: README.eg builds with "emerge apps/play.eg --target windows -o build/egx.exe", whichever emerge is found.
+#   Pillar is HorrisEllis/Pillar (its clone is Nexus/pillar, pillar.core.eg); no project takes it: Emergence's contract.eg names core/pillar and the folder does not exist.
+#   GitHub: HorrisEllis/Emerge, EmergentGraphics, Pillar, Emergence exist; none has a release. UP1 to UP5 are built and a server is a folder this computer reaches (UP "Not yet").
+#   In Emerge and not the language: audio/ (delay-line, ensemble-core, env-adsr, filter-svf, lfo and the rest: sound parts), media/ (Ripple, any.eg, recipe), emerge/field (12:
+#     causal, gates.census, narrow, process ...), and JavaScript from before the language: emerge/siso, llm (ollama.js), observe, lib, schemas, template, node_modules, bench.
+#   SK1 an SDK is a release ..... Emerge, Pillar and EGX each publish a version: a UP2 manifest (project, version, revision, channel, each file by its hash). Emerge's SDK is the
+#                                  compiler, the runtime (lang/cie), the core maker and the cores it lays (core/default, model, audio) and kinds; nothing else. Pillar's is its
+#                                  components (Nexus pillar.spec FC6). EGX's is egx/.
+#   SK2 named by version ......... each project's core names the SDKs it is built with, each by version and its files' hashes, never by a path to another project's folder:
+#                                  EGX names Emerge (and Pillar when it uses a part); Pillar names Emerge; Emergence names Emerge, EGX and Pillar. A build refuses an SDK whose
+#                                  files are not the hashes its version says.
+#   SK3 two sources .............. a version is taken from the compiler (Emerge's own build publishes it to the update server on this machine, UP3) or from GitHub (the release of
+#                                  HorrisEllis/<project> at the version's tag, its files the same hashes). Either way the same version is the same bytes; where it came from is
+#                                  said in the core's ledger.
+#   SK4 taking a version ......... UP4: what is after the project's version is taken in order, checked whole, put in or nothing; the project's core says what changed (WARP 2:
+#                                  the change in an SDK to all it did in the project).
+#   SK5 what leaves Emerge ....... for Pillar: audio/ and media/ (components built with the language, not the language), each to Pillar's components with its tests, Emerge's
+#                                  builds and Emergence's pins pointed at Pillar's version. emerge/field is read first (whether it is the language's or a component). The
+#                                  JavaScript is not Pillar's (no JavaScript): named for his yes to archive, never deleted.
+#   SK6 one at a time ............ the move is one folder at a time, each proved by the compiler rebuilding itself the same and every test that used it passing, Emerge first and
+#                                  then Nexus the same day.
+# PROOF ASKED: EGX built by the Emerge version its core names (a different compiler refused by name); Emergence taking a new Emerge from the compiler and the same version from
+#   GitHub, the same hashes; audio/ in Pillar and the sound tests passing from there.

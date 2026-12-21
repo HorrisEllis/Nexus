@@ -2,7 +2,7 @@
 const assert = require('assert');
 const {
   compare, compareCortexFaculties, normalizeIntuitionResult, normalizeMastermindResult,
-} = require('../../intelligence/adversarial');
+} = require('../../raid/intelligence/adversarial');
 
 let passed = 0, failed = 0;
 function test(id, desc, fn) {

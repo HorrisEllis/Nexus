@@ -1,0 +1,2 @@
+// lang/native/efi/screen/y.eg — surface_y: there is no pointer yet.
+fn rt_b_surface_y() { return rt_mknum(0) }

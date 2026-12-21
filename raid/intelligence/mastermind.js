@@ -107,7 +107,7 @@ function createMastermind({ jaaDB, getField, getCausalGraphClass }) {
       const graph = buildRecentCausalGraph(limit);
       if (!graph || graph.nodes.size < 3) return null;
 
-      const { loadRFR2Module } = require('../lib/rfr2-bridge.js');
+      const { loadRFR2Module } = require('../../lib/rfr2-bridge.js');
       const delta = await loadRFR2Module('delta');
       if (!delta?.detectFractals) return null;
 
@@ -178,7 +178,7 @@ function createMastermind({ jaaDB, getField, getCausalGraphClass }) {
       const sequence = f.typeSequence?.join(' → ');
       if (!sequence) continue;
       try {
-        // §FIXED before shipping — this called require('../memory/jaa-db.js')
+        // §FIXED before shipping — this called require('../../memory/jaa-db.js')
         // directly on first draft, bypassing the jaaDB already injected into
         // this factory (see createMastermind's signature above). That would
         // have grabbed a second, potentially different store instance in

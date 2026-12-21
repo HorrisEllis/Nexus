@@ -232,7 +232,7 @@ function createNCPServer({ onMessage, onConnect, onDisconnect, busEmit } = {}) {
     if (hist.length >= FLAP_THRESHOLD) {
       _flapHistory.set(key, []); // reset so this doesn't re-fire every single disconnect once over threshold
       try {
-        const gp = require('../../intelligence/gap/predicate');
+        const gp = require('../../raid/intelligence/gap/predicate');
         const { enriched_gap, existing_uuid } = gp.enrichGap({
           type: 'ncp_connection_flapping', path: key, severity: 'high',
           body: `${hist.length} disconnects for ${key} within ${FLAP_WINDOW_MS/1000}s`,

@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/cross-platform-desktop/cross-platform-desktop.eg — Cross-platform desktop app (the Electron replacement): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.cross-platform-desktop" uuid "05b2b589-03d4-4372-8fe0-31876a5b76ea" {
+  name = "Cross-platform desktop app (the Electron replacement)"
+  domain = "applications"
+  heart = ["runtime"]
+  heart_does = "one runtime draws the same app on Windows, macOS and Linux, from one source"
+  demand = "Electron work is steady on Upwork; EGX is James's replacement for it"
+  field map : map id "template.cross-platform-desktop.map" uuid "6d2077ae-5043-469b-ad66-6da0427b9081" {
+    layers = ["platform window", "drawing", "elements and layout", "app logic", "data", "packaging per platform"]
+    cores = ["platform core (one slot per OS)", "drawing core", "element core", "logic core", "data core", "package core"]
+  }
+  field schema : schema id "template.cross-platform-desktop.schema" uuid "d6300248-5091-4487-91d1-c584128ac982" {
+    entities = ["window", "element", "style", "document", "setting"]
+  }
+  field parts : parts id "template.cross-platform-desktop.parts" uuid "87f108a3-cf9a-42ed-98e6-a0140b16d74b" {
+    purpose = "one app, written once, feels at home on every desktop, small and fast"
+    axioms = ["one source", "each platform a slot", "no browser shipped inside", "it opens in under a second"]
+    api = ["open a window", "draw elements", "handle input", "read and write files", "package"]
+    events = ["window opened", "resized", "input", "saved"]
+    integration = ["each OS's windows, files and notifications through its slot"]
+    failure_modes = ["a platform behaves differently: its slot says so, the app does not branch", "a missing font: a fallback"]
+    build_order = ["one window on one OS", "elements and layout", "input", "the second OS slot", "packaging"]
+    tests = ["the same screen on every OS", "startup time", "installer size against Electron's"]
+  }
+}

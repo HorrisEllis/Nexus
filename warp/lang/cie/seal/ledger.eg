@@ -1,0 +1,67 @@
+// lang/cie/seal/ledger.eg — WARP 2 and Cobalt as one ledger (the seal's spec, s4_merged). James Brooks, 2026-12-19: "merge cobalt with warp 2?" · "use the
+// warp 2 ledger also. like the history, has to match the cause and effect." Both are his. From WARP 2 (core/warp.eg): the chain, and no entry without its
+// cause: an earlier entry, or a root that says so. From Cobalt: the exact files (files.eg) and a seal on every entry, under the owner's key.
+//   add(ledger, event, cause, key) → the ledger with one more      cause: an earlier entry's hash, or { root: "why it has none" }
+//   boot(ledger, hashes, cause, key) → the same, for a boot: the event holds the files' one hash
+//   tip(ledger) → { count, seal }: kept apart from the ledger, so a ledger cut short is seen
+//   check(ledger, key, tip) → { ok, at, why }                      at: the entry it breaks at
+//   opens(ledger, key, tip, hashes) → the same, and the files are the ones last sealed; not ok: the program does not run
+// Anyone can make the chain's hashes again; nobody without the key can make the seals. Native subset: yes.
+use "../../core/warp.eg" as W
+use "./hmac.eg" as H
+use "./files.eg" as F
+
+let FIRST = "first"
+let BOOT = "boot"
+
+/** an entry's seal: each part apart (a list, so no words can slide from one into the next), its place, and the seal before it */
+fn _seal(key, i, before, e) = hex(H.hmac_sha256(key, bytes(json([i, before, e.cause, e.content, e.prev, e.hash]))))
+fn _last(ledger) {
+  if len(ledger) == 0 { return FIRST }
+  return ledger[len(ledger) - 1].seal
+}
+fn _caused(ledger, n, cause) {
+  if cause starts_with "root: " { return len(cause) > 6 }
+  for i in 0..n { if ledger[i].hash == cause { return true } }
+  return false
+}
+fn add(ledger, event, cause, key) {
+  if len(key) < 32 { raise("seal: the key is shorter than 32 bytes") }
+  var why = cause
+  if type_of(cause) == "map" { why = "root: " + str(get(cause, "root", "")) }
+  if type_of(why) != "string" { raise("seal: nothing exists without its cause: name an earlier entry, or a root") }
+  if not _caused(ledger, len(ledger), why) { raise("seal: nothing exists without its cause: \"{why}\" is no earlier entry, and no root") }
+  let e = W.append(ledger, json(event), why)[len(ledger)]
+  return push(ledger, { content: e.content, cause: e.cause, prev: e.prev, hash: e.hash, seal: _seal(key, len(ledger), _last(ledger), e) })
+}
+fn boot(ledger, hashes, cause, key) {
+  if len(keys(hashes)) == 0 { raise("seal: a boot with no files seals nothing") }
+  return add(ledger, [BOOT, F.root(hashes), len(keys(hashes))], cause, key)
+}
+fn tip(ledger) = { count: len(ledger), seal: _last(ledger) }
+fn _no(at, why) = { ok: false, at: at, why: why }
+fn check(ledger, key, kept) {
+  var before = FIRST
+  for i, e in ledger {
+    if e.seal != _seal(key, i, before, e) { return _no(i, "entry {i} is not as it was sealed, or the key is another") }
+    if not _caused(ledger, i, e.cause) { return _no(i, "entry {i} has no cause before it") }
+    before = e.seal
+  }
+  if not W.verify(ledger) { return _no(0, "the chain is broken") }
+  if len(ledger) != kept.count or before != kept.seal { return _no(len(ledger), "the ledger holds {len(ledger)} entries and {kept.count} were kept, or it is another ledger") }
+  return { ok: true, at: len(ledger), why: "" }
+}
+fn opens(ledger, key, kept, hashes) {
+  let c = check(ledger, key, kept)
+  if not c.ok { return c }
+  let now = F.root(hashes)
+  var i = len(ledger) - 1
+  while i >= 0 {
+    if ledger[i].content starts_with ("[" + json(BOOT) + ",") {
+      if ledger[i].content == json([BOOT, now, len(keys(hashes))]) { return c }
+      return _no(i, "the files are not the ones sealed at entry {i}")
+    }
+    i = i - 1
+  }
+  return _no(0, "no boot was ever sealed")
+}

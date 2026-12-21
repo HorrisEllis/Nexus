@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/browser-extension/browser-extension.eg — Browser extension: a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.browser-extension" uuid "b844b16c-b150-4541-8cd6-2dd17eb18c6c" {
+  name = "Browser extension"
+  domain = "applications"
+  heart = ["runtime"]
+  heart_does = "runs inside the browser's extension runtime: a background worker and scripts injected into pages"
+  demand = "steady Fiverr and Upwork work: productivity, scraping, ad tools, AI side panels"
+  field map : map id "template.browser-extension.map" uuid "d2ec4577-a351-43e6-935c-06894874aef1" {
+    layers = ["manifest and permissions", "background worker", "content scripts", "popup and side panel", "storage", "messaging"]
+    cores = ["permission core", "worker core", "page script core", "panel core", "store core"]
+  }
+  field schema : schema id "template.browser-extension.schema" uuid "a410a12f-6c5a-4c1f-9533-b99cbd2f7321" {
+    entities = ["setting", "page note", "site rule", "saved item"]
+  }
+  field parts : parts id "template.browser-extension.parts" uuid "22ec50b0-f0aa-4524-81fb-4093cc075c26" {
+    purpose = "a person gets one extra power on every site they use"
+    axioms = ["asks only the permissions it needs", "never sends page data anywhere unasked", "works on a page that changes"]
+    api = ["click the icon", "act on the page", "save", "settings", "sync across browsers"]
+    events = ["installed", "page matched", "action taken", "updated"]
+    integration = ["the browser's extension APIs", "an optional back end"]
+    failure_modes = ["the page changes its layout: selectors kept in one place", "the store refuses a permission: say why in the listing"]
+    build_order = ["manifest", "one action on one site", "popup", "storage", "the rest of the sites", "store listing"]
+    tests = ["on the five sites it serves", "with a slow page", "after an update of the browser"]
+  }
+}

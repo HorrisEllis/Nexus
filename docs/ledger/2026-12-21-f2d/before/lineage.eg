@@ -1,0 +1,137 @@
+// lang/native/lineage.eg — the lineage of a build, on CRF-CIE-EG's ledger (emerge.adaptive.spec AD15b, AD15d). One file, one job (§3.5).
+// James Brooks, 2026-12-06: "I just mean when it compiles. Like it's a lineage of its build." · "Do it. Expand it. And enforce through the
+// compiler. Agnostic. Then each compiler passing can be a lesson fed into the model" · "yes. what holds emerge code together." · "then we can
+// use the ledger as  an error log so emerge would know the exact point of failure automatically"
+// Every compile writes <out>.lineage beside the program it makes: a CIE-EG ledger (ledger.eg's entry and hash chain), an .eg file since 2026-12-09 (lang/cie/ledger_eg.eg; his "uses .eg file a ledger."),
+// so it verifies like any other. Its entries, in order:
+//   build.begin    { compiler, version, target, main }                 who built it, from what
+//   build.module   { id, path, hash, uses, cause }                     one per module that crossed the build's field (relationships.eg): its
+//                                                                      source's sha256, what it uses (ids), the module whose use loaded it first
+//   build.units    { of, units }                                       each unit the program carries as a field of its own, u<uuid of its label>
+//                                                                      (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (b), (c)):
+//                                                                      { label, at, bytes, to }: its first label (f:<module id>:<name> for a
+//                                                                      function, codegen.eg:170), where its bytes start from the code's
+//                                                                      start, how many, the labels of the units it reaches; data runs: data;
+//                                                                      hash: sha256 of its bytes in the program (F2a, (d); code_at.eg)
+//   build.changed  { since, changed, added, removed, moved, sources }  F2b ((d)): what changed since the last build of this program, by
+//                                                                      label, and the modules whose source changed (the cause); after a
+//                                                                      build with units only
+//   build.output   { path, hash, bytes }                               what it became: the program's own sha256 and size
+//   build.refused  { id, layer, why }                                  in place of build.output when a module was refused: the exact point of
+//                                                                      failure, on the same chain (a ledger entry, not a log: §7.8)
+// Agnostic: nothing here is about Emerge's language. Enforced by the compiler: the ledger is written before the program; a refusal or a ledger
+// that cannot be written is a failed build, no program.
+// Not here, said: parse and check errors (they stop the compiler before a ledger exists), and the lesson fed to a model (AD15c).
+use "../cie/ledger.eg" as L
+use "../cie/ledger_eg.eg" as LE
+use "./relationships.eg" as R
+use "./code_at.eg" as CA
+use "./lineage_last.eg" as LL
+use "./lineage_changed.eg" as LC
+use "../cie/core/database/boxed.eg" as BX
+
+let GENESIS = "0000000000000000000000000000000000000000000000000000000000000000"
+
+fn _entry(seq, kind, body, prev) = L.entry(seq, kind, body, prev)
+
+/** the first refusal, from the field (relationships.eg cross) and then the causes (relationships.eg causes); null when none */
+fn refusal(modules) {
+  let c = R.cross(modules)
+  if not c.ok { return { id: c.refused[0].id, layer: "field", why: c.refused[0].why } }
+  let k = R.causes(modules)
+  if not k.ok { return { id: k.refused[0].id, layer: "cause", why: k.refused[0].why } }
+  return null
+}
+
+/** the ledger's entries for one build: begin, each module up to a refused one, then the output or the refusal (nothing written) */
+fn entries(meta, modules, out_path, out_bytes, units) = entries_since(meta, modules, out_path, out_bytes, units, [])
+
+/** the same, and when before (the last build's entries of this program) holds units, build.changed after build.units (F2b, (d)) */
+fn entries_since(meta, modules, out_path, out_bytes, units, before) {
+  let refused = refusal(modules)
+  var by_path = {}
+  for m in modules { by_path[m.path] = m.id }
+  var list = []
+  var prev = GENESIS
+  // seq counts from 1, as ledger.eg's verify reads a chain
+  var e = _entry(1, "build.begin", { compiler: meta.compiler, version: meta.version, target: meta.target, main: meta.main }, prev)
+  list = push(list, e)
+  prev = e.hash
+  var seq = 2
+  var stopped = false
+  for m in modules {
+    if refused != null and m.id == refused.id { stopped = true }
+    if not stopped {
+      var uses = []
+      for k in keys(m.uses) { uses = push(uses, m.uses[k]) }
+      var cause = "build"
+      if m.cause != null and has(by_path, m.cause) { cause = by_path[m.cause] }
+      e = _entry(seq, "build.module", { id: m.id, path: m.path, hash: m.hash, uses: uses, cause: cause }, prev)
+      list = push(list, e)
+      prev = e.hash
+      seq += 1
+    }
+  }
+  if refused != null { return push(list, _entry(seq, "build.refused", refused, prev)) }
+  if len(units) > 0 {
+    var fs = {}
+    let c = CA.code_at(out_bytes)
+    // F2d-1 ((f), his "Make a unit's names not move" · "uuid"): each unit's field named u + the uuid of its label, made from what it
+    // is (database/boxed.eg uuid_of), the same build after build; a label met again counted: label#2
+    var seen = {}
+    for w in units {
+      var name = w.label
+      var k = 2
+      while has(seen, name) {
+        name = w.label + "#" + str(k)
+        k += 1
+      }
+      seen[name] = true
+      fs["u" + BX.uuid_of(name)] = { label: w.label, at: w.at, bytes: w.bytes, to: get(w, "to", []), hash: _hash_of(out_bytes, c, w) }
+    }
+    var body = { of: "code", units: fs }
+    if has(meta, "laid") { body.laid = meta.laid }
+    e = _entry(seq, "build.units", body, prev)
+    list = push(list, e)
+    prev = e.hash
+    seq += 1
+    let ch = LC.changed_since(before, fs, modules)
+    if ch != null {
+      e = _entry(seq, "build.changed", ch, prev)
+      list = push(list, e)
+      prev = e.hash
+      seq += 1
+    }
+  }
+  e = _entry(seq, "build.output", { path: out_path, hash: hex(sha256(out_bytes)), bytes: len(out_bytes) }, prev)
+  return push(list, e)
+}
+
+/** writes <out>.lineage afresh; returns its path. Raises (the build fails) on a refusal, which the ledger keeps, or if it cannot be written. */
+fn write(meta, modules, out_path, out_bytes, units) {
+  let path = out_path + ".lineage"
+  // (e), his words: "lineage is bound to the fingerprint and warp 2 ledger. doesnt overwrite": this build is appended after the last one,
+  // chained to its head, never removed (AD15b had it replaced each build: the coder's, reversed). The last build is read once (F2b) and
+  // its last entry is the head; the build's entries go in one append, so a build costs its own entries, not the lineage's length
+  let before = LL.last_build(out_path)
+  let es = entries_since(meta, modules, out_path, out_bytes, units, before)
+  var h = null
+  if len(before) > 0 and before[0].kind != "unread" { h = { seq: before[len(before) - 1].seq, hash: before[len(before) - 1].hash } }
+  else { h = LE.head(path) }
+  var items = []
+  for e in es { items[len(items)] = { kind: e.kind, body: e.body } }
+  let w = LE.text_of(path, h, items)
+  append_file(path, w.text)
+  LL.forget()
+  let end = es[len(es) - 1]
+  if end.kind == "build.refused" { raise("emerge: module {end.body.id} refused by the build's {end.body.layer}: {end.body.why} (kept in {path})") }
+  return path
+}
+
+
+
+/** F2a (ADDENDUM 2026-12-21 (d)): a unit's fingerprint, the sha256 of its bytes in the program; "" when the code's place is not known */
+fn _hash_of(b, c, w) {
+  if c < 0 or c + w.at + w.bytes > len(b) { return "" }
+  return hex(sha256(slice(b, c + w.at, c + w.at + w.bytes)))
+}

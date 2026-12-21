@@ -1,0 +1,2 @@
+// lang/native/efi/screen/dropped.eg — surface_dropped: nothing is dropped on a bare screen.
+fn rt_b_surface_dropped() { return rt_list_new(4) }

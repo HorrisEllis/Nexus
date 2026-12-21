@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/saas-multi-tenant/saas-multi-tenant.eg — SaaS web app (multi-tenant, subscriptions): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.saas-multi-tenant" uuid "4696f0e1-364a-47a9-8c2f-193e3b01f5e9" {
+  name = "SaaS web app (multi-tenant, subscriptions)"
+  domain = "web"
+  heart = ["runtime", "engine"]
+  heart_does = "the runtime serves every customer apart (tenants); the product's own engine does its one job"
+  demand = "full stack is Upwork's top coding skill; every SaaS starter kit sells this shape"
+  field map : map id "template.saas-multi-tenant.map" uuid "67454b37-edc0-406b-b8b4-5dbb9dd258dd" {
+    layers = ["sign-in", "tenants and teams", "roles", "the product's engine", "billing", "email", "admin", "API"]
+    cores = ["auth core", "tenant core", "role core", "product engine", "billing core", "mail core", "admin core"]
+  }
+  field schema : schema id "template.saas-multi-tenant.schema" uuid "2d013930-9c07-40b2-9c0a-3dd0d2149ab0" {
+    entities = ["user", "team", "membership", "role", "plan", "subscription", "invoice", "the product's own records"]
+  }
+  field parts : parts id "template.saas-multi-tenant.parts" uuid "1584ad40-7d60-4b31-9b0a-eaa17b4eafc8" {
+    purpose = "a team signs up, pays monthly and does its work, apart from every other team"
+    axioms = ["one tenant never sees another", "every action is allowed by a role", "billing state decides access"]
+    api = ["sign up", "invite", "roles", "subscribe, upgrade, cancel", "the product's own actions", "API keys"]
+    events = ["signed up", "invited", "subscribed", "payment failed", "cancelled"]
+    integration = ["a payment provider", "email", "analytics"]
+    failure_modes = ["failed payment: a grace period, then read-only", "a leaked key: rotate and revoke"]
+    build_order = ["sign-in", "one tenant", "the product's one job", "teams and roles", "billing in test mode", "admin"]
+    tests = ["tenant A cannot reach B's data", "a cancelled plan loses write", "roles refuse what they should"]
+  }
+}

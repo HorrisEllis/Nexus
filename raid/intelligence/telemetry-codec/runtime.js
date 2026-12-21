@@ -64,7 +64,7 @@ const { TelemetryAdapter }    = require('./adapter.js');
 const { ServiceLatentModel }  = require('./latent-model.js');
 const { ServiceTopology }     = require('./topology.js');
 const { ServiceDriftEngine }  = require('./drift-engine.js');
-const { ConfidencePropagator } = require('../../lib/telemetry-codec/engines.js');
+const { ConfidencePropagator } = require('../../../lib/telemetry-codec/engines.js');
 
 const RUNTIME_UUID    = 'ru9t0000-0000-4000-9000-000000000001';
 const RUNTIME_VERSION = '1.0.0';

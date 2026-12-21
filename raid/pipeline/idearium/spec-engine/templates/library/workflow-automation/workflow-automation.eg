@@ -1,0 +1,27 @@
+// raid/pipeline/idearium/spec-engine/templates/library/workflow-automation/workflow-automation.eg — Workflow automation (connect apps, no code): a template of the library (library.eg; RS12,
+// docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Its heart, map, schema and the workshop's parts; meta and registry are the project's own.
+// James Brooks, 2026-12-19: "like every project has either, an engine, kernal or runtime or a mix right?"
+field template : template id "template.workflow-automation" uuid "f532eec3-7653-45c1-8f42-b6c3260b7f4d" {
+  name = "Workflow automation (connect apps, no code)"
+  domain = "automation"
+  heart = ["engine"]
+  heart_does = "the workflow engine runs steps when triggers fire: if this, then that, with retries"
+  demand = "automation setup (Zapier, Make, n8n) is a top rising Fiverr gig"
+  field map : map id "template.workflow-automation.map" uuid "ecdb39b7-80d1-44ac-9f0d-3c58209c06a7" {
+    layers = ["triggers", "steps", "connectors", "data mapping", "scheduler", "runs and retries", "logs"]
+    cores = ["trigger core", "step core", "connector core", "mapping core", "scheduler core", "run engine"]
+  }
+  field schema : schema id "template.workflow-automation.schema" uuid "101262b2-a012-407d-9820-543e098ff34f" {
+    entities = ["workflow", "trigger", "step", "connection", "run", "error"]
+  }
+  field parts : parts id "template.workflow-automation.parts" uuid "cca73e83-3964-40da-8e2d-f1b7a0caf793" {
+    purpose = "a person connects their apps once and the work does itself"
+    axioms = ["every run is logged", "a failed step retries, then tells someone", "secrets are never shown"]
+    api = ["build a workflow", "connect an app", "test", "turn on", "see runs"]
+    events = ["triggered", "step done", "step failed", "retried", "finished"]
+    integration = ["the apps it connects, each by its API"]
+    failure_modes = ["an app is down: retry with waits", "a changed API: the connector's test fails first"]
+    build_order = ["one trigger and one step", "mapping", "logs", "retries", "more connectors", "a scheduler"]
+    tests = ["a failed step retries and alerts", "a run replays from its log"]
+  }
+}
