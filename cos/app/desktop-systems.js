@@ -25,13 +25,20 @@ function realElectron(cmd, platform = process.platform, exists = fs.existsSync) 
   const exe = path.join(m[1], 'electron', 'dist', platform === 'win32' ? 'electron.exe' : platform === 'darwin' ? 'Electron.app/Contents/MacOS/Electron' : 'electron');
   return exists(exe) ? exe : cmd;
 }
-function windowed(dir, { readdir = (d) => fs.readdirSync(d, { withFileTypes: true }), readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), exists = fs.existsSync } = {}) {
+// 2026-12-13 — James: "compartment.eg file". A system's compartment.eg is its declaration (0.60.770), read by Emerge as the supervisor reads it
+// (cos/declaration/read.eg); the compartment.json beside it is the older copy and never named clear-glass-lite, so nothing started it.
+function declared(dir, name, { readJson, exists, read = (exe, d) => require('child_process').spawnSync(exe, [d], { encoding: 'utf8', windowsHide: true, timeout: 15000 }) }) {
+  const at = path.join(dir, name), exe = path.join(dir, 'cos', 'declaration', 'bin', process.platform === 'win32' ? 'read.exe' : 'read');
+  if (exists(path.join(at, 'compartment.eg')) && exists(exe)) { try { const r = read(exe, at), v = r.status === 0 && JSON.parse(r.stdout); if (v) return v; } catch (_) {} }
+  const f = path.join(at, 'compartment.json'); if (!exists(f)) return null;
+  try { return readJson(f); } catch (_) { return null; }
+}
+function windowed(dir, { readdir = (d) => fs.readdirSync(d, { withFileTypes: true }), readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), exists = fs.existsSync, read } = {}) {
   const out = [];
   let entries = []; try { entries = readdir(dir); } catch (_) { return out; }
   for (const e of entries) {
     if (!e.isDirectory() || /^(\.|node_modules$|data$|_archive$)/.test(e.name)) continue;
-    const f = path.join(dir, e.name, 'compartment.json'); if (!exists(f)) continue;
-    let c; try { c = readJson(f); } catch (_) { continue; }
+    const c = declared(dir, e.name, { readJson, exists, ...(read ? { read } : {}) }); if (!c) continue;
     const rt = c.runtime || c; const procs = [].concat(rt.process || [], rt.processes || []);
     for (const p0 of procs) {
       const p = fill(p0, dir);
@@ -41,7 +48,7 @@ function windowed(dir, { readdir = (d) => fs.readdirSync(d, { withFileTypes: tru
       const cands = p.cmdCandidates || [];
       const viaExe = cands.map(x => realElectron(x, process.platform, exists)).find((x, i) => x !== cands[i]);
       const cmd = realElectron(cands.find(x => exists(x)) || viaExe || p.cmd, process.platform, exists);
-      out.push({ name: p.name || e.name, cmd, args: p.args || [], cwd: path.resolve(dir, p.cwd || e.name), env: p.env || {}, healthUrl: p.healthUrl || rt.healthUrl || null });
+      out.push({ name: p.name || e.name, cmd, args: p.args || [], cwd: path.resolve(dir, p.cwd || e.name), env: p.env || {}, healthUrl: p.healthUrl || rt.healthUrl || null, onDemand: !!p.onDemand });
     }
   }
   return out;
@@ -90,7 +97,8 @@ function hold(dir, { spawn = require('child_process').spawn, healthy = httpHealt
         if (k && !alive) { code = k.exitCode != null ? k.exitCode : 143; if (k.startError) misses[w.name] = 0; kids[w.name] = null; }
         let ask = askOf(w.name);
         // one not held by COS (already running when COS opened, or closed by him): its health decides; two misses in a row and it is started
-        if (!ask && !kids[w.name] && recs[w.name].state === 'idle') {
+        // 2026-12-13: an on-demand one waits for COS's ask, as everywhere else; the rest start with COS
+        if (!ask && !w.onDemand && !kids[w.name] && recs[w.name].state === 'idle') {
           misses[w.name] = (await healthy(w.healthUrl)) ? 0 : misses[w.name] + 1;
           if (misses[w.name] >= 2) ask = 'start';
         }
@@ -115,6 +123,7 @@ async function startAll(dir, { spawn = require('child_process').spawn, healthy =
   const res = [];
 
   for (const w of windowed(dir, io)) {
+    if (w.onDemand) { res.push({ name: w.name, started: false, why: 'on demand' }); continue; }
     if (await healthy(w.healthUrl)) { res.push({ name: w.name, started: false, why: 'already running' }); continue; }
     try {
       const env = { ...process.env, ...w.env }; delete env.ELECTRON_RUN_AS_NODE; delete env.COS_SERVICE;   // a real Electron, in his session

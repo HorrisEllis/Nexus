@@ -453,6 +453,7 @@ function createSupervisor({ root, declarations = null, policy = {}, ledgerFile =
     // window (an Electron app: Clear Glass) cannot be seen: it is left to his session, where the COS window starts it, and said (§0.0, §1.2)
     if (serviceMode() && isWindowed(d, c)) {
       if (s.state !== 'desktop') write('refused', name, 'has a window: under the Windows service it starts in your session (the session hook, or the COS window), not here', { by });
+      if (hookState(name)) hookAsk(name, 'start', by);   // 2026-12-13: the COS window is holding it, so it is asked (an on-demand one waits for this)
       s.state = 'desktop'; return false;
     }
     // MG15b (2026-11-18) — found running it: a system left alive by an earlier manager but missing from running.node held its port, so every new

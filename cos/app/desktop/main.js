@@ -251,13 +251,16 @@ function trustLinkedFolder() {
     return r;
   } catch (e) { return { ok: false, action: 'skipped', why: e.message }; }
 }
+// 2026-12-13 — James: "that needs to start with copilot? since it is one of its tools?" Nexus is held by a Windows service now named COS, not by
+// the NexusCOS this window installs and keeps in its settings, so the window thought no service ran and started no system that has a window.
+const serviceRuns = () => process.platform === 'win32' && ['COS', 'NexusCOS'].some((n) => { try { return /STATE\s*:\s*4\b/.test(String(require('child_process').spawnSync('sc.exe', ['query', n], { encoding: 'utf8', windowsHide: true, timeout: 5000 }).stdout)); } catch (_) { return false; } });
 async function startOnLaunch() {
   trustLinkedFolder();
   // CA5 — nothing linked and nothing installed: COS installs Nexus itself (his "it should be installing"), then it starts like a linked folder
   if (!ctl.linkedDir() && ctl.settings().settings.autoInstall !== false) { const st = ctl.store.list(ctl.root, 'nexus')[0]; if (!st || !st.current) { await installNexus(); return; } }
   const p = ctl.settings().settings.startOnLaunch; if (!p) return;
   // CA4 — the service holds Nexus: this window only starts the systems with a window, in his session
-  if (serviceOn() && ctl.linkedDir()) {
+  if ((serviceOn() || serviceRuns()) && ctl.linkedDir()) {
     const r = await ctl.startWindowed().catch(e => [{ name: '?', started: false, why: e.message }]);
     lastStart = { started: true, error: null }; retarget();
     const said = r.map(x => `${x.name}: ${x.started ? 'started' : x.why}`).join(' · ');

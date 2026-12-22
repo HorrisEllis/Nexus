@@ -1,0 +1,62 @@
+// raid/pipeline/breakdown-cli.eg — breakdown.eg from outside (what Copilot, the canvas or a schedule calls).
+//   start <dir> <platform or -> <idea> <end state> [program|plan]     run <dir> <model> [most questions]     layers <dir>     show <dir>     write <dir> <name>  (the .task files and the spec)
+use "./breakdown.eg" as B
+use "./work.eg" as W
+use "./tasks.eg" as TK
+use "./breakdown-layers.eg" as BL
+
+let DOOR = "http://127.0.0.1:3749"
+let QUESTIONS = "raid/pipeline/frameworks/breakdown.framework"
+
+
+fn show(t: map): any {
+  for k in keys(t.answers) { print(k + ": " + t.answers[k]) }
+  for c in B.rows_of(t, "component") {
+    print("\n" + c.name + " [" + c.state + "] " + c.does)
+    print("  stands on it: " + join(get(c.answers, "load_bearing", []), ", ") + " | needs: " + join(c.needs, ", ") + " | " + str(get(c.answers, "relation", "?")))
+    for p in filter(B.rows_of(t, "primitive"), fn(p) = p.part == c.name) { print("    " + p.name + " [" + p.state + "] " + p.does) }
+  }
+  print("\nbottom up: " + join(map(B.layers(t), fn(l) = join(l, ", ")), "  >  "))
+  print("gaps: " + str(len(t.gaps)))
+  for g in t.gaps { print("  - " + g.what) }
+  return null
+}
+
+/** the whole tree, one line a piece: + has a layer under it, ! still too big */
+fn layers(dir: string): any {
+  for l in BL.tree(dir) {
+    print("\nlayer " + str(l.depth) + ": " + l.t.idea)
+    for c in B.rows_of(l.t, "component") {
+      print("  " + c.name + "  needs " + join(c.needs, ", "))
+      for p in filter(B.rows_of(l.t, "primitive"), fn(x) = x.part == c.name) { print("    " + sign(l, p) + " " + p.name + " (" + str(get(p.answers, "size", "?")) + ")  " + p.does) }
+    }
+  }
+  let g = BL.gaps(dir)
+  print("\n" + str(len(BL.leaves(dir))) + " smallest pieces, " + str(len(g)) + " gaps")
+  for x in g { print("  - " + join(x.path, " > ") + ": " + x.what) }
+  return null
+}
+fn sign(l: map, p: map): string {
+  if path_exists(BL.under(l.dir, p) + "/table.eg") { return "+" }
+  if get(p, "big", false) { return "!" }
+  return "-"
+}
+
+let a = args()
+if len(a) < 2 { print("start, run, show or write, then the table's folder"); exit(2) }
+if a[0] == "start" { var p = a[2]; if p == "-" { p = "" }; var arch = "program"; if len(a) > 5 { arch = a[5] }; B.start(a[1], a[3], a[4], p, B.questions_of(read_file(QUESTIONS), arch)) }
+if a[0] == "run" {
+  let t0 = now_ms()
+  var most = 400
+  if len(a) > 3 { most = num(a[3]) }
+  let r = BL.run(a[1], fn(w) = W.say(DOOR, a[2], a[1], w), BL.limits(read_file(QUESTIONS), most))
+  print(str(r.asked) + " questions in " + str((now_ms() - t0) / 1000) + " s, " + str(r.layers) + " layers" + away(r))
+}
+if a[0] == "write" {
+  let t = B.load(a[1])
+  write_file(a[1] + "/" + a[2] + ".spec.eg", B.spec_text(t, a[2]))
+  let g = B.tasks(t)
+  print("problems: " + str(len(TK.problems(g))) + ", files written: " + str(TK.write(a[1] + "/tasks", g)))
+}
+if a[0] == "layers" or a[0] == "run" { layers(a[1]) } else if a[0] != "start" { show(B.load(a[1])) }
+fn away(r: map): string { if r.away == null { return "" }; return " (stopped: " + r.away + ")" }

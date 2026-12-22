@@ -127,11 +127,13 @@ function route(text) { const state = readJson(STATE, { agent: 'nexus' });
   return { agent: state.agent || 'nexus', text }; }
 // 2026-11-29 — James: "build it. stop mapping and build the chat. its the most important part. i want to be like do you remember yester day when?
 // also copilot is agnostic. so any agent or model can occupy it. and the drop down for the model like yours. make it so i can actually use nexus."
-// The models: the model server's own list, through its drawbridge (POST /api/cos/systems/inference/hook/models), never a list kept here.
+// The models: the model server's own list, from its own door (GET /api/tags), never a list kept here.
 let MODELS = { at: 0, list: [] };
 async function models() { if (Date.now() - MODELS.at < 60000 && MODELS.list.length) return MODELS.list;
-  const r = await require(path.join(ROOT, 'lib', 'nexus-client.js')).post('cos', '/api/cos/systems/inference/hook/models', { by: 'rule:chat' }, { timeout: 60000 }).catch(() => null);
-  const list = ((r && r.value && r.value.models) || []).map((m) => m.name).filter(Boolean); if (list.length) MODELS = { at: Date.now(), list }; return MODELS.list; }
+  // 2026-12-13, his: "can you get the model server connected to the model menu?" Asked at the model server's own door, as every message and login
+  // here already is. COS's hook ran inference/cli.eg in the older Emerge, which could not load it, so it answered nothing (native since)
+  const r = await webText('GET', '/api/tags', 8000); let said = null; try { said = JSON.parse(r.text); } catch (_) {}
+  const list = ((said && said.models) || []).map((m) => m.name).filter(Boolean); if (list.length) MODELS = { at: Date.now(), list }; return MODELS.list; }
 const shortModel = (m) => String(m || '').replace(/^.*\//, '').replace(/-abliterated?/g, '').replace(/-instruct/i, '').replace(/-i1-gguf:q4_k_m/i, '');
 // memory: the turns most like what he asks, with their dates; "yesterday", "today", "last week" narrow by date
 const STOP = new Set('the a an and or but to of in on at for is are was were be it that this with i you we me my your do did does when what how why can could would should about remember yesterday today'.split(' '));

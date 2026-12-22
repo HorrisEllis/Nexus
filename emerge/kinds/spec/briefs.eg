@@ -16,7 +16,7 @@
 //   whole         <dir>/<spec>.check.eg: every field and the end state. Gate check.
 //   plan(r, dir, prereqs) → the pipeline (payload) for emit.eg's result r, its files under dir; prereqs: dag.eg's { <node>: [node] }
 //   task_id(part, step)   → the engine's task id for a part's step (cut to 41)
-//   envelope(p, system)   → the node envelope around it                    file_text(e) → its text
+//   envelope(p, system)   → the node envelope around it                    file_text(e) → its text: a # heading line, then the node
 //   write_to(e, folder)   → the path written: <folder>/<pipeline id>.pipeline (the owning system's pipelines folder, the caller's)
 
 fn _in(xs: list, x: any): bool {
@@ -85,7 +85,9 @@ fn envelope(p: map, system: string): map {
     intent: p.description, summary: str(len(filter(p.tasks, fn(t) = ends_with_text(t.id, "-fill")))) + " holes to fill", system: system, tags: ["pipeline", "spec"], payload: p }
 }
 
-fn file_text(e: map): string = json(e) + "\n"
+/** the file's text: a heading line, then the node as JSON (which is YAML). COS reads a text that starts with a brace as the old workflow
+ *  export, not as a node (raid/automation/nodes.js parse), so the file opens with what it is, as the .pipeline files written by hand do */
+fn file_text(e: map): string = "# " + replace(e.id + ": " + e.summary + "; " + e.context, "\n", " ") + "\n" + json(e) + "\n"
 
 fn write_to(e: map, folder: string): string {
   make_dir(folder)

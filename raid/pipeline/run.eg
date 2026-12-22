@@ -21,6 +21,7 @@ use "./kind-build.eg" as K
 use "./genesis-compartment.eg" as GC
 use "./backward.eg" as B
 use "./decompose.eg" as DC
+use "./breakdown-layers.eg" as BL
 use "./framework.eg" as FW
 use "./tasks.eg" as TK
 use "./branch.eg" as BR
@@ -302,9 +303,27 @@ fn _do_intent(root: string, dir: string, run: map, o: map): map {
 // 2026-12-07, his: "\"what is the smallest representable piece of this step?\"" · "back up question. What is even 1% of the solution or of
 // the nexts end state" · "would make anything achievable in thoery to the 3b." Every open node broken down by his two questions until the
 // smallest model can do it (raid/pipeline/decompose.eg, SE6); each answer saved as it comes; the contract's gates follow the new DAG
+/** the framework a step of the run reasons with: the one the request names, else the one its step in run.framework names ("framework"), else "" */
+fn method_of(root: string, id: string, o: map): string {
+  if str(get(o, "framework", "")) != "" { return str(o.framework) }
+  let s = find(get(FW.block_of(read_file(root + "/raid/pipeline/frameworks/run.framework")), "steps", []), fn(x) = x.id == id)
+  if s == null { return "" }
+  return str(get(s, "framework", ""))
+}
+
 fn _do_decompose(root: string, dir: string, run: map, o: map): map {
   var r = _set(run, "decompose", "Breaking it into pieces the 3b can do", "running", "", null); _save(dir, r)
   let df = dir + "/request.dag"
+  // 2026-12-13, his: "can you make those questions into a .framework that raid can use? like recursive decomposition. each layer and each
+  // architecture." Every layer's table is kept in the request's folder; what it maps goes into the same DAG, and decompose.eg takes what is left
+  let way = method_of(root, "decompose", o)
+  if way != "" and way != "decompose" {
+    let wf = root + "/raid/pipeline/frameworks/" + way + ".framework"
+    if not path_exists(wf) { return _go(_step(dir, r, "decompose", "Breaking it into pieces the 3b can do", { ok: false, why: "there is no framework " + way + " in raid/pipeline/frameworks" })) }
+    let bl = BL.fill(S.load(df), dir + "/breakdown", run.words, read_file(wf), str(get(o, "architecture", "program")), fn(w) = _asked(dir, "decompose", o.door, o.ladder[0], w, ""), num(get(o, "breakdown_max", 1500)))
+    if bl.why != null { return _go(_step(dir, r, "decompose", "Breaking it into pieces the 3b can do", { ok: false, why: bl.why })) }
+    S.save(df, "dag", bl.dag)
+  }
   // his questions are a framework he edits (raid/pipeline/frameworks/); a node may name its own (per gate)
   let dr = DC.run(S.load(df), fn(w) = _asked(dir, "decompose", o.door, o.ladder[0], w, DC.grammar_for(w)), num(get(o, "decompose_max", 24)), fn(d) = S.save(df, "dag", d), DC.frameworks(root + "/raid/pipeline/frameworks"))
   if path_exists(dir + "/request.contract") {

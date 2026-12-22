@@ -1,0 +1,151 @@
+# THE BREAKDOWN FRAMEWORK — James Brooks: an end state taken apart, the same questions at every layer, until every piece is the smallest
+# James Brooks, 2026-12-13: "im saying thats a decomposition pipeline for reverse engineering an end state." · "can you make those questions
+# into a .framework that raid can use? like recursive decomposition. each layer and each architecture." · the questions, word for word, from
+# his message the same day: "idea -> analysis pipeline working bidirectionally from the end state." · "create a table using of each component
+# using a model as external working memory." · "maybe use ids or uuids per piece so they can be injected into the next task. tagged with
+# complete when they are mapped out?" · "each missing piece would place a gap so it doesn't halucinate" · "build from the bottom up"
+#
+# How it runs (raid/pipeline/breakdown.eg one layer, raid/pipeline/breakdown-layers.eg every layer):
+#   1. The end state is layer 1. Its questions fill a table: components, what each needs, what each is made of.
+#   2. Every smallest piece is asked its size. One that is still too big becomes the end state of a layer of its own, and the questions
+#      are asked of it. It stops when nothing is too big, or at the deepest layer, where what is still too big is a gap, said.
+#   3. Every piece keeps its uuid, its table and its place. What is not known is a gap, never made up.
+#
+# RAID uses it where a step of the run names it (raid/pipeline/frameworks/run.framework, the decompose step: "framework": "breakdown"), or a
+# request does. It is also a framework like any other: it compiles to a .pipeline (raid/pipeline/framework.eg).
+#
+# Edit freely. section is the question, his words. how is the shape of the answer, the coder's, so a small model's answer can be read and
+# checked. of says of what it is asked: idea (once a layer), component, primitive. A question added with a new id is asked and kept; no code.
+#   pair        asked of every two components, both ways round          read_from   not asked: read from that question's answers
+#   bare        asked of the piece alone, without the idea around it: the size question was right 12 times of 12 alone, 6 of 12 with it (the 3b)
+#   few         also asked in the layer of a piece no bigger than full_layer_over: asked of the piece alone, for just that many
+#               pieces (@count), in few_how's words when it has them. Measured on nine pieces, 3b: "does its work in N steps" 9 of 9, "list the
+#               N functions it is made of" 1 of 9; asked everything, it made up an app inside every function (2026-12-13)
+#   asks = him  his to answer; unanswered it is a gap                    fact = true the model may say UNKNOWN
+#
+# Architectures: the same questions, in the words of what is being taken apart. @part and @smallest in a question are filled from it, and so is
+# the size it stops at. Add one by adding a field: nothing else changes. Both here are the coder's first wording, his to correct.
+
+```eg framework-steps
+field breakdown : framework id "framework.breakdown" uuid "63e062ee-c4a2-4c6d-8b6b-97c998b5f6f4" {
+  name = "The breakdown framework"
+  status = "draft"
+  agent = "raid"
+  deepest = 3
+  full_layer_over = 7
+  field program : architecture id "framework.breakdown.architecture.program" uuid "244def35-16de-4f6e-820d-a446f0797030" {
+    id = "program"
+    what = "software: an app, a system, a module"
+    part = "parts of the program itself"
+    smallest = "smallest functions"
+    one = "a function"
+    size = "How many separate functions would a programmer write for this? Answer only with a number."
+    size_limit = 1
+    file = ".eg"
+  }
+  field plan : architecture id "framework.breakdown.architecture.plan" uuid "113adc76-2a57-4adf-8384-c690c166ba5e" {
+    id = "plan"
+    what = "anything that is not software: a business, a strategy, an outcome, a problem"
+    part = "parts of the work itself, each a result someone can see"
+    smallest = "smallest actions one person does"
+    one = "an action"
+    size = "How many hours of work is this for one person? Answer only with a number."
+    size_limit = 1
+    file = ".task"
+  }
+}
+field platform : step id "framework.breakdown.platform" uuid "2e262dc7-d59b-472d-86ee-aab943cef740" {
+  section = "what platform will this be running on?"
+  does = "Say where it runs. It is carried down to every layer."
+  of = "idea"
+  asks = "him"
+  takes = ["end_state"]
+  gives = ["platform"]
+}
+field behavior : step id "framework.breakdown.behavior" uuid "ed42fb1a-2867-4eaa-8f0e-239d17974a4a" {
+  section = "What behavior needs to happen from the core for the idea to exist?"
+  does = "The one thing the core must do."
+  of = "idea"
+  how = "Answer in one short sentence."
+  takes = ["end_state"]
+  gives = ["behavior"]
+}
+field components : step id "framework.breakdown.components" uuid "176b5ad0-67ed-4cd9-8326-faebea2ac65d" {
+  section = "What are all of its components?"
+  does = "The table: a row for each, with its uuid."
+  of = "idea"
+  how = "List 3 to 7 @part. One per line, as: name - what it does; takes what it is given; gives what it makes. A name is one or two plain words."
+  takes = ["behavior"]
+  gives = ["components"]
+}
+field order : step id "framework.breakdown.order" uuid "956613c5-b68e-4422-81bd-3610ab135cba" {
+  section = "In what order do the components run?"
+  does = "The coder's question: it settles two components said to need each other."
+  of = "idea"
+  how = "Put every component named above in the order they run, first to last. Answer only with their names, one per line."
+  takes = ["components"]
+  gives = ["order"]
+}
+field dependencies : step id "framework.breakdown.dependencies" uuid "721249e3-e15b-42f1-88c7-aebbde25240f" {
+  section = "what are the dependencies for each component?"
+  does = "Each component against each other one."
+  of = "component"
+  pair = "Does @name need what @other gives? Answer only YES or NO."
+  takes = ["components", "order"]
+  gives = ["dependencies"]
+}
+field primitives : step id "framework.breakdown.primitives" uuid "22faf778-4547-4839-86cd-36f2cbeef4f1" {
+  section = "what are each components primitives?"
+  does = "A table for each component: what it is made of."
+  of = "component"
+  how = "List 1 to 5 of the @smallest @name is made of. One per line, as: name - what it does; takes what it is given; gives what it makes."
+  few = true
+  few_how = "Inside, @name does its work in @count steps. Name each step as @one of its own, not @name. One per line, as: name - what it does; takes what it is given; gives what it makes."
+  takes = ["components"]
+  gives = ["primitives"]
+}
+field serves : step id "framework.breakdown.serves" uuid "8475e823-25dd-4aee-8fb0-4b01fe0b1657" {
+  section = "What functions do each of these serve?"
+  does = "What each piece is for."
+  of = "primitive"
+  how = "Say in one short sentence what @name is for."
+  few = true
+  takes = ["primitives"]
+  gives = ["serves"]
+}
+field size : step id "framework.breakdown.size" uuid "75a64580-9237-446f-827a-9c29df256094" {
+  section = "Is it the smallest piece?"
+  does = "The recursion: a piece over its architecture's size becomes the end state of the next layer."
+  of = "primitive"
+  how = "@size"
+  bare = true
+  few = true
+  takes = ["primitives"]
+  gives = ["size"]
+}
+field load_bearing : step id "framework.breakdown.load_bearing" uuid "b786d927-d6d4-42ef-84fa-8ff862159051" {
+  section = "what are the load bearing pieces, that can't be missing, or removed for the core to function in relation to the idea or end state?"
+  does = "Read from the dependencies: a piece others stand on."
+  of = "component"
+  read_from = "dependencies"
+  takes = ["dependencies"]
+  gives = ["load_bearing"]
+}
+field fails : step id "framework.breakdown.fails" uuid "3395446c-3b19-449b-8453-f7ba3b7dd66b" {
+  section = "How can it fail?"
+  does = "The coder's question: the spec compiler refuses a part with no way to fail."
+  of = "component"
+  how = "Say in one short sentence the most likely way @name goes wrong."
+  few = true
+  takes = ["components"]
+  gives = ["fails"]
+}
+field relation : step id "framework.breakdown.relation" uuid "926ff7ed-0510-42ee-8dd3-aa54f214ce3d" {
+  section = "how does this exist in relation to the rest and the core?"
+  does = "How it joins the others."
+  of = "component"
+  how = "Say in one short sentence how @name relates to the other components."
+  takes = ["dependencies"]
+  gives = ["relation"]
+}
+```

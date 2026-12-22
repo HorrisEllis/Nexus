@@ -205,22 +205,22 @@ fn find_framework(dir: string, id: string): any {
 
 // a framework and every framework its steps run, at any depth, children first: { ok, order: [{ id, file, pipeline }] } | { ok: false, problems }.
 // A framework that runs itself, directly or through others, is refused with the loop named; one that is not there, or only describes, is said.
+// the visit is its own function (a function inside a block is not in Emerge's native subset yet): what it has found so far goes in and comes back
 fn compile_tree(dir: string, id: string): map {
-  var order = []
-  var done_ids = []
-  var probs = []
-  fn visit(fid, path) {
-    if index_of(path, fid) >= 0 { probs = push(probs, "a framework runs itself: " + join(push(path, fid), " → ")); return null }
-    if index_of(done_ids, fid) >= 0 { return null }
-    let found = find_framework(dir, fid)
-    if found == null { probs = push(probs, "framework " + fid + " is not found (no .framework declares it)"); return null }
-    let ps = problems_of(found.fw)
-    if len(ps) > 0 { probs = push(probs, found.file + ": " + join(ps, "; ")); return null }
-    for u in uses(found.fw) { visit(u, push(path, fid)) }
-    done_ids = push(done_ids, fid)
-    order = push(order, { id: fid, file: found.file, status: get(found.fw, "status", "draft"), pipeline: to_pipeline(found.fw) })
-  }
-  visit(id, [])
-  if len(probs) > 0 { return { ok: false, problems: probs } }
-  return { ok: true, order: order }
+  let st = _visit(dir, id, [], { order: [], done_ids: [], probs: [] })
+  if len(st.probs) > 0 { return { ok: false, problems: st.probs } }
+  return { ok: true, order: st.order }
+}
+fn _visit(dir: string, fid: string, path: list, st0: map): map {
+  var st = st0
+  if index_of(path, fid) >= 0 { st.probs = push(st.probs, "a framework runs itself: " + join(push(path, fid), " → ")); return st }
+  if index_of(st.done_ids, fid) >= 0 { return st }
+  let found = find_framework(dir, fid)
+  if found == null { st.probs = push(st.probs, "framework " + fid + " is not found (no .framework declares it)"); return st }
+  let ps = problems_of(found.fw)
+  if len(ps) > 0 { st.probs = push(st.probs, found.file + ": " + join(ps, "; ")); return st }
+  for u in uses(found.fw) { st = _visit(dir, u, push(path, fid), st) }
+  st.done_ids = push(st.done_ids, fid)
+  st.order = push(st.order, { id: fid, file: found.file, status: get(found.fw, "status", "draft"), pipeline: to_pipeline(found.fw) })
+  return st
 }
