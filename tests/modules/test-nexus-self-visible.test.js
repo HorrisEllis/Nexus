@@ -12,6 +12,8 @@
 //   NV-002  a nexus repo archived before the guard is restored by the next sync
 //   NV-003  an archived row with an active twin stays archived; the active one is used
 //   NV-004  the UI reloads the repo list on nexus-self.* events (first boot fills without a reload)
+//   NV-005  2026-12-21 RT1-RT3 — James: "Yes, change the sync". A system that left systems.js is archived by the sync, stays
+//           archived, keeps its spec, and is no child of the parent; Delete still refuses it
 require('../../lib/test-sandbox.js').ensure();
 
 const assert = require('assert');
@@ -80,6 +82,27 @@ async function main() {
     // 0.39.330 (VP7) — the repo's Settings renderer moved from app.js to repo-settings.js; the guard moved with it
     const rs = fs.readFileSync(path.join(ROOT, 'raid/pipeline/idearium/ui/js/repo-settings.js'), 'utf8');
     assert.match(rs, /repo\.immutable \? '<div[^']*'[^:]*: '<div class="rs-danger-row">[\s\S]*?<button class="action-btn danger" onclick="openDeleteRepoModal\(\)"/, 'no Delete button on an immutable repo');
+  });
+
+  await test('NV-005', 'a system that left systems.js is archived by the sync, stays so, and leaves the parent', async () => {
+    const old = rl.ingest({ name: 'nexus/orchestrator', files: [{ path: 'orchestrator/x.js', content: 'x=1\n' }], source: 'nexus-self', noIdea: true });
+    const uuid = old.repo.uuid;
+    rl.annotate(uuid, { immutable: true, nexusSelf: { role: 'system', system: 'orchestrator', hash: 'old' } });
+    const p = parent();
+    rl.annotate(p.uuid, { nexusSelf: { ...p.nexusSelf, children: { ...(p.nexusSelf.children || {}), orchestrator: uuid } } });   // the stale state of 2026-12-21
+    assert.strictEqual(rl.archive(uuid).code, 'IMMUTABLE', 'Delete still refuses it');
+    const specBefore = rl.get(uuid).specUuid;
+    const out = await NS.sync(rl, se, { only, liveRoot: live });
+    assert.deepStrictEqual(out.retired.map(x => x.name), ['nexus/orchestrator']);
+    const row = rl.list({ includeArchived: true }).find(r => r.uuid === uuid);
+    assert.strictEqual(row.status, 'archived');
+    assert.strictEqual(row.specUuid, specBefore, 'its spec kept');
+    assert.ok(se.loadSpec(specBefore), 'its spec readable');
+    assert.ok(!('orchestrator' in parent().nexusSelf.children), 'no child of the parent');
+    assert.deepStrictEqual(Object.keys(parent().nexusSelf.children).sort(), ['core', 'guardian']);
+    const again = await NS.sync(rl, se, { only, liveRoot: live });
+    assert.ok(!again.restored.some(x => x.uuid === uuid), 'the heal leaves it archived');
+    assert.deepStrictEqual(again.retired, [], 'idempotent');
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed`);
