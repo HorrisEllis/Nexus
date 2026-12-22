@@ -819,3 +819,32 @@ spec:
 #       The coder's reading, his to correct: CH16 (2026-12-18) says nothing is built as a pipeline of steps; BC2 (2026-12-20, newer) makes the
 #       bottom-up order the checklist. They agree if the order is read from what each unit takes and gives (M2), never a fixed line.
 # One task is one unit for one 3b: it wrote a working part 14 of 15 times when the part is one small unit (fixes.note.eg the_3bs.unit).
+
+# ADDENDUM 2026-12-21 — NF4: the nexus Home no longer waits on the file states (files/state in the snapshot's own thread)
+# James Brooks, 2026-12-21: "can you fix ideariums performance."
+# Measured first, on the running Idearium (:4800), 2026-12-21 (ledger e261): /health 3 ms; GET /api/repos 34-40 ms; the first page load, every
+# call under 150 ms; the Repos screen drawn from the list it holds. A click on nexus: the atlas drawn at 1 367 ms, its route waiting 952 ms behind
+# GET /api/repos/:uuid/files/state (1 441 ms). files/state alone on nexus/core: 9.0 s cold, /health waiting 7.4 s; at 12% free memory over 60 s,
+# the atlas 23.8 s and 39.7 s. Its part that holds the thread: collectFiles over nexus/core's 7 176 files (86.3 MB), 12.4 s cold, 0.78 s warm,
+# all of it with the thread stopped, and every byte kept, then thrown away. That is the "loading the Nexus atlas" of about 12 s.
+# His framework (Nexus CLAUDE.md section 2), one line each:
+#   end state: a click on nexus shows the atlas in about a second, cold or warm, and Idearium answers while the file states are read.
+#   have: repo/snapshot.js prepareOffThread with repo/snapshot-worker.js (0.60.604; James, 2026-11-19: "it is meant to chunk all of that, look at
+#     the import pipeline.") already runs collectFiles in a worker, no bytes kept. api/build-surface.js _manifest runs it on the main thread.
+#   gap: constraint; files/state's file pass is on Idearium's one thread.
+#   before the cause: nexus/core is 7 176 files -> _manifest reads and hashes them in one loop -> every request waits -> the atlas, /health.
+#   downstream: every route answers during files/state; deviation (the same _manifest) too. The Files badges still take as long as the disk.
+#   slope, smallest piece: prepareOffThread({ filesOnly }) runs the file pass alone (no snapshot record) and _manifest calls it.
+#   attacked: a worker costs tens of ms on a small repo; the repo record is copied to it; a worker that fails is answered by the same pass inline,
+#     without bytes, as prepareOffThread already does when a worker cannot start.
+# - NF4 repo/snapshot-worker.js: workerData.filesOnly skips buildSnapshotRecord (the pass that hashes every file for the record).
+#   repo/snapshot.js prepareOffThread({ filesOnly }): passes it on, and its inline road does the same.
+#   api/build-surface.js _manifest: prepareOffThread({ repo, repoDir, maxBytes: 64 MB, filesOnly: true }); col.entries, col.skipped as before.
+# - Not done, the slowest step left: the nexus-self sync's core.read (repo/nexus-self.js _syncSystem), its loop with no pause: 116 s cold,
+#   3.8 s warm on 2026-12-21, 38-453 s in the log to 2026-12-19. While it runs Idearium answers nothing. NF4 does not touch it.
+# NF4 MEASURED, 2026-12-21, outside Idearium on nexus/core's real folder (7 176 files), the same files listed with the same hashes both ways
+#   (one digest): the main thread's longest stall while the manifest is made, old 12 509 ms cold and 719-745 ms warm; NF4 23-24 ms warm (258 ms
+#   the first time in a fresh process: its imports). The whole call: 755 ms warm old, 857-867 ms NF4 (the worker's ~100 ms). A small repo:
+#   55-75 ms a call in the worker (nexus/pillar, nexus/components), 13 ms inline before; off the thread both ways. Tests: test-build-surface
+#   BS2-01 to BS7-03 pass, BS7-04 fails (an Ollama timeout) and the run then waits, before and after alike; test-repo-expand 5 of 7 before and
+#   after (EX-03, EX-04a fail on the old code too); EX-04b, the Files tab's states through files/state, passes. Not yet on his screen.

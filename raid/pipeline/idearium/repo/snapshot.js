@@ -400,14 +400,14 @@ export async function _againWhileDown(what, fn, { waits = null, sleep = (ms) => 
  * (the import pipeline's SW1 pattern), so a big repo never holds Idearium's event loop; no file's bytes are kept: col.buffers reads a file
  * again when it is asked for (only the files Versionium needs). A worker that cannot start runs it here, and says so.
  */
-export function prepareOffThread({ repo, repoDir, now, maxBytes = null } = {}) {
+export function prepareOffThread({ repo, repoDir, now, maxBytes = null, filesOnly = false } = {}) {   // NF4 filesOnly: the file pass alone (files/state)
   const lazy = (col) => col && { ...col, buffers: { get: (rel) => fs.readFileSync(path.resolve(repoDir, rel)) } };
-  const inline = (why) => { const built = buildSnapshotRecord({ repo, repoDir, now }); let col = null;
+  const inline = (why) => { const built = filesOnly ? { ok: true, filesOnly: true } : buildSnapshotRecord({ repo, repoDir, now }); let col = null;
     if (built.ok && maxBytes != null) { const c = collectFiles(repo, repoDir, maxBytes, { keepBuffers: false }); col = { entries: c.entries, skipped: c.skipped }; }
     return { built, col: lazy(col), offThread: false, offThreadWhy: why }; };
   return new Promise((resolve) => {
     let w, settled = false; const done = (v) => { if (!settled) { settled = true; resolve(v); } };
-    try { w = new Worker(new URL('./snapshot-worker.js', import.meta.url), { workerData: { repo: JSON.parse(JSON.stringify(repo)), repoDir, now, maxBytes } }); }
+    try { w = new Worker(new URL('./snapshot-worker.js', import.meta.url), { workerData: { repo: JSON.parse(JSON.stringify(repo)), repoDir, now, maxBytes, filesOnly } }); }
     catch (e) { return done(inline(`the worker did not start: ${e.message}`)); }
     w.on('message', (m) => { if (m && m.error) done({ built: { ok: false, code: 'SNAPSHOT_THREAD', error: `snapshot thread: ${m.error}` }, col: null, offThread: true });
       else done({ built: m.built, col: lazy(m.col), offThread: true }); });
