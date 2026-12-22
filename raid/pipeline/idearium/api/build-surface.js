@@ -38,9 +38,15 @@ function _repo(deps, uuid) {
   return { repo, dir };
 }
 
+// NF4 2026-12-21 — James: "can you fix ideariums performance." The file pass runs in the snapshot's own thread (repo/snapshot.js
+// prepareOffThread, 0.60.604) and keeps no bytes: on the main thread it held Idearium 12.4 s cold over nexus/core's 7,176 files (86 MB kept,
+// then dropped), and the nexus Home's atlas waited behind it. A worker that fails is answered by the same pass here, without bytes.
 async function _manifest(repo, dir) {
+  const { prepareOffThread } = await import('../repo/snapshot.js');
+  const p = await prepareOffThread({ repo, repoDir: dir, maxBytes: 64 * 1024 * 1024, filesOnly: true });
+  if (p.col) return { entries: p.col.entries, skipped: p.col.skipped };
   const { collectFiles } = await import('../repo/snapshot-files.js');
-  const c = collectFiles(repo, dir, 64 * 1024 * 1024);
+  const c = collectFiles(repo, dir, 64 * 1024 * 1024, { keepBuffers: false });
   return { entries: c.entries, skipped: c.skipped };
 }
 
