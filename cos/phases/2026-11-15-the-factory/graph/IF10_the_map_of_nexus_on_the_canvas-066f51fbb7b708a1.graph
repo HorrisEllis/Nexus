@@ -192,7 +192,10 @@ payload:
       - docs/2026-11-15-the-factory-phasemap.spec::IF2_the_build_as_a_pipeline
       - docs/2026-11-08-pipeline-canvas-phasemap.spec::PC4_the_box_kinds_on_the_canvas
     unlocks: []
-    conflicts: []
+    conflicts:
+      - with: docs/2026-11-15-the-factory-phasemap.spec::IF13_the_phases_in_cos_the_code_as_it_forms
+        files:
+          - cos/manager/server.js
     dangling: []
     lines:
       - layer 16 · blocked by IF2_the_build_as_a_pipeline, PC4_the_box_kinds_on_the_canvas

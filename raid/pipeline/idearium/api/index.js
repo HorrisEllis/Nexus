@@ -2236,7 +2236,7 @@ async function _phaseBuild(repo, dir, { map, phase, backend = null, agent = null
       // tried in Emerge first (idearium/lib/emerge-rung.cjs): the first rung's agent writes Emerge, Emerge's compiler checks it (through its
       // command line), what failed goes into the next try, it is built to JavaScript and its expectation test judges it. Passing: its files
       // land as proposals and it is a verified primitive. Not passing: said, and the JavaScript ladder below builds it as before.
-      if (!gate.parent && policy.emergeFirst !== 'off' && /\.[cm]?js$/.test(f) && vfr && vfr.verdict === 'missing' && order.length) {
+      if (!gate.parent && policy.emergeFirst !== 'off' && (/\.[cm]?js$/.test(f) || (/\.eg$/.test(f) && !/\.test\.eg$/.test(f))) && vfr && vfr.verdict === 'missing' && order.length) {   // EMB2: a new .eg too (not its .test.eg)
         const ew = await _emergeBrick({ f, msgV, ck, rung: order[0], ctxNote: (ctx && ctx.text) || '' });
         if (ew) return ew;
       }

@@ -74,6 +74,9 @@ const FIELDS = {
   'start.autostart':    { group: 'start', label: 'Start at boot', read: bool, how: { state: 'enforced', when: 'next boot', why: 'COS\'s boot skips it when off, said' } },
   'start.onDemand':     { group: 'start', label: 'Start on demand, stop when idle', read: bool, how: { state: 'enforced', when: 'next boot', why: 'started when touched; stopped after the policy\'s idle time' } },
   'start.phase':        { group: 'start', label: 'Boot phase', read: int(0, 9), how: { state: 'enforced', when: 'next boot', why: 'phases boot in order, each waiting for its systems\' health' } },
+  // SC2 expanded 2026-11-15 — James: "what if we disable clearglass ui to startup, have it in the settings for the compartment?" Offered for a
+  // system that declares how it starts without its window (runtime.process.ui: { start, trayEnv }); tray passes that env at its next start
+  'start.window':       { group: 'start', label: 'Window at start', read: oneOf(['open', 'tray']), how: { state: 'enforced', when: 'next start', why: 'tray: the env var its compartment declares for starting without a window (Clear Glass: CG_HEADLESS=1); its backend runs, a window opens from its tray' } },
   'start.restart':      { group: 'start', label: 'On a crash', read: oneOf(['crash', 'never']), how: { state: 'enforced', when: 'now', why: 'crash: restarted after a backoff (circuit after 6 in 5 min); never: left down, said' } },
   'wall.mode':          { group: 'wall', label: 'Wall', read: oneOf(['audit', 'enforce']), how: { state: 'enforced', when: 'next start', why: 'audit says what the wall would refuse; enforce refuses it (cos/compartment/boundary.js)' } },
 };
@@ -112,6 +115,7 @@ function createSystemConfig(sup, { resources = null, file = null, totalMB = Math
       case 'start.onDemand': return !!d.onDemand;
       case 'start.phase': return d.phase ?? null;
       case 'start.restart': return 'crash';
+      case 'start.window': return d.ui && d.ui.trayEnv ? (d.ui.start === 'tray' ? 'tray' : 'open') : undefined;
       case 'wall.mode': return d.boundary ? (d.boundary.mode || 'enforce') : undefined;
       default: return undefined;
     }
@@ -152,6 +156,7 @@ function createSystemConfig(sup, { resources = null, file = null, totalMB = Math
         ok[key] = raw === null ? null : String(raw).slice(0, 4000); continue;
       }
       const f = FIELDS[key]; if (!f) throw err(`no setting "${key}": ${Object.keys(FIELDS).join(', ')}, env.<NAME>`);
+      if (key === 'start.window' && !(declOf(name).ui && declOf(name).ui.trayEnv)) throw err(`${name} declares no way to start without its window (runtime.process.ui.trayEnv in its compartment): start.window is not offered`);
       const val = raw === null || raw === 'none' ? (f.nullable ? null : undefined) : f.read(raw, ctx);
       if (val === undefined) throw err(`${key} cannot be none; clear it to return to the declared value`);
       ok[key] = val; if (f.caps) capsPatch[f.caps] = val;
@@ -177,8 +182,12 @@ function createSystemConfig(sup, { resources = null, file = null, totalMB = Math
 
   // the supervisor's hook: the declaration as it runs, his configuration over it (SC2). Pure over his store; never throws on a bad value.
   function adjust(d) {
-    const mine = his[d.name]; if (!mine) return d;
+    const mine = his[d.name] || {};
     const out = { ...d, env: { ...(d.env || {}) } };
+    // start.window (SC2, 2026-11-15): his setting, else the system's declared default; tray passes its declared env, open removes it
+    if (d.ui && d.ui.trayEnv) { const w = mine['start.window'] || (d.ui.start === 'tray' ? 'tray' : 'open');
+      for (const [k, v] of Object.entries(d.ui.trayEnv)) { if (w === 'tray') out.env[k] = String(v); else delete out.env[k]; } }
+    if (!his[d.name]) return out;
     for (const [k, v] of Object.entries(mine)) if (k.startsWith('env.')) { if (v === null) delete out.env[k.slice(4)]; else out.env[k.slice(4)] = v; }
     if (mine['network.port']) {
       const env = mine['network.portEnv'] || portEnvOf(d).name;

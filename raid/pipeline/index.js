@@ -487,7 +487,20 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
   async function ready({ limit = 20 } = {}) {
     const q = await ideariumRoute('GET', `/api/phases/next?limit=${Math.max(1, Math.min(50, Number(limit) || 20))}`);
     if (!q.ok) return { ok: false, code: 502, error: q.why };
-    return { ok: true, phases: (q.queue || []).map(x => ({ id: x.id, key: x.key, map: x.map, does: x.does || null })), counts: q.counts || null };
+    return { ok: true, phases: (q.queue || []).map(x => ({ id: x.id, key: x.key, map: x.map, does: x.does || null, layer: x.layer ?? null, unlocks: x.unlocks ?? null, files: x.files || [] })), counts: q.counts || null };
+  }
+  // IF13 (2026-11-15) — James: "i want to be able to see the code being formed, like in idearium." A phase's code as its builds wrote it: Idearium's
+  // work surface (one card per file: its diff, status, who wrote it, the run) by its route, kept to this phase's runs; never Idearium's files (§5.15)
+  async function phaseCode({ phase, repo = '' } = {}) {
+    if (!phase) return { ok: false, code: 400, error: 'name a phase: ?phase=<id>' };
+    const r = String(repo || 'nexus');
+    const w = await ideariumRoute('GET', `/api/repos/${encodeURIComponent(r)}/worksurface`);
+    if (!w.ok) return { ok: false, code: 502, error: w.why || w.error || 'Idearium did not give its work surface' };
+    const mine = (x) => x && (x.phase === phase || String(x.phase || '').endsWith('::' + phase));
+    const files = (w.files || []).filter(x => mine(x.run)).map(x => ({ path: x.path, status: x.status, op: x.op, creates: !!x.creates, added: x.added, removed: x.removed,
+      diff: String(x.diff || '').slice(0, 40000), cut: String(x.diff || '').length > 40000, by: x.by || null, at: x.at || null, run: x.run, undone: !!x.undone }));
+    const runs = (w.runs || []).filter(mine);
+    return { ok: true, phase, repo: r, files, runs, totals: { files: files.length, added: files.reduce((a, x) => a + (x.undone ? 0 : x.added || 0), 0), removed: files.reduce((a, x) => a + (x.undone ? 0 : x.removed || 0), 0) } };
   }
   // the engine's framework step: compile the tree, name the pipeline to run
   const frameworkStep = async ({ id }) => { const r = await frameworks.tree(id); return r.ok ? { ok: true, pipeline: r.pipeline.name } : { ok: false, error: r.error }; };
