@@ -120,3 +120,7 @@ inference/inference.exe.made_of
 
 # Each system's change ledger (Emerge architecture.spec.eg LE1-LE7, 2026-12-21): its versions and builds, its own data, never committed
 data/changes/
+
+# James Brooks, 2026-12-22: "those logs are redundant with eg since they are baked in. also data shouldn't be where any data writes": no data folder is ever committed
+data/
+**/data/
