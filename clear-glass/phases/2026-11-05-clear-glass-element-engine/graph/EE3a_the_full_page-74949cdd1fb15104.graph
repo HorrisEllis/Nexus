@@ -7,11 +7,11 @@ intent: null
 summary: 37 node(s), 0 crossing(s)
 system: idearium
 tags: []
-exported_at: 1793930492206
+exported_at: 1794772942022
 source: nexus.lib.node-export
 occurrences: 1
-firstSeenAt: 1793930492206
-lastSeenAt: 1793930492206
+firstSeenAt: 1794772942022
+lastSeenAt: 1794772942022
 fingerprint: null
 payload:
   for: EE3a_the_full_page
@@ -248,7 +248,8 @@ payload:
       - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE2_hide_what_you_point_at
       - docs/2026-11-05-cleardriver-mutators-and-erosmancer-surface-phasemap.spec::ES3_threats_said_and_handed_over
       - docs/2026-11-05-cleardriver-mutators-and-erosmancer-surface-phasemap.spec::ES5_edit_the_typescript_yourself
-    dependents: []
+    dependents:
+      - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE5_signin_detection_in_the_engine
     upstream:
       - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE0_the_merged_plugin
       - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE2_hide_what_you_point_at
@@ -257,7 +258,8 @@ payload:
       - docs/2026-11-05-cleardriver-mutators-and-erosmancer-surface-phasemap.spec::ES1_erosmancer_options_in_plain_words
       - docs/2026-11-05-cleardriver-mutators-and-erosmancer-surface-phasemap.spec::ES3_threats_said_and_handed_over
       - docs/2026-11-05-cleardriver-mutators-and-erosmancer-surface-phasemap.spec::ES5_edit_the_typescript_yourself
-    downstream: []
+    downstream:
+      - docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE5_signin_detection_in_the_engine
     blockedBy: []
     unlocks: []
     conflicts: []
@@ -267,7 +269,7 @@ payload:
       - >-
         depends on (3): EE2_hide_what_you_point_at, ES3_threats_said_and_handed_over,
         ES5_edit_the_typescript_yourself · all upstream 7
-      - 'needed by (0): —'
+      - 'needed by (1): EE5_signin_detection_in_the_engine'
     edges:
       - from: docs/2026-11-05-clear-glass-element-engine-phasemap.spec::EE2_hide_what_you_point_at
         kind: declared

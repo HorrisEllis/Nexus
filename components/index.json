@@ -38,6 +38,14 @@
   "f63cb7ca178fb3e48af46e06eedbea35": [
    "nexus-core.scripts.tree-census",
    "1.0.0"
+  ],
+  "710683d6033a4d3463b5ff64f0a5e8b3": [
+   "nexus-core.lib.semantic-variant",
+   "1.0.0"
+  ],
+  "94ab5828385b0ed06473dc37dd3f8c08": [
+   "nexus-core.lib.quality-stream",
+   "1.0.1"
   ]
  },
  "byPrompt": {},
