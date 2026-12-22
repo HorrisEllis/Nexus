@@ -28,11 +28,27 @@
     }
 
   // ── pipelines ──
+  // PC12 slice e (2026-11-15) — James: "just make every pipeline a .pipeline executable. enforce it." Each pipeline is shown with its .pipeline
+  // file(s) and its verdict (COS's census, cos/pipeline/executable.eg); one that is not executable says why and is not offered a run; files that are
+  // no pipeline in the engine (unreadable, broken) and sequences with no .pipeline yet are listed under it, never left out.
+  const verdictOf = (name) => S.exe && (S.exe.pipelines || []).find(v => v.name === name) || null;
+  async function exe() { try { S.exe = await api('GET', '/api/cos/pipeline/executable'); } catch (e) { S.exe = { error: e.message }; }
+    const box = $('ae-exe'); if (!box) return;
+    if (S.exe.error) { box.className = 'ae-exe bad'; box.textContent = 'The check of every .pipeline did not answer: ' + S.exe.error; return; }
+    box.className = 'ae-exe' + (S.exe.not ? ' bad' : ' ok'); box.dataset.not = String(S.exe.not);
+    box.textContent = `${S.exe.executable} of ${S.exe.total} pipelines are executable .pipeline files${S.exe.not ? ` · ${S.exe.not} are not, and are not run` : ''}${S.exe.drift ? ` · ${S.exe.drift} differ from their source file` : ''}`; }
   async function pipes() {
+    await exe();
     try { const d = await api('GET', A('/pipelines')); S.pipes = d.pipelines || []; $('n-pipelines').textContent = S.pipes.length;
-      $('ae-pipes').replaceChildren(...(S.pipes.length ? S.pipes.map(p => el('div', { class: 'ae-row' + (S.sel === p.id ? ' sel' : ''), 'data-pipeline': p.id, onclick: () => open(p.id) }, [
-        el('span', { text: p.name || p.id }), el('span', { class: 'st', text: (p.tasks || []).length + ' steps' }),
-        el('small', { text: [p.description ? String(p.description).slice(0, 90) : '', p.site ? 'site ' + p.site : ''].filter(Boolean).join(' · ') || p.id })])) : [el('p', { class: 'muted', text: 'No pipelines yet. Import a .pipeline, or make one in a pipeline editor.' })]));
+      const names = new Set(S.pipes.map(p => p.name));
+      const rows = S.pipes.map(p => { const v = verdictOf(p.name), ok = !v || v.executable;
+        return el('div', { class: 'ae-row' + (S.sel === p.id ? ' sel' : ''), 'data-pipeline': p.id, 'data-executable': v ? String(v.executable) : '', onclick: () => open(p.id) }, [
+        el('span', {}, [v ? el('b', { class: 'ae-x ' + (ok ? 'yes' : 'no'), title: ok ? 'an executable .pipeline' : v.why.join('\n'), text: ok ? '✓ ' : '✕ ' }) : null, p.name || p.id]), el('span', { class: 'st', text: (p.tasks || []).length + ' steps' }),
+        el('small', { text: [v && v.files.length ? v.files.map(f => f.file).join(' · ') : '', p.description ? String(p.description).slice(0, 90) : '', p.site ? 'site ' + p.site : ''].filter(Boolean).join(' · ') || p.id })]); });
+      const outside = ((S.exe && S.exe.pipelines) || []).filter(v => !v.executable && !names.has(v.name));
+      $('ae-pipes').replaceChildren(...(rows.length ? rows : [el('p', { class: 'muted', text: 'No pipelines yet. Import a .pipeline, or make one in a pipeline editor.' })]),
+        ...(outside.length ? [el('h3', { class: 'ae-sub', text: 'Not executable, not in the engine' }), ...outside.map(v => el('div', { class: 'ae-row ae-not', 'data-not': v.name }, [
+          el('span', {}, [el('b', { class: 'ae-x no', text: '✕ ' }), v.name]), el('span', { class: 'st', text: v.unfiled ? 'no .pipeline' : 'broken' }), el('small', { text: v.why.join(' · ') })]))] : []));
     } catch (e) { $('ae-pipes').textContent = e.message; }
   }
   async function open(id) {
@@ -50,8 +66,9 @@
   }
   function draw(p) {
     const run = S.run, t = run ? run.tasks || {} : {};
+    const v = verdictOf(p.name), runnable = !v || v.executable;   // PC12e: not executable → no run offered, the reasons said
     const btns = el('div', { class: 'ae-btns' }, [
-      el('button', { class: 'btn primary', 'data-act': 'run', onclick: () => runIt(p.id), text: '▶ Run' }),
+      el('button', { class: 'btn primary', 'data-act': 'run', onclick: () => runIt(p.id), text: '▶ Run', ...(runnable ? {} : { disabled: '', title: 'not an executable .pipeline: ' + v.why.join('; ') }) }),
       run && run.status === 'running' ? el('button', { class: 'btn', 'data-act': 'pause', onclick: () => ctl(run.id, 'pause'), text: '❚❚ Pause' }) : null,
       run && run.status === 'paused' ? el('button', { class: 'btn primary', 'data-act': 'continue', onclick: () => ctl(run.id, 'continue'), text: '▶ Continue' }) : null,
       run && (run.status === 'running' || run.status === 'paused') ? el('button', { class: 'btn', 'data-act': 'stop', onclick: () => stopIt(run.id), text: '■ Stop' }) : null,
@@ -75,7 +92,11 @@
         r.error ? el('span', { class: 'why', text: r.error }) : (r.held && run && run.status === 'paused' && run.paused && run.paused.task === k.id) ? el('span', { class: 'why ae-held', 'data-held': k.id, text: 'waits for you: ' + r.held.why + ' — then Continue' }) : (k.depends_on || []).length ? el('span', { class: 'why', text: 'after ' + k.depends_on.join(', ') }) : null,
         baseTxt ? el('span', { class: 'ae-base muted', text: baseTxt }) : null, ...decisions, again]); }));
     const head = run ? el('p', { class: 'muted', text: `run ${String(run.id).slice(0, 8)} · ${run.status} · started ${ago(run.startedAt)}${took(run) != null ? ' · ' + secs(took(run)) : ''}` }) : el('p', { class: 'muted', text: 'Not run yet.' });
-    $('ae-p-body').replaceChildren(btns, head, steps);
+    const file = v ? el('div', { class: 'ae-file' + (runnable ? '' : ' bad'), 'data-verdict': String(runnable) }, [
+      el('span', { class: 'mono', text: (v.files || []).map(f => f.file).join(' · ') || 'no .pipeline file' }),
+      el('span', { text: runnable ? ' ✓ an executable .pipeline' : ' ✕ not an executable .pipeline, not run:' }),
+      ...(runnable ? [] : v.why.map(w => el('div', { class: 'why', text: w }))), v.drift ? el('div', { class: 'why', text: v.drift }) : null]) : null;
+    $('ae-p-body').replaceChildren(btns, file || '', head, steps);
   }
   // 2026-11-10: a value a step's address needs, left empty, is asked for before the run starts (the engine answers { needs }), never a broken
   // address three steps in ("GET /api/repos//phases/map")

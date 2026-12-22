@@ -484,6 +484,51 @@ const eg = (...a) => require('child_process').spawnSync(process.execPath, [path.
         assert.ok(SPEC.some(s => s.key === 'cos.pipeline-retry'), 'a command row');
       } finally { flaky.close(); }
     });
+    await T('CP-21', 'PC12 slice e, his "just make every pipeline a .pipeline executable. enforce it.": every shipped .pipeline executable; a broken one named and refused (exec and run); a good one run as its file; the census and its rows', async () => {
+      assert.strictEqual(eg('test', 'cos/pipeline/test/executable.test.eg').status, 0, 'executable.eg\'s own tests');
+      // the gate: every .pipeline shipped in the repo must be executable, or this test fails, naming the file and why
+      const shipped = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.isDirectory()) { if (!/^(node_modules|\.git|data|_archive)$/.test(e.name)) walk(path.join(d, e.name)); } else if (e.name.endsWith('.pipeline')) shipped.push(path.relative(ROOT, path.join(d, e.name)).split(path.sep).join('/')); } };
+      for (const d of ['cos', 'idearium', 'clear-glass']) walk(path.join(ROOT, d));
+      assert.ok(shipped.length >= 4, 'the shipped .pipeline files found: ' + shipped.join(', '));
+      for (const f of shipped) { const v = (await req(M, 'GET', `/api/cos/pipeline/executable?file=${encodeURIComponent(f)}`)).body;
+        assert.ok(v.ok && v.executable === 1, `${f} is not an executable .pipeline: ${JSON.stringify((v.pipelines || [])[0] || v).slice(0, 400)}`); }
+      // a broken .pipeline in COS's nodes folder: named, with the validator's own words, and refused a run
+      const NE = require(path.join(ROOT, 'lib/node-export.js')); const nodes = path.join(tmp, 'data', 'pipeline', 'nodes'); fs.mkdirSync(nodes, { recursive: true });
+      const node = (name, tasks) => NE.toYaml(NE.wrap('pipeline', name, { id: name, format: 'nexus-pipeline', version: 1, name, tasks }));
+      fs.writeFileSync(path.join(nodes, 'pc12e-broken.pipeline'), node('pc12e-broken', [{ id: 'a', depends_on: ['ghost'], step: SET('x') }]));
+      fs.writeFileSync(path.join(nodes, 'pc12e-not-yaml.pipeline'), 'payload: [unclosed');
+      fs.writeFileSync(path.join(nodes, 'pc12e-good.pipeline'), node('pc12e-good', [{ id: 'a', step: SET('x') }, { id: 'b', depends_on: ['a'], step: SET('y') }]));
+      const c = (await req(M, 'GET', '/api/cos/pipeline/executable')).body; assert.ok(c.ok && c.total >= 3, JSON.stringify(c).slice(0, 300));
+      const broken = c.pipelines.find(p => p.name === 'pc12e-broken'); assert.ok(broken && !broken.executable && broken.why.some(w => /depends on "ghost"/.test(w)), JSON.stringify(broken));
+      assert.ok(c.pipelines.some(p => !p.executable && /pc12e-not-yaml/.test(p.name) && /could not be read/.test(p.why.join(' '))), 'an unreadable file is said, by its path');
+      assert.ok(c.pipelines.find(p => p.name === 'pc12e-good').executable);
+      assert.ok(c.pipelines.some(p => p.unfiled && /RAID's execution sequence/.test(p.name)), 'what is no .pipeline yet is said, not left out');
+      assert.ok(c.pipelines.findIndex(p => p.executable) > c.pipelines.findIndex(p => !p.executable), 'what is not executable comes first');
+      const rel = (n) => path.join(nodes, n);   // an absolute path inside COS's data
+      const no = await req(M, 'POST', '/api/cos/pipeline/exec', { file: rel('pc12e-broken.pipeline'), by: 'person' });
+      assert.strictEqual(no.status, 409, JSON.stringify(no.body)); assert.ok(/not an executable \.pipeline/.test(no.body.error) && /ghost/.test(no.body.error), no.body.error);
+      assert.strictEqual((await req(M, 'POST', '/api/cos/pipeline/exec', { file: rel('pc12e-good.pipeline'), by: 'agent:x' })).status, 403, 'an agent proposes');
+      assert.strictEqual((await req(M, 'POST', '/api/cos/pipeline/exec', { file: path.join(os.tmpdir(), 'outside.pipeline'), by: 'person' })).status, 403, 'outside Nexus and COS\'s data: not run');
+      // the good file runs as itself; its run finishes ok
+      const yes = (await req(M, 'POST', '/api/cos/pipeline/exec', { file: rel('pc12e-good.pipeline'), by: 'person' })).body; assert.ok(yes.ok && yes.runId, JSON.stringify(yes));
+      await wait(async () => { const r = (await req(M, 'GET', `/api/cos/automation/pipeline-runs/${yes.runId}`)).body.run; return r && r.status === 'ok'; });
+      // the file is the pipeline: changed on disk, exec runs the changed file (the engine's copy updated from it, same id)
+      fs.writeFileSync(path.join(nodes, 'pc12e-good.pipeline'), node('pc12e-good', [{ id: 'a', step: SET('x') }, { id: 'b', depends_on: ['a'], step: SET('y') }, { id: 'c', depends_on: ['b'], step: SET('z') }]));
+      const again = (await req(M, 'POST', '/api/cos/pipeline/exec', { file: rel('pc12e-good.pipeline'), by: 'person' })).body; assert.strictEqual(again.pipelineId, yes.pipelineId, JSON.stringify(again));
+      const r2 = await wait(async () => { const r = (await req(M, 'GET', `/api/cos/automation/pipeline-runs/${again.runId}`)).body.run; return r && r.status === 'ok' ? r : null; });
+      assert.deepStrictEqual(Object.keys(r2.tasks).sort(), ['a', 'b', 'c']);
+      // enforced at every door into the engine: an engine pipeline whose source file is broken is refused a run by id, with the reasons
+      const eid = await make('pc12e-broken', [{ id: 'a', step: SET('x') }]);
+      const held = await req(M, 'POST', `/api/cos/automation/pipelines/${eid}/run`, { by: 'person' });
+      assert.strictEqual(held.status, 409, JSON.stringify(held.body)); assert.ok(/ghost/.test(held.body.error));
+      // the console, the routes in the contract, the command rows
+      const line = (await req(M, 'POST', '/api/cos/cli', { line: 'pipeline-check', by: 'person' })).body; assert.ok(/ of \d+ pipelines are executable \.pipeline files/.test(line.lines[0]), JSON.stringify(line));
+      assert.ok(line.lines.some(l => /✕ pc12e-broken/.test(l)), JSON.stringify(line.lines));
+      const contract = J(path.join(ROOT, 'cos/manager/contract.json'));
+      for (const r of ['/api/cos/pipeline/executable', '/api/cos/pipeline/exec']) assert.ok(contract.routes.some(x => x.path === r), r + ' declared');
+      const SPEC = (await import(require('url').pathToFileURL(path.join(ROOT, 'idearium/cli/route-commands.js')).href)).SPEC;
+      assert.ok(SPEC.some(s => s.key === 'cos.pipeline-check') && SPEC.some(s => s.key === 'cos.pipeline-exec'), 'command rows');
+    });
   } finally {
     es.destroy(); mgr.close(); sup.shutdown({ by: 'test' }); tester.close(); emerge.close(); cortex.close(); ideariumStand.close();
     fs.rmSync(tmp, { recursive: true, force: true });

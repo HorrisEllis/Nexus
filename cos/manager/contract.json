@@ -659,6 +659,19 @@
     },
     {
       "method": "GET",
+      "path": "/api/cos/pipeline/executable",
+      "in": "?name=<pipeline> (may it run?) | ?file=<path to a .pipeline> (one file checked, nothing run)",
+      "out": "{ total, executable, not, drift, pipelines: [{ name, files: [{ file, from, kind, executable }], executable, why, drift, unfiled? }], allowed? } \u2014 PC12 slice e (2026-11-15), his \"just make every pipeline a .pipeline executable. enforce it.\": every .pipeline in Nexus, each one's verdict (cos/pipeline/executable.eg)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cos/pipeline/exec",
+      "in": "{ file, vars?, by }",
+      "out": "{ file, name, pipelineId, runId, status } \u2014 a .pipeline file run as it is; 409 with why when it is not executable; an agent's is a 403",
+      "personAct": true
+    },
+    {
+      "method": "GET",
       "path": "/api/cos/desktop/state",
       "out": "{ armed, mode: act|view, until, by, leftMs, backend, why } \u2014 PC9 (2026-11-11): the desktop driver, off until he arms it"
     },

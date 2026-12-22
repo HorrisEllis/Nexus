@@ -130,9 +130,6 @@ payload:
       - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC7_iterate_to_the_end_state
         files:
           - tests/modules/test-cos-pipeline.test.js
-      - with: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC12_every_pipeline_in_cos
-        files:
-          - tests/modules/test-cos-pipeline.test.js
     dangling: []
     lines:
       - layer 16 · blocked by PC8_operate_a_pipeline, PC11_nothing_sent_teaches_nothing
@@ -146,9 +143,6 @@ payload:
         tests/modules/test-cos-pipeline.test.js
       - >-
         same files as PC7_iterate_to_the_end_state with no order between them:
-        tests/modules/test-cos-pipeline.test.js
-      - >-
-        same files as PC12_every_pipeline_in_cos with no order between them:
         tests/modules/test-cos-pipeline.test.js
     edges:
       - from: docs/2026-11-08-pipeline-canvas-phasemap.spec::PC8_operate_a_pipeline

@@ -385,6 +385,64 @@ function createPipeline({ automation, idearium = null, call = null, dataDir } = 
     return { ok: true, files: results, systems: fetched, imported: results.filter(r => r.action === 'imported').length, updated: results.filter(r => r.action === 'updated').length, failed: results.filter(r => !r.ok) };
   }
   const sources = () => { try { return Object.entries(JSON.parse(fs.readFileSync(syncedFile, 'utf8'))).map(([file, v]) => ({ file, ...v })); } catch (_) { return []; } };
+  // ── PC12 slice e (2026-11-15) — James: "just make every pipeline a .pipeline executable. enforce it." ──
+  // census(): every .pipeline file in Nexus (COS's shipped folder, COS's nodes folder with each system's fetched copy, the engine's own folder),
+  // each read, typed and passed through the engine's validator here (YAML and the validator are JavaScript; Emerge has no YAML reader yet, CIE14),
+  // with PC12's sequences that are no .pipeline yet (registry.json pipelineSources.unfiled); the verdict is Emerge's (executable.eg).
+  // exec(file): the file runs as it is: its verdict first (refused with the reasons), then it is made the engine's copy (imported, or the copy
+  // updated from the file) and run.
+  const fileFacts = (file, { from, kind }, P) => {
+    const rel = path.relative(root, file).split(path.sep).join('/'), out = { file: rel.startsWith('..') ? file : rel, from, kind, read: false };
+    let text; try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return { ...out, readError: e.message }; }
+    let doc; try { doc = AN.parse(text); } catch (e) { return { ...out, readError: `not a node file: ${e.message}` }; }
+    const p = (doc && doc.payload) || {};
+    const v = doc.type === 'pipeline' ? P.validate(p) : { ok: true, problems: [] };
+    let shape = p; try { shape = P._clean(p); } catch (_) {}
+    return { ...out, read: true, type: doc.type || null, name: p.name || null, archived: !!p.archived, problems: v.problems || [], sha: sha(JSON.stringify(shape)) };
+  };
+  const pipelineFiles = (P) => {
+    const out = [];
+    const walk = (d, from, kind) => { let names = []; try { names = fs.readdirSync(d, { withFileTypes: true }); } catch (_) {}
+      for (const e of names) { if (e.isDirectory()) { if (!/^(runs|_archive)$/.test(e.name)) walk(path.join(d, e.name), e.name.replace(/^from-/, ''), kind); } else if (e.name.endsWith('.pipeline')) out.push({ file: path.join(d, e.name), from, kind }); } };
+    walk(shippedDir, 'cos (shipped)', 'source'); walk(nodesDir, 'cos', 'source'); walk(P.dir, 'the engine', 'engine');
+    return out;
+  };
+  // a .pipeline file named by a person: inside Nexus or COS's data only, and there
+  const pipelinePath = (file) => {
+    if (!file || !/\.pipeline$/i.test(String(file))) return { ok: false, code: 400, error: 'name a .pipeline file: { "file": "idearium/pipelines/idearium-build.pipeline" }' };
+    const abs = path.resolve(root, String(file));
+    const inside = (d) => { const r = path.relative(d, abs); return r && !r.startsWith('..') && !path.isAbsolute(r); };
+    if (!inside(root) && !inside(dataDir)) return { ok: false, code: 403, error: `${file} is outside Nexus and COS's data` };
+    if (!fs.existsSync(abs)) return { ok: false, code: 404, error: `no file ${file}` };
+    return { ok: true, abs };
+  };
+  async function census({ name = null, file = null } = {}) {
+    const P = await engineP();
+    let files, unfiled = [];
+    if (file) { const at = pipelinePath(file); if (!at.ok) return at; files = [fileFacts(at.abs, { from: 'asked', kind: 'source' }, P)]; }   // one file's verdict, nothing run
+    else { files = pipelineFiles(P).map(x => fileFacts(x.file, x, P));
+      try { unfiled = (JSON.parse(fs.readFileSync(path.join(__dirname, 'registry.json'), 'utf8')).pipelineSources.unfiled || {}).items || []; } catch (_) {} }
+    const v = await eg('executable', { files, unfiled, ...(name ? { name } : {}) });
+    if (v.ok === false) return { ok: false, code: v.code || 500, error: v.error || 'the verdict was not given' };
+    return v;
+  }
+  async function exec({ file, vars = {}, by = null } = {}) {
+    if (!by) return { ok: false, code: 400, error: 'say who asks: { "by": "person" }' };
+    const at = pipelinePath(file); if (!at.ok) return { ...at, error: at.error + ': not run' };
+    const abs = at.abs, P = await engineP();
+    const v = await census({ file });
+    const verdict = (v.pipelines || [])[0], facts = { file: verdict && verdict.files[0] ? verdict.files[0].file : file };
+    if (!verdict || !verdict.executable) return { ok: false, code: 409, error: `${file} is not an executable .pipeline: ${((verdict && verdict.why) || [v.error || 'no verdict']).join('; ')}`, why: (verdict && verdict.why) || [] };
+    const doc = AN.parse(fs.readFileSync(abs, 'utf8')), have = P.list({ includeArchived: true }).find(x => x.name === doc.payload.name);
+    let id;
+    if (have) { const u = P.update(have.id, doc.payload); if (u && u.ok === false) return { ok: false, code: 409, error: u.error }; id = have.id; }
+    else { const r = await AN.importNode(automation.engine(), fs.readFileSync(abs, 'utf8'), {}); if (!r || r.ok === false) return { ok: false, code: 409, error: (r && r.error) || 'not imported' };
+      id = r.pipeline ? (r.pipeline.id || r.pipeline) : r.id; if (!id) id = (P.list().find(x => x.name === doc.payload.name) || {}).id; }
+    const run = await P.run(id, { vars, wait: false });
+    if (!run || run.ok === false) return { ok: false, code: run && run.needs ? 400 : 409, error: (run && run.error) || 'not run', ...(run && run.needs ? { needs: run.needs } : {}), pipelineId: id };
+    return { ok: true, file: facts.file, name: doc.payload.name, pipelineId: id, runId: run.runId, status: run.status, by };
+  }
+
 
   // ── a request planned into its own .pipeline, end state first (plan.eg) — his "They build upon request, dynamically" ──
   const ideariumRoute = async (method, p, body) => { const a = await ask('idearium', `${method} ${p}`, body, 4 * 1024 * 1024); if (a.error) return { ok: false, why: `Idearium did not answer: ${a.error}` }; let j = {}, unread = null; try { j = JSON.parse(a.body || '{}'); } catch (e) { unread = e.message; }

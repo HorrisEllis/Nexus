@@ -40,6 +40,8 @@ const TABLE = [
   ['ask', 'ask [@ollama|@copilot|@guardian[:agent]] <your words>   (or: @ollama <your words>)', 'ask an agent, by the floating menu\'s own route (copilot\'s three ways); copilot is woken if asleep; default @copilot'],
   ['raid', 'raid <your words>', 'hand your words to RAID: kept as a .input node, drafted into a contract, its gaps asked of you; any line COS\'s table does not know goes the same way'],
   ['location', 'location [system]', 'where each system lives on this machine, its size, and whether it can be moved (and what holds it if not)'],
+  ['pipeline-check', 'pipeline-check [--all]', 'every pipeline in Nexus: is it an executable .pipeline file, and if not, why (PC12e, his 2026-11-15 "just make every pipeline a .pipeline executable. enforce it."); --all lists the executable ones too'],
+  ['pipeline-exec', 'pipeline-exec <file.pipeline> [name=value …]', 'run a .pipeline file as it is: its verdict first (refused with the reasons), then the file becomes the engine\'s copy and runs'],
   ['pipeline-sync', 'pipeline-sync', 'import every pipeline in Nexus into the Automation tab now: COS\'s own files and each system\'s, by its route; a system that does not answer is named'],
   // AE7 (2026-11-08) — James: "Then an api that eravos can use for the step. So needs full cli commands, events, nodes."
   ['automation', 'automation workflows | run <id> | step <type> [key=value …] | active | log [n] | catalogue | nodes | export <id> | import <file> | pipelines | pipeline <id> | pipeline-run <id> [open] | pipeline-resume <run> [redo,steps] [open] | pipeline-gate <pipeline> <task> debug|enforce|key=value|-key | pipeline-lean <pipeline> on|off | pipeline-agents <pipeline> <task> <agent,agent…>|- | runs [pipeline-id] | stop <run-id> | pause <run-id> | continue <run-id> | pipeline-export <id> [file] | systems-pipelines <system> | import-from <system> <id>', 'the automation engine COS runs: its workflows, a run, one step on its own (what an ERAVOS box calls), live runs, the log, the step kinds, workflows as nodes'],
@@ -307,6 +309,18 @@ function createCli({ restartCos = null, sup, resources = null, config = null, no
           for (const g of r.graphs) L.push(`  ${g.id.padEnd(17)} ${String(g.writers.length).padStart(2)} write · ${String(g.readers.length).padStart(2)} read · ${g.rows == null ? 'rows: ' + g.rows_why : g.rows + ' rows (' + g.rows_why + ')'}`);
           if (r.unknown.length) { L.push(`named in the code, not declared (${r.unknown.length}):`); for (const x of r.unknown) L.push(`  ${x.name} in ${x.in.join(', ')}`); }
           break; }
+        case 'pipeline-check': {   // PC12 slice e (2026-11-15)
+          if (typeof pipelineCensus !== 'function') throw new Error('the pipeline module is not up yet');
+          const r = await pipelineCensus({}); if (r.ok === false) throw new Error(r.error || 'the census did not answer');
+          L.push(`${r.executable} of ${r.total} pipelines are executable .pipeline files${r.not ? `; ${r.not} are not` : ''}${r.drift ? `; ${r.drift} differ from their source file` : ''}`);
+          for (const p of r.pipelines) { if (p.executable && !a.includes('--all') && !p.drift) continue;
+            L.push(`  ${p.executable ? '✓' : '✕'} ${p.name}${p.files.length ? '  (' + p.files.map(x => x.file).join(', ') + ')' : ''}`); for (const w of p.why) L.push(`      ${w}`); if (p.drift) L.push(`      ${p.drift}`); }
+          break; }
+        case 'pipeline-exec': {
+          if (typeof pipelineExec !== 'function') throw new Error('the pipeline module is not up yet');
+          need(1, row[1]); const file = a[0]; const vars = {}; for (const x of a.slice(1)) { const i = x.indexOf('='); if (i > 0) vars[x.slice(0, i)] = x.slice(i + 1); }
+          const r = await pipelineExec({ file, vars, by: by || 'person' }); if (!r.ok) throw new Error(r.error);
+          L.push(`${r.name} (${r.file}) runs: run ${r.runId}`); break; }
         case 'pipeline-sync': {
           if (typeof pipelineSync !== 'function') throw new Error('the pipeline module is not up yet');
           const r = await pipelineSync({ why: 'asked in the console' });
