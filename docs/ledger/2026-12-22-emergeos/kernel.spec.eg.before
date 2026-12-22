@@ -1,0 +1,598 @@
+// emerge/spec/os/kernel/kernel.spec.eg — the kernel core of EmergeOS (layer: kernel), in the spec compiler's shape (emerge/kinds/spec.eg).
+// One core, one file. His words in context.his, word for word (checked against the session transcript, 2026-12-20); the rest is the coder's
+// reading of his design and of the code, his to correct. Each part says in fails what breaks it and whether it is BUILT. When the core is laid
+// (core.exe new), this file moves into its spec slot. The whole: emerge/spec/architecture.spec.eg; his words in full: docs/emergeos.eg.
+field kernel : spec id "spec.emergeos.kernel" uuid "d901ac81-858c-445e-b89a-31af6b829d1c" {
+  field identity : identity id "spec.emergeos.kernel.identity" uuid "e4efff74-84af-4536-906a-129add48ce6e" {
+    name = "kernel"
+    kind = "core"
+    layer = "kernel"
+    file = "emerge/os/kernel/kernel.eg"
+  }
+  field context : context id "spec.emergeos.kernel.context" uuid "e9c30d5d-0568-4ada-a2ca-8581ca1fa4e8" {
+    sources = ["emerge/spec/architecture.spec.eg", "emerge/spec/os.spec.eg", "docs/emergeos.eg", "emerge/spec/cores-as-layers.note.eg"]
+    history = "Emerge lang/cie/core is BUILT: core, database, crossing, pulse, world, relational. Missing: wait (I1), the handshake, share by hash, becoming while running. The default core copies 105 files into every core."
+    relationships = ["hardware: stands on it", "constraint field and relational field: its own two fields", "memory: keeps what it changes", "every core of every layer: made from it, slotted into it"]
+    his = ["we build the main core as the kernal. this is going to be a new paradigm. non linear. constraint field runtime.", "the core is meant to be the map of the system and the manager of itself and data.", "every core is slotted, each scale is another slotted to hold the previous layers cores, each layer a bundle of its layers. recursive all the way down but none of them own the rest. and none of it is linear.", "look at the claude. huge idea. i want to replace binary with fields", "like i mean as far down as we can go. constraint fieldruntime", "we hsave uefi", "yes but it would still be agnostic right? everything we can replace. then we'd have full control. could opimize code at the binary level. then 3b could code in tiny pieces. the compiler could understand the boundaries. 3b could code anything"]
+  }
+  field intent : intent id "spec.emergeos.kernel.intent" uuid "ba14a4c5-adb6-4b19-8c3e-71f8f1a0fe80" {
+    functions = ["map", "register", "slot", "wire", "wait", "find", "share", "become", "revert"]
+    capabilities = ["database: gives map", "registry: gives registry", "slots: gives slots", "wiring: gives wired", "wait: gives waiting", "pulse: gives found", "share: gives shared", "become: gives reshaped"]
+    purpose = "the main core: the smallest core everything slots into, the map of the system and the manager of itself and its data"
+  }
+  field contract : contract id "spec.emergeos.kernel.contract" uuid "c85ff2a5-94a7-477a-ab82-219da53b8c58" {
+    holds = ["made from the kernel and slotted into its layer, owning no other core", "its components dumb, wired only by the core", "every crossing a FieldPacket, through the signal-to-noise filter, on the ledger", "nothing hardcoded: what it holds is data in its database"]
+    smallest = "two cores, one part used by its hash, the first deleted, the second still works"
+  }
+  field end_state : end_state id "spec.emergeos.kernel.end_state" uuid "28d99326-0a4e-451c-a5e3-fad2ab67e6dd" {
+    field e1 : expectation id "spec.emergeos.kernel.end_state.e1" uuid "7d7e44d1-a4d3-412e-9384-819f0f4d27f7" {
+      says = "everything slots into it"
+      needs = ["wired", "found"]
+    }
+    field e2 : expectation id "spec.emergeos.kernel.end_state.e2" uuid "e06a3250-1488-4eea-b1ee-829323543075" {
+      says = "it changes shape to fill a gap"
+      needs = ["reshaped", "waiting"]
+    }
+  }
+  field parts : parts id "spec.emergeos.kernel.parts" uuid "7ed9cafe-9ab3-4efe-9f6b-a447e220181a" {
+    handed = ["hardware core"]
+    field database : part id "spec.emergeos.kernel.parts.database" uuid "c0c985c3-8fd9-4e84-a939-510b36819c8e" {
+      takes = ["hardware core"]
+      gives = ["map"]
+      fails = "a command, event, unit or file the core uses that its database does not hold; BUILT (components, wires, commands tables)"
+      level = 0
+    }
+    field registry : part id "spec.emergeos.kernel.parts.registry" uuid "e8723075-cff6-4d90-8cdc-c886e88894b5" {
+      takes = ["map"]
+      gives = ["registry"]
+      fails = "a second registry beside the one component registry, or a relation to a layer or file not in it; BUILT in part"
+      level = 1
+    }
+    field slots : part id "spec.emergeos.kernel.parts.slots" uuid "538aaf71-6af9-4911-8f1f-9cb7b433013e" {
+      takes = ["registry"]
+      gives = ["slots"]
+      fails = "a core that owns another, or a layer not held by a slot of the one above; BUILT (tree/slots.eg)"
+      level = 2
+    }
+    field wiring : part id "spec.emergeos.kernel.parts.wiring" uuid "8af88e52-1041-4b0c-b722-750edb011bd6" {
+      takes = ["slots"]
+      gives = ["wired"]
+      fails = "a component wired to another component; only the core holds wires (DP1a, DP3); BUILT"
+      level = 3
+    }
+    field wait : part id "spec.emergeos.kernel.parts.wait" uuid "c0789c73-df4f-482e-bbf6-c596be9ddb85" {
+      takes = ["map"]
+      gives = ["waiting"]
+      fails = "a core that spends time when nothing is asked; NOT BUILT (I1)"
+      level = 1
+    }
+    field pulse : part id "spec.emergeos.kernel.parts.pulse" uuid "9f5fa4dd-35fa-42c7-9de5-d4623e97325f" {
+      takes = ["wired"]
+      gives = ["found"]
+      fails = "a core running that the others cannot find; BUILT"
+      level = 4
+    }
+    field share : part id "spec.emergeos.kernel.parts.share" uuid "03efd363-6460-49f8-9a25-f99bffc0957f" {
+      takes = ["found"]
+      gives = ["shared"]
+      fails = "a part shared by place, so deleting one core breaks another; share by hash; NOT BUILT"
+      level = 5
+    }
+    field become : part id "spec.emergeos.kernel.parts.become" uuid "fc0ab70f-8cda-47e1-a06d-96281ceec34d" {
+      takes = ["shared"]
+      gives = ["reshaped"]
+      fails = "a change of shape with no way back, or with no brake (B1 refuse, B2 not the same answer twice, B3 no flipping); NOT BUILT"
+      level = 6
+    }
+  }
+  field axioms : axioms id "spec.emergeos.kernel.axioms" uuid "271b1310-f4c1-4a79-8e26-32f2f6c8886a" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
+  }
+}
+
+// ADDENDUM 2026-12-21 — FIELDS IN PLACE OF BINARY, AS FAR DOWN AS IT GOES (mapped; nothing built)
+// James Brooks, 2026-12-21: his four messages, the last four of context.his above. His seed of 2026-12-18, Nexus Idearium cc7f3c28: "Can we create a
+//   new form of bindary? Using fields? Like how low can we go? And how do we integrate the hardware with the least amount of friction as possible?"
+//   Logged in Idearium: 9a6f29b6, b5065b69, 8a402820. Ledger: Nexus docs/ledger/2026-12-21.ledger.eg e48 to e52.
+// END STATE: from the firmware's door up, nothing is kept, run or carried as bytes Emerge does not know the meaning of: what is kept is a field (the
+//   virtual disk, EO4), what runs is what the field admits (EO3), what crosses is a FieldPacket (EO7), and every byte the CPU reads is written by Emerge
+//   from a unit whose bounds it knows; so a 3b writes one tiny unit, and the compiler knows where it begins and ends, down to its bytes.
+// HAVE (measured 2026-12-21):
+//   every byte is Emerge's own: lang/native/x64.eg:1 (an x86-64 encoder and two-pass assembler, in Emerge); codegen.eg:1-2 (no libc); both
+//     compilers build themselves to the same bytes (Nexus docs/ledger/2026-12-21.ledger.eg:341).
+//   one code, three doors: Linux (lang/native/rt.eg), Windows (rt_win.eg), UEFI (lang/native/efi.eg and efi/, runs in QEMU: the same ledger :341).
+//     Everything above the door words is the same .eg on all three: that is how far it is agnostic today.
+//   the boundaries: lang/cie/one_unit/measure.eg:43 units(ast), which functions are one unit (one names the other, they share a let or var, one reads
+//     what the other puts); the spec compiler parts a spec by takes, gives and level (this file's parts).
+//   the field: the constraints table (os.spec.eg:220, its first part), the relational field (lang/cie/crf.eg:10), sigma and delta (lang/cie/sigma_delta.eg).
+// GAP:
+//   (capability) the run is linear (os.spec.eg:220): steps in order, not what the field admits.
+//   (capability) agnostic stops at the CPU: lang/native writes x64 only (x64.eg; no other instruction writer there). Another CPU (ARM, RISC-V) needs its
+//     own writer beside x64.eg, under the same door words: the hardware core's (EO8).
+//   (understanding) the compiler knows a unit's bounds in the code, not in the bytes: a program's lineage keeps each file's hash (emerge.exe.lineage:
+//     74 build.module, each id, path, hash) and the whole output's size (build.output bytes), not which bytes came from which unit. So one unit's bytes
+//     cannot yet be found, changed or made smaller alone.
+//   (constraint) a part cannot state its own examples; the kernel is not opened from the OS spec (SC-S6, kinds/spec/spec-compiler.spec.eg:335, not
+//     built) (Nexus ledger 2026-12-21 e47).
+// THE FLOOR (the coder's, measured against the machine): the CPU reads its instructions as bits, and no program changes that. Everything above the
+//   instruction bytes can be a field. Below them needs hardware that is not binary: his 12-18 "integrate the hardware", the far end of EO8.
+// ORDER (the coder's, his to change):
+//   F1 each unit's bytes kept with the unit: where in the output each unit's bytes are, in the lineage beside its hash.
+//   F2 a unit's bytes made again alone when that unit changes: the bound a 3b codes inside, and the place to make it faster.
+//   F3 the run as what the field admits: wait (I1, this file's part wait) first, then the constraints table says what runs.
+//   F4 the disk as a field (EO4).
+//   F5 another CPU's writer beside x64.eg: agnostic below the door.
+// BUILT: nothing.
+
+// ADDENDUM 2026-12-21 (b) — F1, EACH UNIT'S BYTES IN THE LINEAGE (building)
+// James Brooks, 2026-12-21: "stop. i want this built the" · "the binary" · "as deep as we can. what you said earlier" · "fields in place of binary?
+//   also the compiler is meant to copy a new iteration automatically that way it doesn't lose versions, but i guess thats warp 2 anyways." ·
+//   "your building in idearium right leaving the core pieces of the original uefi alone?" · "log in idearium. then f1". Idearium: 6631327b,
+//   0e6bd01b. Nexus ledger 2026-12-21 e70 to e79.
+// END STATE (F1 only): every program Emerge writes has, in its lineage, one build.units entry: a line per unit it carries, "<at> <bytes> <label>":
+//   where its bytes start counted from the code's start, how many they are, and its first label (f:<module id>:<name> for a function,
+//   codegen.eg:170, the id the build.module entry beside it names with its hash). One entry, not one per unit: as small as it can be.
+// HAVE (measured 2026-12-21):
+//   the units: codegen.eg keep_reached (RB1) cuts the code at each function, lambda, module start and thunk, the data at each label, and keeps
+//     only those reached from the start; called at codegen.eg:2508, before the file writer.
+//   the sizes: x64.eg:141 item_size and :149 pad_to, the assembler's own rules. The only alignment codegen asks is 8, and every writer's code
+//     starts on a multiple of 8 (efi.eg:31 and pe.eg:122 at IMAGE_BASE + text_rva, a page; elf.eg:5-6 at 0x400000 + 120), so a place counted
+//     from 0 is the place from the code's start.
+//   the lineage: lang/native/lineage.eg:33-59 (build.begin, build.module, build.output), AD15b (emerge.adaptive.spec:328); one caller,
+//     emerge.eg:426.
+// GAP: the writers keep the addresses (x64.eg:196 labels) and the lineage never gets them; no unit's bytes can be found in a program.
+// HOW (the coder's): one new unit, lang/native/unit_bytes.eg, counts each kept unit's place and size from the items codegen gives the
+//   writer; keep_reached says where each kept unit starts; lineage.eg writes build.units before build.output (a list of maps cannot be a
+//   field: ledger_eg.eg:43; so a line each). The writers
+//   (efi.eg, pe.eg, elf.eg), the UEFI door (efi/), x64.eg and the platform cores are not touched: his "leaving the core pieces of the original
+//   uefi alone". Each code unit (a function, lambda, module start, thunk) keeps its own line; each run of data (strings, source places,
+//   constants) is one line, labeled data: measured, the compiler alone carries 14,911 units, 13,731 of them data (9,366 source places, 3,053
+//   strings); one line each made its lineage 393,282 bytes against 40,170 (his "i want this as small it we can, each piece").
+// PROOF: a program's bytes the same as before F1 (sha256 of first.eg built for UEFI: 89016971d5982d51... with the compiler of 02:30); its
+//   build.units lines end to end, no gap, no overlap; the compiler builds itself to the same bytes twice; unit_bytes.test.eg.
+// NOT IN F1: the place of the code inside the file (a writer's own), a hash per unit's bytes, making one unit's bytes again alone (F2).
+
+// ADDENDUM 2026-12-21 (c) — UNITS AS FIELDS, WITH THEIR RELATIONS (building)
+// James Brooks, 2026-12-21: "Fields?" · "Also ledger first. Then f2. This is kind of huge right?" Nexus ledger 2026-12-21 e82.
+// END STATE: in every program's lineage, build.units holds each unit as a field of its own (u<n>, in order), not a line of text: its label,
+//   where its bytes start (at), how many (bytes), and to: the labels of the units it reaches (each call or address it holds of another
+//   unit; a run of data is named data). So the program is described as one field: the units its nodes, what each reaches its relations,
+//   their bounds what must hold, and the lineage's hash chain its history; the floor stays (the CPU reads the bytes made from it).
+// HAVE (measured 2026-12-21): ledger_eg.eg:41 writes a map in a map as its own field (only a list of maps is refused, :43); a field's name is
+//   letters, digits, _ . - (:114), so the label is a value, not the name. keep_reached (codegen.eg, RB1) follows every kept unit's
+//   references (rel32, abs64) to the unit that owns the label, to decide what is kept, and then forgets them.
+// GAP: the references are forgotten; F1's units are lines of text in one field.
+// HOW (the coder's): keep_reached keeps each kept unit's references (KEPT_TO); unit_bytes.eg merged() turns them into labels (to); lineage.eg
+//   writes build.units { of, units: { u<n>: { label, at, bytes, to } } }. Nothing else changes; the program's bytes stay the same.
+// PROOF: first.eg for UEFI the same bytes as before; the compiler builds itself to the same bytes twice; every to names a unit in the same
+//   build.units; the lineage read back by the box reader; the sizes said (a field per unit costs its header).
+// NEXT: F2, its own addendum first.
+
+// ADDENDUM 2026-12-21 (d) — F2, ONE UNIT KNOWN AND MADE AGAIN ALONE (mapped; F2a, F2b built)
+// James Brooks, 2026-12-21: "Also ledger first. Then f2. This is kind of huge right?" Nexus ledger 2026-12-21 e84.
+// END STATE: when one unit's source changes, the compiler knows that unit and only it changed, says so in the lineage with its cause, and
+//   makes again only that unit's bytes; the program is the old one with those bytes in their place, the same bytes a whole build gives.
+// HAVE (measured 2026-12-21): each unit a field in the lineage with its place, size and what it reaches ((c)); the program's bytes in memory
+//   when the lineage is written (emerge.eg:426); a function unit named by its source (f:<module id>:<name>, codegen.eg:170).
+// GAP:
+//   (understanding) no unit carries a fingerprint of its bytes, so two builds cannot say which units changed.
+//   (understanding) the last build's units are gone when the next lineage is written (lineage.eg write removes it; LN-05).
+//   (capability) module ids follow load order and every local and data label comes from one counter (fresh(), codegen.eg:105-108): one
+//     change early renumbers every label after it, so a unit cannot yet be compiled alone with the same names (F2d's floor).
+// SLICES (the coder's, his to change; each its own entry, test, gate record):
+//   F2a each unit's fingerprint: sha256 of its bytes in the program, the code's place read from the program's own header (PE/UEFI: the
+//     first section's raw place; ELF: right after the program headers); the writers untouched.
+//   F2b each build says which units changed since the last: the last lineage read before it is replaced; build.changed { changed, added,
+//     removed } by label and fingerprint, before build.output, the module whose source hash changed as the cause.
+//   F2c only the changed units' bytes written into the program on disk, when every other unit keeps its place and bytes; proof: byte for
+//     byte the program a whole build gives; else the whole build, and why.
+//   F2d one unit compiled alone: labels counted per unit (not by one counter) and module ids by path, so a unit's names do not move.
+// NOT FASTER YET (measured 2026-12-21; an earlier "about 4 seconds" here was not measured): the compiler builds itself in 4.6 s (3.8 s
+//   before F1; the units, their fields, fingerprints and the last lineage read cost 0.8 s), first.eg in 0.5 s. F2's worth now is one unit
+//   known and touched exactly (debug, causal history, the 3b's tiny pieces), and the base of the speed loop.
+// BUILT (2026-12-21): F2a: code_at.eg reads the code's place from the program's header; each unit field carries hash (sha256 of its
+//   bytes there): 183 of 183 (first.efi) and 1,182 of 1,182 (the compiler) the same as dd + sha256sum read them. F2b: lineage.eg reads
+//   the last lineage before it replaces it; build.changed { since, changed, added, removed, moved, sources }.
+// MEASURED (F2c's floor): one function in a 93-unit program edited to the same size: changed ["f:m2:twice"], sources ["lib.eg"]; edited
+//   to grow: 46 of 93 units' bytes changed, because the data is laid after all the code (codegen compile_bundle) and every unit that
+//   reaches it sees it move. F2c needs a place that does not move when a unit grows (the data before the code, or room after each unit).
+// LEARNED: push(list, v) copies the list (15,000 pushes 1,103 ms, in place 54 ms); in F1 and (c) it took the compiler's build from
+//   3.8 s to 22.2 s; with lists in place (list[len(list)] = v) and lists by unit number for keep_reached's relations, 4.6 s.
+
+// ADDENDUM 2026-12-21 (e) — F2c AND F3: THE LINEAGE NEVER OVERWRITTEN, UNITS KEEP THEIR PLACES, THE FIELD LAYS THE PROGRAM (built)
+// James Brooks, 2026-12-21: "okay keep going until we replace fields. nothing hardcoded. also agnostic." · "just focus on f2" · "lineage is
+//   bound to the fingerprint and warp 2 ledger. doesnt overwrite" · "F2c: data that does not move, units written in place · F3 on: the field
+//   writes the program · these. use my framework to get there as effient as possible without losing quality or power or conintuity" ·
+//   "just get it donw". Nexus ledger 2026-12-21 e86. (F3 here is his pick from the coder's plan line; the first addendum's F3, the run as
+//   what the field admits, follows it.)
+// END STATE: every build of a program is appended to its lineage, chained to the one before, never overwritten; the next build lays each
+//   unit where the field (the last build) holds it, so after an edit only the edited unit and the units that reach it change their bytes,
+//   every other unit and the data keep their place and bytes; the lineage says how the program was laid.
+// HAVE: each unit a field with place, size, fingerprint, relations ((c), (d)); build.changed; the ledger appends after its head and reads
+//   its last entries without the whole (ledger_eg.eg chunks, head, append); the assembler pads with zero bytes (x64.eg:7).
+// GAP: (constraint) the lineage was replaced each build (AD15b's proof "a second build replaces it", LN-05: the coder's, reversed here by
+//   his words); (capability) the layout is made from nothing each build: one unit that grows moves every unit after it and the data (46
+//   of 93 measured, (d)).
+// BEFORE THE CAUSE: the cause is the layout forgotten between builds; the event a unit growing; the effects every later unit and every unit
+//   that reaches one moving.
+// DOWNSTREAM: F2d (a unit compiled alone) then only gives that unit's bytes; the field already says where they go.
+// SLOPE: one function that reads the places the field holds and lays the units there; no new format, nothing hardcoded (the room of each
+//   place is what the last layout left before the next unit; gaps are the assembler's own zero padding).
+// SMALLEST PIECE, ATTACKED: place.eg. _start must stay at 0 (the program's entry): if it cannot, the first layout, and the lineage says
+//   why. A unit laid where it was keeps its alignment (the same place). Places never overlap (each room ends at the next place). No lineage:
+//   the first layout, the same bytes as before, so every earlier proof holds. The lineage grows each build: only its last build is parsed.
+// F3 HERE: the field lays the program: where every byte goes is read from the field; the compiler gives each unit's bytes. The field alone
+//   writing a program with no compiler needs F2d: not in (e).
+// PROOF: as e86's plan 5.
+// BUILT (2026-12-21): lineage.eg write appends each build after the last one's head in one append (append_file), never removes;
+//   lineage_last.eg reads only the last build (from its build.begin), once a build; lineage_changed.eg holds F2b's changed_since; place.eg
+//   lays the units; codegen set_last/laid; emerge.eg gives the field before compiling; build.units says laid: first, field, or why.
+// MEASURED (2026-12-21): no lineage: the same bytes as before (first.efi 6412ea8947e45bb1; the compiler to a fixed point). Laid from the
+//   field: the same bytes again, build after build (first.efi 3 builds; the compiler 6). The 93-unit program, twice grown (437 to 1,320
+//   bytes): changed ["f:m2:twice", "init:m3"] (was 46 of 93): twice after the data, its old place zeros, init:m3 its one caller; the data
+//   kept at 49,203; every byte that differs between the two programs is in twice's old place (294), twice's new place (111), init:m3's
+//   call (4) or the header's sizes (6). The compiler's build over its own lineage: 4.4 s first, then 5.0 to 5.2 s with 6 builds kept (3.3
+//   MB); before one append per build it grew 2.3 s a build (ledger_eg.eg append_all reads and rewrites the whole file for each entry).
+// OPEN: each build keeps all its units (550 KB a build for the compiler): only what changed could be kept; ledger_eg.eg append_all
+//   still rewrites every other ledger whole on each append (the deepest cause, every ledger, not changed here: his to say).
+
+// ADDENDUM 2026-12-21 (f) — F2d, A UNIT COMPILED ALONE: FIRST, NAMES THAT DO NOT MOVE (F2d-1 built)
+// James Brooks, 2026-12-21: "f2d" · "* Make a unit's names not move * uuid" · "?". Nexus ledger 2026-12-21 e88, e89.
+// END STATE (F2d): an edit compiles only what changed; the field lays it and keeps the rest; the program the same bytes a whole build gives.
+// MEASURED (2026-12-21, the compiler building itself, 4.46 s): read and check 79 modules 1,689 ms (parse 1,082, lower 467, defaults 168,
+//   one-unit rule 133); generate ~660; keep_reached 436; place 214; assemble and write 616; lineage 425; the rest ~400. A small program:
+//   464 ms. So a one-function edit spends almost all of it on what did not change.
+// GAP (understanding): a unit's name moves when something else changes: module ids by load order (emerge.eg 'm' + count), every other
+//   label from one counter for the whole build (codegen fresh), the lineage's unit fields by their order (u0001). A unit cannot be found
+//   again, or compiled alone under the same name, until its name is made from what it is.
+// SLICES (the coder's, his to change):
+//   F2d-1 names that do not move: a module's id from its path (m + the first 8 hex of its sha256, more when two paths meet); fresh()
+//     counted per module and named with it; each unit's field in the lineage named by the uuid of its label (crf.eg uuid_of: "the same
+//     ask, the same uuid: nothing random, nothing guessed"). Names only: the program's bytes stay the same.
+//   F2d-2 each module's interface in the field: the names it declares and each function's parameters (all codegen's declare_module
+//     reads of another module), its defaults; so a module can be compiled against the others without reading them.
+//   F2d-3 a changed module compiled alone against the kept interfaces; its units laid by the field; the rest of the program taken from
+//     the last program at the places the field holds; proof: byte for byte the whole build laid from the same field; time measured.
+// PROOF (F2d-1): the same program bytes as before; a module added ahead of the others moves no unit's name; the tests.
+// BUILT F2d-1 (2026-12-21): emerge.eg module_id(path); codegen fresh() per module (lbl_of); lineage.eg names each unit's field u + the
+//   uuid of its label (database/boxed.eg uuid_of; lineage.eg's _pad gone).
+// MEASURED: the same bytes (first.efi 6412ea8947e45bb1; a program with a lambda 46b655c352f7c3cf by the compiler before and after); the
+//   compiler to a fixed point. A module added ahead of the others: before, every unit renamed (f:m2:add to f:m3:add, f:m3:show to
+//   f:m4:show, lam7231 to lam7236); now none (f:m9e553858:add, lam:m9e553858:27 stay), only the new module's units are new.
+// F2d-2 AND F2d-3, HOW (2026-12-21, his "get it done"; Nexus ledger e91; the coder's):
+//   OWNED: every unit and data item has an owner, its module or _ (the start, the thunks, the roots table). Strings, function records
+//     (sfn:), source places are kept once per module, not once per build, so a module's output is made from its own source and the
+//     interfaces it uses. Data is laid as one block per owner: face:<id> (what declare_module makes: the module's slots), data:<id>
+//     (the rest it makes), data:_.
+//   JUMP: a code unit that outgrows its place leaves a 5-byte jump there (E9 rel32, x64.eg:63) to its body after the end (its label
+//     <label>:moved), so nothing that reaches it changes; _start never moves.
+//   MARKS: each unit's labels that another owner reaches, with their offsets, kept in its field (marks).
+//   F2d-2: build.module keeps each module's interface (lets, fns and their parameters, file, defaults); build.begin the compiler's own
+//     hash (self).
+//   F2d-3: when the last build is by the same compiler, for the same target (windows first: pe.eg has no relocations), and only module
+//     sources changed (no module added or gone, no interface changed): only those modules are read and compiled; every other unit comes
+//     back as its bytes from the last program, with its label and marks; the same place and the same writer lay it all. So it is the
+//     whole build laid from the same field, by construction. Anything not found (a label, a thunk): the whole build, and why. --whole
+//     forces the whole build (his switch, and the proof's).
+// F2d TASKS (2026-12-21, his "save the tables. for another session"; Nexus ledger e91; about two sessions of work left). State: DONE (built,
+//   measured), DISK (written into the file, not built, not tested), DRAFT (saved outside the tree), OPEN (not begun). The Emerge tree is
+//   mid-change: codegen.eg is DISK work, so it does not build with today's place.eg (codegen calls place with 6 arguments). Copies from
+//   before the change (the F2d-1 state, gate v7): D:/Emergence/Nexus/docs/ledger/2026-12-21-f2d/before/ (codegen.eg,
+//   place.eg, unit_bytes.eg, lineage.eg, emerge.eg, kernel.spec.eg, tests); the change so far: ../codegen.inprogress.diff.
+//
+//   STEP 1  OWNED: each unit and data item has an owner, so a module's output is made from its own source and the interfaces it uses
+//   | task | what                                                                                     | where (codegen.eg)       | state |
+//   | 1.1  | owner per code cut (CUT_OWNER), per data item (DATA_OWNER via d/owner_now), face marked   | :90-99, :120-129, :2437, | DONE  |
+//   |      | while declare_module runs (DATA_FACE); mod = null at bundle start and before gen_thunks   | :2458, :2486, :2533-2565 |       |
+//   | 1.2  | strings kept once per owner (key owner + text)                                           | str_label :180           | DONE  |
+//   | 1.3  | function records per owner, sfn:<who>:<label>; BT_USED for the thunks                    | :213-219, gen_thunks     | DONE  |
+//   | 1.4  | source places per module (key mod.id + place)                                            | set_loc :235             | DONE  |
+//   | 1.5  | keep_reached: whose[] (each unit's owner), CROSS (labels reached across modules),         | :2663-2719, owner_mod    | DONE  |
+//   |      | KEPT_OWNER, {reach: label} items followed but never assembled (x64.eg:165 refuses them)  | :2735                    |       |
+//   | 1.6  | a data unit whose items have two owners refused (keep_reached splits data at labels)     | keep_reached             | DONE  |
+//   | 1.7  | the coder's F1 bug: a second "var UNITS" (the platform's is :34); mine renamed LAID_UNITS | :90, units()             | DONE  |
+//
+//   STEP 2  PLACE: data one block per owner; a grown code unit leaves a jump; marks
+//   | 2.1  | place(items, starts, code, owner, last, cross) → { items, units, extra, laid }           | place.eg                 | DONE  |
+//   | 2.2  | place.test.eg: the same, the grown unit's jump, data blocks by owner, _start kept        | place.test.eg            | DONE  |
+//   | 2.3  | unit_bytes.merged(units, code, to, owner, extra): data named by owner tag (not "data"),  | unit_bytes.eg + test     | DONE  |
+//   |      | each unit with owner and marks; each jump an extra unit                                  |                          |       |
+//   MEASURED (Nexus ledger e101, e102; the coder, session 898bc378): steps 1-2 built. Found and fixed on the way: the owner block sat inside
+//     keep_reached's first loop (it would have run once); place's fallback laid the old order (each owner's block would overlap); a unit with
+//     no label never gets a jump. The compiler to a fixed point (77f3fd8dce4c67c3); place 4, unit_bytes 4, code_at 1, lineage 10,
+//     relationships 4 passed. Cost: the compiler 4,809,728 to 5,643,264 bytes (+17%; why not measured: strings and function records one per owner is the likely cause),
+//     its self-build 6.6 s to 7.8 s (+19%), both on the same machine the same minute. test/lineage_view.test.eg does not build, before
+//     and after: it calls LN.entries with 4 arguments since F1 gave it 5.
+//
+//   STEP 3  DEFAULTS: KNOWN_DEFAULTS is one table every module's desugar writes into (emerge.eg:47, :230; defaults.eg:73-80), so a module's
+//     code depends on every module loaded before it; also a bug today: a module's own fn without defaults whose name an earlier module's
+//     fn with defaults has gets its calls rewritten to an entry that does not exist
+//   | 3.1  | each module desugared with a copy of the prelude's table only (PRELUDE_DEFAULTS, set     | emerge.eg load_as        | DONE  |
+//   |      | from MODULE_DEFAULTS["<prelude>"] once the prelude is read) plus the used modules' tables |                          |       |
+//   MEASURED (Nexus ledger e104, e105; the coder, session 898bc378): built as desugar's own table: a copy of the prelude's (PRELUDE_DEFAULTS),
+//     less the names of the module's own fns with no default (the prelude case of the same bug), plus its own. test/defaults_own.test.eg: the
+//     compiler before step 3 refuses it ('the builtin _f__1 is not in the native subset yet'), after it 1 passed. The compiler to a fixed
+//     point (94a2ffbc14a8cb08); the step-2 compiler builds the same bytes from these sources: no module of the compiler met the bug.
+//
+//   STEP 4  F2d-2, THE INTERFACE IN THE FIELD
+//   | 4.1  | source_of(path, raw, text) split out of load_as (:183-196): the source as joined from its | emerge.eg                | LATER |
+//   |      | parts, read without parsing; a module's whole = sha256 of it (hash stays the file's own)  |                          |       |
+//   | 4.2  | build.module + whole, face (its Lets and FnDecls with their parameter count, in order),   | lineage.eg (200 lines:   | DONE  |
+//   |      | defaults (defaults.table_of); build.begin + self (sha256 of program_path()), mode (test)  | a new file if it grows)  |       |
+//   | 4.3  | unit fields + owner, marks                                                                | lineage.eg entries_since | DONE  |
+//   | 4.4  | test: a build's modules carry face and defaults; units carry owner and marks              | test/lineage.test.eg     | DONE  |
+//   MEASURED (Nexus ledger e106, e107; the coder, session 898bc378): 4.1 LATER: F2d-3 refuses a core with parts (CORE_ROOT) into the whole
+//     build, so a module's hash (its file's own text) is enough for now. Built: face.eg (face_of, items_of) and face_defaults.eg (one unit each:
+//     the one-unit rule refused them as one file); build.begin + self, mode; build.module + face, as, defaults, file; each unit + owner, marks
+//     ("<at> <label>"); a unit's to names another owner's data by that data unit's own label (unit_bytes._reached; owner_mod moved there
+//     from codegen, one copy). Tests: face 1, face_defaults 1, lineage 11 (LN-11), unit_bytes 4. The compiler to a fixed point
+//     (0af9027ef5c90d23), its code the same as step 3's compiler makes of these sources. Cost: one build's lineage of the compiler 869,231 to
+//     1,649,186 bytes (marks and exact to).
+//
+//   STEP 5  F2d-3, A CHANGED MODULE COMPILED ALONE (windows first: pe.eg has no relocations)
+//   | 5.1  | when: same self, target, main, mode; the program's sha256 = the last build.output's; every| last_plan.eg             | DONE  |
+//   |      | module's file there; no <...> module changed. Else the whole build, and why. --whole flag | emerge.eg --whole        |       |
+//   | 5.2  | unchanged modules: ids, MODULE_DEFAULTS, PRELUDE_DEFAULTS seeded from the lineage, not    | emerge.eg main, before   | DONE  |
+//   |      | read; changed ones loaded; their uses, face, defaults must equal the stored, no new module| load("<runtime>/rt.eg")  |       |
+//   | 5.3  | modules in the stored order; an unchanged one is { id, path, uses, hash, whole, cause,    | emerge.eg stand_in       | DONE  |
+//   |      | ast: { items: its face as Let/FnDecl(params), file }, back: true }                        |                          |       |
+//   | 5.4  | codegen: a back module's units put back as cuts (code, owner the module) and one data     | codegen compile_bundle   | DONE  |
+//   |      | block (mod set, so data:<id>): its bytes from the program (code_at + at) split at marks,  |                          |       |
+//   |      | {label} items at the marks, {reach} items for its to (bt: ones into BT_USED); its face    |                          |       |
+//   |      | made by declare_module, not put back; _ units made again                                  |                          |       |
+//   | 5.5  | refused into the whole build, with the reason: a reach label not found; a back unit not   | last_verify.eg           | DONE  |
+//   |      | kept; any raise; a changed owner's mark at another address than the field holds          |                          |       |
+//   MEASURED (Nexus ledger e108-e110; the coder, session 898bc378): built as last_plan.eg (the last build, self, target, main, mode, the
+//     program's sha256), back.eg (a unit's items from the last program: its bytes, a label at each mark, reach items; a data block given back
+//     whole, its labels after the first inner, its opening padding an alignment), last_verify.eg (each unit given back at the same place with
+//     the same bytes, what it reaches where it was), emerge.eg stand_in, same_shape, back_units, whole_instead (the compiler runs itself
+//     again with --whole and says why), codegen set_back, give_back, reach_back, keep_reached and place keep inner labels. Found on the way:
+//     a unit that moved was named in to by its body (<label>:moved), its callers' bytes reach the jump: unit_bytes._reached names it by its
+//     old label (unit_bytes test 5); a use by the alias box was written as a key of the ledger's text, where box is a word, and the
+//     compiler's lineage did not read: as and defaults are lists of strings. Refused into the whole build, by design: a module's face, uses
+//     or defaults changed; a function the last program never held (never reached) now reached; a core with parts; a uefi program (6.4).
+//
+//   STEP 6  PROOF
+//   | 6.1  | the whole build: fixed point in both places; first.efi and the programs run              |                          | DONE  |
+//   | 6.2  | a small program, one module edited: the build from the last equals, byte for byte, the   | scratch f1/                | DONE  |
+//   |      | --whole build over a copy of the same lineage and program                                |                          |       |
+//   | 6.3  | the compiler itself, the same; time against the whole build (4.46 s; keep_reached, place, |                          | DONE  |
+//   |      | assemble, lineage stay about 1.7 s of it: an estimate, not measured)                     |                          |       |
+//   | 6.4  | uefi: abs64 places are needed for .reloc (efi.eg:12, :34): the whole build there until    |                          | DONE  |
+//   |      | the marks carry them                                                                      |                          |       |
+//   MEASURED (Nexus ledger e109, e110): the compiler to a fixed point (6637ccf075ba8e43). A program of 3 modules, 7 edits, each against the
+//     --whole build over a copy of the same lineage and program: all 7 the same bytes; 5 from the last (b grows and moves, a grows with b
+//     given back moved, b shrinks, b's data changes, main edited: 1 of 5 modules compiled), 2 whole by design (a gains a fn; main reaches
+//     it, never in the last program). The compiler itself, the same bytes each: last_plan.eg edited 1 of 94 modules compiled, 3.1 s against
+//     7.9 s whole; codegen.eg edited 3 of 94, 4.1 s against 8.1 s; back.eg and face.eg edited 3 of 94, 3.3 s against 8.3 s (codegen.eg and
+//     the 9 modules it uses are in the compiler twice, by two paths: cie/self.eg:19, cie/units.eg:22, core/compile.eg:10; before F2d). uefi:
+//     first.efi (97c8992982b3ae8b, laid by owner since step 2) built whole and said why, the same bytes twice; run in a QEMU of the coder's
+//     (edk2, no window): 'Emerge, on uefi' and 'a sum: 499500, a point: 3.375'; made.txt not seen in the folder (QEMU's fat folder does not
+//     reliably write back): not measured. 6.1 in Nexus: its compiler to a fixed point (eb9b747f937aac6c, from its installed 91dce73cfc3fcf5d),
+//     from the last 1 of 75 modules compiled, 2.5 s against 6.2 s whole, the same bytes.
+//
+//   STEP 7  CLOSE: tests (place, unit_bytes, lineage, code_at, kernel spec, the new file's); emerge --record in Emerge; Nexus by diff only
+//     (its codegen.eg, emerge.eg have drifted: diff -u backup→new, patch --dry-run, sed the hunks that fail); emerge-lock.js --write;
+//     install with Nexus docs/ledger/2026-12-21-f2d/carry/carry.exe (the lineage appended, never overwritten); the ledger closed.
+//   MEASURED, CLOSED (Nexus ledger e111-e113; the coder, session 898bc378): Emerge gate version 11, Nexus gate version 9 (Nexus by diff: its
+//     emerge.eg and codegen.eg are behind Emerge's by more than F2d; only F2d's hunks applied, main's by hand without the one-unit line it
+//     does not have); the tests above and back's, face's, face_defaults's, relationships, defaults_own passed in both; emerge-lock.js --write;
+//     installed in both, the old kept as bin/emerge.exe.before-f2d: Emerge 6637ccf075ba8e43 (was b75354e421c52f8e), Nexus eb9b747f937aac6c
+//     (was 91dce73cfc3fcf5d), each build's lineage carried (chain verifies), each installed compiler builds itself to its own bytes. F2d done:
+//     an edit compiles only what changed; the field lays it and keeps the rest; the program the same bytes a whole build gives.
+
+// ADDENDUM 2026-12-21 (g) — F4a, THE PROGRAM KEPT AS ITS FIELD: GIVEN BACK FROM THE LEDGER ALONE (built)
+// James Brooks, 2026-12-21: "so fields replaced byes" · "we were doing that. look at the ledger." · "no i want it fucking done. get it done.
+//   bottom up." · "what about using something like fieldpackets beome" · "so it could become a compiled version from the ledger alone, like to
+//   not need the compiler? the other idea if this one doesnt work" (the other: "we could build the smallest version of the compiler we can
+//   maybe?"). Nexus ledger 2026-12-21 e115.
+// END STATE: a program's lineage keeps every byte of it: each unit's bytes in its own field, written once (the first build that holds its
+//   fingerprint; a later build names that entry), and the file's frame (its bytes before the code and after its last unit). The program is
+//   given back from the lineage alone, with no compiling: emerge --revert lays each unit's bytes at its place, the frame around, and writes
+//   nothing unless the sha256 is the one build.output holds (FieldPacket's revert: "it did not come back as it was, so nothing was written").
+//   The program file is no longer the keeper of the bytes: a build from the last with the file gone reverts it first.
+// HAVE (measured 2026-12-21): each unit a field with its place, size and fingerprint ((c), (d)); the code's place in the file (code_at.eg);
+//   F2d gives units back as bytes, read from the program file (back.eg); FieldPacket's become keeps a file's bytes as hex in a ledger entry
+//   and its revert checks them by sha256 before writing (FieldPacket src/commands/become.eg, src/ledger/reverted.eg); hex() writes hex;
+//   the prelude's from_hex reads it back, a string per character (lang/core/prelude.eg:404): too slow for a compiler's 5.7 MB.
+// GAP: (capability) the lineage holds each unit's fingerprint, not its bytes; the frame is nowhere but the file; nothing writes a program
+//   from its lineage.
+// THE FLOOR: the CPU still reads the bytes; they are written out from the field when the program is to run. Today Emerge lays them (the one
+//   first program); at the disk (F4) the loader would.
+// HOW (the coder's): lineage.eg: each unit field + hex (its bytes) or in (the seq of the build.units entry that holds them, from the last
+//   build's fields); build.output + head and tail (hex). reverted.eg (new): the last build's units from their hex, the in entries read alone
+//   (ledger_eg.eg chunks), laid by place with zeros between, head and tail around, checked by sha256. emerge.eg --revert <program> [-o out].
+//   last_plan.eg: a program not on disk, or not the one written, reverted from its lineage. prelude from_hex read through bytes() (the same
+//   refusals); carried.eg made again by carry.eg.
+// PROOF: the compiler's program deleted, emerge --revert gives the same sha256; a build from the last with the program gone equals the
+//   --whole build; the lineage's size per build and the time of a revert, measured.
+// James Brooks, 2026-12-21, once it worked: "if that works. you need to take note. like that is huge. that a a tiny backup system. that
+//   might be biggger than the binary unit accomplishmeny. like will need to document extensively" (Idearium cae54963; his e115 words:
+//   52966566, bfc78c7f, b7824a7d). Nexus ledger 2026-12-21 e115 to e117.
+// BUILT: lineage.eg _kept, _frame (build.units kept = true; build.kept { of, units: { u<uuid of label>: { hash, kept } } } after build.changed;
+//   build.output + head, tail); lineage_last.eg reads a build without its build.kept; reverted.eg (new) and reverted.test.eg (3 tests);
+//   emerge.eg --revert <program> [-o out]; last_plan.eg reverts a program not there or not the one written; prelude from_hex through bytes()
+//   (_hex_digit gone, no other user); ledger_eg.eg chunks trims an entry whole only when it starts blank; carried.eg made again by carry.eg
+//   (carry of the core before the change gave the same carried.eg, byte for byte).
+// MEASURED (the coder, session 898bc378): the compiler to a fixed point (4f2c47e3145f2550). Its program deleted: emerge --revert gave it back
+//   from its lineage alone in 5.1 s, 5,754,368 bytes, the same sha256; it runs and builds itself to the same bytes. first.efi (uefi) deleted
+//   and given back: the same sha256 (97c8992982b3ae8b, the step-5 build's: F4a changes no program's bytes). The 3-module program, 7 edits,
+//   the program deleted before each build: the same 7 sha256 as F2d's runs, each equal to the --whole build. The compiler with its program
+//   deleted, built from the last: 1 of 95 modules compiled, the same bytes as --whole. Tests: reverted 3, place 4, unit_bytes 5, back 2,
+//   code_at 1, face 1, face_defaults 1, lineage 11, relationships 4, defaults_own 1, kernel.spec 9, ledger_v2 5 (from_hex).
+// COST, MEASURED: the first build that keeps a program's bytes: the compiler 13.6 s against 7.3 s, its lineage 13,604,766 bytes against
+//   1,672,366 (hex is twice the bytes; of the 5.5 s: hex() 1.2 s, quoting 0.5 s, the entry's text 2.5 s); a later build keeps only the
+//   fingerprints it had not: a whole build over that lineage 8.3 s, +1,684,336 bytes (no bytes kept). A revert 5.8 s (reading the kept
+//   entry through the box reader 2.4 s, from_hex 0.8 s). ledger_eg.eg chunks was 1.0 s of every build on a 17 MB lineage (trim of the kept
+//   entry), now not.
+// NOT YET: an earlier build given back (every version is in the lineage by its fingerprints; revert reads the last); the bytes kept raw, not
+//   as hex; hex() and the entry's text faster; the loader laying a program from its field at the disk (F4).
+
+// ADDENDUM 2026-12-21 (h) — F4, THE DISK AS A FIELD (EO4): MANY PROGRAMS, EVERY VERSION, EACH UNIT'S BYTES ONCE (built)
+// James Brooks, 2026-12-21: "i want all of the bottom done." · "anything we can. like like the binary units? are ours?" · "so do f4. do not stop.
+//   this is agnostic" · "like the moment it is done, tell me. before we run out of tokens". Nexus ledger 2026-12-21 e120.
+// END STATE: one file, the disk (a ledger, .eg, hash-chained), keeps programs as their fields: disk.program, a program's units (label, at, bytes,
+//   hash), its frame (head, tail) and its size and sha256, by name and version; disk.kept, the bytes of each unit whose fingerprint the disk did
+//   not have. A unit two programs or two versions share is kept once. Any program, any version on the disk, is given back from the disk alone.
+// HAVE: F4a (g): a program's last build given back from its lineage (reverted.eg), the layout and the sha256 check.
+// GAP: a lineage keeps one program; nothing keeps many in one place, nor gives back a version but the last.
+// HOW: reverted.eg parts in three: found (the kept bytes of the fingerprints asked, newest first, from entries of one kind), laid (units at their
+//   places, the frame around, the sha256 check), reverted (a lineage through them). disk.eg: keep(disk, out, name) takes the program's last build
+//   (the file when it is the one written, else given back from its lineage) and appends one entry for the bytes the disk had not and one for the
+//   program; given(disk, which) gives back "name" (its last version) or "name@n". emerge --disk <disk> --keep <program> [name]; emerge --disk
+//   <disk> --give <name[@n]> [-o out]. Agnostic: no door word; on UEFI the firmware reads the disk from the stick (EO4).
+// PROOF: a program kept in two versions, both given back with their sha256; the disk grows by the changed units' bytes, not the program's;
+//   first.efi; the compiler.
+// NOT IN F4 (the coder's, measured against what each door does): running a program from its field in memory with no PE or ELF. Windows fills
+//   a program's import table, Linux lays its stack, UEFI moves it by its .reloc; and the field does not yet say where each whole address sits
+//   (x64.eg assemble returns places; the lineage does not keep them; row 6.4). Ripple's coding of the disk (EO4) is not measured on bytes.
+// BUILT: reverted.eg parted into found, laid, reverted; disk.eg (programs, keep, given) and disk.test.eg (2 tests); emerge.eg --disk <disk>
+//   --keep <program> [name] and --disk <disk> --give <name[@n]> [-o out]. Emerge gate version 14, Nexus 12. Nexus ledger 2026-12-21 e120-e122.
+// MEASURED (the coder, session 898bc378): one disk, four programs: hello.exe@1 (56,832 bytes, 98 units, all new: the disk 173,338 bytes);
+//   hello.exe@2 after one module edited (4 units new: +47,022 bytes); first.efi (uefi, 187 units, 28 shared with hello.exe); the compiler
+//   (1,614 units, 75 already on the disk; kept in 5.1 s). All four deleted and given back from the disk alone with their sha256 (e302988e,
+//   92d37953, 97c89929, 69fb6a29; the compiler given in 3.8 s); hello@1 and @2 run. Nexus's and Emerge's compilers on one disk, each given back.
+//   Fixed points: Emerge 69fb6a29bff198f6, Nexus fbf27f6d6405796d; each installed gives itself back from its own lineage and builds itself.
+//   Units shared across platforms: 28 of first.efi's 187 were hello.exe's (Windows) bytes already.
+
+// ADDENDUM 2026-12-21 (i) — THE BYTES KEPT RAW: EACH UNIT'S BYTES ONCE, AT THEIR SIZE, BY THEIR FINGERPRINT (built)
+// James Brooks, 2026-12-21: "Spec then hex problem". Nexus ledger 2026-12-21 e123.
+// GAP (measured, (g) and (h)): the kept bytes are hex in the ledger, twice their size: the compiler's first keep 13,604,766 bytes of lineage
+//   against 1,672,366 without; 13.6 s against 7.3 s (hex() 1.2 s, quoting 0.5 s, the entry's text 2.5 s); a revert 5.8 s (the box reader on the
+//   kept entry 2.4 s, from_hex 0.8 s).
+// HOW (the gate's own way, lang/cie/change.eg:12 and 91-96: blobs/<sha256>, each file's bytes once by its hash): each unit's bytes, and the file's
+//   head and tail, in <ledger>.blobs/<sha256 of the bytes>, beside its ledger (a lineage's or a disk's). A unit's hash is already the sha256 of
+//   its bytes (lineage.eg:15), so a blob's name is the hash the field holds: the field says what and where, the blob is the floor, raw. A
+//   blob already there is not written again (across builds and versions, as before). build.kept and disk.kept keep which units were new
+//   (hash, bytes); build.output and disk.program keep frame { head, tail } as hashes. Entries of (g) and (h) (hex) still read. New unit:
+//   lang/native/blobs.eg.
+// THE COST OF IT (the coder's disagreement, said to him): a program travels as its ledger and its .blobs folder, two things, not one file.
+//   No text keeps bytes at their size: hex is 2 times, the densest printable text about 1.25 times.
+// PROOF: the compiler deleted and given back from its lineage and blobs with its sha256; the kept size and the times against (g)'s.
+// BUILT: blobs.eg (there, put, got; one unit: all named by their ledger through one path); lineage_kept.eg (kept, frame; parted from lineage.eg
+//   when it passed 200 lines: the compiler refused it, "part it, one unit to a file"); lineage.eg write() puts the blobs before the entries;
+//   reverted.eg found (blobs first, the hex of (g) and (h) after), frame, laid (bytes); disk.eg keep and given on blobs; disk.test.eg + 1 test
+//   (each blob named by the sha256 of its bytes; no hex in the disk). Nexus ledger 2026-12-21 e123.
+// MEASURED (the coder, session 898bc378), the compiler (5,802,496 bytes), fixed point a85edd87c07bd70b, against (g)'s hex:
+//   the first build that keeps its bytes 8.2 s (hex 13.6 s; keeping nothing 7.3 s); a later build 8.1 s;
+//   kept: lineage 2.2 MB + blobs 5.8 MB (1,590 files) = 8.0 MB on the first build (hex 13.6 MB); after two builds 9.7 MB (+1.7 MB of field);
+//   given back from its lineage in 0.81 s (hex 5.8 s), the same sha256; from a disk in 0.57 s.
+//   One disk, four programs (hello.exe @1 and @2, first.efi, the compiler; 6,018,560 bytes of programs): 1,086,886 bytes of field + 5,948,874 of
+//   blobs = 7.0 MB (hex: 13.0 MB); hello@2 cost 4 units; all four deleted and given back with their sha256; hello @1 and @2 run.
+//   A lineage kept in hex ((g)) still gives its program back (the installed compiler's, 69fb6a29bff198f6).
+//   Tests: disk 3, reverted 3, lineage 11, back 2, place 4, unit_bytes 5, code_at 1, face 1, face_defaults 1, relationships 4, defaults_own 1,
+//   kernel.spec 11, ledger_v2 5.
+// NOT YET: the blobs carried with a program to another machine are a folder beside its ledger (two things); blobs are not compressed.
+
+// ADDENDUM 2026-12-21 (j) — EVERY POINTER A UUID: A PIECE SAYS WHICH PIECE IT REACHES, NOT WHERE IT IS (built)
+// James Brooks, 2026-12-21: "is next a kernel?" · "make them uuids?" · "why not make the uuid derived from its fingerprint?" · "make it all a uuid"
+// Nexus ledger 2026-12-21 e148.
+// END STATE: in a program's lineage each unit has two uuids. Which piece it is: the uuid of its name (F2d-1), the same through every change.
+//   Which version it is: a uuid made from its fingerprint. The fingerprint is of its bytes with every place that holds another piece's address
+//   blanked, and beside each such place the uuid of the piece it reaches. So the same piece laid anywhere, in any program, is the same version.
+// HAVE (measured 2026-12-21): x64.eg writes a pointer as a number: rel32 (the distance) or abs64 (the whole address), true for one layout. The
+//   lineage says which units a unit reaches (to), not at which bytes. The demo program: 346 units, 1,890 reached; 22 of them reach themselves
+//   through others, so a uuid made of a fingerprint that holds the pointers' own versions cannot be worked out for them, and one changed unit
+//   would rename 14 others at the median and 253 at most. A pointer said by the piece's name has neither trouble.
+// GAP: (capability) the places of the pointers are known only while the assembler runs. (constraint) a unit given back (F2d-3) comes as bytes,
+//   its pointers already numbers; for the same reason a UEFI program gives none back (6.4: "until the marks carry them").
+// HOW (the coder's): points.eg finds each unit's pointers in the items the file writer gets (nothing of x64.eg, pe.eg, elf.eg, efi.eg touched);
+//   a jump inside one unit is left alone, it is true wherever the unit lies. version.eg blanks them and makes the uuid. lineage.eg gives each
+//   unit's field version, and keeps the version's words (the fingerprint, then a line a piece reached) once, as a blob by that uuid. filled.eg is
+//   the way back: a piece's bytes with its pointers filled in for a new place. A unit given back keeps the version its last build gave it.
+//   No program's bytes change. The whole fingerprint stays in the words, since a uuid holds half of it.
+// PROOF: first.efi, hello and the compiler the same bytes as before; pieces laid in another order and filled are what the assembler writes for
+//   that order; hello laid in reverse from its lineage alone prints its line.
+// THE DISK (his "make it all a uuid"; Nexus ledger e149): disk.eg kept a piece's bytes with addresses true for one program, named by 16 digits of
+//   their fingerprint. A program whose pieces all have versions is kept with each piece's bytes blanked, once, by their fingerprint; the version's
+//   words by its uuid; the program saying only which piece (uuid), which version (uuid) and where it lies, and the few numbers of its own: the
+//   code's address and where the machine's functions stand. Given back: filled, laid, and refused unless the whole is the sha256 it was.
+//   The head and tail of the file are not pieces: kept whole, as in (h). Disks written before are read as they were.
+// THE FLOOR (the coder's, measured against the machine): a CPU can only jump to a number, so the number is worked out when the piece is laid.
+// BUILT 2026-12-21 (e148, e149): Emerge lang/native points.eg, version.eg, blanked.eg, filled.eg, spots.eg, fingerprint.eg, unit_names.eg (parted from
+//   lineage.eg), versioned.eg, disk_pieces.eg; codegen.eg, lineage.eg and disk.eg joined to them; the same in Nexus. The installed emerge.exe is
+//   not yet this one, so what it builds has no versions until it is replaced.
+// MEASURED: hello and first.efi the same bytes as before (9d8f39396e6ed9f5, 97c8992982b3ae8b); the compiler builds itself to the same bytes. hello from
+//   its lineage alone with 70 of its 71 pieces elsewhere (the first, where the file says to start, kept its place): runs. The compiler with 1,419 of
+//   1,420 elsewhere: runs, and builds hello to 9d8f39396e6ed9f5. One disk with hello, first.efi and the compiler: each given back identical; 32 of
+//   first.efi's 187 pieces were there from hello. A disk written by the installed emerge.exe is read. Time: the compiler's first build 6.8 s, was;
+//   8.8 s, is; built again 2.8, 2.9. Kept on a disk 1.3 s, was; 4.0, is; given back 0.5, was; 2.6, is.
+// NOT YET: run from the disk with no file; a piece swapped while the program runs; (k). A UEFI program still gives no unit back between builds (6.4),
+//   though what 6.4 waited for is now in the lineage.
+
+// ADDENDUM 2026-12-21 (k) — A CRASH GOES BACK TO THE LAST VERSION THAT WORKED (mapped; not built)
+// James Brooks, 2026-12-21: "every layer hooks into each other. so say a application crashes but you have thee top layer isolated to self revert if
+//   crashed for instance"
+// END STATE: each layer runs its cores by their uuid. A core that crashes takes nothing else with it; the uuid is pointed at the last version
+//   (fingerprint) that worked, the core is started again from it, and the crash stands in the ledger with both versions.
+// HOW IT RESTS ON (j): going back is one line: this uuid is that version again. Every version's bytes are kept already ((e), (g), (i)).
+// THE CODER'S READING (his to correct): what sends it back must be outside what crashed, since a crashed program cannot mend itself: the layer that
+//   holds the core, or one beside it that nothing else reaches. The holder hears it by pulse (the beat that ends), it does not ask again and again.
+// OPEN: what the core kept (its data) is not its code: going back a version must not lose what the person made. What counts as "worked": started,
+//   beat, and its own examples passed. A core that crashes on its last good version too stops there and says so, it does not go round.
+// BUILT: nothing.
+
+// ADDENDUM 2026-12-21 (l) — BYTES OF ANY KIND SHARED: CUT WHERE THEIR CONTENT SAYS, EACH PIECE ONCE (built: see the BUILT note)
+// James Brooks, 2026-12-21 (Nexus ledger e229): "if we remove the encryption. imagine 10000s of these with the ability to shape them for whats needed" ·
+// "yes but they share code across them" · "They should share the same data. Consolidate."
+//
+// (i) keeps a unit's bytes once by their fingerprint, and (h) a program's units once on the disk. A unit is known by its program's shape. Bytes of
+// any other kind have no units: a song, a picture, a page. Kept whole, two that differ by a few bytes share nothing; a thousand shaped from one
+// are a thousand times its size.
+//
+// cut.eg: where to cut any bytes, from the bytes alone. A number is rolled over them; where its top bits are all nought, a piece ends. The same
+// bytes give the same cuts wherever they stand, so what two things have in common is cut the same way in both, and a change moves only the cuts
+// near it. Borrowed: content-defined chunking, as rsync and backup tools do; the roll is a gear hash. The 256 numbers it rolls with are the first
+// four bytes of the sha256 of each byte's own value: none are written in. A piece is no smaller than MIN and no larger than MOST, and AVERAGE says
+// how many top bits must be nought.
+// pieces.eg: bytes kept as pieces, each once by its sha256, in a store kept by blobs.eg (i): put gives the list of pieces, got gives the bytes whole
+// again, or null when one is not there. blobs.eg is not changed.
+//
+// Nothing is guessed about what the bytes are. What they share is found, not said.
+// proof: the same bytes put twice take no more room; a hundred that differ a little take about one and the differences; every one given back as it
+//   was by its sha256; a piece missing gives null, not other bytes.
+// BUILT 2026-12-21 (Nexus ledger e229): lang/native cut.eg, pieces.eg, whole.eg, pieces.test.eg (4 pass, in Emerge and in Nexus). Measured there:
+//   100 of 300,000 bytes, each a little different, kept in 1,528,399 bytes, not 30,000,000; 10 MB cut in 436 ms. First user: FieldPacket's mirror
+//   (fieldpacket.spec.eg, mirror: shared). OPEN: cutting is done in Emerge itself, a byte at a time: 100 GIFs of 1.3 MB take 13.3 s to keep, 1.95 s
+//   kept whole as before. A record whose every step reads it all again (lang/cie/seal/kept.eg:25-28) is the limit on how many files one holds.
+
+// ADDENDUM 2026-12-21 (m) — THE CPU DOOR: A SECOND INSTRUCTION WRITER (AArch64/ARM) BESIDE x64.eg, STARTING FROM THE OVERLAP (mapped; not built)
+// James Brooks, 2026-12-21: "we need to get the door for the cpu built. then gpu. the network" · "cpu door. arm start with the overlap"
+// This is F5 of this file's ORDER (another CPU's writer beside x64.eg: agnostic below the door). Today Emerge is agnostic above the door — the same
+// .eg on Windows, Linux and UEFI — but below it writes x86-64 only (x64.eg is the one instruction writer). The CPU door makes it agnostic to the
+// machine itself: a 3b's unit runs on an ARM phone, an ARM Mac, a Raspberry Pi, the same bytes-known way.
+//
+// THE OVERLAP (measured 2026-12-21, so the new work is bounded, not guessed). What ARM reuses from x86-64, unchanged:
+//   - everything above codegen: parse, lower, desugar, defaults, one-unit, types — the whole front end. The bulk of the compiler.
+//   - the instruction VOCABULARY codegen speaks: it calls x64.eg 451 times, but across ~40 ops, most already register-abstract in name (mov_rr,
+//     alu_rr/alu_imm, load/store, push/pop, jcc/jmp, call/ret, setcc, shift, imul/idiv, neg/test/lea). That vocabulary is the shared contract; ARM
+//     implements the same verbs. x64.eg is 278 lines; codegen.eg is 2803.
+//   - the two-pass assembler concept (labels, references, align), the program layout, the lineage, each unit's bytes, pointers as uuids, the
+//     container writers (only the machine field differs).
+//   - the door's shape: rt.eg speaks sys6(n, a, b, c, d, e) (rt.eg:26); only the instruction, the argument registers and the numbers are the CPU's.
+//
+// THE NEW SURFACE (the non-overlap, isolated):
+//   - arm64.eg: the AArch64 encoder — the same ~40 verbs, emitting fixed-width 32-bit ARM instructions instead of x86 bytes. Sibling to x64.eg.
+//   - the register model: 61 lines in codegen.eg still name an x86 register, rip or syscall directly (grep). Lift them to an abstract set — an
+//     accumulator, a scratch, the argument registers, the frame pointer — that each writer fills in (x86: rax/rcx/...; AArch64: x0/x9/x0-x7/x29).
+//   - a new reference kind: x64 patches a free 4-byte slot (rel32); AArch64 packs a branch's offset into the instruction's own bits, with range
+//     limits (B 26-bit, B.cond 19-bit, an address as ADRP+ADD). The two-pass assembler gains a fixup that writes a bitfield, not a slot.
+//   - the door: svc #0, arguments in x0-x5 with the number in x8, and AArch64 Linux's own syscall numbers. rt.eg's sys6 is unchanged above it.
+//   - the container: the machine id (ELF EM_AARCH64 = 183; PE IMAGE_FILE_MACHINE_ARM64 = 0xAA64). Everything else in the writer stays.
+//
+// ORDER (start with the overlap; the coder's, his to change):
+//   1 name the seam: write down the ~40-verb vocabulary and the register model the 61 spots need — the interface arm64.eg must provide. No ARM
+//     bytes yet. Proof: codegen builds x64 through the named interface to the same bytes.
+//   2 lift the 61 x86-register spots in codegen to the abstract register model; x64.eg says its own registers. PROOF THAT THE OVERLAP IS RIGHT:
+//     the compiler builds itself to the same bytes (a fixed point) — the overlap is now CPU-agnostic, proven by nothing changing.
+//   3 arm64.eg: the encoder, verb by verb, each against the ARM reference; the two-pass assembler with the bitfield fixups. Proof: a hand-checked
+//     instruction's bytes match the ARM manual; a tiny program's bytes disassemble to what was meant.
+//   4 the door: svc, the argument registers, the AArch64 syscall numbers. Proof: write and exit reach the kernel.
+//   5 the container: the machine id; ELF AArch64 first (the simplest).
+//   6 end to end: first.eg built for a linux-arm64 target runs in QEMU (qemu-aarch64); hello prints; the compiler cross-builds it; later, on real
+//     ARM hardware (his Lenovo is x86, so another device). UEFI AArch64 is the same once (3)-(5) stand.
+//
+// THE FLOOR (unchanged): the CPU still reads bits; this writes ARM's bits instead of x86's. Agnostic below the door means a writer per instruction
+//   set under the same door words, not hardware that is not binary (that is the far end of EO8).
+// WHY IT IS SMALL: the overlap measured above means the new work is one encoder file (~x64.eg's size), ~61 register spots, one fixup kind, one door
+//   and two constants — not a second compiler. BUILT: nothing.

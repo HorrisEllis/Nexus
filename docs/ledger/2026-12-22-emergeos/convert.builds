@@ -1,0 +1,15 @@
+NOT BUILT versionium/config.js :: config.js.eg:49:98: error: "process" is not defined
+BUILT versionium/event-taxonomy.js
+NOT BUILT versionium/lib/causality.js :: causality.js.eg:44:3: error: NO_SILENT_DROP: try's else block is empty — handle the failure, log it, or let it propagate
+NOT BUILT versionium/lib/migrate-cortex-snapshots.js :: migrate-cortex-snapshots.js.eg:44:64: error: "__dirname" is not defined
+NOT BUILT versionium/lib/migrate-idearium-snapshots.js :: migrate-idearium-snapshots.js.eg:73:41: error: "console" is not defined
+NOT BUILT versionium/lib/migrate-legacy-data.js :: migrate-legacy-data.js.eg:30:41: error: "console" is not defined
+NOT BUILT versionium/lib/release-backfill-worker.js :: release-backfill-worker.js.eg:20:56: error: "process" is not defined
+NOT BUILT versionium/lib/releases.js :: releases.js.eg:40:27: error: "Error" is not defined
+NOT BUILT versionium/lib/store.js :: error: emerge.eg:203: cannot read lib/jaa-store.js.eg
+NOT BUILT versionium/registry-components.js :: registry-components.js.eg:19:1: error: "components" is already declared in this scope (line 13)
+NOT BUILT versionium/routes/nexus-releases.js :: nexus-releases.js.eg:56:42: error: "Error" is not defined
+NOT BUILT versionium/routes/system.js :: error: emerge.eg:203: cannot read lib/test-sandbox.js.eg
+NOT BUILT versionium/routes/versionium.js :: versionium.js.eg:72:111: error: "decodeURIComponent" is not defined
+NOT BUILT versionium/schemas/index.js :: index.js.eg:60:1: error: "SCHEMAS" is already declared in this scope (line 40)
+NOT BUILT versionium/server.js :: server.js.eg:106:3: error: "process" is not defined

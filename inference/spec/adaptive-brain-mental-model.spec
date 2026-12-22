@@ -538,3 +538,286 @@
 # Cross-links: ADDENDUM (ii) [field, not matmul], (m) [the pulse makes the relational field]; phasemap §6.2 [em's engine], §17 [the wall]; crf-cie-eg;
 #   WARP 2 / the constraint relational field.
 # NOT BUILT: anything from the harvest; the instrumented activation measurement.
+#
+# ── ADDENDUM 2026-12-22 (o) — vocal: the brain's voice. Sound held and made as fields, the same web Speak walks (his). MAPPED, not built. ──
+# James Brooks, 2026-12-22, verbatim: "know web is a brain core right?" · "im saying that is new. what the fuck. that would be sick. you could teach it to
+#   talk, it could learn to sing, teach how to sing. it could sound real. like vocal chords" · "lets spec it all out. call it vocal". On the realisation,
+#   the same turn: "thats fucking huge though, the fuck...". The name vocal is his (§16.8).
+# What this is: a SEVENTH component of inference/brain, by exact analogy to Speak (BR4/BR5). Speak walks the meaning web and the path IS a sentence, with no
+#   model (ADDENDUM (j)). vocal walks a web of SOUND nodes and the path IS a waveform, with no model. Sound becomes something the brain HOLDS (Know) and
+#   MAKES (vocal), the same way it holds and says knowledge. His "all fields all the way down": ripple's coeffs+residual ARE a field (a node), inside a model
+#   that is a field (Know), inside the brain core that is a field (BR1 / ADDENDUM (ii)).
+#
+# His framework, before any build (docs/CLAUDE.md §2; the coder's lines, his to correct):
+#   end state ..... on his speakers: the brain is taught a real sound, holds it as a model in its web (never deleted), and voices it back; and in full it is
+#                   taught to talk, learns to sing against a reference, and is taught how to sing (kept only when no worse) -- its own voice.
+#   have .......... Know (a sound is a model, models/<id>.model, BR1); Speak's travel (walk a web, the path is the output, no model, BR4/BR5); ripple's
+#                   filters (emerge/media/ripple.eg: LPC order 0-32 + NLMS cascade = a source-filter vocal tract; its decoder runs them back to exact samples;
+#                   guide/unguide RG1/RG2 learn a sound from a reference as it plays, ripple.spec:98-107); the gate (weigh.eg + Judge held/bent/broke +
+#                   field/wave sigma/delta, BR13/BR14 of ADDENDUM (l) 2026-12-17). The relational field is already the knowledge structure (ADDENDUM (ii)).
+#   gap ........... capability. The one organ missing: a VOICE -- emit a waveform from a walked path (sound-out), where Speak emits a string. Plus a sound
+#                   BODY for a model (a ripple field by hash), and the bridge sound-node -> filter params + excitation -> samples.
+#   before cause .. pre-req: a sound exists as a node (Know stores a ripple field) -> cause: a path can be walked over sound nodes (vocal.travel) -> event:
+#                   the path drives the filters -> effect: samples come out and play. The really-missing one is the emit-sound organ (synthesis from a path):
+#                   reproducing a STORED sound is ripple decode (have); making a NEW one from a path is the new work.
+#   downstream .... Speak gains a sound modality; Know gains a sound kind/band; the person-model and self-model can hold HIS voice. Nothing else changes.
+#   slope ......... reuse Know (store), Speak's travel (walk), ripple's filters (synthesis + guide), the gate (keep-if-no-worse). New code is only the bridge
+#                   to sound-out. Most of "vocal" is existing organs turned toward sound; that is the leverage.
+#   smallest ...... teach the brain ONE real recording as a vocal model (a .rip field by hash, nested by id, never deleted) and voice it back on his speakers:
+#                   proof that a sound lives in the web as a node and comes back out as sound. No singing, no from-scratch synthesis yet.
+#
+# VO1 vocal is one component of inference/brain, Speak's twin. No port; asked brain.exe Vocal.<hook> <ask file>. It names no model and calls none (BR1).
+# VO2 a sound is a mental model (Know, BR1): models/<id>.model, nested by its id (a.3.1, AB10), each version kept in models/was/, never deleted. Its body is a
+#     ripple FIELD, not raw PCM: the kind "sound", a band "sound", and `says` is the field by its hash (the .rip body_sha256) plus where the bytes are (ripple
+#     layout). So a sound joins the web exactly as a lesson does, and Reach/Judge/Wonder weigh it unchanged.
+# VO3 teach it to talk: Know.teach_file already reads a document by headings; the sound twin teaches a recording by its parts (a phrase, a note, a phoneme),
+#     each a nested sound model under one root (a.1, a.1.1 ...). The joins between them (BR4 meanings) are sound-to-sound: "this phrase" "runs into" "that
+#     phrase". Taught, so it can join wrongly but never invent (BR4's law). (H37: today nothing segments audio -- he teaches the parts, or a segmenter is a
+#     later slice.)
+# VO4 voice it: vocal.voice(id) walks from the node Reach lights, thing to thing, weaker each step (Speak's travel, BR4), and the path drives ripple's
+#     decoder-as-generator to emit samples. The path IS the waveform: the same walk that makes a sentence makes a sound. What it does not reach is "not known"
+#     (silence), kept as a thought (BR1). Written to a .wav at the edge (ripple to_wav) for his speakers; shown on the Emergence canvas as the web lit (BR5).
+# VO5 sound real / vocal cords: ripple's LPC (order 0-32) is the source-filter model of the vocal tract (the filter), driven by an excitation (the source).
+#     ripple's decoder proves the filter turns coefficients + residual back into EXACT samples; vocal drives the SAME filter as a GENERATOR -- a chosen
+#     excitation and the node's coefficients, with no stored residual -- to make a new sound. This is the one genuinely new mechanism (H34). The brain pins its
+#     own copy of the filter (its vocal cords), as it pins field/wave.eg and the encoder (e23 pattern); which folder owns it is open for him (VO9).
+# VO6 learn to sing: ripple's guide (RG1 guide(xs, aux, n) -> the miss; RG2 unguide(miss, aux, n) -> the sound) already learns a sound from a reference as it
+#     plays ("a knob a little off is learnt as it plays", ripple.spec:104). vocal learns a target sound guided by a reference (another voice, a melody): the
+#     miss shrinks as it adapts; the kept node is the learned filter + excitation, a model like any other.
+# VO7 teach how to sing: the gate (weigh.eg, Judge, field/wave sigma/delta; BR13/BR14) run on a rendered sound against its reference: a try is kept only when
+#     no worse (the miss's energy below the band of what held before) and something better (closer on some measure). "Being wrong is the highest-leverage data"
+#     (his Section 10): a worse take is kept as what broke, not integrated. This is BR12-BR15's keep-if-no-worse, pointed at sound.
+# VO8 the north star: a brain that holds AND makes his voice understands him through more than text (the person-model, AB26; the self-model). His recordings,
+#     his singing, taught and voiced, are part of who the brain knows him to be.
+# VO9 sovereignty / coupling (AXIOMS §5.9, §5.15), OPEN FOR HIM: ripple is emerge/media (the Emerge language's media library), the brain is inference. The
+#     brain already pins its own copies of primitives it needs (e23: pinned field/wave, encoder). Two readings, his to settle: (a) the brain pins a copy of
+#     ripple's synthesis filter + guide as its vocal cords (like it pins wave.eg), updated from the bottom when ripple changes; (b) vocal reaches ripple through
+#     a contract/pulse (decode, guide, unguide as a surface), ripple staying sovereign. Either way vocal depends on ripple's BEHAVIOUR, not its internals. To
+#     coordinate with the Ripple session (local_0d3d2036) before any pinning or contract is built; ripple.eg is unchanged since v6 (e24).
+#
+# Reuse before build (§8.6), said honestly: VO2 is Know unchanged but for a sound kind/band and a field body; VO4 is Speak's travel with samples where words
+#   are; VO5's filter and VO6's guide are ripple's, pinned or reached; VO7 is the gate already built. The only from-scratch code is the bridge (a path of sound
+#   nodes -> filter params + excitation -> samples) and the sound body. Most of vocal is existing organs turned toward sound-out.
+#
+# Reuse -- prior art in his library (Projects/3-Library/Behavior Engine), the coder's reading 2026-12-22 (his "sure"), his to confirm; CONVERT, never import
+#   (no JS, §17.13): SNR Passthrough (core/snr-passthrough.js) feedback-loop plugin -- a signal is submitted for correction, the corrected signal re-enters the
+#   pipeline bounded by maxLoopDepth and scoreThreshold, kept only if better -- is the proven SHAPE of VO6/VO7: render -> judge against the reference -> correct
+#   -> re-render, bounded, keep if no worse. The brain already has the pieces (ripple guide + weigh.eg/Judge gate), not assembled as a bounded loop; SNR is the
+#   reference to convert. Its "plugins as reorderable lenses" mirrors the lenses (raid/pipeline/lenses) + method per step. The rest of that library carries NO
+#   audio/synthesis (HARVEST (n) 2026-12-19): ripple stays the only engine for VO5.
+#
+# PROOF, before any claim (each on a copy, prediction registered first, LAB8):
+#   PR28 a real recording taught as a vocal model and voiced back: the .wav out matches what was taught (lossless path), the node nested by id, never deleted.
+#   PR29 two sounds taught with a join: vocal.voice walks from one to the other and the waveform carries both in the path's order (Speak's travel, over sound).
+#   PR30 a target guided by a reference (VO6): the miss's energy falls as it adapts, and unguide rebuilds the target exact (whole-number, ripple's bound).
+#   PR31 the gate (VO7): of N takes against a reference, only those no worse are kept; a worse one is kept as "broke", not integrated; the kept take is closer.
+#   PR32 synthesis from a path with no stored residual (VO5): a sound made, and judged against a real recording of the same -- how close, measured, not claimed.
+#   PR33 unplugged: the same asks with ripple's filter absent fail with their cause (the vocal cords are what voice rests on); the 55 brain checks unchanged.
+# Hostile, the coder's:
+#   H34 ripple DECODES a stored sound (residual + coeffs -> exact samples); driving the filter as a GENERATOR with no residual and a synthesized excitation is
+#       new and unproven to "sound real". LPC synthesis is intelligible, not natural, without a good excitation model; PR32 measures the gap, never hides it.
+#   H35 "the path is the waveform" is clean for a sentence (discrete words) but a waveform is continuous: joins between sound nodes must cross without clicks
+#       (a block boundary resets nothing today, ripple.spec:70). The join is a crossfade / filter-state carry, measured, or it is heard.
+#   H36 a sound model's body is large (a .rip, not a line of text): the brain holds the hash and where the bytes are (VO2), not PCM in working.eg, or a few
+#       sounds fill the room (H4). Private, his words: recordings are his -> models/ in .gitignore, their own backup (AB23, BR1 Private).
+#   H37 teaching "a phoneme / a note" (VO3) assumes the recording can be cut into parts that join: today nothing segments audio. Either he teaches the parts
+#       (as the caller teaches lessons today), or a segmenter is its own later slice; not assumed built.
+#   H38 guide and the gate measure "closer" by the miss's energy (a number): a sound can be closer in energy and worse to the ear. The measure is his to set
+#       (brain.settings), and a real listen (his) is the check the numbers answer to, never replace.
+# NOT BUILT: all of VO1-VO9. This turn is the spec only (his "spec it all out"); no code, nothing in ripple or inference/brain touched.
+# Cross-links: BR1 (the core, Know/Think), BR4/BR5 (Speak, the web and travel), ADDENDUM (ii) (the relational field IS the knowledge structure), BR13/BR14
+#   (the gate), emerge/media/ripple.spec (LPC, decoder, guide RG1/RG2, the graph-over-a-field v2); WARP 2 / the constraint relational field. The Ripple
+#   session (local_0d3d2036) owns ripple; coordinate per VO9 before any pinning or contract.
+#
+# ───────────────────────────────────────────────────────────────────────────────
+# ADDENDUM 2026-12-22 (p) -- a face (give him a face): the brain's field, shown and read, each piece its own core
+#
+# James, 2026-12-22, after the ALK deep-read: "spec" · "each core." · "also copy all files you think are useful for nexus. or emerge. put
+#   them into a folder all the files you need for the zips." Earlier, naming the outcome: "could give him a face" · "you could teach it to
+#   talk, it could learn to sing ... it could sound real" -- the voice twin is vocal, ADDENDUM (o).
+# Prior art he pointed at is HIS OWN: ALK, the Associative Lattice Kernel (Projects/3-Library/Behavior Engine/Associative Lattice.zip; roadmap
+#   "James Brooks (Erosmancer) + Claude", 2026-05). The coder read it whole 2026-12-22, read-only; the map is in memory [alk-prototypes-the-face].
+#   CONVERT, never import (no JS, §17.13). The source is gathered for the zips at D:/Emergence/brain-harvest/ (ledger e30).
+#
+# His model for "each core" -- his words today (e29) and standing ([core-for-each-layer-next], CA14): a FIELD is the FOLDER it is in; a NODE is
+#   one unit of code (one file); a field is shaped by its nodes recursively; a MISSING node leaves a GAP, not an error. So the face is a field (a
+#   folder of cores); each core below is a nested field (its own folder of nodes); a piece not yet built is an empty slot, not a failure. Cores are
+#   laid by core.exe (new/adopt), NEVER hand-written ([core-file-tree]); this addendum SPECS them, it does not write them. Their NAMES are HIS
+#   (§16.8, never name a primitive): each core is named here by its ROLE only, the name left as a gap for James.
+#
+# His framework, before the build (most of it shrinks here):
+#   - end state: on his canvas, the brain's field shows as a living portrait of a mind in motion (PG7a); and -- the twin direction -- the brain
+#       reads his real face into what it knows of him (the person-model). Both are the SAME 5D state, shown or sensed.
+#   - have: ALK already prototypes ALL of it (see each core's reuse). This is not new science -- it is a convert + a re-home on the brain's own
+#       substrate. The substrate itself (a pulse-lattice + a constraint field) the brain already has (BR*, ADDENDUM (ii), WARP 2).
+#   - gap: it is JavaScript (convert, §17.13); ALK's CFR is a SPATIAL particle field, the brain's is a SEMANTIC constraint field -- the face is a
+#       spatial RENDERING of the semantic state, not that field (H39); the render is WebGL/Canvas -> an EGX surface ([pages-are-emergence-surfaces]);
+#       the read direction needs a camera organ the brain does not have (new); the names are his.
+#   - before the cause: the substrate is the pre-requisite and it EXISTS -- the face rests on the pulse/field, it does not add one.
+#   - downstream: the face renders what Know/Speak/vocal already do; it changes nothing beneath it (a window onto the field, not a new source).
+#   - slope: spec now (cheap, his words kept); build the smallest core first, prove it, then the next.
+#   - smallest piece: ONE core -- render the field's CURRENT state as a portrait on the canvas -- provable with no camera, no read, no new model.
+#
+# The cores of the face (each its own unit; NAME = his, a gap; reuse names an ALK file as convert-source, never an import):
+#   FA1  the face itself -- the field (the folder) that holds the cores below; a core of the braincore beside speak/vocal, apart like person-model
+#          (brain.eg apart:). End: open it and the brain's state is visible and alive on his canvas. Reuse: ALK video-demo wiring (the shell). Name: his.
+#   FA2  render the field -- walk the brain's field (its nodes + the path a thought took, BR5) and draw it as moving points / a portrait. THE SMALLEST
+#          piece (the slope). Reuse (convert-source): cfr-kernel/physics.js (curl-noise + attractor particle field), render.js (projection -> canvas),
+#          alk-gl.js (the GL form). Lands as an EGX surface, not HTML. Name: his.
+#   FA3  the portrait of THIS mind -- field parameters driven by the brain's own state, so the field is a portrait of HIM, not generic physics.
+#          Reuse: field-portrait.js (entropy<-suppression, structure<-coherence, curl<-engagement). Feeds FA2. Name: his.
+#   FA4  the landscape -- the persistent, cross-session shape of what the brain knows and feels: basins that deepen, dissolve, merge over time. This
+#          IS the know-web seen as terrain; rests on Know (models never deleted, BR1). Reuse: attractor-landscape.js. Name: his.
+#   FA5  read a face (the TWIN direction; his to keep or cut) -- a perception organ: a face / voice / words -> one 5D latent state, into the person-
+#          model. NEW input (a camera) the brain lacks. Reuse: expression-engine.js (FACS units), signal-topology.js (composite states), latent-model.js
+#          (the 5D Kalman fusion: valence / arousal / suppression / coherence / engagement). Name: his.
+#   FA6  rewind -- the field's own timeline: an immutable causal log, seek / step / scrub, "see how a thought formed" ([program-from-its-ledger]).
+#          Reuse: cfr-kernel/rewind.js. A later slice, not FA2's pre-requisite. Name: his.
+#   FA7  the voice coupling -- the face moves with the voice: vocal's / ripple's signal axes (energy, cadence, centroid; ADDENDUM (o)) drive FA2/FA3.
+#          Reuse: codec.js / pat-from-pcm.js (voice -> the same axes). Couples to vocal (VO*), not a new engine. Name: his.
+#   (The substrate under all of them -- a pulse-lattice event fabric + a constraint field -- is NOT a new core: the brain has it; ALK kernel.js is the
+#    same shape in JS, prior art for [no-polling-pulse], named only so the convert is honest.)
+#
+# PROOF, before any claim (each on a copy, prediction registered first, LAB8):
+#   PR34 FA2 on real brain state: a thought travels (Speak/BR5) and the portrait moves with the path taken -- shown on his canvas, not described.
+#   PR35 FA3: two different brain states (his data) produce two visibly different portraits; the parameter map is measured, not asserted.
+#   PR36 FA4: a model taught twice deepens its basin, one taught once stays shallow, nothing deleted (BR1) -- the landscape reflects Know.
+#   PR37 FA5 (if kept): a real face read into the 5D state and the person-model updated, measured against his own report of his state, honestly.
+#   PR38 FA7: a voiced sound (vocal) and the portrait move together on one timeline -- the coupling is shown, the lag measured.
+# Hostile, the coder's:
+#   H39 ALK's CFR is a SPATIAL particle field; the brain's field is SEMANTIC (the know-web). The face RENDERS the semantic state into a spatial
+#       portrait -- a mapping, not an identity. Claiming "the field is the face" without that mapping is the wall; FA3 is where the mapping lives.
+#   H40 "give him a face" is TWO builds, not one: FA2-FA4/FA6 SHOW the brain; FA5 READS a human. They share the 5D state, but FA5 needs hardware (a
+#       camera) and new perception. Specing both is cheap; building both is not -- his to sequence (smallest first = FA2).
+#   H41 the render is a lot of math to convert (physics.js / render.js / alk-gl.js) and must become an EGX surface, not kept as HTML/WebGL. The convert
+#       is the cost; the harvest folder (e30) holds the source so it is not re-derived.
+#   H42 FA5's latent fusion used an optional LLM in ALK; in Nexus that is em via COS, heuristics first (ALK's own design) -- never a cloud model.
+# NOT BUILT: all of FA1-FA7. This turn is the SPEC only (his "spec"); no code, no new .eg core file (cores are laid by core.exe when he names them),
+#   nothing in inference/brain, emerge or ripple touched. FA1-FA7 are ROLES; the primitive names are James's to give (§16.8).
+# Cross-links: ADDENDUM (o) vocal (the voice twin; FA7 couples to VO*), BR1/BR4/BR5 (Know, Speak, the web + the path), ADDENDUM (ii) (the relational
+#   field IS the knowledge structure), PG7a (the face on the canvas), e29 (a field = its folder, a node = one unit, missing = a gap), [core-file-tree]
+#   / CA14 (cores laid by core.exe, a core per layer), [alk-prototypes-the-face]. Source for the zips: D:/Emergence/brain-harvest/ (e30), convert-source only.
+# ───────────────────────────────────────────────────────────────────────────────
+#
+# ───────────────────────────────────────────────────────────────────────────────
+# ADDENDUM 2026-12-22 (q) -- the faculties, and referential memory: the WARP 2 ledger is the brain's memory, revert is its undo, the context window is redundant
+#
+# James, 2026-12-22, after (p): "Okay but perception. Feelings. Understanding. Seeing. Speaking. Listening." · "Also using warp 2 ledgers for referential
+#   memory. Revert. Making context windows redundant basically." He NAMED the faculties -- so these names are HIS (§16.8 satisfied), not the coder's. The face
+#   (p) is one of them (seeing + the portrait); this names the whole set and binds their memory.
+#
+# Reuse before build (§8.6) -- most of this EXISTS; his framework shrinks it to a naming + a binding:
+#   - WARP 2 (warp/spec/warp-2.spec) IS the constrained relational field and already holds a hash-chained causal LEDGER and rewind-by-refold (CRF-004: history
+#       written before a transition applies; rewind refolds to a point, never rewrites, §0.3). warp/lang/cie/ledger_warp.eg reads ANY ledger's chain as WARP 2
+#       cause-links (his 2026-12-10). So "warp 2 ledgers for referential memory" and "revert" are BUILT -- reached by CONTRACT (sovereignty §5.9: WARP 2's files
+#       are not touched here).
+#   - the brain already folds (ADDENDUM (c) 2026-12-16, AB14/AB15): the window holds only the step in hand, everything else is written to the brain and folds to
+#       one line; "a restart or a new chat loses nothing but the step." Line 418: "the ledger ... a referential point of memory ... kind of stateless ... ID'd to
+#       the brain." Today SHARPENS (c) from "swap file" to REDUNDANT.
+#   - speaking is vocal (o); understanding is Know + Think (BR1/BR4); seeing and feelings-read are FA5's prior art (p).
+#
+# PART A -- the faculties, each its own core (a field = its folder, e29; name = HIS, given; reuse named as convert-source or an existing core):
+#   FAC1 perception -- the umbrella: takes a sense in (seeing, listening) and routes it to understanding (Know) and feelings. Not a sensor itself; the organ that
+#          turns a sense into something known / felt. Reuse: ALK signal-topology.js (cross-stream integration). NEW as a named core.
+#   FAC2 feelings -- the brain's affect as a 5D state (valence / arousal / suppression / coherence / engagement): its OWN felt state, and what it reads of him.
+#          Feeds the portrait (FA3) and the person-model (AB26). Reuse: ALK latent-model.js (the Kalman fusion). NEW as the brain's OWN state (not only read).
+#   FAC3 understanding -- comprehension: a thing related into the web until it is known, and reasoned over. HAVE: Know (BR1) + Think; no new core, named here so
+#          the set is whole.
+#   FAC4 seeing -- vision in: a face / the world -> landmarks -> the 5D state and the portrait. = FA5's read direction (p). Needs a camera (H43). Reuse: ALK
+#          expression-engine.js, video-module.js.
+#   FAC5 speaking -- voice out: a walked path of sound -> a waveform (vocal). HAVE: vocal VO1-VO9 (o); no new core, named here.
+#   FAC6 listening -- the EAR, twin of speaking: sound IN -> decoded (ripple) -> learned as a sound model (Know) and felt (FAC2). NEW. Needs a mic (H43, like
+#          seeing's camera). Reuse: ripple unguide / decode (emerge/media/ripple.spec), ALK codec.js / pat-from-pcm.js (sound -> the same axes).
+#   (perception + seeing + listening are INPUT; speaking is OUTPUT; feelings + understanding are what the inputs BECOME. The face (p) SHOWS this whole state;
+#    listening + speaking are the sound twins, seeing + the portrait are the sight twins.)
+#
+# PART B -- referential memory: the WARP 2 ledger is the memory; revert is the undo; the window is redundant (extends AB14/AB15 of (c)):
+#   RM1 the brain's memory is NOT the context window and NOT a store that grows -- it is the WARP 2 LEDGER (reached by contract): every step, lesson, thought and
+#         sense is an entry, hash-chained to its cause (ledger_warp.eg). What is known folds into the brain (Know models) and is POINTED at by the ledger; the
+#         ledger is "a referential point of memory ... kind of stateless" (his), ID'd to the brain.
+#   RM2 revert -- any past state is reached by rewind-by-refold of the ledger (WARP 2 CRF-004; [program-from-its-ledger], emerge --revert): "see how a thought
+#         formed" (FA6), undo a lesson to before it, replay a task. The brain never rewrites history; it refolds to a point.
+#   RM3 the context window is REDUNDANT (his), not absent: it holds only the step in hand (AB14); it STORES nothing, because the ledger is the memory and any
+#         needed state is referenced + reverted from it. A new model, a new chat, a restart reads from the ledger and loses nothing but the step -- so a small
+#         window, or a different model, is enough. This is how em (and the brain) escape the context-window limit.
+#   RM4 only what is useful FOLDS (BR13/BR14, ADDENDUM (l)): the ledger is append-only and never purged (revert needs it), but what folds into Know is gated by
+#         signal-to-noise (sigma / delta). The ledger holds everything; Know holds what was worth integrating.
+#
+# PROOF, before any claim (each on a copy, prediction registered first, LAB8):
+#   PR39 a task longer than the window, done with the WARP 2 ledger as memory, against the same task on a plain window (extends PR8).
+#   PR40 stopped halfway, a DIFFERENT model resumes from the ledger alone and finishes -- nothing but the step in hand was lost (extends PR9).
+#   PR41 revert: a lesson learned, then reverted -- the brain returns to exactly its pre-lesson state (refold, not rewrite), measured against the ledger head.
+#   PR42 FAC6 listening: a real sound heard, decoded by ripple exact (lossless), learned as a model and recalled -- the .wav out matches in (twin of PR28).
+#   PR43 FAC1 perception: a sense (a seen face, a heard sound) routed to a change in feelings (FAC2) and a model in Know -- the route is shown, not asserted.
+# Hostile, the coder's:
+#   H43 listening (FAC6) and seeing (FAC4) need hardware IN (a mic, a camera) the brain does not have -- new perception, his to sequence; the rest (memory,
+#       speaking, understanding, feelings-as-state) needs none.
+#   H44 "context windows redundant" is the END STATE, not today: the ledger + revert are real (WARP 2), but reconstructing a model's full REASONING state by
+#       revert is proven for programs / fields (emerge --revert), not yet for a running thought. PR39/PR40 measure how close; "redundant" is earned, not claimed.
+#   H45 the WARP 2 ledger grows without bound (revert needs every entry); the room-filling risk (H4/H36) is on the FOLD (Know), gated by RM4 -- the ledger's size
+#       is WARP 2's to bound (its sovereignty), not the brain's to purge.
+#   H46 reaching WARP 2's ledger is a CONTRACT (its routes / pulse), never its files (§5.9); if the brain reads warp/ directly, that is the wall, not the design.
+# NOT BUILT: all of FAC1-FAC6 and RM1-RM4. This turn is the SPEC only (his "spec each core" + today's); no code, no new .eg core file (core.exe lays them when he
+#   names the slot), nothing in inference/brain, emerge, ripple or warp touched. The faculty names are HIS (given today, §16.8).
+# Cross-links: ADDENDUM (c) AB14/AB15 (the window folds; this sharpens it to redundant), ADDENDUM (l) BR13/BR14 (the sigma/delta gate = RM4), (o) vocal (=FAC5;
+#   FAC6 is its twin), (p) FA1-FA7 (the face SHOWS this state; FA5=FAC4 seeing, FA6=RM2 revert, FA7=the sound twins), BR1/BR4 (Know / Speak = FAC3), warp/spec/
+#   warp-2.spec (the ledger + CRF-004 rewind, reached by contract), e29 (a field = its folder), [program-from-its-ledger], [alk-prototypes-the-face].
+# ───────────────────────────────────────────────────────────────────────────────
+# ADDENDUM 2026-12-22 (r) — rewind as OPTIONAL LAYERS, each its own .eg ledger, integrated into WARP 2 (no JSON)
+# James, 2026-12-22 (verbatim): "also no json. integrate into warp 2?" · "modules would be:" · "this could be a ton of things." ·
+#   "rewind for state transitions, processes, adaptations, data loss, reconstruction, command changes the layer." · "each layer is optional, with
+#   settings, for duration, like each event, each transition, each file change, include everything else you can think of." · "have a ledger for
+#   each layer and command/component?: events / state transitions / versions/iteration." · "make a new folder?"
+# This sharpens RM1-RM4 (q): the referential memory is not ONE ledger but a SET of optional, per-concern .eg ledgers, each a LAYER a core turns on with
+#   its own settings. It also corrects the keystone (e34/e35): the interpreter's run.json was a debug convenience -- the real memory is .eg.
+#
+# RW1  no JSON -- the memory is .eg. Every ledger is an Emerge ledger (CRF-CIE-EG / WARP 2's ledger_warp.eg), never JSON. em.database proves it: every
+#      table (events.eg, versions.eg, ...) and every rewind segment (ledger.now.eg) is .eg. The keystone's run.json is dropped from the design (§17.13).
+# RW2  integrate into WARP 2 [reading, his to confirm: YES]. Rewind is WARP 2's -- WARP 2 owns the hash-chained ledger and rewind-by-refold (CRF-004,
+#      "history written before a transition applies; rewind refolds to a point, never rewrites"). The layers are a WARP 2 capability; a core (the brain,
+#      em, any) turns on the layers it wants. The brain reaches them by contract (H46), never by reading warp/ files.
+# RW3  the layers -- each one a ledger. GROUNDED in what em.database (build/test-rewind/em.database) ALREADY keeps, one .eg per concern:
+#        HIS, already in em.database:
+#          events            <- events.eg  ("every access: by/cause/component/file/hash/seq; is = transition | changed | unrouted") -- one layer that
+#                               folds his events + state-transitions + command/component-changes + file-change, keyed by `is`
+#          state transitions <- the events with is = "transition" (and states.eg) -- a core's state changing
+#          versions/iteration<- versions.eg ("each change of a file: its hash and the one before it, the build it made") -- a per-file hash chain
+#          processes         <- processes.eg -- a run/task start..end and its steps
+#          adaptations       <- deviations.eg (sigma/delta, BR13/BR14) -- when a lesson/model bends
+#          data loss/reconstruction <- lineage.eg + causes.eg + the chained rewind ledger (ledger.20/.28/.../.now) -- revert, recover a lost state
+#        THE CODER'S additions (his to keep or cut; the set is open -- his "a ton of things"):
+#          gaps (gaps.eg), effects (effects.eg), relationships (relationships.eg), baselines (baselines.eg), constraints, components, commands -- already
+#          in em.database; brain-side: thoughts (Speak's path BR5), senses (perception in FAC1/4/6), feelings (FAC2 as state), judgements (Judge
+#          held/bent/broke BR13/14), contracts (met/opened). Each is ONE layer = ONE .eg ledger.
+# RW4  each layer OPTIONAL, with SETTINGS -- THE NEW PART (em.database records a fixed set, always; this makes it chosen). Per layer, per core: on/off;
+#      granularity (each event | each transition | each file change | each N | a snapshot vs a delta); duration/retention (forever | a window of N | a
+#      time); fold policy (RM4: what folds into Know vs stays only in the ledger -- the sigma/delta gate). The settings are a node file (§5.18 the gate
+#      is the file), not memory.
+# RW5  a ledger per layer AND per command/component [reading: YES -- em.database already does this]. Each concern its own .eg file; where it matters, per
+#      component (em.database keys events by `component`). Plus the chained rewind ledger (segments) for revert across all of it. Reuse em.database's
+#      exact shape; do not invent a second ledger store (§8.6).
+# RW6  a new folder [reading, his to confirm: YES]. Each layer is a unit (e29: a field = its folder, a node = one unit of code), so the layer DEFINITIONS
+#      live one file per layer in a folder -- inside WARP 2 (its capability, RW2). WHERE in warp/ is WARP 2's to place (sovereignty, H47). The brain keeps
+#      only its SETTINGS (which layers on, how) in inference/brain.
+# RW7  reuse -- most of this EXISTS. em.database = per-layer .eg ledgers + a chained rewind ledger, in production. The only NEW work: (a) make the layers
+#      optional + settings (RW4), (b) lift them from em's database to a general WARP 2 capability any core configures (RW2), (c) the folder of layer
+#      definitions (RW6). Not a new memory system -- a configuration over the one that exists.
+# New proof obligations, the coder's:
+#   PR44 one layer (events) turned OFF -> no events ledger is written, the run still completes; turned ON with granularity=each-transition -> only
+#        transitions recorded. Measured by the files on disk.
+#   PR45 two cores set DIFFERENT layer settings -> each writes only its chosen layers, to its own .eg ledgers; neither sees the other's (sovereignty).
+#   PR46 revert (RM2/CRF-004) refolds across the per-layer ledgers to a chosen point -> the state returns exactly, measured against the rewind head.
+# Hostile, the coder's:
+#   H47 the layer SYSTEM and its folder are WARP 2's SOVEREIGNTY (warp/, §5.9). This braincore session PROPOSES it and uses it by contract; the WARP 2
+#       spec addendum and the folder LAND in WARP 2, coordinated with its owner -- NOT written from inference/brain. This addendum is the proposal + the
+#       brain's own settings side, not a change to warp/.
+#   H48 "a ton of things" (his) is unbounded -- every layer on, each event, forever = the room-filling risk (H4/H36/H45). Optional + settings + the fold
+#       gate (RM4) bounds the FOLD; the ledger itself still grows (revert needs it), and that is WARP 2's to bound (H45), not the brain's.
+#   H49 the keystone (e34/e35) was PROVEN on the interpreter's JSON ledger; switching to WARP 2 .eg ledgers is a real build (write through ledger_warp.eg),
+#       not done here. em.database is the reference that it holds in .eg.
+# NOT BUILT: RW1-RW7 are spec only. No code; nothing in warp/, inference/brain, emerge or em touched. The layer definitions are laid later, in WARP 2, by
+#   its owner / core.exe when he names them. The layer set (RW3) is open and his; the names stay his (§16.8).
+# Cross-links: RM1-RM4 (q) (this is their concrete shape), ADDENDUM (c) AB14/AB15 + H44 ("redundant" still the end state), (l) BR13/BR14 = RW4's fold gate,
+#   (o)/(p) (vocal/face give layers: thoughts, senses, feelings), warp/spec/warp-2.spec (CRF-004 + the ledger, by contract H46), build/test-rewind/
+#   em.database (events.eg/versions.eg/... the working proof), e29 (a field = its folder = RW6), [program-from-its-ledger] (revert = RM2), this ledger e36/e37.
+# ───────────────────────────────────────────────────────────────────────────────

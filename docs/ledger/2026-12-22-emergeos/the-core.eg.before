@@ -1,0 +1,114 @@
+// docs/the-core.eg — Emerge's document for emerge.eg, the reusable core: one small core any project grows from. Written end state first (his
+// method), as fields (the form of Nexus's changelogs). Edit this file; there is no .md. Foundation is what is verified, with its evidence; open
+// is a gap. How Nexus builds itself from this core is Nexus's own document (Nexus: docs/2026-12-06-nexus-from-the-core.eg).
+// James Brooks, 2026-12-06: "We need to make sure we have a document for all of this." · "emerge is its own project." · (asked whether the
+// document goes in Emerge's project or in Nexus's) "both. also the framework proof."
+
+field end-state : section id "emerge.the-core.end-state" uuid "508c2cf4-8d20-4693-b25f-0ea8b7a75b67" {
+  # The end state: one core, emerge.eg, that any project grows from
+  His words, 2026-12-06:
+  - "the genesis template with emerge. imagine. thats a core that can be any project. as small as possible. resuable across any project. a
+    contraint field of transformation"
+  - "yes we make it the resuable core anything can build from."
+  - "i want it to be emerge.eg." · "i know but were making our own operating system at somepoint"
+  - "like imagine how cheap that would be. you define the primitives for the shape. then the rest can be anything"
+  - "like this is ground up. think about that from os to application. completely aware of itselff"
+  The minimum outcome: one file, emerge.eg, holds the shape's primitives (his names only), each tested before anything is built on it. Any
+  project (".eg can be anything. a webpage, an image, a webserver.", 2026-12-05), any system, and later his own operating system, is a seed
+  planted in it. The same shape at every level, so every level reads its own structure the same way: aware of itself.
+}
+
+field the-method : section id "emerge.the-core.the-method" uuid "8b7666c2-f537-4cda-ad85-3fc4bedf783c" {
+  # The method: his ideation method, as the core's way of building
+  "its like my ideation method. take a compartment, set the conditions and axioms, then force an open loop using expiramental belief, let
+  synthesis and intuition fill in the gaps if what is verified, tested and grounded in empiracal evidence. that is the deterministic
+  foundation., then the rest is probabalistic. hypothetic, theoretical, fantasy or belief." (2026-12-06)
+  - The seed and the soil: "the idea is  a seed waiting to be planted into the core like a seed into a pot of soil."
+  - The end state: "the minimum desired outcome for the emergent idea."
+  - The conditions: "the dag and pre-req to map it all out bidirectionally from the end-state".
+  - Deterministic: only what is verified, tested and grounded in evidence. Probabilistic: the rest, held as a gap until its test passes.
+  - A constraint field of transformation (CRF-CIE-EG, his constraint relational field): each change proposed, judged against the core's
+    constraints, kept as foundation or held as a gap; each relation saying why.
+}
+
+field the-shape : section id "emerge.the-core.the-shape" uuid "55389f49-efad-49a6-af4a-64a65676d6a2" {
+  # The shape: primitives define it, the rest can be anything
+  - The shape's primitives are his to name (never named by the coder). Each is the smallest representable unit, one file, built from the
+    core; each addition a new file built from it (his 2026-12-04 law).
+  - What is built on the shape is fill, checked against the shape at its first step: what leaves the shape is refused there, not found later.
+  - Prediction (registered 2026-12-06, before anything is built; Nexus's FRAMEWORK-THREADS T24): the cost per project built on emerge.eg
+    (model steps, failed runs, tokens) falls against the cost today.
+}
+
+field foundation : section id "emerge.the-core.foundation" uuid "65eaae70-5633-4458-aef2-45cb120a6120" {
+  # Foundation: what exists and is verified (as of 2026-12-06, in Nexus's copy of Emerge, nexus/emerge/)
+  - His constraint relational field: emerge/field/field.eg (field(seed, constraints), propose, relate, observe, judge).
+  - Kinds, one file each, disposable (AD14): emerge/kinds/ (core/template.eg, schema.eg; constraint.eg and relational.eg added 0.60.732).
+  - emerge.exe, native: emerge/emerge/lang/native/bin/emerge.exe opens an .eg file by its kind (the atlas, the changelogs, this file).
+}
+
+field open : section id "emerge.the-core.open" uuid "c813cde3-500f-4705-ad6c-88b9fd5679ce" {
+  # Open: the gaps
+  - emerge.eg does not exist yet.
+  - Genesis is a spec template (Nexus: raid/idearium/spec-engine/templates/genesis.spec), not Emerge: nothing runs it, the field cannot judge
+    against it. Its axioms and conditions are to be written as Emerge constraint fields.
+  - This repository is behind: its last commit is 2026-10-31 (branch claude/emerge-as-a-system); the live Emerge (the kinds, the field,
+    emerge.exe's native runtime) is Nexus's emerge/ folder, 1321 files locked on 2026-12-06. Bringing this project up to it is a task of its own.
+  - To confirm with him: that "it" in "i want it to be emerge.eg" is the core.
+}
+field the-architecture-2026-12-10 : section id "emerge.the-core.the-architecture-2026-12-10" uuid "a0900ea9-f9aa-4d24-8fa2-d1ed29c8dd35" {
+  # The architecture of fields and constraints (his, 2026-12-10): how Emerge works, or should
+  His words: "nodes should be fields. edges defined by constraints. core would be defined by kind which could be anything. which replaces
+  kernals engines and runtimes" · "the relationfield is for the relationships between contraint fields. contraint fields are structured
+  fields defined by their edges. like nodes" · "we stop using gates. we use relational fields" · "specs, schemas, templates, define the
+  shape of the structure of the field. the field is what makes everything dynamic. like giving creativity a structure." · "inpuit runs
+  through warp 2" · "map and terrain bridged" · "the system.eg file is meant to be the core. the former server.js" · "emerge should be
+  enforcing crf-cie-eg." · "changes in emerge would propogate."
+  - A node is a field; an edge is defined by constraints; the relational field holds the relationships between constraint fields. No gates:
+    the boundary is the field's own.
+  - A core is defined by its kind, and a kind can be anything: no separate kernel, engine or runtime. <system>.eg is a system's core (the
+    former server.js); compartment.eg is COS's.
+  - Specs, schemas and templates are the shape; the field moves inside it. Change the spec and the project changes, and the reverse.
+  - Every input runs through WARP 2: one cause-and-effect chain, each step kept in its compartment.
+  - Emerge enforces CRF-CIE-EG at its edge. What changes here carries into everything built in Emerge (EmergentGraphics, Emergence, Nexus).
+  - Status: recorded, not built. The parts exist in Nexus's copy (emerge/emerge/field/: field, synth, relationship, causal, warp, narrow),
+    not yet joined. Full record, every quote with the coder's reading: Nexus docs/architecture-spec/architecture-spec.spec ADDENDUM
+    2026-12-10 (consolidated); Nexus warp/spec/warp-2.spec and emerge/emerge/spec/emerge.adaptive.spec ADDENDUM 2026-12-10.
+}
+
+
+field lineage : section id "emerge.the-core.lineage" uuid "d0d261bd-6b62-45b4-89c9-5da189c5ba70" {
+  # Lineage
+  - Written 2026-12-06 from his words of 2026-12-05/06; Nexus's phases: MG2 (the core, COS's templates), CIE10 (inference, the first seed),
+    PG4, RQ2. Nexus's framework thread: T24.
+  - Each project keeps its own lineage ("each system holds its own data"); Cortex books what is archived ("cortex is the bookkeeper for
+    archived information"). This file grows as each gap closes: the gap moves to foundation with its evidence; the open line is kept, struck.
+}
+
+field one-install : section id "emerge.the-core.one-install" uuid "0c4f7a92-61de-4b38-a7c5-92e1d05b83fa" {
+  # Emerge is the one thing installed; cores run on it and find each other
+  His words, 2026-12-18, whole, as written:
+  > like the compiler is the bridge if we can get it agnostic. or each core is an executable that holds its behavior. interaction contract whic should be in every database. each core connected and shares components across the whole system top to bottom. and resources. non linearly.
+  >
+  > maybe have it build a system from scratch. like each core is specced out. like how do we make a way to map the structure of the project. like systems thinking. i am trying to make each core as powerful as possible but be as small and lightweight on resources as possible. ram, cpu and gpu at least.
+  >
+  > like the stopping point is when it can build a whole system from start to finish.
+  > the compiler is extremely high leverage. should emerge be the executable? like the core? that would install like node.js would then only one core would need to connect to it, since they connect to each other. that keeps them from coupling also. makes them portable. and nonlinear. then emergence is to see what we can push emerge to do. and the cores. i feel the slotted cores are high leverge though i feel they could have been call fields but what ever. since its what makes all of it adaptive and fluid. since we have updated all this. emerge core might need updated, the compiler, emergence, emergentgraphics. then one one compiles, updates, it ripples from the pulse. thats huge. then capabilities can be shared across any network of cores. this is what would make a whole new era of computing, networking, apps, graphics, video games, encryption, all running the same code that connects together. like a shared cloud, for all of humanity. like it all shares resources, tasks delegate to more capable cores, rearranges, and splits everything into what ever cores can do what ever job.
+  >
+  > thats it
+  His stopping point: "the stopping point is when it can build a whole system from start to finish."
+
+  The coder's reading, his to correct:
+  - Emerge is the one program installed, as Node is (Node is the borrowed comparison, his). A core is .eg and runs on it; this agrees with
+    "no exe. we use .eg" (2026-12-17, emerge/spec/os.spec.eg): the one executable is Emerge itself.
+  - A core carries its behavior and its interaction contract (what it takes, gives, and refuses) in its own database. Cores meet by the pulse,
+    by hook and shape, so no core names another: that is what keeps them from coupling.
+  - Each core is as able as it can be in as little memory, processor and graphics as it can use: numbers kept and measured, not a wish.
+  - Emergence is where Emerge and the cores are pushed to see what they can do.
+  - He would have called a slotted core a field.
+
+  Verified, 2026-12-18: two cores that did not know each other met by the pulse on one machine, asked, answered, and met again after a stop.
+  Open: a core's contract in every database; memory, processor and graphics limits for each core; a change in one core rippling to the others;
+  cores on two machines; work handed to the core most able to do it; a whole system built from start to finish; whether the default core, the
+  compiler, EmergentGraphics and Emergence need updating for this.
+}

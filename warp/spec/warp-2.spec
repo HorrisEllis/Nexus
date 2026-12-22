@@ -693,3 +693,86 @@ spec:
 #        what, by id: every entry's provenance ... so any id gives back its lineage") is this chain: each entry's id, cause, the one before, file
 #        hashes and seal; followed back from any id, its lineage, proven untampered. The brain reads it as its memory of what came from what.
 #        State: the chain built and proven (9 of 9); nothing writes Cortex's references into it yet.
+#
+# ── ADDENDUM 2026-12-22 — WARP 2 SDK: Versionium and the keystone merge into WARP 2 (his; NOT BUILT; nothing above is changed) ──
+# His words, 2026-12-22: "versionium converts and merges with keystone and merges and renames to Warp 2 SDK?. which would also replace Qumu
+#   and cos?" · "WARP 2 sdk". Before them, the same day: "seperate the layers for me." · "we hook keystone into it so it can utilize the system
+#   it is virtualizings, ledgers." · "keystone and warp 2 and versioum and cos virtual disks?" (Nexus ledger 2026-12-22 e902, e908).
+#
+# WHY (measured 2026-12-22, the coder): history is kept four ways, the same idea (an entry, its cause, the hash of the one before) four times:
+#   H1 Emerge's ledger file: Emerge/emerge/lang/cie/ledger.eg (260 lines) and ledger_eg.eg (177), in his box format. Used by Emerge's disk
+#      (lang/native/disk.eg:14) and Versionium's door (Nexus/versionium/way-in.eg:14).
+#   H2 WARP 2's chain: Emerge/emerge/lang/core/warp.eg (65 lines, its own hash, warp.eg:10-11). Used by the firmware's CRWF field
+#      (lang/native/firmware/crwf.eg:6) and the seal ledger (lang/cie/seal/ledger.eg).
+#   H3 the keystone's run ledger: Nexus/build/keystone/run.json, JSON, written by the JavaScript interpreter (emerge/emerge/lang/eg.js run
+#      --ledger; Nexus ledger 2026-12-22 e34-e35: the state at entry 8 made again from it equals the live run).
+#   H4 COS's virtual disks: qcow2 snapshots (Nexus/cos/disk/vdisk.js:3-20, 170 lines; disk.js 165), through QEMU's qemu-img and e2fsprogs'
+#      mke2fs and debugfs (vdisk.js:15-17).
+#
+# WHAT THE WARP 2 SDK HOLDS (the coder's reading, his to change): one kit any program builds with, to keep anything as its history:
+#   SDK1 the chain: one ledger, one entry, one hash (H1 and H2 joined; which code stays is O1).
+#   SDK2 the link and the expectation: Emerge/emerge/field/warp.eg as it stands (a cause and its effect; an expectation broken names both ends).
+#   SDK3 versions: Versionium's commit and history (its door's two hooks, way-in.eg) and what its JavaScript does (Nexus/versionium: 3,214
+#        lines with server and routes; lib 2,470: snapshot 514, files 378, engine 268, text-diff 192, nexus-releases 179, merge3, releases,
+#        changelogs, causality, store), converted through the compiler, one file a step.
+#   SDK4 the keystone: the state at any entry made again from the chain alone, and revert (Nexus/build/keystone/keystone.eg; today on eg.js).
+#   SDK5 the disk: Emerge's disk as a field (lang/native/disk.eg; emerge --disk <disk> --keep / --give; EmergeOS/emerge/spec/os/kernel/
+#        kernel.spec.eg:449-456): each unit's bytes kept once, any program and any version given back from the disk alone.
+#
+# WOULD IT REPLACE QEMU AND COS? (his question; the coder's answer from the measure):
+#   QEMU: not alone. QEMU runs instructions; that is Emerge's machine (Emerge/emerge/lang/native/whole-machines, virtual-cpus, virtual-devices;
+#     on the rose 0 of 786,432 pixels differ from QEMU's last screen, Nexus ledger 2026-12-22 e46). The machine runs; the SDK keeps its disk,
+#     versions, snapshots and revert. Together, for what H0 does today: yes. Not yet: the machine has no disk device (virtual-devices holds
+#     a20, serial, pci, dispi, attribute and the bus).
+#   COS: its disks, versions and QEMU boot, yes: cos/disk/vdisk.js, disk.js, cos/app/versionium.js (409 lines) by the SDK;
+#     cos/compartment/qemu-runtime.js (688), cos/cli/commands/vm.js (397), cos/compartment/guest-agent.js (116) by the machine. Not the rest:
+#     COS's JavaScript is 499 files, 80,191 lines (not counting data, _archive, node_modules): compartments, manager, security, remote
+#     desktop, census and more. O3.
+#
+# STAGES (each the smallest piece, proven before the next):
+#   S1 one chain: H1 and H2 read side by side and their hashes compared; one kept, the other's users moved onto it; their tests pass.
+#   S2 the keystone native: the state at entry N made from SDK1's chain by a program emerge.exe builds, not eg.js; keystone.eg's measure
+#      (final acc 50, entry 4 acc 8) the same there.
+#   S3 the machine writes its chain: each port write, mode switch and the hand an entry with its cause; S2 gives the machine's state at any
+#      entry, and revert.
+#   S4 versions: Versionium's commit and history on SDK1 (its door already is, way-in.eg:14); its JavaScript converted one file a step.
+#   S5 the disk: SDK5 as the machine's disk device; COS's vdisk jobs (make, snapshot, revert, verify, extract) each done by SDK pieces and
+#      proven, then vdisk.js retired.
+#   S6 the name: the warp-2 core (Projects/1-Active/warp-2, warp-2.eg, uuid 9b5c48ce-d461-48e0-8e83-4f5e2670dab6) holds the SDK; Versionium's
+#      core (Nexus/versionium/versionium.eg) and the keystone folded into it.
+#
+# OPEN (his): O1 which chain stays: H1 has more users and is in his box format; H2 carries the name and the cause. Their hashes are not
+#   compared yet (H2's rule read, warp.eg:10-11; H1's not). · O2 whether the word "Versionium" goes. · O3 all of COS, or its disks, versions
+#   and QEMU boot only. · O4 where the SDK's code lives: Emerge, where WARP 2's files are today, or the warp-2 project.
+# STATE: NOT BUILT.
+#
+# ── ADDENDUM 2026-12-22 (b) — his next words on the SDK (comments only; nothing above is changed). Nexus ledger 2026-12-22 e912. ──
+# His words: "use the compiler to convert all the js." · "warp 2 would be the virtualation engien." · "kernal is mapped out find it for the os"
+#   CONVERT: the newer word over S4's "one file a step": all of SDK3's JavaScript at once, through the compiler (Emerge emerge/lang/cie/convert_js.eg
+#     over from_js.eg), each .js.eg written beside its .js: Nexus versionium (25 files) and what it requires from outside it (raid/intelligence/
+#     rfr2 kernel, compress, context; lib/cfr/graph.js, lib/release-version.js, lib/node-export.js). Not converted: Jaa (cortex/memory/jaa-db,
+#     lib/jaa-store.js), his mentor's: the SDK's chain (SDK1) takes its place. Found: versionium/lib/engine.js:20-22 asks ../../intelligence/rfr2,
+#     not there (Nexus/intelligence holds only data/; RFR2 is at raid/intelligence/rfr2).
+#   THE VIRTUALIZATION ENGINE: his word, over "QEMU: not alone" above. The coder's reading, his to correct: WARP 2 is the engine of the world the
+#     warp field runtime virtualizes (Projects/1-Active/warp field runtime/warp-field-runtime.eg:11: programs kept, run and carried as fields);
+#     Emerge's machine (whole-machines, virtual-cpus) is its CPU piece, run inside it, every step a link (S3).
+#   THE KERNEL: his own maps, found (Projects/4-Specs-Ideas/Specs): RHEON-KERNEL-SPEC-v2.1.0.md, snr-kernel.emerge, snr-field-kernel.spec.md;
+#     named in EmergeOS/emerge/spec/os/kernel/kernel.spec.eg, ADDENDUM 2026-12-22.
+#
+# ── ADDENDUM 2026-12-22 (later) — WARP 2 SDK: no JSON (his law; NOT BUILT; nothing above is changed) ──
+# His words, 2026-12-22, on hearing the keystone's ledger is run.json: "No json". (His before, 2026-12-09, Emerge/emerge/lang/cie/ledger_eg.eg:3:
+#   "no json files." · "uses .eg file a ledger.") So nothing in the SDK is kept, read or written as JSON: every chain, version, disk and its
+#   metadata is .eg, in his box format.
+# THE JSON IN ITS PIECES TODAY (measured 2026-12-22, the coder), and where each goes:
+#   SDK4 the keystone: run.json, written by the JavaScript interpreter's "run --ledger out.json" and read by its "debug <ledger.json>"
+#     (Nexus/emerge/emerge/lang/eg.js:15, 37). Goes at S2: the keystone's chain written as .eg by Emerge/emerge/lang/cie/ledger_eg.eg (each
+#     entry a field in his format, ledger_eg.eg:1-6). Its hashes stay the same: run.json's first entry hashed by ledger.eg's hash_entry gives
+#     the hash run.json holds, 8570b6b3... (one entry of 8 checked; Nexus ledger 2026-12-22 e911-e913).
+#   SDK3 Versionium: 22 .json files in Nexus/versionium/data (the old server's: data 10, node-index 7, ledger 2, ledger/cfr 2, invariant 1).
+#     Its Emerge door has none (way-in.eg). Goes at S4: each carried into .eg, or left with the server when it is retired.
+#   S5 COS's disks: /.cos/disk.json, the disk's metadata (Nexus/cos/disk/vdisk.js:10, 66, 122), and qemu-img's JSON (vdisk.js:108). Go at S5:
+#     the disk's metadata is Emerge's disk as a field, already .eg (lang/native/disk.eg; no JSON in it).
+#   None in Emerge's disk.eg, ledger_warp.eg or field/warp.eg.
+# O1 (which chain stays), answered by the measure, his yes not given: Emerge's ledger file (lang/cie/ledger.eg, written as .eg by ledger_eg.eg).
+#   The keystone already writes its hash; ledger_warp.eg already reads it as WARP 2 links (ledger_warp.eg:5); 22 files under lang, kinds and
+#   field use it, against 2 (seal/ledger.eg, firmware/crwf.eg) for lang/core/warp.eg. core/warp.eg's since and apply (sync) would move onto it.

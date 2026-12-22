@@ -862,3 +862,79 @@ spec:
 #   NEXUS.md (its hash) is unchanged.
 # - RT3 the result says what it retired: sync() answers retired: [{ uuid, name }].
 # - Not changed: the 12 live system repos (Nexus phase builds go to them, api/index.js _phaseRun); the old atlas docs nexus/core lists.
+
+# NF4 ON HIS SCREEN, 2026-12-21 (ledger e268): work/2026-12-21 at d69996b15 holds NF4 (merge f2e25c5ae). COS restarted Idearium itself at 21:37:51
+#   (its rule code-moved, after the merge changed 15 files Idearium runs; cos/data/manager/ledger.jsonl mxy9vmuyb). The browser pane, Repos, a
+#   click on nexus, /health asked back to back meanwhile:
+#   BEFORE (the old code): 1) "Idearium did not answer GET /api/nexus-self/atlas within 20s", files/state 23.6 s, /health waited 20.4 s;
+#     2) the atlas drawn at 10.9 s, files/state 11.1 s, /health waited 10.6 s.
+#   AFTER (NF4): 1) the first click after the start: the atlas drawn at 1.4 s, files/state 11.2 s in its thread, /health asked 2 423 times, the
+#     longest 1.1 s (the atlas route itself, 1.14 s on its first call); 2) the atlas at 0.49 s, files/state 1.4 s, /health at most 0.44 s;
+#     3) the atlas at 0.45 s, files/state 1.3 s, /health at most 0.45 s, that once as files/state ended.
+#   Still on the main thread, not touched: what files/state does with the worker's 7 176 entries (fileStates, the spec, the injects, 576 KB of
+#   JSON: about 0.45 s warm); the atlas route (0.24-1.14 s) and resolve (0.19-0.5 s), each one blocking pass.
+
+# ADDENDUM 2026-12-22 — NF5: the sync no longer walks the worktrees inside Idearium's folder (ledger 2026-12-22 e5)
+# James Brooks, 2026-12-21: "can you fix ideariums performance." · 2026-12-22: "Yes, the sync next"
+# Measured first: "sync now" (2026-12-21 21:41-22:01, 1 194 576 ms) froze Idearium 48.2 s at 21:43:27 and ended idearium: failed. That was the
+# idearium step: guardian's sources written 21:43:24, diagnostic's 21:44:18, idearium's untouched since 2026-12-18 19:31 (its last good sync).
+# Its snapshot held 38 022 files, 503 MB (233 s to read outside Idearium): the app's worktrees, whole copies of Nexus, sit in
+# raid/pipeline/idearium/.claude/worktrees. The walk: 55 815 files, 36 145 of them there. lib/nexus-self/systems.js skips ".claude/worktrees" by
+# its whole path (SKIP_PATHS.has(norm), :68, :93): at the root only.
+# His framework, one line each:
+#   end state: "sync now" ends with idearium updated and Idearium answering through it; the snapshot walks Nexus's own files only.
+#   have: the rule exists (PL26: "a worktree is a copy of the whole tree: its maps showed twice"), at one depth: fix it.
+#   gap: constraint. before the cause: worktrees inside Idearium's folder -> skipped() misses them -> 487 MB walked and stored, idearium 38 022
+#     files -> its read holds the thread 48 s and fails; nexus/idearium stuck at 2026-12-18.
+#   downstream: the walk, the idearium step; apply.js, branch.js, change-pack.js, atlas-generate.js (each asks skipped()).
+#   slope, smallest piece: one condition in skipped(): a folder whose path ends ".claude/worktrees" is skipped at any depth.
+#   attacked: nothing real lives there; .claude itself is kept as before; the blobs already stored stay (data, not deleted).
+# - NF5 lib/nexus-self/systems.js skipped(): norm.endsWith("/.claude/worktrees") -> skipped. Test: test-nexus-self-and-cos-run NS-204.
+# MEASURED, outside Idearium, the same live tree, warm: the walk 57 140 files in 18 708 ms (37 470 under the worktrees, 537 MB) -> 19 670 files in
+#   616 ms, none there; idearium 39 347 -> 1 877 files; core 8 053 both ways. Tests: 27 passed, 4 failed before (NS-202, RT-001, RT-004,
+#   DP-004); 28 passed, the same 4 failed after, NS-204 the new one.
+# NF5 ON HIS SCREEN, 2026-12-22 (ledger e11). Idearium restarted through COS 01:47:38 on his "Yes, restart and sync"; "sync now" 01:48:16 to 02:09:00.
+#   lastSync ok: true (was false, idearium failed); idearium updated, 1 877 files (stuck at 2026-12-18 before). The snapshot lap 113 363 -> 37 283 ms.
+#   Not faster in all: 1 243 981 ms (was 1 194 576). versions 921 882 ms waiting on Versionium (down); core read 51 960, core spec 81 490 (the
+#   machine short of memory, not traced). /health over 1 s: 13 times, 171 s in 733 asks (was 166 s); the 48.2 s is gone; the longest now 79.2 s
+#   at 02:02:32, inside the versions lap, not traced to a line.
+
+# ADDENDUM 2026-12-22 — NF6: the sync in Emerge, on the WARP 2 ledger (ledger e10, e12). SPEC ONLY: nothing built.
+# James Brooks, 2026-12-22: "convert to to eg. than it would have a warp 2 ledger and regression gate." · asked which part, he chose the whole sync:
+#   "b, you can use the compiler to convert also. just needs to use the ledger to stop wasting resource"
+# Measured (scratch only, nothing in Nexus changed): emerge/emerge/lang/cie/convert_js.eg on today's repo/nexus-self.js: 61 185 bytes in 4.4 s,
+#   15 pieces refused (try…finally; import "module" twice; fs.rmSync options; a spread; regex flags i/m x7; assignment in an expression; to this x2;
+#   .pop in an expression). eg check stops at line 166: "compartment" is an Emerge keyword. 6 of the 9 modules it uses have no .eg (lib/nexus-self/
+#   store.js, systems.js, lib/zip-ingest.js, lib/cos-bridge.js, phasemap/phasemap-map.cjs, lib/ledger-writer.js). Emerge is synchronous: the converter
+#   strips await (cie/js/parse.eg:224), so the sync's yields go, and run in Idearium's thread it would hold Idearium the whole sync (20 min).
+#   The 2026-12-14 copy, repo/nexus-self.js.eg, is behind the JS and nothing runs it.
+# His framework, one line each:
+#   end state: the sync is Emerge; each step it takes is a WARP 2 entry (warp/lang/core/warp.eg append, its cause); a step whose input is already
+#     in the ledger is not done again; a new version kept only if no worse (warp/lang/core/regression.eg gate).
+#   have: the converter (convert_js.eg, from_js.eg); warp.eg (append, head, verify, since); regression.eg (gate, built for tries: warp-2.spec UC2);
+#     the way COS runs an .eg (cos/manager/code-moved.eg -> eg build -> eg-build/code-moved.js, required with lang/runtime.js, server.js:894);
+#     the sync's own hash skips (repo/nexus-self.js:130 a system, :367 a version), kept on the repo row, not in a ledger.
+#   gap: capability (Emerge has no await: the sync must run apart from Idearium's thread, or keep its waits outside the .eg) and map (6 modules).
+#   before the cause: the waste measured 2026-12-22 01:48: versions 921 882 of 1 243 981 ms, waiting on Versionium (down) for each repo in turn,
+#     every sync again; core spec 81 490 and pipeline 45 211 redone whole for a changed system.
+#   slope: the versions step first: 74% of the sync's time, one loop (repo/nexus-self.js:362-382), and a ledger answers it: what is committed
+#     for which hash, what is pending, and Versionium down asked once a round, not waited on for each.
+#   attacked: a version given up while Versionium is down must not be lost: pending stays in the ledger until committed; the hash skip at :367
+#     must keep working the same; the gate has nothing to weigh a version by yet (UC2 not built for versions): said, not invented.
+# Open, his call: where the Emerge runs (Idearium's thread, with its waits left to the JS around it, as COS's code-moved; or its own process).
+
+# ADDENDUM 2026-12-22 — SY3: WARP 2, its own repo in Nexus (ledger 2026-12-22 e38)
+# James Brooks, 2026-12-22: "can you add warp 2 in a repo?" · given three readings side by side, he chose: "Its own Nexus repo"
+#   (his of 2026-12-12: "warp renamed to warp 2, assuming it has een updated, raid module." · 2026-12-13: "warp 2 its own project?")
+# His framework, one line each:
+#   end state: on the Repos screen a repo nexus/warp-2 holds warp/'s files; nexus/core no longer does; the nexus card counts 13 systems.
+#   have: the sync makes one repo per system its list names (lib/nexus-self/systems.js SYSTEMS; repo/nexus-self.js:303). Pillar came in this way
+#     (systems.js:54, PIL1). Nothing is built: one entry is added.
+#   gap: map. warp/ is listed as core's (systems.js:11); measured: ownerOf('warp/warp-2.eg') = core.
+#   downstream: warp/'s 176 files (2 612 565 bytes, the ones the sync keeps, measured) leave nexus/core for nexus/warp-2, with their own versions,
+#     spec (warp/spec) and phases. The tag 'warp' resolves to warp-2 now (systemFor reads it as the folder warp/), as his "warp renamed to warp 2".
+#   slope: one entry and one test (NS-205); the first sync of only warp-2 and core (POST /api/nexus-self/sync {only}, api/index.js:1254).
+#   smallest piece: { name: 'warp-2', dirs: ['warp'], loom: [], entry: null, port: null }. Its name is its core's (warp/warp-2.eg:12); not 'warp':
+#     dirOf('warp') already gives lib/warp, the old WARP (systems.js:127). No process, like Pillar, so COS has nothing to supervise.
+#   attacked: a place listing the systems by hand would miss it. Searched lib, tests, Idearium's api, repo and ui, cos/manager, cos/supervisor:
+#     only systems.js and tests/modules/test-pillar.test.js name pillar (search cut to those folders).

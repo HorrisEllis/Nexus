@@ -395,3 +395,114 @@ Constraints open for him: edit is not lossless; stems carry a residual stem; dec
 #     Time, one core: packing 634 s (version 4) -> 1 487 s (2.3x; V5 alone 1 161 s), unpacking 126 s -> 101 s. The reader read the 70
 #     version 3, 4 and 5 (V5 MEASURED's) files, and the four sounds' version 3, 4 and 5 files, exact. tests/ripple.eg 47 passed, 0 failed
 #     (E-09 added).
+# ── ADDENDUM 2026-12-21 — version 6 (Nexus ledger 2026-12-21 e260) ──
+# James Brooks, 2026-12-21: "build the next round. use my innovation framework. lenses. cross domain synthesis. invent, innovate, across all
+#     domains, all published research papers, books, outliars, underrated people, anyone ahead of their time."
+# R6G where the bytes are (SIX MEASURED's 70 against OptimFROG): 328 179 behind; 292 121 of it in the 47 "all" (cascade) files, 36 058 in
+#     the 23 "first". The widest: Ring08 23 340, Ring09 23 168, Ring03 21 172, Ring05 17 826, Ring10 15 379, Alarm05 14 689.
+# R6L his lenses (raid/pipeline/lenses), read on that gap:
+#     first principles: a sample costs what its guess misses by; every number that shapes the guess is the guess.
+#     contrast: three other coders measured on the same sounds (scratchpad r5/e3/codecs; someone else's each, the measure, not the method):
+#       Monkey's Audio (Matthew Ashland) at -c5000 is larger than version 5 on 7 of 8 music sounds; TAK (Thomas Becker, one person) at -p4m
+#       smaller on 7 of 8 (Alarm10 48 826 against 52 140, Alarm04 58 291 against 63 403); OptimFROG (Florin Ghido) smaller on all 8.
+#     negative space: what is absent that the others have: orders above 63 (TAK's), a blend of the guesses (MPEG-4 ALS's RLS-LMS
+#       combiner: Huang, Franti, Huang, Rahardja 2008; Bates and Granger 1969, "The Combination of Forecasts"), the other channel's error
+#       at the same instant (Ghido 2003, DCC), a filter that sets its own speed (Arenas-Garcia, Figueiras-Vidal, Sayed 2006, IEEE TSP).
+#     interstitial: SIX0: a better block prediction made the cascade worse: the fault is between the two, not in either.
+#     inverse: what must be true so no speed has to be searched for? a filter that is not held back.
+#     before the cause: the step (STEPS 4,4,4, 1/16) was never measured since version 1; under it the normalisation's cushion, n x 64
+#       (st_up: en + n * 64), outweighs the history's energy whenever the cascade's input is quiet (a 256-tap history of misses near 3 holds
+#       about 2 300; the cushion is 16 384), so the filter learns slowest where the sound is quietest. That is the deepest cause found.
+#     fractal: choose-one repeats at every scale (pick per sample, order per block, try per file); the blend was measured at the sample's.
+#     what if, counterfactual: what if the block's prediction were lower (orders 0 to 16)? measured: worse each time (below).
+# R6T the trials (scratchpad r5/e2, exp2/exp3; 11 sounds: Ring09, Alarm10, Ring01, notify, tada, Windows Logoff Sound, Alarm04, Alarm06,
+#     chord, pluck, Notify Calendar; bodies, "all", zoom off; base: version 5's 256,16,4, orders to 63, block 16 384 = 723 764 bytes):
+#       orders capped at 0, 2, 4, 8, 16 for the cascade: 737 819 to 855 453 at cap 32 and below: refuted, not kept.
+#       the blend as a sixth candidate (MIX: every guess and the other channel's miss, weights learnt): 735 395 at its best (cap 32 base
+#         737 819, -0.33%); alone, 770 362 (+4.4%): the pick is already a good blend; not kept. The other channel's miss: 226 bytes: not kept.
+#       a fast and a slow first stage blended (CV, Arenas-Garcia's scheme): the blend settles on the fast one (692 395 against step 1's
+#         693 862): its gain is the speed, not the blend; not kept.
+#       orders to 128 (R6O): 713 970 (-1.35%).  blocks 4 096 / 8 192 / 32 768: 732 713 / 725 554 / 732 639 in all, but Alarm10 48 396 at
+#         4 096 against 51 793: per sound.  stages 1024,256,16: 713 024 (-1.48%); 256,32,16 720 944; 512,16,4 724 564.
+#       the cushion (orders to 128, 256,16,4): 64 with step 4 713 970; 16: 704 424; 4: 695 325; 1: 693 878; 4 with step 2: 690 199.
+#       together, 1024,256,16, cushion 4, steps 3,4,4: 683 517 (-5.56%); Ring09 150 912 (OptimFROG 139 656).
+# R6O orders to 128: ORDS adds 80, 96, 112, 128; a file whose blocks go past 63 says "orders: 128" and each block's order is 8 bits; with no
+#     orders line it is 6 bits, as before. One search gives the best to 32 (version 4's), to 63 (version 5's) and to 128.
+# R6C the cushion: the normalisation is en + n x cushion; a file says "cushion: c" (1 to 64); with none it is 64, as every earlier file.
+# R6S the steps and stages a file uses are already in its header (version 4's PR4): version 6's own tries name theirs.
+# R6V version 6's tries, beside every try of version 5 (SIX, V5) kept as they are, the smallest file kept, so none is larger than today's:
+#     "all", orders to 128, cushion 4, the cascade's pair and zoom from version 4's search: 256,16,4 with steps 2,4,4 at 16 384, then at
+#     8 192 and, if that was smaller, at 4 096; then 1024,256,16 with steps 3,4,4 at the block that won.
+# R6X the cost, said before it is measured: 1 024 taps make a sound that uses them about 4 to 5 times slower to pack and to unpack.
+# R6R a version 6 file says version 6, so an older reader refuses it plainly; a version 6 file with no orders and no cushion line reads as
+#     version 5's would. Versions 1 to 5 read as before.
+# R6M MEASURED 2026-12-21 (scratchpad r5/bench7.eg, the 70 in four groups at once; every file packed, unpacked, its PCM's SHA-256 the
+#     source's): 4 276 687 -> 4 148 876 bytes (2.99% less than SIX MEASURED; 5.47% less than version 4); smaller on 53, the same on 17,
+#     larger on none; OptimFROG 3 948 508: 5.07% larger now (8.31% before; median 1.055, was 1.081); ahead of OptimFROG on the same 5.
+#     Version 6's tries chosen on 53: 256,16,4 on 30 (block 16 384 on 21, 8 192 on 1, 4 096 on 8), 1024,256,16 on 23 (16 384 on 17,
+#     8 192 on 3, 4 096 on 3); "first" 11 (23 before). The four sounds: as before (tone 566, chord 17 276, pluck 11 228, Notify Calendar
+#     24 338: their smallest is still a version 5 try, written as version 6 with neither new line).
+#     Time, summed per sound (four groups at once here, one at a time before, so a little high): packing 1 487 s -> 4 321 s (2.9 times),
+#     unpacking 101 s -> 233 s (2.3 times). The reader read the 70's version 3, 4 and 5 files (V5 and SIX MEASURED's) and the four
+#     sounds' version 3, 4, 5 and 6 files exact. tests/ripple.eg 51 passed, 0 failed (E-10 added).
+
+# ── ADDENDUM 2026-12-22 — a field of nodes: WARP 2's ledger, its regression gate and a feedback loop, measured on the search (his) ──
+# James Brooks, 2026-12-22, in order: "ripple should be a field of nodes right?" · "that would fix it right?" · "thats why its so big and
+#   takes so long" · "measure. no the warp ledger prevents redundancy. regression gated. feedback loops. read its spec."
+#   Read: Nexus warp/spec/warp-2.spec (its own project, Projects/1-Active/warp-2): the field graph (nodes are fields, edges constraints,
+#   each step a link, 2026-12-10); UC2 the regression gate ("a new version kept only if no worse than the one before"; built for tries);
+#   part 3 ("a try on a copy, weighed, promoted only if no worse"); UC13 the ledger as referential memory. Emerge emerge/lang/core/
+#   regression.eg (a result refused when worse than what the ledger proved). Ripple's own: RD4 (the method picked on a cached copy).
+# FN0 his framework. End state: Ripple packs as small as version 6 in much less time, its choices read from a ledger, not tried blind.
+#     Have: the tries (encode_in), each a whole encode; their sizes; the gate (regression.eg); RD4 mapped. Gap: understanding (nothing
+#     measured says how many tries repeat work, or whether a short copy chooses as the whole does). Before the cause: the search tries
+#     every setting in full because nothing records what a try's cause already gave. Smallest piece: measure, change nothing in Ripple.
+# FN1 the ledger (measured A). A try's prediction has a cause: per channel, the signal, the block, the picker, the steps, the cushion,
+#     the order cap, the LPC rows, the lag rows, and the stages when the picker is "all" (a "first" file computes no stage, FG1); the
+#     zoom is not in it (ZM1: the zoom changes the coder's contexts, not the prediction). Each channel keeps its own state (encode_with),
+#     so a pair's channel predicts exactly as the one-signal try with the same cause. A try whose every channel's cause is already in
+#     the sound's ledger repeats work; counted with the time it took.
+# FN2 the gate on a short copy (measured B; RD4). The whole search run on the sound's first quarter, and on its first eighth; the try
+#     that wins there made once in full, and the default try (v4's first: "all", block 16 384, zoom on, 32,16,4) made in full beside it;
+#     the smaller kept (the gate: never larger than the default). Measured against version 6: bytes, time, files larger than version 6.
+#     Every kept file unpacked and compared. The short copy is the coder's reading of "the cached sound", his to correct.
+# FN3 the feedback (measured C): which tries win across the 70, read from the full trace: what the ledger would learn.
+# FN MEASURED 2026-12-22 (scratchpad r5/v8: trace.eg, bench8.eg, tally.awk; the 70; every try's bytes equal to version 6's, every kept file
+#     unpacked and its PCM's SHA-256 the source's). Version 6's search, traced: 3 959 s summed (some sounds four at a time, some two, some
+#     one, so times compare within a sound, not with R6M's). Where it goes: the LPC analysis 52.8% (lpc_block: 17 orders x 4 precisions,
+#     each order's residual over the whole block), the lag search 7.0%, the tries 40.1%. The analysis at 32 768 for "longer" alone is
+#     12.9%; with its lags and its try 15.4%, for 742 bytes on 2 of the 70.
+#   A the ledger: 314 tries and 22 analyses repeat a cause already in the sound's ledger (every sound: plain4 and plain, the zoom's other
+#     half; every stereo sound: best and fb, already made one signal at a time; shorter sounds: the blocks that are one block whatever
+#     their length): 193.6 s, 4.9% of the time, at no byte's cost. Real, and small.
+#   B the gate on a short copy: the first quarter chooses as the whole does on 33 of 70; kept 4 187 327 bytes (+0.93%), larger than
+#     version 6 on 42, in 49.5% of the time. The first eighth: 21 of 70, 4 218 660 (+1.68%), larger on 54, in 36.1%. The gate kept the
+#     default on 1 and 2. Faster, never smaller (one sound 3 bytes smaller by a different pair). Refused as a default: it breaks R6V.
+#   C the feedback: the winners are spread over nine tries (wide 21, wider 23, fb 9, wide4096 8, plain4 4, longer 2, long4, wide8192,
+#     all0 1 each); summed over the sounds each won, what it saved over the next try: wide 14 503, wider 10 326, fb 9 515, wide4096 1 648,
+#     longer 742, plain4 153, wide8192 114, long4 62, all0 36 bytes. No try can go free.
+#   Found, not his question: one bench8 process held 6.6 GB with all three phases in one region and four at once crashed (Win32 has 16 GB);
+#     version 6's search alone held 3.6 GB on Speech Off (one sound, 2 channels). Not looked into.
+# FN READING (the coder's, his to correct): the field's ledger and gate are right for Ripple, and they pay where a cause repeats. The cause
+#     of the time is upstream of the tries: each block's analysis is made in full for every order and precision, blind to what the block
+#     before chose, and every candidate is summed to the last sample even when it is already proven worse. That is where his feedback
+#     loop and his gate belong next: measured as FA below, before anything is built.
+# FA the feedback loop and the gate inside the analysis (his words above; measured before built; the coder's names, his to rename).
+# FA1 feedback: lpc_block tries first the three choices the call before it left (the best of every order, of orders to 63, of orders to
+#     32: the block before, or the other channel of the same block); then every other order and precision in the order ORDS and PRECS give.
+# FA2 the gate: a candidate's error sum is stopped as soon as its cost (769's formula, read every 256 samples) is strictly above every
+#     best it could still become (the best of every order always; to 63 only if its order is; to 32 only if its order is). The sum of
+#     absolute errors only grows and the cost only grows with it, so a stopped candidate could never have been chosen.
+# FA3 the same choices: a tie is never stopped (strictly above), and a tie goes to the candidate earlier in ORDS and PRECS, as the strict
+#     < of 770-792 gives today. So every file is the same bytes: measured on the 70 against version 6's, not argued.
+# FA MEASURED 2026-12-22 (scratchpad r5/v9: ripple.eg is version 6 with FA in lpc_block; ab9.eg runs both analyses on the same signals
+#     one after the other; count9.eg counts). The tables are the same on all 10 sounds tried (every 7th of the 70: str() of every block's
+#     top, v5 and v4 rows equal), and two sounds packed whole are the same bytes as version 6's (Windows Ringout, Speech Off, SHA-256).
+#     Time: 149.7 s -> 141.8 s (5.3% of the analysis; about 2.8% of packing); Ring05 6.7% slower. Why so little: the gate stops 70 to 90%
+#     of the candidates, but only after 65 to 92% of their samples, because the cost is the log of the whole block's error sum and a
+#     partial sum proves a candidate worse only near the end. Not built into Ripple: exact, but small.
+# FG his next words, 2026-12-22: "regression gate. adapt to any node code in the ledger or memeor. then it tags or has metrics for
+#     success with a uuid so it can understand how to improtbbv v". What the 70's records already say his gate would admit, strictly (no
+#     sound larger than version 6): of the tries no later choice depends on (long4, all0, all1, wider), only all1 has never won: 161 s,
+#     4.1% of the time. long4 won once (62 bytes), all0 once (36), wider 23 times: refused. With A's repeats (4.9%) and FA (about 2.8%),
+#     about 11.8% faster at no byte's cost on the 70. Everything past that trades bytes for time, which needs his metric for success.

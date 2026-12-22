@@ -142,6 +142,24 @@ async function main() {
     assert.ok(systems.skipped('idearium/repo/repos', true) && systems.skipped('guardian/data', true));
   });
 
+  await test('NS-204', 'NF5: a .claude/worktrees folder is skipped at any depth (a worktree is a copy of the whole tree); .claude itself is kept', () => {
+    assert.ok(systems.skipped('.claude/worktrees', true), 'the root one, as before');
+    assert.ok(systems.skipped('raid/pipeline/idearium/.claude/worktrees', true), 'one made inside Idearium\'s folder');
+    assert.ok(!systems.skipped('.claude', true) && !systems.skipped('raid/pipeline/idearium/.claude', true), '.claude itself is not skipped');
+    assert.ok(!systems.skipped('raid/pipeline/idearium/worktrees', true), 'a folder named worktrees elsewhere is kept');
+  });
+
+  await test('NS-205', 'SY3: WARP 2 is a system of its own, owning warp/, with no process; the old lib/warp stays core\'s', () => {
+    const w = systems.get('warp-2');
+    assert.ok(w && w.dirs.length === 1 && w.dirs[0] === 'warp' && w.entry === null && w.port === null, 'warp-2 owns warp/ and runs nothing');
+    assert.strictEqual(systems.ownerOf('warp/warp-2.eg'), 'warp-2');
+    assert.strictEqual(systems.ownerOf('warp/lang/core/warp.eg'), 'warp-2');
+    assert.strictEqual(systems.ownerOf('lib/warp/index.js'), 'core', 'lib/warp is not WARP 2\'s folder');
+    assert.strictEqual(systems.systemFor('warp'), 'warp-2', 'the tag warp is read as the folder warp/');
+    assert.strictEqual(systems.dirOf('warp'), 'lib/warp', 'dirOf keeps the old WARP\'s home');
+    assert.ok(systems.skipped('warp/warp-2.database', true) && systems.skipped('warp/data', true), 'its state stays out of its repo');
+  });
+
   await test('NS-203', 'edits happen on a COS branch; changes are diffed against the immutable base', () => {
     const cb = require('../../lib/cos-bridge.js');
     const NSB = require('../../lib/nexus-self/branch.js');

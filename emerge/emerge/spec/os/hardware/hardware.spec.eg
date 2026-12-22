@@ -257,3 +257,7 @@ field hardware : spec id "spec.emergeos.hardware" uuid "3275ef99-9d64-4882-98b7-
 // BUILT 2026-12-21 (Nexus ledger e239, e240). MEASURED: speed.test 3 of 3, run.test 8 of 8. The rose as 112 events of 200,000 instructions:
 //   the whole's baseline 2.747 microseconds an instruction (its band 2.253 to 3.49); 19 of 107 events past their band, early (strings, moves)
 //   and late (logic, clock, shifts); the whole 2.98 from the budget (25.8 swings), converging within the run.
+//   MOVED 2026-12-22 (Nexus ledger 2026-12-22 e44), his: "EmergentGraphics/apps/machine/ move to /projects/active-1/Emergeos". PIECE 9's
+//   program now lives in Projects/1-Active/EmergeOS/machine (machine.eg, places.eg, slice.eg, screen.eg, differ.eg), still EGX's surface on
+//   Emerge's machine; run from EmergeOS's folder. Its built program (EmergentGraphics/bin/machine.exe) and the rose's data
+//   (EmergentGraphics/data/machine) were not moved.

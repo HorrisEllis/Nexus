@@ -1,0 +1,162 @@
+== versionium/config.js
+emerge: versionium/config.js -> versionium/config.js.eg: 0 refused
+exit 0
+== versionium/event-taxonomy.js
+emerge: versionium/event-taxonomy.js -> versionium/event-taxonomy.js.eg: 0 refused
+exit 0
+== versionium/lib/causality.js
+emerge: versionium/lib/causality.js -> versionium/lib/causality.js.eg: 0 refused
+exit 0
+== versionium/lib/changelogs.js
+emerge: versionium/lib/changelogs.js -> versionium/lib/changelogs.js.eg: 3 refused
+  line 71: require("os") inline (a Node module / no Emerge module)
+  line 71: fs.mkdtempSync (Emerge has no primitive for it)
+  line 73: try … finally
+exit 0
+== versionium/lib/engine.js
+emerge: versionium/lib/engine.js -> versionium/lib/engine.js.eg: 1 refused
+  line 90: new Date(…)
+exit 0
+== versionium/lib/files.js
+emerge: versionium/lib/files.js -> versionium/lib/files.js.eg: 4 refused
+  line 37: crypto.createHash (no Emerge mapping chosen yet)
+  line 91: .reverse(…) (no Emerge mapping yet)
+  line 104: an assignment to this
+  line 370: delete
+exit 0
+== versionium/lib/http-utils.js
+emerge: versionium/lib/http-utils.js -> versionium/lib/http-utils.js.eg: 1 refused
+  line 20: an assignment inside an expression
+exit 0
+== versionium/lib/merge3.js
+emerge: versionium/lib/merge3.js -> versionium/lib/merge3.js.eg: 5 refused
+  line 30: new Uint32Array(…)
+  line 0: a spread
+  line 0: a spread
+  line 0: a spread
+  line 0: a spread
+exit 0
+== versionium/lib/migrate-cortex-snapshots.js
+emerge: versionium/lib/migrate-cortex-snapshots.js -> versionium/lib/migrate-cortex-snapshots.js.eg: 0 refused
+exit 0
+== versionium/lib/migrate-idearium-snapshots.js
+emerge: versionium/lib/migrate-idearium-snapshots.js -> versionium/lib/migrate-idearium-snapshots.js.eg: 0 refused
+exit 0
+== versionium/lib/migrate-legacy-data.js
+emerge: versionium/lib/migrate-legacy-data.js -> versionium/lib/migrate-legacy-data.js.eg: 0 refused
+exit 0
+== versionium/lib/nexus-releases.js
+emerge: versionium/lib/nexus-releases.js -> versionium/lib/nexus-releases.js.eg: 2 refused
+  line 0: a spread
+  line 0: a spread
+exit 0
+== versionium/lib/release-backfill-worker.js
+emerge: versionium/lib/release-backfill-worker.js -> versionium/lib/release-backfill-worker.js.eg: 0 refused
+exit 0
+== versionium/lib/release-notes.js
+emerge: versionium/lib/release-notes.js -> versionium/lib/release-notes.js.eg: 4 refused
+  line 0: a spread
+  line 1: new Date(…)
+  line 0: a spread
+  line 104: .splice(…) inside an expression (as a statement it is re-encoded)
+exit 0
+== versionium/lib/releases.js
+emerge: versionium/lib/releases.js -> versionium/lib/releases.js.eg: 0 refused
+exit 0
+== versionium/lib/snapshot.js
+emerge: versionium/lib/snapshot.js -> versionium/lib/snapshot.js.eg: 7 refused
+  line 114: crypto.createHash (no Emerge mapping chosen yet)
+  line 121: crypto.createHash (no Emerge mapping chosen yet)
+  line 179: crypto.createHash (no Emerge mapping chosen yet)
+  line 217: require("crypto") inline (a Node module / no Emerge module)
+  line 358: crypto.createHash (no Emerge mapping chosen yet)
+  line 359: parseInt in a base other than 10
+  line 1: new Date(…)
+exit 0
+== versionium/lib/store.js
+emerge: versionium/lib/store.js -> versionium/lib/store.js.eg: 0 refused
+exit 0
+== versionium/lib/text-diff.js
+emerge: versionium/lib/text-diff.js -> versionium/lib/text-diff.js.eg: 7 refused
+  line 42: .pop(…) inside an expression (as a statement it is re-encoded)
+  line 73: new Uint32Array(…)
+  line 85: ++ inside an expression
+  line 86: ++ inside an expression
+  line 153: .pop(…) inside an expression (as a statement it is re-encoded)
+  line 165: ++ inside an expression
+  line 188: ++ inside an expression
+exit 0
+== versionium/registry-components.js
+emerge: versionium/registry-components.js -> versionium/registry-components.js.eg: 0 refused
+exit 0
+== versionium/routes/files.js
+emerge: versionium/routes/files.js -> versionium/routes/files.js.eg: 1 refused
+  line 23: instanceof
+exit 0
+== versionium/routes/nexus-releases.js
+emerge: versionium/routes/nexus-releases.js -> versionium/routes/nexus-releases.js.eg: 0 refused
+exit 0
+== versionium/routes/system.js
+emerge: versionium/routes/system.js -> versionium/routes/system.js.eg: 0 refused
+exit 0
+== versionium/routes/versionium.js
+emerge: versionium/routes/versionium.js -> versionium/routes/versionium.js.eg: 0 refused
+exit 0
+== versionium/schemas/index.js
+emerge: versionium/schemas/index.js -> versionium/schemas/index.js.eg: 0 refused
+exit 0
+== versionium/server.js
+emerge: versionium/server.js -> versionium/server.js.eg: 0 refused
+exit 0
+== raid/intelligence/rfr2/kernel/index.js
+emerge: raid/intelligence/rfr2/kernel/index.js -> raid/intelligence/rfr2/kernel/index.js.eg: 8 refused
+  line 213: continue inside a for (;;) with an update
+  line 285: continue inside a for (;;) with an update
+  line 349: try … finally
+  line 424: .push(…) inside an expression (as a statement it is re-encoded)
+  line 440: .next(…) (no Emerge mapping yet)
+  line 500: .splice(…) inside an expression (as a statement it is re-encoded)
+  line 515: .splice(…) inside an expression (as a statement it is re-encoded)
+  line 537: .fill(…) (no Emerge mapping yet)
+exit 0
+== raid/intelligence/rfr2/compress/index.js
+emerge: raid/intelligence/rfr2/compress/index.js -> raid/intelligence/rfr2/compress/index.js.eg: 8 refused
+  line 61: delete
+  line 86: .set(…) of a jsmap inside an expression
+  line 215: a regular expression with the flag i or m
+  line 215: a regular expression with the flag i or m
+  line 242: a spread argument (...)
+  line 242: .push(…) inside an expression (as a statement it is re-encoded)
+  line 243: .push(…) inside an expression (as a statement it is re-encoded)
+  line 1: new Date(…)
+exit 0
+== raid/intelligence/rfr2/context/index.js
+emerge: raid/intelligence/rfr2/context/index.js -> raid/intelligence/rfr2/context/index.js.eg: 3 refused
+  line 125: a spread argument (...)
+  line 126: a spread argument (...)
+  line 1: ++ inside an expression
+exit 0
+== lib/cfr/graph.js
+emerge: lib/cfr/graph.js -> lib/cfr/graph.js.eg: 6 refused
+  line 98: .shift(…) inside an expression (as a statement it is re-encoded)
+  line 121: .shift(…) inside an expression (as a statement it is re-encoded)
+  line 138: .shift(…) inside an expression (as a statement it is re-encoded)
+  line 155: .unshift(…) inside an expression (as a statement it is re-encoded)
+  line 174: .shift(…) inside an expression (as a statement it is re-encoded)
+  line 0: a spread
+exit 0
+== lib/release-version.js
+emerge: lib/release-version.js -> lib/release-version.js.eg: 7 refused
+  line 33: delete
+  line 34: a regular expression with the flag i or m
+  line 49: .matchAll(…) (no Emerge mapping yet)
+  line 76: instanceof
+  line 85: a regular expression with the flag i or m
+  line 87: a regular expression with the flag i or m
+  line 87: a regular expression with the flag i or m
+exit 0
+== lib/node-export.js
+emerge: lib/node-export.js -> lib/node-export.js.eg: 2 refused
+  line 79: require("js-yaml") for yaml (no Emerge module for it)
+  line 545: a replacement made by a function
+exit 0

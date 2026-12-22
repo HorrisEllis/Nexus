@@ -1,0 +1,169 @@
+// README.eg: Emerge, what it is, what works, what does not, what is planned and how it relates. Each heading is a section box.
+// Edit this file; there is no .md.
+
+field emerge : section id "readme.emerge.emerge" uuid "fede39f5-6cf6-48c9-8931-54d6a30b8e35" {
+  # Emerge
+
+  Emerge is a programming language, its compiler, and one reusable core that any program can grow from. It is the bottom layer: everything else here is built with it. It is also the first of the three SDKs the canvas names (Emerge, EGX, Pillar).
+
+  By James Brooks. Written 2026-12-19 from the code and from tests run that day, not from an older readme. "Works" below means a test passed that day or a measurement is named.
+
+}
+
+field why-it-exists : section id "readme.emerge.why-it-exists" uuid "7429b988-53ed-49bb-8d8e-68f566e17355" {
+  ## Why it exists
+
+  - So software can be made by saying what is wanted, by a person who does not code, on their own machine, with no paid model.
+  - So one language goes all the way down: code, specs, data, songs, screens and readmes are all `.eg` files, and one program reads them all.
+  - So small local models can do real work: each piece is small, says what it takes and gives, and is checked by the compiler. A model is never needed to run it.
+  - So a change can always be explained: what happened and what caused it is kept in a chain that shows when it has been altered.
+
+}
+
+field what-is-in-it : section id "readme.emerge.what-is-in-it" uuid "7c8a7d27-532d-49f7-815e-582a6d0714a4" {
+  ## What is in it
+
+  | Part | Folder | What it is |
+  |---|---|---|
+  | The language and compiler | `emerge/lang/native` | Turns `.eg` into a program. The compiler is written in Emerge and builds itself. One file, 4.2 MB |
+  | The core | `emerge/lang/cie/core`, `emerge/core/default` | The default core: components, what connects them, a database, a history |
+  | The model core | `emerge/core/model` | A core shaped to hold a model, with rewind |
+  | CRF-CIE-EG | `emerge/lang/cie` | How every file is written: the text, its causes, and a hash that proves it was not changed |
+  | The spec compiler | `kinds/spec`, `emerge/lang/native/bin/from-spec.exe` | Reads a spec and writes a working system from it, with no model |
+  | Kinds | `kinds/` | What a file can be: task, spec, scene, database, service, ledger and others, one file each |
+  | JavaScript to Emerge | `emerge/lang/cie/from_js.eg` | Converts JavaScript and marks in place what it cannot convert |
+  | Ripple | `media/ripple.eg` | His own lossless sound format |
+  | Audio parts | `audio/` | Five pieces of the Eravos sound engine: oscillator, filter, envelope, LFO, delay line |
+  | Updates | `emerge/lang/cie/update` | Sends only what changed, checks it by hash, puts it back if it fails |
+
+}
+
+field what-it-can-do-now : section id "readme.emerge.what-it-can-do-now" uuid "4b3b46b9-dfcd-4a69-888c-0f4b78f42585" {
+  ## What it can do now
+
+  - **Build Windows programs** from `.eg`, with a window, sound, local network, files and services.
+  - **Make a whole system from a spec.** On 2026-12-19 a 4,434-byte spec wrote 114,141 bytes of code in 54 files. It built, kept a correct entry, and refused a wrong one by name.
+  - **Make a new core** from the default one (`core.exe new`), put cores inside cores, and have them connect by what they give and take, with nobody writing the connections.
+  - **Go back.** The model core rewinds to an earlier choice and branches from it, losing nothing.
+  - **Keep two programs from opening one core at once.**
+  - **Store sound without loss.** Ripple passes 24 of 24 checks, and 40 of 40 changed bytes were caught.
+
+}
+
+field ripple-against-the-others : section id "readme.emerge.ripple-against-the-others" uuid "13b94da9-e06e-4bca-82a7-69e899756dc4" {
+  ### Ripple against the others
+
+  Bytes, smaller is better. All are lossless.
+
+  | Sound | Ripple | FLAC | WavPack | OptimFROG |
+  |---|---|---|---|---|
+  | Neon Undertow, 2:08 (2026-12-19) | 9,528,296 | 9,851,768 | 9,711,960 | **9,074,030** |
+  | A real recording (2026-12-16) | 11,743,892 | 12,340,593 | 12,324,726 | **11,262,388** |
+  | A real voice (2026-12-16) | 312,806 | 339,685 | 327,288 | **306,760** |
+  | Eravos songs (2026-12-16) | **548,457** | 581,307 | 642,316 | 556,031 |
+
+  Ripple beats FLAC and WavPack on all four. OptimFROG beats Ripple on three of them.
+
+}
+
+field tested-on-2026-12-19 : section id "readme.emerge.tested-on-2026-12-19" uuid "3fe2468c-242c-40eb-87dd-0bfa5bab8cb3" {
+  ## Tested on 2026-12-19
+
+  Run on copies of the files as they were that day, including changes not yet committed.
+
+  - **91 test files pass.**
+  - **9 do not** (named below).
+  - 6 more files in the test folders are helpers or inputs, not tests.
+
+}
+
+field what-is-broken-or-failing : section id "readme.emerge.what-is-broken-or-failing" uuid "ed54d073-5870-4aa6-885c-87d210ba6270" {
+  ## What is broken or failing
+
+  - **The JavaScript converter's tests:** 4 files, 18 checks fail (`emerge/lang/cie/js/test`: chunks, node, eravos, destructure). Some are out of date: they expect `crypto.randomUUID` to be refused, and the converter now handles it. Nobody has yet separated old tests from real faults.
+  - **One check that the JavaScript version of Emerge and the native one agree** fails (`emerge/lang/cie/test/self.test.eg`).
+  - **One check of the spec compiler reading its own spec** fails (`kinds/spec/tests/self.eg`).
+  - **The old EMG33 format:** 1 of 24 checks fails, on the header's fields. Ripple came after it and passes.
+  - **The `api` kind's test** stops with exit 2 and says nothing (`kinds/tests/api.eg`).
+  - **The heartbeat test** (`emerge/lang/native/tests/beat.eg`) needs Nexus's COS beside it, which the copy did not have. Not known whether it passes.
+
+}
+
+field what-does-not-work-yet : section id "readme.emerge.what-does-not-work-yet" uuid "018384df-2cb3-4fc9-8937-0bda698d9bbf" {
+  ## What does not work yet
+
+  - **Only Windows gets a window and sound.** The Linux target makes programs, but without screen, speaker or network. The Linux compiler was not run in this check.
+  - **The speaker plays through WASAPI** (new on 2026-12-19, SP1): speaker_open now opens the default device in shared mode through Windows' COM (as the GPU door does), the program's 16-bit sound converted by Windows; waveOut stays underneath if WASAPI refuses; speaker_kind() says which. Measured with EGX's sound engine: 0 times dry at a 20 ms lead (waveOut needed 60 ms); at 10 ms it still runs dry: waking on the card's event is not built yet. Our own ASIO driver (EMG29a) is mapped, not built: it needs a DLL target first.
+  - **The audio core** (new on 2026-12-19, emerge/core/audio): our own driver as a core laid from the default core, one slot for each OS (windows, linux, metal for our own OS). Card.find, asked of the core, finds the machine's sound cards through kernel streaming (5 on his machine). Not yet: opening a card and playing through it (the card refuses the first pin question with error 122, not yet understood), the adaptive lead, Linux and our OS. WASAPI and waveOut stay only as the fallback.
+  - **No Mac, Android, iPhone or web page target.** Phones also need an ARM compiler. Today it is x64 only.
+  - **One processor core per program.** There are no threads for a program to use.
+  - **An event cannot be named after `field`**, because it is the language's own word.
+  - **A program cannot yet send to a component held as a value** in the native compiler. This stops Pillar's main component from building.
+  - **Decimal numbers use memory until their region ends.** A long sound loop has to be cut into pieces or the program runs out of memory.
+
+}
+
+field what-is-planned : section id "readme.emerge.what-is-planned" uuid "598e6245-50bc-40b5-814e-8ec44ea3fcbf" {
+  ## What is planned
+
+  Mapped in `emerge/spec` and `media`, not built:
+
+  - **Emerge as an operating system**: one core that runs all others, on Windows or on the bare machine, with Emergence as its desktop (`os.spec.eg`).
+  - **The recipe encoder**: take a real recording and find the recipe that makes it, with the lossless format holding what the recipe misses (`recipe.spec`).
+  - **Sending only the differences** between two copies, in place of comparing everything (`emerge.spec`).
+  - **The compiler as an updater**: a change in Emerge carried up into EGX, Emergence and Nexus by itself.
+
+}
+
+field what-it-will-be : section id "readme.emerge.what-it-will-be" uuid "eb9545ea-79d4-42e2-8753-41725659c855" {
+  ## What it will be
+
+  The one thing installed. Every app, screen, song and system is a small core or a recipe that runs on it, finds the others and shares their parts.
+
+  EmergeOS: its own operating system, all .eg from bare metal up, every core slotted and every layer a channel. In his own words, quoted and dated: docs/emergeos.eg. In full: emerge/spec/architecture.spec.eg and emerge/spec/os.spec.eg.
+
+}
+
+field system-requirements : section id "readme.emerge.system-requirements" uuid "0c6e2a51-7b34-4f0d-9a68-3d5f1e8b7c01" {
+  ## System requirements
+
+  | | Minimum | Recommended |
+  |---|---|---|
+  | **Processor** | 64-bit Intel or AMD with SHA instructions | 8 cores |
+  | **Memory** | 4 GB | 16 GB, or 32 GB for the largest builds |
+  | **System** | Windows 10 (not tested) | Windows 11 |
+  | **Disk** | 100 MB | SSD with 1 GB free |
+  | **Graphics** | None needed | Only for EmergentGraphics and Emergence |
+
+  - Measured 2026-12-19 on Windows 11, a Ryzen 7 3700X and 16 GB. The two levels are a reading of these numbers: building the compiler takes 4.2 seconds and asks for 1.3 GB; a small program uses 8 MB while it runs.
+  - Every AMD Ryzen has SHA instructions. Many Intel processors from before about 2019 to 2021 do not: there, a program that hashes stops and says why.
+  - Building RAID takes about 10 GB for a moment, so build one at a time.
+  - Linux: the compiler writes 64-bit Intel and AMD programs for it. They were not run on Debian or Ubuntu server for this, so no level is given. ARM is not supported.
+  - All the numbers: `requirements.spec.eg`, in this folder. Every system has its own.
+
+}
+
+field how-it-relates-to-the-others : section id "readme.emerge.how-it-relates-to-the-others" uuid "3ba1d931-8a7a-457b-87a7-15f46371075d" {
+  ## How it relates to the others
+
+  | Project | Relation |
+  |---|---|
+  | **Pillar** (SDK) | Holds finished parts written in Emerge. Uses nothing but Emerge |
+  | **EmergentGraphics** (SDK) | Everything on screen. Written in Emerge and built by its compiler |
+  | **Emergence** | The canvas. Built from a named release of Emerge and of EGX, each checked by hash |
+  | **Studio** | Where things will be built. It does not build yet |
+  | **Glass Engine** | A planned page engine, to be written in Emerge |
+  | **Nexus** | The tools. Holds its own copy of Emerge, in `Nexus/emerge` |
+
+  Changes start here and are carried up. On 2026-12-19 the compiler here **differed** from the one in Nexus and in Emergence, which matched each other: the newest one had not been carried up yet.
+
+}
+
+field how-it-is-used : section id "readme.emerge.how-it-is-used" uuid "c446684e-890e-45ed-8318-aa9cd6d90a82" {
+  ## How it is used
+
+  - `emerge.exe <file.eg> -o <program>` builds a program. `--test` builds its tests.
+  - `from-spec.exe read <spec>` says what a spec is missing. `from-spec.exe build <spec> <folder> <emerge folder>` makes the system.
+  - `core.exe new <from> <folder> <name> <kind>` makes a new core.
+  - `docs/the-core.eg` is the core's own document, `emerge/core/part.md` shows how to write a part, `CHANGELOG.md` says what changed.
+}

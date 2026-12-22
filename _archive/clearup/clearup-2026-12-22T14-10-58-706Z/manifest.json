@@ -1,0 +1,24 @@
+{
+  "id": "clearup-2026-12-22T14-10-58-706Z",
+  "root": "D:\\Emergence\\Nexus",
+  "at": 1797948658707,
+  "by": "system:cortex",
+  "moves": [],
+  "archived": [],
+  "conflicts": [
+    {
+      "from": "data/lattice/relationship_lattice.buffer.jsonl",
+      "to": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl",
+      "sha256": "28e4c1bb03aece2f6fb1fa097b3e6a5da44aa82e6761c5c0cbfd9d57b8788791",
+      "bytes": 451128,
+      "rule": "lattice/*",
+      "tracked": true,
+      "status": "conflict",
+      "why": "cortex/data/memory/lattice/relationship_lattice.buffer.jsonl already holds a different file"
+    }
+  ],
+  "asked": [],
+  "skipped": [],
+  "failed": [],
+  "done": 1797948658726
+}

@@ -28,6 +28,10 @@
 // first", FG1: then no stage is computed, by the encoder or the reader), the block's prediction reaches order 63 (LO), and the block
 // is 16 384 or 32 768 samples (BL); each tried, the smallest kept. Beside them version 4's own search is kept whole (SIX), so no file
 // is larger than version 4 made it. Versions 1 to 4 read as before.
+// Version 6 (ripple.spec ADDENDUM version 6): the block's prediction may reach order 128 (R6O: the file says "orders", each order then 8 bits),
+// the stages' normalisation names its cushion (R6C: "cushion"; 64 a tap before), and version 6 tries the cascade with both, its steps and
+// stages named as version 4 already names them, shorter blocks, and 1024,256,16 (R6V). Every try of version 5 is kept beside them, so no
+// file is larger than version 5 made it. A version 6 file with neither line reads as version 5's would. Versions 1 to 5 read as before.
 // The coded value: its bit length by an adaptive model (one per channel and per context, the context from the running mean), the first
 // `modelled` bits under the leading one by adaptive bit models, the rest raw. Every number stays whole and under 2^53 (bounded where it
 // could grow), so the stream is exact in Emerge and anywhere else that follows it.
@@ -44,7 +48,7 @@ use "<cie>/form_utf8.eg" as U8
 // his, 2026-12-13: "emg33 should be called ripple." A file written before that says EMG33 in its header, and is still read
 let FORMAT = "RIPPLE"
 let EARLIER = "EMG33"
-let VERSION = 5
+let VERSION = 6
 let BLOCK = 16384
 // BL (version 5): the block's length is the sound's, the first or the second, tried; BLOCK the first and every earlier version's
 let BLOCKS = [16384, 32768]
@@ -59,14 +63,26 @@ let PREC_MAX = 20
 // PR3: the precisions a block chooses from, as it chooses its order
 let PRECS = [13, 16, 18, 20]
 // LO (version 5): orders to 63, the most the order's 6 bits hold; versions 1 to 4 wrote at most 32
-let LPCMAX = 63
-let ORDS = [0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 63]
+let LPCMAX = 128
+let ORDS = [0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 63, 80, 96, 112, 128]
+// R6O: the most orders version 5 tried, and the bits of a block's order up to it; past it a file says "orders" and the order takes 8 bits
+let ORD_V5 = 63
+let ORD_BITS = 6
+let ORD_BITS_WIDE = 8
 // SIX1: the most orders versions 1 to 4 tried; their choice is kept beside LO's from the same search
 let ORD_V4 = 32
 let STAGES = [32, 16, 4]
 let STEPS = [4, 4, 4]
 // PR4 (version 4): the stages also tried, with a longer first one; the longest a file may name (STAGE_MAX) and its steps' bounds
 let STAGES_LONG = [256, 16, 4]
+// R6C, R6V (version 6): the normalisation's cushion before version 6, version 6's own, and its tries' stages and steps
+let CUSHION_OLD = 64
+let CUSHION = 4
+let CUSHION_MAX = 64
+let STEPS_FAST = [2, 4, 4]
+let STAGES_WIDE = [1024, 256, 16]
+let STEPS_WIDE = [3, 4, 4]
+let BLOCKS_SHORT = [8192, 4096]
 let STAGE_MAX = 1024
 let STEP_MAX = 16
 // ST1, ST2 (version 4): the ways two channels are coded, as which of left, right, mid, side (0 to 3); ms first, as before
@@ -264,7 +280,8 @@ let C_LM = 8
 let C_LS = 16
 let C_V = 24
 let C_PR = 32
-let C_C = 80     // LO: the block's coefficients, 1 to 63 (81 to 143; 40 to 72 before version 5, the slots now unused)
+let C_C = 80     // LO, R6O: the block's coefficients, 1 to 128 (81 to 208; 40 to 72 before version 5, the slots now unused)
+let C_CU = 46    // R6C: the normalisation's cushion per tap (64 before version 6)
 let C_FG = 31    // FG1: 1 when the file's picker weighs only the block's prediction and the repeat ("pick first")
 let C_SF = 73   // ZM1: each stage's remainder, 1/65536 of a sample (73, 74, 75)
 let C_LF = 76   // ZM1: the LPC's remainder, the same unit
@@ -274,7 +291,7 @@ let C_REP = 39   // 1: the "repeat the last sample" candidate is on (version 2, 
 let C_LAG = 79   // PB1: how far back the repeat candidate looks (1 before version 4)
 let REP = 4      // its index among the candidates: after the three stages (C_V + REP, C_LM + REP, C_LS + REP)
 let C_SB = 5    // PR4: where each of the three stages begins in this channel (5, 6, 7)
-let C_ST = 144
+let C_ST = 216
 // PR4: the models come first, then the stages, whose lengths are the file's
 // a stage at its base: n, sh, pos, en, its weights' bound, then the weights (n), then the history twice over (2n), so its last n values
 // are contiguous
@@ -296,12 +313,14 @@ fn w_bound(n) {
   return P2[k]
 }
 
-fn channel_state(stages, steps) {
+fn channel_state(stages, steps) = channel_state_c(stages, steps, CUSHION_OLD)
+fn channel_state_c(stages, steps, cushion) {
   var size = C_STG
   for n in stages { size = size + stage_size(n) }
   let p = floats(size)
   float_set(p, C_MEAN, 256)
   float_set(p, C_LAG, 1)
+  float_set(p, C_CU, cushion)
   var at = C_STG
   var k = 0
   while k < NS {
@@ -369,7 +388,8 @@ fn st_up(p, base, in0, e0) {
   let hb = base + S_W + n
   let wm = float_get(p, base + S_WM)
   if e != 0 {
-    var g = idiv(e * P2[30 - float_get(p, base + S_SH)], en + n * 64)
+    // R6C: the cushion keeps a quiet history from dividing by almost nothing; 64 a tap before version 6, the file's own in version 6
+    var g = idiv(e * P2[30 - float_get(p, base + S_SH)], en + n * float_get(p, C_CU))
     if g > 1073741824 { g = 1073741824 } else if g < -1073741824 { g = -1073741824 }
     let h = hb + pos
     var i = 0
@@ -649,8 +669,8 @@ fn zctx(p, c) {
 }
 fn lpc_pred(xs, p, i) = lpc_pred_at(xs, p, C_C, float_get(p, C_O), float_get(p, C_SH), i)
 /** chooses the block's order and coefficients; writes them into the channel (C_O, C_SH, C_C) */
-/** SIX1: p gets the best of every order (LO), p4 the best of the orders to ORD_V4 (version 4's), from the same estimates */
-fn lpc_block(xs, start, blen, p, p4, win, q) {
+/** SIX1, R6O: p gets the best of every order, p5 the best to ORD_V5 (version 5's), p4 the best to ORD_V4 (version 4's), from the same estimates */
+fn lpc_block(xs, start, blen, p, p5, p4, win, q) {
   var j = 0
   while j < blen {
     let t = (2 * j - (blen - 1)) / (blen + 1)
@@ -673,6 +693,8 @@ fn lpc_block(xs, start, blen, p, p4, win, q) {
   float_set(p, C_SH, 0)
   float_set(p4, C_O, 0)
   float_set(p4, C_SH, 0)
+  float_set(p5, C_O, 0)
+  float_set(p5, C_SH, 0)
   if float_get(r, 0) == 0 { return null }
   float_set(r, 0, float_get(r, 0) * (1.0 + 0.000000001))
   // Levinson's recursion; lp holds each order's coefficients (row i at i * (LPCMAX + 1))
@@ -707,6 +729,7 @@ fn lpc_block(xs, start, blen, p, p4, win, q) {
   }
   var best = -1
   var best4 = -1
+  var best5 = -1
   var oi = 0
   while oi < len(ORDS) {
     let o = ORDS[oi]
@@ -744,6 +767,17 @@ fn lpc_block(xs, start, blen, p, p4, win, q) {
         j += 1
       }
       let cost = blen * mylog2(s / blen + 1.0) + o * prec
+      if o <= ORD_V5 and (best5 < 0 or cost < best5) {
+        best5 = cost
+        float_set(p5, C_O, o)
+        float_set(p5, C_SH, sh)
+        float_set(p5, C_PB, prec)
+        j = 1
+        while j <= o {
+          float_set(p5, C_C + j, float_get(q, j))
+          j += 1
+        }
+      }
       if o <= ORD_V4 and (best4 < 0 or cost < best4) {
         best4 = cost
         float_set(p4, C_O, o)
@@ -783,6 +817,8 @@ fn header_text(h) {
   if has(h, "zoom") { t = t + "zoom " + str(h.zoom) + "\n" }
   if has(h, "lag") { t = t + "lag " + str(h.lag) + "\n" }
   if has(h, "pick") { t = t + "pick " + str(h.pick) + "\n" }
+  if has(h, "orders") { t = t + "orders " + str(h.orders) + "\n" }
+  if has(h, "cushion") { t = t + "cushion " + str(h.cushion) + "\n" }
   return t
 }
 fn header_bytes(h) = CRF.encode(U8.decode(bytes(header_text(h))).points, [{ kind: "cause", value: "emerge/media/ripple.eg version {VERSION}" }])
@@ -901,30 +937,35 @@ fn lags_for(xs, n, sr, block) {
 }
 
 // PR5: every block's prediction found once per sound: [block][channel], each [order, shift, precision, coefficients...]
-fn lpc_for(xs, n, block) = lpc_both(xs, n, block).top
-/** SIX1: every block's prediction both ways from one search: { top: orders to 63 (LO), v4: orders to ORD_V4 (version 4's) } */
+fn lpc_for(xs, n, block) = lpc_both(xs, n, block).v5
+/** SIX1, R6O: every block's prediction three ways from one search: { top: orders to 128, v5: to ORD_V5 (version 5's), v4: to ORD_V4 (version 4's) } */
 fn lpc_both(xs, n, block) {
   let win = floats(block)
   let q = floats(LPCMAX + 1)
   let tmp = floats(C_C + LPCMAX + 1)
   let tmp4 = floats(C_C + LPCMAX + 1)
+  let tmp5 = floats(C_C + LPCMAX + 1)
   var out = []
   var out4 = []
+  var out5 = []
   var s0 = 0
   while s0 < n {
     let blen = min(block, n - s0)
     var row = []
     var row4 = []
+    var row5 = []
     for x in xs {
-      lpc_block(x, s0, blen, tmp, tmp4, win, q)
+      lpc_block(x, s0, blen, tmp, tmp5, tmp4, win, q)
       row = row + [kept_lpc(tmp)]
+      row5 = row5 + [kept_lpc(tmp5)]
       row4 = row4 + [kept_lpc(tmp4)]
     }
     out = out + [row]
+    out5 = out5 + [row5]
     out4 = out4 + [row4]
     s0 = s0 + block
   }
-  return { top: out, v4: out4 }
+  return { top: out, v5: out5, v4: out4 }
 }
 /** a block's prediction as kept: [order, shift, precision, coefficients...] */
 fn kept_lpc(tmp) {
@@ -973,6 +1014,7 @@ fn encode_in(chans, n, sr, bits) {
   var lags = []
   var lpa = []
   var lpb = []
+  var lpw = []
   if nc == 2 {
     // ST2: left, right, mid and side each coded alone; the pair whose two cost least. SIX: by the cascade as version 4, and "first" as V5
     var lg = []
@@ -980,18 +1022,20 @@ fn encode_in(chans, n, sr, bits) {
     var lb = []
     var sa = []
     var sb = []
+    var lt = []
     for x in pr.four {
       let a = lags_for([x], n, sr, BLOCK)
       let both = lpc_both([x], n, BLOCK)
       lg = lg + [a]
       la = la + [both.v4]
-      lb = lb + [both.top]
+      lb = lb + [both.v5]
+      lt = lt + [both.top]
       // TR: each try in its own region, handing on only what is kept
       let m = region_begin()
       let one = region_end(m, len(encode_with({ xs: [x], shift: pr.shift, stereo: "none", block: BLOCK, pick: "all" }, n, sr, bits, 1, a, both.v4, STAGES, "")))
       sa = sa + [one]
       let m2 = region_begin()
-      let two = region_end(m2, len(encode_with({ xs: [x], shift: pr.shift, stereo: "none", block: BLOCK, pick: "first" }, n, sr, bits, 1, a, both.top, STAGES, "")))
+      let two = region_end(m2, len(encode_with({ xs: [x], shift: pr.shift, stereo: "none", block: BLOCK, pick: "first" }, n, sr, bits, 1, a, both.v5, STAGES, "")))
       sb = sb + [two]
     }
     let ca = STEREO[pair_of(sa)]
@@ -1001,12 +1045,14 @@ fn encode_in(chans, n, sr, bits) {
     lags = [pair_rows(lg[ca.of[0]], lg[ca.of[1]]), pair_rows(lg[cb.of[0]], lg[cb.of[1]])]
     lpa = pair_rows(la[ca.of[0]], la[ca.of[1]])
     lpb = pair_rows(lb[cb.of[0]], lb[cb.of[1]])
+    lpw = pair_rows(lt[ca.of[0]], lt[ca.of[1]])
   } else {
     let a = lags_for(pr.xs, n, sr, BLOCK)
     let both = lpc_both(pr.xs, n, BLOCK)
     lags = [a, a]
     lpa = both.v4
-    lpb = both.top
+    lpb = both.v5
+    lpw = both.top
   }
   // SIX: version 4's own search, whole: "all" at BLOCK with its orders, zoom on and off with 32,16,4, then 256,16,4 with the zoom that won
   var best = tried(setting(pa, BLOCK, "all"), n, sr, bits, 1, lags[0], lpa, STAGES, pcm)
@@ -1044,6 +1090,30 @@ fn encode_in(chans, n, sr, bits) {
     let all = tried(setting(pb, bl, "all"), n, sr, bits, z, lgb, lpb, stages, pcm)
     if len(all) < len(best) { best = all }
   }
+  // R6V (version 6): the cascade with orders to 128 and the cushion, on version 4's pair with the zoom its search chose: 256,16,4 at
+  // BLOCK, then each shorter block while the shorter wins; then 1024,256,16 at the block that won
+  var bw = BLOCK
+  var lgw = lags[0]
+  var wide = tried(setting_w(pa, BLOCK, STEPS_FAST), n, sr, bits, za, lags[0], lpw, STAGES_LONG, pcm)
+  var shorter = true
+  for blk in BLOCKS_SHORT {
+    if shorter {
+      let lg2 = lags_for(pa.xs, n, sr, blk)
+      let lp2 = lpc_both(pa.xs, n, blk).top
+      let one = tried(setting_w(pa, blk, STEPS_FAST), n, sr, bits, za, lg2, lp2, STAGES_LONG, pcm)
+      if len(one) < len(wide) {
+        wide = one
+        bw = blk
+        lgw = lg2
+        lpw = lp2
+      } else {
+        shorter = false
+      }
+    }
+  }
+  let wider = tried(setting_w(pa, bw, STEPS_WIDE), n, sr, bits, za, lgw, lpw, STAGES_WIDE, pcm)
+  if len(wider) < len(wide) { wide = wider }
+  if len(wide) < len(best) { best = wide }
   return best
 }
 /** ST2: the STEREO way whose two signals cost least, from the four signals' sizes */
@@ -1060,6 +1130,8 @@ fn pair_of(size) {
 }
 /** V5: a try's signals with its block and picker */
 fn setting(pr, block, pick) = { xs: pr.xs, shift: pr.shift, stereo: pr.stereo, block: block, pick: pick }
+/** R6V: a version 6 try: "all", orders to 128, the cushion, its steps */
+fn setting_w(pr, block, steps) = { xs: pr.xs, shift: pr.shift, stereo: pr.stereo, block: block, pick: "all", steps: steps, cushion: CUSHION, orders: LPCMAX }
 /** TR: one try in its own region: its bytes are handed on, its channels and buffers freed */
 fn tried(pr, n, sr, bits, zoom, lags, lpcs, stages, pcm) {
   let m = region_begin()
@@ -1137,12 +1209,18 @@ fn encode_with(pr, n, sr, bits, zoom, lags, lpcs, stages, pcm) {
   // BL, FG1 (version 5): the try's block and picker; a caller that names neither gets version 4's (BLOCK, "all")
   let block = get(pr, "block", BLOCK)
   let pk = get(pr, "pick", "all")
+  // R6O, R6C, R6S (version 6): the try's most orders, cushion and steps; a caller that names none gets version 5's
+  let ords = get(pr, "orders", ORD_V5)
+  let cushion = get(pr, "cushion", CUSHION_OLD)
+  let steps = get(pr, "steps", STEPS)
+  var obits = ORD_BITS
+  if ords > ORD_V5 { obits = ORD_BITS_WIDE }
   var fg = 0
   if pk == "first" { fg = 1 }
   var st = []
   var c = 0
   while c < nc {
-    let cs = channel_state(stages, STEPS)
+    let cs = channel_state_c(stages, steps, cushion)
     float_set(cs, C_ZM, zoom)
     float_set(cs, C_TRK, 1)
     float_set(cs, C_FG, fg)
@@ -1166,7 +1244,8 @@ fn encode_with(pr, n, sr, bits, zoom, lags, lpcs, stages, pcm) {
         float_set(p, C_SH, 0)
       }
       let o = float_get(p, C_O)
-      enc_bits(r, o, 6)
+      if o > ords { raise("ripple: a block of order {o} in a try of orders to {ords}") }
+      enc_bits(r, o, obits)
       if o > 0 {
         // PR3: the block's precision, then its shift and coefficients in it
         let bp = float_get(p, C_PB)
@@ -1230,10 +1309,13 @@ fn encode_with(pr, n, sr, bits, zoom, lags, lpcs, stages, pcm) {
   var zt = "off"
   if zoom == 1 { zt = ZOOM_TXT }
   let h = { format: FORMAT, version: VERSION, rate: sr, channels: nc, bits: bits, samples: n, shift: pr.shift, stereo: pr.stereo, block: block,
-    prec: PREC_MAX, stages: join(stages, ","), steps: join(STEPS, ","), select: "{SEL_FAST},{SEL_SLOW},{SEL_PEN}", modelled: MODELLED, zoom: zt, lag: lagb,
+    prec: PREC_MAX, stages: join(stages, ","), steps: join(steps, ","), select: "{SEL_FAST},{SEL_SLOW},{SEL_PEN}", modelled: MODELLED, zoom: zt, lag: lagb,
     pcm_sha256: pcm, body_sha256: "" }
   // SIX2: the pick line only for "first"; a version 5 file with none is "all", as every earlier file is
   if fg == 1 { h["pick"] = "first" }
+  // R6O, R6C: the lines only where the try goes past version 5
+  if ords > ORD_V5 { h["orders"] = ords }
+  if cushion != CUSHION_OLD { h["cushion"] = cushion }
   let body = coded_bytes(r)
   h.body_sha256 = hex(sha256(body))
   let hb = header_bytes(h)
@@ -1386,13 +1468,24 @@ fn read_in(b) {
       return no("this file's pick ({get(h, "pick", "none")}) is neither all nor first")
     }
   }
+  // R6O, R6C (version 6): a file past version 5's orders says so, and its cushion if not 64; earlier files have neither
+  var ords = ORD_V5
+  var obits = ORD_BITS
+  var cushion = CUSHION_OLD
+  if num(h.version) >= 6 {
+    ords = num(get(h, "orders", "{ORD_V5}"))
+    cushion = num(get(h, "cushion", "{CUSHION_OLD}"))
+    if ords < ORD_V5 or ords > LPCMAX { return no("this file's orders ({ords}) are outside {ORD_V5} to {LPCMAX}") }
+    if cushion < 1 or cushion > CUSHION_MAX { return no("this file's cushion ({cushion}) is outside 1 to {CUSHION_MAX}") }
+    if ords > ORD_V5 { obits = ORD_BITS_WIDE }
+  }
   let d = decoder(b, 4 + hl)
   let lim = P2[bits]
   var st = []
   var xs = []
   var c = 0
   while c < nc {
-    let cs = channel_state(stages, steps)
+    let cs = channel_state_c(stages, steps, cushion)
     if num(h.version) >= 3 and h.zoom == ZOOM_TXT { float_set(cs, C_ZM, 1) }
     if num(h.version) >= 4 { float_set(cs, C_TRK, 1) }
     float_set(cs, C_FG, fg)
@@ -1407,10 +1500,10 @@ fn read_in(b) {
     c = 0
     while c < nc {
       let p = st[c]
-      let o = dec_bits(d, b, 6)
-      if o > LPCMAX {
+      let o = dec_bits(d, b, obits)
+      if o > ords {
         region_end(m, null)
-        return no("block {idiv(s0, block)}, channel {c}: a prediction order of {o} (at most {LPCMAX}): the body is damaged")
+        return no("block {idiv(s0, block)}, channel {c}: a prediction order of {o} (at most {ords}): the body is damaged")
       }
       float_set(p, C_O, o)
       float_set(p, C_SH, 0)
