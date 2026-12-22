@@ -1,0 +1,88 @@
+// raid/canvas/automation/pipeline/flow/spec/workflow.spec.eg — the workflow: under each phase, the workflow of its tasks (flow/, the bottom layer of
+// the automation core), in the spec compiler's shape (emerge/kinds/spec.eg). Each unit of flow/ is a part; what it takes is what its use lines name
+// (read 2026-12-22, nothing guessed); BUILT means the file is there and measured by its line count. His words in context.his, dated; the rest is
+// the coder's reading, his to correct. Above it: the pipeline (pipeline/spec/pipeline.spec.eg); above that, the automation (spec/automation.spec.eg).
+// James Brooks, 2026-12-22: "nope. pipeline spec. workflow and automation.spec" · "all of that needs to be fully specced out use the current ones in
+// nexus as a guide, including the specs"
+field workflow : spec id "spec.automation.workflow" uuid "@U" {
+  field identity : identity id "spec.automation.workflow.identity" uuid "@U" {
+    name = "workflow"
+    kind = "component"
+    file = "raid/canvas/automation/pipeline/flow/flow.eg"
+  }
+  field context : context id "spec.automation.workflow.context" uuid "@U" {
+    sources = ["raid/canvas/automation/pipeline/flow (8 units)", "docs/automation-pipelines.spec (2026-10-29)", "docs/2026-10-29-pipelines-phasemap.spec", "Emerge emerge/spec/canvas.spec.eg"]
+    history = "flow.eg, 2026-12-16: steps and nothing else; a wire is a name one gives and another needs, so none is kept; gaps is the one measure of a plan. Before it: automation-pipelines.spec (2026-10-29, JavaScript, tasks in a dependency graph run as a checklist)"
+    relationships = ["pipeline: holds it, one workflow under each phase", "automation run: does its steps one at a time", "Studio: the middle layer, automation workflow"]
+    his = ["2026-10-29: making a pipeline and workflow feature and include the macros and automation", "2026-10-29: For automation of macros, Tasks in a dependency graph as a checklist?", "2026-12-16: pipeline should the bottom", "2026-12-16: using my framework to reduce down to first principles.", "2026-12-20: canvas would show each phase as a workflow pipeline, then under each phase is a workflow of each of its tasks. each executable files."]
+  }
+  field intent : intent id "spec.automation.workflow.intent" uuid "@U" {
+    functions = ["names", "laid", "steps", "order", "read", "write", "paper", "flow"]
+    capabilities = ["names: gaps, giver, before, circle, ready", "laid: every step its place", "steps: a step added, changed, joined, parted, moved, taken out", "read: a pipeline from disk (.flow.eg, a folder of .task, a .pipeline as JSON)", "write: the pipeline as one .flow.eg, a field a step"]
+    purpose = "the tasks under a phase as steps: what each does, needs and gives; a wire is a name; gaps the one measure"
+  }
+  field contract : contract id "spec.automation.workflow.contract" uuid "@U" {
+    holds = ["a step says what it does, what it needs and what it gives, and nothing else", "no wire kept: a wire is a name one gives and another needs", "one file a unit", "YAML refused by name, never guessed"]
+    smallest = "one .flow.eg read, a step added, written back, its gaps counted"
+  }
+  field end_state : end_state id "spec.automation.workflow.end_state" uuid "@U" {
+    field e1 : expectation id "spec.automation.workflow.end_state.e1" uuid "@U" {
+      says = "every phase's tasks are steps on disk, ordered, editable by a hand, a 3b or the Studio, with their gaps counted"
+      needs = ["workflow"]
+    }
+  }
+  field parts : parts id "spec.automation.workflow.parts" uuid "@U" {
+    handed = ["box parser"]
+    field names : part id "spec.automation.workflow.parts.names" uuid "@U" {
+      takes = []
+      gives = ["names"]
+      fails = "a name needed that nothing gives, or a step that waits on itself; BUILT (order/names.eg, 52 lines: gaps, giver, before, circle, ready)"
+      level = 0
+    }
+    field laid : part id "spec.automation.workflow.parts.laid" uuid "@U" {
+      takes = ["names"]
+      gives = ["laid"]
+      fails = "two steps in one place, or a wire that runs back; BUILT (order/laid.eg, 53 lines)"
+      level = 1
+    }
+    field steps : part id "spec.automation.workflow.parts.steps" uuid "@U" {
+      takes = ["names"]
+      gives = ["steps changed"]
+      fails = "a change that edits the map in place instead of giving a new one; BUILT (order/steps.eg, 79 lines)"
+      level = 1
+    }
+    field order : part id "spec.automation.workflow.parts.order" uuid "@U" {
+      takes = ["laid", "names", "steps changed"]
+      gives = ["order"]
+      fails = "BUILT (order/order.eg, 17 lines: joins laid, names, steps)"
+      level = 2
+    }
+    field read : part id "spec.automation.workflow.parts.read" uuid "@U" {
+      takes = ["box parser", "steps changed", "laid"]
+      gives = ["read"]
+      fails = "a pipeline read wrong, or a YAML one guessed at; BUILT (paper/read.eg, 74 lines)"
+      level = 2
+    }
+    field write : part id "spec.automation.workflow.parts.write" uuid "@U" {
+      takes = ["box parser"]
+      gives = ["written"]
+      fails = "a pipeline written that read cannot read back; BUILT (paper/write.eg, 18 lines)"
+      level = 1
+    }
+    field paper : part id "spec.automation.workflow.parts.paper" uuid "@U" {
+      takes = ["read", "written"]
+      gives = ["paper"]
+      fails = "BUILT (paper/paper.eg, 6 lines: joins read and write)"
+      level = 3
+    }
+    field flow : part id "spec.automation.workflow.parts.flow" uuid "@U" {
+      takes = ["order", "paper"]
+      gives = ["workflow"]
+      fails = "a plan whose gaps are not counted, or a step that is not a file; BUILT (flow.eg, 82 lines)"
+      level = 4
+    }
+  }
+  field axioms : axioms id "spec.automation.workflow.axioms" uuid "@U" {
+    named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "a wire is a name, never kept"]
+  }
+}
