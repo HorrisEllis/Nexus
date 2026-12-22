@@ -1948,11 +1948,23 @@ export const SPEC = [
   // EE3a (0.60.416) — James, 2026-11-06: "It needs to have a full page to edit, change and add. Like it needs to be fully featured." Everything
   // the Element Engine page does that `adblock` and `eros` do not: element-hiding rules across every site, his ErosmancerOS copy, Pick, the page.
   // Changing his filters or his copy is his (personOnly); reading is open.
-  { key: 'element-engine', repo: false, usage: 'element-engine <overview|hidden|hide <site|*> <selector>|unhide "<rule>"|copy|copy-read <file.ts>|export|diff|import|pick|open [section]>',
+  { key: 'element-engine', repo: false, usage: 'element-engine <overview|hidden|hide <site|*> <selector>|unhide "<rule>"|copy|copy-read <file.ts>|export|diff|import|pick|open [section]|signin [<provider>] [on|off|reset|paths <p…>|elements <css…>]>',
     about: 'the Element Engine (ad blocking, the Guardian picker, ErosmancerOS): what it holds, every element-hiding rule by site (add, remove), his ErosmancerOS copy (files, read, export, show changes, import with its checks), start the picker in the browser window, open its full page',
-    personOnly: (a) => (['hide', 'unhide', 'import'].includes(a.args[0]) ? 'his filters and his ErosmancerOS code are his to change: ask him (the Element Engine page, or he runs it)' : null),
+    personOnly: (a) => (['hide', 'unhide', 'import'].includes(a.args[0]) ? 'his filters and his ErosmancerOS code are his to change: ask him (the Element Engine page, or he runs it)' : (a.args[0] === 'signin' && a.args.slice(1).some(x => /^(on|off|reset|paths|elements)$/.test(String(x)))) ? 'sign-in detection is his to switch: ask him (Element Engine › Sign-in detection, or he runs it)' : null),
     build: (a) => {
       const v = String(a.args[0] || 'overview'); const C = (method, p, body, t) => ({ system: 'clear-glass', method, path: `/cli/element-engine${p}`, ...(body ? { body } : {}), ...(t ? { timeoutMs: t } : {}) });
+      // EE5 (2026-11-15) — James: "can you migrrate it to the element engine with a way to enable and disable it?" signin [provider] [on|off|reset|paths …|elements …]
+      if (v === 'signin') {
+        const rest = a.args.slice(1).map(String); const verbs = /^(on|off|reset|paths|elements)$/;
+        const prov = rest[0] && !verbs.test(rest[0]) ? rest.shift().toLowerCase() : null; const verb = rest.shift();
+        if (!verb) return C('GET', prov ? `/signin?provider=${encodeURIComponent(prov)}` : '/signin');
+        const body = { person: true, ...(prov ? { provider: prov } : {}) };
+        if (verb === 'on' || verb === 'off') body.enabled = verb === 'on';
+        else if (verb === 'reset') body.reset = true;
+        else if (verb === 'paths') body.paths = rest;
+        else if (verb === 'elements') body.elements = rest.join(' ').split(/s*,s*/).filter(Boolean);
+        return C('POST', '/signin', body);
+      }
       if (v === 'hidden') return C('GET', '/hidden');
       if (v === 'hide') return C('POST', '/hidden', { op: 'add', site: a.args[1] === '*' ? '' : String(a.args[1] || ''), selector: a.args.slice(2).join(' '), person: true });
       if (v === 'unhide') return C('POST', '/hidden', { op: 'remove', rule: a.args.slice(1).join(' '), person: true });
