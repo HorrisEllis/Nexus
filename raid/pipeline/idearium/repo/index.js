@@ -860,7 +860,7 @@ export class RepoLayer {
     };
   }
 
-  archive(repoUuid) {
+  archive(repoUuid, { sync = false } = {}) {
     const r = this.repos.repos.find(x => x.uuid === repoUuid);
     if (!r) return { error: 'not found' };
     // §0.39.266 — James: "nexus should be in idearium but isn't." Archive had no
@@ -868,8 +868,10 @@ export class RepoLayer {
     // parent). list() hides archived rows, and the sync found the archived row
     // (includeArchived) with an unchanged hash and left it there: nexus gone for
     // good. An immutable repo's lifecycle belongs to the sync, never to Delete.
-    { const im = this._immutableError(repoUuid); if (im) return { error: im, code: 'IMMUTABLE' }; }
+    // 2026-12-21 RT1 — so the sync passes { sync: true } for a system that left systems.js: archived, nothing purged.
+    if (!sync) { const im = this._immutableError(repoUuid); if (im) return { error: im, code: 'IMMUTABLE' }; }
     r.status = 'archived'; r.updatedAt = Date.now(); this._save();
+    if (sync) return { ok: true, uuid: repoUuid, purgedSpecs: [] };
     // §0.39.266 — the UI's "Delete Repository" says content and history go; with James's D2 they do:
     // the repo's spec versions are purged unless another live repo still uses them.
     const purged = this.purgeSpecsOf(repoUuid, { includeCurrent: true });

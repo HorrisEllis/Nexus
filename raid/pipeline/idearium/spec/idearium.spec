@@ -848,3 +848,17 @@ spec:
 #   55-75 ms a call in the worker (nexus/pillar, nexus/components), 13 ms inline before; off the thread both ways. Tests: test-build-surface
 #   BS2-01 to BS7-03 pass, BS7-04 fails (an Ollama timeout) and the run then waits, before and after alike; test-repo-expand 5 of 7 before and
 #   after (EX-03, EX-04a fail on the old code too); EX-04b, the Files tab's states through files/state, passes. Not yet on his screen.
+# ADDENDUM 2026-12-21 — RT: a system that leaves the systems list loses its repo (RT1-RT3)
+# James Brooks, 2026-12-21: "can you clear out the old repos." · "Only nexus/core stays" · "Yes, change the sync".
+# Measured the same day: the Repos screen's nexus card read "17 systems"; lib/nexus-self/systems.js lists 12. orchestrator, architect, loom,
+# copilot and ollama-bridge left the list (2026-12-16, 2026-12-18) and kept their repos: sync() made and kept a repo per listed system but
+# never took one away, Delete refuses an immutable repo (RepoLayer.archive), and the heal restored any archived one.
+# - End state: the nexus card reads 12 systems; the five retired repos archived, kept, readable; nothing else changes.
+# - Cause: repoBySystem counted every system repo, archived or retired (rl.list includeArchived); the parent's children came from it.
+# - RT1 sync(): a system repo whose system is not in systems.js is archived by the sync (RepoLayer.archive(uuid, { sync: true }): the
+#   immutable guard is the sync's own to pass; nothing purged). The heal leaves such a repo archived. A system put back in the list is
+#   restored by the heal, as before.
+# - RT2 repoBySystem holds only live systems with an active repo; the parent's children are written again when they differ, even when
+#   NEXUS.md (its hash) is unchanged.
+# - RT3 the result says what it retired: sync() answers retired: [{ uuid, name }].
+# - Not changed: the 12 live system repos (Nexus phase builds go to them, api/index.js _phaseRun); the old atlas docs nexus/core lists.

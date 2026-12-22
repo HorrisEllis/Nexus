@@ -247,12 +247,13 @@ export async function sync(rl, se, { only = null, force = false, log = () => {},
   lap('snapshot');
   if (snap0.paused) {
     log(`[${MODULE_ID}] snapshot paused after ${snap0.stats.files} file(s), ${snap0.stats.hashed} hashed — ${snap0.why}; it goes on from there next round`);
-    return { ok: true, paused: true, why: snap0.why, timing, stats0: snap0.stats, stats: snap0.stats, snapshot: null, snapshotCreated: false, systems: [], versions: [], restored: [], cleaned: { ideas: 0, specs: 0 }, ms: Date.now() - t0 };
+    return { ok: true, paused: true, why: snap0.why, timing, stats0: snap0.stats, stats: snap0.stats, snapshot: null, snapshotCreated: false, systems: [], versions: [], restored: [], retired: [], cleaned: { ideas: 0, specs: 0 }, ms: Date.now() - t0 };
   }
   const snap = store.loadSnapshot(snap0.hash);
   lap('loadSnapshot');
   const comps = ensureCompartments();
   lap('compartments');
+  const live = new Set(systems.names());   // 2026-12-21 RT1 — the systems that keep a repo: those lib/nexus-self/systems.js lists
 
   // §0.39.266 — heal: a Nexus repo archived by Delete (before RepoLayer.archive
   // refused immutable repos) is invisible to list() yet still "existing" to
@@ -265,8 +266,21 @@ export async function sync(rl, se, { only = null, force = false, log = () => {},
     const active = new Set(all.filter(r => r.status !== 'archived').map(key));
     for (const r of all) {
       if (r.status !== 'archived' || active.has(key(r))) continue;
+      if (r.nexusSelf.role === 'system' && !live.has(r.nexusSelf.system)) continue;   // RT1 — a retired system stays archived
       const x = rl.restore(r.uuid);
       if (x.ok && x.restored) { restored.push({ uuid: r.uuid, name: r.name }); active.add(key(r)); log(`[${MODULE_ID}] restored archived ${r.name} (${r.uuid})`); }
+    }
+  }
+
+  // 2026-12-21 RT1 — James: "can you clear out the old repos." · "Yes, change the sync". orchestrator, architect, loom, copilot and
+  // ollama-bridge left systems.js and kept their repos: this sync made one per listed system and never took one away, and Delete
+  // refuses an immutable repo. A system repo whose system is not listed is archived here: kept and readable, nothing purged. Put back
+  // in the list, the heal above restores it. An empty list retires nothing.
+  const retired = [];
+  if (live.size && typeof rl.archive === 'function') {
+    for (const r of rl.list({ includeArchived: true }).filter(x => x.nexusSelf && x.nexusSelf.role === 'system' && x.status !== 'archived' && !live.has(x.nexusSelf.system))) {
+      const x = rl.archive(r.uuid, { sync: true });
+      if (x.ok) { retired.push({ uuid: r.uuid, name: r.name }); log(`[${MODULE_ID}] retired ${r.name} (${r.uuid}): ${r.nexusSelf.system} is not in systems.js`); }
     }
   }
 
@@ -306,7 +320,8 @@ export async function sync(rl, se, { only = null, force = false, log = () => {},
 
   lap('systems');
   const repoBySystem = {};
-  for (const r of rl.list({ includeArchived: true })) if (r.nexusSelf && r.nexusSelf.role === 'system') repoBySystem[r.nexusSelf.system] = r.uuid;
+  // RT2 — only a listed system with an active repo: an archived or retired one is no child of the parent
+  for (const r of rl.list({ includeArchived: true })) if (r.nexusSelf && r.nexusSelf.role === 'system' && r.status !== 'archived' && live.has(r.nexusSelf.system)) repoBySystem[r.nexusSelf.system] = r.uuid;
   const readme = _parentReadme(snap, repoBySystem);
   const parentHash = store.sha256(readme);
   if (!parent || parent.nexusSelf.hash !== parentHash) {
@@ -325,6 +340,11 @@ export async function sync(rl, se, { only = null, force = false, log = () => {},
       if (pm && pm.dir) { try { await runImportPipelineOffThread(rl.get(parent.uuid), pm.dir, { runtimeProof: false, lazyTests: false }); } catch (_) {} }
       rl.annotate(parent.uuid, { immutable: true, nexusSelf: { role: 'parent', hash: parentHash, snapshot: snap.hash, children: repoBySystem, syncedAt: Date.now() } });
     }
+  } else {
+    // RT2 — NEXUS.md lists only listed systems, so a retired one leaves its hash unchanged: the children are written again when they differ
+    const was = parent.nexusSelf.children || {};
+    const same = Object.keys(was).length === Object.keys(repoBySystem).length && Object.keys(repoBySystem).every(k => was[k] === repoBySystem[k]);
+    if (!same) { rl.annotate(parent.uuid, { nexusSelf: { ...parent.nexusSelf, children: repoBySystem } }); parent = rl.get(parent.uuid); }
   }
   lap('parent');
   // children point back at the parent
@@ -374,7 +394,7 @@ export async function sync(rl, se, { only = null, force = false, log = () => {},
   lap('understanding');
   return {
     timing, stats0: snap0.stats,
-    ok: results.every(r => r.status !== 'failed'), restored, cleaned,
+    ok: results.every(r => r.status !== 'failed'), restored, retired, cleaned,
     snapshot: snap.hash, snapshotCreated: snap0.created, stats: snap0.stats, understanding: understanding && { improved: understanding.improved, regressed: understanding.regressed, delta: understanding.delta, totals: understanding.totals },
     parentRepo: parent ? parent.uuid : null,
     compartments: { parent: comps.parent ? comps.parent.id : null, children: Object.fromEntries(Object.entries(comps.children).map(([k, v]) => [k, v.id])), errors: comps.errors },
