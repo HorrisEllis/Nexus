@@ -1,0 +1,41 @@
+// lang/native/firmware/frames.eg — H0's screen (spec/os/hardware/hardware.spec.eg ADDENDUM 2026-12-21 (a)): the frames an EGX scene was drawn
+// in (bin/egx.exe <scene> --shot <frame>.bmp --at <ms>), made the table Emerge's firmware plays (screen.eg, which says its words): for each
+// frame, each pixel that differs from the frame before it (the first from black): one word, its index and its grey, or, a colour of its own,
+// its index flagged and its colour in the word after; NEXT after each frame; END last. A white-on-black scene is one word a pixel (his swing
+// changes thousands of pixels a frame, and the image stays below the I/O APIC at 20 MiB under 4 GiB). His, 2026-12-21: "Using egx sdk": EGX
+// draws, the firmware only plays. One unit, one job.
+use "../x64.eg" as X
+use "./screen.eg" as SC
+
+/** the .bmp frames in dir, in their names' order, for a w×h screen → the table's bytes; raises on a frame of another size or kind */
+fn table(dir, w, h) {
+  var names = []
+  for n in sort(list_dir(dir)) { if n ends_with ".bmp" { names[len(names)] = n } }
+  var was = []
+  for i in 0..(w * h) { was[len(was)] = 0 }
+  var words = []
+  for n in names {
+    let b = read_bytes(dir + "/" + n)
+    let at = _u32(b, 10)
+    if _u32(b, 18) != w or _u32(b, 22) != h or b[28] != 24 { raise("frames: {n} is not a {w}x{h} 24-bit picture") }
+    let stride = floor((w * 3 + 3) / 4) * 4
+    for y in 0..h {
+      let row = at + (h - 1 - y) * stride
+      for x in 0..w {
+        let p = row + x * 3
+        let c = b[p] + b[p + 1] * 256 + b[p + 2] * 65536
+        let i = y * w + x
+        if c != was[i] {
+          was[i] = c
+          if b[p] == b[p + 1] and b[p] == b[p + 2] { words[len(words)] = X.le32(i + b[p] * 16777216) }
+          else { words[len(words)] = X.le32(i + SC.COLOUR) + X.le32(c) }
+        }
+      }
+    }
+    words[len(words)] = X.le32(SC.NEXT)
+  }
+  words[len(words)] = X.le32(SC.END)
+  return bytes(words)
+}
+
+fn _u32(b, o) = b[o] + b[o + 1] * 256 + b[o + 2] * 65536 + b[o + 3] * 16777216

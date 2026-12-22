@@ -1,0 +1,19 @@
+// lang/native/firmware/real.eg — H0 (spec/os/hardware/hardware.spec.eg ADDENDUM 2026-12-21 (a)): the first instructions a PC runs at power-on,
+// in 16-bit real mode, written by Emerge: the A20 line opened, the GDT loaded, protected mode on, a far jump into 32-bit code. x64.eg writes
+// 64-bit instructions only; these are the 16-bit ones the walk needs, each named. One unit, one job.
+// James Brooks, 2026-12-21: "we need the firmware layer each layer." · "Build H0 first"
+use "../x64.eg" as X
+
+let PORT_A20 = 0x92        // the fast A20 gate (system control port A)
+let CODE32 = 0x08          // the GDT's 32-bit code selector (rom.eg)
+
+/** the 16-bit walk. gdt_at: the GDT descriptor's place from the start of the image (at power-on CS's base is the image's first byte);
+    to32: the linear address of the 32-bit walk → bytes */
+fn real(gdt_at, to32) {
+  var b = [0xFA, 0xFC]                                                   // cli · cld
+  b = b + [0xE4, PORT_A20, 0x0C, 0x02, 0x24, 0xFE, 0xE6, PORT_A20]       // in al, 0x92 · or al, 2 (A20) · and al, 0xFE (no reset) · out 0x92, al
+  b = b + [0x66, 0x2E, 0x0F, 0x01, 0x16] + X.le16(gdt_at)                // lgdt dword [cs:gdt_at] (o32: all four bytes of the base)
+  b = b + [0x0F, 0x20, 0xC0, 0x66, 0x83, 0xC8, 0x01, 0x0F, 0x22, 0xC0]   // mov eax, cr0 · or eax, 1 (protected) · mov cr0, eax
+  b = b + [0x66, 0xEA] + X.le32(to32) + X.le16(CODE32)                   // jmp dword 0x08:to32
+  return b
+}

@@ -1,0 +1,19 @@
+// lang/native/spots.eg — (j) (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (j)): a version's words read: each
+// place that holds another piece's address. One unit, one job; version.eg writes them, fingerprint.eg reads their first line.
+//   spots(words) → [{ at, kind, id, off }] in the order they stand; id: the piece's uuid, or machine:<name>
+fn spots(words) {
+  var out = []
+  for i, line in split(words, "\n") {
+    if i > 0 {
+      let w = split(line, " ")
+      for k in 1..len(w) {
+        let s = w[k]
+        var end = find_text(s, "+")
+        var off = 0
+        if end < 0 { end = len(s) } else { off = num(slice(s, end + 1, len(s))) }
+        out[len(out)] = { at: num(slice(s, 1, end)), kind: slice(s, 0, 1), id: w[0], off: off }
+      }
+    }
+  }
+  return sort_by(out, fn(s) = s.at)
+}

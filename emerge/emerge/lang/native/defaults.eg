@@ -8,7 +8,7 @@
 // entry too: the modules a file uses are read before it (emerge.eg load_as), and each gives the table of its fns with defaults. Found
 // re-encoding lib/spec-digest.js into Emerge (lang/cie/from_js.eg; his 2026-12-09: "node needs to go.").
 //
-//   desugar(ast, known, used) → ast  known: { name: { req, total } } of the prelude's fns with defaults, added to as each module is read;
+//   desugar(ast, known, used) → ast  known: { name: { req, total } } of the prelude's fns with defaults, never written into (F2d step 3);
 //                                    used: { alias: { name: { req, total } } } of each module this one uses
 //   table_of(ast) → { name: { req, total } }   a module's own fns with defaults, before desugar
 
@@ -71,9 +71,15 @@ fn rewrite(n) {
 }
 
 fn desugar(ast, known, used) {
-  table = known
   used_tbl = used
   var extra = []
+  // F2d step 3: the module's own fns win; one of its own with no defaults takes its name out of the prelude's table (no entry is made for it)
+  var plain = {}
+  for it in ast.items {
+    if it.type == "FnDecl" and req_of(it.params) == len(it.params) { plain[it.name] = true }
+  }
+  table = {}
+  for k, v in known { if not has(plain, k) { table[k] = v } }
   for it in ast.items {
     if it.type == "FnDecl" {
       let req = req_of(it.params)

@@ -1,0 +1,37 @@
+// lang/native/back.eg — F2d-3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f), STEP 5): a unit of the last program given back, as the
+// items codegen hands the assembler: its bytes, cut at its marks, as they stand in the last program; a label at each mark; what it reaches
+// as {reach} items (followed by keep_reached, never assembled). One unit, one job.
+// James Brooks, 2026-12-21: "get it done" · "whats the quickest you can do? i want this done"
+//   items_of(u, prog, c, inner, reach) → items
+//     u: the unit's field in the last build's lineage ({ at, bytes, marks: ["<at> <label>"] }); prog: the last program's bytes; c: where its
+//     code starts in them (code_at.eg); inner: the labels after the first do not begin a unit (a data block given back whole); reach: labels.
+//     The bytes are byte strings in a list (x64.eg item_size counts them), so nothing is copied byte by byte.
+use "./x64.eg" as x
+
+fn items_of(u, prog, c, inner, reach) {
+  var out = []
+  var off = 0
+  var first = true
+  for s in u.marks {
+    let i = find_text(s, " ")
+    let at = num(slice(s, 0, i))
+    let label = slice(s, i + 1)
+    if at < off { raise("native: F2d-3: the marks of {u.label} are not in order ({s})") }
+    if at > off and first and inner {
+      // a data block opens with the padding its first unit's alignment made: given back as that alignment, so the block begins its unit
+      var a = 2
+      while a <= u.bytes + at and x.pad_to(u.at, a) != at { a = a * 2 }
+      if x.pad_to(u.at, a) != at { raise("native: F2d-3: {u.label} opens with {at} bytes that no alignment makes") }
+      out[len(out)] = { align: a }
+      off = at
+    } else if at > off {
+      out[len(out)] = [slice(prog, c + u.at + off, c + u.at + at)]
+      off = at
+    }
+    if first or not inner { out[len(out)] = { label: label } } else { out[len(out)] = { label: label, inner: true } }
+    first = false
+  }
+  if u.bytes > off { out[len(out)] = [slice(prog, c + u.at + off, c + u.at + u.bytes)] }
+  for r in reach { out[len(out)] = { reach: r } }
+  return out
+}

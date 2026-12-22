@@ -1,0 +1,30 @@
+// lang/native/versioned.eg — (j) (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (j)): every unit of a build with its version, and the words of each
+// version kept once beside its ledger, a blob by that uuid (blobs.eg). One unit, one job.
+//   versioned(ledger, units, names, b, before) → a version for each unit, by position ("" when it is not known)
+//     units: the build's (codegen.eg: points, given); names: unit_names.eg; b: the program's bytes; before: its last build (lineage_last.eg).
+// A unit given back came as bytes, its pointers already numbers: the same bytes at the same place, so it is the version the last build gave it.
+use "./code_at.eg" as CA
+use "./version.eg" as V
+use "./blobs.eg" as BL
+
+fn _last(before) {
+  for e in before { if e.kind == "build.units" { return e.body.units } }
+  return {}
+}
+
+fn versioned(ledger, units, names, b, before) {
+  let c = CA.code_at(b)
+  let last = _last(before)
+  var out = []
+  for i, w in units {
+    var v = ""
+    if c >= 0 and get(w, "given", false) { v = get(get(last, "u" + names[i], {}), "version", "") }
+    else if c >= 0 and has(w, "points") {
+      let made = V.version(slice(b, c + w.at, c + w.at + w.bytes), w.points, names)
+      v = made.uuid
+      BL.put(ledger, v, bytes(made.words))
+    }
+    out[len(out)] = v
+  }
+  return out
+}

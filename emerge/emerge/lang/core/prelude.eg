@@ -395,22 +395,26 @@ fn hex(b) {
   return join(out, "")
 }
 
-fn _hex_digit(c) {
-  let i = find_text("0123456789abcdef", c)
-  if i >= 0 { return i }
-  return find_text("0123456789ABCDEF", c)
+// a hex digit's value from its byte (0-9, a-f, A-F), -1 for any other
+fn _hex_value(c) {
+  if c >= 48 and c <= 57 { return c - 48 }
+  if c >= 97 and c <= 102 { return c - 87 }
+  if c >= 65 and c <= 70 { return c - 55 }
+  return -1
 }
 
+// read through its bytes, not a string per character (kernel.spec.eg ADDENDUM 2026-12-21 (g): a program's 5.7 MB given back from its
+// lineage); the same refusals: an odd count, or any byte that is not a hex digit (a character past ASCII is bytes that are not)
 fn from_hex(s) {
   _need_str(s, "from_hex")
-  let cs = split(s, "")
-  if len(cs) % 2 != 0 { raise("from_hex needs pairs of hex digits") }
+  let b = bytes(s)
+  if len(b) % 2 != 0 { raise("from_hex needs pairs of hex digits") }
   var out = []
   var i = 0
-  while i < len(cs) {
-    let hi = _hex_digit(cs[i])
-    let lo = _hex_digit(cs[i + 1])
-    if hi < 0 or lo < 0 or len(cs[i]) != 1 or len(cs[i + 1]) != 1 { raise("from_hex needs pairs of hex digits") }
+  while i < len(b) {
+    let hi = _hex_value(b[i])
+    let lo = _hex_value(b[i + 1])
+    if hi < 0 or lo < 0 { raise("from_hex needs pairs of hex digits") }
     out[len(out)] = hi * 16 + lo
     i += 2
   }

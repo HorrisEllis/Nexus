@@ -1,0 +1,55 @@
+// lang/native/virtual-devices/bus.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE; THE DISPLAY CARD): which device answers a port, from
+// the record (parts.eg); a machine made without a part (without: its names) has no device for it. A port with no device is refused by name.
+// The coder's; his to rename.
+use "../whole-machines/record.eg" as RC
+use "./a20.eg" as A20
+use "./serial.eg" as SE
+use "./pci.eg" as PC
+use "./dispi.eg" as DI
+use "./attribute.eg" as AT
+
+let CARD = ["place", "id", "bar0", "command", "memory_on", "memory", "dispi_index", "dispi_data", "xres", "yres", "bpp", "enable", "status", "attribute", "picture"]
+
+/** the devices by the record at path, but those named in without → { ports: { port: name }, a20, serial, pci, card } */
+fn bus(path, without) {
+  let r = RC.numbers(path, { a20: ["port", "gate", "reset", "open"], serial: ["data", "status", "ready"], pci: ["address", "data", "none"] })
+  var ports = {}
+  ports["{r.a20.port}"] = "a20"
+  ports["{r.serial.data}"] = "serial"
+  ports["{r.serial.status}"] = "serial"
+  ports["{r.pci.address}"] = "pci"
+  ports["{r.pci.data}"] = "pci"
+  var pci = r.pci
+  pci.asked = 0
+  var serial = r.serial
+  serial.out = []
+  var card = null
+  if not (without contains "card") {
+    card = RC.numbers(path, { card: CARD }).card
+    card.bar = 0
+    card.on = 0
+    card.index = 0
+    card.regs = [0, 0, 0, 0, 0]
+    card.ready = false
+    card.picture_on = false
+    card.px = pixels(idiv(card.memory, 4), 1, 0)
+    ports["{card.dispi_index}"] = "dispi"
+    ports["{card.dispi_data}"] = "dispi"
+    ports["{card.status}"] = "attribute"
+    ports["{card.attribute}"] = "attribute"
+  }
+  return { ports: ports, a20: r.a20, serial: serial, pci: pci, card: card }
+}
+
+/** port read (v null) or written with v, at w bits → what the device gives */
+fn io(mc, port, w, v) {
+  let k = "{port}"
+  if not has(mc.dev.ports, k) { raise("machine: no device on port {port}") }
+  let name = mc.dev.ports[k]
+  if name == "a20" { return A20.io(mc.dev.a20, v) }
+  if name == "serial" { return SE.io(mc.dev.serial, port, v) }
+  if name == "pci" { return PC.io(mc, port, v) }
+  if name == "dispi" { return DI.io(mc.dev.card, port, v) }
+  if name == "attribute" { return AT.io(mc.dev.card, port, v) }
+  raise("machine: the device {name} is not held")
+}

@@ -1,0 +1,181 @@
+// lang/native/virtual-cpus/read.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): reading an instruction at CS:IP: its
+// prefixes (66 operand size, 67 address size, F3 rep, a segment), REX in 64-bit mode, its opcode (0F xx as 0x100 + xx), its bytes, its ModRM
+// operand; done(mc, ins) moves IP past it. The prefix and REX bytes are the chip's encoding, named here. The coder's; his to rename.
+use "./access.eg" as A
+use "./alu.eg" as AL
+use "./code.eg" as CD
+
+let PREFIXES = [[0x66, "o"], [0x67, "a"], [0xF3, "rep"], [0x2E, "cs"], [0x26, "es"], [0x36, "ss"], [0x3E, "ds"]]
+let PREFIX = _by_byte(PREFIXES)      // each byte's prefix or "": a list by number, no string keys (speed, Nexus ledger e224)
+let REX = 0x40
+let LONGEST = 15        // the longest instruction the chip allows, in bytes
+let TWO = 0x0F
+let SCALE = [1, 2, 4, 8]
+
+
+/** the instruction at CS:IP begun, its prefixes and opcode read → { at, n, o, a, rex, rep, seg, op } */
+fn begin(mc) {
+  let c = mc.cpu
+  let at = c.base.cs + c.ip
+  let t = mc.tlb
+  let slot = at % len(t.read_at)
+  if t.read_at[slot] == at and t.read_mode[slot] == c.mode {          // read before from the image, in this mode: given again (speed, e233)
+    let kept = t.read_ins[slot]
+    kept.n = t.read_n[slot]
+    return kept
+  }
+  var ins = { at: at, n: 0, o: false, a: false, rex: 0, rep: false, seg: "", op: 0, rom: -1, mrm: null, mrm_from: -1, mrm_n: 0, fam: 0 }
+  if at >= t.code_lo and at + LONGEST <= t.code_hi { ins.rom = at - t.code_first } else { CD.code(mc, ins) }   // the image's run kept (speed, e233)
+  var b = u8(mc, ins)
+  while PREFIX[b] != "" {
+    let p = PREFIX[b]
+    if p == "o" { ins.o = true } else if p == "a" { ins.a = true } else if p == "rep" { ins.rep = true } else { ins.seg = p }
+    b = u8(mc, ins)
+  }
+  if c.mode == 64 and b >= REX and b < REX + 16 {
+    ins.rex = b
+    b = u8(mc, ins)
+  }
+  if b == TWO { b = 0x100 + u8(mc, ins) }
+  ins.op = b
+  if ins.rom >= 0 {                                                   // the image is read only: what is read there is kept
+    t.read_at[slot] = at
+    t.read_mode[slot] = c.mode
+    t.read_ins[slot] = ins
+    t.read_n[slot] = ins.n
+  }
+  return ins
+}
+
+/** the instruction's next byte */
+fn u8(mc, ins) {
+  var b = 0
+  if ins.rom >= 0 { b = mc.mem.image[ins.rom + ins.n] } else { b = A.byte(mc, ins.at + ins.n) }
+  ins.n += 1
+  return b
+}
+fn u16(mc, ins) {
+  if ins.rom >= 0 and ins.n + 2 <= LONGEST {                         // whole from the image (speed, e233)
+    let img = mc.mem.image
+    let p = ins.rom + ins.n
+    ins.n += 2
+    return img[p] + img[p + 1] * 256
+  }
+  let lo = u8(mc, ins)
+  return lo + u8(mc, ins) * 256
+}
+fn u32(mc, ins) {
+  if ins.rom >= 0 and ins.n + 4 <= LONGEST {                         // whole from the image (speed, e233)
+    let img = mc.mem.image
+    let p = ins.rom + ins.n
+    ins.n += 4
+    return img[p] + img[p + 1] * 256 + img[p + 2] * 65536 + img[p + 3] * 16777216
+  }
+  let lo = u16(mc, ins)
+  return lo + u16(mc, ins) * 65536
+}
+fn s8(mc, ins) = _signed(u8(mc, ins), 256)
+fn s16(mc, ins) = _signed(u16(mc, ins), 65536)
+fn s32(mc, ins) = _signed(u32(mc, ins), 4294967296)
+fn _signed(n, size) {
+  if n >= idiv(size, 2) { return n - size }
+  return n
+}
+
+/** REX's bit (W 8, R 4, X 2, B 1) as 0 or 1 */
+fn rex(ins, bit) {
+  if (ins.rex & bit) != 0 { return 1 }
+  return 0
+}
+
+/** the operand size: 16, 32 or 64 */
+fn osize(mc, ins) {
+  let m = mc.cpu.mode
+  if m == 64 and rex(ins, 8) == 1 { return 64 }
+  if (m == 16) != ins.o { return 16 }
+  return 32
+}
+
+/** the address size: 16, 32 or 64 */
+fn asize(mc, ins) {
+  let m = mc.cpu.mode
+  if m == 64 and ins.a { return 32 }
+  if m == 64 { return 64 }
+  if (m == 16) != ins.a { return 16 }
+  return 32
+}
+
+/** the ModRM operand → { md, reg, rm, mem, base, idx, scale, disp, rip }; ea gives its address once the instruction is read whole */
+fn modrm(mc, ins) {
+  if ins.mrm_from == ins.n {                                          // read before with this instruction, kept with it (speed, e233)
+    ins.n = ins.mrm_n
+    return ins.mrm
+  }
+  let from = ins.n
+  let r = _modrm(mc, ins)
+  ins.mrm = r
+  ins.mrm_from = from
+  ins.mrm_n = ins.n
+  return r
+}
+fn _modrm(mc, ins) {
+  let b = u8(mc, ins)
+  let md = idiv(b, 64)
+  let rm = b % 8
+  var r = { md: md, reg: idiv(b, 8) % 8 + rex(ins, 4) * 8, rm: rm + rex(ins, 1) * 8, mem: md != 3, base: -1, idx: -1, scale: 1, disp: 0, rip: false }
+  if md == 3 { return r }
+  if asize(mc, ins) == 16 {
+    if md == 0 and rm == 6 {
+      r.disp = u16(mc, ins)
+      return r
+    }
+    raise("machine: the 16-bit address form {b} is not held")
+  }
+  if rm == 4 {
+    let s = u8(mc, ins)
+    r.scale = SCALE[idiv(s, 64)]
+    let ix = idiv(s, 8) % 8 + rex(ins, 2) * 8
+    if ix != 4 { r.idx = ix }
+    if s % 8 == 5 and md == 0 { r.disp = s32(mc, ins) } else { r.base = s % 8 + rex(ins, 1) * 8 }
+  } else if rm == 5 and md == 0 {
+    r.rip = mc.cpu.mode == 64
+    r.disp = s32(mc, ins)
+    if not r.rip { r.disp = r.disp % 4294967296 }
+    return r
+  } else {
+    r.base = r.rm
+  }
+  if md == 1 { r.disp = s8(mc, ins) }
+  if md == 2 { r.disp = s32(mc, ins) }
+  return r
+}
+
+
+/** IP moved past the instruction */
+fn done(mc, ins) {
+  let c = mc.cpu
+  if c.mode == 64 {                                                   // straight on: IP never below 0 here (speed, e233)
+    c.ip = c.ip + ins.n
+    return null
+  }
+  return goto(mc, c.ip + ins.n)
+}
+
+/** IP set to ip, wrapped to the mode's size */
+fn goto(mc, ip) {
+  let c = mc.cpu
+  if c.mode == 64 {
+    if ip < 0 { raise("machine: a negative IP is not held") }
+    c.ip = ip
+  } else {
+    c.ip = (ip + AL.size(c.mode)) % AL.size(c.mode)
+  }
+}
+
+/** [[byte, prefix], …] as a list of 256, each byte's prefix or "" */
+fn _by_byte(pairs) {
+  var t = []
+  for i in 0..256 { t[i] = "" }
+  for p in pairs { t[p[0]] = p[1] }
+  return t
+}

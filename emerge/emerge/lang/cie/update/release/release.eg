@@ -1,0 +1,17 @@
+// update/release/release.eg — an SDK made a release (emerge.spec SK1, ADDENDUM 2026-12-21 (SK1 a), (SK1 b)). The door: the declaration read (field.eg), its
+// version the one its core declares, its files listed (files.eg), published as a UP2 manifest (../server.eg, where one version is one set of bytes). It knows
+// no project: the declaration is given by its path, and its folder is the project's.
+//   release(root, declaration, channel, why) → the manifest, or null when nothing changed
+use "./field.eg" as F
+use "./files.eg" as L
+use "../server.eg" as server
+use "../../../core/path.eg" as path
+
+fn release(root, declaration, channel, why) {
+  let s = F.field(declaration, null)
+  let dir = path.dirname(declaration)
+  let c = F.field(dir + "/" + s.core, s.core_id)
+  if not has(c, "version") { raise(s.core + " declares no version in " + s.core_id) }
+  let v = str(c.version)
+  return server.publish(root, s.project, dir, { version: v, channel: channel, summary: s.project + " " + v, cause: why, files: L.files(dir, s) })
+}

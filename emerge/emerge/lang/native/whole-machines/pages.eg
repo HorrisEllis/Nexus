@@ -1,0 +1,93 @@
+// lang/native/whole-machines/pages.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE; THE DISPLAY CARD): a
+// linear address to its physical one. Paging off (CR0's PG clear): the same. Paging on in long mode: through the tables the firmware built,
+// from CR3: the PML4, then the PDPT, whose entry with its size bit set is a 1 GiB page. A missing entry, or 2 MiB and 4 KiB pages (not in
+// the firmware), refused by name. The tables are read in physical memory. As the chip does, the last translations are kept (its TLB, four
+// here) and dropped when CR0, CR3 or CR4 is written (system.eg: drop). Numbers from the record (paging; cr0; efer). The coder's; his to rename.
+use "./memory.eg" as M
+
+let KEPT = 4
+let READ_KEPT = 1024      // the instructions read from the image, kept by their place (virtual-cpus/read.eg), dropped with the translations
+
+/** no translations kept */
+fn empty() {
+  var idx = []
+  var base = []
+  for i in 0..KEPT {
+    idx[i] = -1
+    base[i] = 0
+  }
+  var read_at = []
+  var read_mode = []
+  var read_ins = []
+  var read_n = []
+  var j = 0
+  while j < READ_KEPT {
+    read_at[j] = -1
+    read_mode[j] = 0
+    read_ins[j] = null
+    read_n[j] = 0
+    j += 1
+  }
+  return { idx: idx, base: base, next: 0, last: -1, last_base: 0, code_lo: 0, code_hi: 0, code_first: 0,
+           read_at: read_at, read_mode: read_mode, read_ins: read_ins, read_n: read_n }
+}
+
+/** the kept translations dropped (CR0, CR3 or CR4 written) */
+fn drop(mc) {
+  mc.tlb = empty()
+}
+
+/** the physical address linear address a lands on */
+fn physical(mc, a) {
+  let c = mc.cpu
+  let b = mc.bits
+  if (c.cr[0] & b.cr0.pg) == 0 { return a }
+  let p = b.paging
+  let page = idiv(a, p.pdpt_span)
+  let t = mc.tlb
+  if t.last == page { return t.last_base + a % p.pdpt_span }        // the last one first (speed, Nexus ledger e233)
+  var i = 0
+  while i < KEPT {
+    if t.idx[i] == page {
+      t.last = page
+      t.last_base = t.base[i]
+      return t.base[i] + a % p.pdpt_span
+    }
+    i += 1
+  }
+  if (c.efer & b.efer.lma) == 0 { raise("machine: paging outside long mode is not held") }
+  let pml4 = _entry(mc, (c.cr[3] & p.frame) + (idiv(a, p.pml4_span) % p.entries) * 8, a)
+  let pdpt = _entry(mc, pml4.at + (page % p.entries) * 8, a)
+  if not pdpt.big { raise("machine: {a} is in a 2 MiB or 4 KiB page: not held") }
+  let base = pdpt.at - pdpt.at % p.pdpt_span
+  t.idx[t.next] = page
+  t.base[t.next] = base
+  t.next = (t.next + 1) % KEPT
+  t.last = page
+  t.last_base = base
+  return base + a % p.pdpt_span
+}
+
+/** the linear addresses about a that one translation carries straight on: paging off, all; on, a's page → { lo, hi } */
+fn straight(mc, a) {
+  if (mc.cpu.cr[0] & mc.bits.cr0.pg) == 0 { return { lo: 0, hi: a + mc.bits.paging.pdpt_span } }
+  let span = mc.bits.paging.pdpt_span
+  let lo = a - a % span
+  return { lo: lo, hi: lo + span }
+}
+
+/** the table entry at physical address at, for linear address a → { at: its frame, big: its size bit } */
+fn _entry(mc, at, a) {
+  let p = mc.bits.paging
+  var lo = 0
+  var hi = 0
+  var k = 1
+  for i in 0..8 {
+    if i == 4 { k = 1 }
+    let v = M.byte(mc.mem, at + i)
+    if i < 4 { lo += v * k } else { hi += v * k }
+    k = k * 256
+  }
+  if (lo & p.present) == 0 { raise("machine: {a} has no page: its entry at {at} is not present") }
+  return { at: (lo & p.frame) + (hi & p.frame_high) * 4294967296, big: (lo & p.size) != 0 }
+}

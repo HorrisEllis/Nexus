@@ -1,0 +1,49 @@
+// lang/native/virtual-cpus/step.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): one instruction at CS:IP read and
+// run by the family that holds it; none holds it: refused by name, never guessed. The family that ran an instruction is kept with it (read.eg
+// keeps what the image holds), and asked first the next time (speed, Nexus ledger e233). The coder's; his to rename.
+use "./read.eg" as RD
+use "./control.eg" as CT
+use "./system.eg" as SY
+use "./logic.eg" as LG
+use "./ports.eg" as PT
+use "./moves.eg" as MV
+use "./strings.eg" as SR
+use "./shifts.eg" as SH
+use "./multiply.eg" as MU
+use "./clock.eg" as CK
+
+let NAMES = ["read", "control", "system", "logic", "ports", "moves", "strings", "shifts", "multiply", "clock"]   // 0 the reading (read.eg), then the families as asked
+
+/** one instruction run → true; false when the CPU is halted */
+fn step(mc) {
+  if mc.cpu.halted { return false }
+  run(mc, RD.begin(mc))
+  return true
+}
+
+/** ins, begun (read.eg begin), run by the family kept with it, else by the first that holds it, kept → that family's number in NAMES */
+fn run(mc, ins) {
+  if ins.fam > 0 and _ran(mc, ins, ins.fam) { return ins.fam }
+  var k = 1
+  while k < len(NAMES) {
+    if _ran(mc, ins, k) {
+      ins.fam = k
+      return k
+    }
+    k += 1
+  }
+  raise("machine: no instruction {ins.op} (decimal; 0F xx as 256 + xx) at {ins.at}")
+}
+
+/** family k asked to run ins, in the order they are asked: control, system, logic, ports, moves, strings, shifts, multiply, clock */
+fn _ran(mc, ins, k) {
+  if k == 1 { return CT.run(mc, ins) }
+  if k == 2 { return SY.run(mc, ins) }
+  if k == 3 { return LG.run(mc, ins) }
+  if k == 4 { return PT.run(mc, ins) }
+  if k == 5 { return MV.run(mc, ins) }
+  if k == 6 { return SR.run(mc, ins) }
+  if k == 7 { return SH.run(mc, ins) }
+  if k == 8 { return MU.run(mc, ins) }
+  return CK.run(mc, ins)
+}

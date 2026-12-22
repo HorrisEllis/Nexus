@@ -1,0 +1,131 @@
+// lang/native/whole-machines/run.test.eg — H0's machine, its pieces run (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): each
+// proven by the machine arriving at the next piece's address, read from the image's own CRWF field (the golden log).
+// From the repository's folder: emerge.exe emerge/lang/native/whole-machines/run.test.eg -o <exe> --test, then the exe.
+use "./machine.eg" as MC
+use "./run.eg" as RN
+use "./pages.eg" as PG
+use "./memory.eg" as M
+use "../firmware/rom.eg" as R
+use "../firmware/screen.eg" as SC
+use "../../../../kinds/core/box.eg" as BX
+
+let PARTS = "emerge/lang/native/whole-machines/parts.eg"
+let IMG = R.rom("hello", bytes([1, 2, 3, 4]), 33)
+
+test "piece 2, the 16-bit walk: from power-on to the 32-bit walk, in 32-bit mode, CS 08, the GDT loaded, protected mode on" {
+  let mc = MC.machine(IMG, PARTS, ["card"])
+  let n = RN.run(mc, _at(IMG, "p32"), 100)
+  expect mc.cpu.mode == 32, "mode {mc.cpu.mode}"
+  expect mc.cpu.sel.cs == 0x08
+  expect mc.cpu.gdt.base == R.TOP_BASE + R.AT.gdt and mc.cpu.gdt.limit == 31
+  expect mc.cpu.cr[0] % 2 == 1
+  expect n == 12, "{n} instructions"
+}
+
+test "piece 3, the 32-bit walk: on to the 64-bit code, in 64-bit mode, CS 18, EFER 0500, through the page tables the firmware built" {
+  let mc = MC.machine(IMG, PARTS, ["card"])
+  RN.run(mc, _at(IMG, "p32"), 100)
+  let n = RN.run(mc, _at(IMG, "p64"), 100)
+  expect mc.cpu.mode == 64, "mode {mc.cpu.mode}"
+  expect mc.cpu.sel.cs == 0x18
+  expect mc.cpu.efer == 0x500, "EFER {mc.cpu.efer}"
+  expect mc.cpu.cr[3] == 0x1000
+  expect PG.physical(mc, _at(IMG, "hand")) == _at(IMG, "hand")
+  expect M.byte(mc.mem, 0x2000 + 3 * 8) == 0x83 and M.byte(mc.mem, 0x2000 + 3 * 8 + 3) == 0xC0
+  expect n == 26, "{n} instructions"      // protected.eg: segments 4, clear 4, PML4 1, PDPT 4, PAE 3, CR3 2, EFER 4, paging 3, the jump 1
+}
+
+test "piece 4, the line: the 64-bit code writes its text to the serial port, byte by byte when ready, then goes on to the screen" {
+  let mc = MC.machine(IMG, PARTS, ["card"])
+  RN.run(mc, _at(IMG, "p64"), 200)
+  let n = RN.run(mc, _at(IMG, "screen"), 200)
+  expect utf8(bytes(mc.dev.serial.out)) == "hello", "the line: {mc.dev.serial.out}"
+  expect mc.cpu.regs[4 * 2] == 0x80000, "RSP"
+  expect n == 66, "{n} instructions"      // line.eg: the stack and the text 2, each of 5 bytes 12, the end 3, on to the screen 1
+}
+
+test "piece 5, no card: the screen finds none and goes on to the hand, which puts the CRWF field's address in RCX and halts: QEMU's end" {
+  let mc = MC.machine(IMG, PARTS, ["card"])
+  RN.run(mc, _at(IMG, "screen"), 300)
+  let n = RN.run(mc, null, 100)
+  expect mc.cpu.halted
+  expect mc.cpu.regs[1 * 2] == R.TOP_BASE + R.AT.field and mc.cpu.regs[1 * 2 + 1] == 0, "RCX"
+  expect mc.cpu.ip == 0xFFFF0C0B and mc.cpu.ip == _at(IMG, "hand") + 11, "RIP {mc.cpu.ip}"     // QEMU, measured: RIP ffff0c0b
+  expect mc.cpu.sel.cs == 0x18 and mc.cpu.efer == 0x500 and mc.cpu.mode == 64                    // QEMU, measured: CS 0018 CS64, EFER 0500
+  expect mc.cpu.regs[0] == 0xFFFFFFFF, "RAX: no card read all ones"
+  expect n == 10, "{n} instructions"      // screen.eg with no card 7, on to the hand 1; hand.eg 2
+}
+
+test "the whole run: power-on to halt, the line printed, each piece's instructions counted" {
+  let text = "Emerge, at power-on: the first code this machine ran, now in 64-bit mode\r\n"
+  let mc = MC.machine(R.rom(text, bytes([1, 2, 3, 4]), 33), PARTS, ["card"])
+  let n = RN.run(mc, null, 2000)
+  expect mc.cpu.halted and mc.cpu.ip == 0xFFFF0C0B
+  expect utf8(bytes(mc.dev.serial.out)) == text
+  expect n == 12 + 26 + 2 + len(bytes(text)) * 12 + 3 + 1 + 10, "{n} instructions"
+}
+
+test "piece 6, the card: found on PCI, its memory placed and on, its mode set by its own ports, the picture on, the screen black" {
+  let img = R.rom("hi", bytes([0xFE, 0xFF, 0xFF, 0xFF]), 33)
+  let mc = MC.machine(img, PARTS, [])
+  RN.run(mc, null, 1000)
+  let k = mc.dev.card
+  expect mc.cpu.halted and mc.cpu.ip == _at(img, "hand") + 11
+  expect k.bar == SC.FB and k.on == 3 and mc.mem.card.at == SC.FB and mc.mem.card.on
+  expect k.regs[k.xres] == SC.W and k.regs[k.yres] == SC.H and k.regs[k.bpp] == 32 and k.regs[k.enable] == 0x41
+  expect k.picture_on
+  expect pixel_get(k.px, 0) == 0 and pixel_get(k.px, SC.W * SC.H - 1) == 0
+}
+
+test "piece 7, display memory: a table's grey and colour words drawn where it says, black elsewhere" {
+  let grey = 0x80 * 16777216 + 5                                      // pixel 5, grey 0x80 in the top byte
+  let img = R.rom("hi", _words([grey, SC.COLOUR + 10, 0xFF0000, SC.END]), 33)
+  let mc = MC.machine(img, PARTS, [])
+  RN.run(mc, null, 1000)
+  let px = mc.dev.card.px
+  expect mc.cpu.halted
+  expect pixel_get(px, 5) == 0x808080, "grey: {pixel_get(px, 5)}"
+  expect pixel_get(px, 10) == 0xFF0000, "colour: {pixel_get(px, 10)}"
+  expect pixel_get(px, 4) == 0 and pixel_get(px, 6) == 0 and pixel_get(px, 11) == 0
+}
+
+/** 32-bit words, the low byte first → bytes */
+fn _words(ws) {
+  var b = []
+  for w in ws {
+    var v = w
+    for i in 0..4 {
+      b[len(b)] = v % 256
+      v = idiv(v, 256)
+    }
+  }
+  return bytes(b)
+}
+
+test "piece 8, the clock: each frame held at least its frame_ms by the CPU's clock, from now_ms() as FieldPacket's timer reads it" {
+  let img = R.rom("hi", _words([0x80 * 16777216 + 1, SC.NEXT, 0x40 * 16777216 + 2, SC.NEXT, SC.END]), 40)
+  let mc = MC.machine(img, PARTS, [])
+  let t0 = now_ms()
+  RN.run(mc, null, 1000000)
+  let took = now_ms() - t0
+  expect mc.cpu.halted
+  expect took >= 80, "two frames of 40 ms took {took} ms"
+  expect pixel_get(mc.dev.card.px, 1) == 0x808080 and pixel_get(mc.dev.card.px, 2) == 0x404040
+}
+
+/** the address the CRWF field in img gives the piece named */
+fn _at(img, name) {
+  let below = len(img) - R.TOP
+  var t = []
+  var i = below + R.AT.field
+  while img[i] != 0 {
+    t[len(t)] = img[i]
+    i = i + 1
+  }
+  let f = BX.find(BX.parse(utf8(bytes(t)), []).boxes, "h0.crwf")
+  for e in f.boxes {
+    let w = split(e.fields.content, " ")
+    if w[0] == name { return num(replace(w[2], ",", "")) }
+  }
+  raise("no piece {name} in the field")
+}

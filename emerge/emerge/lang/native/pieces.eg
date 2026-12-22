@@ -1,0 +1,17 @@
+// lang/native/pieces.eg — (l) (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (l)): bytes of any kind kept as pieces, cut where their content
+// says (cut.eg), each piece once by its sha256 in a store that blobs.eg keeps (<store>.blobs/<sha256>). What two things share is kept once for
+// both. whole.eg gives them back.
+use "./cut.eg" as C
+use "./blobs.eg" as BL
+
+/** b kept in store → its pieces, in order: the sha256 of each */
+fn pieces(store, b) {
+  var out = []
+  var start = 0
+  for end in C.cuts(b) {
+    let piece = slice(b, start, end)
+    out[len(out)] = BL.put(store, hex(sha256(piece)), piece)
+    start = end
+  }
+  return out
+}

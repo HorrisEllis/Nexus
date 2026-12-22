@@ -1,0 +1,13 @@
+// lang/native/test/defaults_own.test.eg — F2d step 3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f)): each module's defaults its own.
+// A module's own f with no default, named as an earlier module's f with one, keeps its calls (before step 3 they were rewritten to the
+// earlier module's entry _f__1, which this module does not have). From the repository's folder:
+//   emerge.exe emerge/lang/native/test/defaults_own.test.eg -o <exe> --test, then the exe.
+use "./defaults_own_a.eg" as A
+use "./defaults_own_b.eg" as B
+
+test "each module's own f: the default where it is declared, none where it is not" {
+  expect A.f(2) == 3
+  expect A.f(2, 5) == 7
+  expect B.f(2) == 20
+  expect B.twice_f(2) == 40
+}

@@ -1,0 +1,10 @@
+// lang/native/firmware/hand.eg — H0's last piece (spec/os/hardware/hardware.spec.eg, H0 HANDS EMERGE A CRWF FIELD): the firmware's CRWF field
+// (crwf.eg) handed on. Its address goes in RCX, where the x64 calling convention puts a first argument, then the processor halts: nothing
+// takes the field yet (the loader, H3). UEFI hands what it starts its tables; Emerge's firmware hands its field. One unit, one job.
+use "../x64.eg" as X
+
+/** 64-bit code at base: rcx ← field_at, then halt for ever → bytes */
+fn hand(base, field_at) {
+  let it = [X.mov_ri64(X.RCX, X.le64(field_at)), { label: "rest" }, [0xF4], X.jmp(), { rel32: "rest" }]
+  return X.assemble(it, base, {}).code
+}

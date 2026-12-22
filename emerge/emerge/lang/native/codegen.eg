@@ -20,6 +20,8 @@ use "./pe.eg" as pe
 use "./efi.eg" as efi
 use "./code.eg" as machine
 use "./unit_bytes.eg" as ub
+use "./points.eg" as pts
+use "./back.eg" as bk
 use "./place.eg" as pl
 
 // CIE12_windows (2026-11-30, his "Yes, CIE12 now"): the target the bundle is written for. "linux" (the default) is untouched, byte for byte;
@@ -86,7 +88,17 @@ var KEPT_TO = []
 // (e): the last build's units from the program's lineage (set_last), and how this build was laid (laid)
 var LAST = {}
 var LAID = ""
-var UNITS = []
+// F1-F3: the units of the last program compiled, as the lineage holds them (was a second "var UNITS", the platform's: the coder's F1 bug)
+var LAID_UNITS = []
+// F2d (kernel.spec.eg ADDENDUM 2026-12-21 (f)): who owns each unit of code (CUT_OWNER, one per cut) and each data item (DATA_OWNER),
+// declare_module's data being its face (DATA_FACE); each kept unit's owner (KEPT_OWNER); the labels one owner reaches in another
+// (CROSS); the builtins used as values (BT_USED)
+var CUT_OWNER = []
+var DATA_OWNER = []
+var DATA_FACE = ""
+var KEPT_OWNER = []
+var CROSS = {}
+var BT_USED = {}
 var strs = {}
 var locs = {}
 var mods = {}
@@ -107,7 +119,16 @@ var pending = []
 var thunks = {}
 
 fn e(item) { code[len(code)] = item }
-fn d(item) { data[len(data)] = item }
+fn d(item) {
+  data[len(data)] = item
+  DATA_OWNER[len(DATA_OWNER)] = owner_now()
+}
+/** F2d: who owns what is made now: declare_module's face, the module being compiled, or _ */
+fn owner_now() {
+  if DATA_FACE != "" { return DATA_FACE }
+  if mod == null { return "data:_" }
+  return "data:" + mod.id
+}
 fn fresh(p) {
   var m = "_"
   if mod != null { m = mod.id }
@@ -157,10 +178,12 @@ fn f64_bits(v) {
 
 // ── static data ──────────────────────────────────────────────────────────────
 fn str_label(text) {
-  let have = get(strs, text)
+  // F2d: kept once per owner, so a module's strings are its own
+  let key = owner_now() + "\n" + text
+  let have = get(strs, key)
   if have != null { return have }
   let l = fresh("str")
-  strs[text] = l
+  strs[key] = l
   d({ align: 8 })
   d({ label: l })
   d(le64i(1i))
@@ -189,7 +212,11 @@ fn rt_global(name) { return "g:rt:" + name }
 // a static closure for a named function: [K_FN][code][most arguments][no environment][name][fewest arguments]
 fn static_fn(label, nparams, name) { return static_fn_range(label, nparams, nparams, name) }
 fn static_fn_range(label, fewest, nparams, name) {
-  let l = "sfn:" + label
+  // F2d: a function record per owner (sfn:<owner>:<label>); the builtins used as values, for gen_thunks
+  if slice(label, 0, 3) == "bt:" { BT_USED[label] = true }
+  var who = "_"
+  if mod != null { who = mod.id }
+  let l = "sfn:" + who + ":" + label
   if has(thunks, l) { return l }
   thunks[l] = true
   let nl = str_label(name)
@@ -207,7 +234,7 @@ fn static_fn_range(label, fewest, nparams, name) {
 // ── source locations: the statement running now, for error messages and try ──
 fn set_loc(n) {
   if raw or mod.no_loc or not has(n, "line") { return null }
-  let key = mod.file + ":" + str(n.line)
+  let key = mod.id + "\n" + mod.file + ":" + str(n.line)
   var l = get(locs, key)
   if l == null {
     l = fresh("loc")
@@ -1200,7 +1227,7 @@ fn load_builtin_value(name) {
 }
 fn gen_thunks() {
   for name, b in BUILTINS {
-    if has(thunks, "sfn:bt:" + name) {
+    if has(BT_USED, "bt:" + name) {
       // argument i of n is at [rbp+24+8*(n-1-i)], n = rt_nargs; missing optional arguments are null
       let np = b[2]
       e({ label: "bt:" + name })
@@ -2098,6 +2125,7 @@ fn gen_module_init(m) {
 }
 // names a module declares at its top level
 fn declare_module(m) {
+  DATA_FACE = "face:" + m.id
   var globals = {}
   var fns = {}
   for it in m.ast.items {
@@ -2118,6 +2146,7 @@ fn declare_module(m) {
   if has(m, "uses") and m.uses != null { uses = m.uses }
   var file = m.id
   if has(m.ast, "file") and m.ast.file != null { file = m.ast.file }
+  DATA_FACE = ""
   mods[m.id] = { id: m.id, raw: m.raw, globals: globals, fns: fns, uses: uses, ast: m.ast, file: file, no_loc: m.id == "prelude" or m.path starts_with "<cie>" }   // the prelude and the embedded world report errors at the caller's line, as the interpreter does
 }
 
@@ -2143,6 +2172,12 @@ fn compile_bundle(bundle) {
   mods = {}
   pending = []
   thunks = {}
+  CUT_OWNER = []
+  DATA_OWNER = []
+  DATA_FACE = ""
+  CROSS = {}
+  BT_USED = {}
+  mod = null
   for m in bundle.modules { if m.raw { set_values(m.ast) } }
   for m in bundle.modules { declare_module(m) }
   if not has(mods, "rt") { raise("native: the bundle has no runtime module (rt)") }
@@ -2186,19 +2221,25 @@ fn compile_bundle(bundle) {
   // RB1: where each unit of code starts (the start block, each thunk, each module's start, each function, each lambda), so only the
   // units the program reaches are kept (keep_reached, below)
   var cuts = [0]
+  CUT_OWNER = ["_"]
   for p in UNITS {
     cuts = push(cuts, len(code))
+    CUT_OWNER[len(CUT_OWNER)] = "_"
     put(p)
   }
   for m in bundle.modules {
     mod = mods[m.id]
     raw = m.raw
-    cuts = push(cuts, len(code))
-    gen_module_init(mod)
-    for it in m.ast.items {
-      if it.type == "FnDecl" {
-        cuts = push(cuts, len(code))
-        gen_fn(it)
+    if has(m, "back") { cuts = give_back(m.id, cuts) } else {
+      cuts = push(cuts, len(code))
+      CUT_OWNER[len(CUT_OWNER)] = m.id
+      gen_module_init(mod)
+      for it in m.ast.items {
+        if it.type == "FnDecl" {
+          cuts = push(cuts, len(code))
+          CUT_OWNER[len(CUT_OWNER)] = m.id
+          gen_fn(it)
+        }
       }
     }
   }
@@ -2206,23 +2247,78 @@ fn compile_bundle(bundle) {
   var k = 0
   while k < len(pending) {
     cuts = push(cuts, len(code))
+    CUT_OWNER[len(CUT_OWNER)] = pending[k].mod.id
     gen_lambda_body(pending[k])
     k += 1
   }
   cuts = push(cuts, len(code))
+  CUT_OWNER[len(CUT_OWNER)] = "_"
+  // the thunks are no module's: their labels counted as _
+  mod = null
   gen_thunks()
   var items = keep_reached(code, cuts, data)
   // F2c, F3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (e)): each unit laid where the field holds it
-  let p = pl.place(items, KEPT_STARTS, KEPT_CODE, LAST)
+  let p = pl.place(items, KEPT_STARTS, KEPT_CODE, KEPT_OWNER, LAST, CROSS)
   items = p.items
   LAID = p.laid
-  UNITS = ub.merged(p.units, KEPT_CODE, KEPT_TO)
+  LAID_UNITS = ub.merged(p.units, KEPT_CODE, KEPT_TO, KEPT_OWNER, p.extra)
+  // (j): the pointers each unit holds to others (points.eg), and whether it was given back as bytes, its pointers already numbers
+  let reached = pts.points(items, LAID_UNITS)
+  for i in 0..len(LAID_UNITS) {
+    var w = LAID_UNITS[i]
+    w.points = reached[i]
+    w.given = not (w.owner starts_with "face:") and has(BACK, ub.owner_mod(w.owner))
+  }
   return FILES[PLATFORM.file](items)
 }
 // F1: each unit's place and size in the code of the last program compiled (unit_bytes.eg)
-fn units() = UNITS
+fn units() = LAID_UNITS
 fn laid() = LAID
 fn set_last(us) { LAST = us }
+
+// F2d-3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f), STEP 5, task 5.4): the units of each module given back from the last program
+// (module id → { code: [unit], data: unit or null }), the program's bytes and where its code starts in them (emerge.eg sets them)
+var BACK = {}
+var BACK_PROG = null
+var BACK_AT = -1
+/** whether the file this platform writes is moved where it runs (efi.eg relocations): it then lists the place of every whole address, which
+    bytes given back do not carry, so F2d-3 gives none back to it (kernel.spec.eg (f) 6.4: until the marks carry them) */
+fn moved_where_run() = PLATFORM.file == "efi"
+fn set_back(by_module, prog, c) {
+  BACK = by_module
+  BACK_PROG = prog
+  BACK_AT = c
+}
+/** a module given back: each of its code units a cut, its data one block (its own unit), as their bytes in the last program (back.eg);
+    its face is made by declare_module, not given back */
+fn give_back(id, cuts) {
+  var cs = cuts
+  let b = BACK[id]
+  var own = ""
+  if b.data != null { own = slice(b.data.marks[0], find_text(b.data.marks[0], " ") + 1) }
+  var face = ""
+  for it in mods[id].ast.items { if face == "" and it.type == "Let" { face = global_label(id, it.name) } }
+  for u in b.code {
+    cs = push(cs, len(code))
+    CUT_OWNER[len(CUT_OWNER)] = id
+    for it in bk.items_of(u, BACK_PROG, BACK_AT, false, reach_back(u, id, own, face)) { e(it) }
+  }
+  if b.data != null { for it in bk.items_of(b.data, BACK_PROG, BACK_AT, true, reach_back(b.data, id, own, face)) { d(it) } }
+  return cs
+}
+/** what a unit given back reaches, as labels: its module's own data block by its first label, its face by its first slot; a builtin's thunk
+    noted as used (gen_thunks makes it) */
+fn reach_back(u, id, own, face) {
+  var out = []
+  for t in u.to {
+    if t starts_with "bt:" { BT_USED[t] = true }
+    if t == "data:" + id { if own != "" { out[len(out)] = own } }
+    else if t == "face:" + id { if face != "" { out[len(out)] = face } }
+    else if t starts_with "data:" or t starts_with "face:" { raise("native: F2d-3: {u.label} reaches {t} by its tag, not a label") }
+    else { out[len(out)] = t }
+  }
+  return out
+}
 // the files it can write, each from the same items; what a file needs beyond them the platform's core says or the program asked for
 let FILES = {
   elf: fn(items) = elf.elf(items, "_start"),
@@ -2270,7 +2366,7 @@ fn keep_reached(code_items, cut_at, data_items) {
     var begins = j == 0
     if not begins and type_of(it) == "map" {
       if has(it, "align") { begins = j + 1 < nd and ru_is(data_items[j + 1], "label") }
-      else if has(it, "label") { begins = not ru_is(data_items[j - 1], "align") }
+      else if has(it, "label") { begins = not ru_is(data_items[j - 1], "align") and not has(it, "inner") }
     }
     if begins { starts[len(starts)] = nc + j }
     j += 1
@@ -2310,6 +2406,29 @@ fn keep_reached(code_items, cut_at, data_items) {
     pos[len(pos)] = -1
     u += 1
   }
+  // F2d ((f)): each unit's owner: its cut's for code, its items' for data; a data unit whose items have two owners is refused (task 1.6)
+  var whose = []
+  u = 0
+  while u < nu {
+    if u < len(cut_at) { whose[len(whose)] = CUT_OWNER[u] } else {
+      let o = DATA_OWNER[starts[u] - nc]
+      var g = starts[u] + 1
+      while g < ends[u] {
+        if DATA_OWNER[g - nc] != o {
+          var named = "?"
+          var h = starts[u]
+          while h < ends[u] and named == "?" {
+            if ru_is(data_items[h - nc], "label") { named = data_items[h - nc].label }
+            h += 1
+          }
+          raise("native: the data unit " + named + " has two owners, " + o + " and " + DATA_OWNER[g - nc] + " (kernel.spec.eg (f) F2d task 1.6)")
+        }
+        g += 1
+      }
+      whose[len(whose)] = o
+    }
+    u += 1
+  }
   while t < len(todo) {
     let w = todo[t]
     var g = starts[w]
@@ -2319,9 +2438,10 @@ fn keep_reached(code_items, cut_at, data_items) {
       let it = ru_item(code_items, nc, data_items, g)
       if type_of(it) == "map" {
         var r = null
-        if has(it, "rel32") { r = it.rel32 } else if has(it, "abs64") { r = it.abs64 }
+        if has(it, "rel32") { r = it.rel32 } else if has(it, "abs64") { r = it.abs64 } else if has(it, "reach") { r = it.reach }
         if r != null {
           let o = get(owner, r)
+          if o != null and ub.owner_mod(whose[o]) != ub.owner_mod(whose[w]) { CROSS[r] = true }
           if o != null and o != w and mark[o] != w {
             mark[o] = w
             mine[len(mine)] = o
@@ -2341,6 +2461,7 @@ fn keep_reached(code_items, cut_at, data_items) {
   KEPT_STARTS = []
   KEPT_CODE = []
   KEPT_TO = []
+  KEPT_OWNER = []
   var order = []
   u = 0
   while u < nu {
@@ -2349,10 +2470,13 @@ fn keep_reached(code_items, cut_at, data_items) {
       order[len(order)] = u
       KEPT_STARTS[len(KEPT_STARTS)] = len(out)
       KEPT_CODE[len(KEPT_CODE)] = u < len(cut_at)
+      KEPT_OWNER[len(KEPT_OWNER)] = whose[u]
       var g = starts[u]
       let to = ends[u]
       while g < to {
-        out[len(out)] = ru_item(code_items, nc, data_items, g)
+        let kept_it = ru_item(code_items, nc, data_items, g)
+        // a reach item only says what a unit given back as bytes reaches (F2d-3): it is not assembled
+        if not (type_of(kept_it) == "map" and has(kept_it, "reach")) { out[len(out)] = kept_it }
         g += 1
       }
     }

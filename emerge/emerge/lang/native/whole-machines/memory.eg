@@ -1,0 +1,125 @@
+// lang/native/whole-machines/memory.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): where an address lands.
+// The image ends where its part says, read only, as a ROM is; RAM from 0 to its size, in pages made on the first write (never written reads 0);
+// the card's memory where its BAR puts it once it is on (virtual-devices/pci.eg), an EGX framebuffer (the runtime's pixels, BGRX, by words);
+// anywhere else is refused by name. RAM's pages a list by number (no string keys: speed, Nexus ledger e224). byte(m, at) · put(m, at, v).
+// The coder's; his to rename.
+use "./record.eg" as RC
+
+let BYTE = [1, 256, 65536, 16777216]     // a byte's place in a 32-bit word
+
+/** the machine's memory with image laid to end where the record says → { image, first, ends, size, page, pages } */
+fn memory(image, path) {
+  let r = RC.numbers(path, { image: ["ends"], ram: ["size", "page"] })
+  var pages = []
+  for i in 0..idiv(r.ram.size, r.ram.page) { pages[i] = null }
+  return { image: image, first: r.image.ends - len(image), ends: r.image.ends, size: r.ram.size, page: r.ram.page, pages: pages, card: null }
+}
+
+/** the byte at an address */
+fn byte(m, a) = _at(m, a, null)
+
+/** v put at an address */
+fn put(m, a, v) = _at(m, a, v)
+
+/** read (v null) or write at a; refused where nothing is, or a write to the image */
+fn _at(m, a, v) {
+  if a >= m.first and a < m.ends {
+    if v != null { raise("machine: {a} is in the image, read only") }
+    return m.image[a - m.first]
+  }
+  let k = m.card
+  if k != null and k.on and a >= k.at and a < k.at + k.size {
+    let i = idiv(a - k.at, 4)
+    let b = BYTE[(a - k.at) % 4]
+    let w = pixel_get(k.px, i)
+    if v == null { return idiv(w, b) % 256 }
+    pixel_set(k.px, i, w - (idiv(w, b) % 256) * b + v * b)
+    return v
+  }
+  if a < 0 or a >= m.size { raise("machine: nothing at {a}") }
+  let pg = idiv(a, m.page)
+  var p = m.pages[pg]
+  if p == null {
+    if v == null { return 0 }
+    p = []
+    for i in 0..m.page { p[i] = 0 }
+    m.pages[pg] = p
+  }
+  if v == null { return m.pages[pg][a % m.page] }
+  m.pages[pg][a % m.page] = v
+  return v
+}
+
+/** n bytes (1, 2, 4 or 8) at a, the low byte first → { lo, hi }; whole when they lie in the image, a word of the card's memory by its word (speed, Nexus ledger e224) */
+fn word(m, a, n) {
+  if n == 4 { return { lo: u32(m, a), hi: 0 } }                       // a plain number underneath (speed, Nexus ledger e233)
+  var lo = 0
+  var hi = 0
+  var k = 1
+  if a >= m.first and a + n <= m.ends {
+    let img = m.image
+    let at = a - m.first
+    for i in 0..n {
+      if i == 4 { k = 1 }
+      if i < 4 { lo += img[at + i] * k } else { hi += img[at + i] * k }
+      k = k * 256
+    }
+    return { lo: lo, hi: hi }
+  }
+  for i in 0..n {
+    if i == 4 { k = 1 }
+    let v = _at(m, a + i, null)
+    if i < 4 { lo += v * k } else { hi += v * k }
+    k = k * 256
+  }
+  return { lo: lo, hi: hi }
+}
+
+/** v's low n bytes put at a, the low byte first */
+fn put_word(m, a, n, v) {
+  if n == 4 { return put_u32(m, a, v.lo) }                            // a plain number underneath (speed, e233)
+  var k = 1
+  for i in 0..n {
+    if i == 4 { k = 1 }
+    var w = v.lo
+    if i >= 4 { w = v.hi }
+    _at(m, a + i, idiv(w, k) % 256)
+    k = k * 256
+  }
+}
+
+/** 4 bytes at a, the low byte first, a plain number: a word of the card's memory by its word, whole in the image, else byte by byte */
+fn u32(m, a) {
+  let c = m.card
+  if c != null and c.on and a >= c.at and a + 4 <= c.at + c.size and (a - c.at) % 4 == 0 { return pixel_get(c.px, idiv(a - c.at, 4)) }
+  if a >= m.first and a + 4 <= m.ends {
+    let img = m.image
+    let at = a - m.first
+    return img[at] + img[at + 1] * 256 + img[at + 2] * 65536 + img[at + 3] * 16777216
+  }
+  var v = 0
+  var k = 1
+  var i = 0
+  while i < 4 {
+    v += _at(m, a + i, null) * k
+    k = k * 256
+    i += 1
+  }
+  return v
+}
+
+/** v, a plain number below 2^32, put at a, the low byte first: a word of the card's memory by its word, else byte by byte */
+fn put_u32(m, a, v) {
+  let c = m.card
+  if c != null and c.on and a >= c.at and a + 4 <= c.at + c.size and (a - c.at) % 4 == 0 {
+    pixel_set(c.px, idiv(a - c.at, 4), v)
+    return null
+  }
+  var k = 1
+  var i = 0
+  while i < 4 {
+    _at(m, a + i, idiv(v, k) % 256)
+    k = k * 256
+    i += 1
+  }
+}

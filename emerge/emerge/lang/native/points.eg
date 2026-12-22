@@ -1,0 +1,69 @@
+// lang/native/points.eg — (j) (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (j)): where each unit of a program holds the address of another
+// unit, and which. One unit, one job.
+// James Brooks, 2026-12-21: "make them uuids?" · "make it all a uuid"
+//   points(items, units) → a list for each unit, in units' order: [{ at, kind, to, off, name }]
+//     items: what the file writer gets; units: { at, bytes } each, from the code's start (unit_bytes.eg merged).
+//     at: from the unit's start. kind: "r", 4 bytes, a distance (x64.eg rel32); "a", 8 bytes, a whole address (abs64).
+//     to: the unit reached, its position in units, and off, how far into it; to is -1 for a name no unit holds (a function of the machine's): name.
+// A distance inside one unit is not said: it stays true wherever the unit is laid.
+use "./unit_bytes.eg" as ub
+
+/** the position in ats (sorted) of the last place at or before p; -1 when there is none */
+fn _before(ats, p) {
+  var lo = 0
+  var hi = len(ats)
+  while lo < hi {
+    let m = idiv(lo + hi, 2)
+    if ats[m] <= p { lo = m + 1 } else { hi = m }
+  }
+  return lo - 1
+}
+
+fn points(items, units) {
+  var ats = []
+  var who = {}
+  var out = []
+  for i, w in units {
+    out[len(out)] = []
+    if w.bytes > 0 {
+      ats[len(ats)] = w.at
+      who[str(w.at)] = i
+    }
+  }
+  ats = sort(ats)
+  let holder = fn(p) {
+    let k = _before(ats, p)
+    if k < 0 { return -1 }
+    let i = who[str(ats[k])]
+    if p < units[i].at + units[i].bytes { return i }
+    return -1
+  }
+  var place = {}
+  var found = []
+  var off = 0
+  for it in items {
+    if type_of(it) == "map" {
+      if has(it, "label") { place[it.label] = off }
+      else if has(it, "rel32") { found[len(found)] = { p: off, kind: "r", name: it.rel32 } }
+      else if has(it, "abs64") { found[len(found)] = { p: off, kind: "a", name: it.abs64 } }
+    }
+    off += ub.size_at(it, off)
+  }
+  for f in found {
+    let i = holder(f.p)
+    if i < 0 { raise("points: the address of {f.name} at {f.p} is in no unit") }
+    var to = -1
+    var into = 0
+    if has(place, f.name) {
+      to = holder(place[f.name])
+      if to < 0 and place[f.name] > 0 { to = holder(place[f.name] - 1) }            // a name set after a piece's last byte
+      if to < 0 { raise("points: {f.name} at {place[f.name]} is in no unit") }
+      into = place[f.name] - units[to].at
+    }
+    if not (f.kind == "r" and to == i) {
+      var l = out[i]
+      l[len(l)] = { at: f.p - units[i].at, kind: f.kind, to: to, off: into, name: f.name }
+    }
+  }
+  return out
+}

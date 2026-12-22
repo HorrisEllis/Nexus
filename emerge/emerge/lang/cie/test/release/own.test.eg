@@ -1,0 +1,16 @@
+// lang/cie/test/release/own.test.eg — the system's own SDK declaration, read as the release reads it (emerge.spec ADDENDUM 2026-12-21 (SK1 b)). It names no
+// path of any one system: run from the system's folder, it reads the declaration there.
+use "../../update/release/field.eg" as field
+use "../../update/release/files.eg" as files
+use "../../update/release/skipped.eg" as skipped
+
+test "the system's own declaration: each file it holds is there, named or not left out by its skip; its core declares a version" {
+  let s = field.field("sdk.eg", null)
+  let l = files.files(".", s)
+  expect len(l) > 0
+  for p in l {
+    let left = filter(split(p, "/"), fn(n) = skipped.skipped(get(s, "skip", []), n))
+    expect path_exists(p) and (len(left) == 0 or (get(s, "files", []) contains p)), p
+  }
+  expect has(field.field(s.core, s.core_id), "version")
+}

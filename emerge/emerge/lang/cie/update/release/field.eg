@@ -1,0 +1,16 @@
+// update/release/field.eg — one field of a box file: the one with this id, or, with no id, the only one the file holds. Raises, naming the file, when it is
+// not there, does not read, or holds no such field. Spec: emerge.spec ADDENDUM 2026-12-21 (SK1 b) b3.
+use "../../../../../kinds/core/box.eg" as bx
+
+fn field(path, id) {
+  if not path_exists(path) { raise(path + " is not there") }
+  let p = bx.parse(read_file(path), [])
+  if not p.ok { raise(path + " does not read: " + p.why) }
+  if id == null {
+    if len(p.boxes) != 1 { raise(path + " holds " + str(len(p.boxes)) + " fields, not one") }
+    return p.boxes[0].fields
+  }
+  let f = bx.find(p.boxes, id)
+  if f == null { raise(path + " holds no field " + id) }
+  return f.fields
+}

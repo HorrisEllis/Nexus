@@ -1,0 +1,23 @@
+// lang/native/virtual-cpus/code.eg — H0's machine (spec/os/hardware/hardware.spec.eg, ITS SPEED AS A FIELD): where an instruction lies. In the image
+// (read only, as a ROM is): its place there, and the run of linear addresses about it that land straight in the image, kept with the
+// translations and dropped with them (whole-machines/pages.eg), so the next instruction there is placed with no translation (speed, Nexus
+// ledger e233). Elsewhere: rom stays -1. The coder's; his to rename.
+use "../whole-machines/pages.eg" as PG
+
+let LONGEST = 15        // the longest instruction the chip allows, in bytes
+
+/** ins placed: in the image, its place there (rom) and the straight run about it kept; elsewhere nothing changed */
+fn code(mc, ins) {
+  let at = ins.at
+  let m = mc.mem
+  let pa = PG.physical(mc, at)
+  if pa < m.first or pa + LONGEST > m.ends or PG.physical(mc, at + LONGEST - 1) != pa + LONGEST - 1 { return null }
+  ins.rom = pa - m.first
+  let first = at - ins.rom
+  let s = PG.straight(mc, at)
+  let t = mc.tlb
+  t.code_first = first
+  t.code_lo = max(first, s.lo)
+  t.code_hi = min(first + (m.ends - m.first), s.hi)
+}
+

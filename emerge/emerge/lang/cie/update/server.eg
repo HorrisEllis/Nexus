@@ -5,6 +5,7 @@
 //   connections/<client>.eg            the place of each client's handshake, and the last it answered
 //   publish(root, project, dir, says) → the manifest, or null when nothing changed
 //       says: { version, channel, summary, cause, files: [paths in dir] }   no version: the next after the last (0.0.1 at first)
+//       a version already on the channel with other files is refused, naming it: the same version is the same bytes (emerge.spec SK1 a3)
 //   rollback(root, project, channel, revision, cause) → a new revision that is the old one again
 //   shake(root, project, client) → its place · after(root, project, channel, revision, at) → the packets after a revision, in order
 //   answered(root, project, client, packet) · newest(root, project, channel) · history(root, project, channel)
@@ -81,7 +82,13 @@ fn _send(root, project, says, now, of) {
   // its id is its place in the chain and what it holds: the same nowhere else
   let when = now_ms()
   let whole = packet.hash_of(now)
-  let m = { id: packet.id_of([project, channel, last + 1, from, whole, get(says, "cause", ""), when]), project: project, version: get(says, "version", null) ?? next_version(had), revision: last + 1, parent: last, channel: channel, kind: kind, summary: get(says, "summary", ""),
+  let v = get(says, "version", null) ?? next_version(had)
+  // the same version is the same bytes (emerge.spec SK1 a3): one on this channel already, with other files, is refused before anything is written
+  for n in 1..last + 1 {
+    let o = manifest(root, project, channel, n)
+    if o != null and o.version == v and o.whole != whole { raise(project + " " + v + " is on " + channel + " already, revision " + str(n) + ", with other files: its version is raised first") }
+  }
+  let m = { id: packet.id_of([project, channel, last + 1, from, whole, get(says, "cause", ""), when]), project: project, version: v, revision: last + 1, parent: last, channel: channel, kind: kind, summary: get(says, "summary", ""),
     cause: get(says, "cause", ""), created_at: when, put: d.put, gone: d.gone, all: now, whole: whole, rollback_of: of }
   _made(root + "/" + project + "/" + channel)
   packet.put(_file(root, project, channel, last + 1), packet.wrap("hs://" + project + "/server/" + m.id, "update:push", m, null))

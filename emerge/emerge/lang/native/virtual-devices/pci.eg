@@ -1,0 +1,32 @@
+// lang/native/virtual-devices/pci.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, THE DISPLAY CARD): the PCI configuration ports. The
+// address written is kept. Asked at the card's place (when the machine has one): its id; BAR0 written places its memory, the command word
+// turns it on (the card's memory then lands there: memory.eg); any other register of it refused by name. Asked anywhere else, as on a bus
+// with nothing there: the data reads all ones, a write goes nowhere. Numbers from the record (pci; card). The coder's; his to rename.
+
+/** port read (v null) or written with v → what it gives */
+fn io(mc, port, v) {
+  let d = mc.dev.pci
+  if port == d.address {
+    if v == null { return d.asked }
+    d.asked = v
+    return v
+  }
+  let k = mc.dev.card
+  if k == null or d.asked - d.asked % 256 != k.place {
+    if v == null { return d.none }
+    return v
+  }
+  let r = d.asked % 256
+  if r == 0 and v == null { return k.id }
+  if r == k.bar0 {
+    if v == null { return k.bar }
+    k.bar = v - v % 16
+  } else if r == k.command {
+    if v == null { return k.on }
+    k.on = v
+  } else {
+    raise("machine: the card's register {r} is not held")
+  }
+  mc.mem.card = { at: k.bar, size: k.memory, px: k.px, on: (k.on & k.memory_on) != 0 }
+  return v
+}

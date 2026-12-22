@@ -1,0 +1,42 @@
+// lang/native/virtual-cpus/place.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): an operand's place, a register or
+// memory, read or written at its width; every family that moves a value uses it. The coder's; his to rename.
+use "./address.eg" as AD
+use "./regs.eg" as RG
+use "./access.eg" as A
+
+/** the place ModRM r names at w bits (its rm side), once the instruction is read whole → { reg, at, w } */
+fn of(mc, ins, r, w) {
+  if r.mem { return { reg: -1, at: AD.ea(mc, ins, r), w: w } }
+  return { reg: r.rm, at: 0, w: w }
+}
+
+/** a register as a place: made once, by width and number (a place is never changed once made: speed, Nexus ledger e233) */
+fn reg(r, w) = REGS[idiv(w, 8)][r]
+
+let REGS = _regs()
+fn _regs() {
+  var t = []
+  var i = 0
+  while i <= 8 {
+    var l = []
+    var r = 0
+    while r < 16 {
+      l[r] = { reg: r, at: 0, w: i * 8 }
+      r += 1
+    }
+    t[i] = l
+    i += 1
+  }
+  return t
+}
+
+/** the value at place p → { lo, hi } */
+fn get(mc, p) {
+  if p.reg >= 0 { return RG.get(mc.cpu, p.reg, p.w) }
+  return A.load(mc, p.at, p.w)
+}
+
+/** v put at place p */
+fn put(mc, p, v) {
+  if p.reg >= 0 { RG.set(mc.cpu, p.reg, p.w, v) } else { A.store(mc, p.at, p.w, v) }
+}

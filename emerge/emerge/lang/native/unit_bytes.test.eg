@@ -31,12 +31,24 @@ test "a unit with no label still has its place" {
   expect u[1].at == 3 and u[1].bytes == 1
 }
 
-test "each code unit kept with what it reaches, each run of data made one" {
-  let u = [{ label: "f:1:a", at: 0, bytes: 7 }, { label: "s:1", at: 7, bytes: 3 }, { label: "loc:1", at: 10, bytes: 5 }, { label: "f:1:b", at: 15, bytes: 2 }, { label: "", at: 17, bytes: 1 }]
-  let m = U.merged(u, [true, false, false, true, true], [[3, 1, 2, 3], [0], [1], [0, 4], []])
-  expect len(m) == 4
-  expect m[0].label == "f:1:a" and len(m[0].to) == 2 and m[0].to[0] == "f:1:b" and m[0].to[1] == "data", str(m[0].to)
-  expect m[1].label == "data" and m[1].at == 7 and m[1].bytes == 8 and len(m[1].to) == 1 and m[1].to[0] == "f:1:a", str(m[1])
-  expect m[2].label == "f:1:b" and m[2].to[0] == "f:1:a" and m[2].to[1] == "@17"
-  expect m[3].label == "@17" and len(m[3].to) == 0
+test "each code unit kept with what it reaches, the data of each owner made one block by its tag, each jump a unit" {
+  // laid as place lays them: f:1:a 0-7, f:1:b 7-9, data:1 (s:1, s:2) 9-13, data:2 (loc:1) 13-18, a jump f:1:c 18-23
+  let u = [{ label: "f:1:a", at: 0, bytes: 7, marks: [{ at: 0, label: "f:1:a" }] }, { label: "s:1", at: 9, bytes: 3, marks: [{ at: 0, label: "s:1" }] }, { label: "loc:1", at: 13, bytes: 5 }, { label: "f:1:b", at: 7, bytes: 2 }, { label: "s:2", at: 12, bytes: 1, marks: [{ at: 0, label: "s:2" }] }]
+  let extra = [{ label: "f:1:c", at: 18, bytes: 5, to: ["f:1:c:moved"], owner: "1" }]
+  let m = U.merged(u, [true, false, false, true, false], [[3, 1, 2, 3], [0], [1], [0, 4], []], ["1", "data:1", "data:2", "1", "data:1"], extra)
+  expect len(m) == 5, str(m)
+  expect m[0].label == "f:1:a" and m[0].owner == "1" and len(m[0].to) == 3 and m[0].to[0] == "f:1:b" and m[0].to[1] == "data:1" and m[0].to[2] == "loc:1", str(m[0].to)
+  expect m[1].label == "data:1" and m[1].at == 9 and m[1].bytes == 4 and len(m[1].to) == 1 and m[1].to[0] == "f:1:a", str(m[1])
+  expect len(m[1].marks) == 2 and m[1].marks[0].label == "s:1" and m[1].marks[0].at == 0 and m[1].marks[1].label == "s:2" and m[1].marks[1].at == 3, str(m[1].marks)
+  expect m[2].label == "data:2" and m[2].at == 13 and m[2].bytes == 5 and m[2].to[0] == "s:1", str(m[2])
+  expect m[3].label == "f:1:b" and len(m[3].to) == 2 and m[3].to[0] == "f:1:a" and m[3].to[1] == "data:1", str(m[3].to)
+  expect m[4].label == "f:1:c" and m[4].at == 18 and m[4].owner == "1" and m[4].to[0] == "f:1:c:moved" and m[4].marks[0].label == "f:1:c", str(m[4])
+}
+
+test "a unit that moved is reached by its old label, the jump its callers' bytes go to (F2d-3)" {
+  // f:1:c moved: its body f:1:c:moved at 7-9, the jump f:1:c left at 9-14; f:1:a calls f:1:c
+  let u = [{ label: "f:1:a", at: 0, bytes: 7 }, { label: "f:1:c:moved", at: 7, bytes: 2, was: "f:1:c" }]
+  let m = U.merged(u, [true, true], [[1], [0]], ["1", "1"], [{ label: "f:1:c", at: 9, bytes: 5, to: ["f:1:c:moved"], owner: "1" }])
+  expect m[0].to[0] == "f:1:c", str(m[0].to)
+  expect m[1].label == "f:1:c:moved" and m[1].was == "f:1:c" and m[1].to[0] == "f:1:a", str(m[1])
 }

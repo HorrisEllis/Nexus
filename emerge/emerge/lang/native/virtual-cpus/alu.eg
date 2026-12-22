@@ -1,0 +1,121 @@
+// lang/native/virtual-cpus/alu.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): the arithmetic and logic the
+// instructions share, on two values of w bits, each { lo, hi } in 32-bit words, with the flags the firmware's jumps read: CF, ZF, SF.
+// sx(n, from, w): an immediate of from bits sign-extended to w. The coder's; his to rename.
+
+let WORD = 4294967296
+let SIZES = [1, 256, 65536, 0, 4294967296]     // 2^w for w = 8, 16, 32, by w / 8 (a list, no string keys: speed, Nexus ledger e224)
+
+/** a kind b at w bits (add, or, and, xor, sub, cmp, test) → { v, cf, zf, sf } */
+fn alu(kind, a, b, w) {
+  var lo = 0
+  var hi = 0
+  var cf = false
+  if kind == "add" {
+    let s = a.lo + b.lo
+    if w < 64 {
+      cf = s >= size(w)
+      lo = s % size(w)
+    } else {
+      lo = s % WORD
+      let h = a.hi + b.hi + idiv(s, WORD)
+      cf = h >= WORD
+      hi = h % WORD
+    }
+  } else if kind == "sub" or kind == "cmp" {
+    if w < 64 {
+      cf = a.lo < b.lo
+      lo = (a.lo - b.lo + size(w)) % size(w)
+    } else {
+      var borrow = 0
+      if a.lo < b.lo { borrow = 1 }
+      lo = (a.lo - b.lo + WORD) % WORD
+      let h = a.hi - b.hi - borrow
+      cf = h < 0
+      hi = (h + WORD) % WORD
+    }
+  } else if kind == "and" or kind == "test" {
+    lo = a.lo & b.lo
+    hi = a.hi & b.hi
+  } else if kind == "or" {
+    lo = a.lo | b.lo
+    hi = a.hi | b.hi
+  } else if kind == "xor" {
+    lo = a.lo ^ b.lo
+    hi = a.hi ^ b.hi
+  } else {
+    raise("machine: the operation {kind} is not held")
+  }
+  var sf = hi >= idiv(WORD, 2)
+  if w < 64 { sf = lo >= idiv(size(w), 2) }
+  return { v: { lo: lo, hi: hi }, cf: cf, zf: lo == 0 and hi == 0, sf: sf }
+}
+
+/** n, an immediate of from bits, sign-extended to w bits → { lo, hi } */
+fn sx(n, from, w) {
+  if n < idiv(size(from), 2) { return { lo: n, hi: 0 } }
+  let neg = n - size(from)
+  if w == 64 { return { lo: (neg + WORD) % WORD, hi: WORD - 1 } }
+  return { lo: (neg + size(w)) % size(w), hi: 0 }
+}
+
+/** 2^w, for w = 8, 16 or 32 */
+fn size(w) = SIZES[idiv(w, 8)]
+
+/** a shifted n places (shl, shr) at w bits → { v, cf, zf, sf }; cf the last bit shifted out. n from 1 to w - 1 (the caller keeps 0 apart) */
+fn shift(kind, a, n, w) {
+  var lo = a.lo
+  var hi = a.hi
+  var cf = false
+  if kind == "shl" {
+    cf = _bit(a, w - n)
+    if w < 64 {
+      lo = (lo << n) & (size(w) - 1)
+    } else if n >= 32 {
+      hi = lo << (n - 32)
+      lo = 0
+    } else {
+      hi = (hi << n) | (lo >> (32 - n))
+      lo = lo << n
+    }
+  } else if kind == "shr" {
+    cf = _bit(a, n - 1)
+    if w < 64 {
+      lo = lo >> n
+    } else if n >= 32 {
+      lo = hi >> (n - 32)
+      hi = 0
+    } else {
+      lo = (lo >> n) | (hi << (32 - n))
+      hi = hi >> n
+    }
+  } else {
+    raise("machine: the shift {kind} is not held")
+  }
+  var sf = hi >= idiv(WORD, 2)
+  if w < 64 { sf = lo >= idiv(size(w), 2) }
+  return { v: { lo: lo, hi: hi }, cf: cf, zf: lo == 0 and hi == 0, sf: sf }
+}
+
+/** bit i of a, a { lo, hi } */
+fn _bit(a, i) {
+  if i < 32 { return ((a.lo >> i) & 1) == 1 }
+  return ((a.hi >> (i - 32)) & 1) == 1
+}
+
+/** the low 32 bits of a times b, each 32 bits, signed as the chip's imul is, and whether the signed product overflows 32 bits → { v, over } */
+fn times(a, b) {
+  let al = a % 65536
+  let ah = idiv(a, 65536)
+  let bl = b % 65536
+  let bh = idiv(b, 65536)
+  let mid = al * bh + ah * bl
+  let low = al * bl + (mid % 65536) * 65536
+  var high = ah * bh + idiv(mid, 65536) + idiv(low, WORD)
+  if a >= idiv(WORD, 2) { high = high - b }
+  if b >= idiv(WORD, 2) { high = high - a }
+  high = (high % WORD + WORD) % WORD
+  let lo = low % WORD
+  var sign = 0
+  if lo >= idiv(WORD, 2) { sign = WORD - 1 }
+  return { v: lo, over: high != sign }
+}

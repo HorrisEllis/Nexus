@@ -22,7 +22,8 @@ fn _last_in(cs, path) {
   while i >= 0 and find_text(slice(cs[i], 0, find_text(cs[i], "\n")), " : build.begin ") < 0 { i -= 1 }
   if i < 0 { return [] }
   var parts = []
-  for k in i..len(cs) { parts[len(parts)] = cs[k] }
+  // F4a ((g)): a build's kept bytes (build.kept) are not read here: a build needs its last build's units, not their bytes (reverted.eg reads them)
+  for k in i..len(cs) { if find_text(slice(cs[k], 0, find_text(cs[k], "\n")), " : build.kept ") < 0 { parts[len(parts)] = cs[k] } }
   return LE.entries_in(join(parts, "\n"), path)
 }
 

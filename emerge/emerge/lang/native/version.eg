@@ -1,0 +1,27 @@
+// lang/native/version.eg — (j) (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (j)): which version of itself a unit is, a uuid made from its
+// fingerprint. One unit, one job.
+// James Brooks, 2026-12-21: "why not make the uuid derived from its fingerprint?" · "make it all a uuid"
+//   version(content, points, names) → { uuid, words }
+//     content: the unit's bytes; points: its own (points.eg); names: for each unit its uuid, by position.
+//     words: the sha256 of content with every pointer's bytes blanked, then a line for each piece reached: its uuid (or machine:<name> for a
+//     function of the machine's) and each place that holds it, r<at> or a<at>, +<how far into it> when not its start (spots.eg reads them).
+//     uuid: made from words, so from the whole fingerprint and from what it reaches, not from where anything lies.
+use "../cie/core/database/boxed.eg" as BX
+use "./blanked.eg" as BK
+
+fn version(content, points, names) {
+  var by = {}
+  for p in points {
+    var name = "machine:" + p.name
+    if p.to >= 0 { name = names[p.to] }
+    if not has(by, name) { by[name] = [name] }
+    var l = by[name]
+    var s = p.kind + str(p.at)
+    if p.off > 0 { s = s + "+" + str(p.off) }
+    l[len(l)] = s
+  }
+  var lines = [hex(sha256(BK.blanked(content, points)))]
+  for k in sort(keys(by)) { lines[len(lines)] = join(by[k], " ") }
+  let words = join(lines, "\n")
+  return { uuid: BX.uuid_of(words), words: words }
+}

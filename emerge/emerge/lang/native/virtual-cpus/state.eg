@@ -1,0 +1,13 @@
+// lang/native/virtual-cpus/state.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): the CPU as it stands at power-on, its
+// numbers from the record (parts.eg, power_on). Sixteen registers, each two 32-bit words (low, high: the language's & works on 32-bit words).
+// The coder's; his to rename.
+use "../whole-machines/record.eg" as RC
+
+/** the CPU at power-on, as the record at path says → { regs, ip, mode, sel, base, cr, efer, gdt, zf, cf, sf, df, intr, halted } */
+fn cpu(path) {
+  let p = RC.numbers(path, { power_on: ["place", "cs", "cs_base", "cr0", "efer"] }).power_on
+  var regs = []
+  for i in 0..32 { regs[i] = 0 }
+  return { regs: regs, ip: p.place - p.cs_base, mode: 16, sel: { cs: p.cs, ds: 0, es: 0, ss: 0 }, base: { cs: p.cs_base, ds: 0, es: 0, ss: 0 },
+           cr: [p.cr0, 0, 0, 0, 0], efer: p.efer, gdt: { base: 0, limit: 0 }, zf: false, cf: false, sf: false, df: false, intr: true, halted: false }
+}

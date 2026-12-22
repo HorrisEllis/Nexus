@@ -1,0 +1,29 @@
+// lang/native/virtual-cpus/ports.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): in and out, by an immediate port
+// (E4 to E7) or by DX (EC to EF), a byte or the operand size; the device on the port answers (virtual-devices/bus.eg). Opcodes are the
+// chip's, named here. The coder's; his to rename.
+use "./read.eg" as RD
+use "./regs.eg" as RG
+use "../virtual-devices/bus.eg" as BUS
+
+let BY_IMM = 0xE4        // E4 in al · E5 in eAX · E6 out al · E7 out eAX, the port a byte after
+let BY_DX = 0xEC         // EC to EF: the same, the port in DX
+
+/** the instruction run when it is one of these → true; else false */
+fn run(mc, ins) {
+  let c = mc.cpu
+  let op = ins.op
+  var first = BY_IMM
+  if op >= BY_DX and op < BY_DX + 4 { first = BY_DX } else if op < BY_IMM or op >= BY_IMM + 4 { return false }
+  var w = RD.osize(mc, ins)
+  if w == 64 { w = 32 }
+  if (op - first) % 2 == 0 { w = 8 }
+  var port = 0
+  if first == BY_IMM { port = RD.u8(mc, ins) } else { port = RG.get(c, 2, 16).lo }
+  RD.done(mc, ins)
+  if op - first < 2 {
+    RG.set(c, 0, w, { lo: BUS.io(mc, port, w, null), hi: 0 })
+  } else {
+    BUS.io(mc, port, w, RG.get(c, 0, w).lo)
+  }
+  return true
+}

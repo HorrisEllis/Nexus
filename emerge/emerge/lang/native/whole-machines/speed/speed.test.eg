@@ -1,0 +1,40 @@
+// lang/native/whole-machines/speed/speed.test.eg — H0's machine (spec/os/hardware/hardware.spec.eg, ITS SPEED AGAINST A BASELINE, WARP 2).
+// From the repository's folder: emerge.exe emerge/lang/native/whole-machines/speed/speed.test.eg -o <exe> --test, then the exe.
+use "./deviations.eg" as DV
+use "./converging.eg" as CV
+use "./point.eg" as PT
+
+fn _steady(k) {
+  var out = []
+  var i = 0
+  while i < k {
+    out = push(out, { at: (i + 1) * 1000, parts: PT.point({ read: 1000 + (i % 3) * 20, logic: 500 + (i % 2) * 10 }, 1000000) })
+    i += 1
+  }
+  return out
+}
+
+test "steady events stay inside their own baseline: no part named" {
+  let d = DV.deviations(_steady(12), ["read", "logic"], 6)
+  expect len(d) == 6, "{len(d)} read"
+  for e in d { expect e.cause == null, "at {e.at}: {e.cause}" }
+}
+
+test "an event far slower in one part: that part named, its gap past the band; the other part inside" {
+  let ev = push(_steady(12), { at: 13000, parts: PT.point({ read: 3000, logic: 505 }, 1000000) })
+  let d = DV.deviations(ev, ["read", "logic"], 12)
+  expect len(d) == 1 and d[0].cause == "read", "{d[0].cause}"
+  expect d[0].by.read.gap and d[0].by.read.delta > 0, "read {d[0].by.read.delta}"
+  expect not d[0].by.logic.gap, "logic {d[0].by.logic.delta}"
+}
+
+test "the whole falling toward the budget, event by event: converging" {
+  var ev = []
+  var i = 0
+  while i < 10 {
+    ev = push(ev, { at: i, parts: PT.point({ read: 8000 - i * 500 }, 1000000) })
+    i += 1
+  }
+  let c = CV.converging(ev, 0.38)
+  expect c.converging, "{c.why}"
+}

@@ -1,0 +1,63 @@
+// lang/native/points.test.eg — (j): each pointer found, a version that does not change with the place, and the pieces laid in another order filled
+// to exactly what the assembler writes for that order (points.eg, version.eg, filled.eg against x64.eg).
+// From the repository's folder: emerge.exe emerge/lang/native/points.test.eg -o <exe> --test, then the exe.
+use "./points.eg" as P
+use "./version.eg" as V
+use "./filled.eg" as F
+use "./spots.eg" as SP
+use "./unit_bytes.eg" as U
+use "./x64.eg" as x
+
+// three pieces: a calls b, and c's second name; b calls a (a loop) and a function of the machine's; c is data with whole addresses, one its own
+let A = [{ label: "f:a" }, [0x90], { rel32: "f:b" }, { label: "a:in" }, { rel32: "a:in" }, { rel32: "c:two" }, [0x90, 0x90, 0x90]]
+let B = [{ label: "f:b" }, [0xE8], { rel32: "f:a" }, { rel32: "imp:Beep" }, [0xC3, 1, 2, 3, 4, 5, 6]]
+let C = [{ label: "c:one" }, { abs64: "f:b" }, { label: "c:two" }, { abs64: "c:one" }]
+let OUT = { "imp:Beep": 0x9000 }
+let NAMES = ["ua", "ub", "uc"]
+
+fn _laid(order) {
+  let of = [A, B, C]
+  var items = []
+  var starts = []
+  for k in order {
+    starts[len(starts)] = len(items)
+    items = items + of[k]
+  }
+  let u = U.unit_bytes(items, starts)
+  var units = [null, null, null]
+  for i, k in order { units[k] = u[i] }
+  let a = x.assemble(items, 0x1000, OUT)
+  return { units: units, code: a.code, points: P.points(items, units) }
+}
+fn _piece(l, k) = slice(l.code, l.units[k].at, l.units[k].at + l.units[k].bytes)
+
+test "each pointer to another piece, where it is and how far in; a distance inside one piece is left alone" {
+  let p = _laid([0, 1, 2]).points
+  expect len(p[0]) == 2 and p[0][0].at == 1 and p[0][0].to == 1 and p[0][0].off == 0 and p[0][1].at == 9 and p[0][1].to == 2 and p[0][1].off == 8, str(p[0])
+  expect len(p[1]) == 2 and p[1][0].to == 0 and p[1][1].to == -1 and p[1][1].name == "imp:Beep", str(p[1])
+  expect len(p[2]) == 2 and p[2][0].kind == "a" and p[2][1].to == 2, str(p[2])
+}
+
+test "a version is the same wherever the piece lies, though its bytes are not; another byte, or another piece reached, is another version" {
+  let one = _laid([0, 1, 2])
+  let two = _laid([2, 1, 0])
+  for k in 0..3 {
+    expect hex(_piece(one, k)) != hex(_piece(two, k)), "piece {k} did not move"
+    expect V.version(_piece(one, k), one.points[k], NAMES).uuid == V.version(_piece(two, k), two.points[k], NAMES).uuid, "piece {k}"
+  }
+  let v = V.version(_piece(one, 0), one.points[0], NAMES).uuid
+  expect V.version(_piece(one, 0), one.points[0], ["ua", "other", "uc"]).uuid != v
+  expect V.version(bytes([0x91, slice(_piece(one, 0), 1, one.units[0].bytes)]), one.points[0], NAMES).uuid != v
+}
+
+test "pieces of one order, laid in every other and filled, are what the assembler writes for it" {
+  let one = _laid([0, 1, 2])
+  for order in [[0, 1, 2], [2, 1, 0], [1, 2, 0], [2, 0, 1]] {
+    let two = _laid(order)
+    let places = { ua: two.units[0].at, ub: two.units[1].at, uc: two.units[2].at, "machine:imp:Beep": 0x8000 }
+    for k in 0..3 {
+      let v = V.version(_piece(one, k), one.points[k], NAMES)
+      expect hex(F.filled(_piece(one, k), SP.spots(v.words), two.units[k].at, places, 0x1000)) == hex(_piece(two, k)), "piece {k} in order {str(order)}"
+    }
+  }
+}

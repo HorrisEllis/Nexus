@@ -1,0 +1,36 @@
+// lang/native/firmware/crwf.test.eg — H0's CRWF field (spec/os/hardware/hardware.spec.eg, H0 HANDS EMERGE A CRWF FIELD; Nexus ledger e167).
+// From the repository's folder: emerge.exe emerge/lang/native/firmware/crwf.test.eg -o <exe> --test, then the exe.
+use "./rom.eg" as R
+use "../x64.eg" as X
+use "../../core/warp.eg" as W
+use "../../../../kinds/core/box.eg" as BX
+
+test "the image holds its CRWF field: read back as boxes, its chain whole, each piece's SHA-256 its bytes', its address handed in RCX" {
+  let img = R.rom("hello", bytes([1, 2, 3, 4]), 33)
+  let below = len(img) - R.TOP
+  let first = 0x100000000 - len(img)
+  var t = []
+  var i = below + R.AT.field
+  while img[i] != 0 {
+    t[len(t)] = img[i]
+    i = i + 1
+  }
+  let r = BX.parse(utf8(bytes(t)), [])
+  expect r.ok, r.why
+  let f = BX.find(r.boxes, "h0.crwf")
+  expect f != null and f.kind == "crwf", "the field"
+  var ledger = []
+  for e in f.boxes { ledger = push(ledger, { content: e.fields.content, cause: e.fields.cause, prev: e.fields.prev, hash: e.fields.hash }) }
+  expect len(ledger) == 9, "a piece an entry"
+  expect W.verify(ledger), "the chain"
+  expect f.fields.head == W.head(ledger), "its head"
+  for e in ledger {
+    let w = split(e.content, " ")                                   // <name> at <address>, <size> bytes, sha256 <hex>
+    let at = num(slice(w[2], 0, len(w[2]) - 1)) - first
+    var code = []
+    for k in 0..num(w[3]) { code[len(code)] = img[at + k] }
+    expect hex(sha256(bytes(code))) == w[6], w[0]
+  }
+  let want = X.mov_ri64(X.RCX, X.le64(R.TOP_BASE + R.AT.field))
+  for k in 0..len(want) { expect img[below + R.AT.hand + k] == want[k], "rcx <- the field" }
+}

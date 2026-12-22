@@ -1,0 +1,73 @@
+// lang/native/pieces.test.eg — (l): bytes of any kind kept once as pieces cut where their content says; what two things share is kept once.
+// From the repository's folder: emerge.exe emerge/lang/native/pieces.test.eg -o <exe> --test, then the exe.
+use "./pieces.eg" as PI
+use "./whole.eg" as WH
+use "./cut.eg" as C
+
+let DIR = "emerge/data/tests/pieces"
+fn _fresh(name) {
+  let store = DIR + "/" + name
+  if not path_exists(DIR) { make_dir(DIR) }
+  if path_exists(store + ".blobs") { for f in list_dir(store + ".blobs") { remove_path(store + ".blobs/" + f) } }
+  return store
+}
+fn _room(store) {
+  var sum = 0
+  for f in list_dir(store + ".blobs") { sum = sum + len(read_bytes(store + ".blobs/" + f)) }
+  return sum
+}
+fn _made(n) {                                                  // bytes that do not repeat, from sha256 of a count
+  var parts = []
+  var i = 0
+  while i * 32 < n {
+    parts[len(parts)] = sha256(bytes(str(i)))
+    i += 1
+  }
+  return slice(bytes(parts), 0, n)
+}
+let BIG = _made(300000)
+test "cuts fall where the bytes say: the same bytes, the same cuts, wherever they stand" {
+  let c = C.cuts(BIG)
+  expect len(c) > 10 and c[len(c) - 1] == len(BIG), str(len(c))
+  var start = 0
+  for end in c {
+    expect end - start >= C.MIN or end == len(BIG), str(end - start)
+    expect end - start <= C.MOST
+    start = end
+  }
+  let moved = C.cuts(bytes([bytes("seventeen bytes!!"), BIG]))
+  var same = 0
+  for end in c { if moved contains end + 17 { same += 1 } }
+  expect same >= len(c) - 2, "{same} of {len(c)}"
+  expect len(C.cuts(bytes([]))) == 0 and C.cuts(bytes("small")) == [5]
+}
+test "the same bytes put twice take no more room, and come back as they were" {
+  let s = _fresh("twice")
+  let a = PI.pieces(s, BIG)
+  let room = _room(s)
+  expect PI.pieces(s, BIG) == a and _room(s) == room and room == len(BIG)
+  expect hex(sha256(WH.whole(s, a))) == hex(sha256(BIG))
+}
+test "a hundred that differ a little take one, and for each change about a piece or two" {
+  let s = _fresh("hundred")
+  var all = []
+  var k = 0
+  while k < 100 {
+    let at = 1000 + k * 2900
+    let one = bytes([slice(BIG, 0, at), bytes("shaped {k}"), slice(BIG, at + 5, len(BIG))])
+    all[len(all)] = { b: one, names: PI.pieces(s, one) }
+    k += 1
+  }
+  let piece = C.MIN + (1 << C.AVERAGE)
+  expect _room(s) < len(BIG) + 100 * 2 * piece and _room(s) * 10 < len(BIG) * 100, "{_room(s)} for 100 of {len(BIG)}"
+  print("   100 of {len(BIG)} bytes, each a little different: {_room(s)} kept, not {len(BIG) * 100}")
+  for one in all { expect hex(sha256(WH.whole(s, one.names))) == hex(sha256(one.b)) }
+}
+test "a piece that is not there, or not what its name says, gives null and no other bytes" {
+  let s = _fresh("missing")
+  let names = PI.pieces(s, BIG)
+  write_bytes(s + ".blobs/" + names[1], bytes("not it"))
+  expect WH.whole(s, names) == null
+  remove_path(s + ".blobs/" + names[1])
+  expect WH.whole(s, names) == null and WH.whole(s, []) == bytes([])
+}

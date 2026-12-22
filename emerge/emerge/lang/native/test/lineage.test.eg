@@ -129,3 +129,17 @@ test "LN-10 F2b: the second build of a program says what changed since the first
   expect all[12].kind == "build.output" and all[12].prev == all[11].hash
   expect unit(LL.last_units(OUT), "f:m1:main").label == "f:m1:main"
 }
+
+test "LN-11 F2d-2: the compiler's own hash and the mode in begin; each module's face, uses by alias, defaults; each unit's owner and marks, read back (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f) STEP 4)" {
+  let meta = { compiler: "emerge", version: "test", target: "windows", main: "main.eg", self: hex(sha256("the compiler")), mode: "build" }
+  let mods = [MODS[0], { id: "m0", path: "lib.eg", hash: hex(sha256("lib")), uses: {}, cause: "main.eg", face: ["let total", "fn add 2"], defaults: ["add 1 2"], file: "lib.eg" },
+              { id: "m1", path: "main.eg", hash: hex(sha256("main")), uses: { lib: "m0", box: "m0" }, cause: null, face: [], defaults: [], file: "main.eg" }]
+  let units = [{ label: "f:m0:add", at: 0, bytes: 12, to: [], owner: "m0", marks: [{ at: 0, label: "f:m0:add" }, { at: 5, label: "f:m0:add.in" }] }]
+  fresh()
+  let back = C.entries_of(LN.write(meta, mods, OUT, PROGRAM, units))
+  expect back[0].body.self == hex(sha256("the compiler")) and back[0].body.mode == "build", str(back[0].body)
+  expect back[2].body.face[0] == "let total" and back[2].body.face[1] == "fn add 2" and back[2].body.defaults[0] == "add 1 2" and back[2].body.file == "lib.eg", str(back[2].body)
+  expect back[3].body.as[0] == "lib m0" and back[3].body.as[1] == "box m0", str(back[3].body)
+  let u = unit(back[4].body.units, "f:m0:add")
+  expect u.owner == "m0" and len(u.marks) == 2 and u.marks[1] == "5 f:m0:add.in", str(u)
+}

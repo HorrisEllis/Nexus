@@ -56,3 +56,33 @@ test "the F2d addendum names itself, keeps his words and its slices" {
   expect find_text(t, "\"* Make a unit's names not move * uuid\"") >= 0
   expect find_text(t, "F2d-1 names that do not move") >= 0 and find_text(t, "F2d-3 a changed module compiled alone") >= 0
 }
+
+test "the F4a addendum names itself and keeps his words" {
+  let t = read_file(SPEC)
+  expect find_text(t, "ADDENDUM 2026-12-21 (g) — F4a, THE PROGRAM KEPT AS ITS FIELD") >= 0
+  expect find_text(t, "\"so it could become a compiled version from the ledger alone, like to") >= 0
+  expect find_text(t, "emerge --revert") >= 0
+}
+
+test "the F4 addendum names itself, keeps his words and what is not in it" {
+  let t = read_file(SPEC)
+  expect find_text(t, "ADDENDUM 2026-12-21 (h) — F4, THE DISK AS A FIELD (EO4)") >= 0
+  expect find_text(t, "\"so do f4. do not stop.") >= 0
+  expect find_text(t, "NOT IN F4 (the coder's, measured against what each door does)") >= 0
+}
+
+test "the raw bytes addendum names itself and says its cost" {
+  let t = read_file(SPEC)
+  expect find_text(t, "ADDENDUM 2026-12-21 (i) — THE BYTES KEPT RAW") >= 0
+  expect find_text(t, "\"Spec then hex problem\"") >= 0
+  expect find_text(t, "a program travels as its ledger and its .blobs folder, two things, not one file") >= 0
+}
+
+test "the addenda of the uuids and of the crash name themselves and keep his words" {
+  let t = read_file(SPEC)
+  expect find_text(t, "ADDENDUM 2026-12-21 (j) — EVERY POINTER A UUID") >= 0
+  expect find_text(t, "why not make the uuid derived from its fingerprint?") >= 0
+  expect find_text(t, "make it all a uuid") >= 0
+  expect find_text(t, "ADDENDUM 2026-12-21 (k) — A CRASH GOES BACK TO THE LAST VERSION THAT WORKED") >= 0
+  expect find_text(t, "every layer hooks into each other. so say a application crashes but you have thee top layer isolated to self revert if") >= 0
+}

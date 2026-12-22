@@ -209,3 +209,189 @@ Constraints open for him: edit is not lossless; stems carry a residual stem; dec
 #      tiles that changed are drawn. (d) each a setting only when it does something.
 #      AN21 (a) measured 2026-12-16, photo 05 (1 179 648 bytes) in 8 parts, 7 at once on 16 cores: packed and unpacked in 41.9 s, about 130 s whole; 557 059
 #      bytes against 525 910, 5.9% more, since no part sees the others; joined, the same bytes. 419 MB a part. Next: the parts begin from one memory (AN16).
+
+# ── ADDENDUM 2026-12-21 — version 4: the three places the mirror pointed at (his ask; Nexus ledger 2026-12-21 e230) ──
+# James Brooks, 2026-12-21, "ripple work" on these, his paste verbatim: "The mirror points to three packets now, not hundreds: * period back: a
+#   pure tone came out 36× smaller with OptimFROG (261 bytes against 9,421); * more precise guessing on clean sound: a chord 2.1×, a fading pluck
+#   3.1×; * choosing stereo per sound: Ripple's fixed mid/side cost 9.7% on Notify Calendar."
+# The mirror is the other session's (e222, e225): OptimFROG run from outside, never opened (its licence: all rights reserved). It is the measure,
+#   not the method: nothing of it is in Ripple. Measured on the same four sounds it measured (tone, chord, pluck: 48 kHz mono 16-bit, 3 s each;
+#   Windows Notify Calendar: 48 kHz stereo 16-bit, 2 s), then on the whole recorded set (C:/Windows/Media) for what each change costs elsewhere.
+# His framework, the coder's answers: end state: each piece measured, bytes before and after against OptimFROG's, every file read back the same
+#   PCM · have: the repeat candidate (EMG33c), the header's prec and stereo fields, ZM4's "try both, keep the smaller" · gap: capability · slope:
+#   1 and 3 widen what exists; 2 is kept only if measured · attack: what helps one sound can cost another: the whole set before and after.
+# PB1 period back. The repeat candidate (EMG33c) guessed each sample as the one before it: a period of one sample. Version 4 guesses it as the
+#     sample L back, L chosen by the encoder for each block and channel and sent after the offer bit (lag - 1, in the header's "lag" bits); L = 1
+#     is EMG33c as it was. A sound that repeats exactly is then coded as nothing but its first period.
+# PB2 the search (the encoder's only; the decoder reads L): every lag from 1 to the rate / 20 (one period of the lowest pitch heard, 20 Hz) is
+#     weighed by its mean |x - x L back| over every 8th sample of the block (the average magnitude difference, a published pitch method, used
+#     as an idea); the 4 lightest and L = 1 are then counted as EMG33c counts (the bits of each miss, every sample); the fewest bits is the lag,
+#     offered only where it costs less than the block's prediction (EMG33c's rule, no threshold). Found once per sound, used by both zoom tries.
+# PB3 older files: versions 1 to 3 read as before (their lag is 1, no lag bits); a version 4 file says "lag <bits>" in its header.
+# PB4 found while measuring PB1 (the tone, a 48-sample period, coded exactly by lag 48 after its first period, yet 1 141 bytes of body): the
+#     choice between candidates (pick, by the trackers of track, ripple.eg:375-387) never sees a candidate that is always right as right. Each
+#     tracker decays by a whole division (lm - idiv(lm, 8), ls - idiv(ls, 128)), which stops at 7 and at 127, so a repeat that is exact scores
+#     (7 + 127) x 272 and loses to a prediction a half-sample off on average. Version 4: the repeat candidate's two trackers decay by the
+#     division rounded up, so they reach 0; the others keep theirs. Versions 1 to 3 keep their own decay (their files read the same).
+#     Measured first on every tracker: tone 1 554 -> 934, but pluck 16 585 -> 16 835 and Notify Calendar 35 481 -> 35 797 (the floor had been
+#     a bias toward the earlier stages at low levels): not kept. On the repeat's trackers only: tone 644, pluck 16 264, Calendar 35 428.
+# PB5 a block whose lag repeats it exactly (its misses cost no bits) sends no prediction (order 0): the repeat codes all of it.
+# PB MEASURED 2026-12-21 (bytes, header included; every file read back, its PCM's SHA-256 the source's; version 3 files read by the new decoder,
+#     4 of 4 exact). Ripple v3 -> with PB1-PB5 (OptimFROG --preset max): tone 9 421 -> 575 (261) · chord 33 596 -> 33 603 (16 076) · pluck
+#     19 625 -> 16 264 (6 310) · Notify Calendar 35 471 -> 35 428 (23 913). The tone's lag is 48 (1 kHz at 48 kHz). What is left of the tone:
+#     413 of its 575 bytes are the header (the two SHA-256 and the CRF-CIE-EG relations, AN5), more than OptimFROG's whole file: not changed.
+#     Pack time +0.5 to +1.0 s a sound (2.5-4.1 s -> 3.1-5.1 s; the search, once). The chord has no lag that repeats it (none up to 4 096 samples): piece 2's.
+# PR piece 2, more precise guessing on clean sound (his second finding: "a chord 2.1×, a fading pluck 3.1×"). Where: the block's prediction
+#     (lpc_block, ripple.eg:599-701): its coefficients are rounded to PREC = 13 bits (:42), so on a clean loud sound the rounding of the
+#     coefficients, not the sound, is most of what is missed; the stages after it learn some of that back, not all.
+# PR1 the coefficients' precision: the header's prec (13 in versions 1 to 3; their decoder already reads it, to 16). Version 4 carries prec to
+#     20: the coefficient's shift then takes nbits(prec - 1) bits (4 up to 16, as before), and the zoom's remainder of the prediction (ZM1) is
+#     kept in 1/65536 of a sample whatever the shift. Measured at 16, 18 and 20 before one is kept; kept only where the whole set is smaller.
+# PR2 tried after PR1, each kept only if measured smaller: the prediction found by least squares over the block itself (no window), which
+#     fits a sum of steady tones exactly where a windowed one smears them; longer stages (RD1), with the decoder reading them from the header.
+#     PR1 measured with one precision for every block (chord / pluck / Notify Calendar; tone within 4 bytes throughout): 13 (as built)
+#     33 603 / 16 264 / 35 428 · 16: 29 180 / 15 833 / 34 165 · 18: 28 195 / 15 605 / 34 329 · 20: 27 532 / 15 566 / 34 333. Clean sound wants
+#     the most bits; Notify Calendar is best at 16 (32 coefficients x 4 bits more each block cost more than they save there).
+# PR3 so the precision is chosen per block, as the order is, by the same estimate (the misses' bits plus order x precision, :686), from 13, 16,
+#     18 and 20; a version 4 block sends its precision (5 bits) before its shift. The header's prec is then the most a block may take.
+#     PR3 measured (per block from 13, 16, 18, 20): tone 575 · chord 27 622 · pluck 15 690 · Notify Calendar 34 075; the four together 77 962,
+#     against 78 010 at 20 everywhere and 79 755 at 16. Kept. Pack time +1.5 s a sound (each order tried at four precisions, in both zoom tries).
+#     PR2 measured: least squares over the block in place of the window: tone 630, chord 27 838, pluck 16 931, Calendar 34 134, worse on all
+#     four: not kept. Longer stages (both sides at the same lengths, a try): 256,16,4: tone 576, chord 26 665, pluck 13 557, Calendar 34 121,
+#     unpacking 3.4x slower; 1024,256,16: chord 25 402, pluck 14 018, Calendar 32 844, unpacking a 3 s sound in 8 s (too slow to play).
+# PR4 so a version 4 file names its stages in the header ("stages" and "steps", three each), and its decoder builds them from there (versions
+#     1 to 3 still only 32,16,4). The encoder tries 32,16,4 with the zoom and without (as before), then 256,16,4 with the zoom that won, and
+#     keeps the smallest: never larger than 32,16,4. 1024 is not offered (its decoding is slower than the sound). The law that every number
+#     stays whole and under 2^53 holds for any length: a stage's weights are bounded by 2^(52 - 20 - nbits(n)), at most 2^26 (2^26 for 32, 16
+#     and 4 taps, as before; 2^23 for 256), so a stage's sum stays under 2^51. In the channel the models now come before the stages, whose
+#     places the channel keeps (the arithmetic is the same: 32,16,4 must give the same bytes as before, measured).
+# PR5 each block's prediction (order, precision, coefficients) depends on the sound only, so it is found once per sound, as the lags are, and
+#     used by every try (it had been found again in each). The bytes are the same; only the time changes.
+# PR MEASURED 2026-12-21 (PB and PR1, PR3 to PR5 together; header included; every file read back exact): Ripple v3 -> now (OptimFROG max):
+#     tone 9 421 -> 575 (261) · chord 33 596 -> 26 665 (16 076) · pluck 19 625 -> 13 557 (6 310) · Notify Calendar 35 471 -> 34 075 (23 913).
+#     The chord and the pluck chose 256,16,4; the tone and Calendar 32,16,4 (the same bytes as before PR4's change of the channel: 575 and
+#     34 075, so the arithmetic did not move). Pack 4.5-7.1 s a sound (v3 2.5-4.1 s); unpack 0.5-0.8 s, 1.9-2.0 s for the two with 256 taps
+#     (v3 0.6-1.2 s). Still behind OptimFROG: chord 1.66x, pluck 2.15x (was 2.09x and 3.11x). Not built: 1024 taps (too slow to play here).
+# ST piece 3, stereo chosen per sound (his third finding: "Ripple's fixed mid/side cost 9.7% on Notify Calendar"). Where: two channels were
+#     always mid/side (encode, ripple.eg:782-799; decode :1085-1090); the mirror coded Notify Calendar's left and right alone in 32 341 bytes
+#     against 35 471 together.
+# ST1 a version 4 file's two channels are coded as one of: left and right ("lr"), mid and side ("ms", m = floor((l + r) / 2), s = l - r, as
+#     before), left and side ("ls"), right and side ("rs"); the header's stereo names which. Versions 1 to 3: "ms" or "none", read as before.
+# ST2 the choice is measured, not guessed: each of left, right, mid and side is coded alone (with the zoom, stages 32,16,4) and its size
+#     taken; the pair with the smallest sum is coded (lr = left + right, ms = mid + side, ls = left + side, rs = right + side; a tie keeps ms,
+#     then the first of lr, ls, rs). Each channel has its own models in Ripple, so a pair coded together is close to its two alone (to be
+#     measured). Each signal's lags and predictions, found for its try, serve the pair's tries after.
+# ST3 the PCM's hash is taken once per sound and given to every try (it had been taken in each).
+# ST MEASURED 2026-12-21 (with PB and PR; every file read back exact): Notify Calendar 34 075 (ms) -> 29 779 (lr); Ripple v3 35 471,
+#     OptimFROG max 23 913 (now 1.25x, was 1.48x). The mono sounds unchanged (575, 26 665, 13 557). ST2's reading checked on Notify Calendar
+#     (zoom on, 32,16,4): left 15 057, right 15 481, mid 15 224, side 19 141 alone; each pair together was its two alone less 355 bytes (one
+#     header), for all four pairs (ms 34 011, lr 30 183, ls 33 843, rs 34 267): the sums rank the pairs as coding them together does.
+#     Pack time for two channels: 7.1 -> 11.4 s for this 2 s sound (four signals tried alone).
+# TR  found measuring the whole recorded set in one program: version 4 stopped at the 44th sound with a segmentation fault (v3: 70 of 70; the
+#     44th alone packs and reads back exact). The runtime frees only by regions (lang/native/rt.eg:94-96: what a pass made is gone at its end,
+#     but what it hands on); each block's work was freed, each try's channels and output buffer were not, and version 4 makes up to seven
+#     tries a sound (four signals alone, then three). So each try runs in its own region and hands on only its bytes (a signal alone: only
+#     its size). The bytes are the same.
+#     Measured: with each try freed it stopped at the 50th instead (the 50th alone again exact). What each call makes beside its tries (the four
+#     signals, the lags, the predictions, and in read the channels) was still kept after it returned. So encode_ints and read each run in a
+#     region too and hand on only their result: what a caller keeps after packing or reading a sound is what it was given back.
+# PB2 corrected after building (the lines above kept as they were, so what cites them still finds them): the lag's field holds one period of
+#     the lowest pitch heard (the rate / 20: 2 400 samples at 48 kHz, 12 bits), and the code searches every lag that field carries, 2 to 4 096,
+#     not only to 2 400. That is what was measured.
+# V4 MEASURED 2026-12-21, the whole recorded set (C:/Windows/Media, the 70 PCM sounds of e220, 20 799 406 bytes of WAV; read only), version 3
+#     against version 4 (PB, PR1, PR3-PR5, ST, TR), each sound packed, unpacked, its PCM's SHA-256 the source's: 70 of 70 exact for both; the
+#     70 version 3 files also read by the version 4 decoder, 70 of 70 exact. Bytes: v3 4 720 521, v4 4 388 876 (7.03% less), OptimFROG max
+#     3 948 508. v4 smaller on 66; larger on 4, by 8 to 47 bytes (Windows Feed Discovered 4 316 -> 4 324, Windows Navigation Start 3 496 ->
+#     3 504, Windows Proximity Connection 81 350 -> 81 364, recycle 25 170 -> 25 217: the new header line and fields, and per-block choices made
+#     by an estimate). Smallest of all on none of 70 still (OptimFROG); the median v/OptimFROG 1.187 -> 1.122. Chosen: stereo lr 52, ms 13,
+#     ls 2, rs 2 (one mono); stages 256,16,4 on 53, 32,16,4 on 17. Time, one core: packing 172 s -> 634 s (3.7x), unpacking 53 s -> 126 s
+#     (2.4x; the 256-tap files). Not built, each a next piece: 1024 taps (too slow to play here), a prediction across the two channels (what
+#     OptimFROG's 1.7% from stereo may be: not opened, not known), longer repeats than 4 096 samples (RD2), levels (speed against size, his).
+
+# ── ADDENDUM 2026-12-21 — version 5: the next round (Nexus ledger 2026-12-21 e246) ──
+# James Brooks, 2026-12-21 (after version 4, told that a sound learns only within itself): "wait over time it will improve" · "build the next round".
+# His spec already held the first: AN16 (above, his 2026-12-16 "it should get better overtime. using the sigmasn and deltas."). So AN16 was
+#   tried first, on sounds the memory had not seen, before anything was built.
+# Framework (his toolkit; the readings the coder's): end state: version 5 smaller than version 4 on the same sounds, every file read back
+#   exact, against OptimFROG (run from outside: the measure, not the method). Gap: measured first (W), so the pieces are the measure's.
+#   Hostile: a memory measured on the sound it codes only remembers (AN16's own rule); a try that is not smaller is not kept.
+# W   where version 4's bytes go (2026-12-21, scratchpad r5/where.eg, the four sounds of V4 MEASURED): the header 410-414 bytes a file (the
+#     tone: 410 of its 575); the blocks' side bits 78-651 bytes (2-3%); the coder already under the coded values' order-0 entropy (chord
+#     25 600 bytes of samples against 28 445, Notify Calendar 28 997 against 35 268): the bytes are in the guessing, not in the coding. The
+#     chord's first second costs ~1 400 bytes more than its second. Two channels (Calendar, left/right): rho^2 0.011 between their coded
+#     values, ~103 bytes by a Gaussian reading (0.35%): a prediction across the channels is not built in this round.
+# AN16 TRIED: each sound begun from the state the sounds before it left (the list's order, as they would come over time; never itself):
+#     the coder's models and running mean alone (carry 1), or with the trackers and the stages' weights (carry 2). Four sounds: -2 to +178
+#     bytes (carry 1), up to +2 168 (carry 2: another sound's weights). The first 17 Windows sounds: 0.013% (carry 1) and 0.060% (carry 2)
+#     less, the smaller kept each time (2 091 013 bytes fresh). What Ripple learns, it learns within a sound in its first moments; between
+#     these sounds it buys 0.06% against a whole extra try a sound. Not built. (AN20's 24% was code, whose words come back from file to
+#     file.) What does get better over time here is the method, round by round, measured: this round is that.
+# FG  the cascade against the block's first guess alone (v0, the block's prediction, or the repeat; 256,16,4, zoom on, as version 4 chose):
+#     chord 26 251 -> 21 184, pluck 13 143 -> 10 810, Notify Calendar 29 368 -> 23 917 bytes of body. Each later stage coded alone costs
+#     more than the one before it (v0 55 911, v1 60 354, v2 68 037, v3 75 091 over the three); with the zoom off the same order (v0 66 089,
+#     version 4 79 901); smaller steps (8) bring the cascade to 61 189, never under v0. The first stage fed from the sound itself instead
+#     of v0 leaves the chord at 21 184 whatever its length (256, 512) or step (3 to 6): the cascade is not chosen there either.
+# FG1 so a version 5 file says which candidates its picker weighs, in its header's line "pick": "all" (versions 1 to 4: the block's
+#     prediction, the three stages, the repeat) or "first" (the block's prediction and the repeat). Both are tried, the smaller kept. A
+#     "first" file computes no stages, in the encoder or the reader: its trackers are kept for v0 and the repeat only, the same numbers
+#     "all" keeps for them, so the choice between those two is the one "all" would make if the stages were never better.
+# LO  the block's prediction up to order 63: orders 40, 48, 56, 63 tried beside 0 to 32, by the same estimate (the misses' bits plus
+#     order x precision). The order's field is 6 bits since version 1 (ripple.eg encode_with: enc_bits(r, o, 6)): 63 already fits, and
+#     no earlier file holds more than 32. Measured (first guess alone): chord 21 184 -> 18 623; pluck and Calendar the same (not chosen).
+# BL  the block's length per sound: 16 384 or 32 768 samples, tried, the smaller kept; the header's "block" is read since version 1
+#     (ripple.eg read_in: block = num(h.block)). Measured with LO: chord 16 852 at 32 768 (OptimFROG's whole file 16 076); pluck 10 810
+#     -> 13 613 and Calendar 23 917 -> 24 096 at 32 768: theirs stays 16 384. 65 536 worse (chord 18 750), 8 192 worse (chord 23 050);
+#     coefficients of 22 and 24 bits never chosen (the same bytes).
+# V5  the tries, in order: the stereo pair chosen from the four signals each coded alone "first", zoom on, 16 384 (FG1 makes these cheap);
+#     then for the pair: "first" zoom on and off at 16 384, "first" at 32 768 with the zoom that won, "all" at the better block with
+#     32,16,4 and with 256,16,4; the smallest kept. Versions 1 to 4 read as before.
+# V5 MEASURED 2026-12-21 (scratchpad r5/bench5.eg; the same sounds and machine as V4 MEASURED; every file packed, unpacked, its PCM's
+#     SHA-256 the source's). The four sounds, version 4 -> version 5 (OptimFROG --preset max): tone 575 -> 575 (261) · chord 26 665 ->
+#     17 276 (16 076) · pluck 13 557 -> 11 228 (6 310) · Notify Calendar 29 779 -> 24 338 (23 913). Chosen: the tone 32 768 "first" zoom
+#     off; the chord 32 768 "first"; pluck and Calendar 16 384 "first" (Calendar left/right). Unpacked in 0.18 to 0.28 s each.
+#     The recorded 70 (V4 MEASURED's set): version 4 4 388 876 -> version 5 4 278 035 bytes (2.53% less); OptimFROG 3 948 508 (version 4
+#     11.15% larger, version 5 8.35%); the median against OptimFROG 1.122 -> 1.082. Smaller than OptimFROG on 5 of 70 (none before):
+#     Windows Foreground 21 736 (22 113), Windows Message Nudge 17 756 (18 137), Windows Notify Email 21 795 (22 483), Windows Notify
+#     System Generic 16 294 (17 203), Windows User Account Control 21 736 (22 110). Smaller than version 4 on 57; larger on 13, by 4 to
+#     202 bytes (1 047 in all): the header's pick line (about 11 bytes) and the choices version 4 tried that V5's order does not (the
+#     stereo pair and the zoom chosen by "first" tries, the cascade not tried with the other zoom); a sixth try would close it, at its time.
+#     Chosen: "first" on 25, "all" on 45 (FG1 keeps the cascade: on these sounds, with version 4's settings, the first guess alone is
+#     smaller on 25 and the cascade on 45, 4 902 796 against 4 393 186 bytes of body: FG's three sounds are not all sounds); block
+#     16 384 on 62, 32 768 on 8; stereo lr 50, ms 16, ls 2, rs 1, one mono. Time, one core: packing 634 s -> 1 161 s (1.8x; part of it
+#     while the AN16 trial ran beside it), unpacking 126 s -> 98 s. The version 5 reader read the 70 version 3 and the 70 version 4 files,
+#     and the four sounds' version 3 and 4 files, exact. tests/ripple.eg 46 passed, 0 failed (E-08 added: 12).
+#     AN16 over the 70 in order (scratchpad r5/mem.eg, each sound begun from the ones before it): 4 360 283 bytes of body fresh; carry 1
+#     4 355 435 (0.11% less, smaller on 47), carry 2 4 353 126 (0.16%, smaller on 35), each the smaller of with and without. Not built:
+#     an extra try a sound for 0.16%.
+#     Not built, each a next piece: the header (410-414 bytes a file, AN5's proof: his to say), a prediction across the two channels
+#     (~0.35% on Calendar), 1 024 taps, the speed of the prediction's search (orders to 63 at two block lengths), the block's length
+#     chosen per block rather than per sound, the sixth try. Where Ripple lives next is Pillar's (Nexus pillar/spec/pillar.spec ADDENDUM
+#     2026-12-21, S4 step 5): this round leaves it in Emerge media/, where it was.
+# ── ADDENDUM 2026-12-21 — version 5, the sixth try (Nexus ledger 2026-12-21 e250) ──
+# James Brooks, 2026-12-21, to the coder's "Add one more try so no sound comes out bigger than in version 4?": "Add the sixth try".
+# SIX0 measured first (scratchpad r5/e1, the 13 sounds V5 MEASURED names, coded "all" at 16 384 with version 4's stereo, zoom on and off,
+#     32 and 256 taps, by version 4's coder and by version 5's): one more try does not reach his end by itself. With 256 taps the orders to
+#     63 (LO) make the cascade larger (zoom off 350 571 -> 351 298 bytes over the 13, on 355 859 -> 356 777); with 32 taps smaller over the
+#     13 (354 164 -> 352 500) but larger on some (Windows Proximity Connection 80 957 -> 81 110); two sounds need version 4's stereo pair
+#     (ding lr, Windows Startup rs: version 5's "first" singles chose ms); and the header's new pick line costs about 10 bytes a file.
+#     On the 70 the "all" files with LO saved 41 252 bytes in all (30 of 42 smaller): LO is kept where it is smaller, not dropped.
+# SIX so the sixth try is version 4's own search, kept whole inside version 5: the four signals each coded alone by the cascade (32,16,4,
+#     zoom on, orders to 32) choose its pair; then "all" with orders to 32 at 16 384, zoom on and off with 32,16,4, and 256,16,4 with the
+#     zoom that won. Its bytes are version 4's bytes. Beside it, version 5's tries as V5 says, on the pair the "first" singles choose. The
+#     smallest file of all is kept, so none is larger than version 4 made it.
+# SIX1 one search for both orders: each block's prediction is searched once; the best of the orders to 32 (version 4's) and the best of all
+#     orders to 63 (LO) are both kept from the same estimates (the recursion's rows to 32 are the same numbers either way). No second search.
+# SIX2 the header's "pick" line is written only for "first"; with none a version 5 file is "all", as every earlier file is. So the header of
+#     an "all" file is as long as version 4's (only the version's digit differs) and version 4's search gives a file of version 4's length.
+# SIX3 the cost: more tries (four cascade singles and three cascade tries beside V5's), so packing takes longer; unpacking is not changed.
+# SIX MEASURED 2026-12-21 (scratchpad r5/bench6.eg, one sound at a time; every file packed, unpacked, its PCM's SHA-256 the source's):
+#     the 13 that had grown come out version 4's size to the byte (Alarm02 37 882, Alarm10 52 140, Speech Sleep 44 223, Windows Critical
+#     Stop 47 033, Windows Feed Discovered 4 324, Windows Information Bar 4 186, Windows Menu Command 5 716, Windows Navigation Start
+#     3 504, Windows Proximity Connection 81 364, Windows Recycle 34 431, Windows Startup 5 378, chord 19 109, ding 15 587), each by
+#     version 4's own search. The recorded 70: 4 388 876 -> 4 276 687 bytes (2.56% less; 1 348 under V5 MEASURED, the "all" files'
+#     pick lines gone); smaller than version 4 on 57, the same on 13, larger on none; OptimFROG 3 948 508 (8.31% larger now; median
+#     1.081); smaller than OptimFROG on the same 5. Chosen: "first" 23, "all" 47; block 32 768 on 8; stereo lr 51, ms 14, ls 2, rs 2,
+#     one mono. The four sounds: tone 566 (575: its "all" file has no pick line), chord 17 276, pluck 11 228, Notify Calendar 24 338.
+#     Time, one core: packing 634 s (version 4) -> 1 487 s (2.3x; V5 alone 1 161 s), unpacking 126 s -> 101 s. The reader read the 70
+#     version 3, 4 and 5 (V5 MEASURED's) files, and the four sounds' version 3, 4 and 5 files, exact. tests/ripple.eg 47 passed, 0 failed
+#     (E-09 added).

@@ -1,0 +1,82 @@
+// lang/cie/test/release/release.test.eg — an SDK made a release, on a project made here (emerge.spec SK1, ADDENDUM 2026-12-21 (SK1 a), (SK1 b);
+// lang/cie/update/release/, server.eg). Beside it: skipped.test.eg (the patterns), own.test.eg (the system's own declaration).
+// James Brooks, 2026-12-21: "Start SK1" · "agnostic and nothing hard coded. one file is one unit". Run from the system's folder (Emerge's, or Nexus's emerge).
+use "../../update/release/release.eg" as release
+use "../../update/release/files.eg" as files
+use "../../update/release/field.eg" as field
+use "../../update/server.eg" as server
+use "../../update/client.eg" as client
+let D = "emerge/data/tests/release"
+let P = D + "/project"
+let SDK = P + "/sdk.eg"
+let R = D + "/server"
+client._clear(D)
+fn put(f, t) {
+  let parts = split(P + "/" + f, "/")
+  server._made(join(slice(parts, 0, len(parts) - 1), "/"))
+  write_bytes(P + "/" + f, bytes(t))
+}
+fn core(v) = put("kinds/core/thing.eg", "field thing : core id \"core.thing\" uuid \"11111111-1111-4111-8111-111111111111\" \{\n  version = \"" + v + "\"\n\}\n")
+fn declared(folders) = put("sdk.eg", "field sdk : sdk id \"thing.sdk\" uuid \"22222222-2222-4222-8222-222222222222\" \{\n  project = \"thing\"\n  core = \"kinds/core/thing.eg\"\n  core_id = \"core.thing\"\n  files = [\"bin/thing.exe\"]\n  folders = " + json(folders) + "\n  skip = [\"_archive\", \"data\", \".*\", \"*.exe\", \"*.made_of\"]\n\}\n")
+fn refusal(f) {
+  var why = ""
+  try { f() } else e { why = e.message }
+  return why
+}
+fn same(p) = hex(sha256(read_bytes(D + "/app/" + p))) == hex(sha256(read_bytes(P + "/" + p)))
+declared(["lang", "kinds"])
+put("bin/thing.exe", "the compiler")
+put("bin/other.exe", "not named")
+put("lang/a.eg", "one")
+put("lang/in/b.eg", "two")
+put("lang/_archive/old.eg", "old")
+put("lang/data/state.eg", "state")
+put("lang/.hidden", "dot")
+put("lang/core/core.exe", "built")
+put("lang/core/core.exe.made_of", "built from")
+put("outside.eg", "not in the sdk")
+core("1.0.0")
+let S = field.field(SDK, null)
+
+test "a field by its id, or the only one; one that is not there says so" {
+  expect field.field(P + "/kinds/core/thing.eg", "core.thing").version == "1.0.0" and S.project == "thing"
+  expect find_text(refusal(fn() = field.field(P + "/kinds/core/thing.eg", "core.other")), "holds no field core.other") >= 0
+  expect find_text(refusal(fn() = field.field(P + "/none.eg", null)), "none.eg is not there") >= 0
+}
+test "the files named, then the folders' own; what the skip names and what is outside left out" {
+  expect files.files(P, S) == ["bin/thing.exe", "lang/a.eg", "lang/in/b.eg", "kinds/core/thing.eg"], json(files.files(P, S))
+}
+test "a release is a UP2 manifest, its version its core's, each file by its hash; nothing changed is none" {
+  let m = release.release(R, SDK, "dev", "the first")
+  expect m.project == "thing" and m.version == "1.0.0" and m.revision == 1 and m.kind == "full" and m.channel == "dev" and m.cause == "the first", json(m)
+  expect len(keys(m.all)) == 4
+  for p in files.files(P, S) { expect m.all[p].hash == hex(sha256(read_bytes(P + "/" + p))), p }
+  expect release.release(R, SDK, "dev", "again") == null
+}
+test "the same version with other files is refused, naming it, and nothing is written" {
+  put("lang/a.eg", "one more")
+  let why = refusal(fn() = release.release(R, SDK, "dev", "changed, not raised"))
+  expect find_text(why, "thing 1.0.0 is on dev already, revision 1") >= 0, why
+  expect server.newest(R, "thing", "dev") == 1
+}
+test "its version raised, a diff of what changed" {
+  core("1.0.1")
+  let m = release.release(R, SDK, "dev", "raised")
+  expect m.revision == 2 and m.version == "1.0.1" and m.kind == "diff", json(m)
+  expect map(m.put, fn(f) = f.path) == ["kinds/core/thing.eg", "lang/a.eg"] and m.gone == [], json(m.put)
+}
+test "taken into an empty folder: every file the same bytes, nothing else" {
+  let r = client.take(R, "thing", "dev", D + "/app", "canvas", null)
+  expect len(r) == 2 and r[0].status == "applied" and r[1].status == "applied", json(r)
+  for p in files.files(P, S) { expect same(p), p }
+  expect not path_exists(D + "/app/outside.eg") and not path_exists(D + "/app/bin/other.exe") and not path_exists(D + "/app/lang/_archive")
+}
+test "going back gives a version again with its own files: let through" {
+  let m = server.rollback(R, "thing", "dev", 1, "back")
+  expect m.version == "1.0.0" and m.revision == 3 and m.whole == server.manifest(R, "thing", "dev", 1).whole, json(m)
+}
+test "a folder named and not there says so" {
+  declared(["gone"])
+  let why = refusal(fn() = files.files(P, field.field(SDK, null)))
+  expect find_text(why, "gone is named and is no folder") >= 0, why
+}

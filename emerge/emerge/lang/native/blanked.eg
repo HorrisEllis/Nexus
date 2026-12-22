@@ -1,0 +1,22 @@
+// lang/native/blanked.eg — (j) (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (j)): a unit's bytes with other bytes at each place that holds an
+// address. One unit, one job; version.eg and disk_pieces.eg blank by it, filled.eg fills by it.
+//   written(content, spots, says) → the bytes; spots: { at, kind } in order (points.eg, spots.eg); says(spot) → its 4 or 8 bytes
+//   blanked(content, spots)       → the bytes with zeros there
+fn written(content, spots, says) {
+  var parts = []
+  var from = 0
+  for p in spots {
+    parts[len(parts)] = slice(content, from, p.at)
+    parts[len(parts)] = says(p)
+    from = p.at + 4
+    if p.kind == "a" { from = p.at + 8 }
+  }
+  parts[len(parts)] = slice(content, from, len(content))
+  return bytes(parts)
+}
+
+fn _zeros(p) {
+  if p.kind == "a" { return [0, 0, 0, 0, 0, 0, 0, 0] }
+  return [0, 0, 0, 0]
+}
+fn blanked(content, spots) = written(content, spots, _zeros)

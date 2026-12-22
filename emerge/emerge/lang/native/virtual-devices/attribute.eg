@@ -1,0 +1,17 @@
+// lang/native/virtual-devices/attribute.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, THE DISPLAY CARD): the card's attribute
+// controller, as the firmware uses it: its status read (which readies the index), then the index written with the picture bit: the picture
+// on. Its ports and bit from the record (card). The coder's; his to rename.
+
+/** port read (v null) or written with v → what it gives */
+fn io(k, port, v) {
+  if port == k.status {
+    if v != null { raise("machine: the attribute controller's status is read only") }
+    k.ready = true
+    return 0
+  }
+  if v == null { raise("machine: reading the attribute controller's index is not held") }
+  if not k.ready { raise("machine: the attribute index written before its status was read") }
+  k.ready = false
+  k.picture_on = (v & k.picture) != 0
+  return v
+}

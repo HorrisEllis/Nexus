@@ -1,0 +1,3 @@
+// lang/native/test/defaults_own_b.eg — for defaults_own.test.eg: its own f, with no default, named as defaults_own_a.eg's f
+fn f(a) = a * 10
+fn twice_f(x) = f(x) + f(x)

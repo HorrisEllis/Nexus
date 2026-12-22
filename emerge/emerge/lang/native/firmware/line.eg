@@ -1,0 +1,29 @@
+// lang/native/firmware/line.eg — H0 (spec/os/hardware/hardware.spec.eg ADDENDUM 2026-12-21 (a)): the first 64-bit code of Emerge's firmware:
+// a text written to the first serial port, byte by byte when the port is ready, then the processor halted. x64.eg's encoder and assembler;
+// the port instructions (in, out) and hlt are named here, x64.eg has none. One unit, one job.
+use "../x64.eg" as X
+
+let COM1 = 0x3F8           // the first serial port's data register
+let LSR = 0x3FD            // its line status; bit 5: ready for a byte
+let READY = 0x20
+let STACK = 0x80000        // a stack in the first RAM
+
+/** 64-bit code at base: text to the serial port, then on to the address after (null: halt) → bytes */
+fn line(base, text, after) {
+  let tb = bytes(text)
+  var t = []
+  for i in 0..len(tb) { t[len(t)] = tb[i] }
+  t[len(t)] = 0
+  var items = [X.mov_ri(X.RSP, STACK), X.lea_rip(X.RSI), { rel32: "text" }]
+  items = items + [{ label: "next" }, X.load8(X.RAX, X.RSI, 0), X.test_rr(X.RAX, X.RAX), X.jcc("eq"), { rel32: "done" }]
+  items = items + [{ label: "wait" }, [0x66, 0xBA] + X.le16(LSR), [0xEC], [0xA8, READY], X.jcc("eq"), { rel32: "wait" }]    // mov dx, LSR · in al, dx · test al, 0x20 · jz wait
+  items = items + [[0x66, 0xBA] + X.le16(COM1), X.load8(X.RAX, X.RSI, 0), [0xEE], X.alu_imm(0, X.RSI, 1), X.jmp(), { rel32: "next" }]  // mov dx, COM1 · al: the byte · out dx, al · rsi += 1
+  var go = { after: 0 }
+  var end = [{ label: "done" }, [0xF4], X.jmp(), { rel32: "done" }]                                                         // hlt, for ever
+  if after != null {
+    go = { after: after }
+    end = [{ label: "done" }, X.jmp(), { rel32: "after" }]
+  }
+  items = items + end + [{ label: "text" }, t]
+  return X.assemble(items, base, go).code
+}

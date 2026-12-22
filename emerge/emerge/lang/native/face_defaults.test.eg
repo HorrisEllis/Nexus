@@ -1,0 +1,10 @@
+// lang/native/face_defaults.test.eg — F2d-2: a module's table of defaults as text and back (face_defaults.eg). From the repository's folder:
+//   emerge.exe emerge/lang/native/face_defaults.test.eg -o <exe> --test, then the exe.
+use "./face_defaults.eg" as D
+
+test "a table of defaults as text, and back the same" {
+  let t = D.defaults_text({ add: { req: 1, total: 2 }, box: { req: 0, total: 1 } })
+  expect len(t) == 2 and t[0] == "add 1 2" and t[1] == "box 0 1", str(t)
+  let d = D.defaults_of(t)
+  expect d.add.req == 1 and d.add.total == 2 and d.box.req == 0 and d.box.total == 1, str(d)
+}

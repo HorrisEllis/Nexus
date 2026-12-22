@@ -1,0 +1,43 @@
+// lang/native/firmware/screen.eg — H0's screen (spec/os/hardware/hardware.spec.eg ADDENDUM 2026-12-21 (a)): with no firmware under it,
+// Emerge turns the display on itself and plays a table (frames.eg: EGX's frames) on it. QEMU's display card (q35: bus 0, device 1) found by PCI, its memory
+// put at FB, its mode 1024×768×32 set by its own ports (bochs's DISPI), the picture on, black, then each frame drawn and held for a frame's
+// worth of the CPU's clock, then on to the hand (hand.eg). 64-bit, x64.eg's assembler; the port and clock instructions named here. One unit, one job.
+use "../x64.eg" as X
+
+let W = 1024
+let H = 768
+let FB = 0xC0000000          // where the card's memory is put (its first BAR)
+let PCI_ADDR = 0xCF8
+let PCI_DATA = 0xCFC
+let CARD = 0x80000800        // PCI: bus 0, device 1, function 0
+let CARD_ID = 0x11111234     // vendor 0x1234, device 0x1111: QEMU's standard display
+let DISPI_INDEX = 0x1CE
+let DISPI_DATA = 0x1CF
+let NEXT = 0xFFFFFFFF       // the table (frames.eg): a frame ends
+let END = 0xFFFFFFFE        // the table ends
+let INDEX = 0xFFFFF         // a word's pixel: its index on the screen; its grey (white to black) in the top byte
+let COLOUR = 0x800000       // or, set: a colour of its own, in the word after
+let TICKS_MS = 3600000      // the CPU clock's ticks in a millisecond: his Ryzen 7 3700X's 3.6 GHz (QEMU's tcg reads the host's clock)
+
+/** 64-bit code at base: the display on, black, the table at table_at played, a frame each frame_ms, then on to after (no display: straight on) → bytes */
+fn screen(base, table_at, frame_ms, after) {
+  var it = [[0xB8] + X.le32(CARD), _dx(PCI_ADDR), [0xEF], _dx(PCI_DATA), [0xED], [0x3D] + X.le32(CARD_ID), [0x0F, 0x85], { rel32: "end" }]
+  it = it + _cfg(CARD + 0x10, FB) + _cfg(CARD + 0x04, 3)                                       // its memory at FB; memory and ports on
+  for kv in [[4, 0], [1, W], [2, H], [3, 32], [4, 0x41]] { it = it + _dispi(kv[0], kv[1]) }   // off; 1024; 768; 32 bits; on, its memory linear
+  it = it + [_dx(0x3DA), [0xEC], _dx(0x3C0), [0xB0, 0x20], [0xEE]]                           // the attribute controller: the picture on
+  it = it + [X.mov_ri64(X.RDI, X.le64(FB)), [0xB9] + X.le32(W * H), [0x31, 0xC0], [0xF3, 0xAB]]  // black
+  it = it + [X.mov_ri64(X.RBX, X.le64(FB)), X.mov_ri64(X.RSI, X.le64(table_at))]
+  it = it + [{ label: "next" }, [0xAD], [0x3D] + X.le32(NEXT), [0x0F, 0x84], { rel32: "wait" }, [0x3D] + X.le32(END), [0x0F, 0x84], { rel32: "end" }]
+  it = it + [[0x89, 0xC2], [0xC1, 0xEA, 0x18], [0xA9] + X.le32(COLOUR), [0x0F, 0x85], { rel32: "colour" }, [0x25] + X.le32(INDEX)]  // edx: its grey; a colour: below
+  it = it + [[0x69, 0xD2, 0x01, 0x01, 0x01, 0x00], [0x89, 0x14, 0x83], X.jmp(), { rel32: "next" }]                                // the grey as white · [rbx + 4 index] ← it
+  it = it + [{ label: "colour" }, [0x25] + X.le32(INDEX), [0x89, 0xC1], [0xAD], [0x89, 0x04, 0x8B], X.jmp(), { rel32: "next" }]     // [rbx + 4 index] ← the word after
+  it = it + [{ label: "wait" }] + _now() + [[0x49, 0x89, 0xC0], { label: "spin" }, [0xF3, 0x90]] + _now()
+  it = it + [[0x4C, 0x29, 0xC0], [0x48, 0x3D] + X.le32(frame_ms * TICKS_MS), [0x0F, 0x82], { rel32: "spin" }, X.jmp(), { rel32: "next" }]
+  it = it + [{ label: "end" }, X.jmp(), { rel32: "after" }]                                    // on to the hand (hand.eg)
+  return X.assemble(it, base, { after: after }).code
+}
+
+fn _dx(port) = [0x66, 0xBA] + X.le16(port)                                                     // mov dx, port
+fn _cfg(at, v) = [[0xB8] + X.le32(at), _dx(PCI_ADDR), [0xEF], [0xB8] + X.le32(v), _dx(PCI_DATA), [0xEF]]   // PCI config at ← v
+fn _dispi(i, v) = [_dx(DISPI_INDEX), [0x66, 0xB8] + X.le16(i), [0x66, 0xEF], _dx(DISPI_DATA), [0x66, 0xB8] + X.le16(v), [0x66, 0xEF]]
+fn _now() = [[0x0F, 0x31], [0x48, 0xC1, 0xE2, 0x20], [0x48, 0x09, 0xD0]]                       // rax ← the CPU's clock (rdtsc, edx:eax)

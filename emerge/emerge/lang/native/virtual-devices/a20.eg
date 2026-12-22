@@ -1,0 +1,11 @@
+// lang/native/virtual-devices/a20.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): the A20 gate on system control
+// port A. Read: the gate's bit while open. Written: the gate stays open; a write that closes it or asks a reset is refused by name (this
+// machine holds A20 open, as QEMU starts it by the coder's reading). Its bits from the record (parts.eg, a20). The coder's; his to rename.
+
+/** port A read (v null) or written with v → what it gives */
+fn io(d, v) {
+  if v == null { return d.open * d.gate }
+  if (v & d.reset) != 0 { raise("machine: a reset by port A is not held") }
+  if (v & d.gate) == 0 { raise("machine: A20 closed is not held") }
+  return v
+}

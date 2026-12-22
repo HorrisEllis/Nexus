@@ -45,31 +45,42 @@ fn unit_bytes(items, starts) {
   return out
 }
 
-/** each code unit kept, each run of data units made one, labeled data (as small as it can be: the compiler's own data is 13,731 units);
-    code[i]: whether units[i] is code; to[i]: the positions in units of the units units[i] reaches (spec ADDENDUM 2026-12-21 (c)).
-    Each unit comes back with to: the labels it reaches, a run of data named data, each once */
-fn merged(units, code, to) {
+/** each code unit kept; the data of each owner made one block, named by its owner's tag (data:<id>, face:<id>, data:_), which place lays
+    together (F2d, spec ADDENDUM 2026-12-21 (f)); each jump place left (extra) a unit of its own. code[i]: whether units[i] is code;
+    to[i]: the positions in units of the units units[i] reaches (spec ADDENDUM 2026-12-21 (c)); owner[i]: units[i]'s owner.
+    Each unit comes back with to (the labels it reaches, its own module's data by its tag, another's by the data unit's own label, each once), owner, and marks (labels with their place from
+    the unit's start; a data block's marks moved to the block's start) */
+fn merged(units, code, to, owner, extra) {
   var out = []
+  var block = {}
   var i = 0
   while i < len(units) {
     let w = units[i]
     if code[i] {
-      out[len(out)] = { label: _name(w), at: w.at, bytes: w.bytes, to: _reached(units, code, to[i], _name(w)) }
-      i += 1
+      out[len(out)] = { label: _name(w), at: w.at, bytes: w.bytes, to: _reached(units, code, owner, to[i], _name(w), owner_mod(owner[i])), owner: owner[i], marks: get(w, "marks", []), was: get(w, "was", "") }
     } else {
-      let at = w.at
-      var end = w.at + w.bytes
-      var tos = []
-      for t in to[i] { tos[len(tos)] = t }
-      i += 1
-      while i < len(units) and not code[i] {
-        end = units[i].at + units[i].bytes
-        for t in to[i] { tos[len(tos)] = t }
-        i += 1
+      let tag = owner[i]
+      if not has(block, tag) {
+        block[tag] = { at: w.at, end: w.at + w.bytes, ps: [], us: [], place: len(out) }
+        out[len(out)] = null
       }
-      out[len(out)] = { label: "data", at: at, bytes: end - at, to: _reached(units, code, tos, "data") }
+      var b = block[tag]
+      if w.at < b.at { b.at = w.at }
+      if w.at + w.bytes > b.end { b.end = w.at + w.bytes }
+      for t in to[i] { b.ps[len(b.ps)] = t }
+      b.us[len(b.us)] = w
     }
+    i += 1
   }
+  for tag in keys(block) {
+    let b = block[tag]
+    var marks = []
+    for w in b.us {
+      for m in get(w, "marks", []) { marks[len(marks)] = { at: w.at - b.at + m.at, label: m.label } }
+    }
+    out[b.place] = { label: tag, at: b.at, bytes: b.end - b.at, to: _reached(units, code, owner, b.ps, tag, owner_mod(tag)), owner: tag, marks: marks, was: "" }
+  }
+  for e in extra { out[len(out)] = { label: e.label, at: e.at, bytes: e.bytes, to: e.to, owner: get(e, "owner", "_"), marks: [{ at: 0, label: e.label }], was: "" } }
   return out
 }
 
@@ -79,17 +90,27 @@ fn _name(w) {
   return w.label
 }
 
-/** the labels of the units at positions ps, a data unit as data, each once, never the unit's own (self) */
-fn _reached(units, code, ps, self) {
+/** the labels of the units at positions ps, each once, never the unit's own (self): a code unit by its name (one that moved by its old
+    label, the jump left where it was: what its callers' bytes reach); data of the unit's own module
+    (me) by its owner's tag, the block it is laid in; data of another owner by the data unit's own label, so the unit it reaches is exact
+    (F2d-3 gives a unit back by what it reaches) */
+fn _reached(units, code, owner, ps, self, me) {
   var seen = {}
   var out = []
   for p in ps {
-    var n = "data"
-    if code[p] { n = _name(units[p]) }
+    var n = owner[p]
+    if code[p] { n = _name(units[p]) } else if owner_mod(n) != me { n = _name(units[p]) }
+    if code[p] and get(units[p], "was", "") != "" { n = units[p].was }      // a unit that moved: by the label its callers' bytes reach, its jump
     if n != self and not has(seen, n) {
       seen[n] = true
       out[len(out)] = n
     }
   }
   return out
+}
+
+/** F2d ((f)): the module an owner names: data:<id>, face:<id>, or the id itself (_ for none) */
+fn owner_mod(t) {
+  if t starts_with "data:" or t starts_with "face:" { return slice(t, 5) }
+  return t
 }

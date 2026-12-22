@@ -1,0 +1,14 @@
+// lang/native/virtual-devices/serial.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): the first serial port. A byte
+// written to its data register is kept, in order, as the line the machine printed; its line status reads ready. Its ports and bit from the
+// record (parts.eg, serial). The coder's; his to rename.
+
+/** port read (v null) or written with v → what it gives */
+fn io(d, port, v) {
+  if port == d.status {
+    if v != null { raise("machine: the serial line status is read only") }
+    return d.ready
+  }
+  if v == null { raise("machine: reading the serial port's data is not held") }
+  d.out[len(d.out)] = v & 0xFF
+  return v
+}

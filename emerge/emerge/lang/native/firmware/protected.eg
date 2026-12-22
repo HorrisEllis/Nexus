@@ -1,0 +1,28 @@
+// lang/native/firmware/protected.eg — H0 (spec/os/hardware/hardware.spec.eg ADDENDUM 2026-12-21 (a)): the 32-bit walk to 64-bit, written by
+// Emerge: data segments, page tables for the first 4 GiB (1 GiB pages, so the image at the top of 4 GiB stays where it is), PAE, long mode,
+// paging, a far jump into 64-bit code. One unit, one job.
+use "../x64.eg" as X
+
+let DATA = 0x10            // the GDT's data selector (rom.eg)
+let CODE64 = 0x18          // the GDT's 64-bit code selector (rom.eg)
+let PML4 = 0x1000          // the page tables, in the first RAM: QEMU's needs no setting up (a real PC's does: hardware.spec.eg (a) H0)
+let PDPT = 0x2000
+let GIB = 0x40000000
+let EFER = 0xC0000080      // the MSR whose bit 8 turns long mode on
+
+/** the 32-bit walk; to64: the linear address of the 64-bit code → bytes */
+fn protected(to64) {
+  var b = [0x66, 0xB8] + X.le16(DATA) + [0x8E, 0xD8, 0x8E, 0xC0, 0x8E, 0xD0]        // mov ax, 0x10 · mov ds, ax · mov es, ax · mov ss, ax
+  b = b + [0xBF] + X.le32(PML4) + [0xB9] + X.le32(2048) + [0x31, 0xC0, 0xF3, 0xAB]  // mov edi, PML4 · mov ecx, 2048 · xor eax, eax · rep stosd
+  b = b + _put(PML4, PDPT + 3)                                                     // PML4[0] → PDPT, present, writable
+  for i in 0..4 { b = b + _put(PDPT + i * 8, i * GIB + 0x83) }                     // PDPT[i] → i GiB: present, writable, a 1 GiB page
+  b = b + [0x0F, 0x20, 0xE0, 0x83, 0xC8, 0x20, 0x0F, 0x22, 0xE0]                   // mov eax, cr4 · or eax, 0x20 (PAE) · mov cr4, eax
+  b = b + [0xB8] + X.le32(PML4) + [0x0F, 0x22, 0xD8]                               // mov eax, PML4 · mov cr3, eax
+  b = b + [0xB9] + X.le32(EFER) + [0x0F, 0x32, 0x0D] + X.le32(0x100) + [0x0F, 0x30] // mov ecx, EFER · rdmsr · or eax, 0x100 (long mode) · wrmsr
+  b = b + [0x0F, 0x20, 0xC0, 0x0D] + X.le32(0x80000000) + [0x0F, 0x22, 0xC0]        // mov eax, cr0 · or eax, 0x80000000 (paging) · mov cr0, eax
+  b = b + [0xEA] + X.le32(to64) + X.le16(CODE64)                                    // jmp 0x18:to64
+  return b
+}
+
+/** mov dword [at], v */
+fn _put(at, v) = [0xC7, 0x05] + X.le32(at) + X.le32(v)

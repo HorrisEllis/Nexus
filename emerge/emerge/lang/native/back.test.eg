@@ -1,0 +1,26 @@
+// lang/native/back.test.eg — F2d-3: a unit of the last program given back as items (back.eg). From the repository's folder:
+//   emerge.exe emerge/lang/native/back.test.eg -o <exe> --test, then the exe.
+use "./back.eg" as B
+use "./x64.eg" as x
+
+test "a code unit given back: its bytes cut at its marks, a label at each, what it reaches as reach items, the same size" {
+  // the last program: 4 bytes before the code, the unit at 2 in the code: 7 bytes, f:1:a at 0, f:1:a.in at 3
+  let prog = bytes([9, 9, 9, 9, 0, 0, 1, 2, 3, 4, 5, 6, 7, 0])
+  let u = { label: "f:1:a", at: 2, bytes: 7, marks: ["0 f:1:a", "3 f:1:a.in"] }
+  let it = B.items_of(u, prog, 4, false, ["f:1:b"])
+  expect len(it) == 5, str(it)
+  expect it[0].label == "f:1:a" and it[2].label == "f:1:a.in" and not has(it[2], "inner"), str(it)
+  expect x.item_size(it[1]) == 3 and x.item_size(it[3]) == 4 and it[4].reach == "f:1:b", str(it)
+  let a = x.assemble([it[0], it[1], it[2], it[3]], 0, {})
+  expect a.size == 7 and a.labels["f:1:a.in"] == 3, str(a.labels)
+}
+
+test "a data block given back whole: its labels after the first inner, the padding its first unit had an alignment" {
+  // the block at 12 in the code, 4 bytes of padding to 16, then s:1 (2 bytes) and s:2 (2 bytes)
+  let prog = bytes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4])
+  let u = { label: "data:1", at: 12, bytes: 8, marks: ["4 s:1", "6 s:2"] }
+  let it = B.items_of(u, prog, 0, true, [])
+  expect len(it) == 5, str(it)
+  expect has(it[0], "align") and 12 + x.pad_to(12, it[0].align) == 16, str(it[0])
+  expect it[1].label == "s:1" and not has(it[1], "inner") and it[3].label == "s:2" and it[3].inner, str(it)
+}

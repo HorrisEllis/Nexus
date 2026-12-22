@@ -1,0 +1,81 @@
+// lang/native/virtual-cpus/strings.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): stos (AB: eAX to [ES:eDI], eDI on;
+// with F3, eCX times) and lods (AD: [eSI] to eAX, eSI on), at the operand size, the direction forward (backward is not held). Opcodes are
+// the chip's, named here. In 64-bit mode 32 bits at a time as plain numbers (speed, Nexus ledger e233). The coder's; his to rename.
+use "./read.eg" as RD
+use "./regs.eg" as RG
+use "./access.eg" as A
+
+let STOS = 0xAB
+let LODS = 0xAD
+let RAX = 0
+let RCX = 1
+let RSI = 6
+let RDI = 7
+let WORD = 4294967296
+
+/** the instruction run when it is one of these → true; else false */
+fn run(mc, ins) {
+  let c = mc.cpu
+  let op = ins.op
+  if op != STOS and op != LODS { return false }
+  if c.df { raise("machine: a string instruction run backward is not held") }
+  RD.done(mc, ins)
+  let w = RD.osize(mc, ins)
+  let aw = RD.asize(mc, ins)
+  if c.mode == 64 and w == 32 and aw == 64 { return _n32(mc, ins, op) }
+  var base = 0
+  if c.mode != 64 { base = c.base.es }
+  if op == LODS {
+    if ins.rep { raise("machine: rep lods is not held") }
+    if c.mode != 64 { base = c.base.ds }
+    let si = _num(RG.get(c, RSI, aw))
+    RG.set(c, RAX, w, A.load(mc, base + si, w))
+    RG.set(c, RSI, aw, _pair(si + idiv(w, 8)))
+    return true
+  }
+  var count = 1
+  if ins.rep { count = _num(RG.get(c, RCX, aw)) }
+  var di = _num(RG.get(c, RDI, aw))
+  let v = RG.get(c, RAX, w)
+  for i in 0..count {
+    A.store(mc, base + di, w, v)
+    di += idiv(w, 8)
+  }
+  RG.set(c, RDI, aw, _pair(di))
+  if ins.rep { RG.set(c, RCX, aw, _pair(0)) }
+  return true
+}
+fn _num(v) = v.lo + v.hi * 4294967296
+fn _pair(n) = { lo: n % 4294967296, hi: idiv(n, 4294967296) }
+
+/** in 64-bit mode, 32 bits at a time: the same, the registers and memory as plain numbers (speed, Nexus ledger e233) */
+fn _n32(mc, ins, op) {
+  let c = mc.cpu
+  let regs = c.regs
+  if op == LODS {
+    if ins.rep { raise("machine: rep lods is not held") }
+    let si = regs[RSI * 2] + regs[RSI * 2 + 1] * WORD
+    c.regs[RAX * 2] = A.load32(mc, si)
+    c.regs[RAX * 2 + 1] = 0
+    c.regs[RSI * 2] = (si + 4) % WORD
+    c.regs[RSI * 2 + 1] = idiv(si + 4, WORD)
+    return true
+  }
+  var count = 1
+  if ins.rep { count = regs[RCX * 2] + regs[RCX * 2 + 1] * WORD }
+  var di = regs[RDI * 2] + regs[RDI * 2 + 1] * WORD
+  let v = regs[RAX * 2]
+  var i = 0
+  while i < count {
+    A.store32(mc, di, v)
+    di += 4
+    i += 1
+  }
+  c.regs[RDI * 2] = di % WORD
+  c.regs[RDI * 2 + 1] = idiv(di, WORD)
+  if ins.rep {
+    c.regs[RCX * 2] = 0
+    c.regs[RCX * 2 + 1] = 0
+  }
+  return true
+}

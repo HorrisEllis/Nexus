@@ -677,3 +677,36 @@ spec:
 #                                  then Nexus the same day.
 # PROOF ASKED: EGX built by the Emerge version its core names (a different compiler refused by name); Emergence taking a new Emerge from the compiler and the same version from
 #   GitHub, the same hashes; audio/ in Pillar and the sound tests passing from there.
+# ── ADDENDUM 2026-12-21 (SK1 a) — Emerge's SDK a release: declared once, its version its core's, published by one unit (his: "emerge sdk" · "Start SK1") ──
+#   Ledger: Nexus docs/ledger/2026-12-21.ledger.eg e187. Emerge first (SK6); EGX's (egx/) and Pillar's (after SK5) use the same unit with an sdk.eg of their own.
+#   (a1) WHAT IT HOLDS: <project>/sdk.eg, one field: project, core and core_id (the file and the field the version is read from), files (named one by one), folders
+#        (every file under them), skip (a folder by that name, or a file whose name ends so, inside the folders). Emerge's: the compiler and the core maker
+#        (lang/native/bin/emerge.exe, core.exe), the runtime (emerge/lang/cie), the cores it lays (emerge/core/default, model, audio) and kinds; skip _archive,
+#        .exe, .made_of (the built programs inside the cores are not the SDK); folders named data and names starting with a dot are left out always, as the gate
+#        leaves them (change.eg:35). Not an sdk field inside core.emerge: carry.eg:39-46 takes every field there for a piece.
+#   (a2) ITS VERSION: the version its own core declares (Emerge: kinds/core/emerge.eg, core.emerge, version; the one the compiler carries). Never a second number.
+#   (a3) THE SAME VERSION IS THE SAME BYTES: a release whose version is already on the channel with other files is refused, naming the version; nothing changed is
+#        no revision (UP3). Held by the server (update/server.eg), so every project's publish holds it, not the release alone (ledger e188). So each later
+#        release raises the core's version first (for Emerge that rebuilds the compiler: the cost, named).
+#   (a4) THE UNIT: lang/cie/update/release.eg: files(dir, sdk), version(dir, sdk), release(root, dir, channel, why) → the UP2 manifest, or null. Run alone
+#        by lang/cie/update/release_cli.eg (as change.eg and change_cli.eg): release <project folder> <server> <channel> <why>.
+#   (a5) WHERE IT GOES FIRST: channel dev. Emergence takes emerge on stable into its own root (contract.eg:17, sdks.eg:51-52, client.eg:67-85), so a release with
+#        Emerge's paths on stable would remove its core/emerge when taken; stable once SK2 has it take into core/. The Linux compiler (bin/emerge, 12-18) is
+#        behind the Windows one and is not in it until rebuilt.
+#   Proof: lang/cie/test/release.test.eg (the declared files only; the version the core's; unchanged is no revision; other bytes under one version refused; a
+#     raised version a diff; taken into an empty folder, the same bytes) and update.test.eg again; the real release on dev taken back into an empty folder and
+#     compared file by file with Emerge's.
+#   BUILT 2026-12-21 (a): emerge 1.13.0 on dev, revision 1, 650 files, whole e6a95a3b; taken back, every file the same; Emerge gate 18, Nexus/emerge gate 15.
+# ── ADDENDUM 2026-12-21 (SK1 b) — the release agnostic, one unit a file (his: "agnostic and nothing hard coded. one file is one unit") ──
+#   Ledger: Nexus docs/ledger/2026-12-21.ledger.eg esk1b. Changes (a1) and (a4); the rest of (SK1 a) holds.
+#   READ: the compiler's rule (core.spec.eg OU1) counted update/release.eg one unit, its functions naming each other; by what each does it was four (a field read, a
+#     name matched, files listed, a publish), and it knew three things of one project: the name sdk.eg, folders named data, names starting with a dot.
+#   (b1) THE CODE KNOWS NO PROJECT: the release is given the declaration's path (its folder is the project's); every name it leaves out is in the declaration's skip.
+#   (b2) SKIP: each entry is a name, *ending or starting*, matched against a folder's or a file's own name. Emerge's: _archive, data, .*, *.exe, *.made_of.
+#   (b3) ONE UNIT A FILE, lang/cie/update/release/: field.eg (one field of a box file, by its id, or the only one), skipped.eg (a name against the patterns),
+#        files.eg (the files a declaration holds: named ones, then each folder's), release.eg (the door: the declaration, its core's version, its files, server.publish),
+#        cli.eg (run alone: release <declaration> <server> <channel> <why>). update/release.eg and update/release_cli.eg are taken away.
+#   Proof: lang/cie/test/release/ (release.test.eg on a project made there; skipped.test.eg; own.test.eg, the system's own declaration, no path of Emerge's in it),
+#     each file one unit by the compiler's own rule (OU: it refused them as one file of 3 units); no project's name in update/release/ (grep).
+#   BUILT 2026-12-21 (b): 8 + 1 + 1 tests pass. The dev release run again was refused, "emerge 1.13.0 is on dev already, revision 1, with other files": the SDK
+#     holds lang/cie, which (b) changed (of release 1's 650 paths 647 the same bytes, the rest (b)'s own). Released again when the core's version is raised.

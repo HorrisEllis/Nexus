@@ -1,0 +1,76 @@
+// lang/native/virtual-cpus/access.eg — H0's machine (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE; THE DISPLAY CARD): w bits
+// read or written at a linear address, the low byte first, through the page tables (pages.eg) to memory (memory.eg): translated once for the
+// whole access when it lies in one translation (speed, Nexus ledger e224), byte by byte when it crosses one. The coder's; his to rename.
+use "../whole-machines/memory.eg" as M
+use "../whole-machines/pages.eg" as PG
+
+/** the byte at linear address a */
+fn byte(mc, a) = M.byte(mc.mem, PG.physical(mc, a))
+
+/** w bits at linear address a → { lo, hi } */
+fn load(mc, a, w) {
+  if w == 32 { return { lo: load32(mc, a), hi: 0 } }                 // a plain number underneath (speed, Nexus ledger e233)
+  let n = idiv(w, 8)
+  let pa = PG.physical(mc, a)
+  if PG.physical(mc, a + n - 1) == pa + n - 1 { return M.word(mc.mem, pa, n) }
+  var lo = 0
+  var hi = 0
+  var k = 1
+  for i in 0..n {
+    if i == 4 { k = 1 }
+    let b = M.byte(mc.mem, PG.physical(mc, a + i))
+    if i < 4 { lo += b * k } else { hi += b * k }
+    k = k * 256
+  }
+  return { lo: lo, hi: hi }
+}
+
+/** v's low w bits put at linear address a */
+fn store(mc, a, w, v) {
+  if w == 32 { return store32(mc, a, v.lo) }                          // a plain number underneath (speed, e233)
+  let n = idiv(w, 8)
+  let pa = PG.physical(mc, a)
+  if PG.physical(mc, a + n - 1) == pa + n - 1 {
+    M.put_word(mc.mem, pa, n, v)
+    return null
+  }
+  var k = 1
+  for i in 0..n {
+    if i == 4 { k = 1 }
+    var word = v.lo
+    if i >= 4 { word = v.hi }
+    M.put(mc.mem, PG.physical(mc, a + i), idiv(word, k) % 256)
+    k = k * 256
+  }
+}
+
+/** 32 bits at linear address a, a plain number: translated once when they lie in one translation, else byte by byte */
+fn load32(mc, a) {
+  let pa = PG.physical(mc, a)
+  if PG.physical(mc, a + 3) == pa + 3 { return M.u32(mc.mem, pa) }
+  var v = 0
+  var k = 1
+  var i = 0
+  while i < 4 {
+    v += M.byte(mc.mem, PG.physical(mc, a + i)) * k
+    k = k * 256
+    i += 1
+  }
+  return v
+}
+
+/** v, a plain number below 2^32, put at linear address a: translated once when it lies in one translation, else byte by byte */
+fn store32(mc, a, v) {
+  let pa = PG.physical(mc, a)
+  if PG.physical(mc, a + 3) == pa + 3 {
+    M.put_u32(mc.mem, pa, v)
+    return null
+  }
+  var k = 1
+  var i = 0
+  while i < 4 {
+    M.put(mc.mem, PG.physical(mc, a + i), idiv(v, k) % 256)
+    k = k * 256
+    i += 1
+  }
+}

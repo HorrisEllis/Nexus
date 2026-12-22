@@ -2467,3 +2467,7 @@ spec:
 # BUILT (2026-12-19): GP3 gpu_shade and gpu_put, GP4 the tick after a shown frame, GP5 gpu_draw and gpu_picture, in rt_win.eg. MEASURED in
 #   EmergentGraphics' shapes scene in its window: 58.8 frames a second, where the processor took 1,950 ms a frame. The compiler builds itself
 #   identically with them, here and in Nexus. GP6 stays open. Where the card says no, the words answer false and the program draws as before.
+
+# ADDENDUM 2026-12-21 (the audio core moves to Pillar, whole). James Brooks, 2026-12-21: "No split. I hate split. It should be pillar. That is
+# literally what pillar is for". KD, KD REBUILT (A1 to A8) and the audio core laid at emerge/core/audio go on in Nexus pillar/spec/pillar.spec,
+# ADDENDUM 2026-12-21 (all of sound is Pillar's), with the engine, its kernels and Ripple. A3 to A8 are built there, not here. Nothing here is removed.

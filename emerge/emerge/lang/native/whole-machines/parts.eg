@@ -1,0 +1,127 @@
+// lang/native/whole-machines/parts.eg — H0's machine's record (spec/os/hardware/hardware.spec.eg, H0'S MACHINE, FIRST PIECE): each part the
+// chip fixes, its numbers in decimal, its uuid in his layout (lang/cie/units.eg: core "whole-machines", this file, the part's name; group 5
+// from what it connects to), `to` the parts it connects to, by uuid. Read at run by record.eg. Part names are the coder's, his to rename.
+// James Brooks, 2026-12-21: "we use uuids for relationships. all of them, a20" · "last two of any core match the uuid of its file or hardware."
+
+// the firmware image: it ends at 4 GiB (0x100000000), a ROM: read only
+field image : part id "machine.image" uuid "0bdf7285-c022-2da4-00a4-e3b0c44298fc" {
+  ends = 4294967296
+  to = []
+}
+
+// power-on: the CPU's first instruction at 0xFFFFFFF0, in 16-bit mode, CS 0xF000 with its base 0xFFFF0000: in the image; CR0 0x60000010, EFER 0
+field power_on : part id "machine.power_on" uuid "0bdf7285-ae6f-e732-f686-9b80e8a7ef0e" {
+  place = 4294967280
+  cs = 61440
+  cs_base = 4294901760
+  cr0 = 1610612752
+  efer = 0
+  to = ["0bdf7285-c022-2da4-00a4"]
+}
+
+// RAM from address 0: 128 MiB (QEMU's when none is asked), kept in pages of 4 KiB, made on the first write
+field ram : part id "machine.ram" uuid "0bdf7285-ada3-6c24-91ff-e3b0c44298fc" {
+  size = 134217728
+  page = 4096
+  to = []
+}
+
+// the A20 gate, system control port A (0x92): bit 1 the gate, bit 0 a reset; open at power-on (QEMU's, by the coder's reading: not measured)
+field a20 : part id "machine.a20" uuid "0bdf7285-812c-c176-3e38-dfa681696648" {
+  port = 146
+  gate = 2
+  reset = 1
+  open = 1
+  to = ["0bdf7285-ada3-6c24-91ff"]
+}
+
+// CR0's bits: PE (protected mode, bit 0), PG (paging, bit 31)
+field cr0 : part id "machine.cr0" uuid "0bdf7285-2fdf-0cdd-74d8-26a7cff93442" {
+  pe = 1
+  pg = 2147483648
+  to = ["0bdf7285-ae6f-e732-f686"]
+}
+
+// a GDT descriptor's flags, in its byte 6: D (32-bit code, 0x40), L (64-bit code, 0x20)
+field descriptor : part id "machine.descriptor" uuid "0bdf7285-da92-434e-96a0-a151c3addc6d" {
+  d = 64
+  l = 32
+  to = ["0bdf7285-2fdf-0cdd-74d8"]
+}
+
+// CR4's bit: PAE (bit 5)
+field cr4 : part id "machine.cr4" uuid "0bdf7285-c138-8ece-e253-a151c3addc6d" {
+  pae = 32
+  to = ["0bdf7285-2fdf-0cdd-74d8"]
+}
+
+// EFER, the MSR 0xC0000080: LME (long mode asked, bit 8), LMA (long mode active, bit 10: set by the chip when paging goes on with LME)
+field efer : part id "machine.efer" uuid "0bdf7285-e2e3-1416-b6b7-a151c3addc6d" {
+  msr = 3221225600
+  lme = 256
+  lma = 1024
+  to = ["0bdf7285-2fdf-0cdd-74d8"]
+}
+
+// 4-level paging (long mode): a PML4 entry spans 2^39 bytes, a PDPT entry 2^30 (a 1 GiB page when its size bit is set), 512 entries a
+// table; an entry's bits: present (bit 0), size (bit 7), its frame in bits 12 and up (in its low word: 0xFFFFF000, its high word: 0xFFFFF)
+field paging : part id "machine.paging" uuid "0bdf7285-b036-9813-7a78-82a8df57c55e" {
+  pml4_span = 549755813888
+  pdpt_span = 1073741824
+  entries = 512
+  present = 1
+  size = 128
+  frame = 4294963200
+  frame_high = 1048575
+  to = ["0bdf7285-2fdf-0cdd-74d8", "0bdf7285-c138-8ece-e253"]
+}
+
+// the first serial port, COM1: its data register 0x3F8, its line status 0x3FD; ready for a byte: bit 5 (this machine is always ready and
+// gives only that bit; QEMU's whole idle status is not measured)
+field serial : part id "machine.serial" uuid "0bdf7285-2255-6e46-3f15-e3b0c44298fc" {
+  data = 1016
+  status = 1021
+  ready = 32
+  to = []
+}
+
+// the PCI configuration ports: the address 0xCF8, the data 0xCFC; with no card where asked, the data reads all ones (0xFFFFFFFF). The first
+// piece's machine has no card on its bus
+field pci : part id "machine.pci" uuid "0bdf7285-dce9-ea6d-528a-e3b0c44298fc" {
+  address = 3320
+  data = 3324
+  none = 4294967295
+  to = []
+}
+
+// the display card, QEMU's standard one (vendor 0x1234, device 0x1111): on PCI at bus 0, device 1, function 0 (its registers asked at
+// 0x80000800 and up: the enable bit, the bus, the device, the function); its id the first word there; BAR0 (0x10) places its memory, the
+// command word (0x04) turns its memory on (bit 1); 16 MiB of memory. Its mode by Bochs's DISPI: index port 0x1CE, data 0x1CF, registers
+// 1 width, 2 height, 3 bits a pixel, 4 enable. The attribute controller: its status read at 0x3DA, its index written at 0x3C0; bit 5 turns
+// the picture on
+field card : part id "machine.card" uuid "0bdf7285-d19a-52e6-42f8-ba2615d82a4d" {
+  place = 2147485696
+  id = 286331444
+  bar0 = 16
+  command = 4
+  memory_on = 2
+  memory = 16777216
+  dispi_index = 462
+  dispi_data = 463
+  xres = 1
+  yres = 2
+  bpp = 3
+  enable = 4
+  status = 986
+  attribute = 960
+  picture = 32
+  to = ["0bdf7285-dce9-ea6d-528a"]
+}
+
+// the CPU's clock: its time-stamp counter, 0 at power-on, counting ticks_ms a millisecond of the ms since then (now_ms(), the source
+// FieldPacket's timer reads: FieldPacket/src/timer/begun.eg). 3.6 GHz: his Ryzen 7 3700X's, the same guess the firmware's screen.eg:20
+// holds; the two are joined when the firmware's numbers move into records (open)
+field clock : part id "machine.clock" uuid "0bdf7285-05a1-03c8-dc35-26a7cff93442" {
+  ticks_ms = 3600000
+  to = ["0bdf7285-ae6f-e732-f686"]
+}

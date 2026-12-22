@@ -61,3 +61,199 @@ field hardware : spec id "spec.emergeos.hardware" uuid "3275ef99-9d64-4882-98b7-
     named = ["§1.1 nothing exists until proven", "nothing hardcoded", "one unit, one file", "the newer word wins"]
   }
 }
+
+// ADDENDUM 2026-12-21 (a) — UNDER UEFI: EVERY LAYER, THE FIRMWARE LAYER FIRST (mapped; nothing built)
+// James Brooks, 2026-12-21: "okay so what do we build underneath the uefi?" · "we need the firmware layer each layer." · "our own?"
+//   Nexus ledger 2026-12-21 e135. The coder's reading, his to correct: every layer under where Emerge stands, Emerge's own firmware included
+//   (the first code the CPU runs at power-on), each layer its own piece, bottom up. Not taken: a firmware layer inside each layer.
+// WHERE EMERGE STANDS (measured 2026-12-21): Emerge on UEFI asks the firmware for screen, keys, files, clock and memory (lang/native/efi/say.eg,
+//   pressed.eg, file.eg, clock.eg, memory.eg); it never takes the machine (no ExitBootServices in efi/ or rt_efi.eg, searched). The firmware is
+//   edk2 (borrowed). The part entry above still says UEFI NOT BUILT (:38): stale, it is built (os.spec.eg:314).
+// THE LAYERS, from power-on up (the coder's order; each says end state · have · gap · smallest piece · what breaks it):
+//   H0 FIRMWARE: Emerge is the first code the CPU runs.
+//      end state: QEMU started with Emerge's image as its firmware (no edk2) says a line Emerge wrote, then shows a colour.
+//      have: x64.eg (64-bit instructions), codegen's files (pe, elf, efi), the runtime above the door words.
+//      gap (capability): the CPU starts in 16-bit real mode at the top of memory (0xFFFFFFF0) and must be walked to 64-bit with Emerge's own
+//        page tables and stack: x64.eg writes no 16- or 32-bit instructions; codegen has no file kind for a firmware image (a raw ROM, not PE).
+//      smallest piece: a ROM that walks to 64-bit and writes one line to the serial port (QEMU -bios <rom> -serial: read without a window).
+//      breaks it: a real PC. Memory must be trained by the chip maker's code and many boards run only signed firmware (general knowledge, not
+//        measured on his machines; the Lenovo AIO is the one to check). In QEMU memory needs no training.
+//   H1 THE MACHINE TAKEN: Emerge answers the machine itself, no firmware services (EO8, this core).
+//      end state: first.eg's colours and keys work with no firmware underneath (from H0, or after ExitBootServices from UEFI: both roads end here).
+//      have: the screen's memory UEFI hands over (GOP) when started from UEFI; the memory map; the part threads (NOT BUILT, :50), devices
+//        (NOT BUILT, :56).
+//      gap (capability): interrupts and a timer (also F3's wait, os.spec.eg note I1), the screen with no GOP (QEMU's display through PCI),
+//        keys (QEMU's PS/2; real PCs mostly USB), the disk (QEMU virtio or AHCI), the other CPU cores.
+//      smallest piece: from UEFI, take the machine, keep the screen's memory, run Emerge's own timer: first.eg paints with the firmware gone.
+//   H2 THE DOOR WORDS, EMERGE'S ALONE: a fourth door (beside rt.eg, rt_win.eg, rt_efi.eg) answered by H1, so every Emerge program runs on the
+//      bare machine unchanged. Everything above the door words is the same .eg (kernel.spec.eg HAVE).
+//   H3 THE LOADER FROM FIELDS: programs laid in memory from their fields on the disk (kernel.spec.eg (h), the disk as a field), no PE or ELF;
+//      gap: where each whole address sits, kept in the field (x64.eg assemble returns places; the lineage does not keep them; row 6.4).
+//   H4 THE RUN: what the field admits (kernel.spec.eg F3, EO3), on H1's interrupts and timer.
+//   THE FLOOR: the CPU's instruction bytes (kernel.spec.eg THE FLOOR).
+// ORDER (the coder's, his to change): H0's smallest piece first (his "the firmware layer"), proven in QEMU headless; then H1 from both roads;
+//   then H2, H3, H4. Each layer laid as its own piece and recorded before the next.
+// H0, ITS FIRST PIECE: BUILT 2026-12-21 (Nexus ledger e137, e138). lang/native/firmware/real.eg (the 16-bit walk), protected.eg (the 32-bit
+//   walk, page tables), line.eg (64-bit, x64.eg's assembler; in, out, hlt named there), rom.eg (the 64 KiB image), rom.test.eg (1 test);
+//   lang/test/firmware/first.eg writes the image.
+// MEASURED: QEMU (q35, tcg, -cpu max for its 1 GiB pages, 512 MB) with -bios <Emerge's image> and nothing else (no edk2, no BIOS): its serial
+//   port said "Emerge, at power-on: the first code this machine ran, now in 64-bit mode", the first start. The CPU, asked by QEMU's monitor:
+//   CS 0018 CS64, EFER 0500 (long mode on and active), CR3 1000 (Emerge's page tables), CR0 e0000011, halted at ffff0446 (the image's end of
+//   its 64-bit code).
+// NOT YET: the screen (no firmware set it up: QEMU's display through PCI, H1), keys, memory beyond the first 4 GiB, a program of the compiler
+//   run as firmware (a file kind for codegen, the runtime's door words on bare metal: H2); 2 MiB pages for a CPU without 1 GiB pages.
+// HIS MACHINE, H1's first device list (his words 2026-12-21: "device manager  for serial bus, lan, wifi, bluetooth. sata, m.2." ·
+//   "gigabyte 550 ryzen 3700x 16GB ram" · "i want the fan controls. ram controls."; his screenshot: Gigabyte B550 AORUS ELITE AX V2):
+//   serial bus, LAN, WiFi, Bluetooth, SATA, M.2; fan control and RAM control. The coder's reading, general knowledge, not measured on it: fans
+//   through the board's fan chip are H1's to reach; RAM timings are set by AMD's code inside the firmware at power-on (readable after, not
+//   changeable from above it); H0 on this board is not reachable (AMD's security processor starts first; memory setup is AMD's code).
+// H0'S SCREEN: BUILT 2026-12-21 (Nexus ledger e139, e140). His words: "edk? lets make a bias and edk." · "outline of a top hat. white on
+//   black." · "or a animated logo saying emerge. Beautiful." · "does it have to be a uefi or can we invent our own" · "today please."
+//   The coder's answer: not UEFI; Emerge's own. edk2 is the free UEFI firmware QEMU ships; this image stands in its place.
+//   lang/native/firmware: strokes.eg (paths to soft-edged pixels in drawing order, by frame), arc.eg (an arc's and a line's points), hat.eg
+//   (the top hat's outline, the brim's back hidden behind the crown), word.eg (emerge, geometric strokes), logo.eg (the table: a pixel's
+//   place and light per word, NEXT between frames, END), screen.eg (64-bit: QEMU's display card found on PCI, its memory placed, 1024x768x32
+//   set by its own ports, black, the frames played on the CPU's clock); line.eg goes on to the screen; rom.eg puts the table below the last
+//   64 KiB. Tests: rom.test.eg (2), logo.test.eg (1).
+// MEASURED: the image 131,072 bytes; QEMU (q35, tcg, -cpu max, 512 MB) with it alone: the serial line, then the hat drawn by a pen and emerge
+//   written under it (screendumps at 2.5 s: the hat and "eme"; at 8 s: whole); the CPU halted at ffff0930, EFER 0500. The logo test: 151
+//   frames' ends, the table made in 4.7 s at build.
+// NOT YET: a real PC's display (a GPU of its own: H1); the logo's timing on the CPU's clock is a guess of its rate (72M ticks a frame).
+// NEXT, his: "CRWF" · "for the firmware" · "constraint relational warp field." The coder's reading: the firmware hands the machine to
+//   Emerge as a CRWF field in place of UEFI's tables; CRWF's own code and spec read first.
+// H0'S SCREEN, MADE WITH EGX'S SDK: BUILT 2026-12-21 (Nexus ledger e142). His: "Using egx sdk". The coder's first screen (above) drew with
+//   its own strokes.eg, arc.eg, hat.eg, word.eg, logo.eg: a second road beside EGX's raster.eg, picture.eg, ttf.eg; they are removed, with
+//   logo.test.eg. Now: the logo is an EGX scene, EmergentGraphics/scenes/boot/boot.eg (the brim, the crown, its top, the band as drawn shapes,
+//   black with a white outline, the crown hiding the brim's back; the word in EGX's text; each coming in by the clock, ms); bin/egx.exe draws
+//   its frames (--shot <f>.bmp --at <ms>); lang/native/firmware/frames.eg makes them the table (each changed pixel: its place, its colour);
+//   screen.eg plays place and colour, a frame each frame_ms; first.exe <image> <frames> <ms>.
+// MEASURED: 91 frames, one each 33 ms, 0 to 2,970 ms, drawn by egx.exe in 96 s; the table and image made in 8 s; the image 2,031,616 bytes.
+//   QEMU (q35, tcg, -cpu max) with it alone: the serial line, then the scene played; its last screen against EGX's last frame: 0 of 786,432
+//   pixels differ. Halted at ffff0923.
+// NOT YET: the frames are made by running egx.exe once a frame (by the coder's shell, 96 s); the firmware holds frames, not the scene.
+// H0'S SCREEN, A PENDULUM: BUILT 2026-12-21 (Nexus ledger e144, e145, e146). His: "thicker lines. can it be animated?" · "the sway of a
+//   pendulum swing with a line under the swing" · "no hat. i said a pendulum swing" · "bigger pendulum at the end, and it swinging with the
+//   line curving in the sway of its swing". EGX's scenes/boot/boot.eg: no hat; a pivot, a rod, a weight and an arc under it in one square box
+//   about the pivot (EGX turns a shape about its box's middle), turned by a swing dying to nothing; the word under it. frames.eg: a grey pixel
+//   one word (its index, its grey), another colour flagged with its colour after; screen.eg plays both.
+// MEASURED: 141 frames, 40 ms apart, 0 to 5,600 ms, by egx.exe in 107 s; the image 3,211,264 bytes, made in 12 s. QEMU with it alone: the
+//   pendulum swinging at 2.2 s and 2.8 s, at rest after; its resting screen against EGX's last frame: 0 of 786,432 pixels differ.
+// NOT YET: EGX's turn is whole thousandths of a turn (scene.eg:1064): at the weight that is about 2 pixels a step.
+// H0'S SCREEN, A ROSE: BUILT 2026-12-21 (Nexus ledger e148-e150). His: "just make a beautiful rose slowly growing(emerging) make it
+//   proffessional looking. or let me edit ir". EGX's scenes/boot/boot.eg: EGX's own rose (shapes/curves/rose: law rose, p 7, q 4, its colours)
+//   laid as laws/rose.eg lays its petals one in another, each layer its own shape fading in, the smallest first, so it opens from its heart;
+//   the word last. Each layer's place and size plain, so his hand can move it in EGX's editor (bin/egx.exe scenes/boot/boot.eg --edit).
+// MEASURED: 101 frames, 80 ms apart, 0 to 8,000 ms, by egx.exe in 92 s; the image 11,468,800 bytes, made in 12 s (below the 20 MiB under
+//   4 GiB where the I/O APIC is). QEMU with it alone: the rose opening at 3 s and 5.5 s, whole with the word after; its last screen against
+//   EGX's frame at 8,000 ms: 0 of 786,432 pixels differ.
+// FOUND: EGX's editor closed when a hand moved a layer whose place was a clock expression ('+ cannot combine map and num', hands.eg:374);
+//   his other session mends it. Until then the scene's places are plain numbers.
+// H0 HANDS EMERGE A CRWF FIELD: BUILT 2026-12-21 (Nexus ledger e167). His: "CRWF" · "for the firmware" · "constraint relational warp field." ·
+//   "UEFI's crwf instead." · "thcrwf" · "crwf built". UEFI hands what it starts its tables (the system table, in RDX). Emerge's firmware hands
+//   on a CRWF field (spec/crwf.spec), made by Emerge as the image is made, in his box format (kinds/core/box.eg), at the last 64 KiB's field
+//   place:
+//   F  shape: this spec, this section.
+//   C  constraints: the rules the image is made under, the ones rom.eg raises on (no two pieces share a byte; every piece inside the image;
+//      the image ends at 4 GiB).
+//   R  relations: which piece goes on to which (reset, p16, p32, p64, screen, hand).
+//   W  one entry a piece, in the order the machine meets them (lang/core/warp.eg): its content the piece's name, address, size and SHA-256;
+//      its cause why it is there; each hash-chained to the one before, so one changed byte in any piece breaks every hash from it on.
+//   lang/native/firmware: crwf.eg (the field's text from the pieces), hand.eg (the last piece: the field's address in RCX, where the x64
+//   calling convention puts a first argument, then halted; a next stage, when there is one, is gone on to instead), screen.eg (goes on to
+//   the hand when its table ends), rom.eg (the pieces named with their causes; the field made from their bytes). Test: crwf.test.eg.
+// NOT YET: the field holds what Emerge knew when it made the image; what the machine finds at power-on (its memory, its devices: H1) is
+//   not in it (a SHA-256 in the firmware's own code first). Nothing yet takes the field (the loader, H3).
+// MEASURED: crwf.test.eg 1 of 1 (the field read back from the image as boxes; its 9 entries' chain whole; each piece's SHA-256 its bytes';
+//   the hand's bytes rcx <- the field); rom.test.eg 2 of 2; this spec's tests 5 of 5. The rose image (101 frames, 80 ms): 11,468,800 bytes,
+//   its field 3,921 bytes. QEMU (q35, tcg, -cpu max, 512 MB) with it alone: the serial line, the rose played to its word, then RCX ffff1000
+//   (the field), RAX fffffffe (the table's end), RIP ffff0c0b, HLT, CS64, EFER 0500: halted in the hand. The 3,921 bytes at ffff1000, dumped
+//   from the machine by QEMU's monitor, are the image's field byte for byte.
+// H0'S MACHINE, EMERGE'S OWN, IN QEMU'S PLACE (2026-12-21, Nexus ledger e177; NOT BUILT). His: "no qumu or uefi." · "we replace qumu" ·
+//   "the uuid" · "last two of any core match the uuid of its file or hardware." · "same with 0xC0000000" · "we use egx to render graphics. it
+//   already supports it" · "we use uuids for relationships. all of them, a20" · "each file is one unit" · "we can use fieldpackets clock from
+//   the automation". A machine made by Emerge that runs Emerge's firmware as QEMU did: only what the firmware holds (by the coder's reading,
+//   about 50 instruction forms in real.eg, protected.eg, line.eg, screen.eg, hand.eg); anything else refused by name, never faked.
+//   UUIDS: every place and part is a unit with its uuid in his layout (lang/cie/units.eg:9-14: group 1 the core, groups 2-4 the unit, group 5
+//   what it connects to, its file or hardware): the image, RAM, the stack, the page tables, display memory, A20, the serial port, the PCI
+//   card. Every relationship is by uuid. A number the chip fixes (the power-on place 0xFFFFFFF0, the ports 0x92, 0x3F8, 0xCF8) or the
+//   firmware chooses (0x80000, 0x1000, 0xC0000000) is held once, in that unit's own record, found by its uuid; no code writes it. The CPU
+//   itself reads numbers: the uuid resolves to the number when the firmware's bytes are made.
+//   PARTS, each file one unit, plain names his to rename: memory (which unit an address lands in), pages (an address through the page tables
+//   the firmware built), a port each (serial, A20, PCI), reading an instruction, the instructions by family, run (power-on to halt). The
+//   display: EGX draws it (it renders a framebuffer already). The clock: FieldPacket's, from the automation (not read yet).
+//   PROOF: QEMU's measured end, this addendum's H0 HANDS EMERGE A CRWF FIELD: the serial line; RCX ffff1000; RIP ffff0c0b, HLT, CS64, EFER
+//   0500; then the rose's last screen, pixel for pixel. First piece: no PCI card (the firmware then hands the field on: screen.eg:24).
+// H0'S MACHINE, FIRST PIECE (2026-12-21, Nexus ledger e217; his: "yes. using my framework for the smallest piece per piece"). His layer 39's
+//   pieces name the folders (cores/os/spec/layers/virtualization-and-abstraction-environments): lang/native/whole-machines (the machine),
+//   lang/native/virtual-cpus (the instructions), lang/native/virtual-devices (the ports). File names inside are the coder's, his to rename.
+//   THE RECORD: whole-machines/parts.eg, his box format (kinds/core/box.eg), one field a part: the numbers the chip fixes, in decimal (box
+//   numbers), each part's uuid in his layout (units.eg: core "whole-machines", file the record's, name the part's; group 5 from what it
+//   connects to), and `to`, the parts it connects to, by uuid. The firmware's own numbers (stack, tables, display memory) are the firmware's,
+//   not the machine's: the machine runs whatever bytes it is given. Read at run (record.eg); a part or number not there is refused by name.
+//   MEASURED 2026-12-21, the language: a number literal past 2^53 is refused (front.eg:30), and & | work on 32-bit words only ("& works on
+//   32-bit words"). So a 64-bit register is two 32-bit words, low and high, and every 64-bit sum carries between them.
+//   PIECE 1, the image at the top of 4 GiB (memory.eg): an address lands in the image (read only, as a ROM is), in RAM (made in pages on the
+//   first write; never written reads 0), or nowhere: refused by name. PROOF: the byte at the power-on place is the image's reset jump (0xE9).
+//   PIECES 2 to 5, each proven by the machine arriving at the next piece's address in the CRWF field's order: p16 → p32 (32-bit, CS 08), p32
+//   → p64 (64-bit, CS 18, EFER 0500), the serial line (its bytes the text), no PCI card → the hand → hlt (RCX ffff1000, RIP ffff0c0b): QEMU's
+//   measured end. Not measured until each test passes.
+//   BUILT AND MEASURED 2026-12-21 (Nexus ledger e217): the first piece. whole-machines: parts.eg (the record: 11 parts, each its uuid in his
+//   layout, its relations by uuid), record.eg, memory.eg, pages.eg, machine.eg, run.eg. virtual-cpus: state, regs, read, access, place, alu,
+//   segments, and the families control, system, logic, moves, ports, strings; step.eg. virtual-devices: bus, a20, serial, pci (no card).
+//   memory.test 3 of 3 (the power-on place holds the reset jump; RAM and the ROM; every uuid his layout, every relation a part's uuid).
+//   run.test 5 of 5, each piece arriving at the next piece's address read from the image's CRWF field: p16 to p32 in 12 instructions
+//   (32-bit, CS 08); p32 to p64 in 26 (64-bit, CS 18, EFER 0500, through the firmware's page tables); the line, 66 for "hello", the bytes the
+//   text; no card, the hand, hlt in 10: RCX ffff1000, RIP ffff0c0b, CS 18, EFER 0500, halted: QEMU's measured end. The whole run: 942
+//   instructions for the 74-byte line. The five tests run in 317 ms. NOT YET: RAX is all ones here (no card read); QEMU's measured RAX
+//   fffffffe was with the card, a different path, so the no-card end is checked against QEMU's registers that path shares, not all; the
+//   card, its frames and EGX drawing the display memory: the next piece. The coder's reading of each instruction and QEMU's agree where
+//   measured; they could share a mistake on what is not measured (the hostile move).
+// H0'S MACHINE, THE DISPLAY CARD, EGX DRAWING ITS SCREEN (2026-12-21, Nexus ledger e224; his: "display card with EGX drawing the screen").
+//   SPEED FIRST: measured 11,700 instructions a second; the rose is about 37 million (estimated from its table: 2.85 million words, about 13
+//   instructions each). The cause read: in 64-bit mode every byte walks the page tables, 16 byte reads, each through a string key. The chip's
+//   own answer: the TLB, translations kept, dropped when CR0, CR3 or CR4 is written (pages.eg, system.eg); RAM's pages a list by number.
+//   PIECE 6, the card: its part in the record (its PCI place and id, QEMU's standard display 1234:1111 at bus 0 device 1; its memory's size;
+//   the DISPI index and data ports and the registers the firmware writes; the attribute controller's ports). Config reads answer its id;
+//   writes place its memory (BAR0) and turn it on; DISPI keeps the mode; the attribute write turns the picture on. Each refused by name when
+//   asked anything else. PIECE 7, display memory: where BAR0 puts it, an EGX framebuffer (the runtime's pixels buffer, BGRX, the same order as
+//   the card's 32-bit pixels), written by words; shr, shl, imul. PIECE 8, the clock: rdtsc answers the ms since power-on (now_ms(), the
+//   source FieldPacket's timer reads, due.eg) times the clock part's ticks a ms; pause. PIECE 9: EGX shows it: an EGX app (EGX stands on
+//   Emerge, never the other way) runs the image on Emerge's machine and shows the card's buffer through egx/host/surface.eg.
+//   PROOF: each piece's test; the rose run to halt, its last screen equal to QEMU's last screen pixel for pixel; the window on his screen.
+// H0'S MACHINE, PIECE 9, EGX SHOWS IT, AND THE ROSE TO ITS END (2026-12-21, Nexus ledger e228; his: "Finish the job." after "The rose needs about 37
+//   million, which works out to about 53 minutes"). Taken over from e224, whose session stopped at its limit with pieces 6 to 8 built and tested
+//   (run.test 8 of 8) and the TLB in: measured 123,341 instructions a second, so the rose's 37 million (an estimate) is about 5 minutes.
+//   END STATE: a window on his screen shows Emerge's machine running the rose's image (firmware, CRWF field, card, frames) from power-on to its
+//   halt; its last screen against QEMU's last screen of the same image: 0 of 786,432 pixels differ.
+//   HAVE: the machine (whole-machines, virtual-cpus, virtual-devices), the card's buffer an EGX framebuffer (memory.eg, pci.eg: mc.mem.card.px,
+//   BGRX words), egx/host/surface.eg (open, next, rate, surface_show), the image and QEMU's last screen of it (the stopped session's crwf.rom
+//   and crwf-end.ppm). GAP: the window, and a run that gives the window its turn: run.eg raises at its most, as it should.
+//   PIECE 9 (EmergentGraphics/apps/machine, EGX on Emerge, one unit a file): machine.eg the program (machine <image> [<last screen .ppm>]);
+//   slice.eg the machine run for so many ms or to its halt; screen.eg the card's picture as it stands (on, width, height from its mode
+//   registers); differ.eg how many pixels differ from a .ppm; places.eg where Emerge's record lies. Shown each tick, the window's beat.
+//   PROOF: the rose run to halt in the window, its time measured; 0 of 786,432 pixels differ from QEMU's last screen; run.test 8 of 8.
+// BUILT 2026-12-21 (Nexus ledger e228, e231): EmergentGraphics/bin/machine.exe data/machine/crwf.rom data/machine/crwf-end.ppm. MEASURED: the rose
+//   run on Emerge's machine, in a window on his screen, from power-on to its halt: 21,035,517 instructions in 166,136 ms (126,616 a second); its
+//   last screen against QEMU's: 0 of 786,432 pixels differ. For Emerge's own images QEMU is replaced (his: "I just want it replaced").
+//   NOT YET: COS's test VM (a whole Linux) and its disk tool still need QEMU; Emerge's machine refuses what the firmware does not use.
+// H0'S MACHINE, ITS SPEED AS A FIELD (2026-12-21, Nexus ledger e233). His: "need to fix that. maybe just a blac kscreen but animated rgb style
+//   emerge logo" · "optimize it. use my framework sigmas and deltas to monitor perfoamance and optpoimoise]".
+//   END STATE: the rose plays in its own 8,000 ms on Emerge's machine (now 167,642 ms: 7.96 microseconds an instruction, 0.38 wanted).
+//   THE FIELD (emerge/field/synth.eg, his): each part of an instruction (its reading, finding its family, its run, memory) a variable:
+//   expected 0 microseconds, its band the budget an instruction (the rose's play time over its instructions). A measured run is a point:
+//   sigma how far past the budget on the whole (1 at its edge), delta how many parts are outside, cause the part that weighs most. The cause
+//   is fixed first, and the run measured again. whole-machines/speed.eg holds the field; a run's parts are measured by the clock's ticks.
+//   PROOF: sigma, delta, cause before and after each fix; run.test 8 of 8; the rose to halt, 0 pixels differ, its time.
+// BUILT 2026-12-21 (Nexus ledger e233, e238): the speed field (whole-machines/speed/) watched each fix; the cause fixed first each time (read,
+//   then logic, then read). MEASURED: the rose in the window, 22,236,598 instructions in 67,612 ms (was 167,642), 0 of 786,432 pixels differ
+//   from QEMU's; the parts' sigma 3.29 to 0.73. NOT YET: 8,000 ms; the deepest cause is Emerge's map (each read hashes its key's text).
+// H0'S MACHINE, ITS SPEED AGAINST A BASELINE, WARP 2 (2026-12-21, Nexus ledger e239). His: "use the sigmas to create a baseline to measure
+//   deviations between events. using warp 2". The fixed band (the budget) gives way to a learned one: the run is read as events (so many
+//   instructions each), each part's microseconds an instruction a signal; each event is measured against the baseline the events before it
+//   learned from their own peaks (emerge/field/wave.eg measure, way spike: slower is the gap): sigma, delta, the part that departs most and
+//   where. The whole is read against the rose's budget (relationship.eg against: its distance, converging or not). speed/: timed.eg, events.eg,
+//   deviations.eg, converging.eg (budget.eg, point.eg kept); step.eg run gives the family that ran an instruction, its names in one list.
+//   PROOF: a test on made events; the rose's events, its gaps named; run.test 8 of 8.
+// BUILT 2026-12-21 (Nexus ledger e239, e240). MEASURED: speed.test 3 of 3, run.test 8 of 8. The rose as 112 events of 200,000 instructions:
+//   the whole's baseline 2.747 microseconds an instruction (its band 2.253 to 3.49); 19 of 107 events past their band, early (strings, moves)
+//   and late (logic, clock, shifts); the whole 2.98 from the budget (25.8 swings), converging within the run.

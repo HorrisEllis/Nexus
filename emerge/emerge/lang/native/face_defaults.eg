@@ -1,0 +1,20 @@
+// lang/native/face_defaults.eg — F2d-2 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f), STEP 4): a module's table of defaults
+// (defaults.eg table_of) as text for its build.module in the lineage, and back (F2d-3). One unit, one job.
+// James Brooks, 2026-12-21: "nothing is hardcoded. each file is the smallest unit"
+//   defaults_text(t) → ["<name> <req> <total>"]     defaults_of(d) → { name: { req, total } }
+// a list of strings, not a map: a name as a key in the ledger's text can be one of its words (box, field), which then does not read
+
+fn defaults_text(t) {
+  var out = []
+  for k, v in t { out[len(out)] = k + " " + str(v.req) + " " + str(v.total) }
+  return out
+}
+
+fn defaults_of(d) {
+  var out = {}
+  for s in d {
+    let w = split(s, " ")
+    out[w[0]] = { req: num(w[1]), total: num(w[2]) }
+  }
+  return out
+}

@@ -1,0 +1,21 @@
+// lang/native/unit_names.eg — F2d-1 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (f), his "Make a unit's names not move" · "uuid"): the uuid
+// each unit of a program is named by, made from its label (database/boxed.eg uuid_of), the same build after build; a label met again counted:
+// label#2. Parted from lineage.eg for (j), which names what a pointer reaches by it. One unit, one job.
+//   unit_names(units) → a uuid for each, by position
+use "../cie/core/database/boxed.eg" as BX
+
+fn unit_names(units) {
+  var seen = {}
+  var out = []
+  for w in units {
+    var name = w.label
+    var k = 2
+    while has(seen, name) {
+      name = w.label + "#" + str(k)
+      k += 1
+    }
+    seen[name] = true
+    out[len(out)] = BX.uuid_of(name)
+  }
+  return out
+}

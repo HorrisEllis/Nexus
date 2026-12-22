@@ -1,91 +1,118 @@
-// lang/native/place.eg — F2c and F3 (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (e)): the units laid where the program's field holds
-// them, so a unit that changes moves nothing else. One unit, one job.
-// James Brooks, 2026-12-21: "F2c: data that does not move, units written in place · F3 on: the field writes the program"
-//   place(items, starts, code, last) → { items, units, laid }
-//     items, starts, code: keep_reached's (its items, where each unit begins, whether each unit is code); last: the last build's units from
-//     its lineage (u<n> → { label, at, bytes }), {} when there is none.
-//     Each code unit, and each run of data as one, is laid at the place last holds for its label when it fits the room that place had (up
-//     to the next place; the furthest place's room is open); the others after the end, in their order. The gaps are zero bytes, the
-//     assembler's own padding (x64.eg align). _start keeps 0, the program's entry, or nothing is laid from the field.
-//     units: each unit's { label, at, bytes }, in the order given; laid: "first" (no field), "field", or why the field could not lay it.
+// lang/native/place.eg — F2c, F3, F2d (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (e), (f)): the units laid where the program's field
+// holds them, so a unit that changes moves nothing else. One unit, one job.
+// James Brooks, 2026-12-21: "F2c: data that does not move, units written in place · F3 on: the field writes the program" · "get it done"
+//   place(items, starts, code, owner, last, cross) → { items, units, extra, laid }
+//     Each code unit is a block; the data of each owner is one block, named by its owner (data:<id>, face:<id>, data:_). With no field the
+//     blocks are laid in order, code first. With one, a block keeps the place the field holds for its name when it fits the room that
+//     place had (up to the next place; the furthest one open); a code unit that outgrows its place leaves a jump there (x64.eg jmp) to its
+//     body, <label>:moved, laid where the field holds that or after the end; any other block goes after the end. Gaps are zero bytes.
+//     _start keeps 0 or nothing is laid from the field.
+//     units: each unit's { label, at, bytes, marks: [{ at, label }] (cross labels, at from the unit's start), was };
+//     extra: each jump left, { label, at, bytes, to }; laid: "first", "field", or why the field could not lay it.
 use "./unit_bytes.eg" as ub
+use "./x64.eg" as x
 
-fn place(items, starts, code, last) {
-  let first = ub.unit_bytes(items, starts)
-  if len(keys(last)) == 0 { return { items: items, units: first, laid: "first" } }
+fn place(items, starts, code, owner, last, cross) {
   let n = len(starts)
+  let jump = x.item_size(x.jmp()) + 4
   let end_of = fn(k) {
     if k < n { return starts[k] }
     return len(items)
   }
-  let size_from = fn(a, z, off) {
+  let first = ub.unit_bytes(items, starts)
+  var blocks = []
+  var data_at = {}
+  for v in 0..n {
+    if code[v] {
+      var name = first[v].label
+      if name == "" { name = "@" + str(first[v].at) }
+      blocks[len(blocks)] = { label: name, units: [v], code: true }
+    } else {
+      let tag = owner[v]
+      if not has(data_at, tag) {
+        data_at[tag] = len(blocks)
+        blocks[len(blocks)] = { label: tag, units: [], code: false }
+      }
+      var us = blocks[data_at[tag]].units
+      us[len(us)] = v
+    }
+  }
+  let size_at_off = fn(b, off) {
     var o = off
-    var i = a
-    while i < z {
-      o += ub.size_at(items[i], o)
-      i += 1
+    for v in b.units {
+      var i = starts[v]
+      let z = end_of(v + 1)
+      while i < z {
+        o += ub.size_at(items[i], o)
+        i += 1
+      }
     }
     return o - off
   }
-  // the field's places, each with the room it had: up to the next place; the furthest one open (-1)
-  var at_of = {}
-  var ats = []
-  for k in sort(keys(last)) {
-    let w = last[k]
-    if not has(at_of, w.label) {
-      at_of[w.label] = w.at
-      ats[len(ats)] = w.at
-    }
-  }
-  ats = sort(ats)
-  var room = {}
-  for i in 0..len(ats) {
-    if i + 1 < len(ats) { room[str(ats[i])] = ats[i + 1] - ats[i] } else { room[str(ats[i])] = -1 }
-  }
-  // each code unit a block; each run of data one block, named data (as the lineage names it)
-  var blocks = []
-  var u = 0
-  while u < n {
-    if code[u] {
-      var name = first[u].label
-      if name == "" { name = "@" + str(first[u].at) }
-      blocks[len(blocks)] = { from: u, to: u + 1, label: name }
-      u += 1
-    } else {
-      let a = u
-      while u < n and not code[u] { u += 1 }
-      blocks[len(blocks)] = { from: a, to: u, label: "data" }
-    }
-  }
-  // a block keeps its place when it fits the room there; the others go after the end
-  var placed = {}
-  var held = []
-  var later = []
-  for bi in 0..len(blocks) {
-    let b = blocks[bi]
-    var put = false
-    if has(at_of, b.label) {
-      let at = at_of[b.label]
-      let r = room[str(at)]
-      if not has(placed, str(at)) and (r < 0 or size_from(starts[b.from], end_of(b.to), at) <= r) {
-        placed[str(at)] = bi
-        held[len(held)] = at
-        put = true
+  var order = []
+  var laid = "first"
+  if len(keys(last)) == 0 {
+    for bi in 0..len(blocks) { order[len(order)] = { b: bi, at: -1, jump: false } }
+  } else {
+    laid = "field"
+    var at_of = {}
+    var ats = []
+    for k in sort(keys(last)) {
+      let w = last[k]
+      if not has(at_of, w.label) {
+        at_of[w.label] = w.at
+        ats[len(ats)] = w.at
       }
     }
-    if not put { later[len(later)] = bi }
+    ats = sort(ats)
+    var room = {}
+    for i in 0..len(ats) {
+      if i + 1 < len(ats) { room[str(ats[i])] = ats[i + 1] - ats[i] } else { room[str(ats[i])] = -1 }
+    }
+    var taken = {}
+    var held = []
+    var at_block = {}
+    var later = []
+    let fits = fn(at, size) {
+      if has(taken, str(at)) { return false }
+      let r = room[str(at)]
+      return r < 0 or size <= r
+    }
+    let hold = fn(at, entry) {
+      taken[str(at)] = true
+      held[len(held)] = at
+      at_block[str(at)] = entry
+    }
+    for bi in 0..len(blocks) {
+      let b = blocks[bi]
+      var put = false
+      if has(at_of, b.label) {
+        let at = at_of[b.label]
+        if fits(at, size_at_off(b, at)) {
+          hold(at, { b: bi, at: at, jump: false })
+          put = true
+        } else if b.code and bi > 0 and first[b.units[0]].label != "" and fits(at, jump) {
+          hold(at, { b: bi, at: at, jump: true })
+          let moved = b.label + ":moved"
+          blocks[bi] = { label: b.label, units: b.units, code: true, moved: moved }
+          if has(at_of, moved) and fits(at_of[moved], size_at_off(b, at_of[moved])) { hold(at_of[moved], { b: bi, at: at_of[moved], jump: false }) } else { later[len(later)] = bi }
+          put = true
+        }
+      }
+      if not put { later[len(later)] = bi }
+    }
+    if not has(taken, "0") or at_block["0"].b != 0 or at_block["0"].jump { return _first(items, starts, code, owner, cross, "_start could not keep its place 0: the first layout") }
+    for at in sort(held) { order[len(order)] = at_block[str(at)] }
+    for bi in later { order[len(order)] = { b: bi, at: -1, jump: false } }
   }
-  if not has(placed, "0") or placed["0"] != 0 { return { items: items, units: first, laid: "_start could not keep its place 0: the first layout" } }
-  var order = []
-  for at in sort(held) { order[len(order)] = { b: placed[str(at)], at: at } }
-  for bi in later { order[len(order)] = { b: bi, at: -1 } }
   var out = []
   var units = []
+  var extra = []
   for i in 0..n { units[len(units)] = null }
   var off = 0
   for o in order {
     if o.at >= 0 {
-      if o.at < off { return { items: items, units: first, laid: "the field's places overlap at {o.at}: the first layout" } }
+      if o.at < off { return _first(items, starts, code, owner, cross, "the field's places overlap at {o.at}: the first layout") }
       if o.at > off {
         var zeros = []
         for g in 0..(o.at - off) { zeros[len(zeros)] = 0 }
@@ -94,17 +121,45 @@ fn place(items, starts, code, last) {
       }
     }
     let b = blocks[o.b]
-    for v in b.from..b.to {
-      let at = off
-      var i = starts[v]
-      let z = end_of(v + 1)
-      while i < z {
-        out[len(out)] = items[i]
-        off += ub.size_at(items[i], off)
-        i += 1
+    if o.jump {
+      out[len(out)] = { label: b.label }
+      out[len(out)] = x.jmp()
+      out[len(out)] = { rel32: b.moved }
+      extra[len(extra)] = { label: b.label, at: off, bytes: jump, to: [b.moved], owner: owner[b.units[0]] }
+      off += jump
+    } else {
+      var named = false
+      for v in b.units {
+        let at = off
+        var marks = []
+        var i = starts[v]
+        let z = end_of(v + 1)
+        while i < z {
+          var it = items[i]
+          if has(b, "moved") and not named and type_of(it) == "map" and has(it, "label") {
+            it = { label: b.moved }
+            named = true
+          }
+          if type_of(it) == "map" and has(it, "label") and (has(cross, it.label) or it.label == first[v].label or has(it, "inner") or (has(b, "moved") and it.label == b.moved)) { marks[len(marks)] = { at: off - at, label: it.label } }
+          out[len(out)] = it
+          off += ub.size_at(it, off)
+          i += 1
+        }
+        var label = first[v].label
+        var was = ""
+        if has(b, "moved") and v == b.units[0] {
+          label = b.moved
+          was = b.label
+        }
+        units[v] = { label: label, at: at, bytes: off - at, marks: marks, was: was }
       }
-      units[v] = { label: first[v].label, at: at, bytes: off - at }
     }
   }
-  return { items: out, units: units, laid: "field" }
+  return { items: out, units: units, extra: extra, laid: laid }
+}
+
+/** the layout with no field (code in order, then the data one block per owner), and why the field was not used */
+fn _first(items, starts, code, owner, cross, why) {
+  let f = place(items, starts, code, owner, {}, cross)
+  return { items: f.items, units: f.units, extra: [], laid: why }
 }

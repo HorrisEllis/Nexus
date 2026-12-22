@@ -1,0 +1,52 @@
+// emerge/spec/os/hardware/hardware.spec.test.eg — the hardware core's spec keeps his words and its layers (ADDENDUM 2026-12-21 (a)).
+// From the repository's folder: emerge.exe emerge/spec/os/hardware/hardware.spec.test.eg -o <exe> --test, then the exe.
+let SPEC = "emerge/spec/os/hardware/hardware.spec.eg"
+
+test "the layers under UEFI are mapped, his words kept, the firmware layer first" {
+  let t = read_file(SPEC)
+  expect find_text(t, "ADDENDUM 2026-12-21 (a) — UNDER UEFI: EVERY LAYER, THE FIRMWARE LAYER FIRST") >= 0
+  expect find_text(t, "\"we need the firmware layer each layer.\"") >= 0
+  for h in ["H0 FIRMWARE", "H1 THE MACHINE TAKEN", "H2 THE DOOR WORDS", "H3 THE LOADER FROM FIELDS", "H4 THE RUN"] { expect find_text(t, h) >= 0, h }
+}
+
+test "H0's first piece is measured and his machine is H1's first device list" {
+  let t = read_file(SPEC)
+  expect find_text(t, "H0, ITS FIRST PIECE: BUILT 2026-12-21") >= 0
+  expect find_text(t, "\"i want the fan controls. ram controls.\"") >= 0
+  expect find_text(t, "B550 AORUS ELITE AX V2") >= 0
+}
+
+test "H0's screen is measured: the hat and the word, Emerge's own firmware" {
+  let t = read_file(SPEC)
+  expect find_text(t, "H0'S SCREEN: BUILT 2026-12-21") >= 0
+  expect find_text(t, "\"outline of a top hat. white on") >= 0
+}
+
+test "H0's screen is EGX's: the scene drawn by EGX, played by the firmware, pixel for pixel" {
+  let t = read_file(SPEC)
+  expect find_text(t, "H0'S SCREEN, MADE WITH EGX'S SDK: BUILT 2026-12-21") >= 0
+  expect find_text(t, "0 of 786,432") >= 0
+  expect find_text(t, "H0'S SCREEN, A PENDULUM: BUILT 2026-12-21") >= 0
+  expect find_text(t, "H0'S SCREEN, A ROSE: BUILT 2026-12-21") >= 0
+}
+
+test "H0 hands Emerge a CRWF field in place of UEFI's tables" {
+  let t = read_file(SPEC)
+  expect find_text(t, "H0 HANDS EMERGE A CRWF FIELD") >= 0
+  expect find_text(t, "\"crwf built\"") >= 0
+}
+
+test "H0's machine is Emerge's own, in QEMU's place, its relationships by uuid" {
+  let t = read_file(SPEC)
+  expect find_text(t, "H0'S MACHINE, EMERGE'S OWN, IN QEMU'S PLACE") >= 0
+  expect find_text(t, "\"we replace qumu\"") >= 0
+  expect find_text(t, "\"we use uuids for relationships. all of them, a20\"") >= 0
+}
+
+test "H0's machine's first piece is built and measured: power-on to halt, QEMU's end, its record by uuid" {
+  let t = read_file(SPEC)
+  expect find_text(t, "H0'S MACHINE, FIRST PIECE") >= 0
+  expect find_text(t, "\"yes. using my framework for the smallest piece per piece\"") >= 0
+  expect find_text(t, "BUILT AND MEASURED 2026-12-21 (Nexus ledger e217): the first piece") >= 0
+  expect find_text(t, "RCX ffff1000, RIP ffff0c0b, CS 18, EFER 0500, halted: QEMU's measured end") >= 0
+}

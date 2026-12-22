@@ -1,0 +1,29 @@
+// lang/native/firmware/crwf.eg — H0's CRWF field (spec/os/hardware/hardware.spec.eg, H0 HANDS EMERGE A CRWF FIELD; spec/crwf.spec), what the
+// firmware hands on in place of UEFI's tables, made by Emerge as the image is made, in his box format (kinds/core/box.eg). F: its shape (the
+// spec it is made to). C: the rules the image is made under. R: which piece goes on to which. W: one entry a piece, in the order the machine
+// meets them (lang/core/warp.eg): the piece's name, address, size and SHA-256, why it is there, hash-chained to the entry before. Its uuid is
+// its chain's head, so the same image gives the same field. One unit, one job.
+use "../../core/warp.eg" as W
+use "../../../../kinds/core/box.eg" as BX
+
+/** the field's text: shape (a string), kept (the rules, strings), pieces [{ name, at, code (bytes), cause, to (a name or null) }] → text */
+fn crwf(shape, kept, pieces) {
+  var ledger = W.empty()
+  var rel = []
+  for p in pieces {
+    ledger = W.append(ledger, p.name + " at " + str(p.at) + ", " + str(len(p.code)) + " bytes, sha256 " + hex(sha256(p.code)), p.cause)
+    if p.to != null { rel = push(rel, [p.name, p.to]) }
+  }
+  let head = W.head(ledger)
+  var entries = []
+  var i = 0
+  for e in ledger {
+    entries = push(entries, _box("e" + str(i), "entry", "h0.crwf." + str(i), "", { content: e.content, cause: e.cause, prev: e.prev, hash: e.hash }, ["content", "cause", "prev", "hash"], []))
+    i = i + 1
+  }
+  let u = slice(head, 0, 8) + "-" + slice(head, 8, 12) + "-" + slice(head, 12, 16) + "-" + slice(head, 16, 20) + "-" + slice(head, 20, 32)
+  let f = { shape: shape, constraints: kept, relations: rel, head: head }
+  return BX.write([_box("h0", "crwf", "h0.crwf", u, f, ["shape", "constraints", "relations", "head"], entries)])
+}
+
+fn _box(name, kind, id, uuid, fields, order, boxes) = { name: name, kind: kind, id: id, uuid: uuid, adapts: [], fields: fields, order: order, boxes: boxes, text: null, line: 0 }
