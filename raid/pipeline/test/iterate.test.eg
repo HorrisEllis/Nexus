@@ -1,6 +1,6 @@
 // raid/pipeline/test/iterate.test.eg — iterate.eg with no model: versions handed in, so what is judged is the judging.
 use "../iterate.eg" as I
-use "../../../emerge/emerge/lang/cie/ledger_eg.eg" as LE
+use "<cie>/ledger_eg.eg" as LE
 
 fn fresh(n: string): string {
   let d = "raid/data/test-iterate-" + n + "-" + uid()

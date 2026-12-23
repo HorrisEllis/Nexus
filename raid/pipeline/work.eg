@@ -9,8 +9,8 @@ use "./questions.eg" as Q
 use "./store.eg" as S
 use "./overlap.eg" as T
 use "./wake.eg" as WK
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 fn prompt(what: string, known: map, question: string, choices: list): string {
   var k = ""

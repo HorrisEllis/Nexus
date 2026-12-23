@@ -1,8 +1,0 @@
-// lang/cie/test/release/skipped.test.eg — a name against a declaration's skip (emerge.spec ADDENDUM 2026-12-21 (SK1 b) b2; lang/cie/update/release/skipped.eg).
-use "../../update/release/skipped.eg" as skipped
-
-test "a name is skipped by itself, by *ending or by starting*, never by a part of it" {
-  let p = ["_archive", "data", ".*", "*.exe"]
-  expect skipped.skipped(p, "_archive") and skipped.skipped(p, "data") and skipped.skipped(p, ".git") and skipped.skipped(p, "core.exe")
-  expect not skipped.skipped(p, "metadata") and not skipped.skipped(p, "a.exe.made_of") and not skipped.skipped(p, "x.eg") and not skipped.skipped([], "data")
-}

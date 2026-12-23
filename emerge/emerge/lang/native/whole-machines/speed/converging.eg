@@ -1,8 +1,0 @@
-// lang/native/whole-machines/speed/converging.eg — H0's machine (spec/os/hardware/hardware.spec.eg, ITS SPEED AGAINST A BASELINE, WARP 2): the
-// whole's microseconds an instruction, event by event, read against the budget (budget.eg) with emerge/field/relationship.eg against: how far
-// its latest is, in its own swings, and whether its later events sit nearer the budget than its earlier ones (converging). The coder's; his
-// to rename.
-use "../../../../field/relationship.eg" as R
-
-/** events (events.eg) against the budget in microseconds an instruction → { distance, in_swings, closing, converging, measure, why } */
-fn converging(events, budget_us) = R.against(map(events, fn(e) = e.parts.whole), budget_us)

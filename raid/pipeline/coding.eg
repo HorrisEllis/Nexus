@@ -6,13 +6,13 @@
 //   held_by(door, model)                        → the model as the core takes it: fn(words, grammar, heat) → { text, why }
 //   code(root, door, model, ask, start, o)      → the core's tries(), with what Emerge's autocomplete knows (kept at KEEP), and saved back
 //   say_first(root, sentence)                   → { ok, source, gaps }   eg say, no model
-use "../../emerge/emerge/lang/core/coding.eg" as CO
-use "../../emerge/emerge/lang/core/autocomplete.eg" as AC
+use "<emerge>/coding.eg" as CO
+use "<emerge>/autocomplete.eg" as AC
 use "./work.eg" as WK
 use "./wake.eg" as EN
-use "../../emerge/emerge/lang/cie/from_js.eg" as FJ
-use "../../emerge/emerge/lang/cie/js/emit.eg" as EM
-use "../../emerge/kinds/core/box.eg" as bx
+use "<cie>/from_js.eg" as FJ
+use "<cie>/js/emit.eg" as EM
+use "<emerge>/box.eg" as bx
 
 let KEEP = "emerge/data/autocomplete/known.crf"
 

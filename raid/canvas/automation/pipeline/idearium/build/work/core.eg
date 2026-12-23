@@ -1,6 +1,6 @@
 // core(a, file, dir, root)  the project begun: the slotted core (emerge/core/default) laid in its folder, his words in idea/, what must hold in spec/ (PL19).
 // James Brooks, 2026-12-17: "every project starts with the slotted core and spec."
-use "../../../../../../../emerge/emerge/lang/cie/core/tree/find.eg" as T
+use "<core>/tree/find.eg" as T
 use "./uuid.eg" as U
 /** the project's folder, from its spec file */
 fn project(file) {

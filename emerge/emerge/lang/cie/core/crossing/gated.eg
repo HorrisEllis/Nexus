@@ -1,9 +1,0 @@
-// gated(db, goal, gaps) → null, or { id, why }: what was proven for this goal is not undone.
-use "../../../core/regression.eg" as RG
-fn gated(db, goal, gaps) {
-  var best = []
-  if has(db.tables.proven, goal) { best = [{ target: goal, gaps: db.tables.proven[goal].gaps }] }
-  let r = RG.gate(best, { target: goal, gaps: gaps })
-  if r.ok { return null }
-  return { id: "regression", why: r.why }
-}

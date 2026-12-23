@@ -1,2 +1,0 @@
-// lang/native/efi/screen/width.eg — surface_width.
-fn rt_b_surface_width() { return rt_mknum(e_w) }

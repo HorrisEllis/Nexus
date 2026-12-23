@@ -14,7 +14,7 @@
 //   all(dir)                                  → every idea kept, oldest first
 //   by_ref(dir, ref)                          → the idea with that ref, or null
 use "../store.eg" as S
-use "../../../emerge/emerge/lang/core/when.eg" as T
+use "<emerge>/when.eg" as T
 
 let HEX = "0123456789abcdef"
 

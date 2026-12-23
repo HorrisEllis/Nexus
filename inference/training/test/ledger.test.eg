@@ -3,8 +3,8 @@
 // --target windows, then t.exe from an empty folder. Each line TL-nn PASS or FAIL; the last line the count; exit 1 when one failed.
 use "../ledger.eg" as T
 use "../../jobs/jobs.eg" as J
-use "../../../emerge/kinds/convert/box-value.eg" as BV
-use "../../../emerge/kinds/core/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
 
 if path_exists("_archive/retired-2026-12-16/inference/door.eg") {
   print("run this from an empty folder: it writes and removes files under inference/inference.database")

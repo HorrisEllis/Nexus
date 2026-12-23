@@ -4,8 +4,8 @@
 use "../chats/claude-export.eg" as CC
 use "../chats/chatgpt-export.eg" as CG
 use "../chats/ledger.eg" as CL
-use "../../emerge/emerge/lang/cie/ledger.eg" as L
-use "../../emerge/emerge/lang/cie/ledger_file.eg" as LF
+use "<cie>/ledger.eg" as L
+use "<cie>/ledger_file.eg" as LF
 
 var passed = 0
 var failed = 0

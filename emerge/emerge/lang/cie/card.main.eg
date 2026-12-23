@@ -1,3 +1,0 @@
-// lang/cie/card.main.eg — prints the card (cie/card.eg) for the Emerge rung. Run from emerge/emerge: eg run lang/cie/card.main.eg
-use "./card.eg" as C
-print(C.card("lang"))

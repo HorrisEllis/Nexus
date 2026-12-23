@@ -3,7 +3,7 @@
 // perminantly." · "please be conservative."
 // Run from Nexus's folder: emerge.exe cos/declaration/declaration.test.eg -o <exe> --target windows, then the exe (exit 0 passes).
 use "./declaration.eg" as D
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/convert/box-value.eg" as bv
 
 var passed = 0
 var failed = 0

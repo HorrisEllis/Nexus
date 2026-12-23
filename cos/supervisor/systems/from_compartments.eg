@@ -4,7 +4,7 @@
 // The engines a system declares on demand (engines.eg) are in it too, idle: started only when COS asks.
 // CA12 (c), docs/2026-11-02-cos-the-application-phasemap.spec.
 use "../../declaration/declaration.eg" as decl
-use "../../../emerge/kinds/core/box.eg" as box
+use "<emerge>/box.eg" as box
 use "./settings.eg" as _settings
 use "./engines.eg" as _engines
 let S = _settings.settings()

@@ -1,8 +1,8 @@
 // frame(path) — { id, name, steps: [{ id, section, does, takes, gives }], why }: his .framework's steps, in its own order (each after what it waits on) (spec ADDENDUM (k) BR8).
 // Read from the framework's own ```eg framework-steps block with Emerge's box reader, the shape raid/pipeline/framework.eg reads (block_of); that reader is not
 // used here because its closures are not in the native subset yet. why: "" read, else what is wrong, said in the thought
-use "../../../../emerge/kinds/core/box.eg" as B
-use "../../../../emerge/kinds/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
 use "./find.eg" as Fi
 let OPEN_EG = "```eg framework-steps"
 fn _none(why) = { id: "", name: "", steps: [], why: why }

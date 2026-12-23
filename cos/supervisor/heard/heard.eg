@@ -5,8 +5,8 @@
 // place: the folder cores meet in (Emerge pulse/meet.eg place); pulse: their pulse (every_ms, misses). Nothing about where a core lives is used: a core
 // is its fingerprint, wherever it was started from. Each fingerprint is asked "is" once (pulse/reach.eg), which writes nothing in the core asked, and
 // its name is kept in known while it beats; one that did not answer is asked again a minute later, not every tick. One that stops beating is forgotten.
-use "../../../emerge/emerge/lang/cie/core/pulse/meet.eg" as meet
-use "../../../emerge/emerge/lang/cie/core/pulse/reach.eg" as reach
+use "<core>/pulse/meet.eg" as meet
+use "<core>/pulse/reach.eg" as reach
 fn heard(place, pulse, known, now) {
   var cores = []
   var k = {}

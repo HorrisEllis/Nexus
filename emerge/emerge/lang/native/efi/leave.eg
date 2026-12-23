@@ -1,8 +1,0 @@
-// lang/native/efi/leave.eg — the end of the program.
-// the end of the program: back to the firmware
-fn efi_leave(code) {
-  var status = code
-  if code != 0 { status = code | (1 << 63) }
-  efi_boot(216, efi_image(), status, 0, 0, 0)
-  return 0
-}

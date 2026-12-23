@@ -1,6 +1,6 @@
 // load(f)  a hat read from its file, every field it may hold filled; null when there is no file, a raise when it does not parse
-use "../../../emerge/kinds/convert/box-value.eg" as BV
-use "../../../emerge/kinds/core/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
 use "../hat/empty.eg" as E
 fn load(f) {
   if not path_exists(f) { return null }

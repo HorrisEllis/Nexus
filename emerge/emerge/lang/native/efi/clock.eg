@@ -1,8 +1,0 @@
-// lang/native/efi/clock.eg — the machine's own clock.
-fn efi_clock(to) {
-  let t = efi_page(96)
-  if efi_at(mem_get(efi_table() + 88), 24, t, 0, 0, 0, 0) != 0 { return -5 }   // GetTime
-  mem_set(to, efi_seconds(t))
-  mem_set(to + 8, mem_get(t + 8) & 4294967295)
-  return 0
-}

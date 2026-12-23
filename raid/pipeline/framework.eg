@@ -14,8 +14,8 @@
 //     "run": <an engine step>?, "check": <a gate>?, "when": { left, op, value }? }] }
 // A step with no run asks an agent to do its section, given what it takes; the agent's reply is what it gives.
 
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 let OPEN = "```json framework-steps"
 // what a step can run, each by name (2026-11-09, his "Also .pipelines and .macros"): any engine step (run), a framework (recursive), a pipeline,

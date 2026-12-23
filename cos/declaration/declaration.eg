@@ -11,8 +11,8 @@
 //   text_of(name, value, why)  → the declaration as compartment.eg text; refused unless it reads back equal to value
 //   write(dir, name, value, why) → the path written (beside it first, then moved: never half a file); refused if dir already declares itself
 // Built for COS's JavaScript with: node emerge/emerge/lang/eg.js build cos/declaration/declaration.eg -o cos/declaration/eg-build
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 let FILE = "compartment.eg"
 

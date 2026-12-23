@@ -1,8 +1,0 @@
-// write(db, kind, body) → db: one entry, into the tables now and into the file at the next flush. Its place in the chain is db.seq.
-use "./fold.eg" as _fold
-fn write(given, kind, body) {
-  var db = given
-  db.seq = db.seq + 1
-  db.pending[len(db.pending)] = { kind: kind, body: body }
-  return _fold.fold(db, kind, body)
-}

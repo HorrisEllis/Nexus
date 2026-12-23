@@ -6,8 +6,8 @@
 //   about(w, gap)                      what the spec says of it, and nothing else of the spec
 //   ask(door, gap, about, lens, freely)  one of its choices, or "not sure"; lens null: asked plainly
 //   agree(said, of)                    { answer, n, of }: answer null when no one answer has more than half
-use "../../../emerge/kinds/core/box.eg" as box
-use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 let UNSURE = "not sure"
 
 fn lenses(dir) {

@@ -1,7 +1,7 @@
 // raid/pipeline/lenses/fill.trial.eg  fill.eg measured (SE21): gaps whose answer is known and gaps that cannot be known, with his lenses and without them the
 // same number of times. The gaps are the coder's, not his: his own are the real test.   fill.trial <door> <lenses folder>
-use "../../../emerge/kinds/spec/written.eg" as W
-use "../../../emerge/kinds/spec/slotted.eg" as S
+use "<emerge>/spec/written.eg" as W
+use "<emerge>/spec/slotted.eg" as S
 use "./fill.eg" as F
 fn _spec(purpose, rec, fields, ev, says) = "# T\n\n## 0. Purpose\n\n" + purpose + "\n\n```\n" + rec + " \{\n  id: UUID\n" + join(map(split(fields, ";"), fn(f) = "  " + trim(f)), "\n") + "\n\}\n```\n\n- `" + lower(rec) + "." + ev + "` — " + says + "\n"
 let KNOWN = [

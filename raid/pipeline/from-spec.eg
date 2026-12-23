@@ -7,9 +7,9 @@
 //   from-spec build <spec> <folder> <emerge>   <folder>/<name>-core holds the core folded, <folder>/<name>/ui/shape.eg its shape. Each step is one line; the last is "done <name>" or "no <why>"
 //                                              a folder of the one in use, after it: what that one keeps goes on into the new one
 //                                              <emerge>: the folder of core.exe, emerge.exe's bin, and core/default (Nexus's emerge/emerge)
-use "../../emerge/kinds/spec/written.eg" as W
-use "../../emerge/kinds/spec/slotted.eg" as S
-use "../../emerge/kinds/spec/fielded.eg" as E
+use "<emerge>/spec/written.eg" as W
+use "<emerge>/spec/slotted.eg" as S
+use "<emerge>/spec/fielded.eg" as E
 
 // the first spec, in fields (SE23): .eg all the way
 let FIRST = "// what is inside \" \" is yours to change. a field's type: string, num, int 0..10, UUID, timestamp, or the choices it has: 'idea' | 'done'\nfield my_tool : spec \{\n  title = \"My tool\"\n  purpose = \"Say in a line what it is for.\"\n\n  field Thing : record \{\n    id = \"UUID\"\n    title = \"string\"\n    stage = \"'idea' | 'doing' | 'done'\"\n  \}\n\n  field happens : events \{\n    thing.added = \"fired when a thing is put down.\"\n    thing.moved_on = \"fired when its stage is changed.\"\n  \}\n\}\n"

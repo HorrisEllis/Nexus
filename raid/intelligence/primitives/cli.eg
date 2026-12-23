@@ -9,8 +9,8 @@
 use "./graph.eg" as G
 use "./rating.eg" as RA
 use "./attack.eg" as AT
-use "../../../emerge/kinds/core/box.eg" as box
-use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 let a = args()
 var cmd = "help"

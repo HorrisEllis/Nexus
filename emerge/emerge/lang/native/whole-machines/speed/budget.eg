@@ -1,5 +1,0 @@
-// lang/native/whole-machines/speed/budget.eg — H0's machine (spec/os/hardware/hardware.spec.eg, ITS SPEED AS A FIELD): the budget an instruction
-// in microseconds, from a play: its milliseconds over its instructions. The coder's; his to rename.
-
-/** the budget an instruction in microseconds */
-fn budget(ms, instructions) = ms * 1000 / instructions

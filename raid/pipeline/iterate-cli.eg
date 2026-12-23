@@ -7,7 +7,7 @@
 // A .pieces file: field <name> : pieces { field <piece> : piece { params, does, shown = ["ask -> gives"], kept = ["ask -> gives"] } … }
 use "./iterate.eg" as I
 use "./iterate-emerge.eg" as IE
-use "../../emerge/kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 
 let DOOR = "http://127.0.0.1:3749"
 let NATIVE = "emerge/emerge/lang/native/bin/emerge.exe"

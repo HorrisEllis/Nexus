@@ -4,7 +4,7 @@
 // Every output of a build goes up as a line (a refusal, a repair, a pass, a rule that broke a body); a repair becomes a rule only on his
 // three-gap rule (three refused bodies made to compile by the same change, none broken); rules come down before the compiler and in the brief.
 // Pure: the rung (cos/build/rung.cjs) carries the lines to cos/data/build/upstream.stream and back.
-use "../../../emerge/emerge/lang/core/autocorrect.eg" as A
+use "<emerge>/autocorrect.eg" as A
 
 let WORDCH = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
 

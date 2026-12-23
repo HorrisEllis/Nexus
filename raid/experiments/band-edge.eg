@@ -5,7 +5,7 @@
 // Run experiments. Prove comps". The fixture (raid/experiments/cos-signals-2026-12-09.json) is COS's ledger on his machine, numbers and times
 // only. Each reading is judged against the readings before it (a window), the way CFR reads live. Grade C: the readings were run before any
 // prediction was written (docs/PROOF-OF-COMPETENCY.md, rules of evidence).
-use "../../emerge/emerge/field/wave.eg" as W
+use "<field>/wave.eg" as W
 
 fn last_three(xs: list): list {
   let n = len(xs)

@@ -15,8 +15,8 @@
 //   last_in(root, except, chat)    → the newest other request of that chat (no chat: as last); a new chat starts clean
 // 2026-12-09 — his: "raid creates a compartment each request." · "i want each chat/request in a new compartment." A request asked in a chat
 // lives in it, raid/copilot/data/compartments/<chat>/requests/<request>/ (RAID's home.eg says the place); one already kept is found where it is.
-use "../../../emerge/kinds/core/box.eg" as box
-use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 use "../../../raid/pipeline/home.eg" as HOME
 
 let DIR = "inference/brain/data/compartments"

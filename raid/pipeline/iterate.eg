@@ -17,8 +17,8 @@
 //   status(dir)                  → every piece: state, held, of, turns
 // o: { hold: turns before a piece that is stuck is held for him (a gap, never a failure), polish: turns spent making a finished piece faster }
 use "./store.eg" as S
-use "../../emerge/emerge/lang/cie/crf.eg" as CRF
-use "../../emerge/emerge/field/wave.eg" as W
+use "<cie>/crf.eg" as CRF
+use "<field>/wave.eg" as W
 
 fn _file(dir: string, id: string): string = dir + "/" + id + ".contract"
 fn _ledger(dir: string, id: string): string = dir + "/" + id + ".ledger.eg"

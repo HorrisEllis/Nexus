@@ -1,3 +1,0 @@
-// lang/native/efi/screen/with.eg — surface_with: the firmware's keys do not say what is held with them.
-// what a bare screen has no use for, answered as it is: it is always whole, has no pointer yet, nothing is dropped on it and no picker is there
-fn rt_b_surface_with() { return rt_mknum(0) }

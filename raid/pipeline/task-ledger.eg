@@ -18,9 +18,9 @@
 //   finish(dir, id, ok, why)     → done (what it gives met) or failed (why kept); in the ledger
 //   progress(dir)                → { done, failed, running, open, total, percent }
 use "./tasks.eg" as TK
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
-use "../../emerge/emerge/lang/cie/ledger_eg.eg" as L
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
+use "<cie>/ledger_eg.eg" as L
 use "../../inference/chat/working/chat.eg" as CH
 
 fn _list(v: any): list {

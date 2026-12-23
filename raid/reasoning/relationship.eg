@@ -14,8 +14,8 @@
 //       deepening   moving together more now than then
 //       flattening  moving together less now than then
 //       stable      otherwise; insufficient_data under three steps together
-use "../../emerge/emerge/field/relationship.eg" as R
-use "../../emerge/emerge/field/wave.eg" as W
+use "<field>/relationship.eg" as R
+use "<field>/wave.eg" as W
 use "./regime.eg" as G
 
 fn last_break(relation: list): any {

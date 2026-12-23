@@ -9,7 +9,7 @@ use "../../supervisor/systems/systems.eg" as systems
 use "../../supervisor/watch/watch.eg" as watch
 use "../../supervisor/heard/heard.eg" as heard
 use "../../supervisor/heard/pulse_of.eg" as pulse_of
-use "../../../emerge/emerge/lang/cie/core/pulse/meet.eg" as meet
+use "<core>/pulse/meet.eg" as meet
 let a = args()
 var root = "."
 var ticks = 0

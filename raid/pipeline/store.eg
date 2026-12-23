@@ -3,8 +3,8 @@
 // back by emerge/kinds/convert/box-value.eg, the one place that shape is decided; a file that does not read back is refused, said.
 //   save(path, kind, v)  → writes v (a map) as one field of that kind
 //   load(path)           → the map again
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 fn _id(kind: string, path: string): string {
   let parts = split(replace(path, "\\", "/"), "/")

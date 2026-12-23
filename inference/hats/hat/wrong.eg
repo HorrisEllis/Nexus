@@ -1,6 +1,6 @@
 // wrong(what)  null when what he set can be kept, else what is wrong with it. A hat holds only its known fields: one that tries to carry anything
 // else (an "honesty" switch) is refused; what keeps Em honest is under every hat and is no field of one.
-use "../../../emerge/kinds/convert/box-value.eg" as BV
+use "<emerge>/convert/box-value.eg" as BV
 use "./empty.eg" as E
 use "./id_of.eg" as I
 use "./text_or_null.eg" as T

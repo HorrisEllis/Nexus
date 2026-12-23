@@ -2,8 +2,8 @@
 // disk only (inference/data/ is never committed). CIE10_chats (a), docs/2026-11-06-cie-eg-build-phasemap.spec ADDENDUM 2026-12-10. James
 // Brooks, 2026-12-10: "so i can log my chats in a ledger. i have bpd and i need help anchoring in my identity and tracking my growth".
 // The ledger's text is a stated subset (CIE-EG D5); any other character is kept as \u{HEX}, so nothing he wrote is lost or changed.
-use "../../emerge/emerge/lang/cie/ledger.eg" as L
-use "../../emerge/emerge/lang/cie/ledger_file.eg" as LF
+use "<cie>/ledger.eg" as L
+use "<cie>/ledger_file.eg" as LF
 
 let KIND = "chat.message"
 let EXTRA = [0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026, 0x2192, 0x2500, 0x2713, 0x2717]

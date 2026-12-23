@@ -1,2 +1,0 @@
-// lang/native/efi/screen/corners.eg — surface_corners: a bare screen has none.
-fn rt_b_surface_corners(mv) { return NULL }

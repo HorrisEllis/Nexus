@@ -9,7 +9,7 @@
 use "./store.eg" as S
 use "./work.eg" as W
 use "./iterate.eg" as I
-use "../../emerge/emerge/lang/core/autocorrect.eg" as A
+use "<emerge>/autocorrect.eg" as A
 
 // Emerge on one page for a model that has never seen it; from the rung's (raid/pipeline/build/rung.cjs CARD), as data
 let CARD = join([

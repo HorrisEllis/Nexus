@@ -1,3 +1,0 @@
-// lang/native/fingerprint.eg — (j) (spec/os/kernel/kernel.spec.eg ADDENDUM 2026-12-21 (j)): the first line of a version's words, the sha256 of the
-// piece's bytes with every address blanked (version.eg writes it). One unit, one job.
-fn fingerprint(words) = split(words, "\n")[0]

@@ -16,7 +16,7 @@
 //   compare(dir, ids, line)                    → { versions: [{ id, name, passed, measures }], passed: [ids], best: id or null, anomalies }
 //   keep(dir, id, why)                         → his pick becomes the line (the branch met, "kept as the line"); the others stay, aside
 use "./branch.eg" as BR
-use "../../emerge/emerge/field/wave.eg" as W
+use "<field>/wave.eg" as W
 
 fn fork(dir: string, parent: string, gate: string, ways: list): list {
   var out = []

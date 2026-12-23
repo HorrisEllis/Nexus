@@ -1,2 +1,0 @@
-// lang/native/efi/screen/is_full.eg — surface_is_full: a bare screen is always whole.
-fn rt_b_surface_is_full() { return TRUE }

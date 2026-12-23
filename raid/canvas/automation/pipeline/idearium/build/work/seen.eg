@@ -1,7 +1,7 @@
 // seen(dir, name)  { ok, came, why, off }: the last step of every build (EMB24 (b) iii FS2). The project's core built again with all its slots now hold, and opened,
 //   so each file the build wrote is in its line; then its own database read, as core line reads it, to say what it holds.
 // James Brooks, 2026-12-19: "this should all be showing in the automation engine canvas pipeline, as steps." · "yes. fix it. do it right"
-use "../../../../../../../emerge/emerge/lang/cie/core/database/database.eg" as Db
+use "<core>/database/database.eg" as Db
 use "./core.eg" as C
 use "./root.eg" as Ro
 fn seen(dir, name) {

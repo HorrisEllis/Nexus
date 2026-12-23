@@ -1,1 +1,0 @@
-fn add_cont(acc: num, b: num): num = (acc << 6) | (b & 0x3F)

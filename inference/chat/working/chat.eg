@@ -15,9 +15,9 @@
 //   remove(root, id)          → the compartment gone for good (his "delete")
 //   uploads(root, id)         → the folder his uploads go in, made
 //   carry(root, from)         → the old one-file history (data/chat/turns.jsonl) carried into one chat, "Earlier Chat", once; the file untouched
-use "../../../emerge/kinds/core/box.eg" as box
-use "../../../emerge/kinds/convert/box-value.eg" as bv
-use "../../../emerge/emerge/lang/cie/ledger_eg.eg" as LE
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
+use "<cie>/ledger_eg.eg" as LE
 use "./request.eg" as R
 
 let CORE = "compartment.eg"

@@ -1,8 +1,8 @@
 // inference/jobs/jobs.eg — every job kept on disk as it changes, one .eg box a job (emerge/kinds/job.eg), so a restart of inference resumes what was
 // waiting and still answers what was done. His law, 2026-11-14: "stop using memory for storage. persistence is non negiatiable until the
 // contract has been fullfilled, or dag is complete". 2026-12-05: "no json!! emerge only." In inference's own data folder (AXIOMS §5.9).
-use "../../emerge/kinds/convert/box-value.eg" as BV
-use "../../emerge/kinds/core/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
 
 let DIR = "inference/inference.database/jobs"
 

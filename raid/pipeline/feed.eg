@@ -8,8 +8,8 @@
 //   context(g)                             → what the finished steps gave, for the next step to read
 //   step(g, task, result)                  → cross the task's result into the field; { field, verdict }   (result: { ok, gives:{k:v}, why })
 //   gaps(g, task)                          → the task's needs the field does not yet hold (its constraints, as gaps to fill)
-use "../../emerge/emerge/lang/cie/crf.eg" as C
-use "../../emerge/kinds/core/box.eg" as bx
+use "<cie>/crf.eg" as C
+use "<emerge>/box.eg" as bx
 
 // a field key from a condition id: letters, digits and _ only (a ledger field name holds no spaces), so "the end state" → "the_end_state"
 fn _key(s: string): string {

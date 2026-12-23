@@ -32,7 +32,7 @@ use "./ledger_eg.eg" as LE
 use "./ledger.eg" as L
 use "./observe.eg" as OB
 use "../core/primitives.eg" as PR
-use "../../../kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 use "./sigma_delta.eg" as SD
 use "../core/regression.eg" as RG
 

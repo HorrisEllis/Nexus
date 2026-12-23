@@ -26,8 +26,8 @@
 //                                    say(model, text, grammar) → { text, why }: the door's answer (work.eg say_held)
 use "./task-ledger.eg" as TL
 use "./tasks.eg" as TK
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 // a file is Emerge: .eg, or one of Emerge's kinds, read from emerge/kinds each time (his: "no js, json , or anything thats not emerge.";
 // the 3b named notes/core.py when any extension was let through, 2026-12-09)

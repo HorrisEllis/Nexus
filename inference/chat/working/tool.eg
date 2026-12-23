@@ -8,8 +8,8 @@
 //   pick(tools, words, top)      → the tools to hand the model: the best matches, at most top; none matching → the ones marked first
 //   uses(root, name)             → what the tool did lately (newest last)
 //   used(root, name, one, keep)  → one use added to the tool's uses.eg, the newest keep kept
-use "../../../emerge/kinds/core/box.eg" as box
-use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 let DIR = "inference/chat/compartments/tools"
 

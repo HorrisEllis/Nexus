@@ -1,7 +1,7 @@
 // questions(root, n)  his questions for a gap, word for word, in order: what is impossible, the smallest piece (decompose.framework.eg), then one of his lenses, another
 // each time the same gap comes back (PL19 I)
 let LENSES = ["first-principles", "negative-space", "what-if", "inverse-thinking", "contrast-thinking", "counterfactuals"]
-use "../../../../../../../emerge/kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 fn questions(root, n) {
   var l = []
   let p = bx.parse(read_file(root + "/raid/pipeline/frameworks/decompose.framework.eg"), [])

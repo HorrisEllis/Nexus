@@ -1,7 +1,7 @@
 // lenses(names) — { lenses: [{ id, does, asks, gives }], unknown: [names] }: his lenses (raid/pipeline/lenses/*.lens), read where they are, never copied. The hat's names, in its
 // order; none named, all of them; tension, the integrator, always last. A hat cannot make them none: names that are all unknown give all (spec ADDENDUM (k) BR6, BR9)
-use "../../../../emerge/kinds/core/box.eg" as B
-use "../../../../emerge/kinds/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
 use "./find.eg" as Fi
 let HOME = "raid/pipeline/lenses"
 fn _one(dir, name) {

@@ -1,3 +1,0 @@
-// settings()  his leverage's one number. threshold: where slope stops helping and starts to cost. 1.0 is the placeholder in his own spec
-// (docs/2026-11-08-pipeline-canvas-phasemap.spec: "the 1 in the examples is a placeholder, not his number"): his to set.
-fn settings() = { threshold: 1.0 }

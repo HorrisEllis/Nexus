@@ -1,5 +1,0 @@
-// emerge/lang/core/truth.eg — Emerge's own truth test. James Brooks, 2026-12-14: "I want it mine. Zero js." Only null and false are false;
-// everything else — 0, "", [], {}, any value — is true. His rule, not JavaScript's (JS makes 0 and "" false; Emerge does not). x is read once,
-// so a condition that calls a function calls it exactly once. This is where a converted JavaScript condition gets its truth, in pure Emerge,
-// never through a js shim. The name is the coder's; his to rename (§16.8).
-fn t(x) = x != null and x != false

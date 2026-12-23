@@ -1,8 +1,0 @@
-// emerge/lang/cie/test/unfired_wire.test.eg — the space between two that both ran (emerge/spec/core.spec.eg ADDENDUM 2026-12-19 UF3). Run as unfired.test.eg is.
-use "../core/crossing/unfired.eg" as U
-test "a wire nothing crossed, between two that both ran, is the space between them" {
-  let t = { hooks: { "A.go": { way: "in" }, "B.got": { way: "in" } }, wires: { "A.gave -> B.got": {} }, commands: { "A.go": { asked: 4 }, "B.got": { asked: 2 } }, relationships: {}, behaviors: {}, functions: { "A.f": {} } }
-  let l = U.never(t)
-  expect len(l) == 2 and l[0].what == "A.gave -> B.got" and l[0].lens == "interstitial-space" and l[0].tension == 2, json(l)
-  expect l[1].what == "A.f" and l[1].is == "function"
-}

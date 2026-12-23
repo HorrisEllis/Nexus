@@ -3,7 +3,7 @@
 // James Brooks, 2026-12-09: "build the .condition and .task nodes. tasks can be a lot. look at the phases, the spec"
 use "../tasks.eg" as T
 use "../framework.eg" as F
-use "../../../emerge/kinds/core/box.eg" as box
+use "<emerge>/box.eg" as box
 
 let MAP = "docs/2026-10-17-system-drawbridge-phasemap.spec"
 

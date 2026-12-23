@@ -1,2 +1,0 @@
-// lang/native/efi/screen/pick.eg — surface_pick: no picker is there; the answer is that nothing was picked.
-fn rt_b_surface_pick(title, endings) { return NULL }

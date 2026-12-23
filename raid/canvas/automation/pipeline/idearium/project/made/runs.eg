@@ -1,5 +1,5 @@
 // runs(w, js, sets, dir, root)  what a function says for each set of inputs, to two places: [text], or null when it does not read, build or answer with numbers
-use "../../../../../../../emerge/emerge/lang/cie/from_js.eg" as FJ
+use "<cie>/from_js.eg" as FJ
 fn runs(w, js, sets, dir, root) {
   let e = FJ.translate(js, "the local model's answer for " + w.name, "js/js.eg")
   if not e.ok { return null }

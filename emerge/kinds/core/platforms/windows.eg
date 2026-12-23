@@ -1,22 +1,0 @@
-ÀÁ	shaped_byCemerge/kinds/core/platforms/platforms.spec.eg#spec.platform.windowssynced@5223cf71115889f2b526170dc23843a421a0209e15565294564166978aadf2aeby2James Brooks, 2026-12-13: Crf-cie-eg is everything­// emerge/kinds/core/platforms/windows.eg ”@ the Windows platform's core: rt.eg, then rt_win.eg after it, one module (win_sys6 answers rt.eg's
-// system calls). His, 2026-12-13: "Nothing should be hard coded."
-box windows : core id "platform.windows" uuid "c209df2d-e26a-451a-9528-9e27c0aae893" {
-  bundle = [["rt", "4709c28b-a192-4b8b-97bc-337324049668"], ["rt_win", "74278f1d-0450-4cec-935e-513d7fedbc9e"]]
-  start = [["win_start", "d14ccddb-e4c5-4530-8c57-db050e10832e"]]
-  end = [["win_end", "b67ee68c-502e-4ac2-b3ae-9786d1fd879f"]]
-  code = [["win_memory", "8ef7b99d-32b0-4e97-99d9-de1bae806208"], ["win_window", "cf7bd6ca-7ce7-46b2-a161-bd502249e482"], ["win_service", "4834442b-e0f6-49ea-9aef-150913bb5369"]]
-  system = "kernel32"
-  file = "pe"
-  suffix = ".exe"
-  backslashes = true
-  calls = "win_sys6"
-  ready = ""
-  answers = [["proc_run", "rt_w_proc_run"], ["proc_start", "rt_w_proc_start"], ["proc_start_io", "rt_w_proc_start_io"], ["proc_wait", "rt_w_proc_wait"], ["proc_wait_ms", "rt_w_proc_wait_ms"], ["proc_signal", "rt_w_proc_signal"], ["list_dir", "rt_w_list_dir"], ["hold_file", "rt_w_hold_file"], ["drop_file", "rt_w_drop_file"], ["remove_path", "rt_w_remove_path"], ["move_path", "rt_w_move_path"], ["packet_listen", "rt_w_packet_listen"], ["packet_send", "rt_w_packet_send"], ["packet_read", "rt_w_packet_read"], ["packet_close", "rt_w_packet_close"]]
-  library = "KERNEL32.dll"
-  hands = [[3, "r8"], [4, "r9"], [1, "rcx"], [2, "rdx"]]
-  room = 32
-  stack = 67108864
-  sets = []
-  doors = ["surface_", "speaker_", "net_", "proc_pid", "env_set", "service_"]
-}
-f‚írÎÿÙ¥ìtûxñJ˜½ñóåQÊÐð

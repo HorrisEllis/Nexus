@@ -4,8 +4,8 @@
 use "../route/route.eg" as R
 use "../engine/engine.eg" as E
 use "../jobs/jobs.eg" as J
-use "../../emerge/kinds/convert/box-value.eg" as BV
-use "../../emerge/kinds/core/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
 
 var passed = 0
 var failed = 0

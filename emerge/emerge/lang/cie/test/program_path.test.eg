@@ -1,6 +1,0 @@
-// lang/cie/test/program_path.test.eg — program_path(): where the program that runs is (2026-12-16; a core looks for its parts where it lives).
-test "it is a whole path, / between its folders, and a file is there" {
-  let p = program_path()
-  expect path_exists(p), p
-  expect find_text(p, "\\") < 0 and len(split(p, "/")) > 2, p
-}

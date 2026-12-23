@@ -1,5 +1,5 @@
 // judge(w, js, dir, root, shown)  { ok, why, eg, held }: the function made Emerge (from_js), built, and run on every example, those the model saw and the one it did not
-use "../../../../../../../emerge/emerge/lang/cie/from_js.eg" as FJ
+use "<cie>/from_js.eg" as FJ
 fn judge(w, js, dir, root, shown) {
   let e = FJ.translate(js, "the 3b's answer for " + w.name, "js/js.eg")
   if not e.ok { return { ok: false, eg: "", held: [], why: "It could not be read: " + join(map(get(e, "refused", []), fn(x) = str(x)), "; ") + " " + str(get(e, "why", "")) + ". Write it plainer." } }

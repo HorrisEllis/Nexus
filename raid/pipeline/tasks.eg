@@ -20,8 +20,8 @@
 //   gave(g, id, given)       → g with that task done and only what it gave met (a branch), every give when given is null
 //   write(dir, g)            → one file per node, <id>.condition and <id>.task, each a field of its kind (emerge/kinds/core/box.eg)
 use "./phase.eg" as P
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 fn _lower(s) = lower(str(s))
 

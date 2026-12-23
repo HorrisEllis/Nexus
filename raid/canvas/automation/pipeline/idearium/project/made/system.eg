@@ -1,8 +1,8 @@
 // system.eg  a system that keeps things, built a task at a time (EMB23): what is kept and what is kept of each (an idea), the spec, what the spec says, each gap filled, the whole, the core, its face, the piece used.
 // system(road, name) the tasks it begins with · system_does(p, s, t, tasks) one of them done, as does.eg's. James Brooks, 2026-12-18: "this is meant to be autonomous. why does it need me to answer them?"
-use "../../../../../../../emerge/kinds/spec/written.eg" as W
-use "../../../../../../../emerge/kinds/spec/slotted.eg" as S
-use "../../../../../../../emerge/kinds/spec/fielded.eg" as E
+use "<emerge>/spec/written.eg" as W
+use "<emerge>/spec/slotted.eg" as S
+use "<emerge>/spec/fielded.eg" as E
 use "../../build/work/ask.eg" as Q
 use "../../build/work/core.eg" as C
 use "../../build/work/piece.eg" as Pi

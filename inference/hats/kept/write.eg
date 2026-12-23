@@ -1,6 +1,6 @@
 // write(f, h)  written and read back equal, or it raises: a hat is never half kept
-use "../../../emerge/kinds/convert/box-value.eg" as BV
-use "../../../emerge/kinds/core/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
 use "./load.eg" as L
 fn write(f, h) {
   write_file(f, B.write([BV.as_box(h.id, "hat", "inference.hat." + h.id, h)]))

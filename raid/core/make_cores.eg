@@ -18,7 +18,7 @@
 // A core file this did not make is never overwritten. A system with no compartment.eg (COS) is made from its folder alone.
 use "<emerge>/box.eg" as bx
 use "<cie>/crf.eg" as D
-use "../../emerge/emerge/lang/cie/units.eg" as U
+use "<cie>/units.eg" as U
 
 let SKIP = ["_archive", "node_modules", "data", "archetype", ".git", "phases", "test", "tests", "docs"]
 let MARK = "— the core file of "

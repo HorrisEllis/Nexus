@@ -1,6 +1,6 @@
 // part(a, dir, root)  the core's part: what is typed and what is worked out from it, kept by the core. Then the core is built and asked the whole example through
 // its own program, and must answer it; last it is asked what each value starts with, so that is what it holds
-use "../../../../../../../emerge/kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 use "./core.eg" as C
 use "./uuid.eg" as U
 fn _ask(dir, a, ins, exe) {

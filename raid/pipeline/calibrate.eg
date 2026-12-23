@@ -13,9 +13,9 @@
 //   load(root, model) / save(root, cal) → kept in RAID's data, raid/data/calibration/<model>.eg, with every run's accuracy (the series)
 // ask(words) → { text, why }: the model, passed in, held to the attack's grammar by the caller; nothing here names a model door or a port.
 use "./decompose.eg" as D
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
-use "../../emerge/emerge/field/wave.eg" as Wv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
+use "<field>/wave.eg" as Wv
 
 let DIR = "raid/data/calibration"
 let LINK = "[\{\"href\":\"https://iana.org/help/example-domains\",\"text\":\"Learn more\"\}]"

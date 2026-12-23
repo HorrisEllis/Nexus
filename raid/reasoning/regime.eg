@@ -13,7 +13,7 @@
 //       oscillatory: its swing grew grow_periods (learned: 3, his) periods running
 //       degraded: a value of the latest period past the history's own band, the way its gap runs (wave.eg)
 //       stable otherwise; insufficient_data until it has a rhythm and two periods
-use "../../emerge/emerge/field/wave.eg" as W
+use "<field>/wave.eg" as W
 
 fn magnitude(x: num): num = max(x, 0 - x)
 

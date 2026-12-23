@@ -1,2 +1,0 @@
-// lang/native/efi/screen/height.eg — surface_height.
-fn rt_b_surface_height() { return rt_mknum(e_h) }

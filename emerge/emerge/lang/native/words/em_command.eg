@@ -1,6 +1,0 @@
-// lang/native/words/em_command.eg — em_command("Function", …) or em_command("library:Function", …): the machine is asked for one of its functions by its
-// name, with as many values as it takes. The name is said when the program is built; none can be made up while it runs. The word is James Brooks's
-// (2026-12-21), as is its reach: "drop bigcommand". A word is renamed here and where a runtime says it; the compiler holds no word.
-field em_command : word id "word.em_command" uuid "2d34e919-d05d-419d-bcfb-577a3222b713" {
-  does = "by name"
-}

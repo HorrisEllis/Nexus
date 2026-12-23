@@ -21,7 +21,7 @@ use "./tasks.eg" as TK
 use "./work.eg" as W
 use "./generate.eg" as G
 use "./framework.eg" as FW
-use "../../emerge/emerge/lang/cie/ledger.eg" as L
+use "<cie>/ledger.eg" as L
 
 fn _file(dir: string): string = dir + "/experiment.eg"
 fn _ledger(dir: string): string = dir + "/experiment.ledger"

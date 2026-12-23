@@ -2,7 +2,7 @@
 // plan's own file, asked to write the step in it, once) and held (small.eg). Counted by the core, not by eye: does what it wrote read, and is the gap closed
 // with the plan still whole; and how many of the names the real step needed it chose.   small.trial <canvas folder> <plan> <door> <model> <most>
 use "./small.eg" as M
-use "../../emerge/kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 fn right(needs, truth) {
   var n = 0
   for x in needs { if truth contains x { n = n + 1 } }

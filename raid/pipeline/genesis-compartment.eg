@@ -14,11 +14,11 @@
 //   make(root, dir, words, slots)  → { kind, of, idea, components, layers, edges, pillar, unknown, registry, contract, ledger } from <dir>/files.eg
 //   write(root, dir, words, slots) → <dir>/genesis.compartment.eg, <dir>/components/<file> each, <dir>/idea.spec.eg; the compartment returned
 use "./store.eg" as S
-use "../../emerge/kinds/spec/genesis.eg" as G
+use "<emerge>/spec/genesis.eg" as G
 use "../../pillar/contracts/contracts.eg" as P
-use "../../emerge/emerge/lang/cie/ledger.eg" as L
-use "../../emerge/kinds/core/box.eg" as box
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<cie>/ledger.eg" as L
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 // James Brooks, 2026-12-11: "no generic skeleton, nothing hardcoded." The compartment's components are the files the idea
 // actually needs, as the files step already mapped them with the 3b (raid/pipeline/file-tree.eg → <dir>/files.eg): path,

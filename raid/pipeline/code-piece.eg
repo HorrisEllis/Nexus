@@ -16,8 +16,8 @@
 //     → one line: { ok, text, by_autocomplete, by_model, tries, remembered, why }
 use "./coding.eg" as CO
 use "../../pillar/components.eg" as PC
-use "../../emerge/emerge/lang/cie/ledger_eg.eg" as LE
-use "../../emerge/kinds/core/box.eg" as bx
+use "<cie>/ledger_eg.eg" as LE
+use "<emerge>/box.eg" as bx
 
 fn start_of(name: string, params: list): string = "fn " + name + "(" + join(params, ", ") + ") \{\n"
 

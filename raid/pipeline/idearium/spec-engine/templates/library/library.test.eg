@@ -2,7 +2,7 @@
 // says what library.eg's shape asks: name, domain, a heart of engine, kernel or runtime, its map, schema and parts (RS12,
 // docs/2026-10-05-spec-workshop-rebuild-phasemap.spec). Run from Nexus: emerge raid/pipeline/idearium/spec-engine/templates/library/library.test.eg
 // James Brooks, 2026-12-19: "we need to collect maps, schemas and templates. can you make a fuck ton of them."
-use "../../../../../../emerge/kinds/core/box.eg" as box
+use "<emerge>/box.eg" as box
 
 let HERE = "raid/pipeline/idearium/spec-engine/templates/library"
 let HEARTS = ["engine", "kernel", "runtime"]

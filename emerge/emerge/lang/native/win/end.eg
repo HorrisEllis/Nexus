@@ -1,8 +1,0 @@
-// lang/native/win/end.eg — how a program that ran to its end leaves on Windows: ExitProcess(0).
-// James Brooks, 2026-12-21: "these are supposed to be agnostic." Until then this was inside codegen.eg. x86-64; read by lang/native/code.eg.
-field end : code id "code.win.end" uuid "6455ed77-e5a7-4ecd-a6f4-2fa6c89533a5" {
-  48 83 E4 F0                                    // and rsp, -16
-  48 81 EC 20 00 00 00                           // sub rsp, 32
-  48 C7 C1 00 00 00 00                           // mov rcx, 0
-  FF 15 @KERNEL32.dll:ExitProcess                // call
-}

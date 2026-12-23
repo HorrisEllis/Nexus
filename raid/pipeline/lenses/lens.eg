@@ -3,8 +3,8 @@
 // text — an idea, a system, an outcome, a problem, a pile of gaps. James Brooks, 2026-12-14: "my framework ... agnostic ... in all ways" · "Yes".
 // Run: lens <lens.lens> <end-state-file> [model]
 use "../../../inference/route/route.eg" as route
-use "../../../emerge/kinds/core/box.eg" as box
-use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 let DOOR = 3749
 let DEFAULT_MODEL = "huihui_ai/smallthinker-abliterated:3b"

@@ -1,2 +1,0 @@
-// lang/native/test/defaults_own_a.eg — for defaults_own.test.eg: a module whose f has a default, read before defaults_own_b.eg
-fn f(a, b = 1) = a + b

@@ -1,6 +1,6 @@
 // read(file)  the app as it is to be built: { ok, why, name, title, does, typed: [{ name, label, start }], worked: [{ name, label, does, needs, holds: [{ ins, out }] }] }
 // The file is one field: each field in it of kind typed is a number a person types, each of kind worked is a number worked out from those before it.
-use "../../../../../../../emerge/kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 use "./named.eg" as N
 fn _hold(text) {
   let at = find_text(text, "->")

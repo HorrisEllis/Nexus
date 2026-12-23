@@ -6,7 +6,7 @@
 // Held out: the native compiler (lang/native/*.eg, not the *_text.eg copies). Read in: every other checked .eg in Nexus.
 // A word is FORCED when coding.eg's own rule writes it: the top prediction's share >= SURE (0.9), a cause of DEPTH (2) words or more,
 // and a name only if it was already written in this file. Forced and right = forced; forced and wrong = a wrong write.
-use "../../emerge/emerge/lang/core/autocomplete.eg" as AC
+use "<emerge>/autocomplete.eg" as AC
 
 let BARS = [0.9, 0.8, 0.7, 0.5]
 

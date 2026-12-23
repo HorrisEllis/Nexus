@@ -1,7 +1,7 @@
 // road(words, file, door)  which way a project is built: { road, says, by, none }. road: "there" (its spec is in its folder), "spec" (its words are a spec that keeps things), "things", "numbers" or "page" (an idea, by its
 // kind: kind.eg), "none" (a kind with no block yet, none says which: it stops there and is never built as another) or "off" (the model did not answer). EMB23a, EMB26 c
 //   is_spec(words)  the words are themselves a spec
-use "../../../../../../../emerge/kinds/spec/written.eg" as W
+use "<emerge>/spec/written.eg" as W
 use "./kind.eg" as Ki
 fn is_spec(text) {
   let w = W.read(text)

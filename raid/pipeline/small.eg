@@ -3,7 +3,7 @@
 // decide: the core tries each thing it wrote, and keeps the best or none (emerge.spec BR1 to BR5). James Brooks, 2026-12-16: "we could build a new canvas that
 // the 3bs can understand, would that help? like what could w e do to bridge?" Native subset: yes.
 //   small <canvas folder> <door> <model> [how many gaps]      the folder holds canvas.exe; its gaps are closed one at a time, each said
-use "../../emerge/kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 
 /** how many times it is asked for one lack, and how freely each: the core keeps the best of them */
 let FREELY = [0, 0.5, 0.9]

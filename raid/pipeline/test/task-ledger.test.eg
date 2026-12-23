@@ -2,7 +2,7 @@
 // James Brooks, 2026-12-09: "mapping every file needed. one by one. as a task. like each .task has a method like a .framework or .macro. can
 // also have a .condition. and .dag or .pre-req. for the condition to be met. dag needs to include: files needed"
 use "../task-ledger.eg" as T
-use "../../../emerge/emerge/lang/cie/ledger_eg.eg" as L
+use "<cie>/ledger_eg.eg" as L
 
 let S = "raid/data/test-task-ledger"
 

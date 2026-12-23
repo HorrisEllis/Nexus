@@ -3,8 +3,8 @@
 // folder (c3). Breaking it down is more slots under its path. → how many are open. w: the spec as written.eg reads it (a rule's unit has body false until a part does it).
 // James Brooks, 2026-12-19: "also all gaps need to be labled and logged to the project ledger," · "theyre node types. but each step, piece, task is a contract that has to equate to a
 // tangible file." · "yes and everything is broken down one by one, each component, recursivelt"
-use "../../../../../../../emerge/kinds/spec/written.eg" as W
-use "../../../../../../../emerge/emerge/lang/cie/core/tree/find.eg" as T
+use "<emerge>/spec/written.eg" as W
+use "<core>/tree/find.eg" as T
 /** a sentence as an Emerge string's inside: its escapes, and braces that would be read as a value */
 fn _said(s) = replace(replace(replace(replace(replace(s, "\\", "\\\\"), "\"", "\\\""), "\{", "\\\{"), "\}", "\\\}"), "\n", " ")
 /** a slot is open while nothing is in its folder */

@@ -1,5 +1,0 @@
-// lang/native/efi/screen/num.eg — a whole number, asked of the program.
-fn efi_num(v, what) {
-  if not rt_is_num(v) { rt_fail2(what, " must be a whole num") }
-  return v >> 3
-}

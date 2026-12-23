@@ -1,8 +1,0 @@
-// emerge/kinds/system.eg — the system kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing
-// else breaks. James Brooks, 2026-12-04: "i want kinds to modular and disposable. thats optimimal for every layer."
-
-field system : kind id "kind.system" uuid "4c7b10f2-6823-4229-b840-54d7569b218c" {
-  body = "fields"
-  runs = false
-  does = "one system: its port, folder, atlas, spec, what it is and what it is becoming"
-}

@@ -6,8 +6,8 @@
 //   keep(j)                → { ok, why }   written and read back equal, or why not
 //   room(jobs, held, now)  → the jobs still held: the newest `held` finished ones, every unfinished one, and any that could not be kept
 use "../jobs/jobs.eg" as J
-use "../../emerge/kinds/convert/box-value.eg" as BV
-use "../../emerge/kinds/core/box.eg" as B
+use "<emerge>/convert/box-value.eg" as BV
+use "<emerge>/box.eg" as B
 
 let HOME = ["inference", "inference/inference.database", "inference/inference.database/training", "inference/inference.database/training/attempts"]
 let RETRY_MS = 60000

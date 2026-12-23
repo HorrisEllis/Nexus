@@ -5,7 +5,7 @@
 // message waited on this reading, which took over 90 s in the JavaScript build (and held RAID's whole process while it ran); natively the same
 // Emerge reads 2200 items in 66 ms. Until WARP is its own package (W_D3) it is used by path, the crossing front-door.js already named.
 //   front-door.exe <request file>    the file: { text, items, config? }  →  { intent, keywords, signal, noise, noise_count, gaps, inside }
-use "../../emerge/emerge/field/translate.eg" as T
+use "<field>/translate.eg" as T
 
 let a = args()
 if len(a) < 1 {

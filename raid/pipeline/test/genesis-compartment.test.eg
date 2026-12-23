@@ -3,8 +3,8 @@
 // 2026-12-11: "no generic skeleton, nothing hardcoded" · "it has to actually map all the files it needds." The components are the files the
 // idea mapped (<dir>/files.eg), not a fixed table: this test writes a file tree and checks the compartment is made of exactly those files.
 use "../genesis-compartment.eg" as C
-use "../../../emerge/kinds/core/box.eg" as box
-use "../../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/box.eg" as box
+use "<emerge>/convert/box-value.eg" as bv
 
 let DIR = "raid/data/requests/_gctest"
 

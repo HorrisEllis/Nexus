@@ -1,9 +1,0 @@
-// temperature(c, s)  each logit over the temperature; at 0 or less only the highest stays (the greedy pick)
-use "./sorted.eg" as So
-fn temperature(c, s) {
-  if len(c) == 0 { return c }
-  if s.temperature <= 0.0 { return slice(So.sorted(c), 0, 1) }
-  var out = []
-  for x in c { out[len(out)] = { id: x.id, logit: x.logit / s.temperature } }
-  return out
-}

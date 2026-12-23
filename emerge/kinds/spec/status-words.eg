@@ -1,8 +1,0 @@
-// emerge/kinds/spec/status-words.eg — what the words a map's status line starts with mean, read by terrain.eg (OH4a). His, 2026-12-13:
-// "Nothing should be hard coded." A new word a map starts using is added here; the reader does not change. A word not listed is unknown,
-// never done.
-box status_words : words id "spec.status_words" uuid "53ad5a70-5771-46cc-9214-3f85a86943f2" {
-  done = ["built", "done", "closed", "shipped", "passed", "verified"]
-  decided = ["decided"]
-  open = ["open", "mapped", "partly", "partial", "written", "planned", "blocked", "waiting", "proposed", "expanded"]
-}

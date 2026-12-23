@@ -1,6 +1,6 @@
 // draft.eg  what the tasks of the understanding share (EMB16): his words, what is typed with a usual number and its limits, the sets of numbers each value is tried on, a value proven in Emerge on
 // them, and the spec as text
-use "../../../../../../../emerge/kinds/core/box.eg" as bx
+use "<emerge>/box.eg" as bx
 use "../../build/work/ask.eg" as Q
 use "../../build/work/named.eg" as N
 use "../../build/work/questions.eg" as Qs

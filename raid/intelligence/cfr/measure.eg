@@ -13,7 +13,7 @@
 //       band the slow way (a spike); slope: the size's change in its own swings, as x / (1 + |x|), signed
 //       gap: either went past its own band. A gap is delta's (his 2026-11-07), so the ledger opens gaps from this, not from sigma.
 // A signal with too little to learn from (fewer than three values, or no swing) is not measured, said: never a guess, never a gap.
-use "../../../emerge/emerge/field/wave.eg" as W
+use "<field>/wave.eg" as W
 
 fn magnitude(x: num): num = max(x, 0 - x)
 fn squash(s: num): num = s / (1 + s)

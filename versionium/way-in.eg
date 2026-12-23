@@ -11,9 +11,9 @@
 //                                     this same program answers it as below
 //   versionium.exe commit  <ask>   ask: message, branch, system, caused_by, kind, by, version, box change   → answer: ok, seq, hash
 //   versionium.exe history <ask>   ask: system?, branch?, limit?                                            → answer: ok, count, box c<seq> …
-use "../emerge/emerge/lang/cie/ledger_eg.eg" as LE
-use "../emerge/kinds/core/box.eg" as bx
-use "../emerge/emerge/lang/cie/crf.eg" as CRF
+use "<cie>/ledger_eg.eg" as LE
+use "<emerge>/box.eg" as bx
+use "<cie>/crf.eg" as CRF
 
 let CORE = "versionium/versionium.eg"
 

@@ -1,8 +1,0 @@
-// emerge/kinds/section.eg — the section kind, whole in one file (emerge.adaptive.spec AD14). Delete this file and the kind is gone; nothing
-// else breaks. James Brooks, 2026-12-04: "i want kinds to modular and disposable. thats optimimal for every layer."
-
-field section : kind id "kind.section" uuid "b50c61e1-3c8b-48d5-8f00-387447a9c7dd" {
-  body = "text"
-  runs = false
-  does = "prose of an atlas, kept verbatim; read by the atlas that holds it"
-}

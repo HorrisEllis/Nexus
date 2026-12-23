@@ -1,9 +1,0 @@
-// emerge/kinds/tests/drawbridge_system.eg — the stand-in system tests/drawbridge.eg builds and asks through a drawbridge (a plain program, not a box).
-// Answers echo with the ask's own text (its quotes made single), and answers broken with what is not a box.
-let a = args()
-if len(a) > 1 and a[0] == "echo" {
-  let heard = replace(replace(read_file(a[1]), "\n", " "), "\"", "'")
-  print("box echo : answer id \"sys.echo\" uuid \"00000000-0000-0000-0000-000000000001\" \{\n  ok = true\n  said = \"" + heard + "\"\n\}")
-} else if len(a) > 0 and a[0] == "broken" {
-  print("\{ ok: true \}")
-}

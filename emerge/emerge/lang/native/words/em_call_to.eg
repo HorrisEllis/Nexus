@@ -1,5 +1,0 @@
-// lang/native/words/em_call_to.eg — em_call_to(address, …): the function at an address the machine handed over is called, with as many values as it takes
-// (a graphics card's, everything of UEFI). The word is James Brooks's (2026-12-21).
-field em_call_to : word id "word.em_call_to" uuid "3967af41-4248-471e-8423-7f1e8cacb114" {
-  does = "by address"
-}

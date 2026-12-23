@@ -1,7 +1,7 @@
 // cos/declaration/read.test.eg — what cos/declaration/bin/read.exe prints (json of declaration.eg read), read back as COS reads it: for each system, the
 // JSON it prints is the value of the JSON its compartment.eg replaced; a folder with none prints null. Run from Nexus's folder after building
 // read.exe prints. Run from Nexus's folder: emerge.exe cos/declaration/read.test.eg -o <exe> --target windows, then the exe (exit 0 passes).
-use "../../emerge/kinds/convert/box-value.eg" as bv
+use "<emerge>/convert/box-value.eg" as bv
 use "./declaration.eg" as D
 
 var passed = 0

@@ -1,7 +1,0 @@
-// lang/native/efi/write.eg — bytes to an open file, or words to the screen.
-fn efi_write(f, buf, n) {
-  if f == 1 or f == 2 { return efi_say(buf, n) }
-  mem_set(efi_page(8), n)
-  if efi_of(f, 40, efi_page(8), buf, 0, 0) != 0 { return -5 }
-  return mem_get(efi_page(8))
-}

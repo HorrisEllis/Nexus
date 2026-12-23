@@ -12,8 +12,8 @@
 //   open_of(dag) → list            the nodes still to ask (not a unit, not asked yet)
 //   ready_of(dag, met) → list      the nodes whose needs are all met and are not met themselves: what to build now
 //   as_contract_dag(dag) → list    RAID's template's dag nodes: { id, needs, pass_when, does, guards, knows, claims }
-use "../../emerge/emerge/field/field.eg" as F
-use "../../emerge/emerge/field/causal.eg" as C
+use "<field>/field.eg" as F
+use "<field>/causal.eg" as C
 
 let MAX_DEPTH = 6
 

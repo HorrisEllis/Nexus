@@ -1,5 +1,5 @@
 // change(id, what, why, now)  what he set, as a new version; nothing kept when nothing changed
-use "../../../emerge/kinds/convert/box-value.eg" as BV
+use "<emerge>/convert/box-value.eg" as BV
 use "./read.eg" as R
 use "../hat/wrong.eg" as Wg
 use "../hat/no.eg" as No
