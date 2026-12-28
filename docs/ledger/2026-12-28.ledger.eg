@@ -181,3 +181,11 @@ field e23 : entry id "ledger.2026-12-28.23" uuid "2026-12-28-23" {
   what = "ABOUT TO: Pillar idearium/ brought up to date from the mended converter: the 11 new and 3 changed .eg and their .gaps.eg copied in; to_spec run on those 14; idearium.spec.eg given a 2026-12-28 (b) note; commit, push on Pillar's branch"
   proof = "Pillar idearium/ holds 178 converted .eg; each of the 14 the same bytes as the scratchpad's conv2/output"
 }
+field e24 : entry id "ledger.2026-12-28.24" uuid "2026-12-28-24" {
+  at = "2026-12-28"
+  closes = "ledger.2026-12-28.23"
+  what = "DONE: Pillar idearium/ 178 converted .eg, 179 .spec.eg (178 and idearium.spec.eg), 140 .gaps.eg; the 14 copied from conv2/output, each specced; idearium.spec.eg note (b)"
+  broke = []
+  open = ["Studio.spec.eg ADDENDUM (b)'s line counts for RP1 (repo/index 76/2) are now 1,252/7: said here, the addendum kept as written until the next Studio entry"]
+  read_next = ["Emerge core.spec.eg ADDENDUM 2026-12-28 (CV)", "Pillar idearium/idearium.spec.eg"]
+}
