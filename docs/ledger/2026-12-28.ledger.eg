@@ -127,3 +127,11 @@ field e16 : entry id "ledger.2026-12-28.16" uuid "2026-12-28-16" {
   what = "measured only"
   open = ["his call: take today's Pillar idearium/ back off its branch (unmerged)", "converted code to call the SDK, not carry its own"]
 }
+field e17 : entry id "ledger.2026-12-28.17" uuid "2026-12-28-17" {
+  at = "2026-12-28"
+  words = ["No, I mean in the emergence"]
+  placed = "the new one is the Lab: HorrisEllis/Emergence branch lab, 3bc7ab3 (2026-12-23, 'The Lab, whole'), handoff.eg: 'Emergence with one layer more'; built on WARP 2 (bridge, gated, whole, apart, layered, spares, versions) and Ripple's Become; not merged into Emergence main (main has no Lab/ or alone/)"
+  measured = ["alone/: 295 files, 22,536 .eg lines: 'only the 295 files the Lab needs, of 5,210 looked through; both programs built from it are the same byte for byte' (handoff.eg)", "needs.eg finds them with warp-2/whole/reach.eg from the two main files (signal = what is reached); it names D:/Emergence/Projects/1-Active by text (a hardcoded path)", "the real files are on his PC (Projects/1-Active); the branch holds a snapshot"]
+  what = "measured only"
+  open = ["his call: the same reach over every project's main files, so only what is reached is kept (not measured for any but the Lab)", "needs.eg's path read from where it stands, not written in", "the compiler cannot run here (e14)"]
+}
