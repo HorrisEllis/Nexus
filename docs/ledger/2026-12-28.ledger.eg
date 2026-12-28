@@ -1,0 +1,18 @@
+// docs/ledger/2026-12-28.ledger.eg: the day's ledger (Nexus CLAUDE.md section 1). The newest before it: 2026-12-22.ledger.eg, last entry e905.
+field e1 : entry id "ledger.2026-12-28.1" uuid "2026-12-28-1" {
+  at = "2026-12-28 (coder, cloud session; written after the acts it records, which broke the golden rule: the session read the older CLAUDE.md, and this file's rule came in only now)"
+  words = ["look at the builds folder and emergentgraphics", "all of those should be assets for emergent graphics.", "yes. all history should be stored inherently", "Move them now", "no regressoin, and versions go into their history. what do you think of all of this??", "just get it done. not coupling. hard coding. or regressoin", "95% record to ledger"]
+  what = "EGX's history before the split joined; L51 stage 2 (flame, nebula, synthwave, film, gif to Emergent Graphics; egx/styles' repeats removed); EGX 0.1.1; Emerge declared.eg (<graphics>/ through sdk.eg); gif/lzw.eg off EGX; scene kind reads graphics from EGX's sdk.eg; compilers rebuilt, old kept as *.before-declared"
+  measured = ["old vs new compiler byte-identical on EGX film, compose, drawn, pieces_seen, styled, folders, the whole player (--whole) and Emerge graphics.test, back.test", "new compiler at its fixed point; the installed one reproduces itself", "film GIFs byte-identical to EGX main", "compose: the same nine components, each code's sha256 the same"]
+  broke = ["compose from Emerge's folder left flame, nebula, synthwave out (mended: home.eg of_root)", "player cache missed the moved graphics (mended: scene.eg)", "this record first went to docs/SESSION-LEDGER.jsonl, the older place"]
+  open = ["egx.exe rebuilt on his PC with the new emerge.exe; a scene with flame or nebula opened", "EmergentGraphics effects use Emergence's copy of EGX's core; a few files name ../Emerge", "EmergentGraphics' own version: his call"]
+  commits = ["Emerge 19c7760", "EGX 2d8a6fb", "EmergentGraphics 64c2f3a", "Nexus 8652c35"]
+}
+field e2 : entry id "ledger.2026-12-28.2" uuid "2026-12-28-2" {
+  at = "2026-12-28"
+  words = ["Open the PRs"]
+  what = "ABOUT TO: open a pull request into main from claude/stoic-carson-3nqjtl in Emerge, EGX, EmergentGraphics and Nexus"
+  why = ["his ask", "Emerge first: EGX's <graphics>/ uses need its compiler (declared.eg), so EGX's PR says it merges after Emerge's"]
+  plan = ["1 this entry, committed and pushed with Nexus's branch", "2 each repo's PR template read, its headings mirrored", "3 the four PRs opened, each naming the others and the merge order", "4 e3 closes this with the four links"]
+  proof = "the four PR links, each open against main with its branch's commits"
+}
