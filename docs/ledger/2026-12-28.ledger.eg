@@ -135,3 +135,12 @@ field e17 : entry id "ledger.2026-12-28.17" uuid "2026-12-28-17" {
   what = "measured only"
   open = ["his call: the same reach over every project's main files, so only what is reached is kept (not measured for any but the Lab)", "needs.eg's path read from where it stands, not written in", "the compiler cannot run here (e14)"]
 }
+field e18 : entry id "ledger.2026-12-28.18" uuid "2026-12-28-18" {
+  at = "2026-12-28"
+  words = ["Idearium should be build as studio. The repo features the most."]
+  placed = ["Studio Studio.spec.eg part project ('a new project: a folder laid by core.exe new'): Idearium's repo is Studio's project", "CLAUDE.md section 3 order: 'the Repos screen in Idearium working (PL26)' first"]
+  measured = ["Idearium repo/: 34 .js, 9,962 lines (index.js 1,079: forks and zips as tracked ideas; scan, snapshot, versions, roadmap, phases, graph, proof)", "the Repos screen: 12 ui/js/repo-*.js, 1,645 lines: card-time (versions and rewind on the card) 90, drawer-views 87, environment 113, ideas 177, intent (the Do box) 54, notes 114, releases 124, settings 157, spine (the Finish tab) 116, tasks 419, versions 194", "Studio (8fdd18a): tabs World, Pipeline, Ideas, Spec (FW1-FW6); no repo or project screen"]
+  what = "ABOUT TO: Studio.spec.eg ADDENDUM 2026-12-28, his words first, the framework's seven answers, each repo feature mapped to a Studio piece, the order by slope; on Studio's branch claude/stoic-carson-3nqjtl; no code"
+  plan = ["1 this entry", "2 Studio attached with push", "3 the addendum", "4 commit, push; e19 closes"]
+  proof = "the addendum names each of the 12 pieces and its line count, as measured above"
+}
