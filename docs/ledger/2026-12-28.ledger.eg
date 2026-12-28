@@ -48,3 +48,20 @@ field e6 : entry id "ledger.2026-12-28.6" uuid "2026-12-28-6" {
   plan = ["1 this entry", "2 copy to scratch input", "3 convert.eg built and run", "4 each output .eg compiled (--no-changes, to scratch)", "5 the counts against 2026-12-14's (171, 662)", "6 e7 closes with the counts; Pillar's placing put to him only if the axioms do not settle it"]
   proof = "counts from the converter's own end report and the compiler's exit codes, files kept in the scratchpad"
 }
+field e7 : entry id "ledger.2026-12-28.7" uuid "2026-12-28-7" {
+  at = "2026-12-28"
+  closes = "ledger.2026-12-28.6"
+  measured = ["Emerge's native compiler cannot run on this machine: its processor has no SHA-256 instructions (CIE-004); convert.eg and to_spec.eg run through Emerge's interpreter (emerge/lang/eg.js) instead", "178 JavaScript files staged; 167 converted to .eg, 135 with a gaps file; 11 the converter could not read (parse.eg:900, emit.eg:1001: get needs a map, got list): 5 stopped it (spec-engine/templates.js, spec-compiler/compiler/index.js, pipeline.js, repo/roadmap.js, lib/eg-build/gaps/main.js), 6 moved without an .eg (spec-compiler/warp/index.js, compiler/model.js, host.js, repo/roadmap-import.js, eg-build/gaps/_emerge/lang/runtime.js, errors.js)", "1,280 REFUSED marks in the 167; 38 with none; most: new Date 96, .pop in an expression 61, regex i/m 57, Promise 28", "on the 160 files converted both times: 605 marks on 2026-12-14, 1,034 today (fewer in 15, more in 74): stricter or changed code, not known which", "to_spec: 171 specs, 2 failed on the same parser fault (errors.js, roadmap-import.js)"]
+  what = "ABOUT TO: write pillar/idearium/ on Pillar's branch claude/stoic-carson-3nqjtl: idearium.spec.eg first, then each converted <path>.eg, <path>.spec.eg, <path>.gaps.eg at Idearium's own paths; no .js; an addendum in Pillar's spec/pillar.spec; commit, push"
+  plan = ["1 this entry", "2 copy from the scratchpad, .js left out", "3 count in Pillar equals the counts above", "4 pillar.spec addendum, his words first", "5 commit, push; e8 closes"]
+  proof = "file counts in pillar/idearium equal 167 .eg, 171 .spec.eg, 135 .gaps.eg, plus idearium.spec.eg; no .js"
+}
+field e8 : entry id "ledger.2026-12-28.8" uuid "2026-12-28-8" {
+  at = "2026-12-28"
+  closes = "ledger.2026-12-28.7"
+  what = "e7 DONE: pillar/idearium written and pushed, Pillar branch claude/stoic-carson-3nqjtl ee459882c"
+  measured = ["in Pillar: 167 .eg, 172 .spec.eg (171 and idearium.spec.eg), 135 .gaps.eg, 0 .js, 5.8 MB", "Pillar spec/pillar.spec ADDENDUM 2026-12-28"]
+  broke = []
+  open = ["compile each .eg with Emerge's native compiler: a machine with SHA-256 instructions, or his PC", "core adopt pillar/idearium as a module, on his PC", "the 11 files the converter cannot read: parse.eg:900 and emit.eg:1001 mended in Emerge, then converted", "the 1,280 gaps, most-first by kind (new Date, .pop, regex i/m, Promise)", "Studio built from pillar/idearium", "Pillar PR not opened"]
+  read_next = ["Pillar idearium/idearium.spec.eg", "this file e6-e8"]
+}
