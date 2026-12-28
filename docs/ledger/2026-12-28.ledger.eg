@@ -73,3 +73,10 @@ field e9 : entry id "ledger.2026-12-28.9" uuid "2026-12-28-9" {
   what = "measured and mapped only; nothing built"
   open = ["his go on the order: map each of Idearium's element kinds to a piece Emergent Graphics has or lacks, then build the lacking ones smallest first", "whether controls/ (in EGX today) are Emergent Graphics' pieces, as the 2026-12-23 split put drawn things there", "q21: EGX writing HTML, CSS and script for any web app, from the same pieces"]
 }
+field e10 : entry id "ledger.2026-12-28.10" uuid "2026-12-28-10" {
+  at = "2026-12-28"
+  words = ["What's missing? Themes. Design philosophies from idearium. Clearglass. Mastermind."]
+  measured = ["Emergent Graphics has the shape already: themes/<name>/<name>.eg with says, believes, holds and the values (11 themes, a template; 17 styles); none of them names Idearium, Void, Clear Glass, Mastermind or Nexus Nerve (grep over themes/ and styles/)", "Idearium: ui/css/nexus-theme.css (99 lines: themes nexus, graphite, midnight; accents amber, emerald, violet, cycle; ui/js/theme.js applies them) and void-theme.css (72 lines)", "Nexus design philosophies: docs/UI-DESIGN-PHILOSOPHY.md (6 rules: sovereign not embedded; real data or honest absence; colour and motion from real field state; hotswap required; co-pilot drives the surface; the confirm flow is part of it) and docs/nexus-nerve-design-philosophy.spec (170 lines, read from ui/themes/nexus-dark.css, which is no longer in Nexus)", "Clear Glass: clear-glass/renderer, 82 .css and .html (browser.css, gate-bar, library sections: history, bookmarks, downloads, macros, autofill, responses)", "Mastermind: HorrisEllis/Mastermind 0.1.50 (Electron), foundation/theme/mastermind-theme.css 349 lines and MASTERMIND_THEME_EXPORT.css 213, mastermind-bg.js; README's 6 design principles; read by public clone, depth 1"]
+  what = "measured only; nothing built"
+  open = ["his go: each of the five laid as an Emergent Graphics theme (a copy of themes/template), believes and holds from its own philosophy, values read from its own CSS"]
+}
