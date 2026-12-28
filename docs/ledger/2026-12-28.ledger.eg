@@ -24,3 +24,19 @@ field e3 : entry id "ledger.2026-12-28.3" uuid "2026-12-28-3" {
   open = ["his review and merge, in that order", "egx.exe on his PC after the merge"]
   read_next = ["this file, e1 open"]
 }
+field e4 : entry id "ledger.2026-12-28.4" uuid "2026-12-28-4" {
+  at = "2026-12-28"
+  words = ["Look at the idearium conversion", "It was supposed to be the new studio. Like the spec workshop", "Show me."]
+  what = "ABOUT TO: show him, on one private page, Studio as it stands (its page/Studio.html, drawn) beside Idearium's spec workshop (ui/workshop.html, drawn), and the map between them: what the 2026-12-14 conversion made, what Studio's parts need, the two readings A and B"
+  why = ["his ask: show me", "he does not do CLI: what he sees decides A or B"]
+  plan = ["1 this entry", "2 screenshots by a headless browser of Studio/page/Studio.html and idearium/ui/workshop.html, read from the repos as they are", "3 one page with both pictures and the map, every number linked to its file", "4 published private to him; e5 closes with its link"]
+  proof = "the page's link; each picture from the file named under it; each count from the measures of this session (e1, the conversion count above)"
+}
+field e5 : entry id "ledger.2026-12-28.5" uuid "2026-12-28-5" {
+  at = "2026-12-28"
+  what = "e4 DONE: one private page, https://claude.ai/artifact/QUiAQtBNiXbW5eKGaFDrC3 (Idearium into Studio)"
+  measured = ["Studio/page/Studio.html drawn by a headless browser, 0 page errors: World tab, 2 of 7 layers begun", "idearium/ui/workshop.html drawn, 0 page errors; its templates read unreachable because Idearium was not running behind it (said on the page)", "the counts are e4's: 171 of 179 converted, 24 changed since, 8 never, 53 with no gaps, 662 gaps"]
+  broke = []
+  open = ["his choice: A (the workshop first, as Studio's wizard) or B (all of Idearium becomes Studio)", "the step-to-part lines on the page are the coder's reading, his to correct"]
+  read_next = ["this file e4, e5", "Studio/Studio.spec.eg parts and ADDENDUM 2026-12-23 (4), (5)", "Nexus raid/pipeline/idearium/ui/js/workshop.js.eg"]
+}
