@@ -161,3 +161,10 @@ field e20 : entry id "ledger.2026-12-28.20" uuid "2026-12-28-20" {
   plan = ["1 this entry", "2 the addendum (b), the earlier kept as written", "3 commit, push"]
   proof = "the addendum names each converted file, its lines and gaps, as above"
 }
+field e21 : entry id "ledger.2026-12-28.21" uuid "2026-12-28-21" {
+  at = "2026-12-28"
+  words = ["Fix the converter"]
+  what = "ABOUT TO mend Emerge's JavaScript reader (emerge/lang/cie/js/parse.eg, emit.eg, from_js.eg), in the worktree off Emerge origin/main, on branch claude/stoic-carson-3nqjtl: the three faults seen today — parse.eg:900 and emit.eg:1001 'get needs a map, got list' (11 files), and a class getter not re-encoded (repo/index.js line 454, 7 files stopped part way)"
+  plan = ["1 this entry", "2 each fault reproduced on the smallest JavaScript that shows it, through Emerge's interpreter", "3 the cause found in the reader; spec addendum in Emerge's spec, his words first", "4 the smallest mend, a copy of each file kept", "5 a test of each fault added to the converter's tests", "6 the 18 files converted again; every file of Idearium converted again and its marks counted, none worse than before (regression)", "7 the same change in Nexus's emerge/ copy if it holds the same files; emerge-lock", "8 commit, push; e22 closes"]
+  proof = "the 11 crashing files convert; repo/index.eg holds all of repo/index.js; the other files' outputs the same bytes as before or fewer marks"
+}
