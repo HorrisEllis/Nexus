@@ -152,3 +152,12 @@ field e19 : entry id "ledger.2026-12-28.19" uuid "2026-12-28-19" {
   open = ["RP1 built and seen on his screen: the compiler, on his PC or a machine with SHA-256 instructions", "app.js's Repos part not counted by itself"]
   read_next = ["Studio Studio.spec.eg ADDENDUM 2026-12-28"]
 }
+field e20 : entry id "ledger.2026-12-28.20" uuid "2026-12-28-20" {
+  at = "2026-12-28"
+  words = ["You said converted idearium code"]
+  broke = "the coder's: Studio.spec.eg ADDENDUM 2026-12-28 said 'nothing converted line by line: rebuilt on the SDK', against his request of the same day ('All of idearium. The compiled. Specced and saved to pillar') and his framework step 2 (if it exists: use it, move it or fix it); the coder made his call for him"
+  measured = ["the converted Repos in Pillar idearium/: repo/index.eg 76 lines, 2 gaps (the converter stopped at line 454 of 1,079: a class getter; the rest is not there); scan 333/2; card-time 150/3; drawer-views 151/4; spine 153/1; intent 97/1; ideas 427/8; notes 170/1; versions 284/3; releases 181/3; tasks 882/11; settings 222/3; environment 224/2 (lines / REFUSED)", "to_spec found no components in spine, intent, ideas, notes, versions, releases (their code sits in one wrapping function)", "7 of the 167 converted files stopped part way ('could not parse'); the e7 count of 167 converted did not say so"]
+  what = "ABOUT TO: Studio.spec.eg ADDENDUM 2026-12-28 (b), CORRECTED: each RP starts from its converted file in Pillar, its gaps filled with the SDK's words; repo/index converted again once the converter reads a class getter"
+  plan = ["1 this entry", "2 the addendum (b), the earlier kept as written", "3 commit, push"]
+  proof = "the addendum names each converted file, its lines and gaps, as above"
+}
