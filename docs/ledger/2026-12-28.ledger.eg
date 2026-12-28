@@ -80,3 +80,11 @@ field e10 : entry id "ledger.2026-12-28.10" uuid "2026-12-28-10" {
   what = "measured only; nothing built"
   open = ["his go: each of the five laid as an Emergent Graphics theme (a copy of themes/template), believes and holds from its own philosophy, values read from its own CSS"]
 }
+field e11 : entry id "ledger.2026-12-28.11" uuid "2026-12-28-11" {
+  at = "2026-12-28"
+  words = ["Yes then. Find all the gaps for emergent graphics using my lenses and frameworks"]
+  placed = ["his lenses raid/pipeline/lenses/*.lens (11) and frameworks raid/pipeline/frameworks (end-state, decompose, reasoning); lens.eg asks a local model through :3749, which is on his PC only: the lenses are applied by the coder, said so", "the gaps go where the piece's own spec is: EmergentGraphics Emergentgraphics.spec.eg, an ADDENDUM 2026-12-28 (c), on its branch claude/stoic-carson-3nqjtl (PR 5)", "his yes (the five themes laid) is the first build in the gaps' order; not built in this step"]
+  what = "ABOUT TO: write the addendum (comments only, no code); commit, push"
+  plan = ["1 this entry", "2 the addendum: each lens, its gaps, each with its measurement", "3 the order, by slope", "4 commit, push, e12 closes"]
+  proof = "every gap names the count or file it rests on; what was not measured says so"
+}
