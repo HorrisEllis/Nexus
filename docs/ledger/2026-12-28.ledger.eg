@@ -16,3 +16,11 @@ field e2 : entry id "ledger.2026-12-28.2" uuid "2026-12-28-2" {
   plan = ["1 this entry, committed and pushed with Nexus's branch", "2 each repo's PR template read, its headings mirrored", "3 the four PRs opened, each naming the others and the merge order", "4 e3 closes this with the four links"]
   proof = "the four PR links, each open against main with its branch's commits"
 }
+field e3 : entry id "ledger.2026-12-28.3" uuid "2026-12-28-3" {
+  at = "2026-12-28"
+  what = "e2 DONE: four pull requests open into main from claude/stoic-carson-3nqjtl"
+  measured = ["https://github.com/HorrisEllis/Emerge/pull/9 (merge first: the compiler EGX's <graphics>/ needs)", "https://github.com/HorrisEllis/EGX/pull/3 (after Emerge 9, with EmergentGraphics 5)", "https://github.com/HorrisEllis/EmergentGraphics/pull/5 (with EGX 3)", "https://github.com/HorrisEllis/Nexus/pull/420 (this ledger)", "no PR template in any of the four (.github holds workflows only, or nothing)"]
+  broke = []
+  open = ["his review and merge, in that order", "egx.exe on his PC after the merge"]
+  read_next = ["this file, e1 open"]
+}
