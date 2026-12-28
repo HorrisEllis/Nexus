@@ -65,3 +65,11 @@ field e8 : entry id "ledger.2026-12-28.8" uuid "2026-12-28-8" {
   open = ["compile each .eg with Emerge's native compiler: a machine with SHA-256 instructions, or his PC", "core adopt pillar/idearium as a module, on his PC", "the 11 files the converter cannot read: parse.eg:900 and emit.eg:1001 mended in Emerge, then converted", "the 1,280 gaps, most-first by kind (new Date, .pop, regex i/m, Promise)", "Studio built from pillar/idearium", "Pillar PR not opened"]
   read_next = ["Pillar idearium/idearium.spec.eg", "this file e6-e8"]
 }
+field e9 : entry id "ledger.2026-12-28.9" uuid "2026-12-28-9" {
+  at = "2026-12-28"
+  words = ["all the ui elements rebuilt in emergentgraphics. hat about having the ui/ux framework for html, css, js, all web applications, ui menus, all ui/ux projects"]
+  placed = ["the elements: Idearium's UI (raid/pipeline/idearium/ui) rebuilt as Emergent Graphics pieces", "the framework: Emergentgraphics.spec.eg (\"the framework for apps and interfaces in Emerge, meant to replace Electron\"; \"one SDK for every app\") and EGX ADDENDUM-2026-12-23 (q21: \"applications, for any target (web pages, phone apps, phone games)\", not built); EGX egx/host/page/page.eg already writes a scene as one HTML page, no script (Studio LK5)", "his idea is kept here; Idearium's ideas store (data/ideas) is on his PC only"]
+  measured = ["Idearium's UI: 10 pages, 19 stylesheets, 587 distinct classes; in its pages and scripts: <button 649, <input 199, <label 73, <select 52, <details 50, <textarea 39, <table 11, <nav 9, <canvas 7, <svg 2", "Emergent Graphics has: charts, icons, knobs, meters, sliders, switches, shapes, styles, themes, particles, effects, fonts; EGX controls/: 21 screen pieces (button, input, tabs, card, row, column and the rest)"]
+  what = "measured and mapped only; nothing built"
+  open = ["his go on the order: map each of Idearium's element kinds to a piece Emergent Graphics has or lacks, then build the lacking ones smallest first", "whether controls/ (in EGX today) are Emergent Graphics' pieces, as the 2026-12-23 split put drawn things there", "q21: EGX writing HTML, CSS and script for any web app, from the same pieces"]
+}
