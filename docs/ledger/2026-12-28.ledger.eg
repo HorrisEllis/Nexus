@@ -168,3 +168,16 @@ field e21 : entry id "ledger.2026-12-28.21" uuid "2026-12-28-21" {
   plan = ["1 this entry", "2 each fault reproduced on the smallest JavaScript that shows it, through Emerge's interpreter", "3 the cause found in the reader; spec addendum in Emerge's spec, his words first", "4 the smallest mend, a copy of each file kept", "5 a test of each fault added to the converter's tests", "6 the 18 files converted again; every file of Idearium converted again and its marks counted, none worse than before (regression)", "7 the same change in Nexus's emerge/ copy if it holds the same files; emerge-lock", "8 commit, push; e22 closes"]
   proof = "the 11 crashing files convert; repo/index.eg holds all of repo/index.js; the other files' outputs the same bytes as before or fewer marks"
 }
+field e22 : entry id "ledger.2026-12-28.22" uuid "2026-12-28-22" {
+  at = "2026-12-28"
+  closes = "ledger.2026-12-28.21"
+  what = "DONE: Emerge b07d3782 (branch claude/stoic-carson-3nqjtl, PR 9): lang/cie/js/parse.eg, emit.eg mended; test/class_members.test.eg; core.spec.eg ADDENDUM 2026-12-28 (CV); CHANGELOG"
+  measured = ["the two get-on-a-list faults: the native runtime's get takes a list (rt.eg rt_b_get), the interpreter's does not; the reader now takes the first by index", "a getter, setter or static member: a gap of its own, the rest of the class read on", "all 178 of Idearium's files convert (167 before): 164 the same bytes, 11 new, 3 changed and each longer (repo/index 76 -> 1,252 lines, ring-buffer 70 -> 305, baseline-tracker 132 -> 244); REFUSED 1,280 -> 1,521, in code read for the first time", "class_members.test.eg 4 passed; eravos.test.eg 18/6 and node.test.eg 3/4: the same failures before and after; chunks, destructure, spec_digest, text_methods do not load in the interpreter, before or after"]
+  broke = []
+  open = ["the interpreter's get differs from the native runtime's: a gap, not mended", "the native compiler not run here (CIE-004)", "Nexus's carried crf-cie-eg/ copies follow by core encoder on his PC", "e7's '167 converted' did not say 7 had stopped part way: corrected here"]
+}
+field e23 : entry id "ledger.2026-12-28.23" uuid "2026-12-28-23" {
+  at = "2026-12-28"
+  what = "ABOUT TO: Pillar idearium/ brought up to date from the mended converter: the 11 new and 3 changed .eg and their .gaps.eg copied in; to_spec run on those 14; idearium.spec.eg given a 2026-12-28 (b) note; commit, push on Pillar's branch"
+  proof = "Pillar idearium/ holds 178 converted .eg; each of the 14 the same bytes as the scratchpad's conv2/output"
+}
