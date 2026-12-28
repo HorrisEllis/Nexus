@@ -96,3 +96,10 @@ field e12 : entry id "ledger.2026-12-28.12" uuid "2026-12-28-12" {
   open = ["lens.eg not run: it needs the model door on his PC; the readings are the coder's", "whether each piece reads a theme: not measured", "his call G8: EGX controls/ moved to EmergentGraphics or kept", "step 1 (the five looks as themes): his yes, not built yet"]
   read_next = ["EmergentGraphics Emergentgraphics.spec.eg ADDENDUM 2026-12-28 (c)"]
 }
+field e13 : entry id "ledger.2026-12-28.13" uuid "2026-12-28-13" {
+  at = "2026-12-28"
+  words = ["Map the gaps. One file can hold hundreds or thousands. Nonlinear relational byte pool.", "I'm sayong each file holds its history and lineage. It can hold hundreds of versions of variations. Also Should we make a web assembly? Like I want our own?"]
+  placed = ["each file holding its own history: Emerge spec/crwf.spec ADDENDUM 2026-12-21 (his: \"Each eg file is a crwf and uses the warp ledger and spec as a map\"; MAPPED, not built as the whole) and core.spec.eg:2409 A JOB FOR EACH LAYER (\"one file, each layer of it for another reader\"); W built as lang/core/warp.eg (append, verify); the world file (Nexus warp/crf-cie-eg/core/world) folds a core into one file", "today the compiler keeps lineage BESIDE a file (<out>.lineage, .lineage.blobs), not in it: the gap", "WebAssembly: Emerge already writes its own, lang/native/web/web.eg (warp-2 ADDENDUM 2026-12-23 (t) TW10, TW12: no outside tool); his same day, core.spec.eg:2407-2412: \"using become to not need webassembly\" · \"no webassembly\" · ANSWERED BEFORE \"no script, no WebAssembly\". Two of his words, one day: put to him"]
+  what = "measured and placed only; the gap map not written, its shape changed by his word (each file holds its own gaps, versions and lineage, not one list)"
+  open = ["his call: which WebAssembly reading", "the first piece: one EmergentGraphics file carrying its lineage and its gaps inside it (crwf), before the rest"]
+}
