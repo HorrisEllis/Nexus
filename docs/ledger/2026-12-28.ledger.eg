@@ -144,3 +144,11 @@ field e18 : entry id "ledger.2026-12-28.18" uuid "2026-12-28-18" {
   plan = ["1 this entry", "2 Studio attached with push", "3 the addendum", "4 commit, push; e19 closes"]
   proof = "the addendum names each of the 12 pieces and its line count, as measured above"
 }
+field e19 : entry id "ledger.2026-12-28.19" uuid "2026-12-28-19" {
+  at = "2026-12-28"
+  closes = "ledger.2026-12-28.18"
+  what = "DONE: Studio Studio.spec.eg ADDENDUM 2026-12-28 (the framework's seven answers; RP1-RP11, each Idearium piece and its lines; the order), Studio branch claude/stoic-carson-3nqjtl 6c16160"
+  broke = []
+  open = ["RP1 built and seen on his screen: the compiler, on his PC or a machine with SHA-256 instructions", "app.js's Repos part not counted by itself"]
+  read_next = ["Studio Studio.spec.eg ADDENDUM 2026-12-28"]
+}
