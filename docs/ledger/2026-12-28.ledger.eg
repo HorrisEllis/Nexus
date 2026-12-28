@@ -40,3 +40,11 @@ field e5 : entry id "ledger.2026-12-28.5" uuid "2026-12-28-5" {
   open = ["his choice: A (the workshop first, as Studio's wizard) or B (all of Idearium becomes Studio)", "the step-to-part lines on the page are the coder's reading, his to correct"]
   read_next = ["this file e4, e5", "Studio/Studio.spec.eg parts and ADDENDUM 2026-12-23 (4), (5)", "Nexus raid/pipeline/idearium/ui/js/workshop.js.eg"]
 }
+field e6 : entry id "ledger.2026-12-28.6" uuid "2026-12-28-6" {
+  at = "2026-12-28"
+  words = ["All of idearium. The compiled. Specced and saved to pillar"]
+  framework = ["end state: all of Idearium in Emerge, each piece compiled by Emerge's compiler, specced, kept in Pillar, Studio built from it", "have: the 2026-12-14 conversion (171 .js.eg, 662 gaps, 24 stale); Emerge compiler/convert/convert.eg (input -> output, a gaps file per miss); Pillar components.eg keep() (gate: examples pass); Pillar map/map.eg (one system's map from its folder)", "gap: capability (today's converter on today's JS), then constraint (Pillar's gate: examples) and a placing call (where in Pillar)", "smallest piece first: measure today's conversion, nothing written in any repo"]
+  what = "ABOUT TO measure only: copy Idearium's JS (not data/, node_modules/, _archive/, vendor/) into a scratch convert/input, run Emerge's convert.eg with the installed compiler, count converted, gaps by kind, then compile each .eg with Emerge's compiler and count which compile"
+  plan = ["1 this entry", "2 copy to scratch input", "3 convert.eg built and run", "4 each output .eg compiled (--no-changes, to scratch)", "5 the counts against 2026-12-14's (171, 662)", "6 e7 closes with the counts; Pillar's placing put to him only if the axioms do not settle it"]
+  proof = "counts from the converter's own end report and the compiler's exit codes, files kept in the scratchpad"
+}
