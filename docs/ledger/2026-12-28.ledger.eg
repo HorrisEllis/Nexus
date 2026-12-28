@@ -119,3 +119,11 @@ field e15 : entry id "ledger.2026-12-28.15" uuid "2026-12-28-15" {
   what = "measured only; nothing moved"
   open = ["his call: the Emergence repository's core/ copy retired to an archive; ALK converted to Emerge and taken into Emergence as a zip (a domain)"]
 }
+field e16 : entry id "ledger.2026-12-28.16" uuid "2026-12-28-16" {
+  at = "2026-12-28"
+  words = ["Half of 1 million lions is a waste. It should be using the STK anyway but also there's been building a a new one right using the wave field with the war field."]
+  read_as = "half a million lines is a waste; it should use the SDK; and a new one is being built with the wave field and the warp field (dictated; the coder's reading)"
+  measured = ["exact copies (same sha256) across the six: 9,569 of 478,397 lines; the waste is not copies", "the largest single parts: Idearium converted twice, nothing runs either: Nexus raid/pipeline/idearium *.js.eg 48,785 lines (2026-12-14) and Pillar idearium/ 73,306 (today, the coder's, Pillar branch only, no PR); Nexus docs/ 46,867 (ledgers and specs)", "the new one, his: core.spec.eg LAYERED FILE (2026-12-22, :1810: every file a field of layered fields, its text one layer, lineage and the rest layers in it; 'the layers as fields, not yet') · Emerge ledger 2026-12-25 e30 ('every file must be a layered field. with lineage. key stone. wave.', built on a copy on his PC, Builds/regression-2026-12-25, not seen here) · BA1 built 2026-12-26 (Emerge 7ab6673f): emerge/worlds/leverage/leverage.eg holds 15 units and 36 versions in 80,423 bytes, 355,570 kept whole, 6 tests pass"]
+  what = "measured only"
+  open = ["his call: take today's Pillar idearium/ back off its branch (unmerged)", "converted code to call the SDK, not carry its own"]
+}
