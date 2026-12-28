@@ -111,3 +111,11 @@ field e14 : entry id "ledger.2026-12-28.14" uuid "2026-12-28-14" {
   what = "measured only; nothing compiled"
   open = ["a machine with SHA-256 instructions: his PC, or a new cloud session", "his call: each source file carries its own lineage and versions inside it (the disk's way, per file), or every file compiled and kept on one disk"]
 }
+field e15 : entry id "ledger.2026-12-28.15" uuid "2026-12-28-15" {
+  at = "2026-12-28"
+  words = ["How many lines?", "She moved something to the ALK. It says that he was showing emergence.", "No, I'm saying should emergences go to the source of lettuce because it's way too big for worthless it is to me"]
+  read_as = "should Emergence go to the Associative Lattice (ALK), because it is too big for what it is to him (dictated; the coder's reading, said to him)"
+  measured = [".eg lines: Nexus 193,092, Emerge 107,133, Pillar 74,885 (73,306 of it idearium/ today), Studio 49,944, EGX 44,354, EmergentGraphics 8,981; 478,389 in 4,122 files", "Emergence repository: 15 MB, 275 files; core/ 8.2 MB, 253 files (the older copy of Emerge's compiler, kept 'for now' since 2026-12-10), docs 4.0 MB, dist 2.1 MB", "Emergence itself: Looking-Glass apps/emergence, 180 files, 7,563 .eg lines (moved there 2026-12-10)", "ALK: Mastermind unintegrated/ALK-components/ALK v1.9.1, 29 files, 16,815 lines of JavaScript; face, body, voice, expression, latent state, particle field"]
+  what = "measured only; nothing moved"
+  open = ["his call: the Emergence repository's core/ copy retired to an archive; ALK converted to Emerge and taken into Emergence as a zip (a domain)"]
+}
