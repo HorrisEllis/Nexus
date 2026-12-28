@@ -88,3 +88,11 @@ field e11 : entry id "ledger.2026-12-28.11" uuid "2026-12-28-11" {
   plan = ["1 this entry", "2 the addendum: each lens, its gaps, each with its measurement", "3 the order, by slope", "4 commit, push, e12 closes"]
   proof = "every gap names the count or file it rests on; what was not measured says so"
 }
+field e12 : entry id "ledger.2026-12-28.12" uuid "2026-12-28-12" {
+  at = "2026-12-28"
+  closes = "ledger.2026-12-28.11"
+  what = "DONE: EmergentGraphics Emergentgraphics.spec.eg ADDENDUM 2026-12-28 (c), 14 gaps (G0-G13) under 11 lenses and the end-state framework, the order by slope; EmergentGraphics 1f3d8e8, PR 5"
+  broke = []
+  open = ["lens.eg not run: it needs the model door on his PC; the readings are the coder's", "whether each piece reads a theme: not measured", "his call G8: EGX controls/ moved to EmergentGraphics or kept", "step 1 (the five looks as themes): his yes, not built yet"]
+  read_next = ["EmergentGraphics Emergentgraphics.spec.eg ADDENDUM 2026-12-28 (c)"]
+}
