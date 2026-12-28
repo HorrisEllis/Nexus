@@ -103,3 +103,11 @@ field e13 : entry id "ledger.2026-12-28.13" uuid "2026-12-28-13" {
   what = "measured and placed only; the gap map not written, its shape changed by his word (each file holds its own gaps, versions and lineage, not one list)"
   open = ["his call: which WebAssembly reading", "the first piece: one EmergentGraphics file carrying its lineage and its gaps inside it (crwf), before the rest"]
 }
+field e14 : entry id "ledger.2026-12-28.14" uuid "2026-12-28-14" {
+  at = "2026-12-28"
+  words = ["We need to convert all eg. Compile I mean. It all needs to carry its lineage. Also look at the compile. Not the first"]
+  read_as = "compile every .eg, each carrying its lineage; look at the compiler itself; not one file first (the coder's reading of \"Not the first\", said to him)"
+  measured = ["the compiler: every build writes <out>.lineage BESIDE its program, before the program (lang/native/emerge.eg:637-638, lineage.eg: build.begin, build.module with each source's sha256, build.units, build.changed, build.output, build.refused)", "already built: --revert gives a program back from its lineage alone (emerge.eg:452); --disk keeps every program and version in one ledger, each unit's bytes once, any version given back (disk.eg, F4/EO4, 2026-12-21): the relational byte pool, for programs", "the gap: a lineage is kept per BUILD of a main file, not per source .eg; a source file holds one version (its CRF cause and sha256), not its history", ".eg counted (archives, data, crf-cie-eg left out): Emerge 991 (9 .lineage), EGX 595 (14), EmergentGraphics 500 (0), Pillar 536 (0), Studio 104 (0), Nexus 1,396 outside emerge/ (19)", "BLOCKED here: the native compiler refuses this processor (no SHA-256 instructions, CIE-004); the interpreter cannot read Emerge's encoded files (carried.eg:1:1 unexpected character)"]
+  what = "measured only; nothing compiled"
+  open = ["a machine with SHA-256 instructions: his PC, or a new cloud session", "his call: each source file carries its own lineage and versions inside it (the disk's way, per file), or every file compiled and kept on one disk"]
+}
