@@ -1,0 +1,120 @@
+// docs/ledger/2026-12-26.ledger.eg: the day's ledger (Nexus CLAUDE.md section 1). Before it: 2026-12-22.ledger.eg here; 2026-12-23 to 12-25 are in Emerge's ledger/.
+field e1 : entry id "ledger.2026-12-26.1" uuid "2026-12-26-1" {
+  at = "2026-12-26 (coder, a cloud session; his disk not reached)"
+  words = ["D:/Emergence/Projects/1-Active/Glass-Engine", "i want this to use the bridge feature", "warp 2 in emerge.  i want to make clearglass completelt adpative to whats needed using wave ,lenses, and reflection"]
+  reading = "the bridge is warp-2/bridge (warp-2.spec BR6, BR8, BR10) and warp-2/files/ways/bridge.eg (BR43). Glass-Engine is Clear Glass's engine: page-engine.spec PE3, the adaptive engine, is what he asks for. Reflection is FieldPacket's reflect: a page and its Emerge, each following the other (fieldpacket.spec.eg PG1 to PG4). The coder's reading, his to correct"
+  read = ["Glass-Engine f99d987: page-engine.spec, glass-engine.spec, README.eg (no code in it)", "warp-2 7dd872b: bridge/, wave/, files/ways/", "FieldPacket 92a12f1: src/page/, forms/page.eg", "Emerge 1bfe36c", "Ripple 5db20e17"]
+  measured = ["the Linux compiler kept in Emerge does not carry <cie>/layers, so it cannot build the bridge; built again from Emerge's source into the scratchpad it does", "warp-2/bridge run on Linux: one that needs words and clip, one that gives words: words crossed, clip a gap by name"]
+  what = "ABOUT TO, in Glass-Engine only: page-engine.spec ADDENDUM 2026-12-26 (AD1 to AD5), then engine/, one unit a file: a page reflected into Emerge, a lens reading what it asks for, warp-2's bridge taking only those pieces from the parts there are, each ask nobody answers MISSING by name, a hurt part put right by its wave before it is used"
+  framework = ["end state: a page opened in Clear Glass brings in only the parts it asks for, and says by name what it cannot show", "have: bridge, wave, reflect, all built; Glass-Engine none", "gap: capability, the few units that join them; and a first part to take from", "before the cause: PE3 waited on PE1 (his yes to the page's schema); a web page needs no new schema, so it can come first", "downstream: PE4 grows part by part; what is missing says what to build next", "slope: three built things joined, nothing written twice", "smallest piece: one page, two parts, one ask nobody answers. What would make it wrong: a part taken that was not asked for, or a gap passed over in silence"]
+  plan = ["1 this entry", "2 the addendum", "3 engine/ and one or two small parts", "4 engine/test, each claim a test, each seen to fail when what it guards is broken", "5 close"]
+  proof = "PE3's gate_out: a page asking for three things with two there: two taken, one MISSING by name; the part put in, the page whole. And: a part hurt on purpose used whole; the page back byte for byte from its Emerge"
+  touches = ["Glass-Engine/page-engine.spec", "Glass-Engine/engine (new)", "Glass-Engine/parts-src (new)"]
+}
+field e2 : entry id "ledger.2026-12-26.2" uuid "2026-12-26-2" {
+  at = "2026-12-26 (coder, a cloud session)"
+  closes = "ledger.2026-12-26.1"
+  words = ["how do i open warp field?"]
+  answered = "no window or program of its own: the folder 'warp field runtime' is one document, warp-field-runtime.eg, and a copy of Emerge as it was on 12-21 (its lines 1 to 6; its file list read)"
+  done = ["Glass-Engine/page-engine.spec ADDENDUM 2026-12-26, AD1 to AD5 and MEASURED", "Glass-Engine/engine: reflected, lenses/tags, form, part, parts, taken, elements, engine; test/engine.test.eg", "Glass-Engine/parts-src: html-page (5 tags), html-text (4 tags)"]
+  measured = ["8 of 8 tests; five things broken on purpose, each caught", "174 of 174 .html pages in Nexus read as Emerge and back byte for byte; 1,105 of 12,617 tags answered; none whole yet", "0.7 to 1.1 s a page"]
+  broke = ["the first way wrapped the whole page for the bridge: 2.1 to 6.0 s; now only the asks are handed over", "one of four measuring runs was stopped for lack of memory; its 43 pages were run again, all finished"]
+  not_done = ["nothing on his screen: Clear Glass's window does not use it yet", "styles and scripts: not lenses yet", "his pipeline and Idearium are not told what is missing (page-engine.spec open 5)", "not run on Windows"]
+  open = ["his yes: a part is an .eg with layers, where PE_D1 says a .zip", "Glass-Engine/README.eg still says there is no code", "the bridge's 0.7 s", "Emerge's kept Linux compiler is older than its source", "Nexus .mcp.json starts orchestrator/lib/mcp-stdio.js, which is gone, so the nexus tools do not connect", "not committed"]
+  read_next = ["Glass-Engine/page-engine.spec ADDENDUM 2026-12-26"]
+}
+field e3 : entry id "ledger.2026-12-26.3" uuid "2026-12-26-3" {
+  at = "2026-12-26 (coder, a cloud session)"
+  words = ["i want the warpfield to be a massive toolkit for using warp2. a playground for file. like reverse engineering. i want to add a exe ti the lab, have it save to the database. or convert exe to eg"]
+  reading = "the warp field is where any file is dropped and everything WARP 2 can do is done to it. First piece: an .exe. What does something to a file is WARP 2's, warp-2/files, and the Lab only calls it (warp-2.spec BR50), so it is built there. The database: the keystone (BR44), every try a version. The coder's reading, his to correct"
+  found = ["warp-2/files/what.eg calls an .exe 'bytes of a kind that is not known here'; ways/convert.eg writes it whole as hex, up to 1,000,000 bytes, and reads nothing of it", "ways/become.eg carries any file whole in an .eg and gives it back: used, not made again", "BR53 (PLANNING): a program learned from by running it; its machine code read is NEW WORK there", "the Lab's own folder is on no GitHub repo: its window can not be changed from here"]
+  what = "ABOUT TO: warp-2.spec ADDENDUM 2026-12-26 (WF1 to WF5); warp-2/files/exe, one unit a file, that read an .exe without ever running it; ways/program.eg makes it an .eg that says all that and carries the .exe; what.eg and convert.eg ask it; warp-field-runtime.eg a part, toolkit"
+  framework = ["end state: he drops an .exe in the Lab, presses Convert, and reads in Emerge what it is, what it asks Windows for and the words in it; it is kept; Become gives the .exe back", "have: become, layers, keystone, convert; no reader of an .exe", "gap: capability", "downstream: the bridge can match what one program asks for with what another gives; BR53 has its list of what to match", "smallest piece: head, sections, what it asks for, what it gives, its words. What would make it wrong: a name read that is not there, or a hurt .exe that stops the program"]
+  plan = ["1 this entry", "2 the specs", "3 the units", "4 tests, and every different .exe on this machine held against a reader of its own in another language", "5 close"]
+  proof = "the same sections, functions and names as the other reader finds, on every .exe here; each .exe back byte for byte out of its .eg; kept and given back with one place gone; a cut or wrecked .exe refused in words"
+  touches = ["warp-2/spec/warp-2.spec", "warp-2/files/exe (new)", "warp-2/files/ways/program.eg (new)", "warp-2/files/what.eg", "warp-2/files/ways/convert.eg", "warp-2/files/test/exe.test.eg (new)", "warp-field-runtime/warp-field-runtime.eg"]
+}
+field e4 : entry id "ledger.2026-12-26.4" uuid "2026-12-26-4" {
+  at = "2026-12-26 (coder, a cloud session)"
+  words = ["learns from everything i put into it?"]
+  what = "SPEC ONLY: warp-2.spec WF6, planned: what is kept is held against what comes next. Not built; e3's work goes on"
+}
+field e5 : entry id "ledger.2026-12-26.5" uuid "2026-12-26-5" {
+  at = "2026-12-26 (coder, a cloud session)"
+  closes = "ledger.2026-12-26.3"
+  done = ["warp-2/files/exe: number, word_at, head, sections, place, asks, gives, words, read", "warp-2/files/ways/program.eg; convert.eg and what.eg ask it (two lines each)", "warp-2/files/test/exe.test.eg", "warp-2.spec ADDENDUM 2026-12-26 WF1 to WF6 and MEASURED; warp-field-runtime.eg part toolkit"]
+  measured = ["exe.test 5 of 5, become.test 4 of 4", "57 programs against a separate reader in Python: 0 differ; 57 of 57 back byte for byte"]
+  broke = ["the coder's first test asked for CreateWindowExW where the program asks for CreateWindowExA: the test was wrong, not the reader"]
+  not_done = ["not in his Lab until it is built again on his computer: the Lab's folder is on no GitHub repo", "the warp field has no window of its own", "learning (WF6) is planned only", "machine code is not made Emerge (WF5)", "folder.test and joins.test not run: they need Pipeline", "his ideas of today not put in Idearium: it is on his computer"]
+  open = ["his: is the database the keystone", "not committed"]
+  read_next = ["warp-2/spec/warp-2.spec ADDENDUM 2026-12-26"]
+}
+field e6 : entry id "ledger.2026-12-26.6" uuid "2026-12-26-6" {
+  at = "2026-12-26 (coder, a cloud session)"
+  words = ["Continue", "learns from everything i put into it?"]
+  reading = "go on with the plan: warp-2.spec WF6. Not taken as a yes to save on GitHub"
+  what = "ABOUT TO: read what WARP 2 has for likeness and what the keystone lists; then the smallest piece of WF6: a program put in is held against every one kept before it"
+  framework = ["end state: he converts an .exe and is told the nearest one kept before, what they share, and what is new in it", "have: files/exe reads a program; the keystone keeps each; bridge/like.eg tells likeness", "gap: capability, nothing holds the new against the kept", "smallest piece: one unit that says it, asked by ways/program.eg. What would make it wrong: words that are only machine code counted as likeness, or the same program counted as another"]
+  plan = ["1 this entry", "2 read like.eg, says.eg and the keystone's record", "3 the units, and program.eg says what they found", "4 tests, and the programs of this machine put in one after another", "5 the spec's MEASURED, this ledger closed"]
+  proof = "programs built from the same source at other times are named nearest to each other; one unlike all says so; the same program again is said to be the same; each answer says what it rests on"
+  touches = ["warp-2/files/exe", "warp-2/files/ways/program.eg", "warp-2/files/test", "warp-2/spec/warp-2.spec"]
+}
+field e7 : entry id "ledger.2026-12-26.7" uuid "2026-12-26-7" {
+  at = "2026-12-26 (coder, a cloud session)"
+  closes = "ledger.2026-12-26.6"
+  done = ["warp-2/files/exe: told, nearest, given_here, learned", "warp-2/files/ways/program.eg says what was learned", "warp-2/files/test/learned.test.eg", "warp-2.spec WF6 BUILT AND MEASURED"]
+  measured = ["learned.test 5 of 5, exe.test 5 of 5", "8 programs put in one after another through Convert: each nearest one right", "1,378 pairs: Emerge's own never under 16% alike, with another maker's never over 3.2%"]
+  broke = ["the first way said Emerge's programs were all 100% alike: their words stand beside their code and were left out; mended"]
+  not_done = ["only programs are learned from, not every file", "not in his Lab until it is built again on his computer", "machine code is not made Emerge (WF5)", "why putting a 100 KB program in its .eg takes 9 s"]
+  open = ["his: is the database the keystone", "his: save today's work on GitHub; nothing is committed"]
+  read_next = ["warp-2/spec/warp-2.spec ADDENDUM 2026-12-26, WF6"]
+}
+field e8 : entry id "ledger.2026-12-26.8" uuid "2026-12-26-8" {
+  at = "2026-12-26 (coder, a cloud session)"
+  words = ["Keep going until you're done with this round.", "learns from everything i put into it?"]
+  reading = "the round is WF6 whole: every kind of file learned from, not only programs. Not taken as a yes to save on GitHub"
+  what = "ABOUT TO: told for any file: its words when it is text, what it is made of when it is not; Convert learns from each; and find why putting w64.exe (100 KB) in its .eg takes 9 s, mending it only if the cause is in warp-2 and small"
+  framework = ["end state: whatever he puts in, he is told the nearest thing put in before, and why", "have: nearest, learned, the keystone's own cutting of a file into pieces, kind.eg", "gap: capability, told.eg knows programs only", "smallest piece: one unit that says what any file is told by, asked where Convert ends. What would make it wrong: a picture said to be like another because both are pictures"]
+  plan = ["1 this entry", "2 read how the keystone cuts, who holds what lands, and where the 9 s go", "3 the units", "4 tests, and real files of each kind put in", "5 the spec's MEASURED, this ledger closed"]
+  proof = "a text changed a little, a sound and a picture changed a little, and a program are each named nearest to what they came from, among files of every kind; two unrelated pictures are not; tests written before stay whole"
+  touches = ["warp-2/files/exe", "warp-2/files/learned (new, if it is not only for programs)", "warp-2/files/ways/convert.eg", "warp-2/files/ways/program.eg", "warp-2/files/test", "warp-2/spec/warp-2.spec"]
+}
+field e9 : entry id "ledger.2026-12-26.9" uuid "2026-12-26-9" {
+  at = "2026-12-26 (coder, a cloud session)"
+  closes = "ledger.2026-12-26.8"
+  done = ["warp-2/files/learned: told, of_text, of_picture, of_bytes, fewer, plain; nearest, given_here and learned moved there from files/exe", "warp-2/files/ways/convert.eg learns from whatever is put in, when the keystone's places are said", "warp-2/files/ways/program.eg: a name the record can hold", "warp-2.spec WF6 WHOLE"]
+  measured = ["learned.test 8 of 8, exe.test 5 of 5, become.test 4 of 4", "55 real files: 15 of 15 changed ones nearest to what they came from, none to another kind"]
+  broke = ["a letter above U+0300 stopped it: mended", "pictures ran out of memory: mended", "one run of the tests used old builds and was thrown away"]
+  not_done = ["the Lab must say the keystone's places when it calls Convert, and be built again: its folder is on no GitHub repo", "the 9 s is Emerge's packing: found, not touched", "about 3 s a file at 55 files, and it grows", "not run on Windows", "machine code is not made Emerge (WF5)"]
+  open = ["his: is the database the keystone", "his: save today's work on GitHub; nothing is committed"]
+  read_next = ["warp-2/spec/warp-2.spec ADDENDUM 2026-12-26, WF6 WHOLE"]
+}
+field e10 : entry id "ledger.2026-12-26.10" uuid "2026-12-26-10" {
+  at = "2026-12-26 (coder, a cloud session)"
+  words = ["I want this as deep and thorough as possible. What if when we decomposed or dumped something in the lab and it was sent to the alk. The alk should be in the brain core. The brain core will then be the substrate shared with em. What if you download node, react, all the language frameworks. And dumped it in.  I want this to reduce my need for you. What if we have use synthesis to code in pieces.", "I want the lab to have a full toolkit for all of the warp 2 tools. This would be immensely powerful. I want correct the layers of my os.", "Each layer would have a constrained field to define its edges. Then a relation field interconnects them to share resources. I call it harmony."]
+  what = "ABOUT TO: only read, to place each of his words where it already lives: the alk, the brain core, em, synthesis, the layers of the os, the constrained field, the relational field, harmony. Nothing built until that is known and the spec says it"
+  plan = ["1 this entry", "2 find each", "3 a new entry and the spec, his words first", "4 the smallest piece that can be proven"]
+  proof = "each word of his with the file and line it lives at, or said to be nowhere"
+}
+field e11 : entry id "ledger.2026-12-26.11" uuid "2026-12-26-11" {
+  at = "2026-12-26 (coder, a cloud session)"
+  closes = "ledger.2026-12-26.10"
+  placed = ["the ALK: his Associative Lattice Kernel, Behavior-Engine src/ALK/kernel.js (createLattice, line 198); that the brain's know web is that lattice is decided: Em adaptive-brain-mental-model.spec (v) EI2", "the brain core: Em/inference/brain; em's open door to it is brain/reach", "synthesis: Emerge emerge/lang/cie/synth.eg ('Replable code generation, without ai') and emerge/field/synth.eg (a field for each layer)", "dumped and decomposed: Emerge lang/cie/js/chunks.eg reads JavaScript a piece at a time with what each needs; lang/cie/from_js.eg writes it as Emerge", "each layer a constraint field shaped by the one below: EmergeOS.spec.eg (12) LF1 to LF5, PLANNING", "the relational field: emerge/field/field.eg (propose, relate)", "harmony: FieldPacket/spec/harmony.spec.eg, the network of nodes; today he says it of the os's layers too: the same shape, a constraint field for each and a relational field between"]
+  measured = ["Node 22.24.0's lib and 13 libraries taken in the coder's scratch; translated whole before any change: 174 of 209 lodash files sampled, 129 of 185 ramda, 118 of 161 underscore, 3 of 56 of Node's own", "but of 279 public lodash pieces only 28 have all they stand on: a value changed in the middle of a line (++i, x = y inside a test) stops the few that most stand on"]
+  what = "ABOUT TO build, in this order: (A) Emerge lang/cie/js/lifted.eg: a change inside an expression becomes a line of its own before it; (B) Em brain/know/lattice: the ALK in Emerge, in the brain, holding pieces of code with what each needs; (C) warp-2/files/ways/dump.eg: a folder of code dumped, each piece into the lattice; (D) a program made from the pieces with no model, found by its words and by examples of what it must answer; (E) EmergeOS/harmony: each layer's constraint field and the relational field between; (F) warp-2/files/toolkit.eg: every WARP 2 way in one list the Lab can show and call"
+  framework = ["end state: he drops a folder of code in the Lab, each piece is in the brain, and he asks for a program by what it must answer and gets it built, with no model", "have: the translator, the chunker, the lattice's design, the synthesis, the fields", "gap: capability: nothing joins them", "before the cause: a piece is worth nothing if it does not do what it did: so each is held against the real one first", "smallest piece: one piece, all it needs, built, the same answers", "what would make this wrong: a piece said to work because it translated; code of others kept without its licence; one record too large to read"]
+  proof = "pieces run in Emerge and in real Node on the same inputs, the same answers, and those that differ named; a program found from examples alone and right on examples it was not shown; a layer cut in half and only what stands on it changing"
+  touches = ["emerge/emerge/lang/cie/js/lifted.eg (new)", "emerge/emerge/lang/cie/from_js.eg", "em/inference/brain/know/lattice (new)", "warp-2/files", "emergeos/harmony (new)", "the specs that own them"]
+}
+field e12 : entry id "ledger.2026-12-26.12" uuid "2026-12-26-12" {
+  at = "2026-12-26 (coder, a cloud session)"
+  his = "give it to me all of the work."
+  what = "every file made or changed in this session, in one zip, in each project's own folders, sent to him in the chat. Nothing saved to GitHub: he has not said so"
+  plan = ["1 this entry", "2 the tests of each project run again on these same files", "3 a list in the zip: new, changed, proven, not finished", "4 the zip, checked against git's own list of changes", "5 sent"]
+  proof = "the zip holds as many files as git says are new or changed, each the same bytes"
+  beyond_e11 = ["Emerge lang/cie/regex.eg, js/js.eg, js/parse.eg, js/emit.eg changed", "js/link, js/lift, js/exact*.eg, js/linked.eg new", "warp-2/files/ways/dump/parted.eg new: a great folder done a part at a time, each in a program of its own"]
+  done = "packed: 101 files, 89 new and 12 changed, with WHAT-IS-HERE.eg, the list of what is proven and what is not"
+  measured = ["each file in the zip is the same bytes as in the projects", "tests run again on these files: exe 5 of 5, learned 8 of 8, engine 8 of 8, harmony 5 of 5, lattice 4 of 4, React's core 13 of 13 the same as Node"]
+  open = "e11 is still open: synthesis built and never run, the libraries' full check, the toolkit list, harmony on his real layers, em's chat, Nexus's copy of Emerge and its lock"
+  read_next = "ledger.2026-12-26.11"
+}

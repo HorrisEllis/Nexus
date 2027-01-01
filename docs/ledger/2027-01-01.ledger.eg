@@ -1,0 +1,129 @@
+// 2027-01-01.ledger.eg: the day's ledger. James Brooks's words exactly as he wrote them; the coder's part named as the coder's.
+field e1 : entry id "ledger.2027-01-01.1" uuid "2027-01-01-1" {
+  at = "2027-01-01 (coder, a cloud session)"
+  his = ["a visitor? this is a browser engine", "why not make it agnostic. like how intuition works. the shapes of each field, like imagation,"]
+  corrected = "the coder read what touches it as programs that come to read a page (ledger 2026-12-31 e1, e3). He corrected it: this is a browser engine. Then: agnostic"
+  placed = ["the primitives define the shape of the field (his 2026-12-04, emerge.adaptive.spec)", "constraint-based imagination (his 2026-10-31, cie-eg.spec LP-08): a gap's boundary is the target, candidates only from parts whose shapes can meet it; LP-07: recombined from what is known; LP-03: nothing is guessed", "intuition: a faculty of his intelligence system (architecture.spec.eg); its old code is not in this checkout", "his lenses tried on a file half told (warp-2.spec BR9, 2): what those like it have and it does not"]
+  reading = "the coder's: one act under both. Given what a thing has, what goes with it? Asked of a thing half seen it is intuition; asked of a gap it is imagination. It knows no kind of thing: no page, no program, no person"
+  framework = ["end state: the engine feels what a thing needs from part of its shape, and what would fit a gap from the gap's shape, by one piece that names no kind of thing", "have: bridge/like.eg and files/learned/nearest.eg weigh likeness; neither says how sure, and each holds one form", "gap: understanding: how sure is a feeling, and does one rule do for different kinds", "slope: one file, used by the engine in place of two rules of its own", "attack: it only names what is common; it is sure and wrong; it works on pages and on nothing else"]
+  plan = ["1 a trial in the coder's scratch: ways to weigh likeness, on three kinds: web pages half seen, .eg files half told, and a tag nobody knows; each against naming what is most common", "2 his words in warp-2.spec and the one piece built there, if the trial holds", "3 the engine uses it", "4 tests, breaks, close"]
+  proof = ["right more often than naming what is most common, on each kind, the thing itself left out of what is known", "when it says how sure, that is how often it is right"]
+}
+field e2 : entry id "ledger.2027-01-01.2" uuid "2027-01-01-2" {
+  at = "2027-01-01 (coder, a cloud session)"
+  stands_on = "ledger.2027-01-01.1"
+  tried = ["in the coder's scratch, in Python. The thing tried is left out of what is known, and any almost the same as it (over 90% alike)", "a page, its first tenth seen: the first thing named is there 89 in 100, naming the most common 83; of all it names with over half sure 71 in 100 are right, and it finds 45 of what was to come, the most common 60 and 35", "a page, three tenths seen: 83 against 72", "an .eg file, half of what it uses told: 34 against 4, in three guesses 57 against 4; three tenths told: 48 against 8", "a tag nobody knows, from where it stands and what is round it, held to what Chromium does with it (a block, in a line, nothing): 53 of 64, the most common answer 33 of 64; where it is over half sure 32 of 34"]
+  not_as_hoped = "how sure is near how often it is right for pages (over 90% sure: 86 to 94 right); for .eg files it is too sure: over half sure is right 22 to 32 in 100"
+  what = "ABOUT TO build: one piece in WARP 2 that knows no kind of thing (given what a thing has and the shapes known, what goes with that and how sure), and in the engine the shape of a page, the shape of a tag, what is still to come, and a guess for a gap"
+  plan = ["1 his words in warp-2.spec and page-engine.spec", "2 warp-2/field/goes_with.eg and its test", "3 Glass-Engine/engine: shape of a page, shape of its tags, felt, imagined, kept", "4 a guess stands beside the gap and never in place of it (PE_D1: never guessed; BR9: each a guess with how sure)", "5 tests, breaks on purpose, the real pages through the real Emerge code, close, zip"]
+  left_alone = "the learning of 2026-12-31 that watches programs: nothing of it is taken away; what becomes of it is his to say"
+  proof = ["the Emerge code names what the trial named, on the same pages", "no name of a tag, page or program in the WARP 2 piece"]
+}
+field e3 : entry id "ledger.2027-01-01.3" uuid "2027-01-01-3" {
+  at = "2027-01-01 (coder, a cloud session)"
+  stands_on = "ledger.2027-01-01.2"
+  broke = "on the real pages, for the tags still to come, goes_with lost to naming the most common: the first named is there 118 of 168 against 136. The trial counted all a page has, not its tags alone, and hid it"
+  cause = ["what no known thing has (a tag cut in the middle) weighed the most, so all were nearly silent", "with little seen, nothing was said, where the most common is a good answer"]
+  what = "ABOUT TO change goes_with: what none has is left out of the weighing, and every shape known is heard a little, whatever it has; then what is like nothing is told what is common, with how common as how sure"
+  proof = ["better than the most common on all three kinds: pages, files, tags", "the same over a range of how loud that little is, so it is no number fitted to pages"]
+}
+field e4 : entry id "ledger.2027-01-01.4" uuid "2027-01-01-4" {
+  at = "2027-01-01 (coder, a cloud session)"
+  closes = ["ledger.2027-01-01.1", "ledger.2027-01-01.2", "ledger.2027-01-01.3"]
+  done = ["warp-2/spec/warp-2.spec ADDENDUM 2027-01-01, SH1 to SH4", "new: warp-2/field/goes_with.eg, warp-2/field/test/goes_with.test.eg", "Glass-Engine/page-engine.spec ADDENDUM 2027-01-01, AD15 to AD18", "new: Glass-Engine/engine/shape/{page,round,begun}.eg, felt.eg, imagined.eg, learned/pages.eg, test/shape.test.eg", "no file that was there is changed but the two specs"]
+  measured = ["goes_with.test 8 of 8, shape.test 7 of 7, learned 9, touched 7, engine 8", "twelve things broken on purpose, each caught", "174 pages, a tenth come: the first tag named comes on 161 of 169, the most common 137", "a tag left out, how it is shown: 53 of 64, the most common 33", "with only the 9 tags that have a part: 35 of 55, the most common 28"]
+  broke = ["the first rule lost to naming the most common on tags still to come: put right (e3)", "a page cut in the middle of a letter was not read: put right", "Emerge's native compiler has no log: the rule bridge/like.eg has is used, and did as well"]
+  not_measured = ["Windows, his screen", "pages of the open web: all 174 are his"]
+  open = ["not joined to engine.eg: no part is made ready early, no guess is drawn", "few pages seen: too sure of itself, hardly better than the most common", "the learning that watches programs (2026-12-31): keep, turn or take away, his to say", "recombining and suspending a boundary (LP-07, LP-08)", "not committed: his to say"]
+  read_next = ["Glass-Engine/page-engine.spec ADDENDUM 2027-01-01", "warp-2/spec/warp-2.spec ADDENDUM 2027-01-01"]
+}
+field e5 : entry id "ledger.2027-01-01.5" uuid "2027-01-01-5" {
+  at = "2027-01-01 (coder, a cloud session)"
+  his = ["say we add this to our firmware. we could have universal compatability."]
+  placed = ["EmergeOS/firmware/firmware.spec.eg ADDENDUM 2026-12-23 (5), BD1 to BD5: become by default, for any device", "the same, BI4: a guess is made only for a reading, never sets hardware", "warp-2/field/goes_with.eg, SH1 to SH4: what it would use"]
+  what = "an idea asked about: answered in words; nothing built, no spec changed"
+  not_measured = ["goes_with on hardware: no device has been tried"]
+  open = ["his to say: a trial on real lists of devices, read only", "his idea is not in Idearium yet: its store is on his computer"]
+  read_next = ["EmergeOS/firmware/firmware.spec.eg ADDENDUM 2026-12-23 (5)"]
+}
+field e6 : entry id "ledger.2027-01-01.6" uuid "2027-01-01-6" {
+  at = "2027-01-01 (coder, a cloud session)"
+  stands_on = "ledger.2027-01-01.5"
+  his = ["we use warp 2 and the learning. we dont need to be specific."]
+  reading = "the coder's: one learning in WARP 2 for anything that is met, hardware among it; no code, list or rule for a kind of thing"
+  framework = ["end state: anything met is felt from its shape, and what was true of it is kept, so the next is felt better", "have: field/goes_with.eg feels; Glass-Engine/engine/learned/pages.eg keeps shapes and has nothing of pages in it but its name", "gap: the keeping stands in one project, where the firmware can not use it", "slope: move it down, no new idea", "attack: it works on pages and not on hardware; it does not get better as it meets more"]
+  plan = ["1 his words in warp-2.spec and a pointer in firmware.spec.eg", "2 warp-2/field/met.eg: the shapes kept, and a thing felt by them; the engine's pages.eg takes it from there", "3 tried on real hardware identities from Ubuntu's own kernel package, read as data: each met once, guessed, then told what was true", "4 tests, breaks, close, zip"]
+  proof = ["the same file, unchanged, on pages and hardware", "right more often the more it has met, and more than naming the most common"]
+  never = "nothing is set on any hardware; only names in a list are read"
+}
+field e7 : entry id "ledger.2027-01-01.7" uuid "2027-01-01-7" {
+  at = "2027-01-01 (coder, a cloud session)"
+  his = ["what fucking reader. ", "look at warp 2s become, reflect, mirror, bridge, twin, convert"]
+  stops = "ledger.2027-01-01.6"
+  corrected = "the coder set out to read devices from a published list, and to cut their names into pieces. His BR17: each thing is tried on the machine itself, never looked up by its name or make. His BR53: we become the file to learn from it"
+  done = ["the list and its trial are let go: in the coder's scratch only, nothing of it in any project"]
+  kept = "one thing it showed: with thousands known, the little that every shape is heard adds up and drowns the rest (field/goes_with.eg HEARD); to be put right"
+  next = "read what already watches and learns by becoming, before any plan"
+}
+field e8 : entry id "ledger.2027-01-01.8" uuid "2027-01-01-8" {
+  at = "2027-01-01 (coder, a cloud session)"
+  stands_on = "ledger.2027-01-01.7"
+  found = ["become, mirror, bridge, convert: warp-2/files/ways. reflect: FieldPacket src/page. twin: what ways/become.eg calls the Emerge that goes with a file. gate: warp-2/gated. They say what a file IS", "BR53 (his, 2026-12-23) is how they join to learn what a thing DOES; its proof is written and was never tried", "watch/program/again.eg says a relationship again in Emerge, but it must see inside the program; a device can not be looked into"]
+  framework = ["end state: anything that answers when asked gets a twin in Emerge that answers the same, and what nobody can twin says so", "have: the gate, the keystone, running a program", "gap: capability: nothing makes the twin from asking and hearing alone", "slope: one way in, fn(asked) gives an answer: a program, a file or a device are the same to it", "attack: a twin right on what was seen and wrong on the rest; many twins fit few answers"]
+  plan = ["1 BR53 (b) in warp-2.spec, his words", "2 warp-2/twin: candidates only from parts that can meet what was heard (LP-08); where two of them differ, the thing is asked there; then asked fresh numbers to settle it; not settled: refused by name", "3 BR53's proof: programs in C, built by another maker's compiler, become twins; both asked numbers neither has seen; one too hard must be refused", "4 the twin through the gate onto the keystone", "5 field/goes_with.eg HEARD put right", "6 tests, breaks, close, zip"]
+  never = "no device is touched: reading one can change it, and that is his to say"
+}
+field e9 : entry id "ledger.2027-01-01.9" uuid "2027-01-01-9" {
+  at = "2027-01-01 (coder, a cloud session)"
+  closes = ["ledger.2027-01-01.5", "ledger.2027-01-01.7", "ledger.2027-01-01.8"]
+  done = ["warp-2/spec/warp-2.spec ADDENDUM 2027-01-01 (b), TN1 to TN6 and MEASURED", "new: warp-2/twin/{twin,fits,joined,parts,hints,closing,numbers,program}.eg, twin/test/{twin,gated}.test.eg", "changed: warp-2/field/goes_with.eg and its test"]
+  measured = ["BR53's proof: 8 of 12 C programs became twins; both asked 8,000 numbers never asked before, all the same; 4 refused by name", "twin.test 9 of 9, goes_with.test 9 of 9, shape.test 7 of 7; each thing broken on purpose is caught"]
+  broke = ["settled on 60 numbers, three wrong twins passed: every number is asked now where it can be", "slow (61 s) for it imagined before it asked: 3 to 9 s now", "one break was not caught: a test of its own now"]
+  not_measured = ["Windows, his Lab, any hardware", "the gate with his own Pipeline: a stand-in was used"]
+  not_done = ["ledger e6's plan is dropped: no device list. EmergeOS firmware.spec.eg is not changed: its words stand, the pointer is his to have or not"]
+  open = ["memory 1 to 4 GB for a hard one: too much for firmware", "a thing that remembers; choices; bits; text", "twins found as parts for the next", "the shape work is not joined to the twin, nor to the engine", "not committed: his to say"]
+  read_next = ["warp-2/spec/warp-2.spec ADDENDUM 2027-01-01 (b)"]
+}
+field e10 : entry id "ledger.2027-01-01.10" uuid "2027-01-01-10" {
+  at = "2027-01-01 (coder, a cloud session)"
+  his = ["look at all of the warp 2 features"]
+  what = "ABOUT TO read every unit of WARP 2 and its spec's list, and run its own tests as they stand, in the coder's scratch; nothing in any project is changed"
+  proof = ["a list by what each is for, what is built and what is only said, and where the coder's work of today doubles something that was there"]
+}
+field e11 : entry id "ledger.2027-01-01.11" uuid "2027-01-01-11" {
+  at = "2027-01-01 (coder, a cloud session)"
+  closes = ["ledger.2027-01-01.10"]
+  done = ["every unit's own first lines read, and the spec's list of addenda; WARP 2's own tests run as they stand; nothing in any project changed"]
+  found = ["WF8, the whole toolkit: one list of every way WARP 2 has with a file (files/toolkit.eg). Asked for by him 2026-12-26; the file is not there", "a thing that remembers: FieldPacket src/process (learned, graph_of, goes, next_from) on warp-2 field/process.eg already turns what a thing went through into states and crossings, and knows no kind of thing; his word 2026-12-21: programmable adapting, process, state, transition, reverse engineer"]
+  doubled_by_the_coder = ["a guess with how sure: warp-2/guesses writes one down with what it rests on and what would settle it, and settles it; goes_with and twin do not use it", "how sure from few: guesses/sure.eg (never certain, however often) is the answer to goes_with being too sure of itself; not used", "candidates narrowed until one is left: field/narrow.eg (possibility space); twin/fits.eg has its own way", "what gives and needs is said: bridge/told.eg; a twin does not say it"]
+  not_measured = ["Windows, his screen, the ear: it hears on Windows only"]
+  open = ["the twin and the shape put on guesses, process and the bridge, before anything new", "WF8's list"]
+  read_next = ["warp-2/guesses", "FieldPacket/src/process", "warp-2/field/narrow.eg"]
+}
+field e12 : entry id "ledger.2027-01-01.12" uuid "2027-01-01-12" {
+  at = "2027-01-01 (coder, a cloud session)"
+  stands_on = "ledger.2027-01-01.11"
+  his = ["yes. fix it. do not work in isolation fucking againb"]
+  rule = "before anything is written, the pieces that do it or part of it are named here with their files; what is new is only what none of them does"
+  used_where_they_are = ["warp-2/field/narrow.eg: what may be, narrowed by each thing heard, until one", "warp-2/guesses guess, settle, guesses, sure: a twin is a guess, with how sure and what would settle it", "FieldPacket/src/process learned, graph_of, goes, next_from, on warp-2 field/process.eg: a thing that remembers", "warp-2/bridge told, bridge and Emerge layers/put: a twin says what it gives and needs, and can be crossed to who needs it", "warp-2/gated: kept by the gate"]
+  new = "only the imagining of what could answer so (twin/fits and its parts), and the asking; nothing in WARP 2 does these"
+  plan = ["1 twin.eg remade on narrow and guesses, its own narrowing and its own sureness taken out", "2 the twin file says itself to the bridge", "3 a thing that remembers, by process", "4 goes_with's sureness by guesses/sure.eg, if it measures better", "5 BR53's proof again, and things that remember; tests, breaks, spec, close, zip"]
+  proof = ["the C programs again: no worse than before", "a thing that remembers, twinned through process, answers the same over runs it was not made from", "a cross over the bridge brings the twin to who needs it", "twin/ holds no narrowing, sureness, record or state keeping of its own"]
+}
+field e13 : entry id "ledger.2027-01-01.13" uuid "2027-01-01-13" {
+  at = "2027-01-01 (coder, a cloud session)"
+  closes = ["ledger.2027-01-01.12"]
+  done = ["warp-2/twin/twin.eg remade on field/narrow.eg, through narrowed.eg; its own narrowing taken out", "twin/guessed.eg: a twin written down and settled by guesses/", "twin/carried.eg: it says what it gives; the bridge takes it", "twin/remembers, states, played, said, runs: a thing that remembers, by FieldPacket src/process", "field/goes_with.eg: how sure held by how many are known, by guesses/sure.eg", "twin/fits.eg: what was asked joined on in full before it is closed", "warp-2.spec ADDENDUM 2027-01-01 (c), TN7 to TN10 and SH5"]
+  measured = ["twin 9 of 9, joined_up 6 of 6, goes_with 10 of 10, shape 7 of 7; gate 1 of 1 with the coder's stand-in for Pipeline", "11 breaks on purpose, 11 caught", "12 C programs: the same 8 twins and 4 refusals", "6 that remember: 5 twins, 1,250 of 1,250 runs the same; 1 refused", "1 page known: over half sure was right 42 in 100, now it is never said; 10 known 58, now 66"]
+  broke = ["every build of WARP 2's tests the first time, by a memory limit the coder set; run again without it", "three numbers in goes_with's test lowered to 0.6, for from five known it may no longer say nearly certain"]
+  not_measured = ["Windows, his screen, a real device, the real Pipeline gate"]
+  open = ["memory 1.2 GB on a refused one: too much for firmware", "WF8's list of every tool", "the Glass Engine's shape pieces are not joined to its engine yet", "nothing committed: his to say"]
+  read_next = ["warp-2/spec/warp-2.spec ADDENDUM 2027-01-01 (c)", "warp-2/twin"]
+}
+field e14 : entry id "ledger.2027-01-01.14" uuid "2027-01-01-14" {
+  at = "2027-01-01 (coder, a cloud session)"
+  his = ["log all changes to their changelogs. push and commit. i want idearium to be the studio for emerge. we need all the files in the build folder to compiler with the active folder in projects. like each file holds its own history. do not isolate new changes again."]
+  what = "ABOUT TO (1) write each changed project's changes in its own changelog, commit and push them; (2) read what Idearium, Studio, the build folder and a file's own history are today, before anything is built for the rest of his words"
+  plan = ["1 look at every project's changes, its changelog, its remote, and for anything private", "2 changelogs, in the form each project has", "3 bring in what is newer on GitHub first, so nothing of his is overwritten; then commit and push to the session's own branch in each, never over his main", "4 the map for Idearium as the studio, from the code"]
+  proof = ["each branch on GitHub is the same commit as here"]
+}

@@ -1,0 +1,31 @@
+// 2026-12-30.ledger.eg: the day's ledger. James Brooks's words exactly as he wrote them; the coder's part named as the coder's.
+field e1 : entry id "ledger.2026-12-30.1" uuid "2026-12-30-1" {
+  at = "2026-12-30 (coder, a cloud session)"
+  his = ["Migrate field packet to crf-cie-eg"]
+  what = "ABOUT TO turn FieldPacket's own files from UTF-8 into CRF-CIE-EG, the encoding, with the converter Emerge already has"
+  placed = ["his 2026-12-22: crf-cie-eg is only the encoding for the language (emerge/emerge/spec/crf-cie-eg.spec, REQUESTS 2026-12-22 R2)", "his 2026-12-09: utf-8 should be gone. crf-cie-eg should be the only encoding now, with backwards compatability (emerge/emerge/lang/cie/encode_cli.eg)", "his 2026-12-09, of files people edit in UTF-8: no it doesn't (crf-cie-eg.spec ADDENDUM 0.60.816)"]
+  framework = ["end state: every file of FieldPacket is CRF-CIE-EG, and it builds and does what it did", "have: emerge/emerge/lang/cie/convert.eg does a whole folder, and back. Nothing new is written", "gap: the repositories were left unconverted on 2026-12-09, waiting for his IDE, since other editors read UTF-8. He asks for it now: the newer word wins", "downstream: programs of other projects that use FieldPacket's files; modules.eg, which holds each file's hash; editors, GitHub's view and other chats, which cannot read the form", "attack: a program that reads a file's bytes itself and takes them for UTF-8"]
+  plan = ["1 a copy of FieldPacket as it is, kept", "2 convert a second copy; carry it back; compare every byte with the original", "3 every test of FieldPacket, and its program, on both copies, compared", "4 find what else reads its files, and build that against both", "5 only when all is the same: his words in fieldpacket.spec.eg, then FieldPacket itself converted, modules.eg made again", "6 the same checks on FieldPacket itself; the entry closed"]
+  proof = ["every file back to UTF-8 is the same bytes", "each test gives the same result before and after", "the program built from both is compared"]
+  not_done_here = "FieldPacket reaches into Emerge by path in 21 files' names; turning those into the encoder's own names is another change (8 seal files are not carried by the compiler). Not touched, his to ask"
+}
+field e2 : entry id "ledger.2026-12-30.2" uuid "2026-12-30-2" {
+  at = "2026-12-30 (coder, a cloud session)"
+  stands_on = "ledger.2026-12-30.1"
+  found = ["on the copy, 314 files converted and carried back are the same bytes as before", "gates.test passes on the original, 6 of 6, and fails on the converted copy: invalid UTF-8 at byte 0. src/gates/gates.eg takes the bytes of a gate for UTF-8", "the same call is in src/automations/rules.eg, src/become/what_if.eg and src/become/tries.eg; no test there reads a converted file"]
+  what = "ABOUT TO change one call in those four files: utf8(read_bytes(x)) becomes read_file(x), which reads CRF-CIE-EG and UTF-8 both"
+  why = "without it FieldPacket cannot read his own gates and automations once they are converted"
+  plan = ["1 on the copy first, before it is converted", "2 a test beside rules.eg: an automation said in UTF-8 and the same one in CRF-CIE-EG are read the same", "3 every test again; the two that ran past 100 seconds given longer", "4 what uses FieldPacket in Glass-Engine, warp-2 and Ripple, on both copies", "5 then FieldPacket itself"]
+  proof = ["the new test fails with the old call and passes with the new", "gates.test 6 of 6 on the converted copy"]
+}
+field e3 : entry id "ledger.2026-12-30.3" uuid "2026-12-30-3" {
+  at = "2026-12-30 (coder, a cloud session)"
+  closes = ["ledger.2026-12-30.1", "ledger.2026-12-30.2"]
+  done = ["FieldPacket: 315 files turned from UTF-8 into CRF-CIE-EG by emerge/lang/cie/convert.eg; with modules.eg, which was in it already, every .eg outside _archive", "one call changed in src/gates/gates.eg, src/automations/rules.eg, src/become/what_if.eg, src/become/tries.eg, and twice in src/gates/gates.test.eg", "new: src/automations/rules.test.eg", "his words in fieldpacket.spec.eg PG16", "modules.eg made again; the 8 rows of files in try/, only on his computer, kept"]
+  measured = ["carried back to UTF-8, every converted file is the same bytes as before the conversion", "src/fieldpacket.eg built from the encoded files and from the UTF-8 ones: the same bytes", "the 19 test files on the original and on the converted copy: the same result each; on the folder itself the 15 quick ones again", "rules.test 1 of 1; with the old call it fails, invalid UTF-8 at byte 0", "Glass-Engine engine.test 8 of 8, warp-2 watch apart.test 2 of 2, warp-2 become.test 3 of 4, the same on both"]
+  fails_before_and_after = ["words.test 4 of 9: watching folders is not on Linux yet", "shape.test 1 of 5: needs try/my photo.jpg.fieldpacket, only on his computer", "warp-2 become.test 1 of 4: needs a Windows driver"]
+  broke = "nothing left broken; gates could not be read once converted, found on the copy and put right first"
+  not_measured = ["Windows; his fieldpacket.exe, not built again here for Windows", "what_if and tries on a converted try file: the same one call, no test of their own", "opening and saving in his IDE: read in EGX/apps/ide/text.eg, not run", "Ripple Become does not compile here, before or after: component Become declares no id"]
+  open = ["the fieldpacket.exe he has now, built before this, cannot read converted gates and automations: build it again before the converted ones are put beside it", "FieldPacket uses Emerge's pieces by path; pointing them at the encoder's own names is another change, his to ask", "the other projects are still UTF-8", "not committed: his to say"]
+  read_next = ["FieldPacket/fieldpacket.spec.eg PG16"]
+}

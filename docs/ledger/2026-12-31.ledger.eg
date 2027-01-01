@@ -1,0 +1,55 @@
+// 2026-12-31.ledger.eg: the day's ledger. James Brooks's words exactly as he wrote them; the coder's part named as the coder's.
+field e1 : entry id "ledger.2026-12-31.1" uuid "2026-12-31-1" {
+  at = "2026-12-31 (coder, a cloud session)"
+  his = ["I want the engine to adapt to the needs of what touches it. Look at warp 2."]
+  what = "ABOUT TO let what touches the Glass Engine say what it needs, and give it the page in that form"
+  placed = ["his 2026-12-28: make this browser engine adapt to the needs of what's accessing it, and the reflect does that. And bridge", "the engine: Glass-Engine/engine (page-engine.spec ADDENDUM 2026-12-26). The coder's reading: the engine is this one, and what touches it is anything: a person's screen, a reader, a program, a small model, a page"]
+  found = ["WARP 2 has it already: warp-2/bridge/says.eg reads what a thing says it gives and needs, from a layer in the thing itself (BR8), and what crosses comes in the kind it is needed (BR6)", "the engine uses one side of it only: the page asks for parts. What touches the engine is never asked anything, so all get the same: every element, with the slow bridge to the parts, 0.7 to 1.1 s a page"]
+  framework = ["end state: two things that touch the same page each get what they need and no more", "have: says.eg, told.eg, reflected.eg, lenses/, taken.eg, elements.eg", "gap: a capability: the need of what touches it, and one lens for each thing a page can give", "before the cause: the page was the only one who asks", "downstream: Clear Glass's drawing, Em reading pages, programs using a page", "slope: one file to ask, one lens for each need", "attack: a page is wrongly said to have no words, or a lens nobody asked for is run"]
+  plan = ["1 his words in page-engine.spec: AD6 to AD9", "2 engine/lenses: words, ways, controls, shown; one file each, and the list of them", "3 engine/touched.eg: who touches it says its needs, only those lenses run, the rest is a gap by name", "4 tests, each broken on purpose once", "5 measured on the web pages kept in Nexus: how long and how much for each need"]
+  proof = ["the same page touched by two things gives each its own", "a thing that needs no picture never wakes the parts", "a need nobody can give is named; one that says nothing is told what there is"]
+}
+field e2 : entry id "ledger.2026-12-31.2" uuid "2026-12-31-2" {
+  at = "2026-12-31 (coder, a cloud session)"
+  closes = "ledger.2026-12-31.1"
+  done = ["Glass-Engine/page-engine.spec AD6 to AD9 with his words, and MEASURED", "new: engine/touched.eg, engine/gives.eg, engine/lenses/{words,ways,controls,shown,plain,worth,unsaid}.eg, engine/test/touched.test.eg", "nothing that was there is changed; nothing in warp-2, Emerge or FieldPacket is changed"]
+  measured = ["touched.test 7 of 7, engine.test 8 of 8", "six things broken on purpose, each caught", "174 web pages of Nexus against Python's own reader: words the same 174 of 174, links and controls counted the same 174 of 174", "the middle page: words 37 ms, links and controls 38 ms, drawn 654 ms (30 pages)"]
+  broke = "letters written as numbers were left as written on 6 pages: put right, and a test kept"
+  not_measured = ["Windows, his screen: nothing is drawn yet", "a real thing touching it: the tests' own little files did"]
+  open = ["one that says nothing is told what there is; learning what it needs from how it behaves is not built", "how much room it has", "a running thing reached by packet (warp-2 core pulse)", "drawing is still slow: the bridge to the parts", "not committed: his to say"]
+  read_next = ["Glass-Engine/page-engine.spec ADDENDUM 2026-12-31"]
+}
+field e3 : entry id "ledger.2026-12-31.3" uuid "2026-12-31-3" {
+  at = "2026-12-31 (coder, a cloud session)"
+  his = ["Learning."]
+  asked = "the coder asked whether to build next the learning, for things that can not say what they need, or the drawing on his screen"
+  what = "ABOUT TO let the Glass Engine learn what a thing needs from what it takes, and have that ready the next time it touches"
+  framework = ["end state: a thing that never says what it needs gets it ready when it touches again; a new version of it, or one like it, does too", "have: warp-2/keystone recorded and noted (a record with spares), warp-2/files/learned told and nearest (WF6: which one a stranger is most like), engine/gives.eg (the lenses)", "gap: a capability: what was taken in a visit is seen and written down, and read at the next touch", "before the cause: the engine forgot each visit the moment it ended", "downstream: less waiting for each thing that comes back; a list of what was wanted and no lens gives", "slope: a few small files on what is there", "attack: it learns a thing once taken for ever; one visitor's ways given to another; a hurt record stops a page"]
+  measured_first = "how fast to forget, tried on made up visitors, 4 kinds (steady, loose, changes once, changes each 10 visits), 10 and 40 visits: the last 3 visits right 79.7 and 82.3 in 100 in the middle; all visits 74.5 and 66.8, and 47 to 51 for one that changed; once taken always ready 69.3 and 62.7"
+  plan = ["1 page-engine.spec AD10 to AD14", "2 engine/seen.eg: one need, one lens (taken out of touched.eg, which then uses it)", "3 engine/learned: mark, usual, known, written", "4 engine/met.eg, take.eg, left.eg: a visit begun, what is taken, the visit ended", "5 tests, each piece broken on purpose; then real programs as visitors, and the time it takes"]
+  proof = ["a thing silent at each visit gets nothing ready the first time and the right things later, with no other help", "one that changes its ways is followed", "a new version of a program gets what the old one needed; one unlike all gets nothing", "a place wiped changes nothing; a record hurt in every place stops nothing"]
+}
+field e4 : entry id "ledger.2026-12-31.4" uuid "2026-12-31-4" {
+  at = "2026-12-31 (coder, a cloud session)"
+  stands_on = "ledger.2026-12-31.3"
+  found = ["18 real programs held against each other: 8 versions of egx.exe are 85 to 97% alike in pairs, 78% at least to the nearest among all; 2 of Ripple.exe 91%; programs that are not the same but written in Emerge up to 41% (serve.exe and encode.exe 40), for the runtime they share; others 0 to 1%", "so 10%, taken from WF6, would give one program's ways to another", "a stranger of 6 MB takes 0.8 s to be told by, and it was done twice: at the touch and at the leaving", "a break on purpose not caught: what was ready was seen a second time"]
+  what = "ABOUT TO (1) call one like another only when more than half of what they are is the same, (2) read a stranger once a visit, (3) keep a test for each, and for the break"
+  proof = ["a program that shares some and not half gets nothing", "the break is caught", "the real programs again, as visitors"]
+}
+field e5 : entry id "ledger.2026-12-31.5" uuid "2026-12-31-5" {
+  at = "2026-12-31 (coder, a cloud session)"
+  stands_on = "ledger.2026-12-31.4"
+  found = "a stranger is recognized slower the more came before it: 273 ms with one before it, 465 with four, for all they are made of is read again"
+  what = "ABOUT TO keep a fair sample of 256 of what a thing is made of, by warp-2 files/learned/fewer.eg, in one file both sides use"
+  proof = ["the 18 real programs held against each other again: versions still above half, all others under it", "the time again"]
+}
+field e6 : entry id "ledger.2026-12-31.6" uuid "2026-12-31-6" {
+  at = "2026-12-31 (coder, a cloud session)"
+  closes = ["ledger.2026-12-31.3", "ledger.2026-12-31.4", "ledger.2026-12-31.5"]
+  done = ["Glass-Engine/page-engine.spec AD10 to AD14 with his word, and MEASURED", "new: engine/met.eg, take.eg, left.eg, seen.eg, engine/learned/{mark,kept_as,made_of,usual,known,written}.eg, engine/test/learned.test.eg", "changed: engine/touched.eg uses seen.eg", "nothing in warp-2, Emerge or FieldPacket is changed: used where they are"]
+  measured = ["learned.test 9 of 9, touched.test 7 of 7, engine.test 8 of 8", "each piece broken on purpose is caught", "18 real programs: versions of one 78 to 100% alike, others 39% at most", "a newer egx.exe had its page ready at its first touch, taught by the older one"]
+  broke = ["likeness at 10% would have mixed programs up: now above half", "a stranger was read twice and all it is made of kept: read once, a sample of 256 kept"]
+  not_measured = ["Windows, his screen", "real use: the programs' bytes are real, what they took was written by the coder"]
+  open = ["a long record and many visitors slow the touch", "learning by page", "a person at a window: waits on the drawing", "not committed: his to say"]
+  read_next = ["Glass-Engine/page-engine.spec ADDENDUM 2026-12-31 (b)"]
+}
