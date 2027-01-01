@@ -145,3 +145,12 @@ field e16 : entry id "ledger.2027-01-01.16" uuid "2027-01-01-16" {
   plan = ["1 main looked at again in each", "2 main moved forward to the branch, only where nothing on main would be lost; never forced", "3 each main read back from GitHub"]
   proof = ["each main on GitHub is the same commit as its branch"]
 }
+field e17 : entry id "ledger.2027-01-01.17" uuid "2027-01-01-17" {
+  at = "2027-01-01 (coder, a cloud session)"
+  closes = ["ledger.2027-01-01.16"]
+  done = ["all eight branches are in main; nothing was forced, main had nothing newer in any of them"]
+  measured = ["each main read back from GitHub is the same commit as its branch"]
+  before = ["main before: glass-engine f99d987, warp-2 d347aa6, emerge d4dcfc85, fieldpacket 34c0241, warp-field-runtime cb7e8c5, em 728bf02, emergeos a72fbbe, Nexus f4ccde8d"]
+  open = ["his computer has the older files until it takes these", "fieldpacket.exe is to be built again: one built before 2026-12-30 cannot read the converted files", "idearium.spec ADDENDUM 2027-01-01"]
+  read_next = ["raid/pipeline/idearium/spec/idearium.spec ADDENDUM 2027-01-01"]
+}
