@@ -137,3 +137,11 @@ field e15 : entry id "ledger.2027-01-01.15" uuid "2027-01-01-15" {
   open = ["his to say: these branches into main", "his to say: the build folder as it is read in the spec", "giving a file its history is slow", "nothing of the studio is built by this"]
   read_next = ["raid/pipeline/idearium/spec/idearium.spec ADDENDUM 2027-01-01", "Studio/Studio.spec.eg"]
 }
+field e16 : entry id "ledger.2027-01-01.16" uuid "2027-01-01-16" {
+  at = "2027-01-01 (coder, a cloud session)"
+  stands_on = "ledger.2027-01-01.15"
+  his = ["okay merge any of the repos."]
+  what = "the eight branches of claude/festive-carson-fgrkx5 put into main: Glass-Engine, warp-2, Emerge, FieldPacket, warp-field-runtime, Em, EmergeOS, Nexus"
+  plan = ["1 main looked at again in each", "2 main moved forward to the branch, only where nothing on main would be lost; never forced", "3 each main read back from GitHub"]
+  proof = ["each main on GitHub is the same commit as its branch"]
+}
