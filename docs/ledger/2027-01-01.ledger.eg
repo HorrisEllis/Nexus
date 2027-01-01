@@ -127,3 +127,13 @@ field e14 : entry id "ledger.2027-01-01.14" uuid "2027-01-01-14" {
   plan = ["1 look at every project's changes, its changelog, its remote, and for anything private", "2 changelogs, in the form each project has", "3 bring in what is newer on GitHub first, so nothing of his is overwritten; then commit and push to the session's own branch in each, never over his main", "4 the map for Idearium as the studio, from the code"]
   proof = ["each branch on GitHub is the same commit as here"]
 }
+field e15 : entry id "ledger.2027-01-01.15" uuid "2027-01-01-15" {
+  at = "2027-01-01 (coder, a cloud session)"
+  closes = ["ledger.2027-01-01.14"]
+  done = ["each changed project has its own ledger/2027-01-01.ledger.eg; Emerge its CHANGELOG.md too", "committed and pushed to claude/festive-carson-fgrkx5: Glass-Engine, warp-2, Emerge, FieldPacket, warp-field-runtime, Em, EmergeOS, Nexus; what was newer on GitHub brought in first", "idearium.spec ADDENDUM 2027-01-01: Idearium is the studio, his words, what is there, the gap"]
+  measured = ["each branch on GitHub is the same commit as here", "on the merged projects: every test of this work passes", "Emerge's JavaScript tests: 18 fail in chunks, node, eravos and destructure; the same 18 before this work, on GitHub's main, and after", "a file holding 9 versions of itself: all 9 back the same, about a fifth of the bytes of keeping each whole; a program built from such files is the same"]
+  broke = ["joining FieldPacket's newest harmony.spec.eg with the encoded one left a file whose proof did not hold: found before it was pushed, encoded again from the newest, whole"]
+  not_measured = ["Windows, his screen, the Builds folder: his computer offers no folder to this session"]
+  open = ["his to say: these branches into main", "his to say: the build folder as it is read in the spec", "giving a file its history is slow", "nothing of the studio is built by this"]
+  read_next = ["raid/pipeline/idearium/spec/idearium.spec ADDENDUM 2027-01-01", "Studio/Studio.spec.eg"]
+}

@@ -938,3 +938,20 @@ spec:
 #     dirOf('warp') already gives lib/warp, the old WARP (systems.js:127). No process, like Pillar, so COS has nothing to supervise.
 #   attacked: a place listing the systems by hand would miss it. Searched lib, tests, Idearium's api, repo and ui, cos/manager, cos/supervisor:
 #     only systems.js and tests/modules/test-pillar.test.js name pillar (search cut to those folders).
+
+# ── ADDENDUM 2027-01-01 — IDEARIUM IS THE STUDIO FOR EMERGE; EACH FILE HOLDS ITS OWN HISTORY (his; SPEC, nothing built) ──
+# James Brooks, 2027-01-01, word for word: "i want idearium to be the studio for emerge. we need all the files in the build folder to compiler with the active folder in projects. like each file holds its own history. do not isolate new changes again."
+# Said before, 2026-12-22: "we need studio. i want it it to be the new idearium. but completely emerge based." His Studio is already begun: Studio/Studio.spec.eg (SU1 to SU7, FW1 to FW6, LK1 to LK6) and EmergeOS emerge/spec/os/idearium/idearium.spec.eg (ST1 to ST12). This adds to those; it is not another studio.
+# His framework, one line each (the coder's reading, his to correct):
+#   end state: one window, Idearium's, where a project of Projects/1-Active is opened, changed and built, and any file is turned back to any version it ever was, from the file alone.
+#   have: Studio (his pages, its core, its face as Idearium's); Emerge's compiler builds and keeps a file in itself (--keep, --put, --give, --become, --heal: warp-2.spec TW6, TW13).
+#   gap: (1) the Builds folder's programs are not tied to the files of 1-Active they are made from; (2) the files of 1-Active do not hold their history; (3) Studio has no page that opens a file's history.
+#   the build folder, read as: every program in Emergence/Builds is built from the files in Projects/1-Active, and can say which. NOT CONFIRMED by him. NOT SEEN: that folder is on his computer, which offers no folder to a cloud session today.
+#   smallest piece: one project's files given their history out of git, on a copy, and its program built from them the same byte for byte.
+#   attacked: the files grow; a small one most of all (297 bytes became 1,557). An editor shows the history as lines under the program.
+# MEASURED 2027-01-01, on copies (Linux, the coder's session; not his screen):
+#   js.eg of Emerge, 9 versions: all 9 given back the same. 11,113 bytes alone, 70,103 if each were kept whole, 13,901 as one file holding all 9.
+#   make.eg of Emerge's core, 9 versions: all 9 given back the same. 13,111 alone, 97,500 each whole, 18,809 as one file.
+#   a program of warp-2's files built from ones that hold their history and from ones that do not: the same byte for byte.
+#   SLOW: both files together took 31 s; emit.eg was stopped at 80 s, not finished. Too slow for a whole project as it is.
+# DO NOT ISOLATE, read as: a change goes into the project and the file it belongs to, its history with it, and into that project's own ledger.
